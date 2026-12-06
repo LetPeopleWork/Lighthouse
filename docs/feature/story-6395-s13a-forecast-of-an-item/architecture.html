@@ -222,6 +222,11 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>The forecast reader port is Forecasting&#x27;s published seam, so an edge into it has one owner, the contracts rule, and no per-module list names it. The Forecasting inbound rule (TheForecastingApplication_IsReachedFromOutsideOnly...) therefore exempts, by full type name, exactly the Forecasting types in the measured published set of ContextContractsMembership (compared both ways with the compiled closure), as it already exempts the events; the Contracts types that are not published (ILeafCapacityStore, CapacityStaging, LeafCapacityView, IForecastInputFingerprintStore) stay counted, and a made-up outside type reaching one of them still fails the rule. This follows the precedent that moved cross-context edges out of the module lists and the Organisation set-up decision that no downstream module list names an edge into set-up&#x27;s Contracts. OtherOutsideTypesReachingTheApplication is not grown: it keeps its two-way comparison and its only-shrinks comment. The rule changes in S4, the slice where Promises first reaches the port, in the same commit as the edge. Rejected: listing the two Promises types (a loosening that gives the edge a second owner) and exempting the whole Contracts namespace (it would loosen the rule for unpublished types).
 </code></pre>
 
+<h4>D13</h4>
+
+<pre><code>Earlier oracles meet S5&#x27;s removal of the navigations. Removing Feature.Forecasts, Feature.StartForecasts and the Feature and Team navigations of the completion and start rows stops three files from compiling that belong to earlier slices of this feature: ItemForecastReaderRelationalTest (S2 oracle), ForecastRowsAreReadThroughTheForecastStoreArchUnitTest (S2 support, already an S5 target because its list shrinks) and ReadersAskForTheForecastOfAnItemArchUnitTest (S3 oracle, already an S5 target because its list empties). Each of those three oracle approvals needs one narrow delta re-approval before the candidate close, as in the earlier story that shrank a ratchet; the edit in each is set-up or list only, with assertions and expected values unchanged. ItemForecastStoreMaterialisationTest (an S3 target and part of the load-shape guard) and 31 more test files and ItemForecast.cs, which reads the Team navigation of a row, are declared S5 targets; the set was measured by removing the members in a scratch checkout and compiling, and no other production file fails.
+</code></pre>
+
 <h3>Constraints</h3>
 
 <h4>K1</h4>
@@ -6380,6 +6385,237 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <pre><code>S5 moves this caller from the forecast-less or including delivery read to the one remaining read of its shape (Archive and the free-tier count in the controller; GetRecordableByPortfolio in the updater), so no route reads forecast rows twice
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryJointRollupDtoTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryReadStabilityIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryWriteRefusalIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftDeliveryIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryFeatureSelectionScopeIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/SharedClockBaselineFixture.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/FastWithManyFeaturesAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/MultiTeamJointForecastDeliveryIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/QuietWriteBack/QuietWriteBackAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesDeliveryIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DependencySingleDecisionArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryJointForecastTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureMissingForecastRowTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/AggregatedBeyondTheHorizonTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/AggregatedWhenForecastTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/DeliveryCompletionForecastTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastStoreMaterialisationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceCrossTeamDependencyTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceDependencyTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastWorkerBoundTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/BlackoutForecastShiftWriteBackTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ForecastRunThatCannotEndTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ItemForecastTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryMetricValuesProjectorTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandlerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ItemForecast.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the navigations of the forecast rows: this reader of the Team of a row changes to read the TeamId the row already holds
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ItemsHoldNoForecastArchUnitTest.cs</p>
 
 <h4>Verification</h4>
@@ -7061,6 +7297,303 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <pre><code>S5 moves this caller from the forecast-less or including delivery read to the one remaining read of its shape (Archive and the free-tier count in the controller; GetRecordableByPortfolio in the updater), so no route reads forecast rows twice
 </code></pre>
 
+<p>OneRefreshPerUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>UnitNumbersRecorder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>DeliveryJointRollupDtoTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryJointRollupDtoTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>ArchivedDeliveryReadStabilityIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryReadStabilityIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>ArchivedDeliveryWriteRefusalIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryWriteRefusalIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>BlackoutForecastShiftDeliveryIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftDeliveryIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>DeliveryArchiveClosurePinIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>DeliveryFeatureSelectionScopeIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryFeatureSelectionScopeIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>SharedClockBaselineFixture</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/SharedClockBaselineFixture.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>FastWithManyFeaturesAcceptanceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/FastWithManyFeaturesAcceptanceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>MultiTeamJointForecastDeliveryIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/MultiTeamJointForecastDeliveryIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>QuietWriteBackAcceptanceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/QuietWriteBack/QuietWriteBackAcceptanceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>RecurringBlackoutRulesDeliveryIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesDeliveryIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>RecurringBlackoutRulesWriteBackIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>DependencySingleDecisionArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DependencySingleDecisionArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>DeliveryJointForecastTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryJointForecastTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>FeatureMissingForecastRowTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureMissingForecastRowTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>AggregatedBeyondTheHorizonTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/AggregatedBeyondTheHorizonTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>AggregatedWhenForecastTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/AggregatedWhenForecastTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>DeliveryCompletionForecastTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/DeliveryCompletionForecastTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>ItemForecastReaderRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>ItemForecastStoreMaterialisationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastStoreMaterialisationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>ForecastServiceCrossTeamDependencyTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceCrossTeamDependencyTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>ForecastServiceDependencyTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceDependencyTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>ForecastWorkerBoundTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastWorkerBoundTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>BlackoutForecastShiftWriteBackTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/BlackoutForecastShiftWriteBackTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>WriteBackTriggerServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>ForecastRunThatCannotEndTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ForecastRunThatCannotEndTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>ItemForecastTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ItemForecastTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>DeliveryMetricValuesProjectorTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryMetricValuesProjectorTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>DeliveryMetricSnapshotRecordingHandlerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandlerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>DefaultFeatureSizingTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>ItemForecast</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ItemForecast.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S5 removes the navigations of the forecast rows: this reader of the Team of a row changes to read the TeamId the row already holds
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>EF mapping and model snapshot</p>
@@ -7718,6 +8251,303 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <p>Changed</p>
 
 <pre><code>S5 moves this caller from the forecast-less or including delivery read to the one remaining read of its shape (Archive and the free-tier count in the controller; GetRecordableByPortfolio in the updater), so no route reads forecast rows twice
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryJointRollupDtoTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryReadStabilityIntegrationTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryWriteRefusalIntegrationTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftDeliveryIntegrationTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryFeatureSelectionScopeIntegrationTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/SharedClockBaselineFixture.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/FastWithManyFeaturesAcceptanceTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/MultiTeamJointForecastDeliveryIntegrationTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/QuietWriteBack/QuietWriteBackAcceptanceTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesDeliveryIntegrationTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DependencySingleDecisionArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryJointForecastTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureMissingForecastRowTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/AggregatedBeyondTheHorizonTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/AggregatedWhenForecastTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/DeliveryCompletionForecastTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastStoreMaterialisationTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceCrossTeamDependencyTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceDependencyTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastWorkerBoundTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/BlackoutForecastShiftWriteBackTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ForecastRunThatCannotEndTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ItemForecastTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryMetricValuesProjectorTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandlerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ItemForecast.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S5 removes the navigations of the forecast rows: this reader of the Team of a row changes to read the TeamId the row already holds
 </code></pre>
 
 <h5>Agreement</h5>
