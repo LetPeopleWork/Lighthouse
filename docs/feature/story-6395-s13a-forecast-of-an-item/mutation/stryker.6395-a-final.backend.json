@@ -1,0 +1,35 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Models/Forecast/ItemForecast.cs",
+      "**/Modules/Forecasting/Adapters/Persistence/ItemForecastStore.cs",
+      "**/Modules/Forecasting/Application/ForecastService.cs",
+      "**/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs",
+      "**/Modules/WorkItems/Domain/Dependencies/DependencyFacts.cs",
+      "**/Modules/WorkItems/Application/Dependencies/DependencyDecision.cs",
+      "**/Modules/WorkItems/Application/Dependencies/FeatureDependencyRendering.cs",
+      "**/Models/Forecast/DeliveryCompletionForecast.cs",
+      "**/Models/Delivery.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~Tests.Modules.Forecasting.Domain.ItemForecastTest|FullyQualifiedName~ItemForecastStoreMaterialisationTest|FullyQualifiedName~ItemForecastReaderRelationalTest|FullyQualifiedName~ForecastConfirmationRepositoryRelationalTest|FullyQualifiedName~ForecastRoundWritesThroughTheStoreRelationalTest|FullyQualifiedName~ForecastRowsAreNotLoadedUnlessAskedRelationalTest|FullyQualifiedName~Tests.Modules.Forecasting.Application.ForecastServiceTest|FullyQualifiedName~ForecastServiceSchedulerTest|FullyQualifiedName~Tests.Modules.Forecasting.Adapters.Background.ForecastUpdaterTest|FullyQualifiedName~FeatureDependencyRenderingTest|FullyQualifiedName~DependencyHonourPolicyTest|FullyQualifiedName~DependencyVerdictIdentityTest|FullyQualifiedName~DependencyRefreshReporterTest|FullyQualifiedName~DeliveryCompletionForecastTest|FullyQualifiedName~Tests.Models.DeliveryTest|FullyQualifiedName~Tests.Models|FullyQualifiedName~Tests.Modules.Forecasting.Domain.ItemForecastTest|FullyQualifiedName~Tests.Modules.Promises)&FullyQualifiedName!~Tests.Acceptance&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

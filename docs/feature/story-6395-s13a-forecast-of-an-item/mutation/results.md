@@ -68,3 +68,60 @@ controllers carry many lines S3 did not touch). **On the lines S3 changed:** 24 
   showed the first still surviving and the second not covered by its own tests. Both are killed by `54a988984` (a
   Feature in flight with both dates reports the started date; several forecasts read as far as the one that finishes
   last). Line 163's block removal is killed by `FeatureWhenWorkBeginsTest`.
+
+## A-final — the feature's lasting logic, one narrow run
+
+Run 2026-12-06 against `b89b034c3` (code frozen), config `stryker.6395-a-final.backend.json`: the files with lasting
+logic the feature added or changed, whole-file entries (Stryker.NET ignores line spans), perTest coverage, the unit
+and relational classes of the area in the filter, `Tests.Acceptance`, `API.Integration`, `Integration.Containers`
+and the live-connector categories left out. Scores below are on the lines changed since `7ff535fbf`, read off
+`mutation-report.json`; compile-error and ignored mutants are not counted.
+
+| run | files | whole-file score | wall clock |
+| --- | --- | --- | --- |
+| 1 | all nine | 52.03 % (old code in `ForecastService`, `Delivery`; filter missed the Feature* tests) | 13 min 57 s |
+| 2 | `ItemForecast`, `DeliveryCompletionForecast`, `Delivery`, broader filter (`Tests.Models`, `Tests.Modules.Promises`) | 93.20 % | 5 min 32 s |
+| 3 | `Delivery` after the kill round | 93.66 % | 8 min 51 s |
+
+| file (changed lines) | killed | survived / no coverage | score |
+| --- | --- | --- | --- |
+| `ItemForecast.cs` | 17 | 0 | 100 % (whole file 45 of 46) |
+| `ForecastService.cs` | 6 | 0 | 100 % |
+| `ForecastUpdater.cs` | 3 | 0 | 100 % |
+| `ItemForecastStore.cs` | 9 | 1 survivor, 1 no coverage | 81.8 % |
+| `Delivery.cs` (after the kill round) | 3 | 0 | 100 % |
+| `FeatureDependencyRendering.cs` | 0 | 1 survivor | 0 % (equivalent) |
+| `DependencyFacts.cs`, `DependencyDecision.cs`, `DeliveryCompletionForecast.cs` | no mutant on a changed line that compiled and ran | | n/a |
+| total | 38 | 3 | 92.7 % (100 % without the equivalent mutants) |
+
+**Kill round** (`41a018e10`): two real survivors on changed lines in `Delivery.cs`, each killed by a new test in
+`DeliveryJointForecastTest` that was watched failing against its mutant by hand: line 69 `Order()` to
+`OrderDescending()` (names of unforecast teams come out in order), line 617 `All()` to `Any()` (one Feature on too
+little history makes the Delivery report insufficient data). Run 3 shows both killed.
+
+**Equivalent survivors, on changed lines.**
+- `ItemForecastStore.cs` line 71, `beingReplaced.Clear()`: a test that saves twice after a replacement passes with
+  and without the line (watched), so the call is not observable.
+- `ItemForecastStore.cs` line 45, the empty-id early return of `ForecastsToReplace`: the query over no ids returns
+  the same empty map.
+- `FeatureDependencyRendering.cs` line 65, `ConfigureAwait(false)` to `true`: no synchronisation context exists.
+
+**Survivors on lines this feature did not change** (not counted): the early return in `ForecastsOf` (line 17, empty
+list gives the same map), `<` to `<=` in `ConfirmForecastsAsOf` (lines 32 and 36: a row stamped exactly at the
+confirmation time is set to the same value), the unreachable message at line 123; log statements and `Count < 1` in
+`ForecastService` (72, 78, 105, 114, 412) and the `LogError` text in `ForecastUpdater` (316); `Delivery.cs` 605, 650
+and 657-661; `DeliveryCompletionForecast.cs` line 66; `FeatureDependencyRendering.cs` 45, 59, 61, 77, 82.
+
+**Obligation from A2 (store): met.** `ConfirmForecastsAsOf` (lines 29-38) was mutated with
+`ForecastConfirmationRepositoryRelationalTest` in the filter. Nothing is uncovered; the only survivors are the two
+equivalent `<` to `<=` mutants.
+
+**Obligation from A2 (ItemForecastTest): met.** Mapped from `7ff535fbf` to today with git, every mutant is killed:
+- old line 63 is line 97: `FirstOrDefault` to `First` and the equality are killed. The `forecast.Team ??` half
+  no longer exists, because the Team navigation is gone.
+- old line 68 is line 102: both `> 0` mutants killed.
+- old line 83 is line 117 (`completionRows.Clear()`) and old line 95 is line 129 (`startRows.Clear()`): killed.
+- old line 106 (`Team?.Id ?? TeamId`) no longer exists; `IsRowOfTeam` is now `forecast.TeamId == teamId`
+  (line 155), its equality mutant is killed.
+- old line 56 (`Sum` to `Max`), now line 90, is killed too; A1 judged it equivalent. The one `ItemForecast.cs`
+  survivor left is the same mutation at line 34 (`LikelihoodOn`), where remaining work counts are never negative.
