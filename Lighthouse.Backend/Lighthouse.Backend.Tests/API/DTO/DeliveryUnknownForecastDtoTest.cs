@@ -189,7 +189,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         private static Feature ForecastableFeature()
         {
             var team = new Team { Id = 1, Name = "Team Gravity" };
-            var feature = new Feature([(team, 5, 5)]);
+            var feature = new Feature([(team, 5, 5)]) { Id = 1 };
             feature.SetFeatureForecasts([new WhenForecast(new Dictionary<int, int> { { 10, 100 } }) { Team = team, TeamId = team.Id, HasSufficientData = true }]);
 
             return feature;
@@ -198,7 +198,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         private static Feature UnforecastableFeature(string teamName, bool hasSufficientData = true)
         {
             var team = new Team { Id = teamName.GetHashCode(StringComparison.Ordinal), Name = teamName };
-            var feature = new Feature([(team, 3, 3)]);
+            var feature = new Feature([(team, 3, 3)]) { Id = 2 };
             feature.SetFeatureForecasts([new WhenForecast([]) { Team = team, TeamId = team.Id, HasSufficientData = hasSufficientData }]);
 
             return feature;

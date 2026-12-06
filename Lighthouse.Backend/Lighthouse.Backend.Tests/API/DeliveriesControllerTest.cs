@@ -223,8 +223,8 @@ namespace Lighthouse.Backend.Tests.API
             var featureIds = new List<int>();
 
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(false);
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioWithoutForecasts(portfolioId))
-                .Returns(Shown(new List<Delivery> { GetTestDelivery() }));
+            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
+                .Returns(new List<Delivery> { GetTestDelivery() });
 
             var controller = CreateSubject();
 
@@ -257,8 +257,8 @@ namespace Lighthouse.Backend.Tests.API
             var featureIds = new List<int>();
 
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(false);
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioWithoutForecasts(portfolioId))
-                .Returns(Shown(new List<Delivery>()));
+            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
+                .Returns(new List<Delivery>());
 
             var controller = CreateSubject();
 

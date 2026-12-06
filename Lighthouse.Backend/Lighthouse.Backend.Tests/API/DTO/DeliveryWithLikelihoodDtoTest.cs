@@ -125,11 +125,11 @@ namespace Lighthouse.Backend.Tests.API.DTO
             forecast1.TeamId = team.Id;
             forecast2.TeamId = team.Id;
 
-            var feature1 = new Feature();
+            var feature1 = new Feature { Id = 1 };
             feature1.Forecasts.Add(forecast1);
             feature1.FeatureWork.Add(new FeatureWork { Team = team, TeamId = team.Id, RemainingWorkItems = 12 });
 
-            var feature2 = new Feature();
+            var feature2 = new Feature { Id = 2 };
             feature2.Forecasts.Add(forecast2);
             feature2.FeatureWork.Add(new FeatureWork { Team = team, TeamId = team.Id, RemainingWorkItems = 12 });
 

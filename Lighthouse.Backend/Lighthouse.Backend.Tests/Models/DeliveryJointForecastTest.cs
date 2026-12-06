@@ -340,9 +340,12 @@ namespace Lighthouse.Backend.Tests.Models
             return feature;
         }
 
+        private static int lastFeatureId;
+
         private static Feature FeatureFor(List<Row> rows)
         {
-            var feature = new Feature(rows.Select(row => (row.Team, row.Remaining, row.Remaining + 3)));
+            // Each Feature has an id of its own, as it does once stored: the forecasts are answered by id.
+            var feature = new Feature(rows.Select(row => (row.Team, row.Remaining, row.Remaining + 3))) { Id = Interlocked.Increment(ref lastFeatureId) };
 
             feature.SetFeatureForecasts(rows
                 .Where(row => row.Histogram is not null)

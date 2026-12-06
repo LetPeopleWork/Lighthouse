@@ -270,7 +270,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
             var alpha = TeamNamed(1, "Alpha");
             var beta = TeamNamed(2, "Beta");
 
-            var checkout = new Feature([(alpha, 3, 6), (beta, 3, 6)]);
+            var checkout = new Feature([(alpha, 3, 6), (beta, 3, 6)]) { Id = 1 };
             checkout.SetFeatureForecasts([
                 // Alpha's row must carry a CreationTime too. Left unset it defaults to DateTime.MinValue,
                 // which wins the minimum ACROSS carriers and hides whatever the bucket composed - the
@@ -296,7 +296,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
                 },
             ]);
 
-            var reporting = new Feature([(beta, 4, 7)]);
+            var reporting = new Feature([(beta, 4, 7)]) { Id = 2 };
             reporting.SetFeatureForecasts([
                 new WhenForecast(BetaOnReporting)
                 {
