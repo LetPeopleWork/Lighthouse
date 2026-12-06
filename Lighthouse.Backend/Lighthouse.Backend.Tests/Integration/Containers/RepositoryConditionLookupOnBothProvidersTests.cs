@@ -6,7 +6,6 @@ using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Services.Implementation.Repositories;
-using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -73,7 +72,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 Assert.That(instance.Tracked<Portfolio>(), Is.EqualTo(1), $"On {database}, {instance.Tracked<Portfolio>()} Portfolios are tracked, but SEARCH-1 belongs to 1. The Portfolios of the other Features were read too. Read only the graph of the matching Feature.");
                 Assert.That(instance.Tracked<FeatureWork>(), Is.EqualTo(1), $"On {database}, {instance.Tracked<FeatureWork>()} FeatureWork rows are tracked, but SEARCH-1 has 1. The work of the other Features was read too. Read only the graph of the matching Feature.");
                 Assert.That(instance.Tracked<Team>(), Is.EqualTo(1), $"On {database}, {instance.Tracked<Team>()} Teams are tracked, but SEARCH-1 involves 1. The Teams of the other Features were read too. Read only the graph of the matching Feature.");
-                Assert.That(instance.Tracked<WhenForecast>(), Is.EqualTo(1), $"On {database}, {instance.Tracked<WhenForecast>()} completion forecasts are tracked, but SEARCH-1 has 1. The forecasts of the other Features were read too. Read only the graph of the matching Feature.");
+                Assert.That(instance.Tracked<WhenForecast>(), Is.Zero, $"On {database}, {instance.Tracked<WhenForecast>()} completion forecasts are tracked after looking up SEARCH-1. The lookup reads the Feature without its forecast rows; ask IItemForecastReader for them instead of including them.");
             }
         }
 

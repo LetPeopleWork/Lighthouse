@@ -4,7 +4,6 @@ using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Services.Interfaces;
-using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -109,28 +108,22 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             var plain = repository.GetAll().ToList();
 
-            var ofThePortfolio = Describe(repository.FeaturesOfPortfolio(platformId), withoutTeamStartForecasts: true);
-            var ofTheTeam = Describe(repository.FeaturesOfTeam(atlasId), withoutTeamStartForecasts: true);
+            var ofThePortfolio = Describe(repository.FeaturesOfPortfolio(platformId));
+            var ofTheTeam = Describe(repository.FeaturesOfTeam(atlasId));
 
-            var plainOfThePortfolio = Describe(plain.Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == platformId)).ToList(), withoutTeamStartForecasts: true);
-            var plainOfTheTeam = Describe(plain.Where(feature => feature.FeatureWork.Any(work => work.TeamId == atlasId)).ToList(), withoutTeamStartForecasts: true);
+            var plainOfThePortfolio = Describe(plain.Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == platformId)).ToList());
+            var plainOfTheTeam = Describe(plain.Where(feature => feature.FeatureWork.Any(work => work.TeamId == atlasId)).ToList());
 
             return new Parity(
                 $"portfolio\n{ofThePortfolio}\nteam\n{ofTheTeam}",
                 $"portfolio\n{plainOfThePortfolio}\nteam\n{plainOfTheTeam}");
         }
 
-        private static string Describe(IReadOnlyList<Feature> features, bool withoutTeamStartForecasts)
+        private static string Describe(IReadOnlyList<Feature> features)
             => string.Join("\n", features.Select(feature => string.Join(" | ",
                 feature.ReferenceId,
                 $"portfolios={string.Join(",", feature.Portfolios.Select(portfolio => portfolio.Name).Order(StringComparer.Ordinal))}",
-                $"teams={string.Join(",", feature.FeatureWork.Select(work => $"{work.Team.Name}:{work.TotalWorkItems}").Order(StringComparer.Ordinal))}",
-                $"p50={ForecastsArrangedForTheFeatures.Of(feature).Completion().GetPercentile(50)} p85={ForecastsArrangedForTheFeatures.Of(feature).Completion().GetPercentile(85)}",
-                $"completions={string.Join(",", ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Select(forecast => HistogramOf(forecast)).Order(StringComparer.Ordinal))}",
-                $"start={string.Join(",", ForecastsArrangedForTheFeatures.StartRowsOf(feature).Where(forecast => !withoutTeamStartForecasts || forecast.TeamId is null).Select(forecast => HistogramOf(forecast)))}")));
-
-        private static string HistogramOf(ForecastBase forecast)
-            => $"{forecast.TotalTrials}[{string.Join(";", forecast.SimulationResults.OrderBy(day => day.Key).Select(day => $"{day.Key}:{day.Value}"))}]";
+                $"teams={string.Join(",", feature.FeatureWork.Select(work => $"{work.Team.Name}:{work.TotalWorkItems}").Order(StringComparer.Ordinal))}")));
 
         private static async Task<(int PlatformId, int AtlasId)> SeedTheInstance(ServiceProvider provider)
         {

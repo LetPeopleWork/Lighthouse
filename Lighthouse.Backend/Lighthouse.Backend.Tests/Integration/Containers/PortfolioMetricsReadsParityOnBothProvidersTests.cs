@@ -5,7 +5,6 @@ using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Services.Interfaces;
-using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -166,14 +165,9 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                     $"{feature.Id} {feature.ReferenceId} {entry.State}",
                     $"portfolios {Loaded(entry.Collection(f => f.Portfolios).IsLoaded)} {string.Join(",", feature.Portfolios.Select(portfolio => portfolio.Name).Order(StringComparer.Ordinal))}",
                     $"work {Loaded(entry.Collection(f => f.FeatureWork).IsLoaded)} {string.Join(",", feature.FeatureWork.Select(work => $"{(context.Entry(work).Reference(w => w.Team).IsLoaded ? work.Team.Name : "Team not loaded")}:{work.TotalWorkItems}").Order(StringComparer.Ordinal))}",
-                    $"forecasts {Loaded(entry.Collection(f => ForecastsArrangedForTheFeatures.CompletionRowsOf(f)).IsLoaded)} {string.Join(",", ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Select(forecast => SimulationOf(context, forecast)).Order(StringComparer.Ordinal))}",
-                    $"start forecasts {Loaded(entry.Collection(f => ForecastsArrangedForTheFeatures.StartRowsOf(f)).IsLoaded)} {string.Join(",", ForecastsArrangedForTheFeatures.StartRowsOf(feature).Select(forecast => SimulationOf(context, forecast)).Order(StringComparer.Ordinal))}",
                     $"depends on {Loaded(entry.Collection(f => f.DependsOnReferences).IsLoaded)} {string.Join(",", feature.DependsOnReferences.Select(reference => reference.ReferenceId).Order(StringComparer.Ordinal))}");
             }));
         }
-
-        private static string SimulationOf(LighthouseAppContext context, ForecastBase forecast)
-            => $"{forecast.TotalTrials}[{Loaded(context.Entry(forecast).Collection(f => f.SimulationResults).IsLoaded)} {string.Join(";", forecast.SimulationResults.OrderBy(day => day.Key).Select(day => $"{day.Key}:{day.Value}"))}]";
 
         private static string Loaded(bool isLoaded) => isLoaded ? "loaded" : "not loaded";
 

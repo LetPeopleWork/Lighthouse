@@ -1,4 +1,3 @@
-using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
