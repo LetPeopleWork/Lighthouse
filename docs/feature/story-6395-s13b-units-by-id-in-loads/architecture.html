@@ -194,12 +194,12 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>D7</h4>
 
-<pre><code>Leaf unit names. ItemForecast.LeafUnitsWithoutForecast(work) returns leaf unit ids (IReadOnlyList&lt;int&gt;, distinct), not Team objects; Delivery.TeamsWithoutForecast takes the names it reports. IUnitReader (Organisation contract) gains one batched, owner-worded read NamesOf(IReadOnlyCollection&lt;int&gt; teamIds) returning UnitNames, a new immutable value in Modules/OrganisationSetup/Contracts that maps a leaf unit id to its name and answers the names of a set of ids, distinct and ordered as the DTOs order them today; an id it does not hold is skipped, as a null Team was. UnitReader implements it with one query per call (no N+1). FeatureDto, FeatureListRowDto and DeliveryWithLikelihoodDto take the UnitNames as a constructor or factory argument; each controller (Features, FeatureListRows, Deliveries, DeliveryRules, DeliverySources, PortfolioMetrics, TeamMetrics, TeamFeatureSizeMetrics) and DeliveryMetricValuesProjector asks IUnitReader.NamesOf once per request for the leaf unit ids of the Features it shows. Wire DTO shapes unchanged (TeamsWithoutForecast stays a list of names). Sized by a second scratch compile on 2026-12-07 marking FeatureWork.Team, Feature.Teams, Portfolio.Teams, LeafUnitsWithoutForecast, Delivery.TeamsWithoutForecast and the three DTO entry points [Obsolete]: 66 files (25 production, 41 test); list /home/benjamin/.cache/nwdes/story-6395-s13b/scratch-S1x-errors.txt. Files that use only FeatureWork.Team in arrange stay D9 edits of S2.
+<pre><code>Leaf unit names. ItemForecast.LeafUnitsWithoutForecast(work) returns leaf unit ids (IReadOnlyList&lt;int&gt;, distinct), not Team objects; Delivery.LeafUnitsWithoutForecast(forecasts) answers the leaf unit ids without a forecast (the shared kernel names no unit and depends on no module); DeliveryWithLikelihoodDto and DeliveryMetricValuesProjector resolve their names with UnitNames. IUnitReader (Organisation contract) gains one batched, owner-worded read NamesOf(IReadOnlyCollection&lt;int&gt; teamIds) returning UnitNames, a new immutable value in Modules/OrganisationSetup/Contracts that maps a leaf unit id to its name and answers the names of a set of ids, distinct and ordered as the DTOs order them today; an id it does not hold is skipped, as a null Team was. UnitReader implements it with one query per call (no N+1). FeatureDto, FeatureListRowDto and DeliveryWithLikelihoodDto take the UnitNames as a constructor or factory argument; each controller (Features, FeatureListRows, Deliveries, DeliveryRules, DeliverySources, PortfolioMetrics, TeamMetrics, TeamFeatureSizeMetrics) and DeliveryMetricValuesProjector asks IUnitReader.NamesOf once per request for the leaf unit ids of the Features it shows. Wire DTO shapes unchanged (TeamsWithoutForecast stays a list of names). Sized by a second scratch compile on 2026-12-07 marking FeatureWork.Team, Feature.Teams, Portfolio.Teams, LeafUnitsWithoutForecast, Delivery.TeamsWithoutForecast and the three DTO entry points [Obsolete]: 66 files (25 production, 41 test); list /home/benjamin/.cache/nwdes/story-6395-s13b/scratch-S1x-errors.txt. Files that use only FeatureWork.Team in arrange stay D9 edits of S2.
 </code></pre>
 
 <h4>D8</h4>
 
-<pre><code>Pinned load shape in S1. The relational contract-shape tests FeatureGraphReaderRelationalTest, FeatureListReaderRelationalTest and ForecastGatherReaderRelationalTest asserted work.Team.Name, and PortfolioCatalogueReaderRelationalTest asserted platform.Teams names. Because S1 drops the FeatureWork-to-Team include on purpose, those rows now pin the leaf unit ids the reader brings (work.TeamId; for the Portfolio catalogue the leaf unit ids of its Features&#x27; work), with the same expected Teams expressed as ids. This deliberate change of the pinned shape is the only expected-value change S1 allows; every other existing assertion stays unchanged.
+<pre><code>Pinned load shape in S1. The relational contract-shape tests FeatureGraphReaderRelationalTest, FeatureListReaderRelationalTest, ForecastGatherReaderRelationalTest and FeaturesWithReferenceIdsRelationalTest asserted work.Team.Name, and PortfolioCatalogueReaderRelationalTest asserted platform.Teams names. Because S1 drops the FeatureWork-to-Team include on purpose, those rows now pin the leaf unit ids the reader brings (work.TeamId; for the Portfolio catalogue the leaf unit ids of its Features&#x27; work), with the same expected Teams expressed as ids. This deliberate change of the pinned shape is the only expected-value change S1 allows; every other existing assertion stays unchanged.
 </code></pre>
 
 <h3>Constraints</h3>
@@ -1000,7 +1000,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Extend</p>
 
-<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+<pre><code>Test of the DTO that now resolves the names of Delivery.LeafUnitsWithoutForecast with UnitNames; wiring and arrange only, assertions unchanged
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoStartForecastTest.cs</p>
@@ -1035,7 +1035,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Extend</p>
 
-<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+<pre><code>Delivery now answers leaf unit ids; the row composes UnitNames.Of(teams).NamesOf(delivery.LeafUnitsWithoutForecast(forecasts)) in its act line; expected names unchanged
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureMissingForecastRowTest.cs</p>
@@ -1070,7 +1070,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Extend</p>
 
-<pre><code>Reader moves to the leaf unit id; takes the resolved UnitNames
+<pre><code>Reader moves to the leaf unit id; resolves the names of Delivery.LeafUnitsWithoutForecast with the UnitNames it is given, so the wire list of names is unchanged
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs</p>
@@ -1133,14 +1133,14 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Extend</p>
 
-<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+<pre><code>Asks IUnitReader.NamesOf for Delivery.LeafUnitsWithoutForecast and passes the UnitNames to the DTOs it builds
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs</p>
 
 <p>Extend</p>
 
-<pre><code>TeamsWithoutForecast takes UnitNames; LeafUnitsWithoutForecast now answers ids
+<pre><code>TeamsWithoutForecast(forecasts, UnitNames) becomes LeafUnitsWithoutForecast(forecasts) answering leaf unit ids, so the shared kernel depends on no module
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs</p>
@@ -1465,6 +1465,62 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Gains the Teams it created, so the wall-clock probes and SharedClockBaselineFixture stop reading benchmark.Portfolio.Teams, which S2 deletes
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Publishes the new Contracts value UnitNames: one InPlace entry (OrganisationSetup) in PublishedInPlace, so ContextContractsMembershipArchUnitTest&#x27;s map matches the compiled published set; no entry removed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ServicePortHarness.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Registers IUnitReader for ForecastService, which now resolves units only through it; wiring only, so RealityCheckAtThePortTest, SeededForecastsStayTheSameTest and ForecastRoundWritesThroughTheStoreRelationalTest run unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Loose Mock&lt;IUnitReader&gt; now answers NamesOf for the controller under test (a loose mock returns null); arrange and wiring only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourcesControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Loose Mock&lt;IUnitReader&gt; now answers NamesOf for the controller under test (a loose mock returns null); arrange and wiring only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Loose Mock&lt;IUnitReader&gt; now answers NamesOf for the controller under test (a loose mock returns null); arrange and wiring only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Loose Mock&lt;IUnitReader&gt; now answers NamesOf for the controller under test (a loose mock returns null); arrange and wiring only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Loose Mock&lt;IUnitReader&gt; now answers NamesOf for the controller under test (a loose mock returns null); arrange and wiring only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeaturesWithReferenceIdsRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Contract-shape row pins the leaf unit id the reader brings (work.TeamId) instead of work.Team.Name, the same expected Team as an id, because S1 drops the FeatureWork-to-Team include on purpose (same pinned-shape change as the four relational reader tests)
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureWorkHoldsTheLeafUnitIdArchUnitTest.cs</p>
 
 <h4>Verification</h4>
@@ -1505,7 +1561,8 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Decisions</h5>
 
-<p>None.</p>
+<pre><code>Delivery names no unit. Models/Delivery.cs is shared kernel and may depend on no module (KernelRuleVerdict), so Delivery.TeamsWithoutForecast(forecasts, UnitNames) is replaced by Delivery.LeafUnitsWithoutForecast(IReadOnlyDictionary&lt;int, ItemForecast&gt; forecasts) returning IReadOnlyList&lt;int&gt;: each leaf unit id that has remaining work on one of the Delivery&#x27;s Features and no forecast, once, in Feature order. Naming stays with UnitNames (Organisation contract): DeliveryWithLikelihoodDto (API) and DeliveryMetricValuesProjector (Promises) call unitNames.NamesOf(delivery.LeafUnitsWithoutForecast(forecasts)), which decides distinct and ordered names. Wire shape unchanged: TeamsWithoutForecast stays a distinct, ordered list of names; the snapshot&#x27;s TeamsWithoutForecastJson is unchanged.
+</code></pre>
 
 <h5>Constraints</h5>
 
@@ -1789,7 +1846,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Extend</p>
 
-<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+<pre><code>Test of the DTO that now resolves the names of Delivery.LeafUnitsWithoutForecast with UnitNames; wiring and arrange only, assertions unchanged
 </code></pre>
 
 <p>FeatureDtoStartForecastTest</p>
@@ -1834,7 +1891,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Extend</p>
 
-<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+<pre><code>Delivery now answers leaf unit ids; the row composes UnitNames.Of(teams).NamesOf(delivery.LeafUnitsWithoutForecast(forecasts)) in its act line; expected names unchanged
 </code></pre>
 
 <p>FeatureMissingForecastRowTest</p>
@@ -1879,7 +1936,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Extend</p>
 
-<pre><code>Reader moves to the leaf unit id; takes the resolved UnitNames
+<pre><code>Reader moves to the leaf unit id; resolves the names of Delivery.LeafUnitsWithoutForecast with the UnitNames it is given, so the wire list of names is unchanged
 </code></pre>
 
 <p>DeliveriesController</p>
@@ -1960,7 +2017,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Extend</p>
 
-<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+<pre><code>Asks IUnitReader.NamesOf for Delivery.LeafUnitsWithoutForecast and passes the UnitNames to the DTOs it builds
 </code></pre>
 
 <p>Delivery</p>
@@ -1969,7 +2026,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Extend</p>
 
-<pre><code>TeamsWithoutForecast takes UnitNames; LeafUnitsWithoutForecast now answers ids
+<pre><code>TeamsWithoutForecast(forecasts, UnitNames) becomes LeafUnitsWithoutForecast(forecasts) answering leaf unit ids, so the shared kernel depends on no module
 </code></pre>
 
 <p>FeatureListRowDto</p>
@@ -2386,6 +2443,78 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Gains the Teams it created, so the wall-clock probes and SharedClockBaselineFixture stop reading benchmark.Portfolio.Teams, which S2 deletes
 </code></pre>
 
+<p>ContextContractsMembership</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Publishes the new Contracts value UnitNames: one InPlace entry (OrganisationSetup) in PublishedInPlace, so ContextContractsMembershipArchUnitTest&#x27;s map matches the compiled published set; no entry removed
+</code></pre>
+
+<p>ServicePortHarness</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ServicePortHarness.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Registers IUnitReader for ForecastService, which now resolves units only through it; wiring only, so RealityCheckAtThePortTest, SeededForecastsStayTheSameTest and ForecastRoundWritesThroughTheStoreRelationalTest run unchanged
+</code></pre>
+
+<p>PortfolioMetricsControllerTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Loose Mock&lt;IUnitReader&gt; now answers NamesOf for the controller under test (a loose mock returns null); arrange and wiring only, assertions unchanged
+</code></pre>
+
+<p>DeliverySourcesControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourcesControllerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Loose Mock&lt;IUnitReader&gt; now answers NamesOf for the controller under test (a loose mock returns null); arrange and wiring only, assertions unchanged
+</code></pre>
+
+<p>DeliveryRulesControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Loose Mock&lt;IUnitReader&gt; now answers NamesOf for the controller under test (a loose mock returns null); arrange and wiring only, assertions unchanged
+</code></pre>
+
+<p>PortfoliosControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Loose Mock&lt;IUnitReader&gt; now answers NamesOf for the controller under test (a loose mock returns null); arrange and wiring only, assertions unchanged
+</code></pre>
+
+<p>TeamMetricsControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Loose Mock&lt;IUnitReader&gt; now answers NamesOf for the controller under test (a loose mock returns null); arrange and wiring only, assertions unchanged
+</code></pre>
+
+<p>FeaturesWithReferenceIdsRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeaturesWithReferenceIdsRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Contract-shape row pins the leaf unit id the reader brings (work.TeamId) instead of work.Team.Name, the same expected Team as an id, because S1 drops the FeatureWork-to-Team include on purpose (same pinned-shape change as the four relational reader tests)
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>test</p>
@@ -2664,7 +2793,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Changed</p>
 
-<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+<pre><code>Test of the DTO that now resolves the names of Delivery.LeafUnitsWithoutForecast with UnitNames; wiring and arrange only, assertions unchanged
 </code></pre>
 
 <p>test</p>
@@ -2709,7 +2838,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Changed</p>
 
-<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+<pre><code>Delivery now answers leaf unit ids; the row composes UnitNames.Of(teams).NamesOf(delivery.LeafUnitsWithoutForecast(forecasts)) in its act line; expected names unchanged
 </code></pre>
 
 <p>test</p>
@@ -2754,7 +2883,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Changed</p>
 
-<pre><code>Reader moves to the leaf unit id; takes the resolved UnitNames
+<pre><code>Reader moves to the leaf unit id; resolves the names of Delivery.LeafUnitsWithoutForecast with the UnitNames it is given, so the wire list of names is unchanged
 </code></pre>
 
 <p>production</p>
@@ -2835,7 +2964,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Changed</p>
 
-<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+<pre><code>Asks IUnitReader.NamesOf for Delivery.LeafUnitsWithoutForecast and passes the UnitNames to the DTOs it builds
 </code></pre>
 
 <p>production</p>
@@ -2844,7 +2973,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Changed</p>
 
-<pre><code>TeamsWithoutForecast takes UnitNames; LeafUnitsWithoutForecast now answers ids
+<pre><code>TeamsWithoutForecast(forecasts, UnitNames) becomes LeafUnitsWithoutForecast(forecasts) answering leaf unit ids, so the shared kernel depends on no module
 </code></pre>
 
 <p>production</p>
@@ -3259,6 +3388,78 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Changed</p>
 
 <pre><code>Gains the Teams it created, so the wall-clock probes and SharedClockBaselineFixture stop reading benchmark.Portfolio.Teams, which S2 deletes
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Publishes the new Contracts value UnitNames: one InPlace entry (OrganisationSetup) in PublishedInPlace, so ContextContractsMembershipArchUnitTest&#x27;s map matches the compiled published set; no entry removed
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ServicePortHarness.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Registers IUnitReader for ForecastService, which now resolves units only through it; wiring only, so RealityCheckAtThePortTest, SeededForecastsStayTheSameTest and ForecastRoundWritesThroughTheStoreRelationalTest run unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Loose Mock&lt;IUnitReader&gt; now answers NamesOf for the controller under test (a loose mock returns null); arrange and wiring only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourcesControllerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Loose Mock&lt;IUnitReader&gt; now answers NamesOf for the controller under test (a loose mock returns null); arrange and wiring only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Loose Mock&lt;IUnitReader&gt; now answers NamesOf for the controller under test (a loose mock returns null); arrange and wiring only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Loose Mock&lt;IUnitReader&gt; now answers NamesOf for the controller under test (a loose mock returns null); arrange and wiring only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Loose Mock&lt;IUnitReader&gt; now answers NamesOf for the controller under test (a loose mock returns null); arrange and wiring only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeaturesWithReferenceIdsRelationalTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Contract-shape row pins the leaf unit id the reader brings (work.TeamId) instead of work.Team.Name, the same expected Team as an id, because S1 drops the FeatureWork-to-Team include on purpose (same pinned-shape change as the four relational reader tests)
 </code></pre>
 
 <h5>Agreement</h5>

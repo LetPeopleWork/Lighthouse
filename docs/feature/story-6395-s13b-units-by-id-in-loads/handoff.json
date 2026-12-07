@@ -110,7 +110,7 @@
 "C": 1,
 "D": 8,
 "E": 5,
-"F": 236,
+"F": 248,
 "K": 6,
 "L": 4,
 "P": 5,
@@ -258,11 +258,11 @@
 },
 {
 "id": "D7",
-"text": "F217"
+"text": "F237"
 },
 {
 "id": "D8",
-"text": "F233"
+"text": "F238"
 }
 ],
 "equality": [
@@ -488,6 +488,9 @@
 "stimulus": "F152"
 },
 "records": {
+"decisions": [
+"F248"
+],
 "impact": [
 {
 "decision": "Changed",
@@ -673,7 +676,7 @@
 "decision": "Changed",
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs:1",
-"reason": "F218"
+"reason": "F239"
 },
 {
 "decision": "Changed",
@@ -703,7 +706,7 @@
 "decision": "Changed",
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryJointForecastTest.cs:1",
-"reason": "F218"
+"reason": "F240"
 },
 {
 "decision": "Changed",
@@ -733,7 +736,7 @@
 "decision": "Changed",
 "kind": "production",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs:1",
-"reason": "F219"
+"reason": "F241"
 },
 {
 "decision": "Changed",
@@ -787,13 +790,13 @@
 "decision": "Changed",
 "kind": "production",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs:1",
-"reason": "F220"
+"reason": "F242"
 },
 {
 "decision": "Changed",
 "kind": "production",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:1",
-"reason": "F221"
+"reason": "F243"
 },
 {
 "decision": "Changed",
@@ -1070,6 +1073,54 @@
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/BenchmarkPortfolio.cs:1",
 "reason": "F236"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:1",
+"reason": "F244"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ServicePortHarness.cs:1",
+"reason": "F245"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:1",
+"reason": "F246"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourcesControllerTest.cs:1",
+"reason": "F246"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs:1",
+"reason": "F246"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs:1",
+"reason": "F246"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:1",
+"reason": "F246"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeaturesWithReferenceIdsRelationalTest.cs:1",
+"reason": "F247"
 }
 ],
 "not_applicable": [
@@ -1262,7 +1313,7 @@
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs:1",
-"reason": "F218",
+"reason": "F239",
 "symbol": "DeliveryWithLikelihoodDtoTest"
 },
 {
@@ -1292,7 +1343,7 @@
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryJointForecastTest.cs:1",
-"reason": "F218",
+"reason": "F240",
 "symbol": "DeliveryJointForecastTest"
 },
 {
@@ -1322,7 +1373,7 @@
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs:1",
-"reason": "F219",
+"reason": "F241",
 "symbol": "DeliveryWithLikelihoodDto"
 },
 {
@@ -1376,13 +1427,13 @@
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs:1",
-"reason": "F220",
+"reason": "F242",
 "symbol": "DeliveryMetricValuesProjector"
 },
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:1",
-"reason": "F221",
+"reason": "F243",
 "symbol": "Delivery"
 },
 {
@@ -1660,6 +1711,54 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/BenchmarkPortfolio.cs:29",
 "reason": "F236",
 "symbol": "BenchmarkPortfolio"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:1",
+"reason": "F244",
+"symbol": "ContextContractsMembership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ServicePortHarness.cs:1",
+"reason": "F245",
+"symbol": "ServicePortHarness"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:1",
+"reason": "F246",
+"symbol": "PortfolioMetricsControllerTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourcesControllerTest.cs:1",
+"reason": "F246",
+"symbol": "DeliverySourcesControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs:1",
+"reason": "F246",
+"symbol": "DeliveryRulesControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs:1",
+"reason": "F246",
+"symbol": "PortfoliosControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:1",
+"reason": "F246",
+"symbol": "TeamMetricsControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeaturesWithReferenceIdsRelationalTest.cs:1",
+"reason": "F247",
+"symbol": "FeaturesWithReferenceIdsRelationalTest"
 }
 ]
 },
@@ -1817,7 +1916,7 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs",
-"reason": "F218"
+"reason": "F239"
 },
 {
 "change": "Extend",
@@ -1842,7 +1941,7 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryJointForecastTest.cs",
-"reason": "F218"
+"reason": "F240"
 },
 {
 "change": "Extend",
@@ -1867,7 +1966,7 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs",
-"reason": "F219"
+"reason": "F241"
 },
 {
 "change": "Extend",
@@ -1912,12 +2011,12 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs",
-"reason": "F220"
+"reason": "F242"
 },
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs",
-"reason": "F221"
+"reason": "F243"
 },
 {
 "change": "Extend",
@@ -2148,6 +2247,46 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/BenchmarkPortfolio.cs",
 "reason": "F236"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs",
+"reason": "F244"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ServicePortHarness.cs",
+"reason": "F245"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs",
+"reason": "F246"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourcesControllerTest.cs",
+"reason": "F246"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs",
+"reason": "F246"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs",
+"reason": "F246"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs",
+"reason": "F246"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeaturesWithReferenceIdsRelationalTest.cs",
+"reason": "F247"
 }
 ],
 "verification": [
@@ -3951,11 +4090,9 @@
 "F214": "No pending model change on either provider, with the check left unmodified",
 "F215": "Removing the navigation changes no table, column, foreign key, cascade or index the database stores",
 "F216": "A schema change recorded together with a new migration and snapshot; the expand-only migration guard and the slice review catch a new migration",
-"F217": "Leaf unit names. ItemForecast.LeafUnitsWithoutForecast(work) returns leaf unit ids (IReadOnlyList<int>, distinct), not Team objects; Delivery.TeamsWithoutForecast takes the names it reports. IUnitReader (Organisation contract) gains one batched, owner-worded read NamesOf(IReadOnlyCollection<int> teamIds) returning UnitNames, a new immutable value in Modules/OrganisationSetup/Contracts that maps a leaf unit id to its name and answers the names of a set of ids, distinct and ordered as the DTOs order them today; an id it does not hold is skipped, as a null Team was. UnitReader implements it with one query per call (no N+1). FeatureDto, FeatureListRowDto and DeliveryWithLikelihoodDto take the UnitNames as a constructor or factory argument; each controller (Features, FeatureListRows, Deliveries, DeliveryRules, DeliverySources, PortfolioMetrics, TeamMetrics, TeamFeatureSizeMetrics) and DeliveryMetricValuesProjector asks IUnitReader.NamesOf once per request for the leaf unit ids of the Features it shows. Wire DTO shapes unchanged (TeamsWithoutForecast stays a list of names). Sized by a second scratch compile on 2026-12-07 marking FeatureWork.Team, Feature.Teams, Portfolio.Teams, LeafUnitsWithoutForecast, Delivery.TeamsWithoutForecast and the three DTO entry points [Obsolete]: 66 files (25 production, 41 test); list /home/benjamin/.cache/nwdes/story-6395-s13b/scratch-S1x-errors.txt. Files that use only FeatureWork.Team in arrange stay D9 edits of S2.",
 "F218": "Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged",
 "F219": "Reader moves to the leaf unit id; takes the resolved UnitNames",
 "F220": "Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds",
-"F221": "TeamsWithoutForecast takes UnitNames; LeafUnitsWithoutForecast now answers ids",
 "F222": "One batched read NamesOf(teamIds) returning UnitNames, one query per call",
 "F223": "Implements NamesOf with one query per call",
 "F224": "Relational test of NamesOf: names of the asked ids in one query, an unknown id skipped",
@@ -3968,11 +4105,22 @@
 "F230": "constructor gains IUnitReader; passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged",
 "F231": "Shared Mock<IUnitReader> factory answering AllTeams, FindTeam and NamesOf from a team list, for the about 20 test sites where ForecastService and DependencyRefreshReporter now resolve teams only through IUnitReader",
 "F232": "The existing UnitRepositoryDoubles needs a team-repository mock per site; one IUnitReader double over a team list serves every site",
-"F233": "Pinned load shape in S1. The relational contract-shape tests FeatureGraphReaderRelationalTest, FeatureListReaderRelationalTest and ForecastGatherReaderRelationalTest asserted work.Team.Name, and PortfolioCatalogueReaderRelationalTest asserted platform.Teams names. Because S1 drops the FeatureWork-to-Team include on purpose, those rows now pin the leaf unit ids the reader brings (work.TeamId; for the Portfolio catalogue the leaf unit ids of its Features' work), with the same expected Teams expressed as ids. This deliberate change of the pinned shape is the only expected-value change S1 allows; every other existing assertion stays unchanged.",
 "F234": "Contract-shape rows pin the leaf unit ids of the Portfolio's Features' work instead of platform.Teams names, the same expected Teams expressed as ids: a deliberate change of the pinned load shape because the FeatureWork-to-Team include is dropped on purpose; the only expected-value change S1 allows",
 "F235": "Contract-shape rows pin the leaf unit ids the reader brings (work.TeamId) instead of work.Team.Name, the same expected Teams expressed as ids: a deliberate change of the pinned load shape because the FeatureWork-to-Team include is dropped on purpose; the only expected-value change S1 allows",
 "F236": "Gains the Teams it created, so the wall-clock probes and SharedClockBaselineFixture stop reading benchmark.Portfolio.Teams, which S2 deletes",
+"F237": "Leaf unit names. ItemForecast.LeafUnitsWithoutForecast(work) returns leaf unit ids (IReadOnlyList<int>, distinct), not Team objects; Delivery.LeafUnitsWithoutForecast(forecasts) answers the leaf unit ids without a forecast (the shared kernel names no unit and depends on no module); DeliveryWithLikelihoodDto and DeliveryMetricValuesProjector resolve their names with UnitNames. IUnitReader (Organisation contract) gains one batched, owner-worded read NamesOf(IReadOnlyCollection<int> teamIds) returning UnitNames, a new immutable value in Modules/OrganisationSetup/Contracts that maps a leaf unit id to its name and answers the names of a set of ids, distinct and ordered as the DTOs order them today; an id it does not hold is skipped, as a null Team was. UnitReader implements it with one query per call (no N+1). FeatureDto, FeatureListRowDto and DeliveryWithLikelihoodDto take the UnitNames as a constructor or factory argument; each controller (Features, FeatureListRows, Deliveries, DeliveryRules, DeliverySources, PortfolioMetrics, TeamMetrics, TeamFeatureSizeMetrics) and DeliveryMetricValuesProjector asks IUnitReader.NamesOf once per request for the leaf unit ids of the Features it shows. Wire DTO shapes unchanged (TeamsWithoutForecast stays a list of names). Sized by a second scratch compile on 2026-12-07 marking FeatureWork.Team, Feature.Teams, Portfolio.Teams, LeafUnitsWithoutForecast, Delivery.TeamsWithoutForecast and the three DTO entry points [Obsolete]: 66 files (25 production, 41 test); list /home/benjamin/.cache/nwdes/story-6395-s13b/scratch-S1x-errors.txt. Files that use only FeatureWork.Team in arrange stay D9 edits of S2.",
+"F238": "Pinned load shape in S1. The relational contract-shape tests FeatureGraphReaderRelationalTest, FeatureListReaderRelationalTest, ForecastGatherReaderRelationalTest and FeaturesWithReferenceIdsRelationalTest asserted work.Team.Name, and PortfolioCatalogueReaderRelationalTest asserted platform.Teams names. Because S1 drops the FeatureWork-to-Team include on purpose, those rows now pin the leaf unit ids the reader brings (work.TeamId; for the Portfolio catalogue the leaf unit ids of its Features' work), with the same expected Teams expressed as ids. This deliberate change of the pinned shape is the only expected-value change S1 allows; every other existing assertion stays unchanged.",
+"F239": "Test of the DTO that now resolves the names of Delivery.LeafUnitsWithoutForecast with UnitNames; wiring and arrange only, assertions unchanged",
 "F24": "Maintainer 2026-12-05: feature B runs whatever the measured payoff; KPI 13 targets: 0 forecast rows on a Feature load and Portfolio load, warm median at least 20 percent lower on those loads.",
+"F240": "Delivery now answers leaf unit ids; the row composes UnitNames.Of(teams).NamesOf(delivery.LeafUnitsWithoutForecast(forecasts)) in its act line; expected names unchanged",
+"F241": "Reader moves to the leaf unit id; resolves the names of Delivery.LeafUnitsWithoutForecast with the UnitNames it is given, so the wire list of names is unchanged",
+"F242": "Asks IUnitReader.NamesOf for Delivery.LeafUnitsWithoutForecast and passes the UnitNames to the DTOs it builds",
+"F243": "TeamsWithoutForecast(forecasts, UnitNames) becomes LeafUnitsWithoutForecast(forecasts) answering leaf unit ids, so the shared kernel depends on no module",
+"F244": "Publishes the new Contracts value UnitNames: one InPlace entry (OrganisationSetup) in PublishedInPlace, so ContextContractsMembershipArchUnitTest's map matches the compiled published set; no entry removed",
+"F245": "Registers IUnitReader for ForecastService, which now resolves units only through it; wiring only, so RealityCheckAtThePortTest, SeededForecastsStayTheSameTest and ForecastRoundWritesThroughTheStoreRelationalTest run unchanged",
+"F246": "Loose Mock<IUnitReader> now answers NamesOf for the controller under test (a loose mock returns null); arrange and wiring only, assertions unchanged",
+"F247": "Contract-shape row pins the leaf unit id the reader brings (work.TeamId) instead of work.Team.Name, the same expected Team as an id, because S1 drops the FeatureWork-to-Team include on purpose (same pinned-shape change as the four relational reader tests)",
+"F248": "Delivery names no unit. Models/Delivery.cs is shared kernel and may depend on no module (KernelRuleVerdict), so Delivery.TeamsWithoutForecast(forecasts, UnitNames) is replaced by Delivery.LeafUnitsWithoutForecast(IReadOnlyDictionary<int, ItemForecast> forecasts) returning IReadOnlyList<int>: each leaf unit id that has remaining work on one of the Delivery's Features and no forecast, once, in Feature order. Naming stays with UnitNames (Organisation contract): DeliveryWithLikelihoodDto (API) and DeliveryMetricValuesProjector (Promises) call unitNames.NamesOf(delivery.LeafUnitsWithoutForecast(forecasts)), which decides distinct and ordered names. Wire shape unchanged: TeamsWithoutForecast stays a distinct, ordered list of names; the snapshot's TeamsWithoutForecastJson is unchanged.",
 "F25": "Maintainer 2026-12-05: rigor thorough for S2 (B2) and S4 (B4), standard for S1, S3, S5; S10 A (join tables pinned) shipped before B4, so removing Portfolio.Features renames no column.",
 "F26": "Sizes (25 files on Feature.Teams, 26 on Portfolio.Features) are re-checked at the start; before the oracle of each removal slice (S2, S4) the architect removes the navigation in a scratch worktree and declares every file that breaks as a target. The architect may re-cut slices within 5.",
 "F27": "Where S10 A's cross-context navigation rule already lists a removed edge, B removes the entry from that list instead of adding its own rule (one rule per law).",
