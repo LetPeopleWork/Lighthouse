@@ -936,7 +936,9 @@ Any production reader still calling feature.Teams fails the rule naming Type.Mem
 
 ##### Promises
 
-None.
+P1
+
+P3
 
 #### Prefactoring
 
@@ -1708,7 +1710,9 @@ Today FeatureWork.Team is a navigation: the test is RED; a re-mapping that drops
 
 ##### Promises
 
-None.
+P1
+
+P3
 
 #### Prefactoring
 
@@ -2596,7 +2600,9 @@ WorkItemService still reading portfolio.Features fails the rule naming it; RED t
 
 ##### Promises
 
-None.
+P2
+
+P3
 
 #### Prefactoring
 
@@ -3692,7 +3698,11 @@ Today Portfolio.Features is a skip navigation: RED; a dropped navigation that re
 
 ##### Promises
 
-None.
+P2
+
+P3
+
+P4
 
 #### Prefactoring
 
@@ -4454,7 +4464,7 @@ Missing after-run row
 
 ##### Promises
 
-None.
+P5
 
 #### Prefactoring
 

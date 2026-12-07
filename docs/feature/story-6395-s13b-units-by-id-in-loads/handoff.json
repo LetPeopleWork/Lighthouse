@@ -366,6 +366,10 @@
 "public_oracle": {
 "expected": "F153",
 "falsifier": "F154",
+"promises": [
+"P1",
+"P3"
+],
 "stimulus": "F152"
 },
 "records": {
@@ -782,6 +786,10 @@
 "public_oracle": {
 "expected": "F162",
 "falsifier": "F163",
+"promises": [
+"P1",
+"P3"
+],
 "stimulus": "F161"
 },
 "records": {
@@ -1215,6 +1223,10 @@
 "public_oracle": {
 "expected": "F179",
 "falsifier": "F180",
+"promises": [
+"P2",
+"P3"
+],
 "stimulus": "F152"
 },
 "records": {
@@ -1852,6 +1864,11 @@
 "public_oracle": {
 "expected": "F173",
 "falsifier": "F174",
+"promises": [
+"P2",
+"P3",
+"P4"
+],
 "stimulus": "F172"
 },
 "records": {
@@ -2421,6 +2438,9 @@
 "public_oracle": {
 "expected": "F166",
 "falsifier": "F167",
+"promises": [
+"P5"
+],
 "stimulus": "F165"
 },
 "records": {
