@@ -5308,6 +5308,251 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>constructs DependencyRefreshReporter, whose constructor gains IFeatureListReader (measured by the S3 spike compile at 069105a58)
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Feature gains IsHeldBy/IsNoLongerHeldBy so PortfolioController writes the join row from the Feature side without reaching Work Items&#x27; PortfolioFeatures (S3 host decision on Feature.cs).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureListReader.cs</p>
+
+<p>Extend</p>
+
+<pre><code>IFeatureListReader gains the batched FeaturesOfPortfolios read the list endpoints use instead of an N+1 (S3 batched-read decision).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>FeatureRepository implements the batched FeaturesOfPortfolios in one untracked query (S3 batched-read decision).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/IWriteBackTriggerService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>IWriteBackTriggerService&#x27;s two Resolve methods take the Portfolio&#x27;s Features as a second argument, because WriteBackTriggerService may not read them through an 8th constructor parameter (S107) and the Portfolio no longer carries them (S3 signature decision).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/QuietWriteBack/Slice01WriteBackCollectionSpecifications.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test caller of IWriteBackTriggerService&#x27;s Resolve methods: passes the Portfolio&#x27;s Features as the new second argument; a compile-only arrange edit, behaviour asserted unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test caller of IWriteBackTriggerService&#x27;s Resolve methods: passes the Portfolio&#x27;s Features as the new second argument; a compile-only arrange edit, behaviour asserted unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Acceptance recorder/test read a Portfolio&#x27;s Features through portfolio.Features, which the Portfolio load no longer fills; it now asks IFeatureRepository.EveryFeatureOfPortfolio(portfolio.Id) (plus the IFeatureListReader registration where its host needs it); the recorded numbers do not change.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Acceptance recorder/test read a Portfolio&#x27;s Features through portfolio.Features, which the Portfolio load no longer fills; it now asks IFeatureRepository.EveryFeatureOfPortfolio(portfolio.Id) (plus the IFeatureListReader registration where its host needs it); the recorded numbers do not change.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Acceptance recorder/test read a Portfolio&#x27;s Features through portfolio.Features, which the Portfolio load no longer fills; it now asks IFeatureRepository.EveryFeatureOfPortfolio(portfolio.Id) (plus the IFeatureListReader registration where its host needs it); the recorded numbers do not change.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test&#x27;s service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio&#x27;s Features; arrange-only.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeFixture.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test&#x27;s service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio&#x27;s Features; arrange-only.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/RefreshesStayTheSameTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test&#x27;s service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio&#x27;s Features; arrange-only.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test&#x27;s service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio&#x27;s Features; arrange-only.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The Work Items refresh reads back a Portfolio&#x27;s Features through IFeatureRepository.EveryFeatureOfPortfolio instead of portfolio.Features, so the test&#x27;s feature repository double answers that read (HoldsWhatTheRefreshAdds / an EveryFeatureOfPortfolio setup) and the assertion reads the refreshed Feature from what the refresh added; same observation.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/IncrementalSourceCapabilityTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The Work Items refresh reads back a Portfolio&#x27;s Features through IFeatureRepository.EveryFeatureOfPortfolio instead of portfolio.Features, so the test&#x27;s feature repository double answers that read (HoldsWhatTheRefreshAdds / an EveryFeatureOfPortfolio setup) and the assertion reads the refreshed Feature from what the refresh added; same observation.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFetchDecisionTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The Work Items refresh reads back a Portfolio&#x27;s Features through IFeatureRepository.EveryFeatureOfPortfolio instead of portfolio.Features, so the test&#x27;s feature repository double answers that read (HoldsWhatTheRefreshAdds / an EveryFeatureOfPortfolio setup) and the assertion reads the refreshed Feature from what the refresh added; same observation.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ParentFromIssueLinks/Slice02ParentFromLinkSpecifications.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Specification&#x27;s storage double answers EveryFeatureOfPortfolio from what storage holds, and its sizing reads take the Features of the Portfolio from storage instead of Portfolio.Features; same observations.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/PortfolioTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Portfolio.LeafUnitIds goes in S3; its rows now pin Feature.LeafUnitIdsOf over the same Features (the rule moved to Work Items&#x27; Feature side), same expected ids.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureOrderingPolicyChangedForecastTriggerHandlerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Portfolio.LeafUnitIds goes in S3; the arrange now computes the leaf unit ids with Feature.LeafUnitIdsOf(portfolio.Features); arrange-only, assertions unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandlerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Portfolio.LeafUnitIds goes in S3; the arrange now computes the leaf unit ids with Feature.LeafUnitIdsOf(portfolio.Features); arrange-only, assertions unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastDrawCoordinatesTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceCrossTeamDependencyTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceDependencyTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceStartDayTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/MultiTeamJointForecastTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/OnePortfolioForecast.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ForecastRunThatCannotEndTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/RefreshLogKeepsTheSyncModeTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Refresh-log test resolves services from a mocked provider: it now supplies IFeatureListReader (FeaturesHeldByThePortfolios) and IPortfolioRepository.FeatureCountOf, which the refresh path asks instead of portfolio.Features; arrange-only.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Relational test read a Portfolio&#x27;s Features from the Portfolio load, which no longer includes them; it now reads them through FeatureRepository.FeaturesOfPortfolio, same expected names and unit ids.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/FeatureRepositoryDoubles.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Shared Moq helpers for IFeatureRepository gain the EveryFeatureOfPortfolio/FeaturesOfPortfolio answers and HoldsWhatTheRefreshAdds/TheFeaturesAddedFor, so refresh tests read back the Features the refresh added now that the Portfolio no longer carries them.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/FeaturesHeldByThePortfolios.cs</p>
+
+<p>Create</p>
+
+<pre><code>New test double of IFeatureListReader answering FeaturesOfPortfolio and the batched FeaturesOfPortfolios from the Features a test arranged on its Portfolios; the other reads throw NotSupportedException so an unexpected read fails loudly.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Host decision 2: ApplicationEdgesBelowItOrIntoThePlatform list gains Promises.Application -&gt; Services.Interfaces.Repositories.IFeatureListReader (DeliverySourceResolver and DeliveryRuleService read Features through the platform reader).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Host decision 3: PortfolioFeatures, born in Modules/WorkItems/Domain, goes on the Stays list.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Host decision 5: the row &#x27;Completion gives what a portfolio&#x27;s features carried&#x27; takes its item population from IFeatureListReader.FeaturesOfPortfolio instead of PortfolioRepository.GetById(..).Features; checked not a self-comparison (expected side is the seeded rows), so moved, not deleted.
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest.cs</p>
 
 <h4>Verification</h4>
@@ -5357,10 +5602,31 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>S3 leaves Portfolio.UpdateFeatures in place as the arrange-only writer; S4 removes it with the declaration. Portfolio.LeafUnitIds, GetFeaturesToExtrapolate and GetFeaturesToOverrideWithDefaultSize go in S3. Portfolio.Teams stays for S2. Reason: the spike measured 54 test compile errors from removing UpdateFeatures, all arrange edits that D9 already assigns to S4; with it kept, the test project has 62 errors in 26 files.
 </code></pre>
 
-<pre><code>S3 signature changes measured by the spike: PortfolioDto(portfolio, features, ordering, unitNames, readable); PortfolioSettingDto and ToPortfolioSettingDto gain the leaf unit ids before UnitNames (UnitNames keeps no order, so it cannot stand in); DtoExtensions.CreateInvolvedTeamDtos takes the ids; TeamExtensions.CreateTeamDto takes the Features by Portfolio; IDeliveryRuleService.RecomputeRuleBasedDeliveries gains the Portfolio&#x27;s Features. Constructors gain IFeatureListReader: DeliveriesController, DeliveryRulesController, PortfoliosController, TeamController, TeamsController, DeliverySourceResolver, DependencyRefreshReporter, WriteBackTriggerService; PortfolioController gains IFeatureRepository. WriteBackTriggerService then breaks S107 (8 parameters): the crafter passes the Features as an argument of its two Resolve methods instead, or splits it; no suppression.
+<pre><code>S3 signature changes measured by the spike: PortfolioDto(portfolio, features, ordering, unitNames, readable); PortfolioSettingDto and ToPortfolioSettingDto gain the leaf unit ids before UnitNames (UnitNames keeps no order, so it cannot stand in); DtoExtensions.CreateInvolvedTeamDtos takes the ids; TeamExtensions.CreateTeamDto takes the Features by Portfolio. IDeliveryRuleService.RecomputeRuleBasedDeliveries does NOT change (superseded by the host decision on its pinned signature, recorded separately). Constructors gain IFeatureListReader: DeliveriesController, DeliveryRulesController, PortfoliosController, TeamController, TeamsController, DeliverySourceResolver, DeliveryRuleService, DependencyRefreshReporter, WriteBackTriggerService; PortfolioController gains IFeatureRepository. WriteBackTriggerService would then break S107 (8 parameters), so the Features are an argument of its two Resolve methods (IWriteBackTriggerService.ResolveForecastWriteBackForPortfolio and ResolveFeatureWriteBackForPortfolio take (Portfolio, IReadOnlyList&lt;Feature&gt;)); no suppression.
 </code></pre>
 
 <pre><code>S3 list endpoints: PortfoliosController, TeamController and TeamsController need the Features of every Portfolio. The spike reads them one Portfolio at a time (N+1). The crafter adds one batched read to IFeatureListReader (the Features of several Portfolios grouped by Portfolio id, one query) and uses it on those three endpoints. Reason: KPI 13 targets a faster Portfolio load, which an N+1 would undo.
+</code></pre>
+
+<pre><code>Host decision 1: IDeliveryRuleService.RecomputeRuleBasedDeliveries keeps its pinned signature (Portfolio, RecordableDeliveries). DeliveryRuleService reads the Portfolio&#x27;s Features itself through IFeatureListReader.FeaturesOfPortfolio, injected in its constructor. DeliveryRuleServiceApiPreservationTest (the ADR-012 pin) stays unchanged and no ADR changes. Reason: the pin exists so callers of the rule service do not change shape; the Features the method needs are reachable from the Portfolio id through the platform reader, so widening the public signature buys nothing and would need an ADR amendment. Supersedes the spike-measured re-size &#x27;RecomputeRuleBasedDeliveries gains the Portfolio&#x27;s Features&#x27;.
+</code></pre>
+
+<pre><code>Host decision 2: PromisesModuleBoundariesArchUnitTest&#x27;s ApplicationEdgesBelowItOrIntoThePlatform list gains the edge Promises.Application -&gt; Lighthouse.Backend.Services.Interfaces.Repositories.IFeatureListReader (DeliverySourceResolver and DeliveryRuleService now read the Features of a Portfolio through the platform reader instead of the Portfolio.Features navigation). The rule file is an S3 target; the list grows only by the edge(s) the rule&#x27;s own failure names, since the rule compares its inline list with the compiled code both ways. Reason: the edge points into the platform reader, which the rule&#x27;s list already admits as a category; it replaces a navigation into Work Items&#x27; graph, so no boundary is widened.
+</code></pre>
+
+<pre><code>Host decision 3: WorkItemsMembershipArchUnitTest lists PortfolioFeatures on its Stays list. Reason: PortfolioFeatures is born in Modules/WorkItems/Domain (it holds Work Items&#x27; rules over a Portfolio&#x27;s Features), so it is a Work Items type that stays there, and the rule demands every Work Items type in the compiled code be listed to move or to stay. The rule file is an S3 target.
+</code></pre>
+
+<pre><code>Host decision 4: ForecastUpdaterTest.Update_ShouldResolveWriteBackAgainstTheMappingsAndForecastsStoredAfterTheRound asserts on the Features passed as the Resolve argument (exactly the stored Feature) instead of resolved.Features. Same meaning: the write-back is resolved against the Feature as stored after the round; the Features no longer travel on the Portfolio but as the new second argument of IWriteBackTriggerService.ResolveForecastWriteBackForPortfolio. The test file is already an S3 target.
+</code></pre>
+
+<pre><code>Host decision 5: ItemForecastReaderRelationalTest row &#x27;Completion gives what a portfolio&#x27;s features carried&#x27; moves its reference read from PortfolioRepository.GetById(..).Features (empty in S3, because the Portfolio load no longer includes its Features) to IFeatureListReader.FeaturesOfPortfolio(portfolioId) on FeatureRepository. CHECK done by reading the test: the reference read only chooses WHICH items are compared; each compared item&#x27;s answer from the reader under test (IItemForecastReader.ForecastsOf with the Completion choice) is checked against TheRowsSeededFor, the rows the test seeded itself. So the row never compares a read with itself, and it stays (MOVE, not DELETE). It keeps a case no other row pins: Completion over all four seeded items (the delivery row covers Completion over two items, the list row covers the four items with another choice). The test file becomes an S3 target (it was S2 and S4).
+</code></pre>
+
+<pre><code>Models/Feature.cs gains IsHeldBy(Portfolio) and IsNoLongerHeldBy(Portfolio), which write the Portfolio-Feature join row from the Feature side (add when absent, remove by Portfolio id). Reason: PortfolioController&#x27;s settings save releases Features from a Portfolio; through these two methods it does so on the Feature itself and need not reach PortfolioFeatures in Modules/WorkItems/Domain, which the outside-types-reaching-the-domain rules forbid an API controller to use. PortfolioFeatures.Replace stays the Work Items owner of replacing a Portfolio&#x27;s whole set.
+</code></pre>
+
+<pre><code>Batched read realised (refines the S3 list-endpoint decision): IFeatureListReader gains FeaturesOfPortfolios(IReadOnlyCollection&lt;int&gt; portfolioIds) returning IReadOnlyDictionary&lt;int, IReadOnlyList&lt;Feature&gt;&gt;, every asked id a key (empty list when none), each group read as FeaturesOfPortfolio reads it, untracked; FeatureRepository implements it with one query; the test double TestDoubles/FeaturesHeldByThePortfolios answers it per id. Used by PortfoliosController, TeamController and TeamsController so a list endpoint makes no N+1 Feature read.
 </code></pre>
 
 <h5>Constraints</h5>
@@ -5891,6 +6157,321 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Test or helper of a moved reader; arrange and construction only, assertions unchanged
 </code></pre>
 
+<p>Feature</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Feature gains IsHeldBy/IsNoLongerHeldBy so PortfolioController writes the join row from the Feature side without reaching Work Items&#x27; PortfolioFeatures (S3 host decision on Feature.cs).
+</code></pre>
+
+<p>IFeatureListReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureListReader.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>IFeatureListReader gains the batched FeaturesOfPortfolios read the list endpoints use instead of an N+1 (S3 batched-read decision).
+</code></pre>
+
+<p>FeatureRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>FeatureRepository implements the batched FeaturesOfPortfolios in one untracked query (S3 batched-read decision).
+</code></pre>
+
+<p>IWriteBackTriggerService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/IWriteBackTriggerService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>IWriteBackTriggerService&#x27;s two Resolve methods take the Portfolio&#x27;s Features as a second argument, because WriteBackTriggerService may not read them through an 8th constructor parameter (S107) and the Portfolio no longer carries them (S3 signature decision).
+</code></pre>
+
+<p>Slice01WriteBackCollectionTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/QuietWriteBack/Slice01WriteBackCollectionSpecifications.cs:18</p>
+
+<p>Extend</p>
+
+<pre><code>Test caller of IWriteBackTriggerService&#x27;s Resolve methods: passes the Portfolio&#x27;s Features as the new second argument; a compile-only arrange edit, behaviour asserted unchanged.
+</code></pre>
+
+<p>RecurringBlackoutRulesWriteBackIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test caller of IWriteBackTriggerService&#x27;s Resolve methods: passes the Portfolio&#x27;s Features as the new second argument; a compile-only arrange edit, behaviour asserted unchanged.
+</code></pre>
+
+<p>LeafCapacityInForecastingTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Acceptance recorder/test read a Portfolio&#x27;s Features through portfolio.Features, which the Portfolio load no longer fills; it now asks IFeatureRepository.EveryFeatureOfPortfolio(portfolio.Id) (plus the IFeatureListReader registration where its host needs it); the recorded numbers do not change.
+</code></pre>
+
+<p>OneRefreshPerUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Acceptance recorder/test read a Portfolio&#x27;s Features through portfolio.Features, which the Portfolio load no longer fills; it now asks IFeatureRepository.EveryFeatureOfPortfolio(portfolio.Id) (plus the IFeatureListReader registration where its host needs it); the recorded numbers do not change.
+</code></pre>
+
+<p>UnitNumbersRecorder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Acceptance recorder/test read a Portfolio&#x27;s Features through portfolio.Features, which the Portfolio load no longer fills; it now asks IFeatureRepository.EveryFeatureOfPortfolio(portfolio.Id) (plus the IFeatureListReader registration where its host needs it); the recorded numbers do not change.
+</code></pre>
+
+<p>UnitReadsItsSubsetTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test&#x27;s service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio&#x27;s Features; arrange-only.
+</code></pre>
+
+<p>UpgradeFixture</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeFixture.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test&#x27;s service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio&#x27;s Features; arrange-only.
+</code></pre>
+
+<p>RefreshesStayTheSameTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/RefreshesStayTheSameTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test&#x27;s service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio&#x27;s Features; arrange-only.
+</code></pre>
+
+<p>TeamMetricsFollowTheTeamRefreshTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test&#x27;s service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio&#x27;s Features; arrange-only.
+</code></pre>
+
+<p>FeatureHasNoChildWorkItemsYetTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>The Work Items refresh reads back a Portfolio&#x27;s Features through IFeatureRepository.EveryFeatureOfPortfolio instead of portfolio.Features, so the test&#x27;s feature repository double answers that read (HoldsWhatTheRefreshAdds / an EveryFeatureOfPortfolio setup) and the assertion reads the refreshed Feature from what the refresh added; same observation.
+</code></pre>
+
+<p>IncrementalSourceCapabilityTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/IncrementalSourceCapabilityTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>The Work Items refresh reads back a Portfolio&#x27;s Features through IFeatureRepository.EveryFeatureOfPortfolio instead of portfolio.Features, so the test&#x27;s feature repository double answers that read (HoldsWhatTheRefreshAdds / an EveryFeatureOfPortfolio setup) and the assertion reads the refreshed Feature from what the refresh added; same observation.
+</code></pre>
+
+<p>WorkItemServiceFetchDecisionTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFetchDecisionTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>The Work Items refresh reads back a Portfolio&#x27;s Features through IFeatureRepository.EveryFeatureOfPortfolio instead of portfolio.Features, so the test&#x27;s feature repository double answers that read (HoldsWhatTheRefreshAdds / an EveryFeatureOfPortfolio setup) and the assertion reads the refreshed Feature from what the refresh added; same observation.
+</code></pre>
+
+<p>Slice02ParentFromLinkTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ParentFromIssueLinks/Slice02ParentFromLinkSpecifications.cs:32</p>
+
+<p>Extend</p>
+
+<pre><code>Specification&#x27;s storage double answers EveryFeatureOfPortfolio from what storage holds, and its sizing reads take the Features of the Portfolio from storage instead of Portfolio.Features; same observations.
+</code></pre>
+
+<p>PortfolioTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/PortfolioTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Portfolio.LeafUnitIds goes in S3; its rows now pin Feature.LeafUnitIdsOf over the same Features (the rule moved to Work Items&#x27; Feature side), same expected ids.
+</code></pre>
+
+<p>FeatureOrderingPolicyChangedForecastTriggerHandlerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureOrderingPolicyChangedForecastTriggerHandlerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Portfolio.LeafUnitIds goes in S3; the arrange now computes the leaf unit ids with Feature.LeafUnitIdsOf(portfolio.Features); arrange-only, assertions unchanged.
+</code></pre>
+
+<p>FeatureRankChangedForecastTriggerHandlerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandlerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Portfolio.LeafUnitIds goes in S3; the arrange now computes the leaf unit ids with Feature.LeafUnitIdsOf(portfolio.Features); arrange-only, assertions unchanged.
+</code></pre>
+
+<p>ForecastDrawCoordinatesTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastDrawCoordinatesTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>ForecastServiceCrossTeamDependencyTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceCrossTeamDependencyTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>ForecastServiceDependencyTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceDependencyTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>ForecastServiceStartDayTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceStartDayTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>ForecastServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>MultiTeamJointForecastTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/MultiTeamJointForecastTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>OnePortfolioForecast</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/OnePortfolioForecast.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>ForecastRunThatCannotEndTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ForecastRunThatCannotEndTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>RefreshLogKeepsTheSyncModeTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/RefreshLogKeepsTheSyncModeTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Refresh-log test resolves services from a mocked provider: it now supplies IFeatureListReader (FeaturesHeldByThePortfolios) and IPortfolioRepository.FeatureCountOf, which the refresh path asks instead of portfolio.Features; arrange-only.
+</code></pre>
+
+<p>PortfolioCatalogueReaderRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Relational test read a Portfolio&#x27;s Features from the Portfolio load, which no longer includes them; it now reads them through FeatureRepository.FeaturesOfPortfolio, same expected names and unit ids.
+</code></pre>
+
+<p>FeatureRepositoryDoubles</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/FeatureRepositoryDoubles.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Shared Moq helpers for IFeatureRepository gain the EveryFeatureOfPortfolio/FeaturesOfPortfolio answers and HoldsWhatTheRefreshAdds/TheFeaturesAddedFor, so refresh tests read back the Features the refresh added now that the Portfolio no longer carries them.
+</code></pre>
+
+<p>FeaturesHeldByThePortfolios</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/FeaturesHeldByThePortfolios.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New test double of IFeatureListReader answering FeaturesOfPortfolio and the batched FeaturesOfPortfolios from the Features a test arranged on its Portfolios; the other reads throw NotSupportedException so an unexpected read fails loudly.
+</code></pre>
+
+<p>PromisesModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesModuleBoundariesArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Host decision 2: ApplicationEdgesBelowItOrIntoThePlatform list gains Promises.Application -&gt; Services.Interfaces.Repositories.IFeatureListReader (DeliverySourceResolver and DeliveryRuleService read Features through the platform reader).
+</code></pre>
+
+<p>WorkItemsMembershipArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Host decision 3: PortfolioFeatures, born in Modules/WorkItems/Domain, goes on the Stays list.
+</code></pre>
+
+<p>ItemForecastReaderRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Host decision 5: the row &#x27;Completion gives what a portfolio&#x27;s features carried&#x27; takes its item population from IFeatureListReader.FeaturesOfPortfolio instead of PortfolioRepository.GetById(..).Features; checked not a self-comparison (expected side is the seeded rows), so moved, not deleted.
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>test</p>
@@ -6413,6 +6994,321 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Changed</p>
 
 <pre><code>constructs DependencyRefreshReporter, whose constructor gains IFeatureListReader (measured by the S3 spike compile at 069105a58)
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Feature gains IsHeldBy/IsNoLongerHeldBy so PortfolioController writes the join row from the Feature side without reaching Work Items&#x27; PortfolioFeatures (S3 host decision on Feature.cs).
+</code></pre>
+
+<p>interface</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureListReader.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>IFeatureListReader gains the batched FeaturesOfPortfolios read the list endpoints use instead of an N+1 (S3 batched-read decision).
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>FeatureRepository implements the batched FeaturesOfPortfolios in one untracked query (S3 batched-read decision).
+</code></pre>
+
+<p>interface</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/IWriteBackTriggerService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>IWriteBackTriggerService&#x27;s two Resolve methods take the Portfolio&#x27;s Features as a second argument, because WriteBackTriggerService may not read them through an 8th constructor parameter (S107) and the Portfolio no longer carries them (S3 signature decision).
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/QuietWriteBack/Slice01WriteBackCollectionSpecifications.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test caller of IWriteBackTriggerService&#x27;s Resolve methods: passes the Portfolio&#x27;s Features as the new second argument; a compile-only arrange edit, behaviour asserted unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test caller of IWriteBackTriggerService&#x27;s Resolve methods: passes the Portfolio&#x27;s Features as the new second argument; a compile-only arrange edit, behaviour asserted unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Acceptance recorder/test read a Portfolio&#x27;s Features through portfolio.Features, which the Portfolio load no longer fills; it now asks IFeatureRepository.EveryFeatureOfPortfolio(portfolio.Id) (plus the IFeatureListReader registration where its host needs it); the recorded numbers do not change.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Acceptance recorder/test read a Portfolio&#x27;s Features through portfolio.Features, which the Portfolio load no longer fills; it now asks IFeatureRepository.EveryFeatureOfPortfolio(portfolio.Id) (plus the IFeatureListReader registration where its host needs it); the recorded numbers do not change.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Acceptance recorder/test read a Portfolio&#x27;s Features through portfolio.Features, which the Portfolio load no longer fills; it now asks IFeatureRepository.EveryFeatureOfPortfolio(portfolio.Id) (plus the IFeatureListReader registration where its host needs it); the recorded numbers do not change.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test&#x27;s service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio&#x27;s Features; arrange-only.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeFixture.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test&#x27;s service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio&#x27;s Features; arrange-only.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/RefreshesStayTheSameTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test&#x27;s service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio&#x27;s Features; arrange-only.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test&#x27;s service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio&#x27;s Features; arrange-only.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>The Work Items refresh reads back a Portfolio&#x27;s Features through IFeatureRepository.EveryFeatureOfPortfolio instead of portfolio.Features, so the test&#x27;s feature repository double answers that read (HoldsWhatTheRefreshAdds / an EveryFeatureOfPortfolio setup) and the assertion reads the refreshed Feature from what the refresh added; same observation.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/IncrementalSourceCapabilityTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>The Work Items refresh reads back a Portfolio&#x27;s Features through IFeatureRepository.EveryFeatureOfPortfolio instead of portfolio.Features, so the test&#x27;s feature repository double answers that read (HoldsWhatTheRefreshAdds / an EveryFeatureOfPortfolio setup) and the assertion reads the refreshed Feature from what the refresh added; same observation.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFetchDecisionTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>The Work Items refresh reads back a Portfolio&#x27;s Features through IFeatureRepository.EveryFeatureOfPortfolio instead of portfolio.Features, so the test&#x27;s feature repository double answers that read (HoldsWhatTheRefreshAdds / an EveryFeatureOfPortfolio setup) and the assertion reads the refreshed Feature from what the refresh added; same observation.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ParentFromIssueLinks/Slice02ParentFromLinkSpecifications.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Specification&#x27;s storage double answers EveryFeatureOfPortfolio from what storage holds, and its sizing reads take the Features of the Portfolio from storage instead of Portfolio.Features; same observations.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/PortfolioTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Portfolio.LeafUnitIds goes in S3; its rows now pin Feature.LeafUnitIdsOf over the same Features (the rule moved to Work Items&#x27; Feature side), same expected ids.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureOrderingPolicyChangedForecastTriggerHandlerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Portfolio.LeafUnitIds goes in S3; the arrange now computes the leaf unit ids with Feature.LeafUnitIdsOf(portfolio.Features); arrange-only, assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandlerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Portfolio.LeafUnitIds goes in S3; the arrange now computes the leaf unit ids with Feature.LeafUnitIdsOf(portfolio.Features); arrange-only, assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastDrawCoordinatesTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceCrossTeamDependencyTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceDependencyTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceStartDayTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/MultiTeamJointForecastTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/OnePortfolioForecast.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ForecastRunThatCannotEndTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Forecasting unit test: the forecast service now reads a Portfolio&#x27;s Features through IFeatureListReader.FeaturesOfPortfolio, so the feature repository mock answers that read with the Features the test arranged on the Portfolio; arrange-only, assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/RefreshLogKeepsTheSyncModeTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Refresh-log test resolves services from a mocked provider: it now supplies IFeatureListReader (FeaturesHeldByThePortfolios) and IPortfolioRepository.FeatureCountOf, which the refresh path asks instead of portfolio.Features; arrange-only.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Relational test read a Portfolio&#x27;s Features from the Portfolio load, which no longer includes them; it now reads them through FeatureRepository.FeaturesOfPortfolio, same expected names and unit ids.
+</code></pre>
+
+<p>test-helper</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/FeatureRepositoryDoubles.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Shared Moq helpers for IFeatureRepository gain the EveryFeatureOfPortfolio/FeaturesOfPortfolio answers and HoldsWhatTheRefreshAdds/TheFeaturesAddedFor, so refresh tests read back the Features the refresh added now that the Portfolio no longer carries them.
+</code></pre>
+
+<p>test-helper</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/FeaturesHeldByThePortfolios.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New test double of IFeatureListReader answering FeaturesOfPortfolio and the batched FeaturesOfPortfolios from the Features a test arranged on its Portfolios; the other reads throw NotSupportedException so an unexpected read fails loudly.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesModuleBoundariesArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Host decision 2: ApplicationEdgesBelowItOrIntoThePlatform list gains Promises.Application -&gt; Services.Interfaces.Repositories.IFeatureListReader (DeliverySourceResolver and DeliveryRuleService read Features through the platform reader).
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Host decision 3: PortfolioFeatures, born in Modules/WorkItems/Domain, goes on the Stays list.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Host decision 5: the row &#x27;Completion gives what a portfolio&#x27;s features carried&#x27; takes its item population from IFeatureListReader.FeaturesOfPortfolio instead of PortfolioRepository.GetById(..).Features; checked not a self-comparison (expected side is the seeded rows), so moved, not deleted.
 </code></pre>
 
 <h5>Agreement</h5>
