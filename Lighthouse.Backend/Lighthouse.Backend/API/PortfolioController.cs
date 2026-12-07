@@ -51,14 +51,14 @@ namespace Lighthouse.Backend.API
         {
             return await ReadPortfolio(portfolioId, async portfolio =>
             {
-                var teamIds = portfolio.Teams.Select(t => t.Id).ToArray();
+                var teamIds = portfolio.LeafUnitIds.ToArray();
                 var readableTeamIds = await rbacAdministrationService
                     .GetReadableTeamIdsAsync(User, teamIds, HttpContext?.RequestAborted ?? default)
                     .ConfigureAwait(false);
                 var readableTeamIdSet = (readableTeamIds ?? teamIds)
                     .ToHashSet();
 
-                return new PortfolioDto(portfolio, featureOrdering, readableTeamIdSet);
+                return new PortfolioDto(portfolio, featureOrdering, readableTeamIdSet, unitReader.NamesOf(teamIds));
             });
         }
 
@@ -183,7 +183,7 @@ namespace Lighthouse.Backend.API
         private ActionResult<PortfolioSettingDto> AnswerTo(UnitSaveOutcome outcome, Portfolio? savedPortfolio, DefaultSizeGuessValues sizeGuess) => outcome switch
         {
             UnitSaveOutcome.ItemTypeNotMapped refused => this.ItemTypeNotOnLevel(UnitRefusals.PortfolioItemTypeNotOnLevel, refused),
-            UnitSaveOutcome.UnitSaved when savedPortfolio is not null => Ok(savedPortfolio.ToPortfolioSettingDto(sizeGuess)),
+            UnitSaveOutcome.UnitSaved when savedPortfolio is not null => Ok(savedPortfolio.ToPortfolioSettingDto(sizeGuess, null, unitReader.NamesOf(savedPortfolio.LeafUnitIds.ToArray()))),
             UnitSaveOutcome.ChangedMeanwhile => this.SavedByAnotherMeanwhile(),
             _ => NotFound(),
         };
@@ -216,7 +216,7 @@ namespace Lighthouse.Backend.API
         {
             return await ReadPortfolio(portfolioId, async portfolio =>
             {
-                var relatedTeamIds = portfolio.Teams.Select(t => t.Id);
+                var relatedTeamIds = portfolio.LeafUnitIds.AsEnumerable();
                 if (portfolio.OwningTeam is not null)
                 {
                     relatedTeamIds = relatedTeamIds.Append(portfolio.OwningTeam.Id);
@@ -231,7 +231,7 @@ namespace Lighthouse.Backend.API
                     .ToHashSet();
 
                 var sizeGuess = await defaultSizeGuessStore.For(UnitId.ForPortfolio(portfolio.Id), HttpContext?.RequestAborted ?? default);
-                var portfolioSettingDto = portfolio.ToPortfolioSettingDto(sizeGuess, readableTeamIdSet);
+                var portfolioSettingDto = portfolio.ToPortfolioSettingDto(sizeGuess, readableTeamIdSet, unitReader.NamesOf(portfolio.LeafUnitIds.ToArray()));
                 portfolioSettingDto.BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(portfolio);
                 return portfolioSettingDto;
             });

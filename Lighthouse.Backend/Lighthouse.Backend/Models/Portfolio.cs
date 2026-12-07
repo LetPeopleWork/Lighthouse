@@ -8,6 +8,9 @@ namespace Lighthouse.Backend.Models
 
         public override List<string> WorkItemTypes { get; set; } = ["Epic"];
 
+        /// <summary>The leaf units that hold work under this Portfolio's Features, each once, in the order the work lists them.</summary>
+        public IReadOnlyList<int> LeafUnitIds => [.. Features.SelectMany(f => f.FeatureWork).Select(fw => fw.TeamId).Distinct()];
+
         public List<Team> Teams => GetTeams();
 
         public List<Feature> Features { get; } = [];

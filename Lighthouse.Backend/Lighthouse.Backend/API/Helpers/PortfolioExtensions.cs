@@ -8,8 +8,8 @@ namespace Lighthouse.Backend.API.Helpers
 {
     public static class PortfolioExtensions
     {
-        public static PortfolioSettingDto ToPortfolioSettingDto(this Portfolio portfolio, DefaultSizeGuessValues sizeGuess, ISet<int>? readableTeamIds = null)
-            => new(portfolio, readableTeamIds)
+        public static PortfolioSettingDto ToPortfolioSettingDto(this Portfolio portfolio, DefaultSizeGuessValues sizeGuess, ISet<int>? readableTeamIds = null, UnitNames? unitNames = null)
+            => new(portfolio, readableTeamIds, unitNames)
             {
                 DefaultAmountOfWorkItemsPerFeature = sizeGuess.DefaultAmountOfWorkItemsPerFeature,
                 UsePercentileToCalculateDefaultAmountOfWorkItems = sizeGuess.UsePercentileToCalculateDefaultAmountOfWorkItems,

@@ -811,7 +811,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 return;
             }
 
-            var involvedTeams = portfolio.Teams.ToList();
+            var involvedTeamIds = portfolio.LeafUnitIds;
+            var involvedTeams = unitReader.AllTeams().Where(team => involvedTeamIds.Contains(team.Id)).ToList();
 
             var owningTeams = involvedTeams.Count > 0
                 ? involvedTeams

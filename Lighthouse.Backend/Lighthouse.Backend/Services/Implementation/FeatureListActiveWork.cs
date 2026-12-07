@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Modules.Access.Application;
@@ -15,14 +16,16 @@ namespace Lighthouse.Backend.Services.Implementation
     public class FeatureListActiveWork(
         ITeamMetricsService teamMetricsService,
         IRbacAdministrationService rbacAdministrationService,
-        ILighthouseClock clock)
+        ILighthouseClock clock,
+        IUnitReader unitReader)
     {
         public async Task<List<TeamAtWork>> Of(
             ClaimsPrincipal user, IReadOnlyCollection<Feature> features, CancellationToken cancellationToken)
         {
-            var involved = features
-                .SelectMany(feature => feature.Teams)
-                .DistinctBy(team => team.Id)
+            var teamsById = unitReader.AllTeams().ToDictionary(team => team.Id);
+            var involved = Feature.LeafUnitIdsOf(features)
+                .Select(teamId => teamsById.GetValueOrDefault(teamId))
+                .OfType<Team>()
                 .ToList();
 
             var readable = await rbacAdministrationService

@@ -78,6 +78,14 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 .OrderBy(team => team.Id)
                 .Select(team => new UnitNameAndCutoff(UnitId.ForTeam(team.Id), team.Name, team.DoneItemsCutoffDays))];
 
+        public virtual UnitNames NamesOf(IReadOnlyCollection<int> teamIds)
+            => teamIds.Count == 0
+                ? UnitNames.None
+                : new UnitNames(GetAllByPredicate(team => teamIds.Contains(team.Id))
+                    .AsNoTracking()
+                    .Select(team => new { team.Id, team.Name })
+                    .ToDictionary(team => team.Id, team => team.Name));
+
         public int Count() => GetAllByPredicate(_ => true).Count();
 
         public virtual IReadOnlyList<Team> AllWithoutIncludes() => [.. GetAllByPredicate(_ => true)];

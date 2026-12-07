@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using Lighthouse.Backend.Models.DeliverySources;
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Models
 {
@@ -66,11 +67,9 @@ namespace Lighthouse.Backend.Models
 
         // Named here rather than at each reader, so what an archived Delivery says about a team it
         // was waiting on is the same sentence a live one says.
-        public IEnumerable<string> TeamsWithoutForecast(IReadOnlyDictionary<int, ItemForecast> forecasts) => features
-            .SelectMany(feature => ItemForecast.Of(forecasts, feature.Id).LeafUnitsWithoutForecast(feature.FeatureWork))
-            .Select(team => team.Name)
-            .Distinct()
-            .Order();
+        public IEnumerable<string> TeamsWithoutForecast(IReadOnlyDictionary<int, ItemForecast> forecasts, UnitNames unitNames)
+            => unitNames.NamesOf(features
+                .SelectMany(feature => ItemForecast.Of(forecasts, feature.Id).LeafUnitsWithoutForecast(feature.FeatureWork)));
 
 #pragma warning disable S2292 // An auto-property is exactly what these must not be: the field has to be reachable from the methods that refuse when the Delivery is archived, while callers may only set it as the Delivery is created.
         public DeliverySelectionMode SelectionMode { get => selectionMode; init => selectionMode = value; }

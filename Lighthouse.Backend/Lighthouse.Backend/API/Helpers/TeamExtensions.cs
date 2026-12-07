@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.API.Helpers
             {
                 var teamDto = new TeamDto(team, today);
 
-                var portfolios = allPortfolios.Where(p => p.Teams.Any(t => t.Id == team.Id));
+                var portfolios = allPortfolios.Where(p => p.LeafUnitIds.Contains(team.Id));
                 if (readablePortfolioIds is not null)
                 {
                     portfolios = portfolios.Where(p => readablePortfolioIds.Contains(p.Id));

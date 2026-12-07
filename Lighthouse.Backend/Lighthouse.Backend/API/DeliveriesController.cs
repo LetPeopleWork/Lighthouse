@@ -63,8 +63,9 @@ namespace Lighthouse.Backend.API
         {
             var forecasts = await ForecastsOfTheFeaturesOf(deliveries);
             var blackoutPeriods = deliveryMetricValuesProjector.BlackoutPeriodsFor(deliveries, forecasts, clock.Today);
+            var unitNames = units.NamesOf(Feature.LeafUnitIdsOf(deliveries.SelectMany(delivery => delivery.Features)));
             var deliveryDtos = deliveries
-                .Select(delivery => DeliveryWithLikelihoodDto.FromDelivery(delivery, forecasts, clock.Today, blackoutPeriods))
+                .Select(delivery => DeliveryWithLikelihoodDto.FromDelivery(delivery, forecasts, clock.Today, blackoutPeriods, unitNames))
                 .ToList();
 
             var snapshotCounts = deliveryMetricSnapshotRepository.GetSnapshotCountsByDelivery(deliveryDtos.Select(d => d.Id));

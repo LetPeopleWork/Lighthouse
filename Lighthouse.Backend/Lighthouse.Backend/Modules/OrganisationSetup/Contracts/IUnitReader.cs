@@ -52,6 +52,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         /// <summary>The name and done-items cutoff of every Team, then of every Portfolio, in number order, read as a few columns.</summary>
         IReadOnlyList<UnitNameAndCutoff> AllUnitNamesAndCutoffs();
 
+        /// <summary>The names of the Teams with these ids, read in one query and untracked. An id no Team holds is left out.</summary>
+        UnitNames NamesOf(IReadOnlyCollection<int> teamIds);
+
         /// <summary>Every Team and every Portfolio as a bare row, tracked and without its graph.</summary>
         IReadOnlyList<WorkTrackingSystemOptionsOwner> AllUnits();
     }

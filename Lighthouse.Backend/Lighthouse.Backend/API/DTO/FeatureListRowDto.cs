@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.API.DTO
@@ -20,6 +21,7 @@ namespace Lighthouse.Backend.API.DTO
             ILighthouseClock clock,
             IReadOnlyList<BlackoutPeriod> blackoutPeriods,
             bool isBlocked,
+            UnitNames unitNames,
             ISet<int> readablePortfolioIds)
             : base(feature, clock, isBlocked, [], null)
         {
@@ -30,7 +32,7 @@ namespace Lighthouse.Backend.API.DTO
             OwningTeam = feature.OwningTeam;
 
             var teamsWithoutForecast = forecast.LeafUnitsWithoutForecast(feature.FeatureWork).ToList();
-            TeamsWithoutForecast.AddRange(teamsWithoutForecast.Select(team => team.Name).Distinct().Order());
+            TeamsWithoutForecast.AddRange(unitNames.NamesOf(teamsWithoutForecast));
 
             if (teamsWithoutForecast.Count == 0)
             {

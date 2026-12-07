@@ -14,7 +14,8 @@ namespace Lighthouse.Backend.API
         IBlackoutPeriodService blackoutPeriodService,
         IBlockedItemService blockedItemService,
         ILighthouseClock clock,
-        IItemForecastReader itemForecasts)
+        IItemForecastReader itemForecasts,
+        IUnitReader unitReader)
     {
         public async Task<FeatureListDto> Of(FeatureListRead read)
         {
@@ -34,15 +35,17 @@ namespace Lighthouse.Backend.API
             var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
                 forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
 
-            return [.. read.Features.Select(feature => ARow(feature, forecasts[feature.Id], blackoutPeriods, read))];
+            var unitNames = unitReader.NamesOf(Feature.LeafUnitIdsOf(read.Features));
+
+            return [.. read.Features.Select(feature => ARow(feature, forecasts[feature.Id], blackoutPeriods, unitNames, read))];
         }
 
-        private FeatureListRowDto ARow(Feature feature, ItemForecast forecast, IReadOnlyList<BlackoutPeriod> blackoutPeriods, FeatureListRead read)
+        private FeatureListRowDto ARow(Feature feature, ItemForecast forecast, IReadOnlyList<BlackoutPeriod> blackoutPeriods, UnitNames unitNames, FeatureListRead read)
         {
             var isBlocked = feature.Portfolios.Any(portfolio => blockedItemService.IsBlocked(feature, portfolio));
             var verdict = read.Verdicts[feature.Id];
 
-            var row = new FeatureListRowDto(feature, forecast, clock, blackoutPeriods, isBlocked, read.ReadablePortfolioIds)
+            var row = new FeatureListRowDto(feature, forecast, clock, blackoutPeriods, isBlocked, unitNames, read.ReadablePortfolioIds)
             {
                 // Null only if the Feature was deleted between the row read and the position read.
                 Position = read.Positions.TryGetValue(feature.Id, out var position) ? position : null,

@@ -72,11 +72,17 @@ namespace Lighthouse.Backend.Models.Forecast
 
         /// <summary>What the simulation expects of one contributing team, or nothing if it has no answer.</summary>
         public StartForecast? StartForecastFor(Team team)
-            => SomethingToSay(startRows.Find(forecast => forecast.TeamId == team.Id));
+            => StartForecastFor(team.Id);
+
+        public StartForecast? StartForecastFor(int teamId)
+            => SomethingToSay(startRows.Find(forecast => forecast.TeamId == teamId));
 
         /// <summary>What the simulation expects of one contributing team's completion, mirroring the above.</summary>
         public WhenForecast? CompletionForecastFor(Team team)
-            => SomethingToSay(completionRows.Find(forecast => IsRowOfTeam(forecast, team.Id)));
+            => CompletionForecastFor(team.Id);
+
+        public WhenForecast? CompletionForecastFor(int teamId)
+            => SomethingToSay(completionRows.Find(forecast => IsRowOfTeam(forecast, teamId)));
 
         public bool HasForecastRowFor(FeatureWork work)
             => completionRows.Exists(forecast => IsRowOfTeam(forecast, work.TeamId));
@@ -85,7 +91,7 @@ namespace Lighthouse.Backend.Models.Forecast
         /// The contributing teams that must still finish but have no honest completion distribution. An item with no
         /// remaining work is exempt - it carries a day-0 sentinel with no trials, which is a fact, not a forecast.
         /// </summary>
-        public IEnumerable<Team> LeafUnitsWithoutForecast(IReadOnlyCollection<FeatureWork> work)
+        public IReadOnlyList<int> LeafUnitsWithoutForecast(IReadOnlyCollection<FeatureWork> work)
         {
             if (work.Sum(unit => unit.RemainingWorkItems) <= 0)
             {
@@ -94,21 +100,20 @@ namespace Lighthouse.Backend.Models.Forecast
 
             var withoutThroughput = completionRows
                 .Where(forecast => forecast.TotalTrials == 0)
-                .Select(forecast => work.Select(unit => unit.Team).FirstOrDefault(team => team.Id == forecast.TeamId));
+                .Select(forecast => work.FirstOrDefault(unit => unit.TeamId == forecast.TeamId))
+                .OfType<FeatureWork>();
 
             // A pair added by work-item sync after the last forecast run has no row at all, which
             // is strictly worse than a zero-trial one - nothing has been simulated for it.
             var withoutAnyRow = work
                 .Where(unit => unit.RemainingWorkItems > 0)
-                .Where(unit => !HasForecastRowFor(unit))
-                .Select(unit => unit.Team);
+                .Where(unit => !HasForecastRowFor(unit));
 
-            // Distinct at the source: both clauses can name the same team.
-            return withoutThroughput
+            // Distinct at the source: both clauses can name the same unit.
+            return [.. withoutThroughput
                 .Concat(withoutAnyRow)
-                .Where(team => team is not null)
-                .Select(team => team!)
-                .Distinct();
+                .Select(unit => unit.TeamId)
+                .Distinct()];
         }
 
         /// <summary>A forecast is current state, so a run replaces the completion rows in full.</summary>
@@ -149,7 +154,7 @@ namespace Lighthouse.Backend.Models.Forecast
 
         /// <summary>Whether every contributing team that must still finish has an honest completion distribution.</summary>
         public bool CanBeForecast(IReadOnlyCollection<FeatureWork> work)
-            => !LeafUnitsWithoutForecast(work).Any();
+            => LeafUnitsWithoutForecast(work).Count == 0;
 
         private static bool IsRowOfTeam(WhenForecast forecast, int teamId)
             => forecast.TeamId == teamId;

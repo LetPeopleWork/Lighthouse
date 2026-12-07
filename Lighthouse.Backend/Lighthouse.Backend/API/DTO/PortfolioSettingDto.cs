@@ -1,4 +1,5 @@
 ﻿using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using System.Text.Json.Serialization;
 
 namespace Lighthouse.Backend.API.DTO
@@ -9,7 +10,7 @@ namespace Lighthouse.Backend.API.DTO
         {            
         }
 
-        public PortfolioSettingDto(Portfolio portfolio, ISet<int>? readableTeamIds = null) : base(portfolio)
+        public PortfolioSettingDto(Portfolio portfolio, ISet<int>? readableTeamIds = null, UnitNames? unitNames = null) : base(portfolio)
         {
             UsePercentileToCalculateDefaultAmountOfWorkItems = portfolio.UsePercentileToCalculateDefaultAmountOfWorkItems;
             DefaultAmountOfWorkItemsPerFeature = portfolio.DefaultAmountOfWorkItemsPerFeature;
@@ -20,7 +21,7 @@ namespace Lighthouse.Backend.API.DTO
             DoneItemsCutoffDays = portfolio.DoneItemsCutoffDays;
             ConcurrencyToken = portfolio.ConcurrencyToken;
 
-            InvolvedTeams.AddRange(portfolio.CreateInvolvedTeamDtos(readableTeamIds));
+            InvolvedTeams.AddRange(portfolio.CreateInvolvedTeamDtos(unitNames ?? UnitNames.None, readableTeamIds));
 
             if (portfolio.OwningTeam != null
                 && (readableTeamIds is null || readableTeamIds.Contains(portfolio.OwningTeam.Id)))

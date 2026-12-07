@@ -25,7 +25,8 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         IForecastInputFingerprintStore fingerprintStore,
         IWhatTheForecastWaitsFor whatTheForecastWaitsFor,
         ForecastSimulation simulation,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        IUnitReader unitReader)
         : IForecastService
 #pragma warning restore S107
     {
@@ -95,7 +96,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         public async Task<ForecastRunOutcome> UpdateForecastsForPortfolio(Portfolio portfolio, DateOnly instanceDay, CancellationToken cancellationToken = default)
         {
             var recorded = await fingerprintStore.Read(UnitId.ForPortfolio(portfolio.Id), cancellationToken);
-            var teams = portfolio.Teams;
+            var teams = TeamsOfTheUnits(portfolio.LeafUnitIds).Values.ToList();
 
             logger.LogInformation("Running Monte Carlo Forecast for all Features with involved of teams {Teams}", string.Join(',', teams.Select(t => t.Name)));
 
@@ -130,6 +131,9 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
 
         private static bool IsUnchangedSinceRecorded(string? fresh, string? recorded)
             => fresh is not null && string.Equals(fresh, recorded, StringComparison.Ordinal);
+
+        private Dictionary<int, Team> TeamsOfTheUnits(IReadOnlyCollection<int> unitIds)
+            => unitReader.AllTeams().Where(team => unitIds.Contains(team.Id)).ToDictionary(team => team.Id);
 
         private List<Feature> TheFeaturesWorkedOnBy(List<Team> teams)
         {
@@ -167,7 +171,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
 
         private async Task Simulate(GatheredInputs gathered, IReadOnlyDictionary<int, ItemForecast> forecasts, CancellationToken cancellationToken)
         {
-            var simulationResults = InitializeSimulationResults(gathered.Features);
+            var simulationResults = InitializeSimulationResults(gathered.Features, TeamsOfTheUnits(Feature.LeafUnitIdsOf(gathered.Features)));
             var draws = drawStreamFactory.ForOneRun();
 
             // The runs follow whoever started the forecast: a background round keeps them on its own threads, and
@@ -195,7 +199,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         private async Task<(Dictionary<int, RunChartData> ThroughputByTeam, Dictionary<int, ForecastThroughputStatus> ChipStatusByTeam, Dictionary<int, FeatureWip> FeatureWipByTeam)> InitializeThroughputPerTeam(
             IEnumerable<Feature> features, ThroughputFilterMode mode, CancellationToken cancellationToken)
         {
-            var teams = features.SelectMany(f => f.Teams).Distinct().ToList();
+            var teams = TeamsOfTheUnits(Feature.LeafUnitIdsOf(features)).Values.ToList();
             var throughputByTeam = new Dictionary<int, RunChartData>();
             var chipStatusByTeam = new Dictionary<int, ForecastThroughputStatus>();
             var featureWipByTeam = new Dictionary<int, FeatureWip>();
@@ -433,7 +437,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             return forecast;
         }
 
-        private static List<SimulationResult> InitializeSimulationResults(IEnumerable<Feature> features)
+        private static List<SimulationResult> InitializeSimulationResults(IEnumerable<Feature> features, Dictionary<int, Team> teams)
         {
             var simulationResults = new List<SimulationResult>();
 
@@ -441,7 +445,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             {
                 foreach (var featureWork in feature.FeatureWork.Where(fw => fw.RemainingWorkItems > 0))
                 {
-                    simulationResults.Add(new SimulationResult(featureWork.Team, feature, featureWork.RemainingWorkItems));
+                    simulationResults.Add(new SimulationResult(teams[featureWork.TeamId], feature, featureWork.RemainingWorkItems));
                 }
             }
 

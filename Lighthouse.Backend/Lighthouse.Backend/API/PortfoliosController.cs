@@ -54,7 +54,8 @@ namespace Lighthouse.Backend.API
                 .GetReadablePortfolioIdsAsync(User, portfolioIds, HttpContext?.RequestAborted ?? default)
                 .ConfigureAwait(false);
             var readablePortfolioIdSet = (readablePortfolioIds ?? portfolioIds).ToHashSet();
-            var teamIds = allPortfolios.SelectMany(p => p.Teams).Select(t => t.Id).Distinct().ToArray();
+            var teamIds = allPortfolios.SelectMany(p => p.LeafUnitIds).Distinct().ToArray();
+            var unitNames = unitReader.NamesOf(teamIds);
             var readableTeamIdSet = await rbacAdministrationService
                 .GetReadableTeamIdsAsync(User, teamIds, HttpContext?.RequestAborted ?? default)
                 .ConfigureAwait(false);
@@ -63,7 +64,7 @@ namespace Lighthouse.Backend.API
 
             foreach (var portfolio in allPortfolios.Where(portfolio => readablePortfolioIdSet.Contains(portfolio.Id)))
             {
-                var portfolioDto = new PortfolioDto(portfolio, featureOrdering, effectiveReadableTeamIds);
+                var portfolioDto = new PortfolioDto(portfolio, featureOrdering, effectiveReadableTeamIds, unitNames);
                 portfolioDtos.Add(portfolioDto);
             }
 

@@ -146,7 +146,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
 #pragma warning disable S8733
             return Context.Deliveries
                     .Include(d => d.Portfolio)
-                    .Include(d => d.Features).ThenInclude(f => f.FeatureWork).ThenInclude(fw => fw.Team);
+                    .Include(d => d.Features).ThenInclude(f => f.FeatureWork);
 #pragma warning restore S8733
         }
     }

@@ -10,7 +10,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
     /// Reads a Delivery's numbers for a day. It asks nothing of what was recorded before, so a
     /// Delivery created and closed on the same day still has a complete record to keep.
     /// </summary>
-    public class DeliveryMetricValuesProjector(IBlackoutPeriodService blackoutPeriodService)
+    public class DeliveryMetricValuesProjector(IBlackoutPeriodService blackoutPeriodService, IUnitReader unitReader)
     {
         private const int CalendarHeadroomDays = 14;
 
@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
 
             var metrics = delivery.CalculateMetrics(forecasts, today, blackoutPeriods, MetricPercentiles);
             var hasForecast = metrics.WhenDistribution.Count > 0;
-            var teamsWithoutForecast = delivery.TeamsWithoutForecast(forecasts).ToList();
+            var teamsWithoutForecast = delivery.TeamsWithoutForecast(forecasts, unitReader.NamesOf(Feature.LeafUnitIdsOf(delivery.Features))).ToList();
 
             return new DeliveryMetricValues
             {

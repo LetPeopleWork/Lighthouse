@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Dependencies;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
 {
@@ -12,6 +13,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
     public class DependencyRefreshReporter(
         IDependencyDecision dependencyDecision,
         IItemForecastReader itemForecasts,
+        IUnitReader unitReader,
         ILogger<DependencyRefreshReporter> logger) : IDependencyRefreshReporter
     {
         public async Task ReportOn(Portfolio portfolio)
@@ -48,10 +50,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
                 return;
             }
 
-            var teamsReadingWrong = portfolio.Features
-                .Where(feature => featuresHeldBack.Contains(feature.ReferenceId))
-                .SelectMany(feature => feature.Teams)
-                .Select(team => team.Name)
+            var teamIdsReadingWrong = Feature.LeafUnitIdsOf(portfolio.Features.Where(feature => featuresHeldBack.Contains(feature.ReferenceId)));
+            var teamsReadingWrong = unitReader.NamesOf(teamIdsReadingWrong).NamesOf(teamIdsReadingWrong)
                 .Distinct(StringComparer.Ordinal)
                 .Order(StringComparer.Ordinal)
                 .ToList();

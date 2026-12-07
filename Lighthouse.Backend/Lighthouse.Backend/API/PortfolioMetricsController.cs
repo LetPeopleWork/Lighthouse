@@ -168,6 +168,7 @@ namespace Lighthouse.Backend.API
 
                 // Age is anchored on asOfDate, not today, so the portfolio aging chart and its percentile
                 // card agree for the same range.
+                var unitNames = unitReader.NamesOf(Feature.LeafUnitIdsOf(features));
                 return features.Select(f =>
                 {
                     var answerFromHistory = isHistoricRange && idsWithBlockedHistory.Contains(f.Id);
@@ -177,7 +178,7 @@ namespace Lighthouse.Backend.API
                     var liveBlockedSince = openSpells.TryGetValue(f.Id, out var openSpell) ? openSpell.EnteredAt : (DateTime?)null;
                     var blockedSince = answerFromHistory ? blockedSpell?.EnteredAt : liveBlockedSince;
 
-                    var dto = new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, isBlocked, blockedSince, null, null, asOfDate, statesAsOf.GetValueOrDefault(f.Id)) { Estimate = WorkItemEstimateDto.For(portfolio, f) };
+                    var dto = new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, isBlocked, blockedSince, unitNames, null, null, asOfDate, statesAsOf.GetValueOrDefault(f.Id)) { Estimate = WorkItemEstimateDto.For(portfolio, f) };
                     dto.CarryStaleness(stalenessPolicy, clock.Zone, asOfDay);
                     return dto;
                 });
@@ -286,7 +287,8 @@ namespace Lighthouse.Backend.API
                 var forecastWindowStart = clock.TodayAsUtcMidnight;
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
                     forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
-                return data.Select(entry => new FeatureDto(entry.Feature, forecasts[entry.Feature.Id], clock, blackoutPeriods, blockedItemService.IsBlocked(entry.Feature, portfolio), null, namedCycleTimes: entry.NamedCycleTimes) { Estimate = WorkItemEstimateDto.For(portfolio, entry.Feature) });
+                var unitNames = unitReader.NamesOf(Feature.LeafUnitIdsOf(features));
+                return data.Select(entry => new FeatureDto(entry.Feature, forecasts[entry.Feature.Id], clock, blackoutPeriods, blockedItemService.IsBlocked(entry.Feature, portfolio), null, unitNames, namedCycleTimes: entry.NamedCycleTimes) { Estimate = WorkItemEstimateDto.For(portfolio, entry.Feature) });
             });
         }
 
@@ -305,7 +307,8 @@ namespace Lighthouse.Backend.API
                 var forecastWindowStart = clock.TodayAsUtcMidnight;
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
                     forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
-                return features.Select(f => new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, blockedItemService.IsBlocked(f, portfolio), null) { Estimate = WorkItemEstimateDto.For(portfolio, f) });
+                var unitNames = unitReader.NamesOf(Feature.LeafUnitIdsOf(features));
+                return features.Select(f => new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, blockedItemService.IsBlocked(f, portfolio), null, unitNames) { Estimate = WorkItemEstimateDto.For(portfolio, f) });
             });
         }
 

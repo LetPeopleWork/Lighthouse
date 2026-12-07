@@ -113,6 +113,10 @@ namespace Lighthouse.Backend.Models
         [NotMapped]
         public IEnumerable<Team> Teams => FeatureWork.Select(t => t.Team);
 
+        /// <summary>Each leaf unit that holds work under any of these Features once, for a reader that asks the names of all of them together.</summary>
+        public static IReadOnlyCollection<int> LeafUnitIdsOf(IEnumerable<Feature> features)
+            => [.. features.SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).Distinct()];
+
         /// <summary>
         /// The state settles whether work has begun; the dates only supply the value. A Feature being worked
         /// on, or already finished, has started, and a prediction of when work will start is false about

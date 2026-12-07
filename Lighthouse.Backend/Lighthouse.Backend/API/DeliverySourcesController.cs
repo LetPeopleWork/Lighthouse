@@ -170,10 +170,12 @@ namespace Lighthouse.Backend.API
             var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
                 forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
 
+            var unitNames = units.NamesOf(Feature.LeafUnitIdsOf(features));
+
             return features
                 .Select(feature => new FeatureDto(
                     feature, forecasts[feature.Id], clock, blackoutPeriods,
-                    feature.Portfolios.Any(portfolio => blockedItemService.IsBlocked(feature, portfolio)), null))
+                    feature.Portfolios.Any(portfolio => blockedItemService.IsBlocked(feature, portfolio)), null, unitNames))
                 .ToList();
         }
 
