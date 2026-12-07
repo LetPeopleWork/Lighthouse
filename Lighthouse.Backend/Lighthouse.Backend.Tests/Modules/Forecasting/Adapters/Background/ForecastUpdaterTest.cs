@@ -1003,7 +1003,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
 
             writeBackTriggerServiceMock.Verify(x => x.ResolveForecastWriteBackForPortfolio(TheWriteBackPortfolioOf(portfolio), It.IsAny<IReadOnlyList<Feature>>()), Times.Once);
             domainEventDispatcherMock.Verify(x => x.PublishAsync(It.Is<PortfolioForecastsUpdated>(e => e.PortfolioId == portfolio.Id), It.IsAny<CancellationToken>()), Times.Once);
-            VerifyNoOtherInputRecordingCalls();
+            VerifyNoOtherInputRecordingCalls(Times.Once());
         }
 
         [Test]
@@ -1051,7 +1051,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
                 Assert.That(WhatTheRefreshThrew, Is.Null);
             }
 
-            VerifyNoOtherInputRecordingCalls();
+            VerifyNoOtherInputRecordingCalls(Times.Once());
         }
 
         [Test]
@@ -1067,7 +1067,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             subject.TriggerUpdate(portfolio.Id);
 
             fingerprintStoreMock.Verify(x => x.Invalidate(It.Is<IReadOnlyCollection<UnitId>>(ids => ids.Count == 1 && ids.Contains(UnitId.ForPortfolio(portfolio.Id))), CancellationToken.None), Times.Once);
-            VerifyNoOtherInputRecordingCalls();
+            VerifyNoOtherInputRecordingCalls(Times.Never());
         }
 
         [Test]
@@ -1081,7 +1081,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             subject.TriggerUpdate(portfolio.Id);
 
             fingerprintStoreMock.Verify(x => x.Invalidate(It.Is<IReadOnlyCollection<UnitId>>(ids => ids.Contains(UnitId.ForPortfolio(portfolio.Id))), CancellationToken.None), Times.Once);
-            VerifyNoOtherInputRecordingCalls();
+            VerifyNoOtherInputRecordingCalls(Times.Never());
         }
 
         [Test]
@@ -1119,7 +1119,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             var subject = CreateSubject();
             subject.TriggerUpdate(portfolio.Id);
 
-            VerifyNoOtherInputRecordingCalls();
+            VerifyNoOtherInputRecordingCalls(Times.Once());
             Assert.That(DebugLines(), Has.Some.Contains(InputsNotRecorded));
         }
 
@@ -1172,7 +1172,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             subject.TriggerUpdate(portfolio.Id);
 
             Assert.That(recorded.Round.Outcome, Is.EqualTo(ForecastRoundFinished.RoundOutcome.Failed));
-            VerifyNoOtherInputRecordingCalls();
+            VerifyNoOtherInputRecordingCalls(Times.Never());
         }
 
         [Test]
@@ -1188,7 +1188,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             var subject = CreateSubject();
             subject.TriggerUpdate(portfolio.Id);
 
-            VerifyNoOtherInputRecordingCalls();
+            VerifyNoOtherInputRecordingCalls(Times.Never());
         }
 
         /// <summary>
@@ -1209,7 +1209,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             subject.TriggerUpdate(portfolio.Id);
 
             fingerprintStoreMock.Verify(x => x.Invalidate(It.Is<IReadOnlyCollection<UnitId>>(ids => ids.Count == 1 && ids.Contains(UnitId.ForPortfolio(portfolio.Id))), CancellationToken.None), Times.Once);
-            VerifyNoOtherInputRecordingCalls();
+            VerifyNoOtherInputRecordingCalls(Times.Never());
         }
 
         [Test]
@@ -1336,11 +1336,11 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
         }
 
         /// <summary>Reading the Portfolio and its Teams is how a round starts; what these tests pin is that it records or forgets nothing beyond what they verified.</summary>
-        private void VerifyNoOtherInputRecordingCalls()
+        private void VerifyNoOtherInputRecordingCalls(Times featureCountReads)
         {
             forecastInputsMock.Verify(x => x.OneWithoutForecasts(It.IsAny<int>()), Times.AtMost(int.MaxValue));
             forecastInputsMock.Verify(x => x.TeamIdsOf(It.IsAny<int>()), Times.AtMost(int.MaxValue));
-            forecastInputsMock.Verify(x => x.FeatureCountOf(It.IsAny<int>()), Times.AtMost(1));
+            forecastInputsMock.Verify(x => x.FeatureCountOf(It.IsAny<int>()), featureCountReads);
             forecastInputsMock.VerifyNoOtherCalls();
             fingerprintStoreMock.VerifyNoOtherCalls();
         }
