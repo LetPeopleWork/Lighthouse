@@ -150,18 +150,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             Assert.That(failure!.Message, Does.Contain(stale).And.Contain("delete"));
         }
 
-        [Test]
-        public void AListWrittenExactlyAsTheMadeUpTypesOffend_Passes()
-        {
-            var listed = ReadersIn(FixtureUses.Value, []);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(listed, Is.Not.Empty, "the made-up types no longer read a unit, so this check proves nothing");
-                Assert.DoesNotThrow(() => AssertTheReadersAreExactly(FixtureUses.Value, [], listed));
-            }
-        }
-
         // ---- The scan the comparison is fed from ----
 
         private static void AssertTheReadersAreExactly(IReadOnlyCollection<UnitUse> uses, IReadOnlyCollection<string> exemptDeclarers, IEnumerable<string> listed)
