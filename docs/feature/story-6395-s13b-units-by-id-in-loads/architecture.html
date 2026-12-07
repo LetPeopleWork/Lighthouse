@@ -192,6 +192,11 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Ratchets, one rule per law. S1 lands the IL rule FeatureWorkHoldsTheLeafUnitIdArchUnitTest: production users of FeatureWork.Team, Feature.Teams and Portfolio.Teams, inline list compared both ways, empty at S1 close. S3 lands the IL rule PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest: production users of Portfolio.Features, inline list compared both ways, empty at S3 close. The IL reads lambda bodies, so each rule carries a fixed, named exemption set of the declaring types and the EF mapping only: S1 exempts FeatureWork (Team property and constructor), Feature (Teams), Portfolio (Teams) and LighthouseAppContext; S3 exempts Portfolio (Features) and LighthouseAppContext. The exemption is checked one way only (an exempt type may use the member, it need not): a both-ways exemption would force S2 and S4 to edit the frozen S1 and S3 oracles. The removal itself is guaranteed by the S2 and S4 EF model oracles and by the S10 rule NoNavigationIntoAnotherContextsEntityArchUnitTest, whose list NavigationsIntoAnotherContext.cs is a craft target losing Feature.Teams and FeatureWork.Team in S2 and Portfolio.Features in S4. The include drops belong to the reader slices: S1 drops every FeatureWork-to-Team include (FeatureRepository, DeliveryRepository, PortfolioRepository), S3 every Portfolio.Features include (PortfolioRepository). S2 and S4 hold only the removal of the declaration and the mapping plus the D9 arrange edits. No UnitsDoNotNavigateToTheirItemsArchUnitTest: Team.WorkItems was already removed by S10 feature A.
 </code></pre>
 
+<h4>D7</h4>
+
+<pre><code>Leaf unit names. ItemForecast.LeafUnitsWithoutForecast(work) returns leaf unit ids (IReadOnlyList&lt;int&gt;, distinct), not Team objects; Delivery.TeamsWithoutForecast takes the names it reports. IUnitReader (Organisation contract) gains one batched, owner-worded read NamesOf(IReadOnlyCollection&lt;int&gt; teamIds) returning UnitNames, a new immutable value in Modules/OrganisationSetup/Contracts that maps a leaf unit id to its name and answers the names of a set of ids, distinct and ordered as the DTOs order them today; an id it does not hold is skipped, as a null Team was. UnitReader implements it with one query per call (no N+1). FeatureDto, FeatureListRowDto and DeliveryWithLikelihoodDto take the UnitNames as a constructor or factory argument; each controller (Features, FeatureListRows, Deliveries, DeliveryRules, DeliverySources, PortfolioMetrics, TeamMetrics, TeamFeatureSizeMetrics) and DeliveryMetricValuesProjector asks IUnitReader.NamesOf once per request for the leaf unit ids of the Features it shows. Wire DTO shapes unchanged (TeamsWithoutForecast stays a list of names). Sized by a second scratch compile on 2026-12-07 marking FeatureWork.Team, Feature.Teams, Portfolio.Teams, LeafUnitsWithoutForecast, Delivery.TeamsWithoutForecast and the three DTO entry points [Obsolete]: 66 files (25 production, 41 test); list /home/benjamin/.cache/nwdes/story-6395-s13b/scratch-S1x-errors.txt. Files that use only FeatureWork.Team in arrange stay D9 edits of S2.
+</code></pre>
+
 <h3>Constraints</h3>
 
 <h4>K1</h4>
@@ -958,6 +963,216 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>include no longer needed once readers move (FeatureWork to Team)
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/BlackoutForecastShiftDeliveryDtoTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryJointRollupDtoTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliverySufficiencyDtoTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryUnknownForecastDtoTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoStartForecastTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/MultiTeamJointForecastDeliveryDtoTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryJointForecastTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureMissingForecastRowTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureUnknownForecastTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ItemForecastTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to the leaf unit id; takes the resolved UnitNames
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs</p>
+
+<p>Extend</p>
+
+<pre><code>TeamsWithoutForecast takes UnitNames; LeafUnitsWithoutForecast now answers ids
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to the leaf unit id; takes the resolved UnitNames
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs</p>
+
+<p>Extend</p>
+
+<pre><code>One batched read NamesOf(teamIds) returning UnitNames, one query per call
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Implements NamesOf with one query per call
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitReaderTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Relational test of NamesOf: names of the asked ids in one query, an unknown id skipped
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitNames.cs</p>
+
+<p>Create</p>
+
+<pre><code>Immutable value mapping leaf unit ids to names, returned by IUnitReader.NamesOf
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureWorkHoldsTheLeafUnitIdArchUnitTest.cs</p>
 
 <h4>Verification</h4>
@@ -1240,6 +1455,276 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>include no longer needed once readers move (FeatureWork to Team)
 </code></pre>
 
+<p>BlackoutForecastShiftDeliveryDtoTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/BlackoutForecastShiftDeliveryDtoTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>DeliveryJointRollupDtoTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryJointRollupDtoTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>DeliverySufficiencyDtoTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliverySufficiencyDtoTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>DeliveryUnknownForecastDtoTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryUnknownForecastDtoTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>DeliveryWithLikelihoodDtoTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>FeatureDtoStartForecastTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoStartForecastTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>FeatureDtoTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>FeatureHasNoChildWorkItemsYetTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>MultiTeamJointForecastDeliveryDtoTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/MultiTeamJointForecastDeliveryDtoTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>DeliveryJointForecastTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryJointForecastTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>FeatureMissingForecastRowTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureMissingForecastRowTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>FeatureUnknownForecastTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureUnknownForecastTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>ItemForecastTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ItemForecastTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>DeliveryForecastPublishingServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>DeliveryWithLikelihoodDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to the leaf unit id; takes the resolved UnitNames
+</code></pre>
+
+<p>DeliveriesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>DeliveryRulesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>DeliverySourcesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>FeatureListRows</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>FeaturesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>PortfolioMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>TeamFeatureSizeMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>TeamMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>DeliveryMetricValuesProjector</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>Delivery</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>TeamsWithoutForecast takes UnitNames; LeafUnitsWithoutForecast now answers ids
+</code></pre>
+
+<p>FeatureListRowDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to the leaf unit id; takes the resolved UnitNames
+</code></pre>
+
+<p>IUnitReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>One batched read NamesOf(teamIds) returning UnitNames, one query per call
+</code></pre>
+
+<p>UnitReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Implements NamesOf with one query per call
+</code></pre>
+
+<p>UnitReaderTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitReaderTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Relational test of NamesOf: names of the asked ids in one query, an unknown id skipped
+</code></pre>
+
+<p>UnitNames</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitNames.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Immutable value mapping leaf unit ids to names, returned by IUnitReader.NamesOf
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>test</p>
@@ -1474,6 +1959,276 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Changed</p>
 
 <pre><code>include no longer needed once readers move (FeatureWork to Team)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/BlackoutForecastShiftDeliveryDtoTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryJointRollupDtoTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliverySufficiencyDtoTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryUnknownForecastDtoTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoStartForecastTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/MultiTeamJointForecastDeliveryDtoTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryJointForecastTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureMissingForecastRowTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureUnknownForecastTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ItemForecastTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a reader whose entry point now takes leaf unit ids or UnitNames; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to the leaf unit id; takes the resolved UnitNames
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Asks IUnitReader.NamesOf once per request and passes the UnitNames to the DTOs it builds
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>TeamsWithoutForecast takes UnitNames; LeafUnitsWithoutForecast now answers ids
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to the leaf unit id; takes the resolved UnitNames
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>One batched read NamesOf(teamIds) returning UnitNames, one query per call
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Implements NamesOf with one query per call
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitReaderTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Relational test of NamesOf: names of the asked ids in one query, an unknown id skipped
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitNames.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Immutable value mapping leaf unit ids to names, returned by IUnitReader.NamesOf
 </code></pre>
 
 <h5>Agreement</h5>
