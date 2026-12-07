@@ -30,6 +30,9 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
     [Category("slice-04")]
     public class DeliveryForecastPublishingServiceTest
     {
+        private static readonly Team Alpha = new() { Id = 1, Name = "Alpha" };
+        private static readonly Team Meridian = new() { Id = 2, Name = "Meridian" };
+
         private readonly ForecastsOfTheFeaturesItIsShown forecasts = new();
 
         private RecordableDeliveries Shown(RecordableDeliveries deliveries)
@@ -84,7 +87,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             subject = new DeliveryForecastPublishingService(
                 connectorFactoryMock.Object,
                 rendererMock.Object,
-                new DeliveryMetricValuesProjector(blackoutPeriodServiceMock.Object),
+                new DeliveryMetricValuesProjector(blackoutPeriodServiceMock.Object, UnitsOfTheTeams.Of([])),
                 forecasts,
                 clock,
                 Mock.Of<ILogger<DeliveryForecastPublishingService>>());
@@ -117,7 +120,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         public async Task What_reaches_the_Release_is_what_the_Lighthouse_screen_shows()
         {
             var (portfolio, delivery) = APortfolioBroadcastingOneDelivery();
-            var onScreen = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, NoBlackoutPeriods);
+            var onScreen = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, NoBlackoutPeriods, UnitNames.Of([Alpha]));
 
             await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([delivery])));
 
@@ -596,7 +599,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
 
         private static Feature AFeatureWithAForecast()
         {
-            var team = new Team { Id = 1, Name = "Alpha" };
+            var team = Alpha;
             var feature = new Feature([(team, 3, 6)]);
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([
                 new WhenForecast(new Dictionary<int, int> { { 5, 9000 }, { 15, 1000 } })
@@ -612,7 +615,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
 
         private static Feature AFeatureNobodyCanForecast()
         {
-            var team = new Team { Id = 2, Name = "Meridian" };
+            var team = Meridian;
             var feature = new Feature([(team, 3, 6)]);
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast([]) { TeamId = team.Id, HasSufficientData = true }]);
 

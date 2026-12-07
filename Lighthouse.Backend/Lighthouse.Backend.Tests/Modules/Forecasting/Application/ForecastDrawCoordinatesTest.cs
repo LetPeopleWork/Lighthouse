@@ -117,12 +117,15 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
                 new NothingWaitsForAnything(),
                 new ForecastSimulation(recording, ForecastSimulationLimits.Default),
-                TimeProvider.System);
+                TimeProvider.System,
+                UnitsOfTheTeams.Of(teamsCreated));
 
             await forecastService.UpdateForecastsForPortfolio(portfolio, DateOnly.MinValue);
 
             return recording.Recorded;
         }
+
+        private readonly List<Team> teamsCreated = [];
 
         private Team CreateTeam(int id, int[] throughput)
         {
@@ -133,6 +136,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), ThroughputFilterMode.RespectTeamSetting))
                 .Returns(new ForecastThroughputStatus(runChart, false, null));
 
+            teamsCreated.Add(team);
             return team;
         }
 

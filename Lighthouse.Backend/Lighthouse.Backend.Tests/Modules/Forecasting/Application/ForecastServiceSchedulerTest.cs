@@ -94,8 +94,11 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
                 new NothingWaitsForAnything(),
                 new ForecastSimulation(round, limits),
-                TimeProvider.System);
+                TimeProvider.System,
+                UnitsOfTheTeams.Of(teamsCreated));
         }
+
+        private readonly List<Team> teamsCreated = [];
 
         private Team ATeamThatDeliversOneItemADay()
         {
@@ -104,6 +107,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var runChart = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1]));
             teamMetricsServiceMock.Setup(x => x.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), ThroughputFilterMode.RespectTeamSetting)).Returns(new ForecastThroughputStatus(runChart, false, null));
 
+            teamsCreated.Add(team);
             return team;
         }
     }

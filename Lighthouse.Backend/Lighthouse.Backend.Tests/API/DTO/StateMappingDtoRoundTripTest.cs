@@ -1,5 +1,6 @@
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Tests.API.DTO
 {
@@ -40,7 +41,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var portfolio = new Portfolio { Name = "Test Portfolio" };
             portfolio.StateMappings.Add(new StateMapping { Name = "Dev Done", States = ["Resolved", "Verified"] });
 
-            var dto = new PortfolioSettingDto(portfolio);
+            var dto = new PortfolioSettingDto(portfolio, UnitNames.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -55,7 +56,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var portfolio = new Portfolio { Name = "Test Portfolio" };
 
-            var dto = new PortfolioSettingDto(portfolio);
+            var dto = new PortfolioSettingDto(portfolio, UnitNames.None);
 
             Assert.That(dto.StateMappings, Is.Empty);
         }

@@ -282,6 +282,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         // --- helpers ---
 
+        private readonly List<Team> teamsCreated = [];
+
         private Team ATeamDelivering(int id, int[] history, int featureWip)
         {
             var team = new Team { Id = id, Name = $"Team {id}", FeatureWIP = featureWip };
@@ -290,6 +292,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(new RunChartData(RunChartDataGenerator.GenerateRunChartData(history)), false, null));
 
+            teamsCreated.Add(team);
             return team;
         }
 
@@ -317,7 +320,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
                 new NothingWaitsForAnything(),
                 new ForecastSimulation(new DrawsTheSameNumberEveryTime(), new ForecastSimulationLimits(Trials, ForecastSimulationLimits.Default.MostDaysOneSimulatedRunMayCover)),
-                TimeProvider.System);
+                TimeProvider.System,
+                UnitsOfTheTeams.Of(teamsCreated));
 
             await forecastService.UpdateForecastsForPortfolio(portfolio, DateOnly.MinValue);
         }

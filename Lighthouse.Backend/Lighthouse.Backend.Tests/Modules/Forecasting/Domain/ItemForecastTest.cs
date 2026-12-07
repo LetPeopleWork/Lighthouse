@@ -1,11 +1,17 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
 {
     [TestFixture]
     public class ItemForecastTest
     {
+        private readonly List<Team> teamsOfTheTest = [];
+
+        [SetUp]
+        public void ForgetTheTeamsOfThePreviousTest() => teamsOfTheTest.Clear();
+
         private static readonly string[] TeamWithoutThroughput = ["No Throughput"];
         private static readonly string[] TheNewlySyncedTeam = ["Beta"];
         private static readonly string[] ContributingTeam = ["Contributing"];
@@ -14,6 +20,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
         public void None_AnswersWhatAnItemWithoutRowsAnswers()
         {
             var team = new Team { Id = 1, Name = "Team" };
+            teamsOfTheTest.Add(team);
             var subject = ItemForecast.None(5);
 
             using (Assert.EnterMultipleScope())
@@ -29,6 +36,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
         public void Completion_FoldsEveryRowIntoOneDistribution()
         {
             var team = new Team { Id = 1, Name = "Team" };
+            teamsOfTheTest.Add(team);
             var subject = AnItemWith([AsJustForecast(team, 10)], []);
 
             Assert.That(subject.Completion().TotalTrials, Is.EqualTo(10));
@@ -38,6 +46,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
         public void LikelihoodFor_ReadsTheFoldedDistribution()
         {
             var team = new Team { Id = 1, Name = "Team" };
+            teamsOfTheTest.Add(team);
             var subject = AnItemWith([AsJustForecast(team, 10)], []);
 
             using (Assert.EnterMultipleScope())
@@ -81,7 +90,9 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
         public void TheForecastsForOneTeam_AreFoundByThatTeam()
         {
             var team = new Team { Id = 7, Name = "Team" };
+            teamsOfTheTest.Add(team);
             var other = new Team { Id = 8, Name = "Other" };
+            teamsOfTheTest.Add(other);
             var subject = AnItemWith([], [new StartForecast(new Dictionary<int, int> { [3] = 10 }, team, DateTime.UtcNow)]);
 
             using (Assert.EnterMultipleScope())
@@ -95,6 +106,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
         public void ATeamWithNothingMeasured_HasNoForecastAtEitherEnd()
         {
             var team = new Team { Id = 7, Name = "Never delivered" };
+            teamsOfTheTest.Add(team);
             var subject = AnItemWith(
                 [new WhenForecast(new SimulationResult(team, new Feature(team, 5), 5), DateTime.UtcNow)],
                 [new StartForecast(new Dictionary<int, int>(), team, DateTime.UtcNow)]);
@@ -110,6 +122,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
         public void TheCompletionForecastForOneTeam_IsFoundByEitherTheTeamOrItsId()
         {
             var team = new Team { Id = 7, Name = "Team" };
+            teamsOfTheTest.Add(team);
 
             using (Assert.EnterMultipleScope())
             {
@@ -122,29 +135,33 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
         public void LeafUnitsWithoutForecast_ATeamWithoutThroughput_IsNamed()
         {
             var forecasting = new Team { Id = 1, Name = "Forecasting" };
+            teamsOfTheTest.Add(forecasting);
             var withoutThroughput = new Team { Id = 2, Name = "No Throughput" };
+            teamsOfTheTest.Add(withoutThroughput);
             var subject = AnItemWith([ForecastFor(forecasting, new Dictionary<int, int> { { 5, 100 } }), ForecastFor(withoutThroughput, [])], []);
 
             var units = new Feature([(forecasting, 3, 3), (withoutThroughput, 2, 2)]).FeatureWork;
 
-            Assert.That(subject.LeafUnitsWithoutForecast(units).Select(t => t.Name), Is.EqualTo(TeamWithoutThroughput));
+            Assert.That(subject.LeafUnitsWithoutForecast(units).Select(UnitNames.Of(teamsOfTheTest).NameOf), Is.EqualTo(TeamWithoutThroughput));
         }
 
         [Test]
         public void LeafUnitsWithoutForecast_ARowCarryingOnlyATeamId_ResolvesTheTeamFromTheUnits()
         {
             var withoutThroughput = new Team { Id = 7, Name = "No Throughput" };
+            teamsOfTheTest.Add(withoutThroughput);
             var subject = AnItemWith([new WhenForecast([]) { TeamId = withoutThroughput.Id }], []);
 
             var units = new Feature([(withoutThroughput, 2, 2)]).FeatureWork;
 
-            Assert.That(subject.LeafUnitsWithoutForecast(units).Select(t => t.Name), Is.EqualTo(TeamWithoutThroughput));
+            Assert.That(subject.LeafUnitsWithoutForecast(units).Select(UnitNames.Of(teamsOfTheTest).NameOf), Is.EqualTo(TeamWithoutThroughput));
         }
 
         [Test]
         public void LeafUnitsWithoutForecast_NoRemainingWork_IsEmptyEvenThoughNothingWasSimulated()
         {
             var done = new Team { Id = 1, Name = "Done" };
+            teamsOfTheTest.Add(done);
             var subject = AnItemWith([ForecastFor(done, [])], []);
 
             var units = new Feature([(done, 0, 3)]).FeatureWork;
@@ -156,14 +173,16 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
         public void LeafUnitsWithoutForecast_APairWithRemainingWorkAndNoRow_IsNamed()
         {
             var alpha = new Team { Id = 1, Name = "Alpha" };
+            teamsOfTheTest.Add(alpha);
             var beta = new Team { Id = 2, Name = "Beta" };
+            teamsOfTheTest.Add(beta);
             var subject = AnItemWith([ForecastFor(alpha, new Dictionary<int, int> { { 10, 10000 } })], []);
 
             var units = new Feature([(alpha, 3, 5), (beta, 3, 3)]).FeatureWork;
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(subject.LeafUnitsWithoutForecast(units).Select(team => team.Name), Is.EqualTo(TheNewlySyncedTeam));
+                Assert.That(subject.LeafUnitsWithoutForecast(units).Select(UnitNames.Of(teamsOfTheTest).NameOf), Is.EqualTo(TheNewlySyncedTeam));
                 Assert.That(subject.HasForecastRowFor(units[0]), Is.True);
                 Assert.That(subject.HasForecastRowFor(units[1]), Is.False);
             }
@@ -173,6 +192,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
         public void Replace_CalledAgain_ReplacesTheRowsAndPointsThemAtTheItem()
         {
             var team = new Team { Id = 1, Name = "Team" };
+            teamsOfTheTest.Add(team);
             var subject = AnItemWith([], []);
 
             subject.ReplaceCompletion([ForecastFor(team, [])]);
@@ -192,13 +212,14 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
         public void LeafUnitsWithoutForecast_ARowNamingNoTeamOfTheItem_LeavesTheContributingTeamUnforecast()
         {
             var contributing = new Team { Id = 1, Name = "Contributing" };
+            teamsOfTheTest.Add(contributing);
             var subject = AnItemWith([new WhenForecast([]) { TeamId = 999 }], []);
 
             var units = new Feature([(contributing, 2, 2)]).FeatureWork;
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(subject.LeafUnitsWithoutForecast(units).Select(team => team.Name), Is.EqualTo(ContributingTeam));
+                Assert.That(subject.LeafUnitsWithoutForecast(units).Select(UnitNames.Of(teamsOfTheTest).NameOf), Is.EqualTo(ContributingTeam));
                 Assert.That(subject.CanBeForecast(units), Is.False);
             }
         }
@@ -207,7 +228,9 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
         public void LeafUnitsWithoutForecast_APairWithNoRemainingWorkAndNoRow_IsNotNamed()
         {
             var alpha = new Team { Id = 1, Name = "Alpha" };
+            teamsOfTheTest.Add(alpha);
             var beta = new Team { Id = 2, Name = "Beta" };
+            teamsOfTheTest.Add(beta);
             var subject = AnItemWith([ForecastFor(beta, new Dictionary<int, int> { { 10, 10000 } })], []);
 
             var units = new Feature([(alpha, 0, 5), (beta, 3, 5)]).FeatureWork;
@@ -223,6 +246,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
         public void ReplaceCompletion_CalledAgain_ReplacesTheRowsRatherThanAddingToThem()
         {
             var team = new Team { Id = 1, Name = "Team" };
+            teamsOfTheTest.Add(team);
             var subject = AnItemWith([], []);
             var units = new Feature([(team, 3, 3)]).FeatureWork;
 

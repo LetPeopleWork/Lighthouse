@@ -250,7 +250,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
                     new NothingWaitsForAnything(),
                     new ForecastSimulation(new DrawsTheSameNumberEveryTime(), new ForecastSimulationLimits(50, ForecastSimulationLimits.Default.MostDaysOneSimulatedRunMayCover)),
-                    TimeProvider.System);
+                    TimeProvider.System,
+                    UnitsOfTheTeams.Of(teams));
 
                 await forecastService.UpdateForecastsForPortfolio(portfolio, Today);
             }
@@ -435,7 +436,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             public void TheStoredSizingSettingsAre(int defaultFeatureSize, string overrideState, int sizeEstimateField, bool defaultSizingIsOn)
             {
-                var read = new PortfolioSettingDto(portfolio);
+                var read = new PortfolioSettingDto(portfolio, UnitNames.None);
                 var theSwitchTheFormReads = JsonSerializer.SerializeToNode(read, AsTheFormReadsIt)!["infersDefaultFeatureSize"]?.GetValue<bool>();
 
                 using (Assert.EnterMultipleScope())

@@ -2,6 +2,7 @@ using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Tests.API.DTO
 {
@@ -27,6 +28,11 @@ namespace Lighthouse.Backend.Tests.API.DTO
     // FromDelivery_FinishedFeatureAlongsideAWellSupportedOne_... is green.
     public class DeliverySufficiencyDtoTest
     {
+        private readonly List<Team> teamsOfTheTest = [];
+
+        [SetUp]
+        public void ForgetTheTeamsOfThePreviousTest() => teamsOfTheTest.Clear();
+
         private static readonly BlackoutPeriod[] NoBlackoutPeriods = [];
 
         private static readonly FakeLighthouseClock Clock =
@@ -56,7 +62,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 FeatureFor("Alpha", 1, remaining: 5, SixtyPercentByTargetDay, hasSufficientData: true),
                 FeatureFor("Beta", 2, remaining: 5, NinetyFivePercentByTargetDay, hasSufficientData: false));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {
@@ -78,7 +84,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             // "not enough data" on a delivery that is DONE.
             var delivery = DeliveryWith(FinishedFeature("Alpha", 1), FinishedFeature("Beta", 2));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {
@@ -100,7 +106,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 FeatureFor("Alpha", 2, remaining: 5, SixtyPercentByTargetDay, hasSufficientData: true),
                 FeatureFor("Beta", 3, remaining: 5, NinetyFivePercentByTargetDay, hasSufficientData: false));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {
@@ -121,7 +127,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 FinishedFeature("Legacy", 1),
                 FeatureFor("Alpha", 2, remaining: 5, EightyPercentByTargetDay, hasSufficientData: true));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             Assert.That(dto.HasSufficientData, Is.True);
         }
@@ -136,7 +142,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 FinishedFeature("Legacy", 1),
                 FeatureFor("Alpha", 2, remaining: 5, SixtyPercentByTargetDay, hasSufficientData: false));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             Assert.That(dto.HasSufficientData, Is.False);
         }
@@ -150,7 +156,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 FeatureFor("Alpha", 1, remaining: 5, SixtyPercentByTargetDay, hasSufficientData: true),
                 FeatureFor("Beta", 2, remaining: 5, NinetyFivePercentByTargetDay, hasSufficientData: true));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             Assert.That(dto.HasSufficientData, Is.True);
         }
@@ -164,7 +170,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 FeatureFor("Alpha", 1, remaining: 5, SixtyPercentByTargetDay, hasSufficientData: false),
                 FeatureFor("Beta", 2, remaining: 5, NinetyFivePercentByTargetDay, hasSufficientData: true));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             Assert.That(dto.HasSufficientData, Is.False);
         }
@@ -175,7 +181,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             // The other empty-AND case, and the only one today's `?? featureLikelihoods.All(...)`
             // fallback ever reaches. AC-02.1 keeps the answer; deleting GetLeastLikelyFeature deletes
             // the fallback with it, so this pins the value rather than the expression.
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(DeliveryWith(), ForecastsArrangedForTheFeatures.OfEach(DeliveryWith().Features), Clock.Today, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(DeliveryWith(), ForecastsArrangedForTheFeatures.OfEach(DeliveryWith().Features), Clock.Today, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             Assert.That(dto.HasSufficientData, Is.True);
         }
@@ -190,7 +196,9 @@ namespace Lighthouse.Backend.Tests.API.DTO
             // with remaining work) would exclude it and report true. Feature grain wins; the delivery
             // says "not enough data".
             var alpha = new Team { Id = 1, Name = "Alpha" };
+            teamsOfTheTest.Add(alpha);
             var beta = new Team { Id = 2, Name = "Beta" };
+            teamsOfTheTest.Add(beta);
 
             var feature = new Feature([(alpha, 5, 8), (beta, 0, 3)]);
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([
@@ -198,7 +206,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 new WhenForecast(NinetyFivePercentByTargetDay) { TeamId = beta.Id, NumberOfItems = 0, HasSufficientData = false },
             ]);
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(DeliveryWith(feature), ForecastsArrangedForTheFeatures.OfEach(DeliveryWith(feature).Features), Clock.Today, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(DeliveryWith(feature), ForecastsArrangedForTheFeatures.OfEach(DeliveryWith(feature).Features), Clock.Today, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             Assert.That(dto.HasSufficientData, Is.False);
         }
@@ -217,9 +225,10 @@ namespace Lighthouse.Backend.Tests.API.DTO
             return delivery;
         }
 
-        private static Feature FeatureFor(string teamName, int teamId, int remaining, Dictionary<int, int> histogram, bool hasSufficientData)
+        private Feature FeatureFor(string teamName, int teamId, int remaining, Dictionary<int, int> histogram, bool hasSufficientData)
         {
             var team = new Team { Id = teamId, Name = teamName };
+            teamsOfTheTest.Add(team);
             var feature = new Feature([(team, remaining, remaining + 3)]) { Id = teamId };
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([
                 new WhenForecast(histogram) { TeamId = team.Id, NumberOfItems = remaining, HasSufficientData = hasSufficientData },
@@ -231,18 +240,20 @@ namespace Lighthouse.Backend.Tests.API.DTO
         // ForecastService.cs:141-146 - the whole-feature day-0 sentinel, built with the parameterless
         // SimulationResult ctor, so Team is null and HasSufficientData is never assigned. Reproduced
         // exactly: a fixture that sets the flag here would hide the very defect this slice closes.
-        private static Feature FinishedFeature(string teamName, int teamId)
+        private Feature FinishedFeature(string teamName, int teamId)
         {
             var team = new Team { Id = teamId, Name = teamName };
+            teamsOfTheTest.Add(team);
             var feature = new Feature([(team, 0, 5)]) { Id = teamId };
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast(new Dictionary<int, int> { { 0, 0 } })]);
 
             return feature;
         }
 
-        private static Feature UnforecastableFeature(string teamName, int teamId)
+        private Feature UnforecastableFeature(string teamName, int teamId)
         {
             var team = new Team { Id = teamId, Name = teamName };
+            teamsOfTheTest.Add(team);
             var feature = new Feature([(team, 3, 3)]) { Id = teamId };
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast([]) { TeamId = team.Id, HasSufficientData = true }]);
 

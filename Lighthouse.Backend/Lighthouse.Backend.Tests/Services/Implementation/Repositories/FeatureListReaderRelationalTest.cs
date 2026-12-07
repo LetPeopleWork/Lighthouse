@@ -29,8 +29,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         private static readonly string[] CheckoutThenSearch = ["CHECKOUT-1", "SEARCH-1"];
         private static readonly string[] CheckoutThenPayments = ["CHECKOUT-1", "PAYMENTS-1"];
         private static readonly string[] PlatformAndPayments = ["Platform", "Payments"];
-        private static readonly string[] AtlasThenBorealis = ["Atlas", "Borealis"];
-        private static readonly string[] BothCopies = ["Copy in Payments", "Copy in Platform"];
+                private static readonly string[] BothCopies = ["Copy in Payments", "Copy in Platform"];
 
         private int atlasId;
         private int borealisId;
@@ -85,14 +84,14 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
         [Test]
         [Category("contract-shape:unbounded-preservation")]
-        public void Each_Feature_brings_all_its_Portfolios_and_all_its_Teams_not_only_the_one_asked_for()
+        public void Each_Feature_brings_all_its_Portfolios_and_the_ids_of_all_its_Teams_not_only_the_one_asked_for()
         {
             var checkout = TheFeaturesOf(atlasId, out _).Single(feature => feature.ReferenceId == "CHECKOUT-1");
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(checkout.Portfolios.Select(portfolio => portfolio.Name), Is.EquivalentTo(PlatformAndPayments));
-                Assert.That(checkout.FeatureWork.Select(work => work.Team.Name), Is.EquivalentTo(AtlasThenBorealis));
+                Assert.That(checkout.FeatureWork.Select(work => work.TeamId), Is.EquivalentTo(new[] { atlasId, borealisId }));
             }
         }
 

@@ -27,10 +27,10 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         private DbContextOptions<LighthouseAppContext> options = null!;
         private static readonly string[] SearchThenCheckout = ["SEARCH-1", "CHECKOUT-1"];
         private static readonly string[] PlatformAndPayments = ["Platform", "Payments"];
-        private static readonly string[] JustAtlas = ["Atlas"];
-        private static readonly string[] JustSearch = ["SEARCH-1"];
+                private static readonly string[] JustSearch = ["SEARCH-1"];
 
         private int checkoutId;
+        private int atlasId;
 
         [SetUp]
         public async Task SetUp()
@@ -72,7 +72,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(checkout.Portfolios.Select(portfolio => portfolio.Name), Is.EquivalentTo(PlatformAndPayments));
-                Assert.That(checkout.FeatureWork.Select(work => work.Team.Name), Is.EqualTo(JustAtlas));
+                Assert.That(checkout.FeatureWork.Select(work => work.TeamId), Is.EqualTo(new[] { atlasId }));
                 Assert.That(checkout.DependsOnReferences.Select(reference => reference.ReferenceId), Is.EqualTo(JustSearch));
             }
         }
@@ -83,12 +83,12 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         {
             var read = TheGraph(out _);
 
-            var teams = read.SelectMany(feature => feature.FeatureWork).Select(work => work.Team).Distinct().ToList();
+            var teams = read.SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).Distinct().ToList();
             var portfolios = read.SelectMany(feature => feature.Portfolios).Distinct().ToList();
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(teams, Has.Count.EqualTo(1), "Each row got its own copy of the shared Team.");
+                Assert.That(teams, Has.Count.EqualTo(1), "The shared Team was brought under more than one id.");
                 Assert.That(portfolios, Has.Count.EqualTo(2), "Each row got its own copy of a shared Portfolio.");
             }
         }
@@ -142,6 +142,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             await context.SaveChangesAsync();
 
             checkoutId = checkout.Id;
+            atlasId = team.Id;
         }
 
         private static void AddForecasts(LighthouseAppContext context, Feature feature, Team team)

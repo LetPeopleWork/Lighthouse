@@ -2,12 +2,18 @@ using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Tests.API.DTO
 {
     // Story #5570 / ADR-112 D8: one un-forecastable feature makes the whole delivery un-forecastable.
     public class DeliveryUnknownForecastDtoTest
     {
+        private readonly List<Team> teamsOfTheTest = [];
+
+        [SetUp]
+        public void ForgetTheTeamsOfThePreviousTest() => teamsOfTheTest.Clear();
+
         private static readonly BlackoutPeriod[] NoBlackoutPeriods = [];
 
         // CA1861: inline arrays in NUnit assertions are new-code Sonar violations.
@@ -19,7 +25,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var delivery = DeliveryWith(ForecastableFeature(), UnforecastableFeature("Team Pulsar"));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {
@@ -34,7 +40,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var delivery = DeliveryWith(ForecastableFeature(), ForecastableFeature());
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {
@@ -51,7 +57,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 UnforecastableFeature("Team Pulsar"),
                 UnforecastableFeature("Team Voyager"));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             Assert.That(dto.TeamsWithoutForecast, Is.EqualTo(TwoMissingTeams));
         }
@@ -61,7 +67,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var delivery = DeliveryWith(UnforecastableFeature("Team Pulsar"));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             var featureLikelihood = dto.FeatureLikelihoods.Single();
 
@@ -82,7 +88,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 UnforecastableFeature("Team Pulsar", hasSufficientData: false),
                 UnforecastableFeature("Team Voyager", hasSufficientData: true));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             // One insufficient contributor is enough - every feature must be sufficient, not merely one.
             Assert.That(dto.HasSufficientData, Is.False);
@@ -95,7 +101,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 UnforecastableFeature("Team Pulsar"),
                 UnforecastableFeature("Team Voyager"));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             Assert.That(dto.HasSufficientData, Is.True);
         }
@@ -108,7 +114,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
 
             var delivery = DeliveryWith(insufficient, UnforecastableFeature("Team Pulsar"));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             Assert.That(dto.HasSufficientData, Is.False);
         }
@@ -123,7 +129,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 ForecastableFeature(),
                 UnforecastableFeature("Team Pulsar", hasSufficientData: false));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             Assert.That(dto.HasSufficientData, Is.False);
         }
@@ -132,7 +138,9 @@ namespace Lighthouse.Backend.Tests.API.DTO
         public void FromDelivery_OneFeatureMissesSeveralTeams_NamesThemAlphabeticallyOnThatFeature()
         {
             var pulsar = new Team { Id = 11, Name = "Team Pulsar" };
+            teamsOfTheTest.Add(pulsar);
             var voyager = new Team { Id = 12, Name = "Team Voyager" };
+            teamsOfTheTest.Add(voyager);
 
             var feature = new Feature([(voyager, 3, 3), (pulsar, 2, 2)]);
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([
@@ -140,7 +148,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 new WhenForecast([]) { TeamId = pulsar.Id },
             ]);
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(DeliveryWith(feature), ForecastsArrangedForTheFeatures.OfEach(DeliveryWith(feature).Features), TestToday.Ambient, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(DeliveryWith(feature), ForecastsArrangedForTheFeatures.OfEach(DeliveryWith(feature).Features), TestToday.Ambient, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             Assert.That(dto.FeatureLikelihoods.Single().TeamsWithoutForecast, Is.EqualTo(TwoMissingTeams));
         }
@@ -155,14 +163,16 @@ namespace Lighthouse.Backend.Tests.API.DTO
             // feature.TeamsWithoutForecast is the only path that names teams, which is why the
             // detection has to live at feature grain.
             var forecasting = new Team { Id = 21, Name = "Team Gravity" };
+            teamsOfTheTest.Add(forecasting);
             var newlySynced = new Team { Id = 22, Name = "Team Pulsar" };
+            teamsOfTheTest.Add(newlySynced);
 
             var feature = new Feature([(forecasting, 3, 3), (newlySynced, 2, 2)]);
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([
                 new WhenForecast(new Dictionary<int, int> { { 10, 100 } }) { TeamId = forecasting.Id, HasSufficientData = true },
             ]);
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(DeliveryWith(feature), ForecastsArrangedForTheFeatures.OfEach(DeliveryWith(feature).Features), TestToday.Ambient, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(DeliveryWith(feature), ForecastsArrangedForTheFeatures.OfEach(DeliveryWith(feature).Features), TestToday.Ambient, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {
@@ -186,18 +196,20 @@ namespace Lighthouse.Backend.Tests.API.DTO
             return delivery;
         }
 
-        private static Feature ForecastableFeature()
+        private Feature ForecastableFeature()
         {
             var team = new Team { Id = 1, Name = "Team Gravity" };
+            teamsOfTheTest.Add(team);
             var feature = new Feature([(team, 5, 5)]) { Id = 1 };
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast(new Dictionary<int, int> { { 10, 100 } }) { TeamId = team.Id, HasSufficientData = true }]);
 
             return feature;
         }
 
-        private static Feature UnforecastableFeature(string teamName, bool hasSufficientData = true)
+        private Feature UnforecastableFeature(string teamName, bool hasSufficientData = true)
         {
             var team = new Team { Id = teamName.GetHashCode(StringComparison.Ordinal), Name = teamName };
+            teamsOfTheTest.Add(team);
             var feature = new Feature([(team, 3, 3)]) { Id = 2 };
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast([]) { TeamId = team.Id, HasSufficientData = hasSufficientData }]);
 

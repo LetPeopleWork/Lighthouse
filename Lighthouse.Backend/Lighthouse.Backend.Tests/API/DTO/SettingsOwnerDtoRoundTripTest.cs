@@ -55,7 +55,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var portfolio = new Portfolio();
 
             portfolio.SyncWithPortfolioSettings(sent, teamRepository.Object);
-            var received = new PortfolioSettingDto(portfolio);
+            var received = new PortfolioSettingDto(portfolio, UnitNames.None);
 
             AssertEverySettingCameBack(sent, received);
         }
@@ -210,7 +210,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         [TestCase(true, "featureOwner", "Product Lead", TheOwnFeatureOwnerField, "Own")]
         public void A_Portfolios_settings_page_names_the_default_of_each_field_setting_and_not_a_neighbours(bool owning, string member, string defaultName, int reads, string source)
         {
-            var page = JsonSerializer.SerializeToNode(new PortfolioSettingDto(APortfolioOnAConnectionWithAFieldDefaultForEverySetting(owning)), AsTheWireSendsIt)!.AsObject();
+            var page = JsonSerializer.SerializeToNode(new PortfolioSettingDto(APortfolioOnAConnectionWithAFieldDefaultForEverySetting(owning), UnitNames.None), AsTheWireSendsIt)!.AsObject();
             var effectiveId = member == "dependencyField" ? "dependencyOverrideAdditionalFieldDefinitionId" : $"{member}AdditionalFieldDefinitionId";
 
             using (Assert.EnterMultipleScope())
@@ -242,7 +242,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 portfolio.OwnParentOverride(TheOwnParentField);
             }
 
-            var page = JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio), AsTheWireSendsIt)!.AsObject();
+            var page = JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio, UnitNames.None), AsTheWireSendsIt)!.AsObject();
 
             using (Assert.EnterMultipleScope())
             {

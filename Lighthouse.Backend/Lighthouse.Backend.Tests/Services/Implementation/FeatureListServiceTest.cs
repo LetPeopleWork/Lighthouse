@@ -290,7 +290,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
                 positions.Object,
                 moves.Object,
                 new FeatureDependencyRendering(featureListReaderMock.Object, rbacMock.Object, decision, new ForecastsArrangedForTheFeatures()),
-                new FeatureListActiveWork(teamMetricsMock.Object, rbacMock.Object, clock),
+                new FeatureListActiveWork(teamMetricsMock.Object, rbacMock.Object, clock, UnitsOfTheTeams.Of(new[] { atlas, cobalt })),
                 new FeatureListOwners(units ?? Mock.Of<IUnitReader>()));
         }
 

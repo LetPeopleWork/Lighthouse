@@ -28,8 +28,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         private static readonly string[] SearchThenCheckout = ["SEARCH-1", "CHECKOUT-1"];
         private static readonly string[] SearchCheckoutThenBilling = ["SEARCH-1", "CHECKOUT-1", "BILLING-1"];
         private static readonly string[] PlatformAndPayments = ["Platform", "Payments"];
-        private static readonly string[] JustAtlas = ["Atlas"];
-        private static readonly string[] JustSearch = ["SEARCH-1"];
+                private static readonly string[] JustSearch = ["SEARCH-1"];
     
         private int atlasId;
         private int borealisId;
@@ -93,7 +92,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(checkout.Portfolios.Select(portfolio => portfolio.Name), Is.EquivalentTo(PlatformAndPayments));
-                Assert.That(checkout.FeatureWork.Select(work => work.Team.Name), Is.EqualTo(JustAtlas));
+                Assert.That(checkout.FeatureWork.Select(work => work.TeamId), Is.EqualTo(new[] { atlasId }));
                 Assert.That(checkout.DependsOnReferences.Select(reference => reference.ReferenceId), Is.EqualTo(JustSearch));
             }
         }

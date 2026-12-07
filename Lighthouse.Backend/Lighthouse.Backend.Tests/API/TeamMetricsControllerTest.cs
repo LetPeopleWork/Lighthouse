@@ -37,6 +37,7 @@ namespace Lighthouse.Backend.Tests.API
         public void Setup()
         {
             unitReaderMock = new Mock<IUnitReader>();
+            unitReaderMock.Setup(reader => reader.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.None);
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
             blockedItemServiceMock = new Mock<IBlockedItemService>();

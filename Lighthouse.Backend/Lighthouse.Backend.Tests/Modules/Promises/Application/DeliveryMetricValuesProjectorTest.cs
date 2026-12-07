@@ -30,10 +30,12 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         private FakeLighthouseClock clock = null!;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock = null!;
         private DeliveryMetricValuesProjector subject = null!;
+        private readonly List<Team> teamsCreated = [];
 
         [SetUp]
         public void Init()
         {
+            teamsCreated.Clear();
             clock = new FakeLighthouseClock(FixedInstant, TimeZoneInfo.Utc);
 
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
@@ -41,7 +43,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 .Setup(service => service.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns([]);
 
-            subject = new DeliveryMetricValuesProjector(blackoutPeriodServiceMock.Object);
+            subject = new DeliveryMetricValuesProjector(blackoutPeriodServiceMock.Object, UnitsOfTheTeams.Of(teamsCreated));
         }
 
         /// <summary>
@@ -180,6 +182,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         public void Project_DeliveryWithAFeatureOnTheDefaultSize_RecordsHowMuchOfTheWorkIsEstimated()
         {
             var team = new Team { Id = 7, Name = TeamNames[0] };
+            teamsCreated.Add(team);
             var sized = new Feature([(team, 4, 10)]) { Id = 11, ReferenceId = "FTR-11", Name = "Checkout", Order = "1" };
             var estimated = new Feature([(team, 3, 5)]) { Id = 12, ReferenceId = "FTR-12", Name = "Refunds", Order = "2", IsUsingDefaultFeatureSize = true };
             var delivery = new Delivery { Id = 3, Name = "Q1 Release", PortfolioId = PortfolioId, Date = clock.TodayAsUtcMidnight.AddDays(ForecastDays * 2) };
@@ -199,6 +202,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         public void BlackoutPeriodsFor_ForecastRunningPastTheTargetDate_ReadsBlackoutDaysAsFarAsTheFeaturesForecastReaches()
         {
             var team = new Team { Id = 7, Name = TeamNames[0] };
+            teamsCreated.Add(team);
             var feature = new Feature([(team, 4, 10)]) { Id = 11, ReferenceId = "FTR-11", Name = "Checkout", Order = "1" };
             var simulationResult = new SimulationResult();
             simulationResult.SimulationResults[40] = 100;
@@ -277,6 +281,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         private Delivery UnforecastDeliveryDue(int daysOut, int id)
         {
             var team = new Team { Id = 9, Name = TeamNames[0] };
+            teamsCreated.Add(team);
             var feature = new Feature([(team, 4, 10)]) { Id = 20 + id, ReferenceId = $"FTR-{20 + id}", Name = "Unforecast", Order = "9" };
             var delivery = new Delivery { Id = id, Name = $"Release {id}", PortfolioId = PortfolioId, Date = clock.TodayAsUtcMidnight.AddDays(daysOut) };
             delivery.ReplaceFeatures([feature]);
@@ -284,9 +289,10 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             return delivery;
         }
 
-        private static Feature FeatureOfATeamWithALongTail(int teamId, string referenceId)
+        private Feature FeatureOfATeamWithALongTail(int teamId, string referenceId)
         {
             var team = new Team { Id = teamId, Name = $"Team {teamId}" };
+            teamsCreated.Add(team);
             var feature = new Feature([(team, 4, 10)]) { Id = teamId, ReferenceId = referenceId, Name = referenceId, Order = teamId.ToString() };
             var simulationResult = new SimulationResult();
             simulationResult.SimulationResults[20] = 95;
@@ -322,6 +328,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         private Delivery ForecastableDelivery(bool hasSufficientData = true)
         {
             var team = new Team { Id = 7, Name = TeamNames[0] };
+            teamsCreated.Add(team);
             var feature = new Feature([(team, 4, 10)]) { Id = 11, ReferenceId = "FTR-11", Name = "Checkout", Order = "1" };
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([ForecastOf(team, hasSufficientData)]);
 
@@ -331,6 +338,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         private Delivery DeliveryWithoutThroughput()
         {
             var team = new Team { Id = 7, Name = TeamNames[0] };
+            teamsCreated.Add(team);
             var feature = new Feature([(team, 4, 10)]) { Id = 11, ReferenceId = "FTR-11", Name = "Checkout", Order = "1" };
 
             return DeliveryWith(feature);

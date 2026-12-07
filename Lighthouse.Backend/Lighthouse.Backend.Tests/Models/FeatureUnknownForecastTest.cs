@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Tests.Models
 {
@@ -9,6 +10,11 @@ namespace Lighthouse.Backend.Tests.Models
     // returning 100 on an empty histogram, i.e. maximum confidence on the one feature nobody can forecast.
     public class FeatureUnknownForecastTest
     {
+        private readonly List<Team> teamsOfTheTest = [];
+
+        [SetUp]
+        public void ForgetTheTeamsOfThePreviousTest() => teamsOfTheTest.Clear();
+
         // CA1861: inline arrays in NUnit assertions are new-code Sonar violations.
         private static readonly string[] TeamWithoutThroughput = ["No Throughput"];
 
@@ -42,13 +48,14 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var subject = FeatureWithUnforecastableTeam();
 
-            Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork).Select(t => t.Name), Is.EqualTo(TeamWithoutThroughput));
+            Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork).Select(UnitNames.Of(teamsOfTheTest).NameOf), Is.EqualTo(TeamWithoutThroughput));
         }
 
         [Test]
         public void CanBeForecast_EveryContributingTeamHasThroughput_IsTrue()
         {
             var forecasting = new Team { Id = 1, Name = "Forecasting" };
+            teamsOfTheTest.Add(forecasting);
             var subject = new Feature([(forecasting, 3, 3)]);
             ForecastsArrangedForTheFeatures.Of(subject).ReplaceCompletion([ForecastFor(forecasting, new Dictionary<int, int> { { 5, 100 } })]);
 
@@ -61,6 +68,7 @@ namespace Lighthouse.Backend.Tests.Models
             // AC-02.3: a finished feature is a fact, not a forecast. It carries ForecastService's day-0
             // sentinel, which also has no trials, and must not be mistaken for "cannot be forecast".
             var done = new Team { Id = 1, Name = "Done" };
+            teamsOfTheTest.Add(done);
             var subject = new Feature([(done, 0, 3)]);
             ForecastsArrangedForTheFeatures.Of(subject).ReplaceCompletion([ForecastFor(null, new Dictionary<int, int> { { 0, 0 } })]);
 
@@ -91,6 +99,7 @@ namespace Lighthouse.Backend.Tests.Models
             // The exemption is about remaining work, not about who owns the empty forecast: a finished
             // feature can still carry a stale per-team forecast with no trials.
             var done = new Team { Id = 1, Name = "Done" };
+            teamsOfTheTest.Add(done);
             var subject = new Feature([(done, 0, 3)]);
             ForecastsArrangedForTheFeatures.Of(subject).ReplaceCompletion([ForecastFor(done, [])]);
 
@@ -106,12 +115,13 @@ namespace Lighthouse.Backend.Tests.Models
         {
             // Forecasts loaded from EF need not have the Team navigation populated.
             var withoutThroughput = new Team { Id = 7, Name = "No Throughput" };
+            teamsOfTheTest.Add(withoutThroughput);
             var subject = new Feature([(withoutThroughput, 2, 2)]);
 
             var forecast = new WhenForecast([]) { TeamId = withoutThroughput.Id };
             ForecastsArrangedForTheFeatures.Of(subject).ReplaceCompletion([forecast]);
 
-            Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork).Select(t => t.Name), Is.EqualTo(TeamWithoutThroughput));
+            Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork).Select(UnitNames.Of(teamsOfTheTest).NameOf), Is.EqualTo(TeamWithoutThroughput));
         }
 
         [Test]
@@ -122,13 +132,14 @@ namespace Lighthouse.Backend.Tests.Models
             // than a zero-trial one. Reporting the feature as forecastable here was the silent
             // certainty the delivery-grain rollup exists to remove.
             var contributing = new Team { Id = 1, Name = "Contributing" };
+            teamsOfTheTest.Add(contributing);
             var subject = new Feature([(contributing, 2, 2)]);
 
             ForecastsArrangedForTheFeatures.Of(subject).ReplaceCompletion([new WhenForecast([]) { TeamId = 999 }]);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork).Select(team => team.Name), Is.EqualTo(ContributingTeam));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork).Select(UnitNames.Of(teamsOfTheTest).NameOf), Is.EqualTo(ContributingTeam));
                 Assert.That(ForecastsArrangedForTheFeatures.Of(subject).CanBeForecast(subject.FeatureWork), Is.False);
             }
         }
@@ -139,6 +150,7 @@ namespace Lighthouse.Backend.Tests.Models
             // A stale forecast left behind would keep a team in TeamsWithoutForecast after its
             // throughput arrived, so the feature would stay un-forecastable forever.
             var team = new Team { Id = 1, Name = "Team" };
+            teamsOfTheTest.Add(team);
             var subject = new Feature([(team, 3, 3)]);
 
             ForecastsArrangedForTheFeatures.Of(subject).ReplaceCompletion([ForecastFor(team, [])]);
@@ -151,10 +163,12 @@ namespace Lighthouse.Backend.Tests.Models
             }
         }
 
-        private static Feature FeatureWithUnforecastableTeam()
+        private Feature FeatureWithUnforecastableTeam()
         {
             var forecasting = new Team { Id = 1, Name = "Forecasting" };
+            teamsOfTheTest.Add(forecasting);
             var withoutThroughput = new Team { Id = 2, Name = "No Throughput" };
+            teamsOfTheTest.Add(withoutThroughput);
 
             var feature = new Feature([(forecasting, 3, 3), (withoutThroughput, 2, 2)]);
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([

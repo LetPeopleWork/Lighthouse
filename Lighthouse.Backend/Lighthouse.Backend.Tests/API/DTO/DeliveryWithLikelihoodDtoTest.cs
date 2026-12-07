@@ -2,11 +2,17 @@ using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Tests.API.DTO
 {
     public class DeliveryWithLikelihoodDtoTest
     {
+        private readonly List<Team> teamsOfTheTest = [];
+
+        [SetUp]
+        public void ForgetTheTeamsOfThePreviousTest() => teamsOfTheTest.Clear();
+
         private static readonly BlackoutPeriod[] NoBlackoutPeriods = [];
 
         [Test]
@@ -31,6 +37,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             // Since Story #5587 the rollup enumerates FROM FeatureWork and LEFT JOINs Forecasts, so
             // the pair and its row have to name the same team or the delivery cannot be forecast.
             var team = new Team { Id = 1, Name = "Team" };
+            teamsOfTheTest.Add(team);
             forecast.TeamId = team.Id;
 
             var feature = new Feature();
@@ -46,7 +53,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             delivery.ReplaceFeatures([feature]);
 
             // Act
-            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {
@@ -76,7 +83,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             delivery.ReplaceFeatures([feature]);
 
             // Act
-            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {
@@ -122,6 +129,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             // minimum of their CDFs - still 60 %, now by the comonotonic rule rather than by selecting
             // a governing feature.
             var team = new Team { Id = 1, Name = "Team" };
+            teamsOfTheTest.Add(team);
             forecast1.TeamId = team.Id;
             forecast2.TeamId = team.Id;
 
@@ -142,7 +150,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             delivery.ReplaceFeatures([feature1, feature2]);
 
             // Act
-            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {
@@ -205,7 +213,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             delivery.ReplaceFeatures([feature1, feature2, feature3]);
 
             // Act
-            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {
@@ -243,7 +251,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var delivery = new Delivery { Id = 1, Name = "Q1 Release", Date = deliveryDate };
             delivery.ReplaceFeatures([sufficientFeature, governingFeature]);
 
-            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {

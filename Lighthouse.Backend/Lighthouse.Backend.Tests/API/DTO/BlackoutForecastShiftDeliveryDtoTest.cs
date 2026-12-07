@@ -3,12 +3,18 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Tests.API.DTO
 {
     [TestFixture]
     public class BlackoutForecastShiftDeliveryDtoTest
     {
+        private readonly List<Team> teamsOfTheTest = [];
+
+        [SetUp]
+        public void ForgetTheTeamsOfThePreviousTest() => teamsOfTheTest.Clear();
+
         private const int WorkingDaysToCompletion = 10;
 
         private static readonly BlackoutPeriod[] NoBlackoutPeriods = [];
@@ -42,7 +48,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         private static DateTime FeatureDateAt85(DeliveryWithLikelihoodDto dto)
             => dto.FeatureLikelihoods.Single().CompletionDates.Single(d => d.Probability == 85).ExpectedDate;
 
-        private static BlackoutPeriod[] BlackoutFromDay(int first, int last) =>
+        private BlackoutPeriod[] BlackoutFromDay(int first, int last) =>
         [
             new BlackoutPeriod
             {
@@ -52,17 +58,18 @@ namespace Lighthouse.Backend.Tests.API.DTO
             },
         ];
 
-        private static DeliveryWithLikelihoodDto DeliveryRowOf(Feature feature, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
+        private DeliveryWithLikelihoodDto DeliveryRowOf(Feature feature, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
         {
             var delivery = new Delivery { Id = 1, Name = "Release 1", Date = TodayAtMidnight.AddDays(30) };
             delivery.ReplaceFeatures([feature]);
 
-            return DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, blackoutPeriods);
+            return DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, blackoutPeriods, UnitNames.Of(teamsOfTheTest));
         }
 
-        private static Feature FeatureOfOneTeam()
+        private Feature FeatureOfOneTeam()
         {
             var team = new Team { Id = 1, Name = "Test Team" };
+            teamsOfTheTest.Add(team);
             var feature = new Feature(team, 5) { Id = 1, Name = "Feature", Order = "12" };
 
             var forecast = DeterministicForecast(WorkingDaysToCompletion);
@@ -72,10 +79,12 @@ namespace Lighthouse.Backend.Tests.API.DTO
             return feature;
         }
 
-        private static Feature FeatureOfTwoTeams()
+        private Feature FeatureOfTwoTeams()
         {
             var teamA = new Team { Id = 1, Name = "Team A" };
+            teamsOfTheTest.Add(teamA);
             var teamB = new Team { Id = 2, Name = "Team B" };
+            teamsOfTheTest.Add(teamB);
             var feature = new Feature([(teamA, 3, 3), (teamB, 2, 2)]) { Id = 1, Name = "Feature", Order = "12" };
 
             var forecastTeamA = DeterministicForecast(WorkingDaysToCompletion);

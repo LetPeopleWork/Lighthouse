@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Tests.Models
 {
@@ -20,6 +21,11 @@ namespace Lighthouse.Backend.Tests.Models
     // FeatureUnknownForecastTest and are not duplicated here.
     public class FeatureMissingForecastRowTest
     {
+        private readonly List<Team> teamsOfTheTest = [];
+
+        [SetUp]
+        public void ForgetTheTeamsOfThePreviousTest() => teamsOfTheTest.Clear();
+
         private static readonly string[] TheNewlySyncedTeam = ["Beta"];
 
         private static readonly DateOnly Today = new(2026, 7, 29);
@@ -30,7 +36,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var subject = FeatureWithNewlySyncedTeam();
 
-            Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork).Select(team => team.Name), Is.EqualTo(TheNewlySyncedTeam));
+            Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork).Select(UnitNames.Of(teamsOfTheTest).NameOf), Is.EqualTo(TheNewlySyncedTeam));
         }
 
         [Test]
@@ -85,7 +91,7 @@ namespace Lighthouse.Backend.Tests.Models
             subject.FeatureWork.Add(new FeatureWork { TeamId = 99, RemainingWorkItems = 3, TotalWorkItems = 3 });
             ForecastsArrangedForTheFeatures.Of(subject).ReplaceCompletion([ForecastFor(alpha, new Dictionary<int, int> { { 10, 10000 } })]);
 
-            Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork), Is.Empty);
+            Assert.That(UnitNames.Of([alpha]).NamesOf(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork)), Is.Empty);
         }
 
         [Test]
@@ -107,7 +113,7 @@ namespace Lighthouse.Backend.Tests.Models
             }
         }
 
-        private static Feature FeatureWithNewlySyncedTeam()
+        private Feature FeatureWithNewlySyncedTeam()
         {
             var alpha = TeamNamed(1, "Alpha");
             var newlySynced = TeamNamed(2, "Beta");
@@ -118,9 +124,12 @@ namespace Lighthouse.Backend.Tests.Models
             return feature;
         }
 
-        private static Team TeamNamed(int id, string name)
+        private Team TeamNamed(int id, string name)
         {
-            return new Team { Id = id, Name = name };
+            var team = new Team { Id = id, Name = name };
+            teamsOfTheTest.Add(team);
+            teamsOfTheTest.Add(team);
+            return team;
         }
 
         private static WhenForecast ForecastFor(Team team, Dictionary<int, int> histogram)

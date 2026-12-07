@@ -522,7 +522,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             var view = await scope.ServiceProvider.GetRequiredService<IUnitSettings>().ReadPortfolioSettings(id, CancellationToken.None);
             var found = (PortfolioSettingsView.Found)view;
             var sizeGuess = await scope.ServiceProvider.GetRequiredService<IDefaultSizeGuessStore>().For(UnitId.ForPortfolio(id), CancellationToken.None);
-            return found.Portfolio.ToPortfolioSettingDto(sizeGuess, EveryTeam(scope.ServiceProvider));
+            return found.Portfolio.ToPortfolioSettingDto(sizeGuess, UnitNames.None, EveryTeam(scope.ServiceProvider));
         }
 
         private Dictionary<string, string> EveryPortfoliosSettingsAsThePreviousReleaseReadThem()
@@ -530,7 +530,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             using var scope = harness.NewScope();
             var readable = EveryTeam(scope.ServiceProvider);
             return scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetAll()
-                .ToDictionary(portfolio => portfolio.Name, portfolio => JsonSerializer.Serialize(new PortfolioSettingDto(portfolio, readable), JsonSerializerOptions.Web));
+                .ToDictionary(portfolio => portfolio.Name, portfolio => JsonSerializer.Serialize(new PortfolioSettingDto(portfolio, UnitNames.None, readable), JsonSerializerOptions.Web));
         }
 
         private static HashSet<int> EveryTeam(IServiceProvider services)

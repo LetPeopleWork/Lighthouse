@@ -82,7 +82,7 @@ namespace Lighthouse.Backend.API.DTO
                 TotalWork = totalWork,
                 Features = delivery.Features.Select(f => f.Id).ToList(),
                 FeatureLikelihoods = featureLikelihoods,
-                TeamsWithoutForecast = delivery.TeamsWithoutForecast(forecasts, unitNames).ToList(),
+                TeamsWithoutForecast = unitNames.NamesOf(delivery.LeafUnitsWithoutForecast(forecasts)),
                 HasSufficientData = metrics.HasSufficientData,
                 SelectionMode = delivery.SelectionMode,
                 SourceKey = delivery.SourceKey,

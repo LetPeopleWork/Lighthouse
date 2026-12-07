@@ -175,7 +175,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
                 new ForecastSimulation(
                     new DrawsFromAPinnedStartingNumber(4242),
                     new ForecastSimulationLimits(Trials: TheRunsAForecastMakes, MostDaysOneSimulatedRunMayCover: TheMostDaysOneRunMayCover)),
-                TimeProvider.System);
+                TimeProvider.System,
+                UnitsOfTheTeams.Of(teamsCreated));
 
         /// <summary>Works every other Team's rows down to nothing, so only the one named still has work.</summary>
         private static void LeaveOnly(int teamIndex, TrialState state, ForecastRunPlan plan)
@@ -246,6 +247,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
                 .Select(invocation => string.Join(" ", invocation.Arguments.Select(argument => argument?.ToString() ?? string.Empty)))
                 .ToList();
 
+        private readonly List<Team> teamsCreated = [];
+
         private Team CreateTeam(int id, int[] throughput)
         {
             var team = new Team { Id = id, Name = $"Team {id}", FeatureWIP = 1 };
@@ -255,6 +258,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
                 .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), ThroughputFilterMode.RespectTeamSetting))
                 .Returns(new ForecastThroughputStatus(runChart, false, null));
 
+            teamsCreated.Add(team);
             return team;
         }
 

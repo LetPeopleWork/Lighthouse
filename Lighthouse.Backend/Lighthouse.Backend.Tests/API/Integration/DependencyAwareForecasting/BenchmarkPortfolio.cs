@@ -49,6 +49,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
 
         internal IReadOnlyList<Feature> Features { get; private set; } = [];
 
+        internal IReadOnlyList<Team> Teams { get; private set; } = [];
+
         internal BenchmarkPortfolio Build()
         {
             var teams = Enumerable.Range(0, TeamCount).Select(CreateTeam).ToList();
@@ -81,6 +83,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
 
             Portfolio = portfolio;
             Features = features;
+            Teams = teams;
 
             return this;
         }

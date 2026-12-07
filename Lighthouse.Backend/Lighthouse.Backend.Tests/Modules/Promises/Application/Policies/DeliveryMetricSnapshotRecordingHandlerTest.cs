@@ -185,7 +185,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
                 scope.ServiceProvider.GetRequiredService<IDeliveryRepository>(),
                 scope.ServiceProvider.GetRequiredService<IItemForecastReader>(),
                 snapshotRepository.Object,
-                new DeliveryMetricValuesProjector(blackoutPeriodService.Object),
+                new DeliveryMetricValuesProjector(blackoutPeriodService.Object, scope.ServiceProvider.GetRequiredService<IUnitReader>()),
                 clock,
                 logger.Object);
 
@@ -542,7 +542,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
                 deliveryRepository.Object,
                 new ForecastsArrangedForTheFeatures([.. deliveries.SelectMany(delivery => delivery.Features)]),
                 snapshotRepository.Object,
-                new DeliveryMetricValuesProjector(blackoutPeriodService.Object),
+                new DeliveryMetricValuesProjector(blackoutPeriodService.Object, scope.ServiceProvider.GetRequiredService<IUnitReader>()),
                 clock,
                 Mock.Of<ILogger<DeliveryMetricSnapshotRecordingHandler>>());
 

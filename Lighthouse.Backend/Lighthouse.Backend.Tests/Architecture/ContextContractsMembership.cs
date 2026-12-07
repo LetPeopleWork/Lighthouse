@@ -116,6 +116,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             InPlace("IUnitStore", "OrganisationSetup", ContractAdmission.Seed),
             InPlace("IUnitRefresh", "WorkItems", ContractAdmission.Seed),
             InPlace("UnitNameAndCutoff", "OrganisationSetup", ContractAdmission.Seed),
+            InPlace("UnitNames", "OrganisationSetup", ContractAdmission.Closure),
             InPlace("UnitOwnedFields", "OrganisationSetup", ContractAdmission.Closure),
         ];
 

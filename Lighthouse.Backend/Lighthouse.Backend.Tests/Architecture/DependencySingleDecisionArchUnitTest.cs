@@ -931,7 +931,8 @@ namespace Lighthouse.Backend.Tests.Architecture
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
                 new Lighthouse.Backend.Tests.TestDoubles.NothingWaitsForAnything(),
                 new ForecastSimulation(new Lighthouse.Backend.Tests.TestDoubles.DrawsFromAPinnedStartingNumber(TheSeedBothRunsShare), Lighthouse.Backend.Models.Forecast.ForecastSimulationLimits.Default),
-                TimeProvider.System);
+                TimeProvider.System,
+                UnitsOfTheTeams.Of([team]));
 
             await forecastService.UpdateForecastsForPortfolio(portfolio, DateOnly.MinValue);
 

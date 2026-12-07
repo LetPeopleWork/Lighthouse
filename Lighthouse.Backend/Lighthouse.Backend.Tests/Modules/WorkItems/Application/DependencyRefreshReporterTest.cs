@@ -21,6 +21,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
     {
         private const string TheTeamsName = "Delivery";
 
+        private static readonly Team TheTeam = new() { Id = 1, Name = TheTeamsName };
+
         [Test]
         public async Task AnUnlicensedInstance_IsToldOnceThatItsDatesIgnoreWhatFeaturesAreWaitingOn()
         {
@@ -100,6 +102,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var reporter = new DependencyRefreshReporter(
                 new DependencyDecision(new DependencyHonourPolicy(), licenseService.Object),
                 new ForecastsArrangedForTheFeatures([.. portfolio.Features]),
+                UnitsOfTheTeams.Of([TheTeam]),
                 logger.Object);
 
             await reporter.ReportOn(portfolio);
@@ -107,7 +110,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
         private static Portfolio APortfolioWhereOneFeatureWaitsOnAnother()
         {
-            var team = new Team { Id = 1, Name = TheTeamsName };
+            var team = TheTeam;
             var portfolio = new Portfolio { Id = 1, Name = "Platform" };
 
             var blocker = AFeature(2, "F-2", team);

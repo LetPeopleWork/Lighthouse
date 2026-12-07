@@ -153,6 +153,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 new DependencyRefreshReporter(
                     new DependencyDecision(new DependencyHonourPolicy(), ALicensedInstance()),
                     ForecastsArrangedForTheFeatures.AnsweringFrom(() => featureRepository.GetAll()),
+                    UnitsOfTheTeams.Of([]),
                     Mock.Of<ILogger<DependencyRefreshReporter>>()),
                 new UpdateCancellationContext(),
                 clock,

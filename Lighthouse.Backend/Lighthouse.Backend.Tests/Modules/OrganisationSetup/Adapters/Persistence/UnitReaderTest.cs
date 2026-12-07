@@ -30,6 +30,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
 
         private static readonly string[] TwoPortfoliosInNumberOrder = ["2 Platform Move", "7 Checkout Revamp"];
 
+        private static readonly string[] BillingThenSearchCrew = ["Billing Crew", "Search Crew"];
+
         private static readonly int[] BillingAndSearchCrewNumbers = [3, 9];
 
         private static readonly int[] PlatformMoveNumber = [5];
@@ -106,6 +108,26 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
             {
                 Assert.That(teams, Is.EqualTo(ThreeTeamsInNumberOrder), "WHAT: the Teams listed differ from the stored three. WHY: directory and checks read every Team once, in number order. HOW: list the Team table and nothing else.");
                 Assert.That(portfolios, Is.EqualTo(TwoPortfoliosInNumberOrder), "WHAT: the Portfolios listed differ from the stored two. WHY: directory and checks read every Portfolio once, in number order. HOW: list the Portfolio table and nothing else.");
+            }
+        }
+
+        [Test]
+        public async Task The_names_of_the_asked_teams_are_read_by_number_and_a_number_without_a_team_is_skipped()
+        {
+            var connection = await UnitPorts.AConnection(harness);
+            await UnitPorts.Stored(harness, context =>
+            {
+                context.Teams.AddRange(UnitPorts.ATeam(9, "Search Crew", connection), UnitPorts.ATeam(3, "Billing Crew", connection), UnitPorts.ATeam(SharedNumber, "Payments Crew", connection));
+                context.Portfolios.Add(UnitPorts.APortfolio(2, "Platform Move", connection));
+            });
+
+            using var scope = harness.NewScope();
+            var names = UnitPorts.Reader(scope).NamesOf([9, 3, 2, 404]);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(names.NamesOf([9, 3, 2, 404]), Is.EqualTo(BillingThenSearchCrew), "WHAT: the names read differ from the two stored Teams asked for. WHY: a number without a Team (404, and 2 that only a Portfolio uses) is skipped, never named. HOW: read the asked numbers from the Team table in one query.");
+                Assert.That(names.NameOf(SharedNumber), Is.Null, "WHAT: a Team that was not asked for came back named. WHY: only the asked numbers are read. HOW: filter the Team table by the asked numbers.");
             }
         }
 

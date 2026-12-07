@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
 
             var metrics = delivery.CalculateMetrics(forecasts, today, blackoutPeriods, MetricPercentiles);
             var hasForecast = metrics.WhenDistribution.Count > 0;
-            var teamsWithoutForecast = delivery.TeamsWithoutForecast(forecasts, unitReader.NamesOf(Feature.LeafUnitIdsOf(delivery.Features))).ToList();
+            var teamsWithoutForecast = unitReader.NamesOf(Feature.LeafUnitIdsOf(delivery.Features)).NamesOf(delivery.LeafUnitsWithoutForecast(forecasts));
 
             return new DeliveryMetricValues
             {

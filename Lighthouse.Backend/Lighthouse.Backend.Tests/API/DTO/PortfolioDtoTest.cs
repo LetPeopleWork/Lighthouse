@@ -1,6 +1,7 @@
 ﻿using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Tests.TestHelpers;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Tests.API.DTO
 {
@@ -35,7 +36,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             portfolio.Features.Add(new Feature(team1, 12));
             portfolio.Features.Add(new Feature(team2, 12));
 
-            var subject = CreateSubject(portfolio);
+            var subject = CreateSubject(portfolio, UnitNames.Of([team1, team2]));
 
             using (Assert.EnterMultipleScope())
             {
@@ -45,9 +46,9 @@ namespace Lighthouse.Backend.Tests.API.DTO
             }
         }
 
-        private static PortfolioDto CreateSubject(Portfolio project)
+        private static PortfolioDto CreateSubject(Portfolio project, UnitNames? unitNames = null)
         {
-            return new PortfolioDto(project, FeatureOrderingTestHelper.FollowingTheTracker());
+            return new PortfolioDto(project, FeatureOrderingTestHelper.FollowingTheTracker(), unitNames ?? UnitNames.None);
         }
     }
 }

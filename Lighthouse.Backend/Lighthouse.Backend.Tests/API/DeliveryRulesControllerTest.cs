@@ -26,6 +26,7 @@ namespace Lighthouse.Backend.Tests.API
         public void SetUp()
         {
             unitReaderMock = new Mock<IUnitReader>();
+            unitReaderMock.Setup(reader => reader.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.None);
             deliveryRuleServiceMock = new Mock<IDeliveryRuleService>();
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
             blackoutPeriodServiceMock.Setup(s => s.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);

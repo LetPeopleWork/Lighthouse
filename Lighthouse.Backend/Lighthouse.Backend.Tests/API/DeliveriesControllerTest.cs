@@ -55,6 +55,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             deliveryRepositoryMock = new Mock<IDeliveryRepository>();
             unitReaderMock = new Mock<IUnitReader>();
+            unitReaderMock.Setup(x => x.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.None);
             licenseServiceMock = new Mock<ILicenseService>();
             deliveryRuleServiceMock = new Mock<IDeliveryRuleService>();
             rbacAdministrationServiceMock = new Mock<IRbacAdministrationService>();
@@ -365,7 +366,7 @@ namespace Lighthouse.Backend.Tests.API
                 deliveryRuleServiceMock.Object,
                 rbacAdministrationServiceMock.Object,
                 deliveryMetricSnapshotRepositoryMock.Object,
-                new DeliveryMetricValuesProjector(blackoutPeriodServiceMock.Object),
+                new DeliveryMetricValuesProjector(blackoutPeriodServiceMock.Object, unitReaderMock.Object),
                 clock,
                 deliverySourceResolverMock.Object,
                 forecasts);

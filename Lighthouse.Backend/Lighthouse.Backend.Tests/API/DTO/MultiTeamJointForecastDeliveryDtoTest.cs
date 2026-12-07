@@ -3,6 +3,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Tests.API.DTO
 {
@@ -12,6 +13,11 @@ namespace Lighthouse.Backend.Tests.API.DTO
     [TestFixture]
     public class MultiTeamJointForecastDeliveryDtoTest
     {
+        private readonly List<Team> teamsOfTheTest = [];
+
+        [SetUp]
+        public void ForgetTheTeamsOfThePreviousTest() => teamsOfTheTest.Clear();
+
         private const int MedianDays = 5;
         private const int TailDays = 40;
 
@@ -23,7 +29,9 @@ namespace Lighthouse.Backend.Tests.API.DTO
         public void MultiTeamFeature_LikelihoodIsTheJointProbabilityNotTheWorstTeams()
         {
             var teamA = new Team { Id = 1, Name = "Team A" };
+            teamsOfTheTest.Add(teamA);
             var teamB = new Team { Id = 2, Name = "Team B" };
+            teamsOfTheTest.Add(teamB);
             var feature = new Feature([(teamA, 3, 3), (teamB, 3, 3)]) { Id = 1, Name = "Feature", Order = "12" };
 
             var forecastTeamA = SingleTeamForecast();
@@ -35,7 +43,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var delivery = new Delivery { Id = 1, Name = "Release 1", Date = TodayAtMidnight.AddDays(MedianDays) };
             delivery.ReplaceFeatures([feature]);
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods, UnitNames.Of(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {

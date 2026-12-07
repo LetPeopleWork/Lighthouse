@@ -2,12 +2,25 @@ using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Tests.API.DTO
 {
     public class FeatureDtoTest
     {
         private const int WorkingDaysToCompletion = 10;
+
+        private readonly List<Team> teamsOfTheTest = [];
+
+        [SetUp]
+        public void ForgetTheTeamsOfThePreviousTest() => teamsOfTheTest.Clear();
+
+        private Team ATeam(int id, string name)
+        {
+            var team = new Team { Id = id, Name = name };
+            teamsOfTheTest.Add(team);
+            return team;
+        }
 
         private static readonly string[] AlphaThenZulu = ["Alpha", "Zulu"];
         private static readonly int[] TheUsualPercentiles = [50, 70, 85, 95];
@@ -51,7 +64,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 },
             };
 
-            var subject = new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, blackoutPeriods, false, null);
+            var subject = new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, blackoutPeriods, false, null, UnitNames.Of(teamsOfTheTest));
 
             var expectedDate = subject.Forecasts.Single(f => f.Probability == 85).ExpectedDate;
             Assert.That(expectedDate, Is.EqualTo(Today.AddDays(12)));
@@ -62,7 +75,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var feature = ForecastedFeature();
 
-            var subject = new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, Array.Empty<BlackoutPeriod>(), false, null);
+            var subject = new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, Array.Empty<BlackoutPeriod>(), false, null, UnitNames.Of(teamsOfTheTest));
 
             var expectedDate = subject.Forecasts.Single(f => f.Probability == 85).ExpectedDate;
             Assert.That(expectedDate, Is.EqualTo(Today.AddDays(WorkingDaysToCompletion)));
@@ -86,8 +99,8 @@ namespace Lighthouse.Backend.Tests.API.DTO
         public void TheFeaturePayloadAndTheListRow_ReportEachTeamsRemainingAndTotalWork()
         {
             var feature = new Feature();
-            feature.AddOrUpdateWorkForTeam(new Team { Id = 1, Name = "Alpha" }, 3, 5);
-            feature.AddOrUpdateWorkForTeam(new Team { Id = 2, Name = "Zulu" }, 2, 2);
+            feature.AddOrUpdateWorkForTeam(ATeam(1, "Alpha"), 3, 5);
+            feature.AddOrUpdateWorkForTeam(ATeam(2, "Zulu"), 2, 2);
 
             var (full, row) = BothDtosFor(feature);
 
@@ -104,8 +117,8 @@ namespace Lighthouse.Backend.Tests.API.DTO
         public void TheFeaturePayloadAndTheListRow_NameTheTeamsThatCannotBeForecastInAlphabeticalOrderAndShowNoForecast()
         {
             var feature = new Feature();
-            feature.AddOrUpdateWorkForTeam(new Team { Id = 2, Name = "Zulu" }, 3, 3);
-            feature.AddOrUpdateWorkForTeam(new Team { Id = 1, Name = "Alpha" }, 3, 3);
+            feature.AddOrUpdateWorkForTeam(ATeam(2, "Zulu"), 3, 3);
+            feature.AddOrUpdateWorkForTeam(ATeam(1, "Alpha"), 3, 3);
 
             var (full, row) = BothDtosFor(feature);
 
@@ -154,7 +167,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             feature.Portfolios.Add(new Portfolio { Id = 2, Name = "Readable" });
 
             var (full, row) = BothDtosFor(feature, new HashSet<int> { 2 });
-            var unrestricted = new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, [], false, null, null);
+            var unrestricted = new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, [], false, null, UnitNames.Of(teamsOfTheTest), null);
 
             using (Assert.EnterMultipleScope())
             {
@@ -164,17 +177,17 @@ namespace Lighthouse.Backend.Tests.API.DTO
             }
         }
 
-        private static (FeatureDto Full, FeatureListRowDto Row) BothDtosFor(Feature feature, ISet<int>? readablePortfolioIds = null)
+        private (FeatureDto Full, FeatureListRowDto Row) BothDtosFor(Feature feature, ISet<int>? readablePortfolioIds = null)
         {
             var readable = readablePortfolioIds ?? feature.Portfolios.Select(portfolio => portfolio.Id).ToHashSet();
             return (
-                new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, [], false, null, readable),
-                new FeatureListRowDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, [], false, readable));
+                new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, [], false, null, UnitNames.Of(teamsOfTheTest), readable),
+                new FeatureListRowDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, [], false, UnitNames.Of(teamsOfTheTest), readable));
         }
 
         private FeatureDto CreateSubject(Feature feature)
         {
-            return new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, Array.Empty<BlackoutPeriod>(), false, null);
+            return new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, Array.Empty<BlackoutPeriod>(), false, null, UnitNames.Of(teamsOfTheTest));
         }
     }
 }

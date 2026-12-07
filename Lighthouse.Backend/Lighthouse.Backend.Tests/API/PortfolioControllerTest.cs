@@ -47,6 +47,7 @@ namespace Lighthouse.Backend.Tests.API
             connectionReaderMock = new Mock<IConnectionReader>();
             terminologyServiceMock = new Mock<ITerminologyService>();
             unitReaderMock = new Mock<IUnitReader>();
+            unitReaderMock.Setup(x => x.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.None);
             unitStoreMock = new Mock<IUnitStore>();
             rbacAdministrationServiceMock = new Mock<IRbacAdministrationService>();
             unitSettingsMock = new Mock<IUnitSettings>();
@@ -247,7 +248,7 @@ namespace Lighthouse.Backend.Tests.API
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: []);
             var subject = CreateSubject();
 
-            var settings = new PortfolioSettingDto(portfolio) { OwningTeam = null };
+            var settings = new PortfolioSettingDto(portfolio, UnitNames.None) { OwningTeam = null };
             await subject.UpdatePortfolio(42, settings);
 
             using (Assert.EnterMultipleScope())
@@ -265,7 +266,7 @@ namespace Lighthouse.Backend.Tests.API
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: [owner.Id]);
             var subject = CreateSubject();
 
-            var settings = new PortfolioSettingDto(portfolio) { OwningTeam = null };
+            var settings = new PortfolioSettingDto(portfolio, UnitNames.None) { OwningTeam = null };
             await subject.UpdatePortfolio(42, settings);
 
             using (Assert.EnterMultipleScope())
@@ -332,7 +333,7 @@ namespace Lighthouse.Backend.Tests.API
             var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeamId = owner.Id };
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: []);
 
-            var settings = new PortfolioSettingDto(portfolio) { OwningTeam = null };
+            var settings = new PortfolioSettingDto(portfolio, UnitNames.None) { OwningTeam = null };
             await CreateSubject().UpdatePortfolio(42, settings);
 
             using (Assert.EnterMultipleScope())
@@ -350,7 +351,7 @@ namespace Lighthouse.Backend.Tests.API
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: []);
             unitReaderMock.Setup(x => x.FindTeam(owner.Id)).Returns((Team?)null);
 
-            var settings = new PortfolioSettingDto(portfolio) { OwningTeam = null };
+            var settings = new PortfolioSettingDto(portfolio, UnitNames.None) { OwningTeam = null };
             await CreateSubject().UpdatePortfolio(42, settings);
 
             using (Assert.EnterMultipleScope())

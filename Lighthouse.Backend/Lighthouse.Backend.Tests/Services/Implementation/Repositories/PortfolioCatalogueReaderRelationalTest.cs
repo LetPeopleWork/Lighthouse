@@ -27,11 +27,12 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
         private static readonly string[] PlatformThenPayments = ["Platform", "Payments"];
         private static readonly string[] CheckoutThenSearch = ["Checkout", "Search"];
-        private static readonly string[] AtlasThenBorealis = ["Atlas", "Borealis"];
-        private static readonly string[] TheOneOptionKey = ["Url"];
+                private static readonly string[] TheOneOptionKey = ["Url"];
         private static readonly string[] TheOneFieldName = ["Risk"];
 
         private int platformId;
+        private int atlasId;
+        private int borealisId;
 
         [SetUp]
         public async Task SetUp()
@@ -56,7 +57,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
         [Test]
         [Category("contract-shape:pure-function")]
-        public void Every_Portfolio_comes_back_with_its_Features_and_the_Teams_working_on_them()
+        public void Every_Portfolio_comes_back_with_its_Features_and_the_ids_of_the_Teams_working_on_them()
         {
             var read = TheRepository(out _).AllWithoutForecasts();
 
@@ -66,7 +67,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
                 var platform = read.Single(portfolio => portfolio.Name == "Platform");
                 Assert.That(platform.Features.Select(feature => feature.Name), Is.EquivalentTo(CheckoutThenSearch));
-                Assert.That(platform.Teams.Select(team => team.Name), Is.EquivalentTo(AtlasThenBorealis));
+                Assert.That(platform.Features.SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).Distinct(), Is.EquivalentTo(new[] { atlasId, borealisId }));
             }
         }
 
@@ -100,21 +101,17 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
         [Test]
         [Category("contract-shape:pure-function")]
-        public void A_Team_working_in_two_Features_is_one_Team_object()
+        public void A_Team_working_in_two_Features_comes_back_under_one_id()
         {
             var platform = TheRepository(out _).AllWithoutForecasts().Single(portfolio => portfolio.Name == "Platform");
 
             var atlasInEachFeature = platform.Features
                 .SelectMany(feature => feature.FeatureWork)
-                .Select(work => work.Team)
-                .Where(team => team.Name == "Atlas")
+                .Select(work => work.TeamId)
+                .Where(teamId => teamId == atlasId)
                 .ToList();
 
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(atlasInEachFeature, Has.Count.EqualTo(2));
-                Assert.That(atlasInEachFeature[0], Is.SameAs(atlasInEachFeature[1]));
-            }
+            Assert.That(atlasInEachFeature, Is.EqualTo(new[] { atlasId, atlasId }));
         }
 
         [Test]
@@ -142,7 +139,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 Assert.That(one, Is.Not.Null);
                 Assert.That(one!.Name, Is.EqualTo("Platform"));
                 Assert.That(one.Features.Select(feature => feature.Name), Is.EquivalentTo(CheckoutThenSearch));
-                Assert.That(one.Teams.Select(team => team.Name), Is.EquivalentTo(AtlasThenBorealis));
+                Assert.That(one.Features.SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).Distinct(), Is.EquivalentTo(new[] { atlasId, borealisId }));
             }
         }
 
@@ -249,6 +246,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             await context.SaveChangesAsync();
 
             platformId = platform.Id;
+            atlasId = atlas.Id;
+            borealisId = borealis.Id;
         }
 
         private static void AddForecasts(LighthouseAppContext context, Feature feature, params Team[] teams)

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
@@ -97,7 +98,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var feature = new Feature([(measured, 5, 5), (silent, 3, 3)]) { Name = "Shared", ReferenceId = "SHARED" };
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([ACompletionFor(measured, 11)]);
 
-            var dto = TheReadOf(feature);
+            var dto = TheReadOf(feature, UnitNames.Of([measured, silent]));
 
             using (Assert.EnterMultipleScope())
             {
@@ -189,8 +190,8 @@ namespace Lighthouse.Backend.Tests.API.DTO
             }
         }
 
-        private static FeatureDto TheReadOf(Feature feature)
-            => new(feature, ForecastsArrangedForTheFeatures.Of(feature), new FakeLighthouseClock(AMondayMorning), NoBlackoutDays, isBlocked: false, blockedSince: null);
+        private static FeatureDto TheReadOf(Feature feature, UnitNames? unitNames = null)
+            => new(feature, ForecastsArrangedForTheFeatures.Of(feature), new FakeLighthouseClock(AMondayMorning), NoBlackoutDays, isBlocked: false, blockedSince: null, unitNames: unitNames ?? UnitNames.None);
 
         private static Team ATeam(int id) => new() { Id = id, Name = $"Team {id}" };
 

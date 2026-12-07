@@ -54,7 +54,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
         {
             var benchmark = new BenchmarkPortfolio().Build();
 
-            var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(benchmark.Portfolio.Teams.ToDictionary(team => team.Id)),
+            var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(benchmark.Teams.ToDictionary(team => team.Id)),
                 new RandomNumberService(),
                 Mock.Of<ILogger<ForecastService>>(),
                 benchmark.TeamMetrics,
@@ -63,7 +63,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
                 new NothingWaitsForAnything(),
                 new ForecastSimulation(new DrawsAfreshEveryTime(), ForecastSimulationLimits.Default),
-                TimeProvider.System);
+                TimeProvider.System,
+                UnitsOfTheTeams.Of(benchmark.Teams));
 
             var stopwatch = Stopwatch.StartNew();
             await forecastService.UpdateForecastsForPortfolio(benchmark.Portfolio, DateOnly.MinValue);

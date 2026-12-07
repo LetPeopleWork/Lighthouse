@@ -223,7 +223,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
                 new WaitsHandedStraightToTheForecast(waits),
                 new ForecastSimulation(new DrawsFromAPinnedStartingNumber(TheSeedEveryComparisonShares), ForecastSimulationLimits.Default),
-                TimeProvider.System);
+                TimeProvider.System,
+                UnitsOfTheTeams.Of([team]));
 
             await forecastService.UpdateForecastsForPortfolio(portfolio, DateOnly.MinValue);
 

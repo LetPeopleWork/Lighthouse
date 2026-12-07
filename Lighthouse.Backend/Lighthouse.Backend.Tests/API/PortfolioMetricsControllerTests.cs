@@ -38,6 +38,7 @@ namespace Lighthouse.Backend.Tests.API
         public void Setup()
         {
             unitReader = new Mock<IUnitReader>();
+            unitReader.Setup(reader => reader.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.None);
             projectMetricsService = new Mock<IPortfolioMetricsService>();
             projectMetricsService
                 .Setup(x => x.GetFeatureStatesAsOf(It.IsAny<Portfolio>(), It.IsAny<IReadOnlyCollection<Feature>>(), It.IsAny<DateTime>()))

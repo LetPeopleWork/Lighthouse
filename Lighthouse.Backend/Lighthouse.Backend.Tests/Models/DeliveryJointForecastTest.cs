@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Tests.Models
 {
@@ -15,6 +16,11 @@ namespace Lighthouse.Backend.Tests.Models
     // deliberately no order-sensitivity test here, because it could never fail (DDD-6).
     public class DeliveryJointForecastTest
     {
+        private readonly List<Team> teamsOfTheTest = [];
+
+        [SetUp]
+        public void ForgetTheTeamsOfThePreviousTest() => teamsOfTheTest.Clear();
+
         private static readonly BlackoutPeriod[] NoBlackoutPeriods = [];
 
         private static readonly FakeLighthouseClock Clock =
@@ -340,7 +346,7 @@ namespace Lighthouse.Backend.Tests.Models
 
             var delivery = DeliveryOn(Clock.TodayAsUtcMidnight.AddDays(TargetDay), first, second);
 
-            Assert.That(delivery.TeamsWithoutForecast(ForecastsArrangedForTheFeatures.OfEach(delivery.Features)), Is.EqualTo(ExpectedTeamsInOrder));
+            Assert.That(UnitNames.Of(teamsOfTheTest).NamesOf(delivery.LeafUnitsWithoutForecast(ForecastsArrangedForTheFeatures.OfEach(delivery.Features))), Is.EqualTo(ExpectedTeamsInOrder));
         }
 
         private static DateTime DateAt(DeliveryMetricsProjection metrics, int percentile)
@@ -348,7 +354,7 @@ namespace Lighthouse.Backend.Tests.Models
             return metrics.WhenDistribution.Single(entry => entry.Percentile == percentile).ExpectedDate;
         }
 
-        private static Delivery DeliveryOn(DateTime date, params Feature[] features)
+        private Delivery DeliveryOn(DateTime date, params Feature[] features)
         {
             var delivery = new Delivery { Id = 1, Name = "Q3 Launch", Date = date };
 
@@ -357,12 +363,15 @@ namespace Lighthouse.Backend.Tests.Models
             return delivery;
         }
 
-        private static Team TeamNamed(int id, string name)
+        private Team TeamNamed(int id, string name)
         {
-            return new Team { Id = id, Name = name };
+            var team = new Team { Id = id, Name = name };
+            teamsOfTheTest.Add(team);
+            teamsOfTheTest.Add(team);
+            return team;
         }
 
-        private static Feature UnforecastableFeature(int teamId, string teamName)
+        private Feature UnforecastableFeature(int teamId, string teamName)
         {
             var team = TeamNamed(teamId, teamName);
             var feature = new Feature([(team, 3, 3)]);

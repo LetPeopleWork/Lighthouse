@@ -21,6 +21,8 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
 using Lighthouse.Backend.Platform.Host;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
+using Lighthouse.Backend.Tests.TestHelpers;
 
 namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
 {
@@ -167,7 +169,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
             var team = context.Teams.First();
 
             var metricsService = BuildMetricsService(context);
-            var forecastService = BuildForecastService();
+            var forecastService = BuildForecastService(context);
 
             queryCounter.Reset();
             var coldStopwatch = Stopwatch.StartNew();
@@ -280,7 +282,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
                 TestToday.Clock);
         }
 
-        private static ForecastService BuildForecastService()
+        private static ForecastService BuildForecastService(LighthouseAppContext context)
         {
             return new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                 new RandomNumberService(),
@@ -291,7 +293,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
                 new NothingWaitsForAnything(),
                 new ForecastSimulation(new DrawsAfreshEveryTime(), ForecastSimulationLimits.Default),
-                TimeProvider.System);
+                TimeProvider.System,
+                new UnitReader(new TeamRepository(context, Mock.Of<ILogger<TeamRepository>>()), UnitRepositoryDoubles.Portfolios().Object));
         }
 
         private static IBlackoutPeriodService NoBlackoutPeriods()

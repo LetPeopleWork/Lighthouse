@@ -30,6 +30,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         public static ForecastSimulationLimits Limits(int trials, int mostDays, int cores = 4)
             => new(trials, mostDays) { CoresSeen = cores };
 
+        private readonly List<Team> teamsCreated = [];
+
         public Team ATeamThatDelivers(int id, int[] eachDay, int featureWip = 1)
         {
             var team = new Team { Id = id, Name = $"Team {id}", FeatureWIP = featureWip };
@@ -39,6 +41,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(history, false, null));
 
+            teamsCreated.Add(team);
             return team;
         }
 
@@ -50,6 +53,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(new RunChartData(), false, null, HasSufficientData: false));
 
+            teamsCreated.Add(team);
             return team;
         }
 
@@ -92,6 +96,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
                 waits,
                 new ForecastSimulation(draws, limits),
-                TimeProvider.System);
+                TimeProvider.System,
+                UnitsOfTheTeams.Of(teamsCreated));
     }
 }

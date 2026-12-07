@@ -18,6 +18,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using NUnit.Framework;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 
 namespace Lighthouse.Backend.Tests.Integration.Containers
 {
@@ -152,7 +153,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 new ForecastInputFingerprintStore(context),
                 new NothingWaitsForAnything(),
                 new ForecastSimulation(new DrawsTheSameNumberEveryTime(), ForecastSimulationLimits.Default),
-                TimeProvider.System);
+                TimeProvider.System,
+                new UnitReader(new TeamRepository(context, NullLogger<TeamRepository>.Instance), UnitRepositoryDoubles.Portfolios().Object));
         }
 
         private static Feature AFeature(string referenceId, string order, params (Team Team, int Remaining)[] work)

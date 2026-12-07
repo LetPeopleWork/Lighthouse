@@ -4,6 +4,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Tests.API.DTO
 {
@@ -13,6 +14,9 @@ namespace Lighthouse.Backend.Tests.API.DTO
     [TestFixture]
     public class DeliveryJointRollupDtoTest
     {
+        private static readonly Team TeamAlpha = new() { Id = 1, Name = "Team Alpha" };
+        private static readonly Team TeamBeta = new() { Id = 2, Name = "Team Beta" };
+
         private const int TargetDays = 10;
         private const int TailDays = 20;
 
@@ -78,13 +82,13 @@ namespace Lighthouse.Backend.Tests.API.DTO
 
         private static DeliveryWithLikelihoodDto DeliveryRowOfTwoSingleTeamFeatures()
         {
-            var checkout = FeatureForecastedBy(1, new Team { Id = 1, Name = "Team Alpha" }, "Checkout");
-            var reporting = FeatureForecastedBy(2, new Team { Id = 2, Name = "Team Beta" }, "Reporting");
+            var checkout = FeatureForecastedBy(1, TeamAlpha, "Checkout");
+            var reporting = FeatureForecastedBy(2, TeamBeta, "Reporting");
 
             var delivery = new Delivery { Id = 1, Name = "Q3 Launch", Date = TodayAtMidnight.AddDays(TargetDays) };
             delivery.ReplaceFeatures([checkout, reporting]);
 
-            return DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            return DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods, UnitNames.Of([TeamAlpha, TeamBeta]));
         }
 
         private static Feature FeatureForecastedBy(int id, Team team, string name)

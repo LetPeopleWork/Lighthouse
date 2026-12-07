@@ -47,6 +47,7 @@ namespace Lighthouse.Backend.Tests.API
             defaultSizeGuessStoreMock = new Mock<IDefaultSizeGuessStore>();
             portfolioRepoMock = new Mock<IPortfolioRepository>();
             unitReaderMock = new Mock<IUnitReader>();
+            unitReaderMock.Setup(reader => reader.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.None);
             unitRefreshMock = new Mock<IUnitRefresh>();
             workTrackingConnectorFactoryMock = new Mock<IWorkTrackingConnectorFactory>();
             connectionReaderMock = new Mock<IConnectionReader>();

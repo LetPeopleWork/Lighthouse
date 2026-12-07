@@ -80,6 +80,7 @@ namespace Lighthouse.Backend.Tests.API
         public void SetUp()
         {
             unitReaderMock = new Mock<IUnitReader>();
+            unitReaderMock.Setup(reader => reader.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.None);
             connectorFactoryMock = new Mock<IWorkTrackingConnectorFactory>();
             deliverySourceProviderMock = new Mock<IDeliverySourceProvider>();
             deliverySourceResolverMock = new Mock<IDeliverySourceResolver>();

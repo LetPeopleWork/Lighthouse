@@ -95,7 +95,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
                 new NothingWaitsForAnything(),
                 new ForecastSimulation(new DrawsAfreshEveryTime(), ForecastSimulationLimits.Default),
-                TimeProvider.System);
+                TimeProvider.System,
+                UnitsOfTheTeams.Of(teams));
 
             var stopwatch = Stopwatch.StartNew();
             await forecastService.UpdateForecastsForPortfolio(portfolio, DateOnly.MinValue);
