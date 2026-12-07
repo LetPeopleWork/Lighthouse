@@ -453,6 +453,7 @@ namespace Lighthouse.Backend.Tests.API
             portfolio.Features.Add(new Feature(visibleTeam, 3));
             portfolio.Features.Add(new Feature(hiddenTeam, 5));
 
+            unitReaderMock.Setup(reader => reader.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.Of([visibleTeam, hiddenTeam]));
             portfolioRepoMock.Setup(x => x.AllWithoutForecasts()).Returns([portfolio]);
             rbacAdministrationServiceMock
                 .Setup(x => x.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))

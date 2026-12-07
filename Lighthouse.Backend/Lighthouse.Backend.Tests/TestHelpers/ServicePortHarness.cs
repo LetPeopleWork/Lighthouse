@@ -2,7 +2,10 @@ using System.Collections.Concurrent;
 using System.Data.Common;
 using System.Text.RegularExpressions;
 using Lighthouse.Backend.Data;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Platform.Encryption;
+using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -80,6 +83,9 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 options.UseSqlite($"DataSource={DatabasePath};Pooling=False", DatabaseConfigurator.ConfigureSqlite);
                 options.AddInterceptors(NoWaitingForTheDisk.Instance, Writes);
             });
+            collection.AddScoped<TeamRepository>();
+            collection.AddScoped<PortfolioRepository>();
+            collection.AddScoped<IUnitReader, UnitReader>();
             registerWhatThePortNeeds?.Invoke(collection);
 
             return collection.BuildServiceProvider();

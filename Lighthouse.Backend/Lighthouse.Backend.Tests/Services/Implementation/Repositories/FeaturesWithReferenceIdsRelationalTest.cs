@@ -29,11 +29,11 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         private static readonly string[] SearchThenCheckout = ["SEARCH-1", "CHECKOUT-1"];
         private static readonly string[] NoIds = [];
         private static readonly string[] JustPlatform = ["Platform"];
-        private static readonly string[] JustAtlas = ["Atlas"];
 
         private SqliteConnection connection = null!;
         private DbContextOptions<LighthouseAppContext> options = null!;
         private StatementsSent statementsSent = null!;
+        private int atlasId;
 
         [SetUp]
         public async Task SetUp()
@@ -88,7 +88,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(checkout.Portfolios.Select(portfolio => portfolio.Name), Is.EqualTo(JustPlatform));
-                Assert.That(checkout.FeatureWork.Select(work => work.Team.Name), Is.EqualTo(JustAtlas));
+                Assert.That(checkout.FeatureWork.Select(work => work.TeamId), Is.EqualTo(new[] { atlasId }));
             }
         }
 
@@ -148,6 +148,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             context.Features.AddRange(features);
             await context.SaveChangesAsync();
+            atlasId = team.Id;
         }
 
         private static WorkTrackingSystemConnection AConnection(string owner)
