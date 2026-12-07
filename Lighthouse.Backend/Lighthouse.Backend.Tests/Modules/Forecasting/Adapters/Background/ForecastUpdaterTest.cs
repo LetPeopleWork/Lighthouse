@@ -1340,7 +1340,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
         {
             forecastInputsMock.Verify(x => x.OneWithoutForecasts(It.IsAny<int>()), Times.AtMost(int.MaxValue));
             forecastInputsMock.Verify(x => x.TeamIdsOf(It.IsAny<int>()), Times.AtMost(int.MaxValue));
-            forecastInputsMock.Verify(x => x.FeatureCountOf(It.IsAny<int>()), Times.AtMost(int.MaxValue));
+            forecastInputsMock.Verify(x => x.FeatureCountOf(It.IsAny<int>()), Times.AtMost(1));
             forecastInputsMock.VerifyNoOtherCalls();
             fingerprintStoreMock.VerifyNoOtherCalls();
         }

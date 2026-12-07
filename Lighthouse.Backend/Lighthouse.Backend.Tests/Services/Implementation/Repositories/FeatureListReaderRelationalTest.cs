@@ -126,6 +126,69 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             Assert.That(parents.Select(parent => parent.Name), Is.EquivalentTo(BothCopies));
         }
 
+        [Test]
+        public void Two_Portfolios_sharing_a_Feature_each_answer_with_their_own_Features_including_the_shared_one()
+        {
+            var byPortfolio = TheFeaturesOfThePortfolios([PortfolioId("Platform"), PortfolioId("Payments")]);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(byPortfolio[PortfolioId("Platform")].Select(feature => feature.ReferenceId), Is.EqualTo(CheckoutThenSearch));
+                Assert.That(byPortfolio[PortfolioId("Payments")].Select(feature => feature.ReferenceId), Is.EqualTo(CheckoutThenPayments));
+            }
+        }
+
+        [Test]
+        public async Task A_Portfolio_with_no_Features_answers_an_empty_list_but_is_still_a_key()
+        {
+            using (var context = AContext())
+            {
+                context.Portfolios.Add(new Portfolio { Name = "Empty", WorkTrackingSystemConnection = AConnection("Empty") });
+                await context.SaveChangesAsync();
+            }
+
+            var byPortfolio = TheFeaturesOfThePortfolios([PortfolioId("Empty"), PortfolioId("Platform")]);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(byPortfolio.ContainsKey(PortfolioId("Empty")), Is.True);
+                Assert.That(byPortfolio[PortfolioId("Empty")], Is.Empty);
+                Assert.That(byPortfolio[PortfolioId("Platform")], Has.Count.EqualTo(2));
+            }
+        }
+
+        [Test]
+        public void No_Portfolio_asked_for_answers_an_empty_dictionary()
+        {
+            Assert.That(TheFeaturesOfThePortfolios([]), Is.Empty);
+        }
+
+        [Test]
+        public void Every_Portfolio_asked_for_is_a_key_even_when_it_does_not_exist_or_is_asked_twice()
+        {
+            var platform = PortfolioId("Platform");
+
+            var byPortfolio = TheFeaturesOfThePortfolios([platform, int.MaxValue, platform]);
+
+            Assert.That(byPortfolio.Keys, Is.EquivalentTo(new[] { platform, int.MaxValue }));
+        }
+
+        private IReadOnlyDictionary<int, IReadOnlyList<Feature>> TheFeaturesOfThePortfolios(int[] portfolioIds)
+        {
+            using var context = AContext();
+            var ordering = new Mock<IFeatureOrdering>();
+            ordering.Setup(o => o.Order(It.IsAny<IEnumerable<Feature>>()))
+                .Returns((IEnumerable<Feature> features) => features.OrderBy(feature => feature.ReferenceId, StringComparer.Ordinal));
+
+            return new FeatureRepository(context, ordering.Object, NullLogger<FeatureRepository>.Instance).FeaturesOfPortfolios(portfolioIds);
+        }
+
+        private int PortfolioId(string name)
+        {
+            using var context = AContext();
+            return context.Portfolios.Single(portfolio => portfolio.Name == name).Id;
+        }
+
         private IReadOnlyList<Feature> TheFeaturesOf(int teamId, out LighthouseAppContext context)
         {
             context = AContext();
