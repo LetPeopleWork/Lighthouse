@@ -110,13 +110,13 @@
 "C": 1,
 "D": 8,
 "E": 5,
-"F": 257,
+"F": 288,
 "K": 6,
 "L": 4,
 "P": 5,
 "S": 5,
 "T": 5,
-"Y": 4
+"Y": 6
 },
 "design": {
 "paradigm": "object_oriented",
@@ -2794,6 +2794,13 @@
 "stimulus": "F152"
 },
 "records": {
+"decisions": [
+"F273",
+"F274",
+"F275",
+"F276",
+"F277"
+],
 "impact": [
 {
 "decision": "Changed",
@@ -3016,6 +3023,132 @@
 "kind": "production",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1",
 "reason": "F190"
+},
+{
+"decision": "Changed",
+"kind": "production-source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs",
+"reason": "F258"
+},
+{
+"decision": "Changed",
+"kind": "production-source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioSettingDto.cs",
+"reason": "F259"
+},
+{
+"decision": "Changed",
+"kind": "production-source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs",
+"reason": "F260"
+},
+{
+"decision": "Changed",
+"kind": "production-source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs",
+"reason": "F261"
+},
+{
+"decision": "Changed",
+"kind": "production-source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs",
+"reason": "F262"
+},
+{
+"decision": "Changed",
+"kind": "production-source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs",
+"reason": "F263"
+},
+{
+"decision": "Changed",
+"kind": "production-source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs",
+"reason": "F263"
+},
+{
+"decision": "Changed",
+"kind": "production-source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs",
+"reason": "F264"
+},
+{
+"decision": "Changed",
+"kind": "production-source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/IDeliveryRuleService.cs",
+"reason": "F265"
+},
+{
+"decision": "Changed",
+"kind": "test-source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/BaselineSettingsDtoTest.cs",
+"reason": "F266"
+},
+{
+"decision": "Changed",
+"kind": "test-source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/EstimationFieldDtoTest.cs",
+"reason": "F266"
+},
+{
+"decision": "Changed",
+"kind": "test-source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/PortfolioSettingDtoCompatibilityTest.cs",
+"reason": "F267"
+},
+{
+"decision": "Changed",
+"kind": "test-source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/SettingsOwnerDtoRoundTripTest.cs",
+"reason": "F267"
+},
+{
+"decision": "Changed",
+"kind": "test-source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/StateMappingDtoRoundTripTest.cs",
+"reason": "F266"
+},
+{
+"decision": "Changed",
+"kind": "test-source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs",
+"reason": "F268"
+},
+{
+"decision": "Changed",
+"kind": "test-source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerUtcTest.cs",
+"reason": "F268"
+},
+{
+"decision": "Changed",
+"kind": "test-source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/PortfolioExtensionsTest.cs",
+"reason": "F267"
+},
+{
+"decision": "Changed",
+"kind": "test-source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryStaleAggregateRaceIntegrationTest.cs",
+"reason": "F269"
+},
+{
+"decision": "Changed",
+"kind": "test-source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs",
+"reason": "F270"
+},
+{
+"decision": "Changed",
+"kind": "test-source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs",
+"reason": "F271"
+},
+{
+"decision": "Changed",
+"kind": "test-source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs",
+"reason": "F272"
 }
 ],
 "not_applicable": [
@@ -3246,6 +3379,154 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1",
 "reason": "F190",
 "symbol": "PortfolioRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs:1",
+"reason": "F258",
+"symbol": "DtoExtensions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioSettingDto.cs:1",
+"reason": "F259",
+"symbol": "PortfolioSettingDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs:1",
+"reason": "F260",
+"symbol": "PortfolioExtensions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:1",
+"reason": "F261",
+"symbol": "PortfolioController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:1",
+"reason": "F262",
+"symbol": "PortfoliosController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:1",
+"reason": "F263",
+"symbol": "TeamController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:1",
+"reason": "F263",
+"symbol": "TeamsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:1",
+"reason": "F264",
+"symbol": "ForecastService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/IDeliveryRuleService.cs:1",
+"reason": "F265",
+"symbol": "IDeliveryRuleService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/BaselineSettingsDtoTest.cs:1",
+"reason": "F278",
+"symbol": "BaselineSettingsDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/EstimationFieldDtoTest.cs:1",
+"reason": "F278",
+"symbol": "EstimationFieldDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/PortfolioSettingDtoCompatibilityTest.cs:1",
+"reason": "F278",
+"symbol": "PortfolioSettingDtoCompatibilityTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/SettingsOwnerDtoRoundTripTest.cs:1",
+"reason": "F278",
+"symbol": "SettingsOwnerDtoRoundTripTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/StateMappingDtoRoundTripTest.cs:1",
+"reason": "F278",
+"symbol": "StateMappingDtoRoundTripTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs:1",
+"reason": "F278",
+"symbol": "DeliveriesControllerArchiveTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerUtcTest.cs:1",
+"reason": "F278",
+"symbol": "DeliveriesControllerUtcTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/PortfolioExtensionsTest.cs:1",
+"reason": "F278",
+"symbol": "PortfolioExtensionsTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryStaleAggregateRaceIntegrationTest.cs:1",
+"reason": "F278",
+"symbol": "ArchivedDeliveryStaleAggregateRaceIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs:1",
+"reason": "F278",
+"symbol": "NewPortfolioStartingValueTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs:1",
+"reason": "F278",
+"symbol": "FeatureLevelSettingsInRecordsTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs:1",
+"reason": "F278",
+"symbol": "WorkItemServiceTestBuilder"
+}
+],
+"risks": [
+{
+"allowed": "F281",
+"forbidden": "F282",
+"id": "Y5",
+"kind": "Stressor",
+"owner": "crafter",
+"preserved": "F280",
+"residue": "F283",
+"source": "F279"
+},
+{
+"allowed": "F286",
+"forbidden": "F287",
+"id": "Y6",
+"kind": "Stressor",
+"owner": "crafter",
+"preserved": "F285",
+"residue": "F288",
+"source": "F284"
 }
 ]
 },
@@ -3434,6 +3715,111 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs",
 "reason": "F190"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs",
+"reason": "F258"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioSettingDto.cs",
+"reason": "F259"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs",
+"reason": "F260"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs",
+"reason": "F261"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs",
+"reason": "F262"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs",
+"reason": "F263"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs",
+"reason": "F263"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs",
+"reason": "F264"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/IDeliveryRuleService.cs",
+"reason": "F265"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/BaselineSettingsDtoTest.cs",
+"reason": "F266"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/EstimationFieldDtoTest.cs",
+"reason": "F266"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/PortfolioSettingDtoCompatibilityTest.cs",
+"reason": "F267"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/SettingsOwnerDtoRoundTripTest.cs",
+"reason": "F267"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/StateMappingDtoRoundTripTest.cs",
+"reason": "F266"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs",
+"reason": "F268"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerUtcTest.cs",
+"reason": "F268"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/PortfolioExtensionsTest.cs",
+"reason": "F267"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryStaleAggregateRaceIntegrationTest.cs",
+"reason": "F269"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs",
+"reason": "F270"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs",
+"reason": "F271"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs",
+"reason": "F272"
 }
 ],
 "verification": [
@@ -4233,9 +4619,40 @@
 "F255": "S1 driven adapter: NamesOf(teamIds) is the one no-tracking query (id and name only, UnitNames.None for an empty set) behind UnitReader.NamesOf, the IUnitReader member S1 adds; it lives on the Organisation repository UnitReader already delegates to, so no second owner of the Team-name query appears; no mapping change",
 "F256": "constructor gains IUnitReader; moved to the service-port harness (no web host); gains one row proving the unit names are read once per recording, not once per Delivery; other assertions unchanged",
 "F257": "DeliveryMetricSnapshotRecordingHandlerTest keeps the new row HandleAsync_SeveralDeliveries_ReadsTheUnitNamesOnceForAllOfThem, and its target, reuse and impact reasons now say so. Reason: the row is the craft test that proves the slice-review fix (the recording reads the unit names once per recording, not once per Delivery); it belongs beside the other handler rows at the service port, and the earlier reason 'assertions unchanged' was written before that fix existed (host decision on the S1 re-review finding).",
+"F258": "CreateInvolvedTeamDtos takes the leaf unit ids instead of reading Portfolio.LeafUnitIds",
+"F259": "constructor gains the Portfolio's leaf unit ids (Portfolio.LeafUnitIds goes)",
 "F26": "Sizes (25 files on Feature.Teams, 26 on Portfolio.Features) are re-checked at the start; before the oracle of each removal slice (S2, S4) the architect removes the navigation in a scratch worktree and declares every file that breaks as a target. The architect may re-cut slices within 5.",
+"F260": "ToPortfolioSettingDto gains the leaf unit ids and passes them on",
+"F261": "constructor gains IFeatureRepository; Get, settings and save read the Features and leaf unit ids from FeaturesOfPortfolio; the settings change releases the Features through PortfolioFeatures.Replace([]) over EveryFeatureOfPortfolio",
+"F262": "constructor gains IFeatureListReader; the list reads each Portfolio's Features once; create passes no leaf unit ids",
+"F263": "constructor gains IFeatureListReader; passes the Features by Portfolio to CreateTeamDto",
+"F264": "reads the leaf unit ids from FeaturesOfPortfolio instead of Portfolio.LeafUnitIds",
+"F265": "RecomputeRuleBasedDeliveries gains the Portfolio's Features as an argument",
+"F266": "builds PortfolioSettingDto, which gains the Portfolio's leaf unit ids before its UnitNames (measured by the S3 spike compile at 069105a58)",
+"F267": "S8 null-forgiving rule fires once the PortfolioSettingDto call changes; builds PortfolioSettingDto, which gains the Portfolio's leaf unit ids before its UnitNames (measured by the S3 spike compile at 069105a58)",
+"F268": "constructs DeliveriesController, whose constructor gains IFeatureListReader (measured by the S3 spike compile at 069105a58)",
+"F269": "calls RecomputeRuleBasedDeliveries, which gains the Portfolio's Features as an argument (measured by the S3 spike compile at 069105a58)",
 "F27": "Where S10 A's cross-context navigation rule already lists a removed edge, B removes the entry from that list instead of adding its own rule (one rule per law).",
+"F270": "builds PortfolioSettingDto, which gains the Portfolio's leaf unit ids before its UnitNames; constructs PortfoliosController, whose constructor gains IFeatureListReader (measured by the S3 spike compile at 069105a58)",
+"F271": "calls PortfolioSettingDto or ToPortfolioSettingDto, which gain the leaf unit ids (measured by the S3 spike compile at 069105a58)",
+"F272": "constructs DependencyRefreshReporter, whose constructor gains IFeatureListReader (measured by the S3 spike compile at 069105a58)",
+"F273": "S3 ports: no new port method. Readers that only show or count use the existing IFeatureListReader.FeaturesOfPortfolio (untracked, forecast order) or IPortfolioRepository.FeatureCountOf; the two writers (WorkItemService refresh, and PortfolioController's settings save that releases the Features) use the existing IFeatureRepository.EveryFeatureOfPortfolio (tracked, Portfolios included), so the join rows are written from the Feature side. Reason: both reads already exist and are tested (the spike built clean with them); D3's untracked FeaturesOfPortfolio cannot carry a write.",
+"F274": "S3 PortfolioFeatures: Modules/WorkItems/Domain/PortfolioFeatures.cs, a sealed class over (Portfolio, IReadOnlyList<Feature>) with All, LeafUnitIds (computed live through Feature.LeafUnitIdsOf, because the refresh reads it after rewriting FeatureWork), ToExtrapolate, ToOverrideWithDefaultSize(states) and Replace(next), which drops the Portfolio from each Feature it no longer holds and adds it to each new one through Feature.Portfolios. Only Work Items code builds it; API code uses Feature.LeafUnitIdsOf, so no API type depends on a module's Domain and Models depends on no module.",
+"F275": "S3 leaves Portfolio.UpdateFeatures in place as the arrange-only writer; S4 removes it with the declaration. Portfolio.LeafUnitIds, GetFeaturesToExtrapolate and GetFeaturesToOverrideWithDefaultSize go in S3. Portfolio.Teams stays for S2. Reason: the spike measured 54 test compile errors from removing UpdateFeatures, all arrange edits that D9 already assigns to S4; with it kept, the test project has 62 errors in 26 files.",
+"F276": "S3 signature changes measured by the spike: PortfolioDto(portfolio, features, ordering, unitNames, readable); PortfolioSettingDto and ToPortfolioSettingDto gain the leaf unit ids before UnitNames (UnitNames keeps no order, so it cannot stand in); DtoExtensions.CreateInvolvedTeamDtos takes the ids; TeamExtensions.CreateTeamDto takes the Features by Portfolio; IDeliveryRuleService.RecomputeRuleBasedDeliveries gains the Portfolio's Features. Constructors gain IFeatureListReader: DeliveriesController, DeliveryRulesController, PortfoliosController, TeamController, TeamsController, DeliverySourceResolver, DependencyRefreshReporter, WriteBackTriggerService; PortfolioController gains IFeatureRepository. WriteBackTriggerService then breaks S107 (8 parameters): the crafter passes the Features as an argument of its two Resolve methods instead, or splits it; no suppression.",
+"F277": "S3 list endpoints: PortfoliosController, TeamController and TeamsController need the Features of every Portfolio. The spike reads them one Portfolio at a time (N+1). The crafter adds one batched read to IFeatureListReader (the Features of several Portfolios grouped by Portfolio id, one query) and uses it on those three endpoints. Reason: KPI 13 targets a faster Portfolio load, which an N+1 would undo.",
+"F278": "Test or helper of a moved reader; arrange and construction only, assertions unchanged",
+"F279": "Assumption: tests that arrange a Portfolio's Features through UpdateFeatures or Features.Add keep their meaning once readers ask Work Items",
 "F28": "Maintainer reads a ratchet rule failure that names each remaining reader of FeatureWork.Team, then watches the list shrink to empty and the navigation disappear.",
+"F280": "Behaviour tests assert the same answers",
+"F281": "Arrange edits that store the Features or set up the mocked reader",
+"F282": "A changed assertion, or a test deleted to go green",
+"F283": "Not measured: the spike's test project did not compile, so Test-Fast was not run; 46 compiling test files arrange Portfolio.Features and may fail at runtime (listed in /home/benjamin/.cache/nwdes/story-6395-s13b/s3-failures.txt). Each one that fails is an S3 arrange edit.",
+"F284": "Assumption: deleting a Portfolio still removes its join rows once PortfolioRepository.Remove no longer includes Features",
+"F285": "No join row outlives a deleted Portfolio",
+"F286": "The database cascade on the join table removes them (relational providers)",
+"F287": "A join row left behind, or an EF error on delete",
+"F288": "InMemory does not cascade untracked rows; PortfolioDeleteSerialisationTests and PortfolioRepositoryTest would show it; not measured in the spike",
 "F29": "not supplied",
 "F3": "The Lighthouse maintainer and the CI build can rely on this: a Feature's work holds only the id of the leaf unit it is assigned to, and unit names come through IUnitReader, so loading a Feature no longer loads the Team on the other side of the Work Items and Organisation boundary.",
 "F31": "The maintainer sees FeatureWorkHoldsTheLeafUnitIdArchUnitTest pass with an empty list of FeatureWork.Team and Feature.Teams users, and the existing API, DTO and reader tests green unchanged.",

@@ -4974,6 +4974,174 @@ Extend
 include no longer needed once readers move (Portfolio.Features)
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/DtoExtensions\.cs
+
+Extend
+
+```text
+CreateInvolvedTeamDtos takes the leaf unit ids instead of reading Portfolio.LeafUnitIds
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/PortfolioSettingDto\.cs
+
+Extend
+
+```text
+constructor gains the Portfolio's leaf unit ids (Portfolio.LeafUnitIds goes)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/Helpers\/PortfolioExtensions\.cs
+
+Extend
+
+```text
+ToPortfolioSettingDto gains the leaf unit ids and passes them on
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioController\.cs
+
+Extend
+
+```text
+constructor gains IFeatureRepository; Get, settings and save read the Features and leaf unit ids from FeaturesOfPortfolio; the settings change releases the Features through PortfolioFeatures.Replace([]) over EveryFeatureOfPortfolio
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfoliosController\.cs
+
+Extend
+
+```text
+constructor gains IFeatureListReader; the list reads each Portfolio's Features once; create passes no leaf unit ids
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamController\.cs
+
+Extend
+
+```text
+constructor gains IFeatureListReader; passes the Features by Portfolio to CreateTeamDto
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamsController\.cs
+
+Extend
+
+```text
+constructor gains IFeatureListReader; passes the Features by Portfolio to CreateTeamDto
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/ForecastService\.cs
+
+Extend
+
+```text
+reads the leaf unit ids from FeaturesOfPortfolio instead of Portfolio.LeafUnitIds
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Application\/IDeliveryRuleService\.cs
+
+Extend
+
+```text
+RecomputeRuleBasedDeliveries gains the Portfolio's Features as an argument
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/BaselineSettingsDtoTest\.cs
+
+Extend
+
+```text
+builds PortfolioSettingDto, which gains the Portfolio's leaf unit ids before its UnitNames (measured by the S3 spike compile at 069105a58)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/EstimationFieldDtoTest\.cs
+
+Extend
+
+```text
+builds PortfolioSettingDto, which gains the Portfolio's leaf unit ids before its UnitNames (measured by the S3 spike compile at 069105a58)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/PortfolioSettingDtoCompatibilityTest\.cs
+
+Extend
+
+```text
+S8 null-forgiving rule fires once the PortfolioSettingDto call changes; builds PortfolioSettingDto, which gains the Portfolio's leaf unit ids before its UnitNames (measured by the S3 spike compile at 069105a58)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/SettingsOwnerDtoRoundTripTest\.cs
+
+Extend
+
+```text
+S8 null-forgiving rule fires once the PortfolioSettingDto call changes; builds PortfolioSettingDto, which gains the Portfolio's leaf unit ids before its UnitNames (measured by the S3 spike compile at 069105a58)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/StateMappingDtoRoundTripTest\.cs
+
+Extend
+
+```text
+builds PortfolioSettingDto, which gains the Portfolio's leaf unit ids before its UnitNames (measured by the S3 spike compile at 069105a58)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerArchiveTest\.cs
+
+Extend
+
+```text
+constructs DeliveriesController, whose constructor gains IFeatureListReader (measured by the S3 spike compile at 069105a58)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerUtcTest\.cs
+
+Extend
+
+```text
+constructs DeliveriesController, whose constructor gains IFeatureListReader (measured by the S3 spike compile at 069105a58)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Helpers\/PortfolioExtensionsTest\.cs
+
+Extend
+
+```text
+S8 null-forgiving rule fires once the PortfolioSettingDto call changes; builds PortfolioSettingDto, which gains the Portfolio's leaf unit ids before its UnitNames (measured by the S3 spike compile at 069105a58)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ArchivedDeliveryStaleAggregateRaceIntegrationTest\.cs
+
+Extend
+
+```text
+calls RecomputeRuleBasedDeliveries, which gains the Portfolio's Features as an argument (measured by the S3 spike compile at 069105a58)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DefaultFeatureSizing\/NewPortfolioStartingValueTest\.cs
+
+Extend
+
+```text
+builds PortfolioSettingDto, which gains the Portfolio's leaf unit ids before its UnitNames; constructs PortfoliosController, whose constructor gains IFeatureListReader (measured by the S3 spike compile at 069105a58)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/FeatureLevelSettingsInRecordsTest\.cs
+
+Extend
+
+```text
+calls PortfolioSettingDto or ToPortfolioSettingDto, which gain the leaf unit ids (measured by the S3 spike compile at 069105a58)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/WorkItemServiceTestBuilder\.cs
+
+Extend
+
+```text
+constructs DependencyRefreshReporter, whose constructor gains IFeatureListReader (measured by the S3 spike compile at 069105a58)
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest\.cs
 
 #### Verification
@@ -5018,7 +5186,25 @@ None.
 
 ##### Decisions
 
-None.
+```text
+S3 ports: no new port method. Readers that only show or count use the existing IFeatureListReader.FeaturesOfPortfolio (untracked, forecast order) or IPortfolioRepository.FeatureCountOf; the two writers (WorkItemService refresh, and PortfolioController's settings save that releases the Features) use the existing IFeatureRepository.EveryFeatureOfPortfolio (tracked, Portfolios included), so the join rows are written from the Feature side. Reason: both reads already exist and are tested (the spike built clean with them); D3's untracked FeaturesOfPortfolio cannot carry a write.
+```
+
+```text
+S3 PortfolioFeatures: Modules/WorkItems/Domain/PortfolioFeatures.cs, a sealed class over (Portfolio, IReadOnlyList<Feature>) with All, LeafUnitIds (computed live through Feature.LeafUnitIdsOf, because the refresh reads it after rewriting FeatureWork), ToExtrapolate, ToOverrideWithDefaultSize(states) and Replace(next), which drops the Portfolio from each Feature it no longer holds and adds it to each new one through Feature.Portfolios. Only Work Items code builds it; API code uses Feature.LeafUnitIdsOf, so no API type depends on a module's Domain and Models depends on no module.
+```
+
+```text
+S3 leaves Portfolio.UpdateFeatures in place as the arrange-only writer; S4 removes it with the declaration. Portfolio.LeafUnitIds, GetFeaturesToExtrapolate and GetFeaturesToOverrideWithDefaultSize go in S3. Portfolio.Teams stays for S2. Reason: the spike measured 54 test compile errors from removing UpdateFeatures, all arrange edits that D9 already assigns to S4; with it kept, the test project has 62 errors in 26 files.
+```
+
+```text
+S3 signature changes measured by the spike: PortfolioDto(portfolio, features, ordering, unitNames, readable); PortfolioSettingDto and ToPortfolioSettingDto gain the leaf unit ids before UnitNames (UnitNames keeps no order, so it cannot stand in); DtoExtensions.CreateInvolvedTeamDtos takes the ids; TeamExtensions.CreateTeamDto takes the Features by Portfolio; IDeliveryRuleService.RecomputeRuleBasedDeliveries gains the Portfolio's Features. Constructors gain IFeatureListReader: DeliveriesController, DeliveryRulesController, PortfoliosController, TeamController, TeamsController, DeliverySourceResolver, DependencyRefreshReporter, WriteBackTriggerService; PortfolioController gains IFeatureRepository. WriteBackTriggerService then breaks S107 (8 parameters): the crafter passes the Features as an argument of its two Resolve methods instead, or splits it; no suppression.
+```
+
+```text
+S3 list endpoints: PortfoliosController, TeamController and TeamsController need the Features of every Portfolio. The spike reads them one Portfolio at a time (N+1). The crafter adds one batched read to IFeatureListReader (the Features of several Portfolios grouped by Portfolio id, one query) and uses it on those three endpoints. Reason: KPI 13 targets a faster Portfolio load, which an N+1 would undo.
+```
 
 ##### Constraints
 
@@ -5396,6 +5582,216 @@ Extend
 include no longer needed once readers move (Portfolio.Features)
 ```
 
+DtoExtensions
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/DtoExtensions\.cs\:1
+
+Extend
+
+```text
+CreateInvolvedTeamDtos takes the leaf unit ids instead of reading Portfolio.LeafUnitIds
+```
+
+PortfolioSettingDto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/PortfolioSettingDto\.cs\:1
+
+Extend
+
+```text
+constructor gains the Portfolio's leaf unit ids (Portfolio.LeafUnitIds goes)
+```
+
+PortfolioExtensions
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/Helpers\/PortfolioExtensions\.cs\:1
+
+Extend
+
+```text
+ToPortfolioSettingDto gains the leaf unit ids and passes them on
+```
+
+PortfolioController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioController\.cs\:1
+
+Extend
+
+```text
+constructor gains IFeatureRepository; Get, settings and save read the Features and leaf unit ids from FeaturesOfPortfolio; the settings change releases the Features through PortfolioFeatures.Replace([]) over EveryFeatureOfPortfolio
+```
+
+PortfoliosController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfoliosController\.cs\:1
+
+Extend
+
+```text
+constructor gains IFeatureListReader; the list reads each Portfolio's Features once; create passes no leaf unit ids
+```
+
+TeamController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamController\.cs\:1
+
+Extend
+
+```text
+constructor gains IFeatureListReader; passes the Features by Portfolio to CreateTeamDto
+```
+
+TeamsController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamsController\.cs\:1
+
+Extend
+
+```text
+constructor gains IFeatureListReader; passes the Features by Portfolio to CreateTeamDto
+```
+
+ForecastService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/ForecastService\.cs\:1
+
+Extend
+
+```text
+reads the leaf unit ids from FeaturesOfPortfolio instead of Portfolio.LeafUnitIds
+```
+
+IDeliveryRuleService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Application\/IDeliveryRuleService\.cs\:1
+
+Extend
+
+```text
+RecomputeRuleBasedDeliveries gains the Portfolio's Features as an argument
+```
+
+BaselineSettingsDtoTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/BaselineSettingsDtoTest\.cs\:1
+
+Extend
+
+```text
+Test or helper of a moved reader; arrange and construction only, assertions unchanged
+```
+
+EstimationFieldDtoTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/EstimationFieldDtoTest\.cs\:1
+
+Extend
+
+```text
+Test or helper of a moved reader; arrange and construction only, assertions unchanged
+```
+
+PortfolioSettingDtoCompatibilityTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/PortfolioSettingDtoCompatibilityTest\.cs\:1
+
+Extend
+
+```text
+Test or helper of a moved reader; arrange and construction only, assertions unchanged
+```
+
+SettingsOwnerDtoRoundTripTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/SettingsOwnerDtoRoundTripTest\.cs\:1
+
+Extend
+
+```text
+Test or helper of a moved reader; arrange and construction only, assertions unchanged
+```
+
+StateMappingDtoRoundTripTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/StateMappingDtoRoundTripTest\.cs\:1
+
+Extend
+
+```text
+Test or helper of a moved reader; arrange and construction only, assertions unchanged
+```
+
+DeliveriesControllerArchiveTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerArchiveTest\.cs\:1
+
+Extend
+
+```text
+Test or helper of a moved reader; arrange and construction only, assertions unchanged
+```
+
+DeliveriesControllerUtcTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerUtcTest\.cs\:1
+
+Extend
+
+```text
+Test or helper of a moved reader; arrange and construction only, assertions unchanged
+```
+
+PortfolioExtensionsTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Helpers\/PortfolioExtensionsTest\.cs\:1
+
+Extend
+
+```text
+Test or helper of a moved reader; arrange and construction only, assertions unchanged
+```
+
+ArchivedDeliveryStaleAggregateRaceIntegrationTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ArchivedDeliveryStaleAggregateRaceIntegrationTest\.cs\:1
+
+Extend
+
+```text
+Test or helper of a moved reader; arrange and construction only, assertions unchanged
+```
+
+NewPortfolioStartingValueTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DefaultFeatureSizing\/NewPortfolioStartingValueTest\.cs\:1
+
+Extend
+
+```text
+Test or helper of a moved reader; arrange and construction only, assertions unchanged
+```
+
+FeatureLevelSettingsInRecordsTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/FeatureLevelSettingsInRecordsTest\.cs\:1
+
+Extend
+
+```text
+Test or helper of a moved reader; arrange and construction only, assertions unchanged
+```
+
+WorkItemServiceTestBuilder
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/WorkItemServiceTestBuilder\.cs\:1
+
+Extend
+
+```text
+Test or helper of a moved reader; arrange and construction only, assertions unchanged
+```
+
 ##### Impact
 
 test
@@ -5768,6 +6164,216 @@ Changed
 include no longer needed once readers move (Portfolio.Features)
 ```
 
+production\-source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/DtoExtensions\.cs
+
+Changed
+
+```text
+CreateInvolvedTeamDtos takes the leaf unit ids instead of reading Portfolio.LeafUnitIds
+```
+
+production\-source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/PortfolioSettingDto\.cs
+
+Changed
+
+```text
+constructor gains the Portfolio's leaf unit ids (Portfolio.LeafUnitIds goes)
+```
+
+production\-source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/Helpers\/PortfolioExtensions\.cs
+
+Changed
+
+```text
+ToPortfolioSettingDto gains the leaf unit ids and passes them on
+```
+
+production\-source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioController\.cs
+
+Changed
+
+```text
+constructor gains IFeatureRepository; Get, settings and save read the Features and leaf unit ids from FeaturesOfPortfolio; the settings change releases the Features through PortfolioFeatures.Replace([]) over EveryFeatureOfPortfolio
+```
+
+production\-source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfoliosController\.cs
+
+Changed
+
+```text
+constructor gains IFeatureListReader; the list reads each Portfolio's Features once; create passes no leaf unit ids
+```
+
+production\-source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamController\.cs
+
+Changed
+
+```text
+constructor gains IFeatureListReader; passes the Features by Portfolio to CreateTeamDto
+```
+
+production\-source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamsController\.cs
+
+Changed
+
+```text
+constructor gains IFeatureListReader; passes the Features by Portfolio to CreateTeamDto
+```
+
+production\-source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/ForecastService\.cs
+
+Changed
+
+```text
+reads the leaf unit ids from FeaturesOfPortfolio instead of Portfolio.LeafUnitIds
+```
+
+production\-source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Application\/IDeliveryRuleService\.cs
+
+Changed
+
+```text
+RecomputeRuleBasedDeliveries gains the Portfolio's Features as an argument
+```
+
+test\-source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/BaselineSettingsDtoTest\.cs
+
+Changed
+
+```text
+builds PortfolioSettingDto, which gains the Portfolio's leaf unit ids before its UnitNames (measured by the S3 spike compile at 069105a58)
+```
+
+test\-source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/EstimationFieldDtoTest\.cs
+
+Changed
+
+```text
+builds PortfolioSettingDto, which gains the Portfolio's leaf unit ids before its UnitNames (measured by the S3 spike compile at 069105a58)
+```
+
+test\-source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/PortfolioSettingDtoCompatibilityTest\.cs
+
+Changed
+
+```text
+S8 null-forgiving rule fires once the PortfolioSettingDto call changes; builds PortfolioSettingDto, which gains the Portfolio's leaf unit ids before its UnitNames (measured by the S3 spike compile at 069105a58)
+```
+
+test\-source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/SettingsOwnerDtoRoundTripTest\.cs
+
+Changed
+
+```text
+S8 null-forgiving rule fires once the PortfolioSettingDto call changes; builds PortfolioSettingDto, which gains the Portfolio's leaf unit ids before its UnitNames (measured by the S3 spike compile at 069105a58)
+```
+
+test\-source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/StateMappingDtoRoundTripTest\.cs
+
+Changed
+
+```text
+builds PortfolioSettingDto, which gains the Portfolio's leaf unit ids before its UnitNames (measured by the S3 spike compile at 069105a58)
+```
+
+test\-source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerArchiveTest\.cs
+
+Changed
+
+```text
+constructs DeliveriesController, whose constructor gains IFeatureListReader (measured by the S3 spike compile at 069105a58)
+```
+
+test\-source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerUtcTest\.cs
+
+Changed
+
+```text
+constructs DeliveriesController, whose constructor gains IFeatureListReader (measured by the S3 spike compile at 069105a58)
+```
+
+test\-source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Helpers\/PortfolioExtensionsTest\.cs
+
+Changed
+
+```text
+S8 null-forgiving rule fires once the PortfolioSettingDto call changes; builds PortfolioSettingDto, which gains the Portfolio's leaf unit ids before its UnitNames (measured by the S3 spike compile at 069105a58)
+```
+
+test\-source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ArchivedDeliveryStaleAggregateRaceIntegrationTest\.cs
+
+Changed
+
+```text
+calls RecomputeRuleBasedDeliveries, which gains the Portfolio's Features as an argument (measured by the S3 spike compile at 069105a58)
+```
+
+test\-source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DefaultFeatureSizing\/NewPortfolioStartingValueTest\.cs
+
+Changed
+
+```text
+builds PortfolioSettingDto, which gains the Portfolio's leaf unit ids before its UnitNames; constructs PortfoliosController, whose constructor gains IFeatureListReader (measured by the S3 spike compile at 069105a58)
+```
+
+test\-source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/FeatureLevelSettingsInRecordsTest\.cs
+
+Changed
+
+```text
+calls PortfolioSettingDto or ToPortfolioSettingDto, which gain the leaf unit ids (measured by the S3 spike compile at 069105a58)
+```
+
+test\-source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/WorkItemServiceTestBuilder\.cs
+
+Changed
+
+```text
+constructs DependencyRefreshReporter, whose constructor gains IFeatureListReader (measured by the S3 spike compile at 069105a58)
+```
+
 ##### Agreement
 
 None.
@@ -5822,7 +6428,57 @@ None.
 
 ##### Risks
 
-None.
+###### Y5
+
+Stressor
+
+```text
+Assumption: tests that arrange a Portfolio's Features through UpdateFeatures or Features.Add keep their meaning once readers ask Work Items
+```
+
+```text
+Behaviour tests assert the same answers
+```
+
+```text
+Arrange edits that store the Features or set up the mocked reader
+```
+
+```text
+A changed assertion, or a test deleted to go green
+```
+
+```text
+Not measured: the spike's test project did not compile, so Test-Fast was not run; 46 compiling test files arrange Portfolio.Features and may fail at runtime (listed in /home/benjamin/.cache/nwdes/story-6395-s13b/s3-failures.txt). Each one that fails is an S3 arrange edit.
+```
+
+crafter
+
+###### Y6
+
+Stressor
+
+```text
+Assumption: deleting a Portfolio still removes its join rows once PortfolioRepository.Remove no longer includes Features
+```
+
+```text
+No join row outlives a deleted Portfolio
+```
+
+```text
+The database cascade on the join table removes them (relational providers)
+```
+
+```text
+A join row left behind, or an EF error on delete
+```
+
+```text
+InMemory does not cascade untracked rows; PortfolioDeleteSerialisationTests and PortfolioRepositoryTest would show it; not measured in the spike
+```
+
+crafter
 
 ##### Architectural tests
 
