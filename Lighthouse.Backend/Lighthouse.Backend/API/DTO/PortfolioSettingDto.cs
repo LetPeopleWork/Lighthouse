@@ -10,7 +10,7 @@ namespace Lighthouse.Backend.API.DTO
         {            
         }
 
-        public PortfolioSettingDto(Portfolio portfolio, ISet<int>? readableTeamIds = null, UnitNames? unitNames = null) : base(portfolio)
+        public PortfolioSettingDto(Portfolio portfolio, UnitNames unitNames, ISet<int>? readableTeamIds = null) : base(portfolio)
         {
             UsePercentileToCalculateDefaultAmountOfWorkItems = portfolio.UsePercentileToCalculateDefaultAmountOfWorkItems;
             DefaultAmountOfWorkItemsPerFeature = portfolio.DefaultAmountOfWorkItemsPerFeature;
@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.API.DTO
             DoneItemsCutoffDays = portfolio.DoneItemsCutoffDays;
             ConcurrencyToken = portfolio.ConcurrencyToken;
 
-            InvolvedTeams.AddRange(portfolio.CreateInvolvedTeamDtos(unitNames ?? UnitNames.None, readableTeamIds));
+            InvolvedTeams.AddRange(portfolio.CreateInvolvedTeamDtos(unitNames, readableTeamIds));
 
             if (portfolio.OwningTeam != null
                 && (readableTeamIds is null || readableTeamIds.Contains(portfolio.OwningTeam.Id)))

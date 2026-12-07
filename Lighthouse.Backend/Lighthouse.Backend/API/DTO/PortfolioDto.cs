@@ -10,9 +10,9 @@ namespace Lighthouse.Backend.API.DTO
         {
         }
 
-        public PortfolioDto(Portfolio portfolio, IFeatureOrdering featureOrdering, ISet<int>? readableTeamIds = null, UnitNames? unitNames = null) : base(portfolio)
+        public PortfolioDto(Portfolio portfolio, IFeatureOrdering featureOrdering, UnitNames unitNames, ISet<int>? readableTeamIds = null) : base(portfolio)
         {
-            InvolvedTeams.AddRange(portfolio.CreateInvolvedTeamDtos(unitNames ?? UnitNames.None, readableTeamIds));
+            InvolvedTeams.AddRange(portfolio.CreateInvolvedTeamDtos(unitNames, readableTeamIds));
 
             foreach (var feature in featureOrdering.Order(portfolio.Features))
             {

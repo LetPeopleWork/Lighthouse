@@ -58,7 +58,7 @@ namespace Lighthouse.Backend.API
                 var readableTeamIdSet = (readableTeamIds ?? teamIds)
                     .ToHashSet();
 
-                return new PortfolioDto(portfolio, featureOrdering, readableTeamIdSet, unitReader.NamesOf(teamIds));
+                return new PortfolioDto(portfolio, featureOrdering, unitReader.NamesOf(teamIds), readableTeamIdSet);
             });
         }
 
@@ -183,7 +183,7 @@ namespace Lighthouse.Backend.API
         private ActionResult<PortfolioSettingDto> AnswerTo(UnitSaveOutcome outcome, Portfolio? savedPortfolio, DefaultSizeGuessValues sizeGuess) => outcome switch
         {
             UnitSaveOutcome.ItemTypeNotMapped refused => this.ItemTypeNotOnLevel(UnitRefusals.PortfolioItemTypeNotOnLevel, refused),
-            UnitSaveOutcome.UnitSaved when savedPortfolio is not null => Ok(savedPortfolio.ToPortfolioSettingDto(sizeGuess, null, unitReader.NamesOf(savedPortfolio.LeafUnitIds.ToArray()))),
+            UnitSaveOutcome.UnitSaved when savedPortfolio is not null => Ok(savedPortfolio.ToPortfolioSettingDto(sizeGuess, unitReader.NamesOf(savedPortfolio.LeafUnitIds.ToArray()))),
             UnitSaveOutcome.ChangedMeanwhile => this.SavedByAnotherMeanwhile(),
             _ => NotFound(),
         };
@@ -231,7 +231,7 @@ namespace Lighthouse.Backend.API
                     .ToHashSet();
 
                 var sizeGuess = await defaultSizeGuessStore.For(UnitId.ForPortfolio(portfolio.Id), HttpContext?.RequestAborted ?? default);
-                var portfolioSettingDto = portfolio.ToPortfolioSettingDto(sizeGuess, readableTeamIdSet, unitReader.NamesOf(portfolio.LeafUnitIds.ToArray()));
+                var portfolioSettingDto = portfolio.ToPortfolioSettingDto(sizeGuess, unitReader.NamesOf(portfolio.LeafUnitIds.ToArray()), readableTeamIdSet);
                 portfolioSettingDto.BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(portfolio);
                 return portfolioSettingDto;
             });

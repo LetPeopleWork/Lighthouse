@@ -64,7 +64,7 @@ namespace Lighthouse.Backend.API
 
             foreach (var portfolio in allPortfolios.Where(portfolio => readablePortfolioIdSet.Contains(portfolio.Id)))
             {
-                var portfolioDto = new PortfolioDto(portfolio, featureOrdering, effectiveReadableTeamIds, unitNames);
+                var portfolioDto = new PortfolioDto(portfolio, featureOrdering, unitNames, effectiveReadableTeamIds);
                 portfolioDtos.Add(portfolioDto);
             }
 
@@ -143,7 +143,7 @@ namespace Lighthouse.Backend.API
 
             await rbacAdministrationService.EnsureCreatorPortfolioAdminAsync(User, newPortfolio.Id, cancellationToken);
 
-            return Ok(newPortfolio.ToPortfolioSettingDto(sizeGuess));
+            return Ok(newPortfolio.ToPortfolioSettingDto(sizeGuess, UnitNames.None));
         }
 
         [HttpPost("validate")]
