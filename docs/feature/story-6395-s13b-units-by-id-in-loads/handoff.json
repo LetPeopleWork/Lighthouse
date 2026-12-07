@@ -255,7 +255,7 @@
 "C": 1,
 "D": 12,
 "E": 5,
-"F": 370,
+"F": 376,
 "K": 6,
 "L": 4,
 "P": 5,
@@ -3346,18 +3346,20 @@
 },
 "records": {
 "decisions": [
-"F369",
+"F372",
 "F274",
 "F275",
 "F370",
 "F277",
 "F365",
-"F366",
+"F373",
 "F360",
 "F361",
 "F362",
 "F363",
-"F364"
+"F364",
+"F374",
+"F375"
 ],
 "impact": [
 {
@@ -3923,6 +3925,42 @@
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/QuietWriteBack/QuietWriteBackAcceptanceTest.cs:1",
 "reason": "F368"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/Slice00OneForecastPerBatchScenarios.cs:1",
+"reason": "F371"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/FasterUpdatesAcceptanceTest.cs:1",
+"reason": "F371"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/Slice06SizeWarningInTheLogScenarios.cs:1",
+"reason": "F371"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryReadStabilityIntegrationTest.cs:1",
+"reason": "F371"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs:1",
+"reason": "F371"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioDeleteSerialisationTests.cs:1",
+"reason": "F371"
 }
 ],
 "not_applicable": [
@@ -4495,6 +4533,42 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/QuietWriteBack/QuietWriteBackAcceptanceTest.cs:1",
 "reason": "F368",
 "symbol": "QuietWriteBackAcceptanceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/Slice00OneForecastPerBatchScenarios.cs:1",
+"reason": "F376",
+"symbol": "Slice00OneForecastPerBatchScenarios"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/FasterUpdatesAcceptanceTest.cs:1",
+"reason": "F376",
+"symbol": "FasterUpdatesAcceptanceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/Slice06SizeWarningInTheLogScenarios.cs:1",
+"reason": "F376",
+"symbol": "Slice06SizeWarningInTheLogScenarios"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryReadStabilityIntegrationTest.cs:1",
+"reason": "F376",
+"symbol": "ArchivedDeliveryReadStabilityIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs:1",
+"reason": "F376",
+"symbol": "DeliveryArchiveClosurePinIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioDeleteSerialisationTests.cs:1",
+"reason": "F376",
+"symbol": "PortfolioDeleteSerialisationTests"
 }
 ],
 "risks": [
@@ -4990,6 +5064,36 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/QuietWriteBack/QuietWriteBackAcceptanceTest.cs",
 "reason": "F368"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/Slice00OneForecastPerBatchScenarios.cs",
+"reason": "F371"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/FasterUpdatesAcceptanceTest.cs",
+"reason": "F371"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/Slice06SizeWarningInTheLogScenarios.cs",
+"reason": "F371"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryReadStabilityIntegrationTest.cs",
+"reason": "F371"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs",
+"reason": "F371"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioDeleteSerialisationTests.cs",
+"reason": "F371"
 }
 ],
 "verification": [
@@ -5899,11 +6003,15 @@
 "F363": "Models/Feature.cs gains IsHeldBy(Portfolio) and IsNoLongerHeldBy(Portfolio), which write the Portfolio-Feature join row from the Feature side (add when absent, remove by Portfolio id). Reason: PortfolioController's settings save releases Features from a Portfolio; through these two methods it does so on the Feature itself and need not reach PortfolioFeatures in Modules/WorkItems/Domain, which the outside-types-reaching-the-domain rules forbid an API controller to use. PortfolioFeatures.Replace stays the Work Items owner of replacing a Portfolio's whole set.",
 "F364": "Batched read realised (refines the S3 list-endpoint decision): IFeatureListReader gains FeaturesOfPortfolios(IReadOnlyCollection<int> portfolioIds) returning IReadOnlyDictionary<int, IReadOnlyList<Feature>>, every asked id a key (empty list when none), each group read as FeaturesOfPortfolio reads it, untracked; FeatureRepository implements it with one query; the test double TestDoubles/FeaturesHeldByThePortfolios answers it per id. Used by PortfoliosController, TeamController and TeamsController so a list endpoint makes no N+1 Feature read.",
 "F365": "Host decision 1 (amended after S3 craft, host-accepted): IDeliveryRuleService.RecomputeRuleBasedDeliveries keeps its pinned signature (Portfolio, RecordableDeliveries). DeliveryRuleService reads the Portfolio's Features itself through IFeatureRepository.EveryFeatureOfPortfolio (TRACKED), injected in its constructor, not through IFeatureListReader.FeaturesOfPortfolio. DeliveryRuleServiceApiPreservationTest (the ADR-012 pin) stays unchanged and no ADR changes. PortfolioUpdater, PortfolioUpdaterTest and ArchivedDeliveryStaleAggregateRaceIntegrationTest follow. Reason for the pin: callers of the rule service do not change shape; the Features the method needs are reachable from the Portfolio id, so widening the public signature buys nothing and would need an ADR amendment. Reason for the tracked read: the recompute attaches the Features to a Delivery (delivery.ReplaceFeatures), so it is a writer, and the design's writer rule gives writers the tracked repository; an untracked copy next to an already tracked Feature failed with 'cannot be tracked because another instance with the same key value is already being tracked' in the host-started ArchivedDeliveryStaleAggregateRace and RecurringBlackout tests. Supersedes the spike-measured re-size 'RecomputeRuleBasedDeliveries gains the Portfolio's Features' and the earlier IFeatureListReader choice.",
-"F366": "Host decision 2 (amended after S3 craft, host-accepted): PromisesModuleBoundariesArchUnitTest's ApplicationEdgesBelowItOrIntoThePlatform list gains two edges: DeliveryRuleService -> Lighthouse.Backend.Services.Interfaces.Repositories.IFeatureRepository (the tracked writer read of host decision 1) and DeliverySourceResolver -> Lighthouse.Backend.Services.Interfaces.Repositories.IFeatureListReader (a read-only resolver), not one IFeatureListReader edge for both. Both now read the Features of a Portfolio through a platform repository or reader instead of the Portfolio.Features navigation. The rule file is an S3 target; the list grows only by the edges the rule's own failure names, since the rule compares its inline list with the compiled code both ways. Reason: each edge points into the platform repositories and readers, which the rule's list already admits as a category; they replace a navigation into Work Items' graph, so no boundary is widened, and the reader/writer split follows the design's writer rule. Note: QuietWriteBackAcceptanceTest's fake forecast run takes its feature ids from IFeatureListReader.FeaturesOfPortfolio, because ForecastUpdater hands over a Portfolio loaded without its Features; a declared-target test-double edit.",
 "F367": "Acceptance host wiring: registers FeatureRepository as IFeatureRepository and the same scoped instance as IFeatureListReader in the test's service collection, because services built there now ask for a Portfolio's Features: DeliveryRuleService (a writer) and the refresh's writer read through IFeatureRepository, DeliverySourceResolver through IFeatureListReader; arrange-only.",
 "F368": "Test double only: the fake forecast run takes its feature ids from IFeatureListReader.FeaturesOfPortfolio, because ForecastUpdater hands over a Portfolio loaded without its Features; no assertion changes. Changed in the S3 commit; its S4 target stays.",
-"F369": "S3 ports: no new port method. Readers that only show or count use the existing IFeatureListReader.FeaturesOfPortfolio (untracked, forecast order) or IPortfolioRepository.FeatureCountOf; the three writers (WorkItemService refresh, PortfolioController's settings save that releases the Features, and DeliveryRuleService's recompute, which attaches the Features to a Delivery through delivery.ReplaceFeatures; host-accepted after the S3 craft) use the existing IFeatureRepository.EveryFeatureOfPortfolio (tracked, Portfolios included), so the join rows are written from the Feature side and a tracked Feature is never met by an untracked copy of itself. Reason: both reads already exist and are tested (the spike built clean with them); D3's untracked FeaturesOfPortfolio cannot carry a write.",
 "F370": "S3 signature changes measured by the spike: PortfolioDto(portfolio, features, ordering, unitNames, readable); PortfolioSettingDto and ToPortfolioSettingDto gain the leaf unit ids before UnitNames (UnitNames keeps no order, so it cannot stand in); DtoExtensions.CreateInvolvedTeamDtos takes the ids; TeamExtensions.CreateTeamDto takes the Features by Portfolio. IDeliveryRuleService.RecomputeRuleBasedDeliveries does NOT change (superseded by the host decision on its pinned signature, recorded separately). Constructors gain IFeatureListReader: DeliveriesController, DeliveryRulesController, PortfoliosController, TeamController, TeamsController, DeliverySourceResolver, DependencyRefreshReporter, WriteBackTriggerService; PortfolioController and DeliveryRuleService gain IFeatureRepository (DeliveryRuleService is a writer, see host decision 1). WriteBackTriggerService would then break S107 (8 parameters), so the Features are an argument of its two Resolve methods (IWriteBackTriggerService.ResolveForecastWriteBackForPortfolio and ResolveFeatureWriteBackForPortfolio take (Portfolio, IReadOnlyList<Feature>)); no suppression.",
+"F371": "reads the Portfolio's Features through Work Items; the Portfolio load no longer includes them; test read only",
+"F372": "S3 ports (amended after the full filtered run, host-accepted): readers that only show or count use the existing IFeatureListReader.FeaturesOfPortfolio (untracked, forecast order, Portfolios included), FeaturesOfPortfolios, the D2 read FeaturesOfPortfolioWithoutTheirPortfolios, or IPortfolioRepository.FeatureCountOf. Every writer uses the existing IFeatureRepository.EveryFeatureOfPortfolio (tracked, Portfolios included), so the join rows are written from the Feature side and a tracked Feature is never met by an untracked copy of itself. The writers are: WorkItemService's refresh; PortfolioController's settings save that releases the Features; DeliveryRuleService's recompute (attaches the Features to a Delivery through delivery.ReplaceFeatures); DeliveriesController's delivery create and update (attach the chosen Features to a Delivery); DeliverySourceResolver (resolves the Features a Delivery is given). Reason for the last two: the full filtered run of 3a3c6e583 showed DeliveriesController and DeliverySourceResolver reading the Features untracked through IFeatureListReader and attaching them to a Delivery, so Add(delivery) met a second instance of the Portfolio ('another instance with the same key value is already being tracked'); the fix crafter moved both to EveryFeatureOfPortfolio, which is the writer rule applied, not a new rule. D3's untracked FeaturesOfPortfolio cannot carry a write.\n",
+"F373": "Host decision 2 (amended after the full filtered run, host-accepted): PromisesModuleBoundariesArchUnitTest's ApplicationEdgesBelowItOrIntoThePlatform list holds two edges for the Features of a Portfolio: DeliveryRuleService -> Lighthouse.Backend.Services.Interfaces.Repositories.IFeatureRepository and DeliverySourceResolver -> Lighthouse.Backend.Services.Interfaces.Repositories.IFeatureRepository (both tracked writer reads through EveryFeatureOfPortfolio, S3 ports decision). The edge DeliverySourceResolver -> IFeatureListReader recorded before is replaced, not kept: the crafter's fix injects IFeatureRepository into DeliverySourceResolver instead of IFeatureListReader, and the rule compares its inline list with the compiled code both ways, so the list entry follows the code (remove the IFeatureListReader edge, add the IFeatureRepository edge, exactly as the rule's failure names them). The rule file is an S3 target. Reason: each edge points into the platform repositories, which the rule's list already admits as a category; they replace a navigation into Work Items' graph, so no boundary is widened, and the reader/writer split follows the writer rule. Note: QuietWriteBackAcceptanceTest's fake forecast run takes its feature ids from IFeatureListReader.FeaturesOfPortfolio, because ForecastUpdater hands over a Portfolio loaded without its Features; a declared-target test-double edit.\n",
+"F374": "Host decision D1 (after the full filtered run): PortfolioRepositoryTest row GetById_OnARelationalDatabase_FiltersOnTheIdInTheQueryAndKeepsTheIncludes pinned the Features include of the Portfolio load, which S3 removes (D10: a row that pins a load the slice removes loses that part; the load is not restored to keep it green). The row keeps its name assertion (line ~312, found.Name is Wanted) and its id-filter assertion (line ~314, the Portfolios query contains WHERE p.Id = @), and drops the two Features-include assertions: found.Features has one item (line ~313) and some command reads FROM Features (line ~315). It is renamed so it no longer claims the includes: GetById_OnARelationalDatabase_FiltersOnTheIdInTheQuery. Its arrange (wanted.Features.Add) stays as written; S4 owns arrange edits on Portfolio.Features. The file is already an S3 target. No other row loses an assertion.\n",
+"F375": "Host decision D2 (designed after the full filtered run): the single-Portfolio page reads its Features without their Portfolios. FAILURE: Slice02OverviewReadsNamesAndCountsScenarios.Opening_Northwind_Payments_reads_Northwind_Payments_and_its_Features_not_the_rest_of_the_instance reads 2 Portfolios, not 1. CAUSE (read in the code): PortfolioController.Get loads the Portfolio through PortfolioRepository.OneWithoutForecasts (AsNoTrackingWithIdentityResolution), then reads FeatureRepository.FeaturesOfPortfolio, a second untracked query whose GetFeatures() includes Feature.Portfolios; identity resolution holds only inside one query, so the same Portfolio row (and any other Portfolio that shares a Feature) is materialised again. Before S3 the Features came inside the Portfolio load, so the Portfolio was one object. WHAT THE PAGE READS: PortfolioDto reads of each Feature only Id, Name, the FeatureWork leaf unit ids (Feature.LeafUnitIdsOf) and the fields IFeatureOrdering.Order compares (FeatureComparer over the order value or manual rank, then Id). It never reads Feature.Portfolios, and the page builds no FeatureDto: FeatureDto.Projects is built by FeatureListService, which keeps FeaturesOfPortfolio with the Portfolios, unchanged. CHANGE, for the crafter: (1) Services/Interfaces/Repositories/IFeatureListReader.cs gains IReadOnlyList<Feature> FeaturesOfPortfolioWithoutTheirPortfolios(int portfolioId), doc comment: the Features of one Portfolio in forecast order, each with its work per unit and what it depends on, but NOT its Portfolios: Feature.Portfolios is empty on everything returned, so nothing returned may name a Feature's Portfolios or be saved; nothing is tracked. (2) Services/Implementation/Repositories/FeatureRepository.cs implements it as UntrackedListRead(<Context.Features with Include(FeatureWork) and Include(DependsOnReferences), no Include(Portfolios)>.Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == portfolioId))); the Where is an EXISTS over the join table and materialises no Portfolio. Factor the two includes into one private query that GetFeatures() extends with Include(Portfolios), so the include list is written once; keep the S8733 pragma and its comment on the query that has more than one include. (3) API/PortfolioController.cs uses it at both show-only reads: Get (the features passed to PortfolioDto and to Feature.LeafUnitIdsOf) and the private LeafUnitIdsOf used by the settings page. The settings save that releases Features keeps EveryFeatureOfPortfolio. (4) Tests/TestDoubles/FeaturesHeldByThePortfolios.cs implements the new method by returning FeaturesOfPortfolio(portfolioId) (an in-memory double has no load to leave out). (5) Tests/API/PortfolioControllerTest.cs: the Mock<IFeatureRepository> setup at line ~1071 gains the same Returns for FeaturesOfPortfolioWithoutTheirPortfolios, so every existing row keeps its assertion. No other implementer exists: IFeatureRepository : IFeatureListReader is implemented only by FeatureRepository, and RepositoryLeakRatchetFixtures only takes the interface. All five files are already S3 targets. UNCHANGED: FeaturesOfPortfolio, FeaturesOfPortfolios, FeatureDto, PortfolioDto, the approved answers portfolio-northwind-platform and portfolio-northwind-platform-settings, and the Slice02 KPI test, which is not weakened and keeps both assertions (1 Portfolio; exactly the Payments Features as entities). REJECTED: (i) projecting the Portfolios' id and name for FeatureDto: this page builds no FeatureDto, and changing Feature.Portfolios' carrier reaches every FeatureDto reader (FeatureListService, the list endpoints) for no gain on this page; (ii) a SQL projection of id, name, order and leaf unit ids: the KPI row requires the Payments Features materialised as entities (Materialised.Of<Feature> equals FeaturesOfNorthwindPayments), so it would fail the row's other half; (iii) a tracked read with fix-up (EveryFeatureOfPortfolio): the Portfolio is loaded untracked so nothing fixes up to it, it would still read other Portfolios that share a Feature, and the writer rule keeps tracked reads for writers. NOT CHANGED: the list endpoints (PortfoliosController, TeamController, TeamsController) keep FeaturesOfPortfolios, which groups by Feature.Portfolios in memory and so needs them; no KPI row counts Portfolios there. FALSIFIER: the Slice02 row goes GREEN; pointing PortfolioController.Get back at FeaturesOfPortfolio makes it RED again with 'Opening one Portfolio read other Portfolios too'.\n",
+"F376": "Extends the existing test class: its test-side read of the Portfolio's Features moves from portfolio.Features to Work Items (IFeatureListReader/IFeatureRepository); arrange and assertions unchanged; no new test type",
 "F38": "Portfolio load no longer reaches the Feature graph.",
 "F39": "The maintainer reads the KPI 13 after-run for the unit side and Portfolio load on a fresh copy of the baseline, and the catalogue entries for these navigations marked closed.",
 "F4": "The maintainer and the CI build can rely on this: a Portfolio no longer holds its Features. Readers ask Work Items for the Features of a Portfolio, and the rules Portfolio keeps over its Features live in Work Items, so loading a Portfolio no longer loads the Feature graph.",
