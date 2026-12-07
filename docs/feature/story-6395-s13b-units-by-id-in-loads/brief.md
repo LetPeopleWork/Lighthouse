@@ -11,7 +11,7 @@ Story #6395 S13 feature B: Work Items' loads refer to units by id. FeatureWork h
 L
 
 ```text
-Loading a Feature or a Portfolio no longer drags in the Team or Feature graphs on the other side of a context boundary, so Work Items and Organisation own their rows alone and the remaining cross-context navigation is only Team.WorkItems, left for S10.
+Loading a Feature or a Portfolio no longer drags in the Team or Feature graphs on the other side of a context boundary, so Work Items and Organisation own their rows alone; the edges B removes leave S10's navigations-into-another-context list.
 ```
 
 ### Rework
@@ -73,11 +73,11 @@ None.
 Scenario
 
 ```text
-The architecture tests name the remaining cross-context navigation
+The architecture tests show no navigation B removes
 ```
 
 ```text
-the ratchet rules FeatureWorkHoldsTheLeafUnitIdArchUnitTest and UnitsDoNotNavigateToTheirItemsArchUnitTest with inline lists
+the ratchet rule FeatureWorkHoldsTheLeafUnitIdArchUnitTest, a ratchet rule over the readers of Portfolio.Features, and S10's NoNavigationIntoAnotherContextsEntityArchUnitTest, each with an inline list compared both ways
 ```
 
 ```text
@@ -85,12 +85,18 @@ this feature is done
 ```
 
 ```text
-the first rule lists no user of FeatureWork.Team and the second lists only Team.WorkItems, left for the data-ownership Story
+the first two rules list no user, and the navigations-into-another-context list no longer holds Feature.Teams, FeatureWork.Team or Portfolio.Features
 ```
 
 #### Amendment
 
-None.
+```text
+S10 #6384 feature A, design row S10-5 approved by the maintainer at the DESIGN hold of 2026-12-05 and shipped in e192295c5 (commit 47a7c05a3, 'a Team no longer reaches its Work Items'); S10 A's navigations-into-another-context rule (D7: one rule per law)
+```
+
+```text
+Team.WorkItems no longer exists at HEAD 2426e5dfc, so no list can end with it; the edges B removes already sit on S10 A's NavigationsIntoAnotherContext list, which B shrinks instead of adding a second rule for the same law
+```
 
 ### P5
 
@@ -139,7 +145,7 @@ Feature A's forecast work (ItemForecast, forecast navigations) is done and out o
 ```
 
 ```text
-Team.WorkItems and the other S10 navigation rows of D7 stay for the data-ownership Story (#6384 feature B); Delivery.Features stays for #6785; physical splits and schema changes are out.
+The other S10 navigation rows of D7 (WorkItem.Team, Feature.Portfolios, Delivery.Portfolio and the rest; Team.WorkItems is already gone, removed by S10 feature A) stay for the data-ownership Story (#6384 feature B); Delivery.Features stays for #6785; physical splits and schema changes are out.
 ```
 
 ## Decisions
@@ -200,7 +206,7 @@ not supplied
 ```
 
 ```text
-Maintainer sees the same for Portfolio.Features, ending with Team.WorkItems as the only entry left.
+Maintainer sees the same for Portfolio.Features: its readers leave, then the navigation disappears and leaves the navigations-into-another-context list.
 ```
 
 ```text
@@ -240,7 +246,7 @@ None.
 ### S2
 
 ```text
-The maintainer sees FeatureWork.Team gone, the six includes dropped, NoPendingModelChangesTest green unmodified on both providers, and the rule failing if the navigation returns.
+The maintainer sees FeatureWork.Team and Feature.Teams gone, their includes dropped, NoPendingModelChangesTest green unmodified on both providers, and both off the navigations-into-another-context list, which fails if a navigation returns.
 ```
 
 #### Promises
@@ -258,7 +264,7 @@ S1
 L
 
 ```text
-FeatureWork no longer navigates to Team; loads drop the include at 6 sites.
+FeatureWork no longer navigates to Team; loads drop its includes.
 ```
 
 ##### Rework
@@ -268,7 +274,7 @@ None.
 ### S3
 
 ```text
-The maintainer sees UnitsDoNotNavigateToTheirItemsArchUnitTest pass with the list [Portfolio.Features, Team.WorkItems], readers asking FeaturesOfPortfolio, and behaviour tests green unchanged.
+The maintainer sees the new rule over the readers of Portfolio.Features pass with an empty list, readers asking Work Items' FeaturesOfPortfolio, and behaviour tests green unchanged.
 ```
 
 #### Promises
@@ -283,7 +289,7 @@ S2
 
 #### Slice work
 
-M
+L
 
 ```text
 Readers and rules over Portfolio.Features go through Work Items.
@@ -296,7 +302,7 @@ None.
 ### S4
 
 ```text
-The maintainer sees Portfolio.Features gone, the join table unchanged, NoPendingModelChangesTest green unmodified, and the rule's list reduced to [Team.WorkItems].
+The maintainer sees Portfolio.Features gone, the join table and its pinned columns unchanged, NoPendingModelChangesTest green unmodified, and Portfolio.Features off the navigations-into-another-context list.
 ```
 
 #### Promises
