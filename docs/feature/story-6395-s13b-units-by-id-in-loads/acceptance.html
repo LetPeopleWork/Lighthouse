@@ -160,6 +160,100 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Loading a Feature&#x27;s work shows only the id of its leaf unit; the unit&#x27;s name still appears wherever a user sees it, taken through the unit reader, and the Team no longer arrives with the Feature.
+</code></pre>
+
+<pre><code>The oracle sees structure and load shape; it does not show that every screen, DTO and event still names the right unit, including for a Feature whose unit was renamed or removed.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>A Portfolio no longer carries its Features: asking for a Portfolio&#x27;s Features goes to Work Items and returns the same Features, and the rules over them (for example membership and limits) still hold; loading a Portfolio does not load the Feature graph.
+</code></pre>
+
+<pre><code>The oracle does not show every reader of a Portfolio&#x27;s Features, nor that rules such as add, remove and cascade behave the same for an empty, large or archived Portfolio.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>A user sees no change and the stored data is unchanged: API responses, DTOs, snapshots, events and the database schema (tables, columns, keys, cascades) stay the same, and no existing test or architecture rule was loosened.
+</code></pre>
+
+<pre><code>Green tests do not show unchanged output on real data; edited or deleted tests could hide a change, and the oracle does not compare response bodies before and after.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>The architecture rules for B list no user, and the cross-context navigation list no longer contains Feature.Teams, FeatureWork.Team or Portfolio.Features, with the lists compared in both directions.
+</code></pre>
+
+<pre><code>A list can shrink while the navigation survives under another name, and a rule cannot prove that nothing else reaches the removed edges.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>The after-run for the unit side and the Portfolio load is on record in the KPI 13 measurements using the baseline&#x27;s method, and the catalogue entries for these two navigations are closed.
+</code></pre>
+
+<pre><code>A recorded number does not show it was measured the same way as the baseline or that load really dropped; closed entries do not show the navigation is gone.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>

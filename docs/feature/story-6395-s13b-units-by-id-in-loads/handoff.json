@@ -1,8 +1,53 @@
 {
 "counters": {
-"F": 52,
+"E": 5,
+"F": 62,
 "P": 5,
 "S": 5
+},
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F54",
+"promises": [
+"P1"
+],
+"text": "F53"
+},
+{
+"id": "E2",
+"lacuna": "F56",
+"promises": [
+"P2"
+],
+"text": "F55"
+},
+{
+"id": "E3",
+"lacuna": "F58",
+"promises": [
+"P3"
+],
+"text": "F57"
+},
+{
+"id": "E4",
+"lacuna": "F60",
+"promises": [
+"P4"
+],
+"text": "F59"
+},
+{
+"id": "E5",
+"lacuna": "F62",
+"promises": [
+"P5"
+],
+"text": "F61"
+}
+]
 },
 "facts": {
 "F1": "Story #6395 S13 feature B: Work Items' loads refer to units by id. FeatureWork holds the leaf unit id only (FeatureWork.Team and the Feature.Teams computed from it go; names come through IUnitReader), and Portfolio.Features goes (one-sided many-to-many, join table unchanged; readers ask Work Items' FeaturesOfPortfolio and Portfolio's rules over its Features move to Work Items), per the DESIGN record docs/feature/story-6395-s13-aggregate-boundaries-in-persistence/feature-delta.md (nwdes feature B, rows B1-B5).",
@@ -44,7 +89,17 @@
 "F50": "The maintainer sees the new rule over the readers of Portfolio.Features pass with an empty list, readers asking Work Items' FeaturesOfPortfolio, and behaviour tests green unchanged.",
 "F51": "The maintainer sees Portfolio.Features gone, the join table and its pinned columns unchanged, NoPendingModelChangesTest green unmodified, and Portfolio.Features off the navigations-into-another-context list.",
 "F52": "Loading a Feature or a Portfolio no longer drags in the Team or Feature graphs on the other side of a context boundary, so Work Items and Organisation own their rows alone; the edges B removes leave S10's navigations-into-another-context list.",
+"F53": "Loading a Feature's work shows only the id of its leaf unit; the unit's name still appears wherever a user sees it, taken through the unit reader, and the Team no longer arrives with the Feature.",
+"F54": "The oracle sees structure and load shape; it does not show that every screen, DTO and event still names the right unit, including for a Feature whose unit was renamed or removed.",
+"F55": "A Portfolio no longer carries its Features: asking for a Portfolio's Features goes to Work Items and returns the same Features, and the rules over them (for example membership and limits) still hold; loading a Portfolio does not load the Feature graph.",
+"F56": "The oracle does not show every reader of a Portfolio's Features, nor that rules such as add, remove and cascade behave the same for an empty, large or archived Portfolio.",
+"F57": "A user sees no change and the stored data is unchanged: API responses, DTOs, snapshots, events and the database schema (tables, columns, keys, cascades) stay the same, and no existing test or architecture rule was loosened.",
+"F58": "Green tests do not show unchanged output on real data; edited or deleted tests could hide a change, and the oracle does not compare response bodies before and after.",
+"F59": "The architecture rules for B list no user, and the cross-context navigation list no longer contains Feature.Teams, FeatureWork.Team or Portfolio.Features, with the lists compared in both directions.",
 "F6": "the existing API, DTO, E2E, snapshot and event tests and NoPendingModelChangesTest on both providers",
+"F60": "A list can shrink while the navigation survives under another name, and a rule cannot prove that nothing else reaches the removed edges.",
+"F61": "The after-run for the unit side and the Portfolio load is on record in the KPI 13 measurements using the baseline's method, and the catalogue entries for these two navigations are closed.",
+"F62": "A recorded number does not show it was measured the same way as the baseline or that load really dropped; closed entries do not show the navigation is gone.",
 "F7": "each slice of this feature is done",
 "F8": "they stay green unmodified apart from arrange edits and moved tests, no table, column, foreign key, cascade or join table column changes, and no architecture rule or list is loosened"
 },
