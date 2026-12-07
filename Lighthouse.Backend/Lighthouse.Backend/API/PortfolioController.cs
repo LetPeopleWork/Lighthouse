@@ -165,6 +165,12 @@ namespace Lighthouse.Backend.API
 
         private IReadOnlyCollection<int> LeafUnitIdsOf(Portfolio portfolio) => Feature.LeafUnitIdsOf(featureRepository.FeaturesOfPortfolioWithoutTheirPortfolios(portfolio.Id));
 
+        private PortfolioSettingDto SettingDtoOf(Portfolio portfolio, DefaultSizeGuessValues sizeGuess)
+        {
+            var leafUnitIds = LeafUnitIdsOf(portfolio);
+            return portfolio.ToPortfolioSettingDto(sizeGuess, leafUnitIds, unitReader.NamesOf(leafUnitIds.ToArray()));
+        }
+
         private void ApplyRequestedSettings(Portfolio portfolio, PortfolioSettingDto portfolioSetting)
         {
             if (portfolio.WorkItemRelatedSettingsChanged(portfolioSetting))
@@ -190,7 +196,7 @@ namespace Lighthouse.Backend.API
         private ActionResult<PortfolioSettingDto> AnswerTo(UnitSaveOutcome outcome, Portfolio? savedPortfolio, DefaultSizeGuessValues sizeGuess) => outcome switch
         {
             UnitSaveOutcome.ItemTypeNotMapped refused => this.ItemTypeNotOnLevel(UnitRefusals.PortfolioItemTypeNotOnLevel, refused),
-            UnitSaveOutcome.UnitSaved when savedPortfolio is not null => Ok(savedPortfolio.ToPortfolioSettingDto(sizeGuess, LeafUnitIdsOf(savedPortfolio), unitReader.NamesOf(LeafUnitIdsOf(savedPortfolio).ToArray()))),
+            UnitSaveOutcome.UnitSaved when savedPortfolio is not null => Ok(SettingDtoOf(savedPortfolio, sizeGuess)),
             UnitSaveOutcome.ChangedMeanwhile => this.SavedByAnotherMeanwhile(),
             _ => NotFound(),
         };
