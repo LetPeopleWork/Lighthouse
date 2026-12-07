@@ -2,7 +2,64 @@
 
 ## Slices
 
-None.
+### S1
+
+##### Covers
+
+P1
+
+```text
+Run the IL rule over the compiled backend
+```
+
+```text
+No type outside the closed set of navigation declarers reads, sets, loads or maps the Team of Feature work, the Teams of a Feature or the Teams of a Portfolio; the reader list is empty and compared both ways; a made-up offender per member, per setter, per lambda and per query load is named; the exempt declarers are not
+```
+
+```text
+The maintainer sees one rule name every remaining user of the unit navigations, then pass once readers use the leaf unit id and ask the unit port for names
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FeatureWorkHoldsTheLeafUnitIdArchUnitTest\.cs
+
+NothingReadsTheUnitsOfAFeatureItsWorkOrAPortfolio\_SoTheListOfReadersIsEmpty
+
+```text
+A reader that only moves from the getter to a query include or a mapped handle, or a reader hidden in a lambda or async method, would pass; the scan counts handles and walks compiler-made types
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Existing API, DTO, reader, snapshot and event tests and the EF model check run unmodified after the readers move
+```
+
+```text
+They stay green; no table, column, key or join table changes
+```
+
+```text
+Nothing a user sees or the database stores changes
+```
+
+##### Disposition
+
+NotTested
+
+```text
+Carried by the existing unmodified API, DTO and reader tests and NoPendingModelChangesTest; this oracle adds no second observation of it
+```
+
+crafter
 
 ## Expectations
 

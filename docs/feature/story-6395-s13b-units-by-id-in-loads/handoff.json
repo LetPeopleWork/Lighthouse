@@ -1,9 +1,43 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F197",
+"test": "NothingReadsTheUnitsOfAFeatureItsWorkOrAPortfolio_SoTheListOfReadersIsEmpty",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureWorkHoldsTheLeafUnitIdArchUnitTest.cs"
+},
+"expected": "F195",
+"stimulus": "F152",
+"user_result": "F196"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "crafter",
+"reason": "F200"
+},
+"expected": "F199",
+"stimulus": "F198",
+"user_result": "F5"
+}
+]
+},
 "counters": {
 "C": 1,
 "D": 6,
 "E": 5,
-"F": 194,
+"F": 200,
 "K": 6,
 "L": 4,
 "P": 5,
@@ -2605,7 +2639,13 @@
 "F192": "WorkItemService reading portfolio.Features, or PortfolioRepository including it, fails the rule naming it; RED today",
 "F193": "Declaration and mapping only: FeatureWork.Team and Feature.Teams removed, FK re-mapped navigation-less with the same column, constraint, index and cascade",
 "F194": "Declaration and mapping only: Portfolio.Features removed, join re-mapped with HasMany(f => f.Portfolios).WithMany(), pinned columns and cascades unchanged",
+"F195": "No type outside the closed set of navigation declarers reads, sets, loads or maps the Team of Feature work, the Teams of a Feature or the Teams of a Portfolio; the reader list is empty and compared both ways; a made-up offender per member, per setter, per lambda and per query load is named; the exempt declarers are not",
+"F196": "The maintainer sees one rule name every remaining user of the unit navigations, then pass once readers use the leaf unit id and ask the unit port for names",
+"F197": "A reader that only moves from the getter to a query include or a mapped handle, or a reader hidden in a lambda or async method, would pass; the scan counts handles and walks compiler-made types",
+"F198": "Existing API, DTO, reader, snapshot and event tests and the EF model check run unmodified after the readers move",
+"F199": "They stay green; no table, column, key or join table changes",
 "F20": "Nothing user-visible changes: no API route, DTO shape, response, E2E, schema, foreign key, cascade, event or snapshot value changes, so no UI sketch or loading look is owed.",
+"F200": "Carried by the existing unmodified API, DTO and reader tests and NoPendingModelChangesTest; this oracle adds no second observation of it",
 "F21": "Feature A's forecast work (ItemForecast, forecast navigations) is done and out of this feature.",
 "F23": "Design D7 (feature B rows), D8 (schema: expected none, decided by NoPendingModelChangesTest), D9 (arrange edits only) and the B1-B5 slice rows of the S13 feature-delta are binding; feature B is recorded and implemented, not redesigned.",
 "F24": "Maintainer 2026-12-05: feature B runs whatever the measured payoff; KPI 13 targets: 0 forecast rows on a Feature load and Portfolio load, warm median at least 20 percent lower on those loads.",
