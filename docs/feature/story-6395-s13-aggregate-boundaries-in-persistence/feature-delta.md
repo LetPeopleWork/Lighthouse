@@ -424,3 +424,38 @@ Feature B then turns `FeatureWork → Team` into a unit id and drops `Portfolio 
   `MovedRoutesLoadForecastRowsOnceScenarios` (forecast rows read once per route family). DeliverySources' preview is
   not covered: the test harness has no fake delivery-source provider, and building one is more than the guard is
   worth for a route that reads the same Features as DeliveryRules. Accepted as covered by D11's rule and review only.
+
+## Resume here (S13 B, hold of 2026-12-07)
+
+S13 feature B (`docs/feature/story-6395-s13b-units-by-id-in-loads/`) holds after S3; nothing of it is pushed (push is
+per feature, after S5 and the feature gates). Everything is committed on `main` locally.
+
+Done, each with refactor and an accepted slice review:
+
+- **S1** Feature work names its unit by id; unit names come from one batched read per request.
+- **S2** `FeatureWork.Team`, `Feature.Teams` and `Portfolio.Teams` removed; schema unchanged.
+- **S3** Every reader of `Portfolio.Features` goes through Work Items. Full filtered run at `8d9611dfa`: 17977 passed,
+  0 failed; the only later change is a test in `ForecastUpdaterTest`.
+
+Next, in order:
+
+1. **S4** removes `Portfolio.Features`, its mapping and `Portfolio.UpdateFeatures` (join table unchanged; thorough:
+   opus crafter, sonnet reviewers). Before its oracle, the architect applies the removal for real in a scratch worktree,
+   builds, and runs `Test-Fast.ps1` **and the full filtered `dotnet test`** there, then declares every failing file.
+2. **S5** KPI 13 after-run on a fresh copy of `/storage/repos/Lighthouse-kpi13-baseline/` (standard).
+3. Feature gates: narrow mutation run on the lasting-logic files, whole-candidate review (sonnet), EXAMINE (sonnet),
+   finalize checklist, pre-push gates, push, `/clean-ci`.
+4. Then S10 feature B (Story 6384), which closes the Story.
+
+Lessons from S1–S3 (apply them to S4):
+
+- A scratch compile with `[Obsolete]` under-declares a slice; apply the real change and run the tests in scratch.
+- **Run the full filtered `dotnet test` before a slice closes.** Test-Fast was green for S3 while 63 host-started
+  tests failed: an identity clash when a Delivery was created, and a Portfolio built twice on its own page.
+- Writers read the Portfolio's Features tracked (`IFeatureRepository.EveryFeatureOfPortfolio`); views and counts read
+  them untracked (`IFeatureListReader`). An untracked Feature attached to a tracked graph fails on save.
+- Without a navigation, EF no longer fills a foreign key from an unsaved principal: tests save the Team first.
+- The S1–S3 crafters ran out of turns often; give each a progress note and continue with a fresh crafter.
+
+Open notes (not findings): the batched `FeaturesOfPortfolios` read has no one-query row (the reader test class has no
+query-count helper); `WorkItemService.HeldBy` queries once per call, up to four times per refresh.
