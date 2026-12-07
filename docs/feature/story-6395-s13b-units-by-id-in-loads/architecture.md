@@ -6128,6 +6128,14 @@ Extend
 reads the Portfolio's Features through Work Items; the Portfolio load no longer includes them; test read only
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/FeatureListReaderRelationalTest\.cs
+
+Extend
+
+```text
+Craft test of the new batched read FeatureRepository.FeaturesOfPortfolios on relational SQLite (load-shape rule); the S3 oracle is an IL rule and cannot observe grouping. Not an oracle change.
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest\.cs
 
 #### Verification
@@ -6226,6 +6234,10 @@ Host decision D1 (after the full filtered run): PortfolioRepositoryTest row GetB
 
 ```text
 Host decision D2 (designed after the full filtered run): the single-Portfolio page reads its Features without their Portfolios. FAILURE: Slice02OverviewReadsNamesAndCountsScenarios.Opening_Northwind_Payments_reads_Northwind_Payments_and_its_Features_not_the_rest_of_the_instance reads 2 Portfolios, not 1. CAUSE (read in the code): PortfolioController.Get loads the Portfolio through PortfolioRepository.OneWithoutForecasts (AsNoTrackingWithIdentityResolution), then reads FeatureRepository.FeaturesOfPortfolio, a second untracked query whose GetFeatures() includes Feature.Portfolios; identity resolution holds only inside one query, so the same Portfolio row (and any other Portfolio that shares a Feature) is materialised again. Before S3 the Features came inside the Portfolio load, so the Portfolio was one object. WHAT THE PAGE READS: PortfolioDto reads of each Feature only Id, Name, the FeatureWork leaf unit ids (Feature.LeafUnitIdsOf) and the fields IFeatureOrdering.Order compares (FeatureComparer over the order value or manual rank, then Id). It never reads Feature.Portfolios, and the page builds no FeatureDto: FeatureDto.Projects is built by FeatureListService, which keeps FeaturesOfPortfolio with the Portfolios, unchanged. CHANGE, for the crafter: (1) Services/Interfaces/Repositories/IFeatureListReader.cs gains IReadOnlyList<Feature> FeaturesOfPortfolioWithoutTheirPortfolios(int portfolioId), doc comment: the Features of one Portfolio in forecast order, each with its work per unit and what it depends on, but NOT its Portfolios: Feature.Portfolios is empty on everything returned, so nothing returned may name a Feature's Portfolios or be saved; nothing is tracked. (2) Services/Implementation/Repositories/FeatureRepository.cs implements it as UntrackedListRead(<Context.Features with Include(FeatureWork) and Include(DependsOnReferences), no Include(Portfolios)>.Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == portfolioId))); the Where is an EXISTS over the join table and materialises no Portfolio. Factor the two includes into one private query that GetFeatures() extends with Include(Portfolios), so the include list is written once; keep the S8733 pragma and its comment on the query that has more than one include. (3) API/PortfolioController.cs uses it at both show-only reads: Get (the features passed to PortfolioDto and to Feature.LeafUnitIdsOf) and the private LeafUnitIdsOf used by the settings page. The settings save that releases Features keeps EveryFeatureOfPortfolio. (4) Tests/TestDoubles/FeaturesHeldByThePortfolios.cs implements the new method by returning FeaturesOfPortfolio(portfolioId) (an in-memory double has no load to leave out). (5) Tests/API/PortfolioControllerTest.cs: the Mock<IFeatureRepository> setup at line ~1071 gains the same Returns for FeaturesOfPortfolioWithoutTheirPortfolios, so every existing row keeps its assertion. No other implementer exists: IFeatureRepository : IFeatureListReader is implemented only by FeatureRepository, and RepositoryLeakRatchetFixtures only takes the interface. All five files are already S3 targets. UNCHANGED: FeaturesOfPortfolio, FeaturesOfPortfolios, FeatureDto, PortfolioDto, the approved answers portfolio-northwind-platform and portfolio-northwind-platform-settings, and the Slice02 KPI test, which is not weakened and keeps both assertions (1 Portfolio; exactly the Payments Features as entities). REJECTED: (i) projecting the Portfolios' id and name for FeatureDto: this page builds no FeatureDto, and changing Feature.Portfolios' carrier reaches every FeatureDto reader (FeatureListService, the list endpoints) for no gain on this page; (ii) a SQL projection of id, name, order and leaf unit ids: the KPI row requires the Payments Features materialised as entities (Materialised.Of<Feature> equals FeaturesOfNorthwindPayments), so it would fail the row's other half; (iii) a tracked read with fix-up (EveryFeatureOfPortfolio): the Portfolio is loaded untracked so nothing fixes up to it, it would still read other Portfolios that share a Feature, and the writer rule keeps tracked reads for writers. NOT CHANGED: the list endpoints (PortfoliosController, TeamController, TeamsController) keep FeaturesOfPortfolios, which groups by Feature.Portfolios in memory and so needs them; no KPI row counts Portfolios there. FALSIFIER: the Slice02 row goes GREEN; pointing PortfolioController.Get back at FeaturesOfPortfolio makes it RED again with 'Opening one Portfolio read other Portfolios too'.
+```
+
+```text
+Slice-review finding 2 (host decision): FeatureRepository.FeaturesOfPortfolios, the batched read behind the list endpoints, ran against no real database. The crafter extends FeatureListReaderRelationalTest with relational SQLite rows for it (two Portfolios sharing a Feature; a Portfolio with none is a key with an empty list; empty id list; every asked id a key; one query). This is a craft test of a new read under the load-shape rule, not an oracle change: the S3 oracle is an IL rule and cannot see grouping. Finding 1: ForecastUpdaterTest verify of FeatureCountOf asserts the real call count, not Times.AtMost(int.MaxValue), which cannot fail.
 ```
 
 ##### Constraints
@@ -7234,6 +7246,16 @@ Extend
 Extends the existing test class: its test-side read of the Portfolio's Features moves from portfolio.Features to Work Items (IFeatureListReader/IFeatureRepository); arrange and assertions unchanged; no new test type
 ```
 
+FeatureListReaderRelationalTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/FeatureListReaderRelationalTest\.cs\:1
+
+Extend
+
+```text
+Existing relational reader test class of IFeatureListReader already owns the relational rows for this reader; FeaturesOfPortfolios is a member of the same reader, so its rows join it instead of a new class.
+```
+
 ##### Impact
 
 test
@@ -8234,6 +8256,16 @@ Changed
 
 ```text
 reads the Portfolio's Features through Work Items; the Portfolio load no longer includes them; test read only
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/FeatureListReaderRelationalTest\.cs\:1
+
+Changed
+
+```text
+Gains relational rows for FeaturesOfPortfolios: two Portfolios sharing a Feature each list it; a Portfolio with no Features is a key with an empty list; an empty id list gives an empty map; every asked id is a key; the batch runs as one query.
 ```
 
 ##### Agreement
