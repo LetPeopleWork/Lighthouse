@@ -104,13 +104,68 @@
 "stimulus": "F213",
 "user_result": "F215"
 }
+],
+"S3": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F305",
+"test": "NothingOutsideThePortfolioReadsItsFeatures_SoTheListOfReadersIsEmpty",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest.cs"
+},
+"expected": "F303",
+"stimulus": "F302",
+"user_result": "F304"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3",
+"L4/F109"
+],
+"still_passes_if": "F309",
+"test": "AMadeUpReaderOrSetterOfThePortfolioFeatures_FailsAndIsNamedWithTheMember",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest.cs"
+},
+"expected": "F307",
+"stimulus": "F306",
+"user_result": "F308"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3",
+"L4/F108"
+],
+"still_passes_if": "F313",
+"test": "AListedReaderThatNoLongerReads_FailsAndIsNamedUntilItIsDeleted",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest.cs"
+},
+"expected": "F311",
+"stimulus": "F310",
+"user_result": "F312"
+}
 ]
 },
 "counters": {
 "C": 1,
 "D": 12,
 "E": 5,
-"F": 301,
+"F": 313,
 "K": 6,
 "L": 4,
 "P": 5,
@@ -4849,7 +4904,19 @@
 "F3": "The Lighthouse maintainer and the CI build can rely on this: a Feature's work holds only the id of the leaf unit it is assigned to, and unit names come through IUnitReader, so loading a Feature no longer loads the Team on the other side of the Work Items and Organisation boundary.",
 "F300": "Mock set-up at line 146 answers TeamIdsOf from Portfolio.LeafUnitIds instead of Portfolio.Teams ids; same values, no assertion changes.",
 "F301": "Mock set-up at line 147 answers TeamIdsOf from Portfolio.LeafUnitIds instead of Portfolio.Teams ids; same values, no assertion changes.",
+"F302": "Run the IL rule over the compiled backend and list every production type that reads, sets, loads or maps a Portfolio's Features",
+"F303": "Only the Portfolio and the model that maps its Features use them; the list of users is empty, so a Work Item service reading the Portfolio's Features or a repository including them is named and fails the rule",
+"F304": "The maintainer sees no code outside the Portfolio and the model reading the Portfolio's Features, so readers ask Work Items for them",
+"F305": "A reader that reaches the Features only inside a lambda, an async method or an Include expression",
+"F306": "Feed the rule made-up types that read, set, include or lambda-read a Portfolio-like member Features, plus one that reads another member and one Delivery-like type with its own Features",
+"F307": "Each made-up reader of the Portfolio-like Features is named with the member, lambdas are named with the writing type, the other-member and Delivery-like types are not named",
+"F308": "The maintainer reads a failure that names each remaining reader and nothing else",
+"F309": "A rule that names only direct getter calls but misses lambdas or loaded members, or that names any type with a Features member",
 "F31": "The maintainer sees FeatureWorkHoldsTheLeafUnitIdArchUnitTest pass with an empty list of FeatureWork.Team and Feature.Teams users, and the existing API, DTO and reader tests green unchanged.",
+"F310": "Compare the reader list in both directions and apply the fixed exemption of the Portfolio and the model",
+"F311": "A listed reader that no longer reads fails and is named for deletion; an exempt type may use the member without being named while a non-exempt one is named; the list stays empty so nothing is loosened",
+"F312": "No architecture rule or list is loosened, and the list shrinks only by deletion",
+"F313": "A one-way comparison that ignores stale list entries, or an exemption that also hides non-exempt readers",
 "F32": "Every reader of the leaf unit uses its id and asks IUnitReader for names; the first rule's list is at its starting point and shrinks to empty.",
 "F36": "Readers and rules over Portfolio.Features go through Work Items.",
 "F38": "Portfolio load no longer reaches the Feature graph.",

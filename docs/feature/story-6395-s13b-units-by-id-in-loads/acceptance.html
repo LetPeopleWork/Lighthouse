@@ -321,6 +321,91 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Run the IL rule over the compiled backend and list every production type that reads, sets, loads or maps a Portfolio&#x27;s Features
+</code></pre>
+
+<pre><code>Only the Portfolio and the model that maps its Features use them; the list of users is empty, so a Work Item service reading the Portfolio&#x27;s Features or a repository including them is named and fails the rule
+</code></pre>
+
+<pre><code>The maintainer sees no code outside the Portfolio and the model reading the Portfolio&#x27;s Features, so readers ask Work Items for them
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest.cs</p>
+
+<p>NothingOutsideThePortfolioReadsItsFeatures_SoTheListOfReadersIsEmpty</p>
+
+<pre><code>A reader that reaches the Features only inside a lambda, an async method or an Include expression
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Feed the rule made-up types that read, set, include or lambda-read a Portfolio-like member Features, plus one that reads another member and one Delivery-like type with its own Features
+</code></pre>
+
+<pre><code>Each made-up reader of the Portfolio-like Features is named with the member, lambdas are named with the writing type, the other-member and Delivery-like types are not named
+</code></pre>
+
+<pre><code>The maintainer reads a failure that names each remaining reader and nothing else
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest.cs</p>
+
+<p>AMadeUpReaderOrSetterOfThePortfolioFeatures_FailsAndIsNamedWithTheMember</p>
+
+<pre><code>A rule that names only direct getter calls but misses lambdas or loaded members, or that names any type with a Features member
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Compare the reader list in both directions and apply the fixed exemption of the Portfolio and the model
+</code></pre>
+
+<pre><code>A listed reader that no longer reads fails and is named for deletion; an exempt type may use the member without being named while a non-exempt one is named; the list stays empty so nothing is loosened
+</code></pre>
+
+<pre><code>No architecture rule or list is loosened, and the list shrinks only by deletion
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest.cs</p>
+
+<p>AListedReaderThatNoLongerReads_FailsAndIsNamedUntilItIsDeleted</p>
+
+<pre><code>A one-way comparison that ignores stale list entries, or an exemption that also hides non-exempt readers
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

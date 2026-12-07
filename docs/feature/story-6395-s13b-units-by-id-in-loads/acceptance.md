@@ -191,6 +191,103 @@ A schema change recorded together with a new migration and snapshot; the expand-
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P2
+
+```text
+Run the IL rule over the compiled backend and list every production type that reads, sets, loads or maps a Portfolio's Features
+```
+
+```text
+Only the Portfolio and the model that maps its Features use them; the list of users is empty, so a Work Item service reading the Portfolio's Features or a repository including them is named and fails the rule
+```
+
+```text
+The maintainer sees no code outside the Portfolio and the model reading the Portfolio's Features, so readers ask Work Items for them
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest\.cs
+
+NothingOutsideThePortfolioReadsItsFeatures\_SoTheListOfReadersIsEmpty
+
+```text
+A reader that reaches the Features only inside a lambda, an async method or an Include expression
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Feed the rule made-up types that read, set, include or lambda-read a Portfolio-like member Features, plus one that reads another member and one Delivery-like type with its own Features
+```
+
+```text
+Each made-up reader of the Portfolio-like Features is named with the member, lambdas are named with the writing type, the other-member and Delivery-like types are not named
+```
+
+```text
+The maintainer reads a failure that names each remaining reader and nothing else
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest\.cs
+
+AMadeUpReaderOrSetterOfThePortfolioFeatures\_FailsAndIsNamedWithTheMember
+
+```text
+A rule that names only direct getter calls but misses lambdas or loaded members, or that names any type with a Features member
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+Compare the reader list in both directions and apply the fixed exemption of the Portfolio and the model
+```
+
+```text
+A listed reader that no longer reads fails and is named for deletion; an exempt type may use the member without being named while a non-exempt one is named; the list stays empty so nothing is loosened
+```
+
+```text
+No architecture rule or list is loosened, and the list shrinks only by deletion
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest\.cs
+
+AListedReaderThatNoLongerReads\_FailsAndIsNamedUntilItIsDeleted
+
+```text
+A one-way comparison that ignores stale list entries, or an exemption that also hides non-exempt readers
+```
+
+###### Obligations
+
+
+
 ## Expectations
 
 ### Rows
