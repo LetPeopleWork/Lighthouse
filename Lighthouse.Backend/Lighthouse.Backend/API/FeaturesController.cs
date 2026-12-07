@@ -246,38 +246,34 @@ namespace Lighthouse.Backend.API
             var verdicts = await featureMoveAuthorization.GetVerdictsAsync(User, readable, readablePortfolioIdSet, RequestAborted);
             var dependencies = await dependencyRendering.WhatTheseFeaturesWaitOn(User, features, positions, everyFeatureIsLoaded, RequestAborted);
 
+            var readings = new FeatureDtoReadings(blackoutPeriods, unitNames, readablePortfolioIdSet, positions, dependencies);
+
             return readable
-                .Select(f => BuildFeatureDto(f, forecasts[f.Id], blackoutPeriods, unitNames, readablePortfolioIdSet, positions, verdicts[f.Id], dependencies))
+                .Select(f => BuildFeatureDto(f, forecasts[f.Id], verdicts[f.Id], readings))
                 .ToList();
         }
 
-#pragma warning disable S107 // Each argument is a separate answer this request read once for all Features; folding them into one record would only move the list.
         private FeatureDto BuildFeatureDto(
             Feature feature,
             ItemForecast forecast,
-            IReadOnlyList<BlackoutPeriod> blackoutPeriods,
-            UnitNames unitNames,
-            HashSet<int> readablePortfolioIds,
-            IReadOnlyDictionary<int, int> positions,
             FeatureMoveVerdict verdict,
-            DependenciesAsRead dependencies)
+            FeatureDtoReadings readings)
         {
             var isBlocked = feature.Portfolios.Any(p => blockedItemService.IsBlocked(feature, p));
 
-            var dto = new FeatureDto(feature, forecast, clock, blackoutPeriods, isBlocked, null, unitNames, readablePortfolioIds)
+            var dto = new FeatureDto(feature, forecast, clock, readings.BlackoutPeriods, isBlocked, null, readings.UnitNames, readings.ReadablePortfolioIds)
             {
                 // Null only if the Feature was deleted between the row read and the position read.
-                Position = positions.TryGetValue(feature.Id, out var position) ? position : null,
+                Position = readings.Positions.TryGetValue(feature.Id, out var position) ? position : null,
                 CanMove = verdict.CanMove,
                 MoveBlockReason = verdict.BlockReason,
             };
 
-            dto.DependsOn.AddRange(dependencies.Of(feature));
+            dto.DependsOn.AddRange(readings.Dependencies.Of(feature));
             dto.BlockingPortfolios.AddRange(verdict.BlockingPortfolios.Select(p => new EntityReferenceDto(p.Id, p.Name)));
 
             return dto;
         }
-#pragma warning restore S107
 
         private async Task<IReadOnlyDictionary<int, FeatureMoveVerdict>> GetMoveVerdicts(IReadOnlyCollection<Feature> features)
         {
