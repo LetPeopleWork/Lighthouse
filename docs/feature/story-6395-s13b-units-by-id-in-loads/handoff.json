@@ -108,9 +108,9 @@
 },
 "counters": {
 "C": 1,
-"D": 7,
+"D": 8,
 "E": 5,
-"F": 232,
+"F": 236,
 "K": 6,
 "L": 4,
 "P": 5,
@@ -259,6 +259,10 @@
 {
 "id": "D7",
 "text": "F217"
+},
+{
+"id": "D8",
+"text": "F233"
 }
 ],
 "equality": [
@@ -543,7 +547,7 @@
 "decision": "Changed",
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs:1",
-"reason": "F155"
+"reason": "F234"
 },
 {
 "decision": "Changed",
@@ -1042,6 +1046,30 @@
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/UnitsOfTheTeams.cs:1",
 "reason": "F231"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureGraphReaderRelationalTest.cs:1",
+"reason": "F235"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureListReaderRelationalTest.cs:1",
+"reason": "F235"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastGatherReaderRelationalTest.cs:1",
+"reason": "F235"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/BenchmarkPortfolio.cs:1",
+"reason": "F236"
 }
 ],
 "not_applicable": [
@@ -1108,7 +1136,7 @@
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs:1",
-"reason": "F155",
+"reason": "F234",
 "symbol": "PortfolioCatalogueReaderRelationalTest"
 },
 {
@@ -1608,6 +1636,30 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/UnitsOfTheTeams.cs:1",
 "reason": "F232",
 "symbol": "UnitsOfTheTeams"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureGraphReaderRelationalTest.cs:1",
+"reason": "F235",
+"symbol": "FeatureGraphReaderRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureListReaderRelationalTest.cs:1",
+"reason": "F235",
+"symbol": "FeatureListReaderRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastGatherReaderRelationalTest.cs:1",
+"reason": "F235",
+"symbol": "ForecastGatherReaderRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/BenchmarkPortfolio.cs:29",
+"reason": "F236",
+"symbol": "BenchmarkPortfolio"
 }
 ]
 },
@@ -1660,7 +1712,7 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs",
-"reason": "F150"
+"reason": "F234"
 },
 {
 "change": "Extend",
@@ -2076,6 +2128,26 @@
 "change": "Create",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/UnitsOfTheTeams.cs",
 "reason": "F231"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureGraphReaderRelationalTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureListReaderRelationalTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastGatherReaderRelationalTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/BenchmarkPortfolio.cs",
+"reason": "F236"
 }
 ],
 "verification": [
@@ -3896,6 +3968,10 @@
 "F230": "constructor gains IUnitReader; passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged",
 "F231": "Shared Mock<IUnitReader> factory answering AllTeams, FindTeam and NamesOf from a team list, for the about 20 test sites where ForecastService and DependencyRefreshReporter now resolve teams only through IUnitReader",
 "F232": "The existing UnitRepositoryDoubles needs a team-repository mock per site; one IUnitReader double over a team list serves every site",
+"F233": "Pinned load shape in S1. The relational contract-shape tests FeatureGraphReaderRelationalTest, FeatureListReaderRelationalTest and ForecastGatherReaderRelationalTest asserted work.Team.Name, and PortfolioCatalogueReaderRelationalTest asserted platform.Teams names. Because S1 drops the FeatureWork-to-Team include on purpose, those rows now pin the leaf unit ids the reader brings (work.TeamId; for the Portfolio catalogue the leaf unit ids of its Features' work), with the same expected Teams expressed as ids. This deliberate change of the pinned shape is the only expected-value change S1 allows; every other existing assertion stays unchanged.",
+"F234": "Contract-shape rows pin the leaf unit ids of the Portfolio's Features' work instead of platform.Teams names, the same expected Teams expressed as ids: a deliberate change of the pinned load shape because the FeatureWork-to-Team include is dropped on purpose; the only expected-value change S1 allows",
+"F235": "Contract-shape rows pin the leaf unit ids the reader brings (work.TeamId) instead of work.Team.Name, the same expected Teams expressed as ids: a deliberate change of the pinned load shape because the FeatureWork-to-Team include is dropped on purpose; the only expected-value change S1 allows",
+"F236": "Gains the Teams it created, so the wall-clock probes and SharedClockBaselineFixture stop reading benchmark.Portfolio.Teams, which S2 deletes",
 "F24": "Maintainer 2026-12-05: feature B runs whatever the measured payoff; KPI 13 targets: 0 forecast rows on a Feature load and Portfolio load, warm median at least 20 percent lower on those loads.",
 "F25": "Maintainer 2026-12-05: rigor thorough for S2 (B2) and S4 (B4), standard for S1, S3, S5; S10 A (join tables pinned) shipped before B4, so removing Portfolio.Features renames no column.",
 "F26": "Sizes (25 files on Feature.Teams, 26 on Portfolio.Features) are re-checked at the start; before the oracle of each removal slice (S2, S4) the architect removes the navigation in a scratch worktree and declares every file that breaks as a target. The architect may re-cut slices within 5.",

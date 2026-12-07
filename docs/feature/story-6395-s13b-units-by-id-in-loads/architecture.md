@@ -50,6 +50,12 @@ Ratchets, one rule per law. S1 lands the IL rule FeatureWorkHoldsTheLeafUnitIdAr
 Leaf unit names. ItemForecast.LeafUnitsWithoutForecast(work) returns leaf unit ids (IReadOnlyList<int>, distinct), not Team objects; Delivery.TeamsWithoutForecast takes the names it reports. IUnitReader (Organisation contract) gains one batched, owner-worded read NamesOf(IReadOnlyCollection<int> teamIds) returning UnitNames, a new immutable value in Modules/OrganisationSetup/Contracts that maps a leaf unit id to its name and answers the names of a set of ids, distinct and ordered as the DTOs order them today; an id it does not hold is skipped, as a null Team was. UnitReader implements it with one query per call (no N+1). FeatureDto, FeatureListRowDto and DeliveryWithLikelihoodDto take the UnitNames as a constructor or factory argument; each controller (Features, FeatureListRows, Deliveries, DeliveryRules, DeliverySources, PortfolioMetrics, TeamMetrics, TeamFeatureSizeMetrics) and DeliveryMetricValuesProjector asks IUnitReader.NamesOf once per request for the leaf unit ids of the Features it shows. Wire DTO shapes unchanged (TeamsWithoutForecast stays a list of names). Sized by a second scratch compile on 2026-12-07 marking FeatureWork.Team, Feature.Teams, Portfolio.Teams, LeafUnitsWithoutForecast, Delivery.TeamsWithoutForecast and the three DTO entry points [Obsolete]: 66 files (25 production, 41 test); list /home/benjamin/.cache/nwdes/story-6395-s13b/scratch-S1x-errors.txt. Files that use only FeatureWork.Team in arrange stay D9 edits of S2.
 ```
 
+#### D8
+
+```text
+Pinned load shape in S1. The relational contract-shape tests FeatureGraphReaderRelationalTest, FeatureListReaderRelationalTest and ForecastGatherReaderRelationalTest asserted work.Team.Name, and PortfolioCatalogueReaderRelationalTest asserted platform.Teams names. Because S1 drops the FeatureWork-to-Team include on purpose, those rows now pin the leaf unit ids the reader brings (work.TeamId; for the Portfolio catalogue the leaf unit ids of its Features' work), with the same expected Teams expressed as ids. This deliberate change of the pinned shape is the only expected-value change S1 allows; every other existing assertion stays unchanged.
+```
+
 ### Constraints
 
 #### K1
@@ -803,7 +809,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repos
 Extend
 
 ```text
-test of a reader that moves to the leaf unit id; wiring and arrange only, assertions unchanged
+Contract-shape rows pin the leaf unit ids of the Portfolio's Features' work instead of platform.Teams names, the same expected Teams expressed as ids: a deliberate change of the pinned load shape because the FeatureWork-to-Team include is dropped on purpose; the only expected-value change S1 allows
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/PortfolioRepositoryTest\.cs
@@ -1470,6 +1476,38 @@ Create
 Shared Mock<IUnitReader> factory answering AllTeams, FindTeam and NamesOf from a team list, for the about 20 test sites where ForecastService and DependencyRefreshReporter now resolve teams only through IUnitReader
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/FeatureGraphReaderRelationalTest\.cs
+
+Extend
+
+```text
+Contract-shape rows pin the leaf unit ids the reader brings (work.TeamId) instead of work.Team.Name, the same expected Teams expressed as ids: a deliberate change of the pinned load shape because the FeatureWork-to-Team include is dropped on purpose; the only expected-value change S1 allows
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/FeatureListReaderRelationalTest\.cs
+
+Extend
+
+```text
+Contract-shape rows pin the leaf unit ids the reader brings (work.TeamId) instead of work.Team.Name, the same expected Teams expressed as ids: a deliberate change of the pinned load shape because the FeatureWork-to-Team include is dropped on purpose; the only expected-value change S1 allows
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/ForecastGatherReaderRelationalTest\.cs
+
+Extend
+
+```text
+Contract-shape rows pin the leaf unit ids the reader brings (work.TeamId) instead of work.Team.Name, the same expected Teams expressed as ids: a deliberate change of the pinned load shape because the FeatureWork-to-Team include is dropped on purpose; the only expected-value change S1 allows
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/BenchmarkPortfolio\.cs
+
+Extend
+
+```text
+Gains the Teams it created, so the wall-clock probes and SharedClockBaselineFixture stop reading benchmark.Portfolio.Teams, which S2 deletes
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FeatureWorkHoldsTheLeafUnitIdArchUnitTest\.cs
 
 #### Verification
@@ -1619,7 +1657,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repos
 Extend
 
 ```text
-Test of a moved reader; wiring and arrange only, assertions unchanged
+Contract-shape rows pin the leaf unit ids of the Portfolio's Features' work instead of platform.Teams names, the same expected Teams expressed as ids: a deliberate change of the pinned load shape because the FeatureWork-to-Team include is dropped on purpose; the only expected-value change S1 allows
 ```
 
 PortfolioRepositoryTest
@@ -2452,6 +2490,46 @@ CreateNew
 The existing UnitRepositoryDoubles needs a team-repository mock per site; one IUnitReader double over a team list serves every site
 ```
 
+FeatureGraphReaderRelationalTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/FeatureGraphReaderRelationalTest\.cs\:1
+
+Extend
+
+```text
+Contract-shape rows pin the leaf unit ids the reader brings (work.TeamId) instead of work.Team.Name, the same expected Teams expressed as ids: a deliberate change of the pinned load shape because the FeatureWork-to-Team include is dropped on purpose; the only expected-value change S1 allows
+```
+
+FeatureListReaderRelationalTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/FeatureListReaderRelationalTest\.cs\:1
+
+Extend
+
+```text
+Contract-shape rows pin the leaf unit ids the reader brings (work.TeamId) instead of work.Team.Name, the same expected Teams expressed as ids: a deliberate change of the pinned load shape because the FeatureWork-to-Team include is dropped on purpose; the only expected-value change S1 allows
+```
+
+ForecastGatherReaderRelationalTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/ForecastGatherReaderRelationalTest\.cs\:1
+
+Extend
+
+```text
+Contract-shape rows pin the leaf unit ids the reader brings (work.TeamId) instead of work.Team.Name, the same expected Teams expressed as ids: a deliberate change of the pinned load shape because the FeatureWork-to-Team include is dropped on purpose; the only expected-value change S1 allows
+```
+
+BenchmarkPortfolio
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/BenchmarkPortfolio\.cs\:29
+
+Extend
+
+```text
+Gains the Teams it created, so the wall-clock probes and SharedClockBaselineFixture stop reading benchmark.Portfolio.Teams, which S2 deletes
+```
+
 ##### Impact
 
 test
@@ -2551,7 +2629,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repos
 Changed
 
 ```text
-Test of a moved reader; wiring and arrange only, assertions unchanged
+Contract-shape rows pin the leaf unit ids of the Portfolio's Features' work instead of platform.Teams names, the same expected Teams expressed as ids: a deliberate change of the pinned load shape because the FeatureWork-to-Team include is dropped on purpose; the only expected-value change S1 allows
 ```
 
 test
@@ -3382,6 +3460,46 @@ Changed
 
 ```text
 Shared Mock<IUnitReader> factory answering AllTeams, FindTeam and NamesOf from a team list, for the about 20 test sites where ForecastService and DependencyRefreshReporter now resolve teams only through IUnitReader
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/FeatureGraphReaderRelationalTest\.cs\:1
+
+Changed
+
+```text
+Contract-shape rows pin the leaf unit ids the reader brings (work.TeamId) instead of work.Team.Name, the same expected Teams expressed as ids: a deliberate change of the pinned load shape because the FeatureWork-to-Team include is dropped on purpose; the only expected-value change S1 allows
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/FeatureListReaderRelationalTest\.cs\:1
+
+Changed
+
+```text
+Contract-shape rows pin the leaf unit ids the reader brings (work.TeamId) instead of work.Team.Name, the same expected Teams expressed as ids: a deliberate change of the pinned load shape because the FeatureWork-to-Team include is dropped on purpose; the only expected-value change S1 allows
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/ForecastGatherReaderRelationalTest\.cs\:1
+
+Changed
+
+```text
+Contract-shape rows pin the leaf unit ids the reader brings (work.TeamId) instead of work.Team.Name, the same expected Teams expressed as ids: a deliberate change of the pinned load shape because the FeatureWork-to-Team include is dropped on purpose; the only expected-value change S1 allows
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/BenchmarkPortfolio\.cs\:1
+
+Changed
+
+```text
+Gains the Teams it created, so the wall-clock probes and SharedClockBaselineFixture stop reading benchmark.Portfolio.Teams, which S2 deletes
 ```
 
 ##### Agreement
