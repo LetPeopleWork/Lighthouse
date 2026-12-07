@@ -3916,6 +3916,97 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Mock set-up at line 147 answers TeamIdsOf from Portfolio.LeafUnitIds instead of Portfolio.Teams ids; same values, no assertion changes.
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastConfirmationRepositoryRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeliveryReadTracksNoForecastRowsRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ForecastRowsAreNotLoadedUnlessAskedRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastStoreMaterialisationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyVerdictIdentityTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioOwningTeamSaveIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RbacExceptionEndpointsAuthorizationTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputFingerprintAcrossProvidersTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest.cs</p>
 
 <h4>Verification</h4>
@@ -3956,7 +4047,8 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Decisions</h5>
 
-<p>None.</p>
+<pre><code>Tests that build Features from Teams not yet saved now save their Teams first (arrange only). Reason: with FeatureWork.Team removed, EF no longer fixes up FeatureWork.TeamId from a Team inserted in the same SaveChanges, so such arranges fail on FK_FeatureWork_Teams_TeamId (SQLite FK 19 and Postgres). Production is unaffected: the only FeatureWork producers are the Feature(team, ...) constructors and Feature.AddOrUpdateWorkForTeam; its callers WorkItemService (lines ~766 and ~858) pass Teams loaded from the database (the work item&#x27;s Team, and unitReader.AllTeams()); ForecastService.When builds an in-memory fake Feature that is never saved; the Team create paths (TeamsController, DemoDataFactory demo Team) build no Feature or FeatureWork in the same save. Checked by grep, not by a run.
+</code></pre>
 
 <h5>Constraints</h5>
 
@@ -4234,6 +4326,123 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Mock set-up at line 147 answers TeamIdsOf from Portfolio.LeafUnitIds instead of Portfolio.Teams ids; same values, no assertion changes.
 </code></pre>
 
+<p>ItemForecastReaderRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>PortfolioCatalogueReaderRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>ForecastConfirmationRepositoryRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastConfirmationRepositoryRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>DeliveryReadTracksNoForecastRowsRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeliveryReadTracksNoForecastRowsRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>ForecastRoundWritesThroughTheStoreRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>ForecastRowsAreNotLoadedUnlessAskedRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ForecastRowsAreNotLoadedUnlessAskedRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>ItemForecastStoreMaterialisationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastStoreMaterialisationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>DependencyVerdictIdentityTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyVerdictIdentityTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>PortfolioOwningTeamSaveIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioOwningTeamSaveIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>RbacExceptionEndpointsAuthorizationTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RbacExceptionEndpointsAuthorizationTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>ForecastInputFingerprintAcrossProvidersTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputFingerprintAcrossProvidersTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>ForecastOnTheLaneIdentityOnPostgresTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>RepositoryConditionLookupOnBothProvidersTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>test</p>
@@ -4504,6 +4713,123 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Changed</p>
 
 <pre><code>Mock set-up at line 147 answers TeamIdsOf from Portfolio.LeafUnitIds instead of Portfolio.Teams ids; same values, no assertion changes.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastConfirmationRepositoryRelationalTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeliveryReadTracksNoForecastRowsRelationalTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ForecastRowsAreNotLoadedUnlessAskedRelationalTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastStoreMaterialisationTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyVerdictIdentityTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioOwningTeamSaveIntegrationTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RbacExceptionEndpointsAuthorizationTests.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputFingerprintAcrossProvidersTests.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
 </code></pre>
 
 <h5>Agreement</h5>

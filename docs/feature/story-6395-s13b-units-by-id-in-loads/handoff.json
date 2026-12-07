@@ -255,7 +255,7 @@
 "C": 1,
 "D": 12,
 "E": 5,
-"F": 333,
+"F": 335,
 "K": 6,
 "L": 4,
 "P": 5,
@@ -2581,6 +2581,9 @@
 "stimulus": "F161"
 },
 "records": {
+"decisions": [
+"F335"
+],
 "impact": [
 {
 "decision": "Changed",
@@ -2761,6 +2764,84 @@
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandlerTest.cs:1",
 "reason": "F301"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs:1",
+"reason": "F334"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs:1",
+"reason": "F334"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastConfirmationRepositoryRelationalTest.cs:1",
+"reason": "F334"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeliveryReadTracksNoForecastRowsRelationalTest.cs:1",
+"reason": "F334"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs:1",
+"reason": "F334"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ForecastRowsAreNotLoadedUnlessAskedRelationalTest.cs:1",
+"reason": "F334"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastStoreMaterialisationTest.cs:1",
+"reason": "F334"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyVerdictIdentityTest.cs:1",
+"reason": "F334"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioOwningTeamSaveIntegrationTest.cs:1",
+"reason": "F334"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RbacExceptionEndpointsAuthorizationTests.cs:1",
+"reason": "F334"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputFingerprintAcrossProvidersTests.cs:1",
+"reason": "F334"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs:1",
+"reason": "F334"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs:1",
+"reason": "F334"
 }
 ],
 "not_applicable": [
@@ -2949,6 +3030,84 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandlerTest.cs:1",
 "reason": "F301",
 "symbol": "FeatureRankChangedForecastTriggerHandlerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs:1",
+"reason": "F334",
+"symbol": "ItemForecastReaderRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs:1",
+"reason": "F334",
+"symbol": "PortfolioCatalogueReaderRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastConfirmationRepositoryRelationalTest.cs:1",
+"reason": "F334",
+"symbol": "ForecastConfirmationRepositoryRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeliveryReadTracksNoForecastRowsRelationalTest.cs:1",
+"reason": "F334",
+"symbol": "DeliveryReadTracksNoForecastRowsRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs:1",
+"reason": "F334",
+"symbol": "ForecastRoundWritesThroughTheStoreRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ForecastRowsAreNotLoadedUnlessAskedRelationalTest.cs:1",
+"reason": "F334",
+"symbol": "ForecastRowsAreNotLoadedUnlessAskedRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastStoreMaterialisationTest.cs:1",
+"reason": "F334",
+"symbol": "ItemForecastStoreMaterialisationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyVerdictIdentityTest.cs:1",
+"reason": "F334",
+"symbol": "DependencyVerdictIdentityTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioOwningTeamSaveIntegrationTest.cs:1",
+"reason": "F334",
+"symbol": "PortfolioOwningTeamSaveIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RbacExceptionEndpointsAuthorizationTests.cs:1",
+"reason": "F334",
+"symbol": "RbacExceptionEndpointsAuthorizationTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputFingerprintAcrossProvidersTests.cs:1",
+"reason": "F334",
+"symbol": "ForecastInputFingerprintAcrossProvidersTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs:1",
+"reason": "F334",
+"symbol": "ForecastOnTheLaneIdentityOnPostgresTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs:1",
+"reason": "F334",
+"symbol": "RepositoryConditionLookupOnBothProvidersTests"
 }
 ]
 },
@@ -3102,6 +3261,71 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandlerTest.cs",
 "reason": "F301"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs",
+"reason": "F334"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs",
+"reason": "F334"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastConfirmationRepositoryRelationalTest.cs",
+"reason": "F334"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeliveryReadTracksNoForecastRowsRelationalTest.cs",
+"reason": "F334"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs",
+"reason": "F334"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ForecastRowsAreNotLoadedUnlessAskedRelationalTest.cs",
+"reason": "F334"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastStoreMaterialisationTest.cs",
+"reason": "F334"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyVerdictIdentityTest.cs",
+"reason": "F334"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioOwningTeamSaveIntegrationTest.cs",
+"reason": "F334"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RbacExceptionEndpointsAuthorizationTests.cs",
+"reason": "F334"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputFingerprintAcrossProvidersTests.cs",
+"reason": "F334"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs",
+"reason": "F334"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs",
+"reason": "F334"
 }
 ],
 "verification": [
@@ -5028,6 +5252,8 @@
 "F331": "It is named when not exempt and not named when exempt",
 "F332": "The Portfolio and the model may keep using the member while everyone else is named",
 "F333": "An exemption that hides non-exempt readers, or no exemption at all",
+"F334": "saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only",
+"F335": "Tests that build Features from Teams not yet saved now save their Teams first (arrange only). Reason: with FeatureWork.Team removed, EF no longer fixes up FeatureWork.TeamId from a Team inserted in the same SaveChanges, so such arranges fail on FK_FeatureWork_Teams_TeamId (SQLite FK 19 and Postgres). Production is unaffected: the only FeatureWork producers are the Feature(team, ...) constructors and Feature.AddOrUpdateWorkForTeam; its callers WorkItemService (lines ~766 and ~858) pass Teams loaded from the database (the work item's Team, and unitReader.AllTeams()); ForecastService.When builds an in-memory fake Feature that is never saved; the Team create paths (TeamsController, DemoDataFactory demo Team) build no Feature or FeatureWork in the same save. Checked by grep, not by a run.",
 "F36": "Readers and rules over Portfolio.Features go through Work Items.",
 "F38": "Portfolio load no longer reaches the Feature graph.",
 "F39": "The maintainer reads the KPI 13 after-run for the unit side and Portfolio load on a fresh copy of the baseline, and the catalogue entries for these navigations marked closed.",
