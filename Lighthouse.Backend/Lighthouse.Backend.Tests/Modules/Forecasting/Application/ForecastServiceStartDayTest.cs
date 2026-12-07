@@ -329,7 +329,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         private ForecastRunPlan APlanOver(params Feature[] features)
         {
             var rows = features
-                .SelectMany(feature => feature.FeatureWork.Select(work => new SimulationResult(work.Team, feature, work.RemainingWorkItems)))
+                .SelectMany(feature => feature.FeatureWork.Select(work => new SimulationResult(teamsCreated.Last(team => team.Id == work.TeamId), feature, work.RemainingWorkItems)))
                 .ToList();
 
             var throughput = rows

@@ -108,6 +108,9 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 Name = "Team",
                 WorkTrackingSystemConnection = connection
             };
+            DatabaseContext.Teams.Add(team);
+            await DatabaseContext.SaveChangesAsync();
+
             var feature = new Feature(team, 3)
             {
                 Name = "Feature",

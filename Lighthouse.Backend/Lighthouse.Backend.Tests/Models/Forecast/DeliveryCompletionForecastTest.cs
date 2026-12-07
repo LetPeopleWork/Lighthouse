@@ -334,13 +334,11 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
         {
             // Min drops a zero-trial contributor, so without this guard the team becomes CDF = 1 - the
             // same silent certainty as a missing row, one shape lower. Feature.TeamsWithoutForecast
-            // normally catches it, but only when it can NAME the team: here the row has no Team
-            // navigation and the pair's Team is not loaded either, which is what a read path without
-            // FeatureWork.ThenInclude(Team) produces.
+            // normally catches it, but only when it can NAME the team: here the pair's Team is not loaded,
+            // as on a read path that does not load the Teams.
             var alpha = TeamNamed(1, "Alpha");
 
             var checkout = new Feature([(alpha, 3, 6)]);
-            checkout.FeatureWork[0].Team = null!;
             ForecastsArrangedForTheFeatures.Of(checkout).ReplaceCompletion([
                 new WhenForecast(new Dictionary<int, int>()) { TeamId = alpha.Id },
             ]);

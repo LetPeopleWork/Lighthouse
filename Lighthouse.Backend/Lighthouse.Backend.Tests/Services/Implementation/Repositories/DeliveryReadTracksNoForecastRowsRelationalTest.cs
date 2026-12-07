@@ -34,6 +34,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira, AuthenticationMethodKey = "pat" };
             var alpha = new Team { Name = "Team Alpha", WorkTrackingSystemConnection = connection };
             var beta = new Team { Name = "Team Beta", WorkTrackingSystemConnection = connection };
+            context.Teams.AddRange(alpha, beta);
+            await context.SaveChangesAsync();
             var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = connection };
             var checkout = new Feature([(alpha, 3, 3)]) { Name = "Checkout", ReferenceId = "11", Order = "11" };
             var reporting = new Feature([(beta, 3, 3)]) { Name = "Reporting", ReferenceId = "12", Order = "12" };

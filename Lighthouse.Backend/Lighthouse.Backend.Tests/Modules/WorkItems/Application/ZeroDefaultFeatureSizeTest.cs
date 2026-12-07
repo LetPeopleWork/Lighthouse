@@ -187,7 +187,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 {
                     Assert.That(refreshed.FeatureWork, Is.Empty,
                         "Feature F should have no work row for any Team, because its default size works out to 0 and a 0 of 0 row would list it on a Team that has no work for it. Skip the Team assignment when the size works out to 0.");
-                    Assert.That(refreshed.Teams, Is.Empty,
+                    Assert.That(refreshed.FeatureWork, Is.Empty,
                         "No Team should carry Feature F, because no Team has work for it. Leave it off every Team's Features.");
                     Assert.That(refreshed.IsUsingDefaultFeatureSize, Is.True,
                         "Feature F should stay flagged as sized by the default, because its size still came from the default. Keep the flag when no Team gets work.");
@@ -202,7 +202,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 {
                     Assert.That(refreshed.FeatureWork.Sum(work => work.RemainingWorkItems), Is.EqualTo(remaining),
                         $"Feature F should show {remaining} remaining Work Items, because that is the estimate its tracker holds. Do not drop work an estimate above 0 gives.");
-                    Assert.That(refreshed.Teams.Count(), Is.EqualTo(acrossTeams),
+                    Assert.That(refreshed.FeatureWork, Has.Count.EqualTo(acrossTeams),
                         $"Feature F's work should sit with {acrossTeams} Team(s), because the estimate is shared among the Teams that take the Feature.");
                 }
             }

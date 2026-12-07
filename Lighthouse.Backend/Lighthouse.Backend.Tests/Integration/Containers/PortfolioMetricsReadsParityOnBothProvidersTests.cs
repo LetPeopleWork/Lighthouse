@@ -164,7 +164,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 return string.Join(" | ",
                     $"{feature.Id} {feature.ReferenceId} {entry.State}",
                     $"portfolios {Loaded(entry.Collection(f => f.Portfolios).IsLoaded)} {string.Join(",", feature.Portfolios.Select(portfolio => portfolio.Name).Order(StringComparer.Ordinal))}",
-                    $"work {Loaded(entry.Collection(f => f.FeatureWork).IsLoaded)} {string.Join(",", feature.FeatureWork.Select(work => $"{(context.Entry(work).Reference(w => w.Team).IsLoaded ? work.Team.Name : "Team not loaded")}:{work.TotalWorkItems}").Order(StringComparer.Ordinal))}",
+                    $"work {Loaded(entry.Collection(f => f.FeatureWork).IsLoaded)} {string.Join(",", feature.FeatureWork.Select(work => $"{work.TeamId}:{work.TotalWorkItems}").Order(StringComparer.Ordinal))}",
                     $"depends on {Loaded(entry.Collection(f => f.DependsOnReferences).IsLoaded)} {string.Join(",", feature.DependsOnReferences.Select(reference => reference.ReferenceId).Order(StringComparer.Ordinal))}");
             }));
         }
@@ -179,6 +179,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             var atlas = new Team { Name = "Atlas", WorkTrackingSystemConnection = AConnection("Atlas") };
             var borealis = new Team { Name = "Borealis", WorkTrackingSystemConnection = AConnection("Borealis") };
+            context.Teams.AddRange(atlas, borealis);
+            await context.SaveChangesAsync();
             var platform = new Portfolio { Name = "Platform", WorkTrackingSystemConnection = AConnection("Platform") };
             var payments = new Portfolio { Name = "Payments", WorkTrackingSystemConnection = AConnection("Payments") };
 

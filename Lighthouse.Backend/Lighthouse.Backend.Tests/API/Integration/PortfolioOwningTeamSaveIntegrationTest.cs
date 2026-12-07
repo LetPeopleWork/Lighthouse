@@ -162,6 +162,9 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
             var owningTeam = new Team { Name = "Owning Team", WorkTrackingSystemConnection = connection };
             var otherTeam = new Team { Name = "Other Team", WorkTrackingSystemConnection = connection };
+            dbContext.Teams.AddRange(owningTeam, otherTeam);
+            dbContext.SaveChanges();
+
             var portfolio = new Portfolio
             {
                 Name = "Portfolio",
@@ -174,7 +177,6 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 portfolio.UpdateFeatures([new Feature(owningTeam, 5) { Name = "Feature", Order = "1" }]);
             }
 
-            dbContext.Teams.Add(otherTeam);
             dbContext.Portfolios.Add(portfolio);
             dbContext.SaveChanges();
 

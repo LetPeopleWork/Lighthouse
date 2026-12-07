@@ -110,7 +110,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
 
             forecastInputsMock
                 .Setup(x => x.TeamIdsOf(It.IsAny<int>()))
-                .Returns((int portfolioId) => forecastInputsMock.Object.OneWithoutForecasts(portfolioId)?.Teams.Select(team => team.Id).ToList() ?? []);
+                .Returns((int portfolioId) => forecastInputsMock.Object.OneWithoutForecasts(portfolioId)?.LeafUnitIds.ToList() ?? []);
 
             itemForecastStoreMock = new Mock<IItemForecastStore>();
             featureRepositoryMock = new Mock<IFeatureRepository>();

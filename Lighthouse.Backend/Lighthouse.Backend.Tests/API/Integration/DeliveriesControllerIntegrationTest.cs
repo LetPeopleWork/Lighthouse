@@ -562,7 +562,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
         private async Task<Feature> AddFeatureOfAnotherPortfolio(Portfolio portfolio)
         {
-            var feature = new Feature(portfolio.Teams.Single(), 10) { Name = "Foreign Feature", Order = "12" };
+            var feature = new Feature(ServiceProvider.GetService<IRepository<Team>>().GetAll().Single(), 10) { Name = "Foreign Feature", Order = "12" };
 
             var otherPortfolio = new Portfolio
             {
@@ -584,7 +584,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
             var features = new List<Feature>();
 
-            var team = portfolio.Teams.Single();
+            var team = ServiceProvider.GetService<IRepository<Team>>().GetAll().Single();
 
             for (int i = 1; i <= 3; i++)
             {

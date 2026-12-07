@@ -408,7 +408,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 {
                     Assert.That(refreshed.FeatureWork.Sum(work => work.RemainingWorkItems), Is.EqualTo(remaining),
                         $"Feature F should show {remaining} remaining Work Items, because that is what its sizing rule gives it. Size it by the Portfolio's sizing settings and its real child Work Items.");
-                    Assert.That(refreshed.Teams.Count(), Is.EqualTo(acrossTeams),
+                    Assert.That(refreshed.FeatureWork, Has.Count.EqualTo(acrossTeams),
                         $"Feature F's remaining work should sit with {acrossTeams} Team(s), because the work is split across the Teams that carry it.");
                     Assert.That(refreshed.IsUsingDefaultFeatureSize, Is.EqualTo(sizedByTheDefault),
                         $"Feature F should {(sizedByTheDefault ? string.Empty : "not ")}be flagged as sized by the default, because that flag drives today's warning that the count is an assumption.");
@@ -425,7 +425,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                         "Feature F should show 0 remaining Work Items, because with default sizing off Lighthouse invents no count for a Feature without child Work Items, and forecasts take that 0 as it comes.");
                     Assert.That(refreshed.FeatureWork.Sum(work => work.TotalWorkItems), Is.Zero,
                         "Feature F should have no total either, because a total with no remaining work would read as '0 of N'.");
-                    Assert.That(refreshed.Teams, Is.Empty,
+                    Assert.That(refreshed.FeatureWork, Is.Empty,
                         "No Team should carry work for Feature F, because the work would be invented. Leave the Feature without work for any Team.");
                     Assert.That(refreshed.IsUsingDefaultFeatureSize, Is.False,
                         "Feature F should not be flagged as sized by the default, because no default was applied to it.");

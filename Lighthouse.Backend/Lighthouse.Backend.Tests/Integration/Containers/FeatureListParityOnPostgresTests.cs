@@ -123,7 +123,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             => string.Join("\n", features.Select(feature => string.Join(" | ",
                 feature.ReferenceId,
                 $"portfolios={string.Join(",", feature.Portfolios.Select(portfolio => portfolio.Name).Order(StringComparer.Ordinal))}",
-                $"teams={string.Join(",", feature.FeatureWork.Select(work => $"{work.Team.Name}:{work.TotalWorkItems}").Order(StringComparer.Ordinal))}")));
+                $"teams={string.Join(",", feature.FeatureWork.Select(work => $"{work.TeamId}:{work.TotalWorkItems}").Order(StringComparer.Ordinal))}")));
 
         private static async Task<(int PlatformId, int AtlasId)> SeedTheInstance(ServiceProvider provider)
         {
@@ -133,6 +133,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             var atlas = new Team { Name = "Atlas", WorkTrackingSystemConnection = AConnection("Atlas") };
             var borealis = new Team { Name = "Borealis", WorkTrackingSystemConnection = AConnection("Borealis") };
+            context.Teams.AddRange(atlas, borealis);
+            await context.SaveChangesAsync();
             var platform = new Portfolio { Name = "Platform", WorkTrackingSystemConnection = AConnection("Platform") };
             var payments = new Portfolio { Name = "Payments", WorkTrackingSystemConnection = AConnection("Payments") };
 

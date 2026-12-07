@@ -119,6 +119,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         {
             using var context = AContext();
             var team = new Team { Name = "Atlas", WorkTrackingSystemConnection = AConnection("Atlas") };
+            context.Teams.Add(team);
+            await context.SaveChangesAsync();
             var platform = new Portfolio { Name = "Platform", WorkTrackingSystemConnection = AConnection("Platform") };
             var payments = new Portfolio { Name = "Payments", WorkTrackingSystemConnection = AConnection("Payments") };
 

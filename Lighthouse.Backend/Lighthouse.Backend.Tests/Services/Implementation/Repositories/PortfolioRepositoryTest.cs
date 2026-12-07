@@ -52,8 +52,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(foundProject, Is.EqualTo(project));
-                Assert.That(foundProject.Teams.ToList(), Has.Count.EqualTo(1));
-                Assert.That(foundProject.Teams.Single().WorkTrackingSystemConnection.Options, Has.Count.EqualTo(1));
+                Assert.That(foundProject.LeafUnitIds, Is.EqualTo([team.Id]));
             }
         }
 

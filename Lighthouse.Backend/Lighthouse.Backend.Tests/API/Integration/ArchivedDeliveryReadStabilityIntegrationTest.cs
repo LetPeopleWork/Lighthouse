@@ -173,7 +173,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var context = provider.GetRequiredService<LighthouseAppContext>();
 
             var portfolio = portfolioRepository.GetAll().Single();
-            var team = portfolio.Features.SelectMany(feature => feature.FeatureWork).Select(work => work.Team).First();
+            var teamId = portfolio.Features.SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).First();
+            var team = context.Teams.Single(candidate => candidate.Id == teamId);
 
             var gone = portfolio.Features.SingleOrDefault(feature => feature.Name == RemovedFeatureName);
             if (gone is not null)

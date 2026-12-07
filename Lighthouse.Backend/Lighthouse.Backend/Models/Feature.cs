@@ -110,9 +110,6 @@ namespace Lighthouse.Backend.Models
 
         public string OwningTeam { get; set; } = string.Empty;
 
-        [NotMapped]
-        public IEnumerable<Team> Teams => FeatureWork.Select(t => t.Team);
-
         /// <summary>Each leaf unit that holds work under any of these Features once, for a reader that asks the names of all of them together.</summary>
         public static IReadOnlyCollection<int> LeafUnitIdsOf(IEnumerable<Feature> features)
             => [.. features.SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).Distinct()];

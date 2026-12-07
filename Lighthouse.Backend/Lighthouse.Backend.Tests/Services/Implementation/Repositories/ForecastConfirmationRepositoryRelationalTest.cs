@@ -490,6 +490,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             using var context = AContext();
             var team = new Team { Name = "FSS", WorkTrackingSystemConnection = AConnection("FSS") };
             context.Teams.Add(team);
+            await context.SaveChangesAsync();
 
             var cardVault = AForecastFeature(team, "PAY-88");
             var refunds = AForecastFeature(team, "PAY-90");

@@ -279,6 +279,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
 
             var team1 = new Team { Name = "Atlas", WorkTrackingSystemConnection = AConnection("Atlas") };
             var team2 = new Team { Name = "Borealis", WorkTrackingSystemConnection = AConnection("Borealis") };
+            context.Teams.AddRange(team1, team2);
+            await context.SaveChangesAsync();
             var portfolio = new Portfolio { Name = "Payments", WorkTrackingSystemConnection = AConnection("Payments") };
 
             var checkout = AnItem("Checkout", "CHECKOUT-1", "1", (team1, 3), (team2, 2));

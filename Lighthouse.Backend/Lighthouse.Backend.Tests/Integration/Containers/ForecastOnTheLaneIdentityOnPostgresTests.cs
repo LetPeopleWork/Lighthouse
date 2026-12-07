@@ -203,6 +203,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 ThroughputHistory = 30,
             };
             context.Teams.Add(team);
+            await context.SaveChangesAsync();
 
             var portfolio = new Portfolio { Name = "Platform Modernisation", WorkTrackingSystemConnection = connection };
             portfolio.UpdateFeatures([new Feature(team, 5) { Name = "Billing Migration", ReferenceId = "PAY-1", Order = "10" }]);

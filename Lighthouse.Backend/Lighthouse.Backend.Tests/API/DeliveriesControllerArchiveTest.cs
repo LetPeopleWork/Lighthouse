@@ -320,7 +320,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var feature = new Feature { Id = 1, Name = "Feature", Order = "1000", Type = "Epic", State = "New" };
             ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(forecast);
-            feature.FeatureWork.Add(new FeatureWork { Team = team, TeamId = team.Id, TotalWorkItems = 10, RemainingWorkItems = 4 });
+            feature.FeatureWork.Add(new FeatureWork { TeamId = team.Id, TotalWorkItems = 10, RemainingWorkItems = 4 });
 
             var delivery = new Delivery("Q1 Release", TestToday.AFutureDate, PortfolioId) { Id = DeliveryId };
             delivery.ReplaceFeatures([feature]);

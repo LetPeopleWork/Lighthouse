@@ -224,7 +224,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] WhatTheSyncOwnsRatherThanTheOperator =
         [
             nameof(Portfolio.Features),
-            nameof(Portfolio.Teams),
         ];
 
         [Test]

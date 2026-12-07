@@ -11,8 +11,6 @@ namespace Lighthouse.Backend.Models
         /// <summary>The leaf units that hold work under this Portfolio's Features, each once, in the order the work lists them.</summary>
         public IReadOnlyList<int> LeafUnitIds => [.. Features.SelectMany(f => f.FeatureWork).Select(fw => fw.TeamId).Distinct()];
 
-        public List<Team> Teams => GetTeams();
-
         public List<Feature> Features { get; } = [];
 
         public int DefaultAmountOfWorkItemsPerFeature { get; set; } = 25;
@@ -228,12 +226,5 @@ namespace Lighthouse.Backend.Models
 
             return Features.Where(f => overrideRealChildCountStates.Contains(f.State));
         }
-
-        private List<Team> GetTeams() => Features
-            .SelectMany(f => f.FeatureWork)
-            .Select(fw => fw.Team)
-            .Where(t => t != null)
-            .DistinctBy(t => t.Id)
-            .ToList();
     }
 }

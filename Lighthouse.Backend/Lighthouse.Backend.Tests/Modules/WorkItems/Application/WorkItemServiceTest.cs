@@ -329,14 +329,14 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             {
                 Assert.That(portfolio.Features, Has.Count.EqualTo(2));
 
-                Assert.That(portfolio.Teams.ToList(), Has.Count.EqualTo(2));
+                Assert.That(portfolio.LeafUnitIds, Has.Count.EqualTo(2));
 
                 foreach (var feature in portfolio.Features)
                 {
                     Assert.That(feature.FeatureWork.Sum(x => x.RemainingWorkItems), Is.EqualTo(12));
                     Assert.That(feature.IsUsingDefaultFeatureSize, Is.True);
 
-                    Assert.That(feature.Teams.ToList(), Has.Count.EqualTo(2));
+                    Assert.That(Feature.LeafUnitIdsOf([feature]), Has.Count.EqualTo(2));
                 }
             }
         }
@@ -720,7 +720,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
                 Assert.That(featureToVerify.FeatureWork, Has.Count.EqualTo(1));
                 Assert.That(featureToVerify.FeatureWork[^1].TotalWorkItems, Is.EqualTo(12));
-                Assert.That(featureToVerify.FeatureWork[^1].Team, Is.EqualTo(team2));
+                Assert.That(featureToVerify.FeatureWork[^1].TeamId, Is.EqualTo(team2.Id));
             }
         }
 
@@ -762,7 +762,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
                 Assert.That(featureToVerify.FeatureWork, Has.Count.EqualTo(1));
                 Assert.That(featureToVerify.FeatureWork[^1].TotalWorkItems, Is.EqualTo(12));
-                Assert.That(featureToVerify.FeatureWork[^1].Team, Is.EqualTo(team2));
+                Assert.That(featureToVerify.FeatureWork[^1].TeamId, Is.EqualTo(team2.Id));
             }
         }
 
@@ -802,7 +802,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
                 Assert.That(featureToVerify.FeatureWork, Has.Count.EqualTo(1));
                 Assert.That(featureToVerify.FeatureWork[^1].TotalWorkItems, Is.EqualTo(12));
-                Assert.That(featureToVerify.FeatureWork[^1].Team, Is.EqualTo(team2));
+                Assert.That(featureToVerify.FeatureWork[^1].TeamId, Is.EqualTo(team2.Id));
             }
         }
 
@@ -844,9 +844,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
                 Assert.That(featureToVerify.FeatureWork, Has.Count.EqualTo(2));
                 Assert.That(featureToVerify.FeatureWork[0].TotalWorkItems, Is.EqualTo(6));
-                Assert.That(featureToVerify.FeatureWork[0].Team, Is.EqualTo(team2));
+                Assert.That(featureToVerify.FeatureWork[0].TeamId, Is.EqualTo(team2.Id));
                 Assert.That(featureToVerify.FeatureWork[1].TotalWorkItems, Is.EqualTo(6));
-                Assert.That(featureToVerify.FeatureWork[1].Team, Is.EqualTo(team3));
+                Assert.That(featureToVerify.FeatureWork[1].TeamId, Is.EqualTo(team3.Id));
             }
         }
 
@@ -889,9 +889,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
                 Assert.That(featureToVerify.FeatureWork, Has.Count.EqualTo(2));
                 Assert.That(featureToVerify.FeatureWork[0].TotalWorkItems, Is.EqualTo(6));
-                Assert.That(featureToVerify.FeatureWork[0].Team, Is.EqualTo(team2));
+                Assert.That(featureToVerify.FeatureWork[0].TeamId, Is.EqualTo(team2.Id));
                 Assert.That(featureToVerify.FeatureWork[1].TotalWorkItems, Is.EqualTo(6));
-                Assert.That(featureToVerify.FeatureWork[1].Team, Is.EqualTo(team3));
+                Assert.That(featureToVerify.FeatureWork[1].TeamId, Is.EqualTo(team3.Id));
             }
         }
 
@@ -934,7 +934,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
                 Assert.That(featureToVerify.FeatureWork, Has.Count.EqualTo(1));
                 Assert.That(featureToVerify.FeatureWork[0].TotalWorkItems, Is.EqualTo(12));
-                Assert.That(featureToVerify.FeatureWork[0].Team, Is.EqualTo(team1));
+                Assert.That(featureToVerify.FeatureWork[0].TeamId, Is.EqualTo(team1.Id));
             }
         }
 

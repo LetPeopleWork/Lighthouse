@@ -8,7 +8,6 @@
 
         public FeatureWork(Team team, int remainingWork, int totalWorkItems, Feature feature)
         {
-            Team = team;
             TeamId = team.Id;
             RemainingWorkItems = remainingWork;
             TotalWorkItems = totalWorkItems;
@@ -17,8 +16,6 @@
         }
 
         public int Id {  get; set; }
-
-        public Team Team { get; set; }
 
         public int TeamId { get; set; }
 

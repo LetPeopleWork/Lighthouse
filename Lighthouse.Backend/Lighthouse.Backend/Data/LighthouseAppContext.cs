@@ -252,7 +252,7 @@ namespace Lighthouse.Backend.Data
                 .IsRequired();
 
             modelBuilder.Entity<FeatureWork>()
-                .HasOne(fw => fw.Team)
+                .HasOne<Team>()
                 .WithMany()
                 .HasForeignKey(fw => fw.TeamId)
                 .OnDelete(DeleteBehavior.Cascade);
@@ -394,12 +394,6 @@ namespace Lighthouse.Backend.Data
             modelBuilder.Entity<ApiKey>()
                 .Property(k => k.ConcurrencyToken)
                 .IsConcurrencyToken();
-
-            // A portfolio's teams are worked out from the work on its features every time they are asked
-            // for. Left to itself EF reads the property as a relationship and puts a portfolio column on
-            // the teams table to store it in.
-            modelBuilder.Entity<Portfolio>()
-                .Ignore(p => p.Teams);
 
             modelBuilder.Entity<Portfolio>()
                 .Property(p => p.InfersDefaultFeatureSize)

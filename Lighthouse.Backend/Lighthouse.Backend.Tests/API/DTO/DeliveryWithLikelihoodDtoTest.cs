@@ -42,7 +42,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
 
             var feature = new Feature();
             ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(forecast);
-            feature.FeatureWork.Add(new FeatureWork { Team = team, TeamId = team.Id, RemainingWorkItems = 12 });
+            feature.FeatureWork.Add(new FeatureWork { TeamId = team.Id, RemainingWorkItems = 12 });
 
             var delivery = new Delivery
             {
@@ -135,11 +135,11 @@ namespace Lighthouse.Backend.Tests.API.DTO
 
             var feature1 = new Feature { Id = 1 };
             ForecastsArrangedForTheFeatures.CompletionRowsOf(feature1).Add(forecast1);
-            feature1.FeatureWork.Add(new FeatureWork { Team = team, TeamId = team.Id, RemainingWorkItems = 12 });
+            feature1.FeatureWork.Add(new FeatureWork { TeamId = team.Id, RemainingWorkItems = 12 });
 
             var feature2 = new Feature { Id = 2 };
             ForecastsArrangedForTheFeatures.CompletionRowsOf(feature2).Add(forecast2);
-            feature2.FeatureWork.Add(new FeatureWork { Team = team, TeamId = team.Id, RemainingWorkItems = 12 });
+            feature2.FeatureWork.Add(new FeatureWork { TeamId = team.Id, RemainingWorkItems = 12 });
 
             var delivery = new Delivery
             {
@@ -201,11 +201,11 @@ namespace Lighthouse.Backend.Tests.API.DTO
 
             var feature1 = new Feature { Id = 1 };
             ForecastsArrangedForTheFeatures.CompletionRowsOf(feature1).Add(forecast1);
-            feature1.FeatureWork.Add(new FeatureWork { Team = team, TeamId = team.Id, RemainingWorkItems = 12 });
+            feature1.FeatureWork.Add(new FeatureWork { TeamId = team.Id, RemainingWorkItems = 12 });
 
             var feature2 = new Feature { Id = 2 };
             ForecastsArrangedForTheFeatures.CompletionRowsOf(feature2).Add(forecast2);
-            feature2.FeatureWork.Add(new FeatureWork { Team = team, TeamId = team.Id, RemainingWorkItems = 12 });
+            feature2.FeatureWork.Add(new FeatureWork { TeamId = team.Id, RemainingWorkItems = 12 });
 
             var feature3 = new Feature { Id = 3 }; // No forecast
 

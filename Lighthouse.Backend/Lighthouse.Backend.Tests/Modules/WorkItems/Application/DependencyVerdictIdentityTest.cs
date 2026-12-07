@@ -113,6 +113,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         {
             using var context = AContext();
             var teams = Enumerable.Range(0, 3).Select(n => new Team { Name = $"Team {n}", WorkTrackingSystemConnection = AConnection($"T{n}") }).ToList();
+            context.Teams.AddRange(teams);
+            await context.SaveChangesAsync();
             var portfolios = Enumerable.Range(0, 3)
                 .Select(n => new Portfolio { Name = $"Portfolio {n}", IgnoreDependencies = n == 2 && random.Next(2) == 0, WorkTrackingSystemConnection = AConnection($"P{n}") })
                 .ToList();

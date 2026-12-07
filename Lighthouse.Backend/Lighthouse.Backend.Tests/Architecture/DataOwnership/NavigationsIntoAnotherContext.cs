@@ -12,8 +12,6 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             "Delivery.Features",
             "Delivery.Portfolio",
             "Feature.Portfolios",
-            "Feature.Teams",
-            "FeatureWork.Team",
             "LeafCapacity.Team",
             "Portfolio.Features",
             "Portfolio.WorkTrackingSystemConnection",

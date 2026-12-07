@@ -104,6 +104,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var ledger = new Team { Name = "Ledger", FeatureWIP = 1, WorkTrackingSystemConnection = AConnection("Ledger") };
             var elsewhere = new Team { Name = "Elsewhere", FeatureWIP = 1, WorkTrackingSystemConnection = AConnection("Elsewhere") };
             context.Teams.AddRange(payments, ledger, elsewhere);
+            await context.SaveChangesAsync();
 
             var cardVault = AFeature("PAY-88", "1", (payments, 7), (ledger, 3));
             var refunds = AFeature("PAY-90", "2", (payments, 12));

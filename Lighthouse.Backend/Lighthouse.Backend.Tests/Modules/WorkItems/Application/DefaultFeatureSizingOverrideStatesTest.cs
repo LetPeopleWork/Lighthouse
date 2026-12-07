@@ -190,7 +190,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                         $"Feature {TheFeatureReference} should show its real {childWorkItems} remaining Work Items, because with default sizing off no default size replaces a real child count. Make the override-state rule select no Feature while the switch is off, so the real work stays.");
                     Assert.That(refreshed.FeatureWork.Sum(work => work.TotalWorkItems), Is.EqualTo(childWorkItems),
                         $"Feature {TheFeatureReference} should have a total of {childWorkItems}, because its Team keeps the work its child Work Items really hold. Do not clear that work while the switch is off.");
-                    Assert.That(refreshed.Teams.Count(), Is.EqualTo(1),
+                    Assert.That(refreshed.FeatureWork, Has.Count.EqualTo(1),
                         $"Only the Team that owns the child Work Items should carry work for Feature {TheFeatureReference}, because no default is spread across Teams. Leave the real work with its Team and add no other.");
                     Assert.That(refreshed.IsUsingDefaultFeatureSize, Is.False,
                         $"Feature {TheFeatureReference} should not be flagged as sized by the default, because no default was applied to it. Apply no default while the switch is off.");

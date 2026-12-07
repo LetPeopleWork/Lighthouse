@@ -195,6 +195,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
                 var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
 
                 var team = new Team { Name = "Atlas", WorkTrackingSystemConnection = AConnection("Atlas") };
+                context.Teams.Add(team);
+                await context.SaveChangesAsync();
                 var portfolio = new Portfolio { Name = "Payments", WorkTrackingSystemConnection = AConnection("Payments") };
                 var checkout = AnItem("Checkout", CheckoutReference, "1", team);
                 var search = AnItem("Search", "SEARCH-1", "2", team);
