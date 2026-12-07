@@ -41,7 +41,7 @@ Re-size on 2026-12-07 (HEAD 2426e5dfc), measured by marking the three properties
 #### D6
 
 ```text
-Ratchets, one rule per law. S1 lands the IL rule FeatureWorkHoldsTheLeafUnitIdArchUnitTest: production users of FeatureWork.Team, Feature.Teams and Portfolio.Teams, inline list compared both ways, empty at S1 close. S3 lands the IL rule PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest: production users of Portfolio.Features (and of Portfolio's leaf unit ids, if still computed from it), inline list compared both ways, empty at S3 close. Navigation existence stays owned by the S10 rule NoNavigationIntoAnotherContextsEntityArchUnitTest: its list NavigationsIntoAnotherContext.cs is a craft target that loses Feature.Teams and FeatureWork.Team in S2 and Portfolio.Features in S4 (a removal without the shrink, or a shrink without the removal, fails it). S2 and S4 each get their own EF model oracle (fast lane, no host): the navigation is gone while the FK or join table is unchanged. No UnitsDoNotNavigateToTheirItemsArchUnitTest: Team.WorkItems was already removed by S10 feature A.
+Ratchets, one rule per law. S1 lands the IL rule FeatureWorkHoldsTheLeafUnitIdArchUnitTest: production users of FeatureWork.Team, Feature.Teams and Portfolio.Teams, inline list compared both ways, empty at S1 close. S3 lands the IL rule PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest: production users of Portfolio.Features, inline list compared both ways, empty at S3 close. The IL reads lambda bodies, so each rule carries a fixed, named exemption set of the declaring types and the EF mapping only: S1 exempts FeatureWork (Team property and constructor), Feature (Teams), Portfolio (Teams) and LighthouseAppContext; S3 exempts Portfolio (Features) and LighthouseAppContext. The exemption is checked one way only (an exempt type may use the member, it need not): a both-ways exemption would force S2 and S4 to edit the frozen S1 and S3 oracles. The removal itself is guaranteed by the S2 and S4 EF model oracles and by the S10 rule NoNavigationIntoAnotherContextsEntityArchUnitTest, whose list NavigationsIntoAnotherContext.cs is a craft target losing Feature.Teams and FeatureWork.Team in S2 and Portfolio.Features in S4. The include drops belong to the reader slices: S1 drops every FeatureWork-to-Team include (FeatureRepository, DeliveryRepository, PortfolioRepository), S3 every Portfolio.Features include (PortfolioRepository). S2 and S4 hold only the removal of the declaration and the mapping plus the D9 arrange edits. No UnitsDoNotNavigateToTheirItemsArchUnitTest: Team.WorkItems was already removed by S10 feature A.
 ```
 
 ### Constraints
@@ -653,7 +653,7 @@ acceptance\-designer
 #### T1
 
 ```text
-Users of FeatureWork.Team, Feature.Teams, Portfolio.Teams: empty
+Production users of FeatureWork.Team, Feature.Teams, Portfolio.Teams: empty list, both ways; fixed exemption (one way) for FeatureWork, Feature, Portfolio and LighthouseAppContext
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FeatureWorkHoldsTheLeafUnitIdArchUnitTest\.cs
@@ -677,7 +677,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 #### T3
 
 ```text
-Production users of Portfolio.Features: empty
+Production users of Portfolio.Features: empty list, both ways; fixed exemption (one way) for Portfolio and LighthouseAppContext
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest\.cs
@@ -904,6 +904,30 @@ Extend
 reader moves to the leaf unit id; names and Teams through IUnitReader
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/FeatureRepository\.cs
+
+Extend
+
+```text
+include no longer needed once readers move (FeatureWork to Team)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/DeliveryRepository\.cs
+
+Extend
+
+```text
+include no longer needed once readers move (FeatureWork to Team)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/PortfolioRepository\.cs
+
+Extend
+
+```text
+include no longer needed once readers move (FeatureWork to Team)
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FeatureWorkHoldsTheLeafUnitIdArchUnitTest\.cs
 
 #### Verification
@@ -927,11 +951,11 @@ Run the IL rule over the compiled backend
 ```
 
 ```text
-No type reads FeatureWork.Team, Feature.Teams or Portfolio.Teams; the inline list is empty and compared both ways; a made-up offender per position is named
+No production type outside the fixed exemption (FeatureWork, Feature, Portfolio, LighthouseAppContext) reads FeatureWork.Team, Feature.Teams or Portfolio.Teams, includes included; the inline list of users is empty and compared both ways; the exemption is checked one way (an exempt type may use the member); a made-up offender per list position is named
 ```
 
 ```text
-Any production reader still calling feature.Teams fails the rule naming Type.Member
+Any production reader or repository include still using feature.Teams or work.Team fails the rule naming Type.Member; RED today
 ```
 
 ##### Promises
@@ -1186,6 +1210,36 @@ Extend
 Reader moves to the leaf unit id; names and Teams through IUnitReader
 ```
 
+FeatureRepository
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/FeatureRepository\.cs\:1
+
+Extend
+
+```text
+include no longer needed once readers move (FeatureWork to Team)
+```
+
+DeliveryRepository
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/DeliveryRepository\.cs\:1
+
+Extend
+
+```text
+include no longer needed once readers move (FeatureWork to Team)
+```
+
+PortfolioRepository
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/PortfolioRepository\.cs\:1
+
+Extend
+
+```text
+include no longer needed once readers move (FeatureWork to Team)
+```
+
 ##### Impact
 
 test
@@ -1418,6 +1472,36 @@ Changed
 Reader moves to the leaf unit id; names and Teams through IUnitReader
 ```
 
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/FeatureRepository\.cs\:1
+
+Changed
+
+```text
+include no longer needed once readers move (FeatureWork to Team)
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/DeliveryRepository\.cs\:1
+
+Changed
+
+```text
+include no longer needed once readers move (FeatureWork to Team)
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/PortfolioRepository\.cs\:1
+
+Changed
+
+```text
+include no longer needed once readers move (FeatureWork to Team)
+```
+
 ##### Agreement
 
 None.
@@ -1627,7 +1711,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/LighthouseAppContext\.cs
 Extend
 
 ```text
-FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+Declaration and mapping only: FeatureWork.Team and Feature.Teams removed, FK re-mapped navigation-less with the same column, constraint, index and cascade
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs
@@ -1635,7 +1719,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs
 Extend
 
 ```text
-FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+Declaration and mapping only: FeatureWork.Team and Feature.Teams removed, FK re-mapped navigation-less with the same column, constraint, index and cascade
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/FeatureWork\.cs
@@ -1643,31 +1727,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/FeatureWork\.cs
 Extend
 
 ```text
-FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/DeliveryRepository\.cs
-
-Extend
-
-```text
-FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/FeatureRepository\.cs
-
-Extend
-
-```text
-FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/PortfolioRepository\.cs
-
-Extend
-
-```text
-FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+Declaration and mapping only: FeatureWork.Team and Feature.Teams removed, FK re-mapped navigation-less with the same column, constraint, index and cascade
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/NavigationsIntoAnotherContext\.cs
@@ -1907,7 +1967,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/LighthouseAppContext\.cs\:1
 Extend
 
 ```text
-FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+Declaration and mapping only: FeatureWork.Team and Feature.Teams removed, FK re-mapped navigation-less with the same column, constraint, index and cascade
 ```
 
 Feature
@@ -1917,7 +1977,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs\:1
 Extend
 
 ```text
-FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+Declaration and mapping only: FeatureWork.Team and Feature.Teams removed, FK re-mapped navigation-less with the same column, constraint, index and cascade
 ```
 
 FeatureWork
@@ -1927,37 +1987,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/FeatureWork\.cs\:1
 Extend
 
 ```text
-FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
-```
-
-DeliveryRepository
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/DeliveryRepository\.cs\:1
-
-Extend
-
-```text
-FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
-```
-
-FeatureRepository
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/FeatureRepository\.cs\:1
-
-Extend
-
-```text
-FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
-```
-
-PortfolioRepository
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/PortfolioRepository\.cs\:1
-
-Extend
-
-```text
-FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+Declaration and mapping only: FeatureWork.Team and Feature.Teams removed, FK re-mapped navigation-less with the same column, constraint, index and cascade
 ```
 
 NavigationsIntoAnotherContext
@@ -2149,7 +2179,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/LighthouseAppContext\.cs\:1
 Changed
 
 ```text
-FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+Declaration and mapping only: FeatureWork.Team and Feature.Teams removed, FK re-mapped navigation-less with the same column, constraint, index and cascade
 ```
 
 production
@@ -2159,7 +2189,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs\:1
 Changed
 
 ```text
-FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+Declaration and mapping only: FeatureWork.Team and Feature.Teams removed, FK re-mapped navigation-less with the same column, constraint, index and cascade
 ```
 
 production
@@ -2169,37 +2199,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/FeatureWork\.cs\:1
 Changed
 
 ```text
-FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
-```
-
-production
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/DeliveryRepository\.cs\:1
-
-Changed
-
-```text
-FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
-```
-
-production
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/FeatureRepository\.cs\:1
-
-Changed
-
-```text
-FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
-```
-
-production
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/PortfolioRepository\.cs\:1
-
-Changed
-
-```text
-FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+Declaration and mapping only: FeatureWork.Team and Feature.Teams removed, FK re-mapped navigation-less with the same column, constraint, index and cascade
 ```
 
 test
@@ -2568,6 +2568,14 @@ Create
 Work Items owner of Portfolio's rules over its Features
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/PortfolioRepository\.cs
+
+Extend
+
+```text
+include no longer needed once readers move (Portfolio.Features)
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest\.cs
 
 #### Verification
@@ -2591,11 +2599,11 @@ Run the IL rule over the compiled backend
 ```
 
 ```text
-No production type reads Portfolio.Features except its EF mapping; the inline list is empty and compared both ways; a made-up offender per list position is named; behaviour tests unchanged
+No production type outside the fixed exemption (Portfolio, LighthouseAppContext) reads Portfolio.Features, includes included; the inline list of users is empty and compared both ways; the exemption is checked one way; a made-up offender per list position is named; behaviour tests unchanged
 ```
 
 ```text
-WorkItemService still reading portfolio.Features fails the rule naming it; RED today with 12 production readers
+WorkItemService reading portfolio.Features, or PortfolioRepository including it, fails the rule naming it; RED today
 ```
 
 ##### Promises
@@ -2980,6 +2988,16 @@ CreateNew
 No Work Items type holds a Portfolio's Features; DefaultSizeGuess owns only the size-guess settings
 ```
 
+PortfolioRepository
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/PortfolioRepository\.cs\:1
+
+Extend
+
+```text
+include no longer needed once readers move (Portfolio.Features)
+```
+
 ##### Impact
 
 test
@@ -3342,6 +3360,16 @@ Changed
 New Work Items owner of Portfolio's rules over its Features
 ```
 
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/PortfolioRepository\.cs\:1
+
+Changed
+
+```text
+include no longer needed once readers move (Portfolio.Features)
+```
+
 ##### Agreement
 
 None.
@@ -3639,7 +3667,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/LighthouseAppContext\.cs
 Extend
 
 ```text
-Portfolio.Features removed; join re-mapped with HasMany(f => f.Portfolios).WithMany(), columns pinned, includes dropped
+Declaration and mapping only: Portfolio.Features removed, join re-mapped with HasMany(f => f.Portfolios).WithMany(), pinned columns and cascades unchanged
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Portfolio\.cs
@@ -3647,15 +3675,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Portfolio\.cs
 Extend
 
 ```text
-Portfolio.Features removed; join re-mapped with HasMany(f => f.Portfolios).WithMany(), columns pinned, includes dropped
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/PortfolioRepository\.cs
-
-Extend
-
-```text
-Portfolio.Features removed; join re-mapped with HasMany(f => f.Portfolios).WithMany(), columns pinned, includes dropped
+Declaration and mapping only: Portfolio.Features removed, join re-mapped with HasMany(f => f.Portfolios).WithMany(), pinned columns and cascades unchanged
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/NavigationsIntoAnotherContext\.cs
@@ -4007,7 +4027,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/LighthouseAppContext\.cs\:1
 Extend
 
 ```text
-Portfolio.Features removed; join re-mapped with pinned columns, includes dropped
+Declaration and mapping only: Portfolio.Features removed, join re-mapped with HasMany(f => f.Portfolios).WithMany(), pinned columns and cascades unchanged
 ```
 
 Portfolio
@@ -4017,17 +4037,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Portfolio\.cs\:1
 Extend
 
 ```text
-Portfolio.Features removed; join re-mapped with pinned columns, includes dropped
-```
-
-PortfolioRepository
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/PortfolioRepository\.cs\:1
-
-Extend
-
-```text
-Portfolio.Features removed; join re-mapped with pinned columns, includes dropped
+Declaration and mapping only: Portfolio.Features removed, join re-mapped with HasMany(f => f.Portfolios).WithMany(), pinned columns and cascades unchanged
 ```
 
 NavigationsIntoAnotherContext
@@ -4329,7 +4339,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/LighthouseAppContext\.cs\:1
 Changed
 
 ```text
-Portfolio.Features removed; join re-mapped with pinned columns, includes dropped
+Declaration and mapping only: Portfolio.Features removed, join re-mapped with HasMany(f => f.Portfolios).WithMany(), pinned columns and cascades unchanged
 ```
 
 production
@@ -4339,17 +4349,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Portfolio\.cs\:1
 Changed
 
 ```text
-Portfolio.Features removed; join re-mapped with pinned columns, includes dropped
-```
-
-production
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/PortfolioRepository\.cs\:1
-
-Changed
-
-```text
-Portfolio.Features removed; join re-mapped with pinned columns, includes dropped
+Declaration and mapping only: Portfolio.Features removed, join re-mapped with HasMany(f => f.Portfolios).WithMany(), pinned columns and cascades unchanged
 ```
 
 test

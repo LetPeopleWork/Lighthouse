@@ -3,7 +3,7 @@
 "C": 1,
 "D": 6,
 "E": 5,
-"F": 183,
+"F": 194,
 "K": 6,
 "L": 4,
 "P": 5,
@@ -18,7 +18,7 @@
 {
 "command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~FeatureWorkHoldsTheLeafUnitIdArchUnitTest",
 "id": "T1",
-"obligation": "F145",
+"obligation": "F185",
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureWorkHoldsTheLeafUnitIdArchUnitTest.cs"
 },
 {
@@ -30,7 +30,7 @@
 {
 "command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest",
 "id": "T3",
-"obligation": "F147",
+"obligation": "F186",
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest.cs"
 },
 {
@@ -147,7 +147,7 @@
 },
 {
 "id": "D6",
-"text": "F68"
+"text": "F184"
 }
 ],
 "equality": [
@@ -364,8 +364,8 @@
 "S1": {
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureWorkHoldsTheLeafUnitIdArchUnitTest.cs",
 "public_oracle": {
-"expected": "F153",
-"falsifier": "F154",
+"expected": "F188",
+"falsifier": "F189",
 "promises": [
 "P1",
 "P3"
@@ -511,6 +511,24 @@
 "kind": "production",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs:1",
 "reason": "F156"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
+"reason": "F187"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs:1",
+"reason": "F187"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1",
+"reason": "F187"
 }
 ],
 "not_applicable": [
@@ -657,6 +675,24 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs:1",
 "reason": "F156",
 "symbol": "FeatureListActiveWork"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
+"reason": "F187",
+"symbol": "FeatureRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs:1",
+"reason": "F187",
+"symbol": "DeliveryRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1",
+"reason": "F187",
+"symbol": "PortfolioRepository"
 }
 ]
 },
@@ -775,6 +811,21 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs",
 "reason": "F151"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs",
+"reason": "F187"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs",
+"reason": "F187"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs",
+"reason": "F187"
 }
 ],
 "verification": [
@@ -900,37 +951,19 @@
 "decision": "Changed",
 "kind": "production",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
-"reason": "F159"
+"reason": "F193"
 },
 {
 "decision": "Changed",
 "kind": "production",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:1",
-"reason": "F159"
+"reason": "F193"
 },
 {
 "decision": "Changed",
 "kind": "production",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Models/FeatureWork.cs:1",
-"reason": "F159"
-},
-{
-"decision": "Changed",
-"kind": "production",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs:1",
-"reason": "F159"
-},
-{
-"decision": "Changed",
-"kind": "production",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
-"reason": "F159"
-},
-{
-"decision": "Changed",
-"kind": "production",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1",
-"reason": "F159"
+"reason": "F193"
 },
 {
 "decision": "Changed",
@@ -1051,38 +1084,20 @@
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
-"reason": "F159",
+"reason": "F193",
 "symbol": "LighthouseAppContext"
 },
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:1",
-"reason": "F159",
+"reason": "F193",
 "symbol": "Feature"
 },
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Models/FeatureWork.cs:1",
-"reason": "F159",
+"reason": "F193",
 "symbol": "FeatureWork"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs:1",
-"reason": "F159",
-"symbol": "DeliveryRepository"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
-"reason": "F159",
-"symbol": "FeatureRepository"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1",
-"reason": "F159",
-"symbol": "PortfolioRepository"
 },
 {
 "decision": "Extend",
@@ -1181,32 +1196,17 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs",
-"reason": "F159"
+"reason": "F193"
 },
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs",
-"reason": "F159"
+"reason": "F193"
 },
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Models/FeatureWork.cs",
-"reason": "F159"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs",
-"reason": "F159"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs",
-"reason": "F159"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs",
-"reason": "F159"
+"reason": "F193"
 },
 {
 "change": "Extend",
@@ -1221,8 +1221,8 @@
 "S3": {
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest.cs",
 "public_oracle": {
-"expected": "F179",
-"falsifier": "F180",
+"expected": "F191",
+"falsifier": "F192",
 "promises": [
 "P2",
 "P3"
@@ -1446,6 +1446,12 @@
 "kind": "production",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/PortfolioFeatures.cs:1",
 "reason": "F183"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1",
+"reason": "F190"
 }
 ],
 "not_applicable": [
@@ -1670,6 +1676,12 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/PortfolioFeatures.cs:1",
 "reason": "F182",
 "symbol": "PortfolioFeatures"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1",
+"reason": "F190",
+"symbol": "PortfolioRepository"
 }
 ]
 },
@@ -1853,6 +1865,11 @@
 "change": "Create",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/PortfolioFeatures.cs",
 "reason": "F178"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs",
+"reason": "F190"
 }
 ],
 "verification": [
@@ -2045,19 +2062,13 @@
 "decision": "Changed",
 "kind": "production",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
-"reason": "F175"
+"reason": "F194"
 },
 {
 "decision": "Changed",
 "kind": "production",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1",
-"reason": "F175"
-},
-{
-"decision": "Changed",
-"kind": "production",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1",
-"reason": "F175"
+"reason": "F194"
 },
 {
 "decision": "Changed",
@@ -2244,20 +2255,14 @@
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
-"reason": "F175",
+"reason": "F194",
 "symbol": "LighthouseAppContext"
 },
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1",
-"reason": "F175",
+"reason": "F194",
 "symbol": "Portfolio"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1",
-"reason": "F175",
-"symbol": "PortfolioRepository"
 },
 {
 "decision": "Extend",
@@ -2411,17 +2416,12 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs",
-"reason": "F170"
+"reason": "F194"
 },
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs",
-"reason": "F170"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs",
-"reason": "F170"
+"reason": "F194"
 },
 {
 "change": "Extend",
@@ -2559,22 +2559,17 @@
 "F142": "arrange edits per D9",
 "F143": "changed expected values",
 "F144": "tests relying on database cascade move to relational SQLite",
-"F145": "Users of FeatureWork.Team, Feature.Teams, Portfolio.Teams: empty",
 "F146": "No navigation into another context beyond the list",
-"F147": "Production users of Portfolio.Features: empty",
 "F148": "FeatureWork has no Team navigation; TeamId FK keeps column, constraint, unique index and cascade",
 "F149": "Portfolio has no Features navigation; FeaturePortfolio keeps PortfoliosId and FeaturesId with cascade",
 "F15": "the last slice is done",
 "F150": "test of a reader that moves to the leaf unit id; wiring and arrange only, assertions unchanged",
 "F151": "reader moves to the leaf unit id; names and Teams through IUnitReader",
 "F152": "Run the IL rule over the compiled backend",
-"F153": "No type reads FeatureWork.Team, Feature.Teams or Portfolio.Teams; the inline list is empty and compared both ways; a made-up offender per position is named",
-"F154": "Any production reader still calling feature.Teams fails the rule naming Type.Member",
 "F155": "Test of a moved reader; wiring and arrange only, assertions unchanged",
 "F156": "Reader moves to the leaf unit id; names and Teams through IUnitReader",
 "F157": "Touched model and service files each hold one type (FeatureWork, Feature, Portfolio, the services); LighthouseAppContext holds one type; no file of several types is touched",
 "F158": "arrange through the navigation (D9)",
-"F159": "FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped",
 "F16": "the after-run for the unit side and the Portfolio load is recorded in the KPI 13 measurements, and the catalogue entries for these two navigations are closed",
 "F160": "S10 rule list loses Feature.Teams and FeatureWork.Team",
 "F161": "Build the EF model of LighthouseAppContext without a connection (SQLite and Postgres options) and read the FeatureWork entity type",
@@ -2587,22 +2582,29 @@
 "F168": "S5 changes no code: KPI 13 after-run and catalogue entries are documents",
 "F169": "No code target",
 "F17": "FeatureWork holds the leaf unit id only; FeatureWork.Team and the Feature.Teams computed from it are removed, with the FeatureWork-to-Team includes at the 6 load sites; unit names come through IUnitReader.",
-"F170": "Portfolio.Features removed; join re-mapped with HasMany(f => f.Portfolios).WithMany(), columns pinned, includes dropped",
 "F171": "S10 rule list loses Portfolio.Features",
 "F172": "Build the EF model without a connection and read the Portfolio entity type and the FeaturePortfolio join entity",
 "F173": "Portfolio has no Features navigation; Feature.Portfolios remains; FeaturePortfolio keeps columns PortfoliosId and FeaturesId, both FKs cascading",
 "F174": "Today Portfolio.Features is a skip navigation: RED; a dropped navigation that renames a join column or changes a cascade also fails it",
-"F175": "Portfolio.Features removed; join re-mapped with pinned columns, includes dropped",
 "F176": "test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged",
 "F177": "reader moves to FeaturesOfPortfolio",
 "F178": "Work Items owner of Portfolio's rules over its Features",
-"F179": "No production type reads Portfolio.Features except its EF mapping; the inline list is empty and compared both ways; a made-up offender per list position is named; behaviour tests unchanged",
 "F18": "Portfolio.Features is removed (one-sided many-to-many, join table unchanged); readers ask Work Items' FeaturesOfPortfolio; Portfolio's rules over its Features move to Work Items.",
-"F180": "WorkItemService still reading portfolio.Features fails the rule naming it; RED today with 12 production readers",
 "F181": "Reader moves to FeaturesOfPortfolio",
 "F182": "No Work Items type holds a Portfolio's Features; DefaultSizeGuess owns only the size-guess settings",
 "F183": "New Work Items owner of Portfolio's rules over its Features",
+"F184": "Ratchets, one rule per law. S1 lands the IL rule FeatureWorkHoldsTheLeafUnitIdArchUnitTest: production users of FeatureWork.Team, Feature.Teams and Portfolio.Teams, inline list compared both ways, empty at S1 close. S3 lands the IL rule PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest: production users of Portfolio.Features, inline list compared both ways, empty at S3 close. The IL reads lambda bodies, so each rule carries a fixed, named exemption set of the declaring types and the EF mapping only: S1 exempts FeatureWork (Team property and constructor), Feature (Teams), Portfolio (Teams) and LighthouseAppContext; S3 exempts Portfolio (Features) and LighthouseAppContext. The exemption is checked one way only (an exempt type may use the member, it need not): a both-ways exemption would force S2 and S4 to edit the frozen S1 and S3 oracles. The removal itself is guaranteed by the S2 and S4 EF model oracles and by the S10 rule NoNavigationIntoAnotherContextsEntityArchUnitTest, whose list NavigationsIntoAnotherContext.cs is a craft target losing Feature.Teams and FeatureWork.Team in S2 and Portfolio.Features in S4. The include drops belong to the reader slices: S1 drops every FeatureWork-to-Team include (FeatureRepository, DeliveryRepository, PortfolioRepository), S3 every Portfolio.Features include (PortfolioRepository). S2 and S4 hold only the removal of the declaration and the mapping plus the D9 arrange edits. No UnitsDoNotNavigateToTheirItemsArchUnitTest: Team.WorkItems was already removed by S10 feature A.",
+"F185": "Production users of FeatureWork.Team, Feature.Teams, Portfolio.Teams: empty list, both ways; fixed exemption (one way) for FeatureWork, Feature, Portfolio and LighthouseAppContext",
+"F186": "Production users of Portfolio.Features: empty list, both ways; fixed exemption (one way) for Portfolio and LighthouseAppContext",
+"F187": "include no longer needed once readers move (FeatureWork to Team)",
+"F188": "No production type outside the fixed exemption (FeatureWork, Feature, Portfolio, LighthouseAppContext) reads FeatureWork.Team, Feature.Teams or Portfolio.Teams, includes included; the inline list of users is empty and compared both ways; the exemption is checked one way (an exempt type may use the member); a made-up offender per list position is named",
+"F189": "Any production reader or repository include still using feature.Teams or work.Team fails the rule naming Type.Member; RED today",
 "F19": "Ratchet rules FeatureWorkHoldsTheLeafUnitIdArchUnitTest and UnitsDoNotNavigateToTheirItemsArchUnitTest with inline lists compared both ways; the after-run for KPI 13 on the unit side and the Portfolio load; catalogue entries closed.",
+"F190": "include no longer needed once readers move (Portfolio.Features)",
+"F191": "No production type outside the fixed exemption (Portfolio, LighthouseAppContext) reads Portfolio.Features, includes included; the inline list of users is empty and compared both ways; the exemption is checked one way; a made-up offender per list position is named; behaviour tests unchanged",
+"F192": "WorkItemService reading portfolio.Features, or PortfolioRepository including it, fails the rule naming it; RED today",
+"F193": "Declaration and mapping only: FeatureWork.Team and Feature.Teams removed, FK re-mapped navigation-less with the same column, constraint, index and cascade",
+"F194": "Declaration and mapping only: Portfolio.Features removed, join re-mapped with HasMany(f => f.Portfolios).WithMany(), pinned columns and cascades unchanged",
 "F20": "Nothing user-visible changes: no API route, DTO shape, response, E2E, schema, foreign key, cascade, event or snapshot value changes, so no UI sketch or loading look is owed.",
 "F21": "Feature A's forecast work (ItemForecast, forecast navigations) is done and out of this feature.",
 "F23": "Design D7 (feature B rows), D8 (schema: expected none, decided by NoPendingModelChangesTest), D9 (arrange edits only) and the B1-B5 slice rows of the S13 feature-delta are binding; feature B is recorded and implemented, not redesigned.",
@@ -2649,7 +2651,6 @@
 "F65": "Cross-layer algebra. Domain: a Feature's work is a set of (TeamId, remaining, total); observations are the same counts and leaf unit ids as today. Application/ports: FeaturesOfPortfolio returns exactly the Features the Portfolio's join rows name, untracked, ordered by the feature ordering; IUnitReader.FindTeam answers a Team or null. Adapter: EF mapping keeps every table, column, FK, unique index (FeatureId, TeamId) and cascade; loads drop the FeatureWork-to-Team and Portfolio-to-Features includes. Infrastructure: no new effect, retry or failure path; a unit id IUnitReader no longer finds is skipped exactly as a null Team is today.",
 "F66": "Claim-to-checker. No formal model: B adds no state machine, concurrency, retry or crash window; it removes navigations and includes. The S13 Quint model refresh-forecast-writes.qnt covers forecast rows only (feature A). Schema equivalence is decided by NoPendingModelChangesTest on both providers (D8); load equivalence by the existing relational reader tests and the FastWithManyFeatures classes; reference removal by the IL ratchets. TLA+ and Agda not needed. Liveness not applicable: no retry or scheduling step changes.",
 "F67": "Re-size on 2026-12-07 (HEAD 2426e5dfc), measured by marking the three properties [Obsolete] in a scratch worktree and building the solution with tests (every compile-time reference reported as CS0618; equivalent to the removal's compile errors). FeatureWork.Team plus Feature.Teams: 30 files, 46 sites (11 production, 19 test); Portfolio.Teams (computed from them): 18 files (7 production, 11 test); Portfolio.Features: 65 files, 208 sites (14 production, 51 test). Design estimate was 25 and 26 files by grep. Lists: /home/benjamin/.cache/nwdes/story-6395-s13b/scratch-B2-errors.txt, /home/benjamin/.cache/nwdes/story-6395-s13b/scratch-B4-errors.txt, /home/benjamin/.cache/nwdes/story-6395-s13b/scratch-PT-errors.txt. Slice targets follow: readers move in S1/S3, removals and D9 arrange edits in S2/S4.",
-"F68": "Ratchets, one rule per law. S1 lands the IL rule FeatureWorkHoldsTheLeafUnitIdArchUnitTest: production users of FeatureWork.Team, Feature.Teams and Portfolio.Teams, inline list compared both ways, empty at S1 close. S3 lands the IL rule PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest: production users of Portfolio.Features (and of Portfolio's leaf unit ids, if still computed from it), inline list compared both ways, empty at S3 close. Navigation existence stays owned by the S10 rule NoNavigationIntoAnotherContextsEntityArchUnitTest: its list NavigationsIntoAnotherContext.cs is a craft target that loses Feature.Teams and FeatureWork.Team in S2 and Portfolio.Features in S4 (a removal without the shrink, or a shrink without the removal, fails it). S2 and S4 each get their own EF model oracle (fast lane, no host): the navigation is gone while the FK or join table is unchanged. No UnitsDoNotNavigateToTheirItemsArchUnitTest: Team.WorkItems was already removed by S10 feature A.",
 "F69": "Behaviour-free: no API route, DTO shape, response, E2E, event or snapshot value change; no table, column, FK, cascade, unique index or join-table column change; NoPendingModelChangesTest green and unmodified on both providers after every mapping edit (build the migration projects first). Existing tests stay green unmodified apart from moved tests and D9 arrange edits. No architecture rule or list is loosened. No new input bounds: B validates no stored input.",
 "F7": "each slice of this feature is done",
 "F70": "Test rules: Lighthouse test-writing skill wins over nWave defaults; one oracle file per slice; IL ratchets read compiled IL with inline lists compared both ways and made-up offenders in a fixture namespace; load-changing slices run every class under API/Integration/FastWithManyFeatures plus the relational reader tests of the changed loads. New tests start no host.",
