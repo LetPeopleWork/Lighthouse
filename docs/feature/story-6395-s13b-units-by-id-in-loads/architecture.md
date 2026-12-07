@@ -56,6 +56,34 @@ Leaf unit names. ItemForecast.LeafUnitsWithoutForecast(work) returns leaf unit i
 Pinned load shape in S1. The relational contract-shape tests FeatureGraphReaderRelationalTest, FeatureListReaderRelationalTest, ForecastGatherReaderRelationalTest and FeaturesWithReferenceIdsRelationalTest asserted work.Team.Name, and PortfolioCatalogueReaderRelationalTest asserted platform.Teams names. Because S1 drops the FeatureWork-to-Team include on purpose, those rows now pin the leaf unit ids the reader brings (work.TeamId; for the Portfolio catalogue the leaf unit ids of its Features' work), with the same expected Teams expressed as ids. This deliberate change of the pinned shape is the only expected-value change S1 allows; every other existing assertion stays unchanged.
 ```
 
+#### D9
+
+```text
+S2 FeatureWork constructor (host decision a, 2026-12-07): FeatureWork KEEPS its constructor taking a Team and stores only TeamId (team.Id); the Team property goes, the constructor parameter stays. Reason: the S2 oracle FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest scans members and the EF model, not constructor parameters, and the S1 IL rule FeatureWorkHoldsTheLeafUnitIdArchUnitTest exempts FeatureWork's own constructor; an int constructor would break about 20 more test files that build FeatureWork or Feature from a Team, for no observable gain. The Team-to-id conversion stays in one place (the constructor).
+```
+Governed slices: S2
+
+#### D10
+
+```text
+S2 rows on removed members (host decision b, 2026-12-07): a test row that ASSERTS on Portfolio.Teams, Feature.Teams or FeatureWork.Team asserts the same teams as leaf unit ids instead (FeatureWork.TeamId, Portfolio.LeafUnitIds, Feature.LeafUnitIdsOf), the same pinned-shape principle as S1's relational rows; a row that then only repeats another row, or pins a load the design already removed, is deleted. CHANGED: PortfolioTest Teams_NoFeatures_ReturnsEmptyList, Teams_FeaturesWithNoFeatureWork_ReturnsEmptyList, Teams_SingleFeatureWithSingleTeam_ReturnsThatTeam, Teams_MultipleFeaturesDifferentTeams_ReturnsAllDistinctTeams, Teams_SameTeamAcrossMultipleFeatures_IsReturnedOnlyOnce, Teams_SingleFeatureMultipleTeams_ReturnsAllTeams become LeafUnitIds_* rows asserting ids (empty, [1], {1,2}, one id, {1,2}); WorkItemServiceTest line 332 portfolio.Teams count -> portfolio.LeafUnitIds count, line 339 feature.Teams count -> Feature.LeafUnitIdsOf([feature]) count, lines 723 765 805 847 849 892 894 937 FeatureWork[i].Team == teamN -> FeatureWork[i].TeamId == teamN.Id; PortfolioRepositoryTest line 55 foundProject.Teams count 1 -> foundProject.LeafUnitIds equals [team.Id]. DELETED: PortfolioTest Teams_SameTeamIdOnDifferentInstances_IsDeduplicatedById (once only TeamId is stored, two Team instances with Id 1 give exactly the input of Teams_SameTeamAcrossMultipleFeatures_IsReturnedOnlyOnce, so the row repeats it and cannot fail on its own); PortfolioRepositoryTest line 56 foundProject.Teams.Single().WorkTrackingSystemConnection.Options (it pinned the Team and connection include through FeatureWork that S1 dropped; Portfolio no longer reaches a Team at all). ARRANGE-ONLY (no assertion changes): DeliveriesControllerIntegrationTest lines 565 and 587 take the Team the fixture arranged (or read it by portfolio.LeafUnitIds.Single()) instead of portfolio.Teams.Single(); ForecastUpdaterTest line 113 and the two forecast-trigger handler tests (lines 146, 147) set up TeamIdsOf from Portfolio.LeafUnitIds instead of Portfolio.Teams ids. WorkItemServiceTest line 3171 (Team = existing.Team) is a WorkItem initializer, which keeps its Team, and does not change.
+```
+Governed slices: S2
+
+#### D11
+
+```text
+S2 FetchShapingPropertyGuardTest (host decision c, 2026-12-07): the list WhatTheSyncOwnsRatherThanTheOperator loses nameof(Portfolio.Teams). This is a shrink of an inline list because the property no longer exists; Portfolio.Features stays. No new entry replaces it: LeafUnitIds is derived, not something the sync writes.
+```
+Governed slices: S2
+
+#### D12
+
+```text
+S2 target closure check (2026-12-07, HEAD 069105a58): the crafter's saved production removal (Feature.Teams, FeatureWork.Team, Portfolio.Teams and GetTeams removed; FK mapped without a navigation in LighthouseAppContext; two lines out of NavigationsIntoAnotherContext) applied with patch -p1 in a scratch worktree; dotnet build of Lighthouse.Backend.Tests.csproj: production compiled, 100 test-project errors in 21 files, every one an S2 target after this revision (the nine added here plus 12 already listed). String and reflection uses of the removed names were searched outside migrations: none (the Team/Teams strings found are terminology, level ids and table names). The EF snapshot in the migrations assemblies still names FeatureWork's Team navigation; navigation names are no schema operation, and schema equivalence is decided by the existing no-pending-model-changes check, not by this compile check. Host tests touched: DeliveriesControllerIntegrationTest (arrange only) and PortfolioRepositoryTest (one row rewritten, one deleted) stay on IntegrationTestBase in S2, because the edit is a removed-member migration of two helpers and one row, not a row redesign; moving either class to the service-port harness is a separate improvement item for the host to offer.
+```
+Governed slices: S2
+
 ### Constraints
 
 #### K1
@@ -4136,6 +4164,78 @@ Extend
 S10 rule list loses Feature.Teams and FeatureWork.Team
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Portfolio\.cs
+
+Extend
+
+```text
+Portfolio.Teams and GetTeams() are removed in S2 because GetTeams reads FeatureWork.Team, which S2 removes; Portfolio.LeafUnitIds (already present) is the id-based replacement and the existing owner of that fact.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/PortfolioTest\.cs
+
+Extend
+
+```text
+Six Teams_* rows assert the same teams as Portfolio.LeafUnitIds; Teams_SameTeamIdOnDifferentInstances_IsDeduplicatedById is deleted because with ids only it repeats Teams_SameTeamAcrossMultipleFeatures_IsReturnedOnlyOnce.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/WorkItemServiceTest\.cs
+
+Extend
+
+```text
+Lines 332 and 339 assert team counts as Portfolio.LeafUnitIds and Feature.LeafUnitIdsOf; lines 723-937 assert FeatureWork[i].TeamId == teamN.Id instead of the removed FeatureWork.Team; line 3171 is a WorkItem initializer and does not change.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/PortfolioRepositoryTest\.cs
+
+Extend
+
+```text
+Line 55 asserts the loaded portfolio's LeafUnitIds equal [team.Id]; line 56 (connection options through Portfolio.Teams) is deleted because it pinned the Team include that S1 dropped and Portfolio no longer reaches a Team.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FetchShapingPropertyGuardTest\.cs
+
+Extend
+
+```text
+The inline list WhatTheSyncOwnsRatherThanTheOperator loses nameof(Portfolio.Teams), a shrink because the property is removed.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveriesControllerIntegrationTest\.cs
+
+Extend
+
+```text
+Arrange helpers at lines 565 and 587 take the arranged Team instead of portfolio.Teams.Single(); no assertion changes.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Adapters\/Background\/ForecastUpdaterTest\.cs
+
+Extend
+
+```text
+Mock set-up at line 113 answers TeamIdsOf from Portfolio.LeafUnitIds instead of Portfolio.Teams ids; same values, no assertion changes.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/Policies\/FeatureOrderingPolicyChangedForecastTriggerHandlerTest\.cs
+
+Extend
+
+```text
+Mock set-up at line 146 answers TeamIdsOf from Portfolio.LeafUnitIds instead of Portfolio.Teams ids; same values, no assertion changes.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/Policies\/FeatureRankChangedForecastTriggerHandlerTest\.cs
+
+Extend
+
+```text
+Mock set-up at line 147 answers TeamIdsOf from Portfolio.LeafUnitIds instead of Portfolio.Teams ids; same values, no assertion changes.
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest\.cs
 
 #### Verification
@@ -4398,6 +4498,96 @@ Extend
 S10 rule list loses Feature.Teams and FeatureWork.Team
 ```
 
+Portfolio
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Portfolio\.cs\:1
+
+Extend
+
+```text
+Portfolio.Teams and GetTeams() are removed in S2 because GetTeams reads FeatureWork.Team, which S2 removes; Portfolio.LeafUnitIds (already present) is the id-based replacement and the existing owner of that fact.
+```
+
+PortfolioTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/PortfolioTest\.cs\:1
+
+Extend
+
+```text
+Six Teams_* rows assert the same teams as Portfolio.LeafUnitIds; Teams_SameTeamIdOnDifferentInstances_IsDeduplicatedById is deleted because with ids only it repeats Teams_SameTeamAcrossMultipleFeatures_IsReturnedOnlyOnce.
+```
+
+WorkItemServiceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/WorkItemServiceTest\.cs\:1
+
+Extend
+
+```text
+Lines 332 and 339 assert team counts as Portfolio.LeafUnitIds and Feature.LeafUnitIdsOf; lines 723-937 assert FeatureWork[i].TeamId == teamN.Id instead of the removed FeatureWork.Team; line 3171 is a WorkItem initializer and does not change.
+```
+
+PortfolioRepositoryTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/PortfolioRepositoryTest\.cs\:1
+
+Extend
+
+```text
+Line 55 asserts the loaded portfolio's LeafUnitIds equal [team.Id]; line 56 (connection options through Portfolio.Teams) is deleted because it pinned the Team include that S1 dropped and Portfolio no longer reaches a Team.
+```
+
+FetchShapingPropertyGuardTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FetchShapingPropertyGuardTest\.cs\:1
+
+Extend
+
+```text
+The inline list WhatTheSyncOwnsRatherThanTheOperator loses nameof(Portfolio.Teams), a shrink because the property is removed.
+```
+
+DeliveriesControllerIntegrationTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveriesControllerIntegrationTest\.cs\:1
+
+Extend
+
+```text
+Arrange helpers at lines 565 and 587 take the arranged Team instead of portfolio.Teams.Single(); no assertion changes.
+```
+
+ForecastUpdaterTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Adapters\/Background\/ForecastUpdaterTest\.cs\:1
+
+Extend
+
+```text
+Mock set-up at line 113 answers TeamIdsOf from Portfolio.LeafUnitIds instead of Portfolio.Teams ids; same values, no assertion changes.
+```
+
+FeatureOrderingPolicyChangedForecastTriggerHandlerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/Policies\/FeatureOrderingPolicyChangedForecastTriggerHandlerTest\.cs\:1
+
+Extend
+
+```text
+Mock set-up at line 146 answers TeamIdsOf from Portfolio.LeafUnitIds instead of Portfolio.Teams ids; same values, no assertion changes.
+```
+
+FeatureRankChangedForecastTriggerHandlerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/Policies\/FeatureRankChangedForecastTriggerHandlerTest\.cs\:1
+
+Extend
+
+```text
+Mock set-up at line 147 answers TeamIdsOf from Portfolio.LeafUnitIds instead of Portfolio.Teams ids; same values, no assertion changes.
+```
+
 ##### Impact
 
 test
@@ -4608,6 +4798,96 @@ Changed
 
 ```text
 S10 rule list loses Feature.Teams and FeatureWork.Team
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Portfolio\.cs\:1
+
+Changed
+
+```text
+Portfolio.Teams and GetTeams() are removed in S2 because GetTeams reads FeatureWork.Team, which S2 removes; Portfolio.LeafUnitIds (already present) is the id-based replacement and the existing owner of that fact.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/PortfolioTest\.cs\:1
+
+Changed
+
+```text
+Six Teams_* rows assert the same teams as Portfolio.LeafUnitIds; Teams_SameTeamIdOnDifferentInstances_IsDeduplicatedById is deleted because with ids only it repeats Teams_SameTeamAcrossMultipleFeatures_IsReturnedOnlyOnce.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/WorkItemServiceTest\.cs\:1
+
+Changed
+
+```text
+Lines 332 and 339 assert team counts as Portfolio.LeafUnitIds and Feature.LeafUnitIdsOf; lines 723-937 assert FeatureWork[i].TeamId == teamN.Id instead of the removed FeatureWork.Team; line 3171 is a WorkItem initializer and does not change.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/PortfolioRepositoryTest\.cs\:1
+
+Changed
+
+```text
+Line 55 asserts the loaded portfolio's LeafUnitIds equal [team.Id]; line 56 (connection options through Portfolio.Teams) is deleted because it pinned the Team include that S1 dropped and Portfolio no longer reaches a Team.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FetchShapingPropertyGuardTest\.cs\:1
+
+Changed
+
+```text
+The inline list WhatTheSyncOwnsRatherThanTheOperator loses nameof(Portfolio.Teams), a shrink because the property is removed.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveriesControllerIntegrationTest\.cs\:1
+
+Changed
+
+```text
+Arrange helpers at lines 565 and 587 take the arranged Team instead of portfolio.Teams.Single(); no assertion changes.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Adapters\/Background\/ForecastUpdaterTest\.cs\:1
+
+Changed
+
+```text
+Mock set-up at line 113 answers TeamIdsOf from Portfolio.LeafUnitIds instead of Portfolio.Teams ids; same values, no assertion changes.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/Policies\/FeatureOrderingPolicyChangedForecastTriggerHandlerTest\.cs\:1
+
+Changed
+
+```text
+Mock set-up at line 146 answers TeamIdsOf from Portfolio.LeafUnitIds instead of Portfolio.Teams ids; same values, no assertion changes.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/Policies\/FeatureRankChangedForecastTriggerHandlerTest\.cs\:1
+
+Changed
+
+```text
+Mock set-up at line 147 answers TeamIdsOf from Portfolio.LeafUnitIds instead of Portfolio.Teams ids; same values, no assertion changes.
 ```
 
 ##### Agreement
