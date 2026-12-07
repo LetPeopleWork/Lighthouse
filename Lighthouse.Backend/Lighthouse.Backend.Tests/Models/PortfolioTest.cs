@@ -98,7 +98,6 @@ namespace Lighthouse.Backend.Tests.Models
             }
         }
 
-
         [Test]
         public void LeafUnitIds_SingleFeatureMultipleTeams_ReturnsAllTeams()
         {
