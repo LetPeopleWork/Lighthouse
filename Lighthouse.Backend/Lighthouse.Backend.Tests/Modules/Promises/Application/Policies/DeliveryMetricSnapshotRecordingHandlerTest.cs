@@ -12,13 +12,14 @@ using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
+using Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence;
+using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Modules.Promises.Application;
 using Lighthouse.Backend.Modules.Promises.Application.Policies;
 using Lighthouse.Backend.Platform.Host;
@@ -27,7 +28,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
 {
     [TestFixture]
-    public class DeliveryMetricSnapshotRecordingHandlerTest : IntegrationFixture
+    public class DeliveryMetricSnapshotRecordingHandlerTest
     {
         private static readonly int[] ExpectedWhenPercentiles = [50, 70, 85, 95];
 
@@ -48,75 +49,48 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
         // recorded DAY KEY is, and that is read from the clock on both sides of every assertion.
         private static readonly DateTimeOffset FixedInstant = new(2026, 3, 17, 9, 30, 0, TimeSpan.Zero);
 
-        private TestWebApplicationFactory<Program> factory = null!;
-        private WebApplicationFactory<Program> clockedFactory = null!;
+        private static readonly int[] TheThreeUnitsOfTheDeliveries = [3, 5, 8];
+
+        private ServicePortHarness harness = null!;
         private IServiceScope scope = null!;
         private FakeLighthouseClock clock = null!;
-
-        // The memo keeps notes per owner id for as long as the host lives, and every test's fresh
-        // database numbers its owners from one again, so each test hands back the owners it seeded.
-        private readonly List<(int OwnerId, OwnerType OwnerType)> ownersSeeded = [];
-
-        [OneTimeSetUp]
-        public void StartTheHost()
-        {
-            using var _ = FixtureSetupTimer.Measure(GetType().Name, FixtureSetupTimer.MeasurementKind.OneTimeSetUp);
-
-            clock = new FakeLighthouseClock(FixedInstant, TimeZoneInfo.Utc);
-            factory = new TestWebApplicationFactory<Program>();
-            clockedFactory = factory.WithWebHostBuilder(builder =>
-                builder.ConfigureServices(services =>
-                {
-                    services.RemoveAll<ILighthouseClock>();
-                    services.AddSingleton<ILighthouseClock>(clock);
-                }));
-        }
 
         [SetUp]
         public void Init()
         {
-            using var _ = FixtureSetupTimer.Measure(GetType().Name, FixtureSetupTimer.MeasurementKind.SetUp);
+            clock = new FakeLighthouseClock(FixedInstant, TimeZoneInfo.Utc);
 
-            ownersSeeded.Clear();
-            clock.SetInstant(FixedInstant);
-
-            factory.Clock.Reset();
-            factory.UseFreshDatabase();
-            clockedFactory.ForgetTheCachedMetrics();
-
-            scope = clockedFactory.Services.CreateScope();
-
-            var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            dbContext.Database.EnsureDeleted();
-            dbContext.Database.EnsureCreated();
+            harness = new ServicePortHarness(RegisterWhatTheRecorderReads);
+            scope = harness.NewScope();
         }
 
         [TearDown]
-        public async Task LeaveTheHostIdle()
+        public void RemoveTheTestsDatabase()
         {
-            using var _ = FixtureSetupTimer.Measure(GetType().Name, FixtureSetupTimer.MeasurementKind.TearDown);
-
-            try
-            {
-                await SharedHostTearDown.LeaveTheHostIdleOrFail(clockedFactory.Services);
-            }
-            finally
-            {
-                await SharedHostCleanup.ForgetOwners(clockedFactory.Services, ownersSeeded);
-
-                var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                await dbContext.Database.EnsureDeletedAsync();
-                scope.Dispose();
-            }
+            scope.Dispose();
+            harness.Dispose();
         }
 
-        [OneTimeTearDown]
-        public void StopTheHost()
+        private void RegisterWhatTheRecorderReads(IServiceCollection services)
         {
-            using var _ = FixtureSetupTimer.Measure(GetType().Name, FixtureSetupTimer.MeasurementKind.OneTimeTearDown);
+            services.AddSingleton<ILighthouseClock>(clock);
+            services.AddScoped<ItemForecastStore>();
+            services.AddScoped<IItemForecastReader>(provider => provider.GetRequiredService<ItemForecastStore>());
+            services.AddScoped<IItemForecastStore>(provider => provider.GetRequiredService<ItemForecastStore>());
+            services.AddScoped<IDeliveryRepository, DeliveryRepository>();
+            services.AddScoped<IDeliveryMetricSnapshotRepository, DeliveryMetricSnapshotRepository>();
+            services.AddScoped(_ => NoBlackoutPeriods().Object);
+            services.AddScoped<DeliveryMetricValuesProjector>();
+            services.AddScoped<DeliveryMetricSnapshotRecordingHandler>();
+        }
 
-            clockedFactory?.Dispose();
-            factory?.Dispose();
+        private static Mock<IBlackoutPeriodService> NoBlackoutPeriods()
+        {
+            var blackoutPeriodService = new Mock<IBlackoutPeriodService>();
+            blackoutPeriodService
+                .Setup(service => service.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+                .Returns(new List<BlackoutPeriod>());
+            return blackoutPeriodService;
         }
 
         [Test]
@@ -184,8 +158,9 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             var handler = new DeliveryMetricSnapshotRecordingHandler(
                 scope.ServiceProvider.GetRequiredService<IDeliveryRepository>(),
                 scope.ServiceProvider.GetRequiredService<IItemForecastReader>(),
+                scope.ServiceProvider.GetRequiredService<IUnitReader>(),
                 snapshotRepository.Object,
-                new DeliveryMetricValuesProjector(blackoutPeriodService.Object, scope.ServiceProvider.GetRequiredService<IUnitReader>()),
+                new DeliveryMetricValuesProjector(blackoutPeriodService.Object),
                 clock,
                 logger.Object);
 
@@ -497,6 +472,41 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             VerifyBlackoutWindowEndsOn(blackoutPeriodService, CalendarHeadroomDays);
         }
 
+        /// <summary>
+        /// The names of the units every Delivery shows are read once for the whole recording, not once per
+        /// Delivery: a portfolio with many Deliveries must not cost one names read each.
+        /// </summary>
+        [Test]
+        public async Task HandleAsync_SeveralDeliveries_ReadsTheUnitNamesOnceForAllOfThem()
+        {
+            var unitReader = UnitReaderWithoutNames();
+            var deliveries = TheThreeUnitsOfTheDeliveries
+                .Select(unitId => DeliveryOfAFeatureOfUnit(unitId))
+                .ToList();
+            var handler = HandlerOver(deliveries, unitReader);
+
+            await handler.HandleAsync(new PortfolioForecastsUpdated(1), CancellationToken.None);
+
+            unitReader.Verify(
+                reader => reader.NamesOf(It.Is<IReadOnlyCollection<int>>(ids => ids.Order().SequenceEqual(TheThreeUnitsOfTheDeliveries))),
+                Times.Once);
+            unitReader.Verify(reader => reader.NamesOf(It.IsAny<IReadOnlyCollection<int>>()), Times.Once);
+        }
+
+        private static Mock<IUnitReader> UnitReaderWithoutNames()
+        {
+            var unitReader = new Mock<IUnitReader>();
+            unitReader.Setup(reader => reader.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.None);
+            return unitReader;
+        }
+
+        private static Delivery DeliveryOfAFeatureOfUnit(int unitId)
+        {
+            var delivery = new Delivery($"Release {unitId}", DateTime.UtcNow.AddDays(10), portfolioId: 1);
+            delivery.ReplaceFeatures([new Feature([(new Team { Id = unitId, Name = $"Team {unitId}" }, 1, 2)]) { Id = unitId, Name = $"Feature {unitId}", Order = "1" }]);
+            return delivery;
+        }
+
         private void VerifyBlackoutWindowEndsOn(Mock<IBlackoutPeriodService> blackoutPeriodService, int daysFromToday)
         {
             blackoutPeriodService.Verify(
@@ -523,6 +533,16 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
                 })
                 .ToList();
 
+            var blackoutPeriodService = NoBlackoutPeriods();
+
+            return (HandlerOver(deliveries, UnitReaderWithoutNames(), blackoutPeriodService), blackoutPeriodService);
+        }
+
+        private DeliveryMetricSnapshotRecordingHandler HandlerOver(
+            List<Delivery> deliveries, Mock<IUnitReader> unitReader, Mock<IBlackoutPeriodService>? blackoutPeriodService = null)
+        {
+            blackoutPeriodService ??= NoBlackoutPeriods();
+
             var deliveryRepository = new Mock<IDeliveryRepository>();
             deliveryRepository
                 .Setup(repository => repository.GetRecordableByPortfolio(It.IsAny<int>()))
@@ -533,20 +553,14 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
                 .Setup(repository => repository.GetOrCreateForDay(It.IsAny<int>(), It.IsAny<DateOnly>()))
                 .Returns(new DeliveryMetricSnapshot());
 
-            var blackoutPeriodService = new Mock<IBlackoutPeriodService>();
-            blackoutPeriodService
-                .Setup(service => service.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
-                .Returns(new List<BlackoutPeriod>());
-
-            var handler = new DeliveryMetricSnapshotRecordingHandler(
+            return new DeliveryMetricSnapshotRecordingHandler(
                 deliveryRepository.Object,
                 new ForecastsArrangedForTheFeatures([.. deliveries.SelectMany(delivery => delivery.Features)]),
+                unitReader.Object,
                 snapshotRepository.Object,
-                new DeliveryMetricValuesProjector(blackoutPeriodService.Object, scope.ServiceProvider.GetRequiredService<IUnitReader>()),
+                new DeliveryMetricValuesProjector(blackoutPeriodService.Object),
                 clock,
                 Mock.Of<ILogger<DeliveryMetricSnapshotRecordingHandler>>());
-
-            return (handler, blackoutPeriodService);
         }
 
         private async Task<RecorderFixture> SeedDeliveryWithKnownCounts()
@@ -625,10 +639,10 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
                 IsUsingDefaultFeatureSize = true,
             };
 
-            var featureRepository = scope.ServiceProvider.GetRequiredService<IRepository<Feature>>();
-            featureRepository.Add(brokenDownFeature);
-            featureRepository.Add(extrapolatedFeature);
-            await featureRepository.Save();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            context.Features.Add(brokenDownFeature);
+            context.Features.Add(extrapolatedFeature);
+            await context.SaveChangesAsync();
 
             var delivery = new Delivery("Release 1", DateTime.UtcNow.AddDays(30), portfolio.Id);
             delivery.ReplaceFeatures([brokenDownFeature, extrapolatedFeature]);
@@ -657,9 +671,9 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
                 Order = "1",
             };
 
-            var featureRepository = scope.ServiceProvider.GetRequiredService<IRepository<Feature>>();
-            featureRepository.Add(feature);
-            await featureRepository.Save();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            context.Features.Add(feature);
+            await context.SaveChangesAsync();
 
             await StoreTheCompletionOf(scope.ServiceProvider, feature.Id, [SingleOutcomeForecast(team, KnownForecastDays)]);
 
@@ -706,11 +720,11 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
                 Order = "3",
             };
 
-            var featureRepository = scope.ServiceProvider.GetRequiredService<IRepository<Feature>>();
-            featureRepository.Add(inProgressFeature);
-            featureRepository.Add(completedFeature);
-            featureRepository.Add(emptyFeature);
-            await featureRepository.Save();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            context.Features.Add(inProgressFeature);
+            context.Features.Add(completedFeature);
+            context.Features.Add(emptyFeature);
+            await context.SaveChangesAsync();
 
             await StoreTheCompletionOf(scope.ServiceProvider, inProgressFeature.Id, [SingleOutcomeForecast(team, KnownForecastDays)]);
 
@@ -745,9 +759,9 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
                 Order = "1",
             };
 
-            var featureRepository = scope.ServiceProvider.GetRequiredService<IRepository<Feature>>();
-            featureRepository.Add(emptyFeature);
-            await featureRepository.Save();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            context.Features.Add(emptyFeature);
+            await context.SaveChangesAsync();
 
             var delivery = new Delivery("Release 1", DateTime.UtcNow.AddDays(KnownForecastDays), portfolio.Id);
             delivery.ReplaceFeatures([emptyFeature]);
@@ -811,13 +825,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
 
         private async Task HandlePortfolioForecastsUpdated(RecorderFixture fixture)
         {
-            // Asked for by name. More than one handler listens for a finished forecast now, and asking
-            // for "the" handler hands back whichever was registered last - so this fixture would quietly
-            // start exercising a different one and report that nothing was recorded.
-            var handler = scope.ServiceProvider
-                .GetServices<IDomainEventHandler<PortfolioForecastsUpdated>>()
-                .OfType<DeliveryMetricSnapshotRecordingHandler>()
-                .Single();
+            var handler = scope.ServiceProvider.GetRequiredService<DeliveryMetricSnapshotRecordingHandler>();
             await handler.HandleAsync(new PortfolioForecastsUpdated(fixture.PortfolioId), CancellationToken.None);
         }
 
@@ -916,9 +924,9 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
                 WorkTrackingSystemConnection = workTrackingSystemConnection,
             };
 
-            var teamRepository = scope.ServiceProvider.GetRequiredService<IRepository<Team>>();
-            teamRepository.Add(team);
-            await teamRepository.Save();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            context.Teams.Add(team);
+            await context.SaveChangesAsync();
 
             var portfolio = new Portfolio
             {
@@ -926,10 +934,8 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
                 WorkTrackingSystemConnection = workTrackingSystemConnection,
             };
 
-            var portfolioRepository = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
-            portfolioRepository.Add(portfolio);
-            await portfolioRepository.Save();
-            ownersSeeded.Add((portfolio.Id, OwnerType.Portfolio));
+            context.Portfolios.Add(portfolio);
+            await context.SaveChangesAsync();
 
             return (portfolio, team);
         }
@@ -942,9 +948,9 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
                 Order = "1",
             };
 
-            var featureRepository = scope.ServiceProvider.GetRequiredService<IRepository<Feature>>();
-            featureRepository.Add(feature);
-            await featureRepository.Save();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            context.Features.Add(feature);
+            await context.SaveChangesAsync();
 
             var delivery = new Delivery("Release 1", DateTime.UtcNow.AddDays(30), portfolio.Id);
             delivery.ReplaceFeatures([feature]);
@@ -958,7 +964,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
 
         private async Task<Delivery> SeedDeliveryWithFeatures(Portfolio portfolio, Team team, params (int remainingWork, int totalWork)[] featureWork)
         {
-            var featureRepository = scope.ServiceProvider.GetRequiredService<IRepository<Feature>>();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             var features = featureWork
                 .Select((work, index) => new Feature([(team, work.remainingWork, work.totalWork)])
                 {
@@ -969,9 +975,9 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
 
             foreach (var feature in features)
             {
-                featureRepository.Add(feature);
+                context.Features.Add(feature);
             }
-            await featureRepository.Save();
+            await context.SaveChangesAsync();
 
             var delivery = new Delivery("Release 1", DateTime.UtcNow.AddDays(30), portfolio.Id);
             delivery.ReplaceFeatures(features);
