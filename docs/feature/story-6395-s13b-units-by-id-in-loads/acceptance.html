@@ -406,6 +406,146 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 
 
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Feed the rule a made-up reader of a Portfolio-like Features member written inside a lambda
+</code></pre>
+
+<pre><code>The reader is named with the type that wrote the lambda, not the compiler-made nested type
+</code></pre>
+
+<pre><code>The maintainer reads the real owner of a lambda reader
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest.cs</p>
+
+<p>AMadeUpReaderInsideALambda_IsNamedWithTheTypeThatWroteTheLambda</p>
+
+<pre><code>A rule that skips compiler-made lambda types or names them by their nested name
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Feed the rule a made-up async method that reads a Portfolio-like Features member
+</code></pre>
+
+<pre><code>The reader is named with the type that wrote the async method, not its state machine
+</code></pre>
+
+<pre><code>The maintainer reads the real owner of an async reader
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest.cs</p>
+
+<p>AMadeUpAsyncReader_IsNamedWithTheTypeThatWroteTheAsyncMethod</p>
+
+<pre><code>A rule that skips async state machines or names them by their nested name
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Feed the rule a made-up query that loads a Portfolio-like Features member through an expression
+</code></pre>
+
+<pre><code>The query&#x27;s type is named with the member
+</code></pre>
+
+<pre><code>The maintainer sees a loading Include of the Features named as a reader
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest.cs</p>
+
+<p>AMadeUpQueryThatLoadsThePortfolioFeatures_FailsAndIsNamed</p>
+
+<pre><code>A rule that follows only direct calls and ignores member handles in expressions
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Feed the rule a made-up reader of another Portfolio-like member and a Delivery-like type with its own Features
+</code></pre>
+
+<pre><code>Neither is named
+</code></pre>
+
+<pre><code>The maintainer is not told about code that does not read the Portfolio&#x27;s Features
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest.cs</p>
+
+<p>AMadeUpTypeThatOnlyHoldsFeaturesOfItsOwn_IsNotNamed</p>
+
+<pre><code>A rule that names any type with a member called Features
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Feed the rule a made-up declarer of the Portfolio-like Features once exempt and once not
+</code></pre>
+
+<pre><code>It is named when not exempt and not named when exempt
+</code></pre>
+
+<pre><code>The Portfolio and the model may keep using the member while everyone else is named
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest.cs</p>
+
+<p>AMadeUpDeclarerOfThePortfolioFeatures_IsNotNamedWhileItIsExemptAndIsNamedWhenItIsNot</p>
+
+<pre><code>An exemption that hides non-exempt readers, or no exemption at all
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

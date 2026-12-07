@@ -94,6 +94,18 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
+        public void AMadeUpAsyncReader_IsNamedWithTheTypeThatWroteTheAsyncMethod()
+        {
+            var failure = Assert.Throws<AssertionException>(() => AssertTheReadersAreExactly(FixtureUses.Value, [], []));
+
+            Assert.That(
+                failure!.Message,
+                Does.Contain($"{typeof(MadeUpAsyncReaderOfThePortfolioFeatures).FullName}.")
+                    .And.Contain($"uses {typeof(MadeUpPortfolioHoldingFeatures).FullName}.{nameof(MadeUpPortfolioHoldingFeatures.Features)}")
+                    .And.Not.Contain($"{typeof(MadeUpAsyncReaderOfThePortfolioFeatures).FullName}+<"));
+        }
+
+        [Test]
         public void AMadeUpQueryThatLoadsThePortfolioFeatures_FailsAndIsNamed()
         {
             var failure = Assert.Throws<AssertionException>(() => AssertTheReadersAreExactly(FixtureUses.Value, [], []));
@@ -226,6 +238,15 @@ namespace Lighthouse.Backend.Tests.Architecture.PortfolioFeaturesFixtures
     internal sealed class MadeUpReaderOfThePortfolioFeaturesInALambda
     {
         public Func<IEnumerable<MadeUpPortfolioHoldingFeatures>, int> CountFeatures { get; } = portfolios => portfolios.SelectMany(portfolio => portfolio.Features).Count();
+    }
+
+    internal sealed class MadeUpAsyncReaderOfThePortfolioFeatures
+    {
+        public async Task<int> CountFeaturesAsync(MadeUpPortfolioHoldingFeatures portfolio)
+        {
+            await Task.Yield();
+            return portfolio.Features.Count;
+        }
     }
 
     internal sealed class MadeUpQueryLoadingThePortfolioFeatures

@@ -288,6 +288,166 @@ A one-way comparison that ignores stale list entries, or an exemption that also 
 
 
 
+##### Covers
+
+P2
+
+```text
+Feed the rule a made-up reader of a Portfolio-like Features member written inside a lambda
+```
+
+```text
+The reader is named with the type that wrote the lambda, not the compiler-made nested type
+```
+
+```text
+The maintainer reads the real owner of a lambda reader
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest\.cs
+
+AMadeUpReaderInsideALambda\_IsNamedWithTheTypeThatWroteTheLambda
+
+```text
+A rule that skips compiler-made lambda types or names them by their nested name
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+Feed the rule a made-up async method that reads a Portfolio-like Features member
+```
+
+```text
+The reader is named with the type that wrote the async method, not its state machine
+```
+
+```text
+The maintainer reads the real owner of an async reader
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest\.cs
+
+AMadeUpAsyncReader\_IsNamedWithTheTypeThatWroteTheAsyncMethod
+
+```text
+A rule that skips async state machines or names them by their nested name
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+Feed the rule a made-up query that loads a Portfolio-like Features member through an expression
+```
+
+```text
+The query's type is named with the member
+```
+
+```text
+The maintainer sees a loading Include of the Features named as a reader
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest\.cs
+
+AMadeUpQueryThatLoadsThePortfolioFeatures\_FailsAndIsNamed
+
+```text
+A rule that follows only direct calls and ignores member handles in expressions
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+Feed the rule a made-up reader of another Portfolio-like member and a Delivery-like type with its own Features
+```
+
+```text
+Neither is named
+```
+
+```text
+The maintainer is not told about code that does not read the Portfolio's Features
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest\.cs
+
+AMadeUpTypeThatOnlyHoldsFeaturesOfItsOwn\_IsNotNamed
+
+```text
+A rule that names any type with a member called Features
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+Feed the rule a made-up declarer of the Portfolio-like Features once exempt and once not
+```
+
+```text
+It is named when not exempt and not named when exempt
+```
+
+```text
+The Portfolio and the model may keep using the member while everyone else is named
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest\.cs
+
+AMadeUpDeclarerOfThePortfolioFeatures\_IsNotNamedWhileItIsExemptAndIsNamedWhenItIsNot
+
+```text
+An exemption that hides non-exempt readers, or no exemption at all
+```
+
+###### Obligations
+
+
+
 ## Expectations
 
 ### Rows
