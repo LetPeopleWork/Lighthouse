@@ -1462,6 +1462,14 @@ Extend
 constructor gains IUnitReader; arrange and wiring only, assertions unchanged
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/UnitsOfTheTeams\.cs
+
+Create
+
+```text
+Shared Mock<IUnitReader> factory answering AllTeams, FindTeam and NamesOf from a team list, for the about 20 test sites where ForecastService and DependencyRefreshReporter now resolve teams only through IUnitReader
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FeatureWorkHoldsTheLeafUnitIdArchUnitTest\.cs
 
 #### Verification
@@ -2434,6 +2442,16 @@ Extend
 constructor gains IUnitReader; arrange and wiring only, assertions unchanged
 ```
 
+UnitsOfTheTeams
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/UnitsOfTheTeams\.cs\:1
+
+CreateNew
+
+```text
+The existing UnitRepositoryDoubles needs a team-repository mock per site; one IUnitReader double over a team list serves every site
+```
+
 ##### Impact
 
 test
@@ -3354,6 +3372,16 @@ Changed
 
 ```text
 constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/UnitsOfTheTeams\.cs\:1
+
+Changed
+
+```text
+Shared Mock<IUnitReader> factory answering AllTeams, FindTeam and NamesOf from a team list, for the about 20 test sites where ForecastService and DependencyRefreshReporter now resolve teams only through IUnitReader
 ```
 
 ##### Agreement

@@ -110,7 +110,7 @@
 "C": 1,
 "D": 7,
 "E": 5,
-"F": 230,
+"F": 232,
 "K": 6,
 "L": 4,
 "P": 5,
@@ -1036,6 +1036,12 @@
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs:1",
 "reason": "F228"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/UnitsOfTheTeams.cs:1",
+"reason": "F231"
 }
 ],
 "not_applicable": [
@@ -1596,6 +1602,12 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs:1",
 "reason": "F228",
 "symbol": "WorkItemServiceTestBuilder"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/UnitsOfTheTeams.cs:1",
+"reason": "F232",
+"symbol": "UnitsOfTheTeams"
 }
 ]
 },
@@ -2059,6 +2071,11 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs",
 "reason": "F228"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/UnitsOfTheTeams.cs",
+"reason": "F231"
 }
 ],
 "verification": [
@@ -3877,6 +3894,8 @@
 "F229": "passes UnitNames to the DTO it builds; arrange and wiring only, assertions unchanged",
 "F23": "Design D7 (feature B rows), D8 (schema: expected none, decided by NoPendingModelChangesTest), D9 (arrange edits only) and the B1-B5 slice rows of the S13 feature-delta are binding; feature B is recorded and implemented, not redesigned.",
 "F230": "constructor gains IUnitReader; passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged",
+"F231": "Shared Mock<IUnitReader> factory answering AllTeams, FindTeam and NamesOf from a team list, for the about 20 test sites where ForecastService and DependencyRefreshReporter now resolve teams only through IUnitReader",
+"F232": "The existing UnitRepositoryDoubles needs a team-repository mock per site; one IUnitReader double over a team list serves every site",
 "F24": "Maintainer 2026-12-05: feature B runs whatever the measured payoff; KPI 13 targets: 0 forecast rows on a Feature load and Portfolio load, warm median at least 20 percent lower on those loads.",
 "F25": "Maintainer 2026-12-05: rigor thorough for S2 (B2) and S4 (B4), standard for S1, S3, S5; S10 A (join tables pinned) shipped before B4, so removing Portfolio.Features renames no column.",
 "F26": "Sizes (25 files on Feature.Teams, 26 on Portfolio.Features) are re-checked at the start; before the oracle of each removal slice (S2, S4) the architect removes the navigation in a scratch worktree and declares every file that breaks as a target. The architect may re-cut slices within 5.",

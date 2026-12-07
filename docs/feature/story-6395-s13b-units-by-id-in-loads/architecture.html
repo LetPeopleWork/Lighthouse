@@ -1425,6 +1425,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>constructor gains IUnitReader; arrange and wiring only, assertions unchanged
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/UnitsOfTheTeams.cs</p>
+
+<p>Create</p>
+
+<pre><code>Shared Mock&lt;IUnitReader&gt; factory answering AllTeams, FindTeam and NamesOf from a team list, for the about 20 test sites where ForecastService and DependencyRefreshReporter now resolve teams only through IUnitReader
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureWorkHoldsTheLeafUnitIdArchUnitTest.cs</p>
 
 <h4>Verification</h4>
@@ -2301,6 +2308,15 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>constructor gains IUnitReader; arrange and wiring only, assertions unchanged
 </code></pre>
 
+<p>UnitsOfTheTeams</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/UnitsOfTheTeams.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>The existing UnitRepositoryDoubles needs a team-repository mock per site; one IUnitReader double over a team list serves every site
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>test</p>
@@ -3129,6 +3145,15 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Changed</p>
 
 <pre><code>constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/UnitsOfTheTeams.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Shared Mock&lt;IUnitReader&gt; factory answering AllTeams, FindTeam and NamesOf from a team list, for the about 20 test sites where ForecastService and DependencyRefreshReporter now resolve teams only through IUnitReader
 </code></pre>
 
 <h5>Agreement</h5>
