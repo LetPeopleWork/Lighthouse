@@ -1174,6 +1174,294 @@ Create
 Immutable value mapping leaf unit ids to names, returned by IUnitReader.NamesOf
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/BaselineSettingsDtoTest\.cs
+
+Extend
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/EstimationFieldDtoTest\.cs
+
+Extend
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/PortfolioDtoTest\.cs
+
+Extend
+
+```text
+passes UnitNames to PortfolioDto; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/PortfolioSettingDtoCompatibilityTest\.cs
+
+Extend
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/SettingsOwnerDtoRoundTripTest\.cs
+
+Extend
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/StateMappingDtoRoundTripTest\.cs
+
+Extend
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerArchiveTest\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerTest\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerUtcTest\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeatureListControllerTest\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeatureListRowsTest\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeaturesControllerTest\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Helpers\/PortfolioExtensionsTest\.cs
+
+Extend
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastRealityCheck\/RealityCheckWallClockProbe\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastedStartDates\/StartForecastWallClockProbe\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioControllerTest\.cs
+
+Extend
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DefaultFeatureSizing\/NewPortfolioStartingValueTest\.cs
+
+Extend
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/FeatureLevelSettingsInRecordsTest\.cs
+
+Extend
+
+```text
+passes UnitNames to the DTO it builds; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DependencySingleDecisionArchUnitTest\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastInputFingerprintAcrossProvidersTests\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastOnTheLaneIdentityOnPostgresTests\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastDrawCoordinatesTest\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceCrossTeamDependencyTest\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceDependencyTest\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceSchedulerTest\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceStartDayTest\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceTest\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/MultiTeamJointForecastTest\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/OnePortfolioForecast\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Domain\/ForecastRunThatCannotEndTest\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveryMetricValuesProjectorTest\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/Policies\/DeliveryMetricSnapshotRecordingHandlerTest\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DefaultFeatureSizingTest\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DependencyRefreshReporterTest\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/FeatureListServiceTest\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/WorkItemServiceTestBuilder\.cs
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FeatureWorkHoldsTheLeafUnitIdArchUnitTest\.cs
 
 #### Verification
@@ -1786,6 +2074,366 @@ CreateNew
 Immutable value mapping leaf unit ids to names, returned by IUnitReader.NamesOf
 ```
 
+BaselineSettingsDtoTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/BaselineSettingsDtoTest\.cs\:1
+
+Extend
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+EstimationFieldDtoTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/EstimationFieldDtoTest\.cs\:1
+
+Extend
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+PortfolioDtoTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/PortfolioDtoTest\.cs\:1
+
+Extend
+
+```text
+passes UnitNames to PortfolioDto; arrange and wiring only, assertions unchanged
+```
+
+PortfolioSettingDtoCompatibilityTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/PortfolioSettingDtoCompatibilityTest\.cs\:1
+
+Extend
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+SettingsOwnerDtoRoundTripTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/SettingsOwnerDtoRoundTripTest\.cs\:1
+
+Extend
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+StateMappingDtoRoundTripTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/StateMappingDtoRoundTripTest\.cs\:1
+
+Extend
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+DeliveriesControllerArchiveTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerArchiveTest\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+DeliveriesControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerTest\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+DeliveriesControllerUtcTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerUtcTest\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+FeatureListControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeatureListControllerTest\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+FeatureListRowsTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeatureListRowsTest\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+FeaturesControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeaturesControllerTest\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+PortfolioExtensionsTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Helpers\/PortfolioExtensionsTest\.cs\:1
+
+Extend
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+RealityCheckWallClockProbe
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastRealityCheck\/RealityCheckWallClockProbe\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+StartForecastWallClockProbe
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastedStartDates\/StartForecastWallClockProbe\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+PortfolioControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioControllerTest\.cs\:1
+
+Extend
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+NewPortfolioStartingValueTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DefaultFeatureSizing\/NewPortfolioStartingValueTest\.cs\:1
+
+Extend
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+FeatureLevelSettingsInRecordsTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/FeatureLevelSettingsInRecordsTest\.cs\:1
+
+Extend
+
+```text
+passes UnitNames to the DTO it builds; arrange and wiring only, assertions unchanged
+```
+
+DependencySingleDecisionArchUnitTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DependencySingleDecisionArchUnitTest\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+ForecastInputFingerprintAcrossProvidersTests
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastInputFingerprintAcrossProvidersTests\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+ForecastOnTheLaneIdentityOnPostgresTests
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastOnTheLaneIdentityOnPostgresTests\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+ForecastDrawCoordinatesTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastDrawCoordinatesTest\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+ForecastServiceCrossTeamDependencyTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceCrossTeamDependencyTest\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+ForecastServiceDependencyTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceDependencyTest\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+ForecastServiceSchedulerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceSchedulerTest\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+ForecastServiceStartDayTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceStartDayTest\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+ForecastServiceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceTest\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+MultiTeamJointForecastTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/MultiTeamJointForecastTest\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+OnePortfolioForecast
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/OnePortfolioForecast\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+ForecastRunThatCannotEndTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Domain\/ForecastRunThatCannotEndTest\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+DeliveryMetricValuesProjectorTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveryMetricValuesProjectorTest\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+DeliveryMetricSnapshotRecordingHandlerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/Policies\/DeliveryMetricSnapshotRecordingHandlerTest\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+DefaultFeatureSizingTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DefaultFeatureSizingTest\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+DependencyRefreshReporterTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DependencyRefreshReporterTest\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+FeatureListServiceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/FeatureListServiceTest\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+WorkItemServiceTestBuilder
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/WorkItemServiceTestBuilder\.cs\:1
+
+Extend
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
 ##### Impact
 
 test
@@ -2346,6 +2994,366 @@ Changed
 
 ```text
 Immutable value mapping leaf unit ids to names, returned by IUnitReader.NamesOf
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/BaselineSettingsDtoTest\.cs\:1
+
+Changed
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/EstimationFieldDtoTest\.cs\:1
+
+Changed
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/PortfolioDtoTest\.cs\:1
+
+Changed
+
+```text
+passes UnitNames to PortfolioDto; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/PortfolioSettingDtoCompatibilityTest\.cs\:1
+
+Changed
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/SettingsOwnerDtoRoundTripTest\.cs\:1
+
+Changed
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/StateMappingDtoRoundTripTest\.cs\:1
+
+Changed
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerArchiveTest\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerTest\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerUtcTest\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeatureListControllerTest\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeatureListRowsTest\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeaturesControllerTest\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Helpers\/PortfolioExtensionsTest\.cs\:1
+
+Changed
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastRealityCheck\/RealityCheckWallClockProbe\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastedStartDates\/StartForecastWallClockProbe\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioControllerTest\.cs\:1
+
+Changed
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DefaultFeatureSizing\/NewPortfolioStartingValueTest\.cs\:1
+
+Changed
+
+```text
+passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/FeatureLevelSettingsInRecordsTest\.cs\:1
+
+Changed
+
+```text
+passes UnitNames to the DTO it builds; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DependencySingleDecisionArchUnitTest\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastInputFingerprintAcrossProvidersTests\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastOnTheLaneIdentityOnPostgresTests\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastDrawCoordinatesTest\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceCrossTeamDependencyTest\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceDependencyTest\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceSchedulerTest\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceStartDayTest\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceTest\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/MultiTeamJointForecastTest\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/OnePortfolioForecast\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Domain\/ForecastRunThatCannotEndTest\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveryMetricValuesProjectorTest\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/Policies\/DeliveryMetricSnapshotRecordingHandlerTest\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DefaultFeatureSizingTest\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; passes UnitNames to PortfolioSettingDto; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DependencyRefreshReporterTest\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/FeatureListServiceTest\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/WorkItemServiceTestBuilder\.cs\:1
+
+Changed
+
+```text
+constructor gains IUnitReader; arrange and wiring only, assertions unchanged
 ```
 
 ##### Agreement
