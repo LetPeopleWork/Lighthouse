@@ -366,7 +366,7 @@ namespace Lighthouse.Backend.Tests.API
                 deliveryRuleServiceMock.Object,
                 rbacAdministrationServiceMock.Object,
                 deliveryMetricSnapshotRepositoryMock.Object,
-                new DeliveryMetricValuesProjector(blackoutPeriodServiceMock.Object, unitReaderMock.Object),
+                new DeliveryMetricValuesProjector(blackoutPeriodServiceMock.Object),
                 clock,
                 deliverySourceResolverMock.Object,
                 forecasts);

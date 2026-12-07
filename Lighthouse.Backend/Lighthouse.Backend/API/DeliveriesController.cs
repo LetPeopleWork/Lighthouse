@@ -396,7 +396,8 @@ namespace Lighthouse.Backend.API
         /// </summary>
         private async Task PinClosureRecord(Delivery delivery)
         {
-            var values = deliveryMetricValuesProjector.Project(delivery, await ForecastsOfTheFeaturesOf([delivery]), clock.Today);
+            var values = deliveryMetricValuesProjector.Project(delivery, await ForecastsOfTheFeaturesOf([delivery]), clock.Today,
+                units.NamesOf(Feature.LeafUnitIdsOf(delivery.Features)));
             var closureRecord = deliveryRepository.GetOrCreateClosureRecord(delivery.Id);
 
             closureRecord.ArchivedOn = delivery.ArchivedOn!.Value;

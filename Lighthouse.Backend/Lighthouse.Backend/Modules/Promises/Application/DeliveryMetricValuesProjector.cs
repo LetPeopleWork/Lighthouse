@@ -10,7 +10,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
     /// Reads a Delivery's numbers for a day. It asks nothing of what was recorded before, so a
     /// Delivery created and closed on the same day still has a complete record to keep.
     /// </summary>
-    public class DeliveryMetricValuesProjector(IBlackoutPeriodService blackoutPeriodService, IUnitReader unitReader)
+    public class DeliveryMetricValuesProjector(IBlackoutPeriodService blackoutPeriodService)
     {
         private const int CalendarHeadroomDays = 14;
 
@@ -29,12 +29,12 @@ namespace Lighthouse.Backend.Modules.Promises.Application
             return blackoutPeriodService.GetEffectiveBlackoutDays(windowStart, ForecastWindowEnd(deliveries, forecasts, windowStart));
         }
 
-        public DeliveryMetricValues Project(Delivery delivery, IReadOnlyDictionary<int, ItemForecast> forecasts, DateOnly today)
+        public DeliveryMetricValues Project(Delivery delivery, IReadOnlyDictionary<int, ItemForecast> forecasts, DateOnly today, UnitNames unitNames)
         {
-            return Project(delivery, forecasts, today, BlackoutPeriodsFor([delivery], forecasts, today));
+            return Project(delivery, forecasts, today, BlackoutPeriodsFor([delivery], forecasts, today), unitNames);
         }
 
-        public DeliveryMetricValues Project(Delivery delivery, IReadOnlyDictionary<int, ItemForecast> forecasts, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
+        public DeliveryMetricValues Project(Delivery delivery, IReadOnlyDictionary<int, ItemForecast> forecasts, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods, UnitNames unitNames)
         {
             var totalWork = delivery.Features.SelectMany(feature => feature.FeatureWork).Sum(work => work.TotalWorkItems);
             var remainingWork = delivery.Features.SelectMany(feature => feature.FeatureWork).Sum(work => work.RemainingWorkItems);
@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
 
             var metrics = delivery.CalculateMetrics(forecasts, today, blackoutPeriods, MetricPercentiles);
             var hasForecast = metrics.WhenDistribution.Count > 0;
-            var teamsWithoutForecast = unitReader.NamesOf(Feature.LeafUnitIdsOf(delivery.Features)).NamesOf(delivery.LeafUnitsWithoutForecast(forecasts));
+            var teamsWithoutForecast = unitNames.NamesOf(delivery.LeafUnitsWithoutForecast(forecasts));
 
             return new DeliveryMetricValues
             {

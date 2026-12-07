@@ -82,7 +82,7 @@ namespace Lighthouse.Backend.Tests.API
                 Mock.Of<IDeliveryRuleService>(),
                 rbacAdministrationService.Object,
                 deliveryMetricSnapshotRepository.Object,
-                new DeliveryMetricValuesProjector(Mock.Of<IBlackoutPeriodService>(), unitReader.Object),
+                new DeliveryMetricValuesProjector(Mock.Of<IBlackoutPeriodService>()),
                 TestToday.Clock,
                 Mock.Of<IDeliverySourceResolver>(),
                 forecasts);

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Modules.Promises.Application;
@@ -11,6 +12,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application.Policies
     public class DeliveryMetricSnapshotRecordingHandler(
         IDeliveryRepository deliveryRepository,
         IItemForecastReader forecastReader,
+        IUnitReader unitReader,
         IDeliveryMetricSnapshotRepository snapshotRepository,
         DeliveryMetricValuesProjector projector,
         ILighthouseClock clock,
@@ -30,9 +32,11 @@ namespace Lighthouse.Backend.Modules.Promises.Application.Policies
                 var today = clock.Today;
                 var blackoutPeriods = projector.BlackoutPeriodsFor(deliveries, forecasts, today);
 
+                var unitNames = unitReader.NamesOf(Feature.LeafUnitIdsOf(deliveries.SelectMany(delivery => delivery.Features)));
+
                 foreach (var delivery in deliveries)
                 {
-                    var values = projector.Project(delivery, forecasts, today, blackoutPeriods);
+                    var values = projector.Project(delivery, forecasts, today, blackoutPeriods, unitNames);
 
                     var snapshot = snapshotRepository.GetOrCreateForDay(delivery.Id, today);
                     snapshot.TargetDateAtSnapshot = values.TargetDate;

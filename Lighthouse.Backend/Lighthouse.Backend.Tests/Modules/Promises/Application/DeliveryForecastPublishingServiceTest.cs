@@ -87,7 +87,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             subject = new DeliveryForecastPublishingService(
                 connectorFactoryMock.Object,
                 rendererMock.Object,
-                new DeliveryMetricValuesProjector(blackoutPeriodServiceMock.Object, UnitsOfTheTeams.Of([])),
+                new DeliveryMetricValuesProjector(blackoutPeriodServiceMock.Object),
                 forecasts,
                 clock,
                 Mock.Of<ILogger<DeliveryForecastPublishingService>>());
