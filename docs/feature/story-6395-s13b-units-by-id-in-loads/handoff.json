@@ -1,9 +1,2449 @@
 {
 "counters": {
+"C": 1,
+"D": 6,
 "E": 5,
-"F": 62,
+"F": 183,
+"K": 6,
+"L": 4,
 "P": 5,
-"S": 5
+"S": 5,
+"T": 5,
+"Y": 4
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~FeatureWorkHoldsTheLeafUnitIdArchUnitTest",
+"id": "T1",
+"obligation": "F145",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureWorkHoldsTheLeafUnitIdArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~NoNavigationIntoAnotherContextsEntityArchUnitTest",
+"id": "T2",
+"obligation": "F146",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NoNavigationIntoAnotherContextsEntityArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest",
+"id": "T3",
+"obligation": "F147",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest",
+"id": "T4",
+"obligation": "F148",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~PortfolioFeaturesJoinWithoutANavigationTest",
+"id": "T5",
+"obligation": "F149",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/PortfolioFeaturesJoinWithoutANavigationTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F85",
+"driven_ports": [
+"F82",
+"F83",
+"F84"
+],
+"driving_port": "F81"
+},
+"claims": [
+{
+"admitted_input": "F113",
+"bypass": "F115",
+"constructor": "FeatureWork(int teamId, ...)",
+"consumer": "readers through IUnitReader and FeaturesOfPortfolio",
+"harm": "F112",
+"id": "C1",
+"owner": "Models",
+"proposition": "F111",
+"public_observation": "F114"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F119",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F118"
+},
+{
+"axis": "Inhabitation",
+"basis": "F121",
+"design": "Pass",
+"runtime": "Observed",
+"subject": "F120"
+},
+{
+"axis": "PublicReachability",
+"basis": "F122",
+"design": "Pass",
+"runtime": "Observed",
+"subject": "F120"
+},
+{
+"axis": "Liveness",
+"basis": "F124",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F123"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"text": "F69"
+},
+{
+"id": "K2",
+"text": "F70"
+},
+{
+"id": "K3",
+"text": "F23"
+},
+{
+"id": "K4",
+"text": "F24"
+},
+{
+"id": "K5",
+"text": "F25"
+},
+{
+"id": "K6",
+"text": "F27"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F63"
+},
+{
+"id": "D2",
+"text": "F64"
+},
+{
+"id": "D3",
+"text": "F65"
+},
+{
+"id": "D4",
+"text": "F66"
+},
+{
+"id": "D5",
+"text": "F67"
+},
+{
+"id": "D6",
+"text": "F68"
+}
+],
+"equality": [
+{
+"definition": "F92",
+"under": "behaviour"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "model",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:254",
+"reason": "F77"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "schema",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite",
+"reason": "F78"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "schema",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres",
+"reason": "F78"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "LighthouseAppContext",
+"statement": "F93",
+"treatment": {
+"cases": [
+"F94",
+"F95"
+],
+"kind": "Finite",
+"reason": "F96"
+}
+},
+{
+"id": "L2",
+"kind": "Refinement",
+"layer": "Application",
+"owner": "IUnitReader",
+"statement": "F97",
+"treatment": {
+"cases": [
+"F98",
+"F99",
+"F100"
+],
+"kind": "Finite",
+"reason": "F101"
+}
+},
+{
+"id": "L3",
+"kind": "Refinement",
+"layer": "Adapter",
+"owner": "FeatureRepository",
+"statement": "F102",
+"treatment": {
+"cases": [
+"F103",
+"F104",
+"F105"
+],
+"kind": "Finite",
+"reason": "F106"
+}
+},
+{
+"id": "L4",
+"kind": "Invariant",
+"layer": "Infrastructure",
+"owner": "ArchitectureTests",
+"statement": "F107",
+"treatment": {
+"cases": [
+"F108",
+"F109"
+],
+"kind": "Finite",
+"reason": "F110"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F79"
+},
+{
+"analysis": "agreement",
+"reason": "F80"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F87",
+"description": "F86",
+"result_type": "existing test assertions"
+},
+{
+"cannot_distinguish": "F89",
+"description": "F88",
+"result_type": "NoPendingModelChangesTest pass/fail per provider"
+},
+{
+"cannot_distinguish": "F91",
+"description": "F90",
+"result_type": "named offender list"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:10",
+"reason": "F71",
+"symbol": "IUnitReader"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureListReader.cs:15",
+"reason": "F72",
+"symbol": "FeaturesOfPortfolio"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/FeatureWork.cs:3",
+"reason": "F73",
+"symbol": "FeatureWork"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:5",
+"reason": "F74",
+"symbol": "Portfolio"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/DefaultSizeGuess.cs:1",
+"reason": "F75",
+"symbol": "PortfolioFeatures"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs:9",
+"reason": "F76",
+"symbol": "NavigationsIntoAnotherContext"
+}
+],
+"risks": [
+{
+"allowed": "F127",
+"forbidden": "F128",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "crafter",
+"preserved": "F126",
+"residue": "F129",
+"source": "F125"
+},
+{
+"allowed": "F132",
+"forbidden": "F133",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "crafter",
+"preserved": "F131",
+"residue": "F134",
+"source": "F130"
+},
+{
+"allowed": "F137",
+"forbidden": "F138",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "crafter",
+"preserved": "F136",
+"residue": "F139",
+"source": "F135"
+},
+{
+"allowed": "F142",
+"forbidden": "F143",
+"id": "Y4",
+"kind": "Bypass",
+"owner": "acceptance-designer",
+"preserved": "F141",
+"residue": "F144",
+"source": "F140"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "Models",
+"state": "F116"
+},
+{
+"kind": "Excluded",
+"owner": "LighthouseAppContext",
+"state": "F117"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureWorkHoldsTheLeafUnitIdArchUnitTest.cs",
+"public_oracle": {
+"expected": "F153",
+"falsifier": "F154",
+"stimulus": "F152"
+},
+"records": {
+"impact": [
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveriesControllerIntegrationTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/ForecastWallClockProbe.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/SharedClockBaselineFixture.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FetchShapingPropertyGuardTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/PortfolioTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureOrderingPolicyChangedForecastTriggerHandlerTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandlerTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioRepositoryTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs:1",
+"reason": "F156"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:1",
+"reason": "F156"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:1",
+"reason": "F156"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:1",
+"reason": "F156"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:1",
+"reason": "F156"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
+"reason": "F156"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ItemForecast.cs:1",
+"reason": "F156"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1",
+"reason": "F156"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:1",
+"reason": "F156"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Dependencies/DependencyRefreshReporter.cs:1",
+"reason": "F156"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
+"reason": "F156"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs:1",
+"reason": "F156"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F157"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveriesControllerIntegrationTest.cs:1",
+"reason": "F155",
+"symbol": "DeliveriesControllerIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/ForecastWallClockProbe.cs:1",
+"reason": "F155",
+"symbol": "ForecastWallClockProbe"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/SharedClockBaselineFixture.cs:1",
+"reason": "F155",
+"symbol": "SharedClockBaselineFixture"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FetchShapingPropertyGuardTest.cs:1",
+"reason": "F155",
+"symbol": "FetchShapingPropertyGuardTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/PortfolioTest.cs:1",
+"reason": "F155",
+"symbol": "PortfolioTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs:1",
+"reason": "F155",
+"symbol": "ForecastUpdaterTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureOrderingPolicyChangedForecastTriggerHandlerTest.cs:1",
+"reason": "F155",
+"symbol": "FeatureOrderingPolicyChangedForecastTriggerHandlerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandlerTest.cs:1",
+"reason": "F155",
+"symbol": "FeatureRankChangedForecastTriggerHandlerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs:1",
+"reason": "F155",
+"symbol": "WorkItemServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs:1",
+"reason": "F155",
+"symbol": "PortfolioCatalogueReaderRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioRepositoryTest.cs:1",
+"reason": "F155",
+"symbol": "PortfolioRepositoryTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs:1",
+"reason": "F156",
+"symbol": "DtoExtensions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:1",
+"reason": "F156",
+"symbol": "FeatureDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:1",
+"reason": "F156",
+"symbol": "TeamExtensions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:1",
+"reason": "F156",
+"symbol": "PortfolioController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:1",
+"reason": "F156",
+"symbol": "PortfoliosController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
+"reason": "F156",
+"symbol": "LighthouseAppContext"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ItemForecast.cs:1",
+"reason": "F156",
+"symbol": "ItemForecast"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1",
+"reason": "F156",
+"symbol": "Portfolio"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:1",
+"reason": "F156",
+"symbol": "ForecastService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Dependencies/DependencyRefreshReporter.cs:1",
+"reason": "F156",
+"symbol": "DependencyRefreshReporter"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
+"reason": "F156",
+"symbol": "WorkItemService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs:1",
+"reason": "F156",
+"symbol": "FeatureListActiveWork"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveriesControllerIntegrationTest.cs",
+"reason": "F150"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/ForecastWallClockProbe.cs",
+"reason": "F150"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/SharedClockBaselineFixture.cs",
+"reason": "F150"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FetchShapingPropertyGuardTest.cs",
+"reason": "F150"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/PortfolioTest.cs",
+"reason": "F150"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs",
+"reason": "F150"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureOrderingPolicyChangedForecastTriggerHandlerTest.cs",
+"reason": "F150"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandlerTest.cs",
+"reason": "F150"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs",
+"reason": "F150"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs",
+"reason": "F150"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioRepositoryTest.cs",
+"reason": "F150"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs",
+"reason": "F151"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs",
+"reason": "F151"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs",
+"reason": "F151"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs",
+"reason": "F151"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs",
+"reason": "F151"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs",
+"reason": "F151"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ItemForecast.cs",
+"reason": "F151"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs",
+"reason": "F151"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs",
+"reason": "F151"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Dependencies/DependencyRefreshReporter.cs",
+"reason": "F151"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs",
+"reason": "F151"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs",
+"reason": "F151"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~FeatureWorkHoldsTheLeafUnitIdArchUnitTest"
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest.cs",
+"public_oracle": {
+"expected": "F162",
+"falsifier": "F163",
+"stimulus": "F161"
+},
+"records": {
+"impact": [
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryReadStabilityIntegrationTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureListParityOnPostgresTests.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PortfolioMetricsReadsParityOnBothProvidersTests.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TeamMetricsReadsParityOnBothProvidersTests.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/DeliveryCompletionForecastTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceStartDayTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureGraphReaderRelationalTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureListReaderRelationalTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeaturesWithReferenceIdsRelationalTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastGatherReaderRelationalTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
+"reason": "F159"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:1",
+"reason": "F159"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/FeatureWork.cs:1",
+"reason": "F159"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs:1",
+"reason": "F159"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
+"reason": "F159"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1",
+"reason": "F159"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs:1",
+"reason": "F160"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F157"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs:1",
+"reason": "F164",
+"symbol": "DeliveryWithLikelihoodDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs:1",
+"reason": "F164",
+"symbol": "DeliveriesControllerArchiveTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:1",
+"reason": "F164",
+"symbol": "DeliveriesControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryReadStabilityIntegrationTest.cs:1",
+"reason": "F164",
+"symbol": "ArchivedDeliveryReadStabilityIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs:1",
+"reason": "F164",
+"symbol": "DeliveryArchiveClosurePinIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureListParityOnPostgresTests.cs:1",
+"reason": "F164",
+"symbol": "FeatureListParityOnPostgresTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PortfolioMetricsReadsParityOnBothProvidersTests.cs:1",
+"reason": "F164",
+"symbol": "PortfolioMetricsReadsParityOnBothProvidersTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TeamMetricsReadsParityOnBothProvidersTests.cs:1",
+"reason": "F164",
+"symbol": "TeamMetricsReadsParityOnBothProvidersTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/DeliveryCompletionForecastTest.cs:1",
+"reason": "F164",
+"symbol": "DeliveryCompletionForecastTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceStartDayTest.cs:1",
+"reason": "F164",
+"symbol": "ForecastServiceStartDayTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs:1",
+"reason": "F164",
+"symbol": "DefaultFeatureSizingOverrideStatesTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:1",
+"reason": "F164",
+"symbol": "DefaultFeatureSizingTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs:1",
+"reason": "F164",
+"symbol": "ZeroDefaultFeatureSizeTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureGraphReaderRelationalTest.cs:1",
+"reason": "F164",
+"symbol": "FeatureGraphReaderRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureListReaderRelationalTest.cs:1",
+"reason": "F164",
+"symbol": "FeatureListReaderRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeaturesWithReferenceIdsRelationalTest.cs:1",
+"reason": "F164",
+"symbol": "FeaturesWithReferenceIdsRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastGatherReaderRelationalTest.cs:1",
+"reason": "F164",
+"symbol": "ForecastGatherReaderRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
+"reason": "F159",
+"symbol": "LighthouseAppContext"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:1",
+"reason": "F159",
+"symbol": "Feature"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/FeatureWork.cs:1",
+"reason": "F159",
+"symbol": "FeatureWork"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs:1",
+"reason": "F159",
+"symbol": "DeliveryRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
+"reason": "F159",
+"symbol": "FeatureRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1",
+"reason": "F159",
+"symbol": "PortfolioRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs:1",
+"reason": "F160",
+"symbol": "NavigationsIntoAnotherContext"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryReadStabilityIntegrationTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureListParityOnPostgresTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PortfolioMetricsReadsParityOnBothProvidersTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TeamMetricsReadsParityOnBothProvidersTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/DeliveryCompletionForecastTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceStartDayTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureGraphReaderRelationalTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureListReaderRelationalTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeaturesWithReferenceIdsRelationalTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastGatherReaderRelationalTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs",
+"reason": "F159"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs",
+"reason": "F159"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/FeatureWork.cs",
+"reason": "F159"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs",
+"reason": "F159"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs",
+"reason": "F159"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs",
+"reason": "F159"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs",
+"reason": "F160"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest|FullyQualifiedName~NoNavigationIntoAnotherContextsEntityArchUnitTest|FullyQualifiedName~NoPendingModelChangesTest|FullyQualifiedName~FastWithManyFeatures"
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest.cs",
+"public_oracle": {
+"expected": "F179",
+"falsifier": "F180",
+"stimulus": "F152"
+},
+"records": {
+"impact": [
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/PortfolioDtoTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioControllerTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamControllerTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamsControllerTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureSourceCapabilityArchUnitTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FetchShapingPropertyGuardTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/BlackoutForecastShiftWriteBackTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.BeyondTheHorizon.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryRuleServiceTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceResolverTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyRefreshReporterTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/PortfolioUpdaterTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioRepositoryTest.cs:1",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs:1",
+"reason": "F181"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:1",
+"reason": "F181"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:1",
+"reason": "F181"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:1",
+"reason": "F181"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1",
+"reason": "F181"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs:1",
+"reason": "F181"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs:1",
+"reason": "F181"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryRuleService.cs:1",
+"reason": "F181"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliverySourceResolver.cs:1",
+"reason": "F181"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Dependencies/DependencyRefreshReporter.cs:1",
+"reason": "F181"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
+"reason": "F181"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:1",
+"reason": "F181"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/PortfolioFeatures.cs:1",
+"reason": "F183"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F157"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/PortfolioDtoTest.cs:1",
+"reason": "F155",
+"symbol": "PortfolioDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:1",
+"reason": "F155",
+"symbol": "DeliveriesControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs:1",
+"reason": "F155",
+"symbol": "DeliveryRulesControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioControllerTest.cs:1",
+"reason": "F155",
+"symbol": "PortfolioControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs:1",
+"reason": "F155",
+"symbol": "PortfoliosControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamControllerTest.cs:1",
+"reason": "F155",
+"symbol": "TeamControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamsControllerTest.cs:1",
+"reason": "F155",
+"symbol": "TeamsControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureSourceCapabilityArchUnitTest.cs:1",
+"reason": "F155",
+"symbol": "FeatureSourceCapabilityArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FetchShapingPropertyGuardTest.cs:1",
+"reason": "F155",
+"symbol": "FetchShapingPropertyGuardTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs:1",
+"reason": "F155",
+"symbol": "ForecastUpdaterTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/BlackoutForecastShiftWriteBackTest.cs:1",
+"reason": "F155",
+"symbol": "BlackoutForecastShiftWriteBackTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.BeyondTheHorizon.cs:1",
+"reason": "F155",
+"symbol": "WriteBackTriggerServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs:1",
+"reason": "F155",
+"symbol": "WriteBackTriggerServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs:1",
+"reason": "F155",
+"symbol": "WriteBackTriggerServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryRuleServiceTest.cs:1",
+"reason": "F155",
+"symbol": "DeliveryRuleServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceResolverTest.cs:1",
+"reason": "F155",
+"symbol": "DeliverySourceResolverTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs:1",
+"reason": "F155",
+"symbol": "DefaultFeatureSizingOverrideStatesTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:1",
+"reason": "F155",
+"symbol": "DefaultFeatureSizingTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyRefreshReporterTest.cs:1",
+"reason": "F155",
+"symbol": "DependencyRefreshReporterTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs:1",
+"reason": "F155",
+"symbol": "WorkItemServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs:1",
+"reason": "F155",
+"symbol": "ZeroDefaultFeatureSizeTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/PortfolioUpdaterTest.cs:1",
+"reason": "F155",
+"symbol": "PortfolioUpdaterTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioRepositoryTest.cs:1",
+"reason": "F155",
+"symbol": "PortfolioRepositoryTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs:1",
+"reason": "F181",
+"symbol": "PortfolioDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:1",
+"reason": "F181",
+"symbol": "DeliveriesController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:1",
+"reason": "F181",
+"symbol": "DeliveryRulesController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:1",
+"reason": "F181",
+"symbol": "TeamExtensions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1",
+"reason": "F181",
+"symbol": "Portfolio"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs:1",
+"reason": "F181",
+"symbol": "ForecastUpdater"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs:1",
+"reason": "F181",
+"symbol": "WriteBackTriggerService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryRuleService.cs:1",
+"reason": "F181",
+"symbol": "DeliveryRuleService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliverySourceResolver.cs:1",
+"reason": "F181",
+"symbol": "DeliverySourceResolver"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Dependencies/DependencyRefreshReporter.cs:1",
+"reason": "F181",
+"symbol": "DependencyRefreshReporter"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
+"reason": "F181",
+"symbol": "WorkItemService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:1",
+"reason": "F181",
+"symbol": "PortfolioUpdater"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/PortfolioFeatures.cs:1",
+"reason": "F182",
+"symbol": "PortfolioFeatures"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/PortfolioDtoTest.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioControllerTest.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamControllerTest.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamsControllerTest.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureSourceCapabilityArchUnitTest.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FetchShapingPropertyGuardTest.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/BlackoutForecastShiftWriteBackTest.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.BeyondTheHorizon.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryRuleServiceTest.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceResolverTest.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyRefreshReporterTest.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/PortfolioUpdaterTest.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioRepositoryTest.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs",
+"reason": "F177"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs",
+"reason": "F177"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs",
+"reason": "F177"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs",
+"reason": "F177"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs",
+"reason": "F177"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs",
+"reason": "F177"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs",
+"reason": "F177"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryRuleService.cs",
+"reason": "F177"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliverySourceResolver.cs",
+"reason": "F177"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Dependencies/DependencyRefreshReporter.cs",
+"reason": "F177"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs",
+"reason": "F177"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs",
+"reason": "F177"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/PortfolioFeatures.cs",
+"reason": "F178"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest|FullyQualifiedName~FastWithManyFeatures|FullyQualifiedName~PortfolioCatalogueReaderRelationalTest"
+]
+},
+"S4": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/PortfolioFeaturesJoinWithoutANavigationTest.cs",
+"public_oracle": {
+"expected": "F173",
+"falsifier": "F174",
+"stimulus": "F172"
+},
+"records": {
+"impact": [
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryReadStabilityIntegrationTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveriesControllerIntegrationTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryFeatureSelectionScopeIntegrationTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/Slice00OneForecastPerBatchScenarios.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/FastWithManyFeaturesAcceptanceTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/Slice05LighterRoundsScenarios.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/Slice06SizeWarningInTheLogScenarios.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/FasterUpdatesAcceptanceTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ParentFromIssueLinks/Slice02ParentFromLinkSpecifications.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioDeleteSerialisationTests.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/QuietWriteBack/QuietWriteBackAcceptanceTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TeamDeletionIntegrationTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/ForecastRoundsKeepTheirRefreshLogEntryTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/CycleTimeOutliersWireContractTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/LighterRoundsOnPostgresTests.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandlerTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/TeamDataRefreshedGoldTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeletionTests.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs:1",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
+"reason": "F175"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1",
+"reason": "F175"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1",
+"reason": "F175"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs:1",
+"reason": "F171"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F157"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs:1",
+"reason": "F164",
+"symbol": "FeatureHasNoChildWorkItemsYetTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryReadStabilityIntegrationTest.cs:1",
+"reason": "F164",
+"symbol": "ArchivedDeliveryReadStabilityIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveriesControllerIntegrationTest.cs:1",
+"reason": "F164",
+"symbol": "DeliveriesControllerIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs:1",
+"reason": "F164",
+"symbol": "DeliveryArchiveClosurePinIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryFeatureSelectionScopeIntegrationTest.cs:1",
+"reason": "F164",
+"symbol": "DeliveryFeatureSelectionScopeIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/Slice00OneForecastPerBatchScenarios.cs:1",
+"reason": "F164",
+"symbol": "Slice00OneForecastPerBatchScenarios"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/FastWithManyFeaturesAcceptanceTest.cs:1",
+"reason": "F164",
+"symbol": "FastWithManyFeaturesAcceptanceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs:1",
+"reason": "F164",
+"symbol": "MovedRoutesLoadForecastRowsOnceScenarios"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/Slice05LighterRoundsScenarios.cs:1",
+"reason": "F164",
+"symbol": "Slice05LighterRoundsScenarios"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/Slice06SizeWarningInTheLogScenarios.cs:1",
+"reason": "F164",
+"symbol": "Slice06SizeWarningInTheLogScenarios"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/FasterUpdatesAcceptanceTest.cs:1",
+"reason": "F164",
+"symbol": "FasterUpdatesAcceptanceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ParentFromIssueLinks/Slice02ParentFromLinkSpecifications.cs:32",
+"reason": "F164",
+"symbol": "Slice02ParentFromLinkTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioDeleteSerialisationTests.cs:1",
+"reason": "F164",
+"symbol": "PortfolioDeleteSerialisationTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/QuietWriteBack/QuietWriteBackAcceptanceTest.cs:1",
+"reason": "F164",
+"symbol": "QuietWriteBackAcceptanceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs:1",
+"reason": "F164",
+"symbol": "RecurringBlackoutRulesWriteBackIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TeamDeletionIntegrationTest.cs:1",
+"reason": "F164",
+"symbol": "TeamDeletionIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/ForecastRoundsKeepTheirRefreshLogEntryTest.cs:1",
+"reason": "F164",
+"symbol": "ForecastRoundsKeepTheirRefreshLogEntryTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs:1",
+"reason": "F164",
+"symbol": "FeatureLevelSettingsInRecordsTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs:1",
+"reason": "F164",
+"symbol": "LeafCapacityInForecastingTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs:1",
+"reason": "F164",
+"symbol": "OneRefreshPerUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:1",
+"reason": "F164",
+"symbol": "UnitNumbersRecorder"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/CycleTimeOutliersWireContractTest.cs:1",
+"reason": "F164",
+"symbol": "CycleTimeOutliersWireContractTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/LighterRoundsOnPostgresTests.cs:1",
+"reason": "F164",
+"symbol": "LighterRoundsOnPostgresTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs:1",
+"reason": "F164",
+"symbol": "ItemForecastReaderRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandlerTest.cs:1",
+"reason": "F164",
+"symbol": "FeatureRankChangedForecastTriggerHandlerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/TeamDataRefreshedGoldTest.cs:1",
+"reason": "F164",
+"symbol": "TeamDataRefreshedGoldTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeletionTests.cs:1",
+"reason": "F164",
+"symbol": "DeletionTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs:1",
+"reason": "F164",
+"symbol": "PortfolioCatalogueReaderRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
+"reason": "F175",
+"symbol": "LighthouseAppContext"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1",
+"reason": "F175",
+"symbol": "Portfolio"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1",
+"reason": "F175",
+"symbol": "PortfolioRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs:1",
+"reason": "F171",
+"symbol": "NavigationsIntoAnotherContext"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryReadStabilityIntegrationTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveriesControllerIntegrationTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryFeatureSelectionScopeIntegrationTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/Slice00OneForecastPerBatchScenarios.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/FastWithManyFeaturesAcceptanceTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/Slice05LighterRoundsScenarios.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/Slice06SizeWarningInTheLogScenarios.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/FasterUpdatesAcceptanceTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ParentFromIssueLinks/Slice02ParentFromLinkSpecifications.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioDeleteSerialisationTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/QuietWriteBack/QuietWriteBackAcceptanceTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TeamDeletionIntegrationTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/ForecastRoundsKeepTheirRefreshLogEntryTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/CycleTimeOutliersWireContractTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/LighterRoundsOnPostgresTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandlerTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/TeamDataRefreshedGoldTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeletionTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs",
+"reason": "F170"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs",
+"reason": "F170"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs",
+"reason": "F170"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs",
+"reason": "F171"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~PortfolioFeaturesJoinWithoutANavigationTest|FullyQualifiedName~NoNavigationIntoAnotherContextsEntityArchUnitTest|FullyQualifiedName~NoPendingModelChangesTest|FullyQualifiedName~FastWithManyFeatures"
+]
+},
+"S5": {
+"oracle": "docs/feature/story-6395-s13-aggregate-boundaries-in-persistence/design/kpi13-measurements.md",
+"public_oracle": {
+"expected": "F166",
+"falsifier": "F167",
+"stimulus": "F165"
+},
+"records": {
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F157"
+},
+{
+"analysis": "reuse",
+"reason": "F168"
+},
+{
+"analysis": "impact",
+"reason": "F169"
+}
+]
+},
+"verification": [
+"grep -n B5 docs/feature/story-6395-s13-aggregate-boundaries-in-persistence/design/kpi13-measurements.md"
+]
+}
+}
 },
 "expectations": {
 "rows": [
@@ -51,13 +2491,97 @@
 },
 "facts": {
 "F1": "Story #6395 S13 feature B: Work Items' loads refer to units by id. FeatureWork holds the leaf unit id only (FeatureWork.Team and the Feature.Teams computed from it go; names come through IUnitReader), and Portfolio.Features goes (one-sided many-to-many, join table unchanged; readers ask Work Items' FeaturesOfPortfolio and Portfolio's rules over its Features move to Work Items), per the DESIGN record docs/feature/story-6395-s13-aggregate-boundaries-in-persistence/feature-delta.md (nwdes feature B, rows B1-B5).",
+"F100": "Feature with work for several units",
+"F101": "finite cases already pinned by the unchanged reader and DTO tests",
+"F102": "FeaturesOfPortfolio returns exactly the Features Portfolio.Features held for the same join rows",
+"F103": "portfolio with no features",
+"F104": "feature in two portfolios",
+"F105": "portfolio with many features (FastWithManyFeatures)",
+"F106": "pinned by PortfolioCatalogueReaderRelationalTest and parity tests, unchanged",
+"F107": "The IL ratchet lists equal the measured offenders both ways and only shrink",
+"F108": "unlisted offender named",
+"F109": "listed offender gone named",
 "F11": "this feature is done",
+"F110": "made-up offenders per list position",
+"F111": "After S2 FeatureWork has no Team navigation and Feature no Teams property; after S4 Portfolio has no Features navigation",
+"F112": "Loading a Feature or Portfolio drags another context's graph and couples the aggregates",
+"F113": "FeatureWork rows with TeamId; FeaturePortfolio join rows",
+"F114": "IL ratchets and NoNavigationIntoAnotherContextsEntityArchUnitTest",
+"F115": "reflection or string Include by name; checked by the rule reading the EF model",
+"F116": "FeatureWork row with a TeamId whose Team exists",
+"F117": "FeatureWork row with a TeamId of a deleted Team (FK cascade deletes it)",
+"F118": "navigations removed",
+"F119": "IL ratchets plus rule (c) both-ways lists; schema by NoPendingModelChangesTest",
+"F120": "unit and Feature reads",
+"F121": "IUnitReader.FindTeam and FeaturesOfPortfolio exist and are used in production today",
+"F122": "existing API and reader tests reach both ports",
+"F123": "feature B",
+"F124": "not applicable: no retry, scheduling or waiting step changes",
+"F125": "Assumption: every reader of the navigations is a compile-time reference",
+"F126": "responses unchanged",
+"F127": "a name-based Include fails at runtime in a test",
+"F128": "a silent null Team in a DTO",
+"F129": "string or reflection access; covered by rule (c) reading the EF model and the reader tests",
 "F13": "The measured payoff for units is on record",
+"F130": "Assumption: dropping the include does not add per-row queries",
+"F131": "one batched read per route",
+"F132": "one extra IUnitReader read per request",
+"F133": "N+1 reads per Feature",
+"F134": "observed by FastWithManyFeatures classes and KPI 13 after-run",
+"F135": "Assumption: dropping a navigation does not rename the join columns",
+"F136": "FeaturePortfolio columns PortfoliosId, FeaturesId",
+"F137": "snapshot text change only",
+"F138": "pending migration",
+"F139": "S10 A pinned the columns; NoPendingModelChangesTest decides",
 "F14": "the KPI 13 baseline copy and its measurement method",
+"F140": "Second stressor set: InMemory provider cascades only tracked rows; tests that seeded FeatureWork through Team graph",
+"F141": "assertions unchanged",
+"F142": "arrange edits per D9",
+"F143": "changed expected values",
+"F144": "tests relying on database cascade move to relational SQLite",
+"F145": "Users of FeatureWork.Team, Feature.Teams, Portfolio.Teams: empty",
+"F146": "No navigation into another context beyond the list",
+"F147": "Production users of Portfolio.Features: empty",
+"F148": "FeatureWork has no Team navigation; TeamId FK keeps column, constraint, unique index and cascade",
+"F149": "Portfolio has no Features navigation; FeaturePortfolio keeps PortfoliosId and FeaturesId with cascade",
 "F15": "the last slice is done",
+"F150": "test of a reader that moves to the leaf unit id; wiring and arrange only, assertions unchanged",
+"F151": "reader moves to the leaf unit id; names and Teams through IUnitReader",
+"F152": "Run the IL rule over the compiled backend",
+"F153": "No type reads FeatureWork.Team, Feature.Teams or Portfolio.Teams; the inline list is empty and compared both ways; a made-up offender per position is named",
+"F154": "Any production reader still calling feature.Teams fails the rule naming Type.Member",
+"F155": "Test of a moved reader; wiring and arrange only, assertions unchanged",
+"F156": "Reader moves to the leaf unit id; names and Teams through IUnitReader",
+"F157": "Touched model and service files each hold one type (FeatureWork, Feature, Portfolio, the services); LighthouseAppContext holds one type; no file of several types is touched",
+"F158": "arrange through the navigation (D9)",
+"F159": "FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped",
 "F16": "the after-run for the unit side and the Portfolio load is recorded in the KPI 13 measurements, and the catalogue entries for these two navigations are closed",
+"F160": "S10 rule list loses Feature.Teams and FeatureWork.Team",
+"F161": "Build the EF model of LighthouseAppContext without a connection (SQLite and Postgres options) and read the FeatureWork entity type",
+"F162": "FeatureWork has no navigation to Team and Feature no Teams member; the FK on TeamId to Team keeps column TeamId, required, principal key Team.Id, DeleteBehavior.Cascade, and the unique index (FeatureId, TeamId)",
+"F163": "Today FeatureWork.Team is a navigation: the test is RED; a re-mapping that drops the FK, renames the column or changes the cascade also fails it",
+"F164": "Arrange through the navigation (D9)",
+"F165": "Maintainer reads kpi13-measurements.md",
+"F166": "Unit side and Portfolio load after-run on a fresh baseline copy recorded; catalogue entries closed",
+"F167": "Missing after-run row",
+"F168": "S5 changes no code: KPI 13 after-run and catalogue entries are documents",
+"F169": "No code target",
 "F17": "FeatureWork holds the leaf unit id only; FeatureWork.Team and the Feature.Teams computed from it are removed, with the FeatureWork-to-Team includes at the 6 load sites; unit names come through IUnitReader.",
+"F170": "Portfolio.Features removed; join re-mapped with HasMany(f => f.Portfolios).WithMany(), columns pinned, includes dropped",
+"F171": "S10 rule list loses Portfolio.Features",
+"F172": "Build the EF model without a connection and read the Portfolio entity type and the FeaturePortfolio join entity",
+"F173": "Portfolio has no Features navigation; Feature.Portfolios remains; FeaturePortfolio keeps columns PortfoliosId and FeaturesId, both FKs cascading",
+"F174": "Today Portfolio.Features is a skip navigation: RED; a dropped navigation that renames a join column or changes a cascade also fails it",
+"F175": "Portfolio.Features removed; join re-mapped with pinned columns, includes dropped",
+"F176": "test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged",
+"F177": "reader moves to FeaturesOfPortfolio",
+"F178": "Work Items owner of Portfolio's rules over its Features",
+"F179": "No production type reads Portfolio.Features except its EF mapping; the inline list is empty and compared both ways; a made-up offender per list position is named; behaviour tests unchanged",
 "F18": "Portfolio.Features is removed (one-sided many-to-many, join table unchanged); readers ask Work Items' FeaturesOfPortfolio; Portfolio's rules over its Features move to Work Items.",
+"F180": "WorkItemService still reading portfolio.Features fails the rule naming it; RED today with 12 production readers",
+"F181": "Reader moves to FeaturesOfPortfolio",
+"F182": "No Work Items type holds a Portfolio's Features; DefaultSizeGuess owns only the size-guess settings",
+"F183": "New Work Items owner of Portfolio's rules over its Features",
 "F19": "Ratchet rules FeatureWorkHoldsTheLeafUnitIdArchUnitTest and UnitsDoNotNavigateToTheirItemsArchUnitTest with inline lists compared both ways; the after-run for KPI 13 on the unit side and the Portfolio load; catalogue entries closed.",
 "F20": "Nothing user-visible changes: no API route, DTO shape, response, E2E, schema, foreign key, cascade, event or snapshot value changes, so no UI sketch or loading look is owed.",
 "F21": "Feature A's forecast work (ItemForecast, forecast navigations) is done and out of this feature.",
@@ -100,8 +2624,45 @@
 "F60": "A list can shrink while the navigation survives under another name, and a rule cannot prove that nothing else reaches the removed edges.",
 "F61": "The after-run for the unit side and the Portfolio load is on record in the KPI 13 measurements using the baseline's method, and the catalogue entries for these two navigations are closed.",
 "F62": "A recorded number does not show it was measured the same way as the baseline or that load really dropped; closed entries do not show the navigation is gone.",
+"F63": "Paradigm object_oriented, ports-and-adapters. Feature B is recorded from the closed S13 DESIGN (D7 feature B rows, D8, D9, slices B1-B5 = nwdes S1-S5), not redesigned. FeatureWork (Work Items) keeps TeamId, the leaf unit id; unit names and Team objects come through IUnitReader (Modules/OrganisationSetup/Contracts). Readers of a Portfolio's Features ask IFeatureListReader.FeaturesOfPortfolio (FeatureRepository). Each removed navigation is re-mapped navigation-less in LighthouseAppContext (HasOne<Team>().WithMany().HasForeignKey(fw => fw.TeamId), Cascade; the FeaturePortfolio UsingEntity keeps its pinned PortfoliosId/FeaturesId columns with HasMany(f => f.Portfolios).WithMany()).",
+"F64": "Owners. FeatureWork (Models/FeatureWork.cs) holds TeamId only. Portfolio's rules over its Features (GetFeaturesToExtrapolate, GetFeaturesToOverrideWithDefaultSize, the leaf unit ids it derives, UpdateFeatures) move to a new Work Items first-class collection PortfolioFeatures in Modules/WorkItems/Domain, built from the InfersDefaultFeatureSize answer and the Features FeaturesOfPortfolio returns; WorkItemService, PortfolioUpdater and WriteBackTriggerService build it. Portfolio.Teams (computed through FeatureWork.Team) becomes the leaf unit ids in S1 (ids from FeatureWork.TeamId; Team objects through IUnitReader), and moves into PortfolioFeatures in S3.",
+"F65": "Cross-layer algebra. Domain: a Feature's work is a set of (TeamId, remaining, total); observations are the same counts and leaf unit ids as today. Application/ports: FeaturesOfPortfolio returns exactly the Features the Portfolio's join rows name, untracked, ordered by the feature ordering; IUnitReader.FindTeam answers a Team or null. Adapter: EF mapping keeps every table, column, FK, unique index (FeatureId, TeamId) and cascade; loads drop the FeatureWork-to-Team and Portfolio-to-Features includes. Infrastructure: no new effect, retry or failure path; a unit id IUnitReader no longer finds is skipped exactly as a null Team is today.",
+"F66": "Claim-to-checker. No formal model: B adds no state machine, concurrency, retry or crash window; it removes navigations and includes. The S13 Quint model refresh-forecast-writes.qnt covers forecast rows only (feature A). Schema equivalence is decided by NoPendingModelChangesTest on both providers (D8); load equivalence by the existing relational reader tests and the FastWithManyFeatures classes; reference removal by the IL ratchets. TLA+ and Agda not needed. Liveness not applicable: no retry or scheduling step changes.",
+"F67": "Re-size on 2026-12-07 (HEAD 2426e5dfc), measured by marking the three properties [Obsolete] in a scratch worktree and building the solution with tests (every compile-time reference reported as CS0618; equivalent to the removal's compile errors). FeatureWork.Team plus Feature.Teams: 30 files, 46 sites (11 production, 19 test); Portfolio.Teams (computed from them): 18 files (7 production, 11 test); Portfolio.Features: 65 files, 208 sites (14 production, 51 test). Design estimate was 25 and 26 files by grep. Lists: /home/benjamin/.cache/nwdes/story-6395-s13b/scratch-B2-errors.txt, /home/benjamin/.cache/nwdes/story-6395-s13b/scratch-B4-errors.txt, /home/benjamin/.cache/nwdes/story-6395-s13b/scratch-PT-errors.txt. Slice targets follow: readers move in S1/S3, removals and D9 arrange edits in S2/S4.",
+"F68": "Ratchets, one rule per law. S1 lands the IL rule FeatureWorkHoldsTheLeafUnitIdArchUnitTest: production users of FeatureWork.Team, Feature.Teams and Portfolio.Teams, inline list compared both ways, empty at S1 close. S3 lands the IL rule PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest: production users of Portfolio.Features (and of Portfolio's leaf unit ids, if still computed from it), inline list compared both ways, empty at S3 close. Navigation existence stays owned by the S10 rule NoNavigationIntoAnotherContextsEntityArchUnitTest: its list NavigationsIntoAnotherContext.cs is a craft target that loses Feature.Teams and FeatureWork.Team in S2 and Portfolio.Features in S4 (a removal without the shrink, or a shrink without the removal, fails it). S2 and S4 each get their own EF model oracle (fast lane, no host): the navigation is gone while the FK or join table is unchanged. No UnitsDoNotNavigateToTheirItemsArchUnitTest: Team.WorkItems was already removed by S10 feature A.",
+"F69": "Behaviour-free: no API route, DTO shape, response, E2E, event or snapshot value change; no table, column, FK, cascade, unique index or join-table column change; NoPendingModelChangesTest green and unmodified on both providers after every mapping edit (build the migration projects first). Existing tests stay green unmodified apart from moved tests and D9 arrange edits. No architecture rule or list is loosened. No new input bounds: B validates no stored input.",
 "F7": "each slice of this feature is done",
-"F8": "they stay green unmodified apart from arrange edits and moved tests, no table, column, foreign key, cascade or join table column changes, and no architecture rule or list is loosened"
+"F70": "Test rules: Lighthouse test-writing skill wins over nWave defaults; one oracle file per slice; IL ratchets read compiled IL with inline lists compared both ways and made-up offenders in a fixture namespace; load-changing slices run every class under API/Integration/FastWithManyFeatures plus the relational reader tests of the changed loads. New tests start no host.",
+"F71": "Already the port for unit names and Teams by id",
+"F72": "Already reads a Portfolio's Features through the join",
+"F73": "Keeps TeamId; loses the Team navigation",
+"F74": "Loses Features and its rules over them",
+"F75": "DefaultSizeGuess owns the size guess settings, not a Portfolio's Feature set; no Work Items type holds a Portfolio's Features",
+"F76": "Rule (c) owns navigation existence; B shrinks its list",
+"F77": "Navigation-less re-mapping, same column and cascade",
+"F78": "No pending model change expected (D8)",
+"F79": "No parties change apart: all producers and consumers of the changed members are in one deployable and change in the same commit; wire DTOs are unchanged and pinned by existing DTO and wire-contract tests",
+"F8": "they stay green unmodified apart from arrange edits and moved tests, no table, column, foreign key, cascade or join table column changes, and no architecture rule or list is loosened",
+"F80": "No shared contract changes shape: API, DTO, events, snapshot values and schema are unchanged; the removed members are in-process model members whose every consumer is listed in the slice targets",
+"F81": "Application services and repositories that load Features and Portfolios (WorkItemService, ForecastService, PortfolioUpdater, WriteBackTriggerService, FeatureRepository, PortfolioRepository, DeliveryRepository) and the IL architecture rules over the compiled backend",
+"F82": "IUnitReader (Organisation)",
+"F83": "IFeatureListReader.FeaturesOfPortfolio (Work Items)",
+"F84": "EF Core LighthouseAppContext (SQLite, Postgres)",
+"F85": "Work Items refers to Organisation units by id and asks IUnitReader; Organisation (Portfolio, Team) holds no navigation into Work Items rows; the adapters depend on the models, never the reverse",
+"F86": "Every API, DTO, reader and E2E response for Features and Portfolios before and after each slice",
+"F87": "SQL shape and row counts, observed only by FastWithManyFeatures and KPI 13",
+"F88": "EF model diff between the code model and the latest migration snapshot",
+"F89": "navigation presence, which the IL ratchets observe",
+"F90": "Compiled IL references to FeatureWork.Team, Feature.Teams, Portfolio.Teams and Portfolio.Features, and EF navigations into another context",
+"F91": "reflection or string-based access by name",
+"F92": "Two candidates are equal when every existing API, DTO, reader, event and snapshot test gives the same result and NoPendingModelChangesTest reports no change on both providers",
+"F93": "Each removed navigation is re-mapped navigation-less with the same column, constraint, unique index and delete behaviour, so the EF model has no pending change on SQLite and Postgres",
+"F94": "SQLite: NoPendingModelChangesTest",
+"F95": "Postgres: NoPendingModelChangesTest",
+"F96": "two providers, a closed set",
+"F97": "Resolving a leaf unit id through IUnitReader gives the same Team, name or skip as the removed FeatureWork.Team navigation gave for the same rows",
+"F98": "unit exists",
+"F99": "unit deleted (cascade removed the work row)"
 },
 "product": {
 "decisions": [

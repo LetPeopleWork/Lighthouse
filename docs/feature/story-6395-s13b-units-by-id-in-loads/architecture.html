@@ -156,13 +156,4085 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Paradigm</h2>
 
-<p>None.</p>
+<p>object_oriented</p>
 
 <h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Paradigm object_oriented, ports-and-adapters. Feature B is recorded from the closed S13 DESIGN (D7 feature B rows, D8, D9, slices B1-B5 = nwdes S1-S5), not redesigned. FeatureWork (Work Items) keeps TeamId, the leaf unit id; unit names and Team objects come through IUnitReader (Modules/OrganisationSetup/Contracts). Readers of a Portfolio&#x27;s Features ask IFeatureListReader.FeaturesOfPortfolio (FeatureRepository). Each removed navigation is re-mapped navigation-less in LighthouseAppContext (HasOne&lt;Team&gt;().WithMany().HasForeignKey(fw =&gt; fw.TeamId), Cascade; the FeaturePortfolio UsingEntity keeps its pinned PortfoliosId/FeaturesId columns with HasMany(f =&gt; f.Portfolios).WithMany()).
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>Owners. FeatureWork (Models/FeatureWork.cs) holds TeamId only. Portfolio&#x27;s rules over its Features (GetFeaturesToExtrapolate, GetFeaturesToOverrideWithDefaultSize, the leaf unit ids it derives, UpdateFeatures) move to a new Work Items first-class collection PortfolioFeatures in Modules/WorkItems/Domain, built from the InfersDefaultFeatureSize answer and the Features FeaturesOfPortfolio returns; WorkItemService, PortfolioUpdater and WriteBackTriggerService build it. Portfolio.Teams (computed through FeatureWork.Team) becomes the leaf unit ids in S1 (ids from FeatureWork.TeamId; Team objects through IUnitReader), and moves into PortfolioFeatures in S3.
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>Cross-layer algebra. Domain: a Feature&#x27;s work is a set of (TeamId, remaining, total); observations are the same counts and leaf unit ids as today. Application/ports: FeaturesOfPortfolio returns exactly the Features the Portfolio&#x27;s join rows name, untracked, ordered by the feature ordering; IUnitReader.FindTeam answers a Team or null. Adapter: EF mapping keeps every table, column, FK, unique index (FeatureId, TeamId) and cascade; loads drop the FeatureWork-to-Team and Portfolio-to-Features includes. Infrastructure: no new effect, retry or failure path; a unit id IUnitReader no longer finds is skipped exactly as a null Team is today.
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>Claim-to-checker. No formal model: B adds no state machine, concurrency, retry or crash window; it removes navigations and includes. The S13 Quint model refresh-forecast-writes.qnt covers forecast rows only (feature A). Schema equivalence is decided by NoPendingModelChangesTest on both providers (D8); load equivalence by the existing relational reader tests and the FastWithManyFeatures classes; reference removal by the IL ratchets. TLA+ and Agda not needed. Liveness not applicable: no retry or scheduling step changes.
+</code></pre>
+
+<h4>D5</h4>
+
+<pre><code>Re-size on 2026-12-07 (HEAD 2426e5dfc), measured by marking the three properties [Obsolete] in a scratch worktree and building the solution with tests (every compile-time reference reported as CS0618; equivalent to the removal&#x27;s compile errors). FeatureWork.Team plus Feature.Teams: 30 files, 46 sites (11 production, 19 test); Portfolio.Teams (computed from them): 18 files (7 production, 11 test); Portfolio.Features: 65 files, 208 sites (14 production, 51 test). Design estimate was 25 and 26 files by grep. Lists: /home/benjamin/.cache/nwdes/story-6395-s13b/scratch-B2-errors.txt, /home/benjamin/.cache/nwdes/story-6395-s13b/scratch-B4-errors.txt, /home/benjamin/.cache/nwdes/story-6395-s13b/scratch-PT-errors.txt. Slice targets follow: readers move in S1/S3, removals and D9 arrange edits in S2/S4.
+</code></pre>
+
+<h4>D6</h4>
+
+<pre><code>Ratchets, one rule per law. S1 lands the IL rule FeatureWorkHoldsTheLeafUnitIdArchUnitTest: production users of FeatureWork.Team, Feature.Teams and Portfolio.Teams, inline list compared both ways, empty at S1 close. S3 lands the IL rule PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest: production users of Portfolio.Features (and of Portfolio&#x27;s leaf unit ids, if still computed from it), inline list compared both ways, empty at S3 close. Navigation existence stays owned by the S10 rule NoNavigationIntoAnotherContextsEntityArchUnitTest: its list NavigationsIntoAnotherContext.cs is a craft target that loses Feature.Teams and FeatureWork.Team in S2 and Portfolio.Features in S4 (a removal without the shrink, or a shrink without the removal, fails it). S2 and S4 each get their own EF model oracle (fast lane, no host): the navigation is gone while the FK or join table is unchanged. No UnitsDoNotNavigateToTheirItemsArchUnitTest: Team.WorkItems was already removed by S10 feature A.
+</code></pre>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>Behaviour-free: no API route, DTO shape, response, E2E, event or snapshot value change; no table, column, FK, cascade, unique index or join-table column change; NoPendingModelChangesTest green and unmodified on both providers after every mapping edit (build the migration projects first). Existing tests stay green unmodified apart from moved tests and D9 arrange edits. No architecture rule or list is loosened. No new input bounds: B validates no stored input.
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>Test rules: Lighthouse test-writing skill wins over nWave defaults; one oracle file per slice; IL ratchets read compiled IL with inline lists compared both ways and made-up offenders in a fixture namespace; load-changing slices run every class under API/Integration/FastWithManyFeatures plus the relational reader tests of the changed loads. New tests start no host.
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>Design D7 (feature B rows), D8 (schema: expected none, decided by NoPendingModelChangesTest), D9 (arrange edits only) and the B1-B5 slice rows of the S13 feature-delta are binding; feature B is recorded and implemented, not redesigned.
+</code></pre>
+
+<h4>K4</h4>
+
+<pre><code>Maintainer 2026-12-05: feature B runs whatever the measured payoff; KPI 13 targets: 0 forecast rows on a Feature load and Portfolio load, warm median at least 20 percent lower on those loads.
+</code></pre>
+
+<h4>K5</h4>
+
+<pre><code>Maintainer 2026-12-05: rigor thorough for S2 (B2) and S4 (B4), standard for S1, S3, S5; S10 A (join tables pinned) shipped before B4, so removing Portfolio.Features renames no column.
+</code></pre>
+
+<h4>K6</h4>
+
+<pre><code>Where S10 A&#x27;s cross-context navigation rule already lists a removed edge, B removes the entry from that list instead of adding its own rule (one rule per law).
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>IUnitReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:10</p>
+
+<p>Reuse</p>
+
+<pre><code>Already the port for unit names and Teams by id
+</code></pre>
+
+<p>FeaturesOfPortfolio</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureListReader.cs:15</p>
+
+<p>Reuse</p>
+
+<pre><code>Already reads a Portfolio&#x27;s Features through the join
+</code></pre>
+
+<p>FeatureWork</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/FeatureWork.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>Keeps TeamId; loses the Team navigation
+</code></pre>
+
+<p>Portfolio</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:5</p>
+
+<p>Extend</p>
+
+<pre><code>Loses Features and its rules over them
+</code></pre>
+
+<p>PortfolioFeatures</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/DefaultSizeGuess.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>DefaultSizeGuess owns the size guess settings, not a Portfolio&#x27;s Feature set; no Work Items type holds a Portfolio&#x27;s Features
+</code></pre>
+
+<p>NavigationsIntoAnotherContext</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>Rule (c) owns navigation existence; B shrinks its list
+</code></pre>
+
+<h3>Impact</h3>
+
+<p>model</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:254</p>
+
+<p>Changed</p>
+
+<pre><code>Navigation-less re-mapping, same column and cascade
+</code></pre>
+
+<p>schema</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>No pending model change expected (D8)
+</code></pre>
+
+<p>schema</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>No pending model change expected (D8)
+</code></pre>
+
+<h3>Agreement</h3>
+
+<p>None.</p>
+
+<h3>Not applicable</h3>
+
+<p>contract_tests</p>
+
+<pre><code>No parties change apart: all producers and consumers of the changed members are in one deployable and change in the same commit; wire DTOs are unchanged and pinned by existing DTO and wire-contract tests
+</code></pre>
+
+<p>agreement</p>
+
+<pre><code>No shared contract changes shape: API, DTO, events, snapshot values and schema are unchanged; the removed members are in-process model members whose every consumer is listed in the slice targets
+</code></pre>
+
+<h3>Boundaries</h3>
+
+<pre><code>Application services and repositories that load Features and Portfolios (WorkItemService, ForecastService, PortfolioUpdater, WriteBackTriggerService, FeatureRepository, PortfolioRepository, DeliveryRepository) and the IL architecture rules over the compiled backend
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>IUnitReader (Organisation)
+</code></pre>
+
+<pre><code>IFeatureListReader.FeaturesOfPortfolio (Work Items)
+</code></pre>
+
+<pre><code>EF Core LighthouseAppContext (SQLite, Postgres)
+</code></pre>
+
+<pre><code>Work Items refers to Organisation units by id and asks IUnitReader; Organisation (Portfolio, Team) holds no navigation into Work Items rows; the adapters depend on the models, never the reverse
+</code></pre>
+
+<h4>Failures</h4>
+
+<p>None.</p>
+
+<h3>Observations</h3>
+
+<pre><code>Every API, DTO, reader and E2E response for Features and Portfolios before and after each slice
+</code></pre>
+
+<p>existing test assertions</p>
+
+<pre><code>SQL shape and row counts, observed only by FastWithManyFeatures and KPI 13
+</code></pre>
+
+<pre><code>EF model diff between the code model and the latest migration snapshot
+</code></pre>
+
+<p>NoPendingModelChangesTest pass/fail per provider</p>
+
+<pre><code>navigation presence, which the IL ratchets observe
+</code></pre>
+
+<pre><code>Compiled IL references to FeatureWork.Team, Feature.Teams, Portfolio.Teams and Portfolio.Features, and EF navigations into another context
+</code></pre>
+
+<p>named offender list</p>
+
+<pre><code>reflection or string-based access by name
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>behaviour</p>
+
+<pre><code>Two candidates are equal when every existing API, DTO, reader, event and snapshot test gives the same result and NoPendingModelChangesTest reports no change on both providers
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>None.</p>
+
+<h3>Laws</h3>
+
+<h4>L1</h4>
+
+<pre><code>Each removed navigation is re-mapped navigation-less with the same column, constraint, unique index and delete behaviour, so the EF model has no pending change on SQLite and Postgres
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>LighthouseAppContext</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>SQLite: NoPendingModelChangesTest
+</code></pre>
+
+<pre><code>Postgres: NoPendingModelChangesTest
+</code></pre>
+
+<pre><code>two providers, a closed set
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L2</h4>
+
+<pre><code>Resolving a leaf unit id through IUnitReader gives the same Team, name or skip as the removed FeatureWork.Team navigation gave for the same rows
+</code></pre>
+
+<p>Refinement</p>
+
+<p>Application</p>
+
+<p>IUnitReader</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>unit exists
+</code></pre>
+
+<pre><code>unit deleted (cascade removed the work row)
+</code></pre>
+
+<pre><code>Feature with work for several units
+</code></pre>
+
+<pre><code>finite cases already pinned by the unchanged reader and DTO tests
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L3</h4>
+
+<pre><code>FeaturesOfPortfolio returns exactly the Features Portfolio.Features held for the same join rows
+</code></pre>
+
+<p>Refinement</p>
+
+<p>Adapter</p>
+
+<p>FeatureRepository</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>portfolio with no features
+</code></pre>
+
+<pre><code>feature in two portfolios
+</code></pre>
+
+<pre><code>portfolio with many features (FastWithManyFeatures)
+</code></pre>
+
+<pre><code>pinned by PortfolioCatalogueReaderRelationalTest and parity tests, unchanged
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L4</h4>
+
+<pre><code>The IL ratchet lists equal the measured offenders both ways and only shrink
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Infrastructure</p>
+
+<p>ArchitectureTests</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>unlisted offender named
+</code></pre>
+
+<pre><code>listed offender gone named
+</code></pre>
+
+<pre><code>made-up offenders per list position
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<h4>C1</h4>
+
+<pre><code>After S2 FeatureWork has no Team navigation and Feature no Teams property; after S4 Portfolio has no Features navigation
+</code></pre>
+
+<pre><code>Loading a Feature or Portfolio drags another context&#x27;s graph and couples the aggregates
+</code></pre>
+
+<p>Models</p>
+
+<pre><code>FeatureWork rows with TeamId; FeaturePortfolio join rows
+</code></pre>
+
+<p>FeatureWork(int teamId, ...)</p>
+
+<p>readers through IUnitReader and FeaturesOfPortfolio</p>
+
+<pre><code>IL ratchets and NoNavigationIntoAnotherContextsEntityArchUnitTest
+</code></pre>
+
+<pre><code>reflection or string Include by name; checked by the rule reading the EF model
+</code></pre>
+
+<h3>States</h3>
+
+<p>Admitted</p>
+
+<pre><code>FeatureWork row with a TeamId whose Team exists
+</code></pre>
+
+<p>Models</p>
+
+<p>Excluded</p>
+
+<pre><code>FeatureWork row with a TeamId of a deleted Team (FK cascade deletes it)
+</code></pre>
+
+<p>LighthouseAppContext</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<pre><code>navigations removed
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>IL ratchets plus rule (c) both-ways lists; schema by NoPendingModelChangesTest
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>unit and Feature reads
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>Observed</p>
+
+<pre><code>IUnitReader.FindTeam and FeaturesOfPortfolio exist and are used in production today
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>unit and Feature reads
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>Observed</p>
+
+<pre><code>existing API and reader tests reach both ports
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>feature B
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>not applicable: no retry, scheduling or waiting step changes
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: every reader of the navigations is a compile-time reference
+</code></pre>
+
+<pre><code>responses unchanged
+</code></pre>
+
+<pre><code>a name-based Include fails at runtime in a test
+</code></pre>
+
+<pre><code>a silent null Team in a DTO
+</code></pre>
+
+<pre><code>string or reflection access; covered by rule (c) reading the EF model and the reader tests
+</code></pre>
+
+<p>crafter</p>
+
+<h4>Y2</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: dropping the include does not add per-row queries
+</code></pre>
+
+<pre><code>one batched read per route
+</code></pre>
+
+<pre><code>one extra IUnitReader read per request
+</code></pre>
+
+<pre><code>N+1 reads per Feature
+</code></pre>
+
+<pre><code>observed by FastWithManyFeatures classes and KPI 13 after-run
+</code></pre>
+
+<p>crafter</p>
+
+<h4>Y3</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: dropping a navigation does not rename the join columns
+</code></pre>
+
+<pre><code>FeaturePortfolio columns PortfoliosId, FeaturesId
+</code></pre>
+
+<pre><code>snapshot text change only
+</code></pre>
+
+<pre><code>pending migration
+</code></pre>
+
+<pre><code>S10 A pinned the columns; NoPendingModelChangesTest decides
+</code></pre>
+
+<p>crafter</p>
+
+<h4>Y4</h4>
+
+<p>Bypass</p>
+
+<pre><code>Second stressor set: InMemory provider cascades only tracked rows; tests that seeded FeatureWork through Team graph
+</code></pre>
+
+<pre><code>assertions unchanged
+</code></pre>
+
+<pre><code>arrange edits per D9
+</code></pre>
+
+<pre><code>changed expected values
+</code></pre>
+
+<pre><code>tests relying on database cascade move to relational SQLite
+</code></pre>
+
+<p>acceptance-designer</p>
+
+<h3>Architectural tests</h3>
+
+<h4>T1</h4>
+
+<pre><code>Users of FeatureWork.Team, Feature.Teams, Portfolio.Teams: empty
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureWorkHoldsTheLeafUnitIdArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~FeatureWorkHoldsTheLeafUnitIdArchUnitTest
+</code></pre>
+
+<h4>T2</h4>
+
+<pre><code>No navigation into another context beyond the list
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NoNavigationIntoAnotherContextsEntityArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~NoNavigationIntoAnotherContextsEntityArchUnitTest
+</code></pre>
+
+<h4>T3</h4>
+
+<pre><code>Production users of Portfolio.Features: empty
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest
+</code></pre>
+
+<h4>T4</h4>
+
+<pre><code>FeatureWork has no Team navigation; TeamId FK keeps column, constraint, unique index and cascade
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest
+</code></pre>
+
+<h4>T5</h4>
+
+<pre><code>Portfolio has no Features navigation; FeaturePortfolio keeps PortfoliosId and FeaturesId with cascade
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/PortfolioFeaturesJoinWithoutANavigationTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~PortfolioFeaturesJoinWithoutANavigationTest
+</code></pre>
+
+<h3>Contract tests</h3>
 
 <p>None.</p>
 
 <h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveriesControllerIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to the leaf unit id; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/ForecastWallClockProbe.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to the leaf unit id; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/SharedClockBaselineFixture.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to the leaf unit id; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FetchShapingPropertyGuardTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to the leaf unit id; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/PortfolioTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to the leaf unit id; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to the leaf unit id; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureOrderingPolicyChangedForecastTriggerHandlerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to the leaf unit id; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandlerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to the leaf unit id; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to the leaf unit id; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to the leaf unit id; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioRepositoryTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to the leaf unit id; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ItemForecast.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Dependencies/DependencyRefreshReporter.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureWorkHoldsTheLeafUnitIdArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~FeatureWorkHoldsTheLeafUnitIdArchUnitTest
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Run the IL rule over the compiled backend
+</code></pre>
+
+<pre><code>No type reads FeatureWork.Team, Feature.Teams or Portfolio.Teams; the inline list is empty and compared both ways; a made-up offender per position is named
+</code></pre>
+
+<pre><code>Any production reader still calling feature.Teams fails the rule naming Type.Member
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>None.</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>DeliveriesControllerIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveriesControllerIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>ForecastWallClockProbe</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/ForecastWallClockProbe.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>SharedClockBaselineFixture</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/SharedClockBaselineFixture.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>FetchShapingPropertyGuardTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FetchShapingPropertyGuardTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>PortfolioTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/PortfolioTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>ForecastUpdaterTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>FeatureOrderingPolicyChangedForecastTriggerHandlerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureOrderingPolicyChangedForecastTriggerHandlerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>FeatureRankChangedForecastTriggerHandlerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandlerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>WorkItemServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>PortfolioCatalogueReaderRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>PortfolioRepositoryTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioRepositoryTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>DtoExtensions</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>FeatureDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>TeamExtensions</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>PortfolioController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>PortfoliosController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>LighthouseAppContext</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>ItemForecast</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ItemForecast.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>Portfolio</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>ForecastService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>DependencyRefreshReporter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Dependencies/DependencyRefreshReporter.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>WorkItemService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>FeatureListActiveWork</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveriesControllerIntegrationTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/ForecastWallClockProbe.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/SharedClockBaselineFixture.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FetchShapingPropertyGuardTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/PortfolioTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureOrderingPolicyChangedForecastTriggerHandlerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandlerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioRepositoryTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DtoExtensions.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ItemForecast.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Dependencies/DependencyRefreshReporter.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListActiveWork.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to the leaf unit id; names and Teams through IUnitReader
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Touched model and service files each hold one type (FeatureWork, Feature, Portfolio, the services); LighthouseAppContext holds one type; no file of several types is touched
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryReadStabilityIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureListParityOnPostgresTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PortfolioMetricsReadsParityOnBothProvidersTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TeamMetricsReadsParityOnBothProvidersTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/DeliveryCompletionForecastTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceStartDayTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureGraphReaderRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureListReaderRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeaturesWithReferenceIdsRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastGatherReaderRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs</p>
+
+<p>Extend</p>
+
+<pre><code>FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs</p>
+
+<p>Extend</p>
+
+<pre><code>FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/FeatureWork.cs</p>
+
+<p>Extend</p>
+
+<pre><code>FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S10 rule list loses Feature.Teams and FeatureWork.Team
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest|FullyQualifiedName~NoNavigationIntoAnotherContextsEntityArchUnitTest|FullyQualifiedName~NoPendingModelChangesTest|FullyQualifiedName~FastWithManyFeatures
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Build the EF model of LighthouseAppContext without a connection (SQLite and Postgres options) and read the FeatureWork entity type
+</code></pre>
+
+<pre><code>FeatureWork has no navigation to Team and Feature no Teams member; the FK on TeamId to Team keeps column TeamId, required, principal key Team.Id, DeleteBehavior.Cascade, and the unique index (FeatureId, TeamId)
+</code></pre>
+
+<pre><code>Today FeatureWork.Team is a navigation: the test is RED; a re-mapping that drops the FK, renames the column or changes the cascade also fails it
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>None.</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>DeliveryWithLikelihoodDtoTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>DeliveriesControllerArchiveTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>DeliveriesControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>ArchivedDeliveryReadStabilityIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryReadStabilityIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>DeliveryArchiveClosurePinIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>FeatureListParityOnPostgresTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureListParityOnPostgresTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>PortfolioMetricsReadsParityOnBothProvidersTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PortfolioMetricsReadsParityOnBothProvidersTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>TeamMetricsReadsParityOnBothProvidersTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TeamMetricsReadsParityOnBothProvidersTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>DeliveryCompletionForecastTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/DeliveryCompletionForecastTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>ForecastServiceStartDayTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceStartDayTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>DefaultFeatureSizingOverrideStatesTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>DefaultFeatureSizingTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>ZeroDefaultFeatureSizeTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>FeatureGraphReaderRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureGraphReaderRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>FeatureListReaderRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureListReaderRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>FeaturesWithReferenceIdsRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeaturesWithReferenceIdsRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>ForecastGatherReaderRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastGatherReaderRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>LighthouseAppContext</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+</code></pre>
+
+<p>Feature</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+</code></pre>
+
+<p>FeatureWork</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/FeatureWork.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+</code></pre>
+
+<p>DeliveryRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+</code></pre>
+
+<p>FeatureRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+</code></pre>
+
+<p>PortfolioRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+</code></pre>
+
+<p>NavigationsIntoAnotherContext</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S10 rule list loses Feature.Teams and FeatureWork.Team
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryReadStabilityIntegrationTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureListParityOnPostgresTests.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PortfolioMetricsReadsParityOnBothProvidersTests.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TeamMetricsReadsParityOnBothProvidersTests.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/DeliveryCompletionForecastTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceStartDayTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureGraphReaderRelationalTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureListReaderRelationalTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeaturesWithReferenceIdsRelationalTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastGatherReaderRelationalTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/FeatureWork.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>FeatureWork.Team and Feature.Teams removed; FK re-mapped navigation-less, includes dropped
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S10 rule list loses Feature.Teams and FeatureWork.Team
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Touched model and service files each hold one type (FeatureWork, Feature, Portfolio, the services); LighthouseAppContext holds one type; no file of several types is touched
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/PortfolioDtoTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamsControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureSourceCapabilityArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FetchShapingPropertyGuardTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/BlackoutForecastShiftWriteBackTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.BeyondTheHorizon.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryRuleServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceResolverTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyRefreshReporterTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/PortfolioUpdaterTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioRepositoryTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test of a reader that moves to FeaturesOfPortfolio; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryRuleService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliverySourceResolver.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Dependencies/DependencyRefreshReporter.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs</p>
+
+<p>Extend</p>
+
+<pre><code>reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/PortfolioFeatures.cs</p>
+
+<p>Create</p>
+
+<pre><code>Work Items owner of Portfolio&#x27;s rules over its Features
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest|FullyQualifiedName~FastWithManyFeatures|FullyQualifiedName~PortfolioCatalogueReaderRelationalTest
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Run the IL rule over the compiled backend
+</code></pre>
+
+<pre><code>No production type reads Portfolio.Features except its EF mapping; the inline list is empty and compared both ways; a made-up offender per list position is named; behaviour tests unchanged
+</code></pre>
+
+<pre><code>WorkItemService still reading portfolio.Features fails the rule naming it; RED today with 12 production readers
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>None.</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>PortfolioDtoTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/PortfolioDtoTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>DeliveriesControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>DeliveryRulesControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>PortfolioControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioControllerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>PortfoliosControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>TeamControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamControllerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>TeamsControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamsControllerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>FeatureSourceCapabilityArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureSourceCapabilityArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>FetchShapingPropertyGuardTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FetchShapingPropertyGuardTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>ForecastUpdaterTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>BlackoutForecastShiftWriteBackTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/BlackoutForecastShiftWriteBackTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>WriteBackTriggerServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.BeyondTheHorizon.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>WriteBackTriggerServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>WriteBackTriggerServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>DeliveryRuleServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryRuleServiceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>DeliverySourceResolverTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceResolverTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>DefaultFeatureSizingOverrideStatesTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>DefaultFeatureSizingTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>DependencyRefreshReporterTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyRefreshReporterTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>WorkItemServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>ZeroDefaultFeatureSizeTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>PortfolioUpdaterTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/PortfolioUpdaterTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>PortfolioRepositoryTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioRepositoryTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>PortfolioDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>DeliveriesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>DeliveryRulesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>TeamExtensions</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>Portfolio</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>ForecastUpdater</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>WriteBackTriggerService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>DeliveryRuleService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryRuleService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>DeliverySourceResolver</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliverySourceResolver.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>DependencyRefreshReporter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Dependencies/DependencyRefreshReporter.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>WorkItemService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>PortfolioUpdater</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>PortfolioFeatures</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/PortfolioFeatures.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No Work Items type holds a Portfolio&#x27;s Features; DefaultSizeGuess owns only the size-guess settings
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/PortfolioDtoTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioControllerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamControllerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamsControllerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureSourceCapabilityArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FetchShapingPropertyGuardTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/BlackoutForecastShiftWriteBackTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.BeyondTheHorizon.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.StartDates.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryRuleServiceTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceResolverTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyRefreshReporterTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/PortfolioUpdaterTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioRepositoryTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Test of a moved reader; wiring and arrange only, assertions unchanged
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryRuleService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliverySourceResolver.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Dependencies/DependencyRefreshReporter.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reader moves to FeaturesOfPortfolio
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/PortfolioFeatures.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New Work Items owner of Portfolio&#x27;s rules over its Features
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Touched model and service files each hold one type (FeatureWork, Feature, Portfolio, the services); LighthouseAppContext holds one type; no file of several types is touched
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S4</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryReadStabilityIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveriesControllerIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryFeatureSelectionScopeIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/Slice00OneForecastPerBatchScenarios.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/FastWithManyFeaturesAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/Slice05LighterRoundsScenarios.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/Slice06SizeWarningInTheLogScenarios.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/FasterUpdatesAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ParentFromIssueLinks/Slice02ParentFromLinkSpecifications.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioDeleteSerialisationTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/QuietWriteBack/QuietWriteBackAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TeamDeletionIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/ForecastRoundsKeepTheirRefreshLogEntryTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/CycleTimeOutliersWireContractTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/LighterRoundsOnPostgresTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandlerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/TeamDataRefreshedGoldTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeletionTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>arrange through the navigation (D9)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Portfolio.Features removed; join re-mapped with HasMany(f =&gt; f.Portfolios).WithMany(), columns pinned, includes dropped
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Portfolio.Features removed; join re-mapped with HasMany(f =&gt; f.Portfolios).WithMany(), columns pinned, includes dropped
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Portfolio.Features removed; join re-mapped with HasMany(f =&gt; f.Portfolios).WithMany(), columns pinned, includes dropped
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs</p>
+
+<p>Extend</p>
+
+<pre><code>S10 rule list loses Portfolio.Features
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/PortfolioFeaturesJoinWithoutANavigationTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~PortfolioFeaturesJoinWithoutANavigationTest|FullyQualifiedName~NoNavigationIntoAnotherContextsEntityArchUnitTest|FullyQualifiedName~NoPendingModelChangesTest|FullyQualifiedName~FastWithManyFeatures
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Build the EF model without a connection and read the Portfolio entity type and the FeaturePortfolio join entity
+</code></pre>
+
+<pre><code>Portfolio has no Features navigation; Feature.Portfolios remains; FeaturePortfolio keeps columns PortfoliosId and FeaturesId, both FKs cascading
+</code></pre>
+
+<pre><code>Today Portfolio.Features is a skip navigation: RED; a dropped navigation that renames a join column or changes a cascade also fails it
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>None.</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>FeatureHasNoChildWorkItemsYetTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>ArchivedDeliveryReadStabilityIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryReadStabilityIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>DeliveriesControllerIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveriesControllerIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>DeliveryArchiveClosurePinIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>DeliveryFeatureSelectionScopeIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryFeatureSelectionScopeIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>Slice00OneForecastPerBatchScenarios</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/Slice00OneForecastPerBatchScenarios.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>FastWithManyFeaturesAcceptanceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/FastWithManyFeaturesAcceptanceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>MovedRoutesLoadForecastRowsOnceScenarios</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>Slice05LighterRoundsScenarios</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/Slice05LighterRoundsScenarios.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>Slice06SizeWarningInTheLogScenarios</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/Slice06SizeWarningInTheLogScenarios.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>FasterUpdatesAcceptanceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/FasterUpdatesAcceptanceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>Slice02ParentFromLinkTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ParentFromIssueLinks/Slice02ParentFromLinkSpecifications.cs:32</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>PortfolioDeleteSerialisationTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioDeleteSerialisationTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>QuietWriteBackAcceptanceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/QuietWriteBack/QuietWriteBackAcceptanceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>RecurringBlackoutRulesWriteBackIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>TeamDeletionIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TeamDeletionIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>ForecastRoundsKeepTheirRefreshLogEntryTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/ForecastRoundsKeepTheirRefreshLogEntryTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>FeatureLevelSettingsInRecordsTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>LeafCapacityInForecastingTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>OneRefreshPerUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>UnitNumbersRecorder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>CycleTimeOutliersWireContractTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/CycleTimeOutliersWireContractTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>LighterRoundsOnPostgresTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/LighterRoundsOnPostgresTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>ItemForecastReaderRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>FeatureRankChangedForecastTriggerHandlerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandlerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>TeamDataRefreshedGoldTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/TeamDataRefreshedGoldTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>DeletionTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeletionTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>PortfolioCatalogueReaderRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>LighthouseAppContext</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Portfolio.Features removed; join re-mapped with pinned columns, includes dropped
+</code></pre>
+
+<p>Portfolio</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Portfolio.Features removed; join re-mapped with pinned columns, includes dropped
+</code></pre>
+
+<p>PortfolioRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Portfolio.Features removed; join re-mapped with pinned columns, includes dropped
+</code></pre>
+
+<p>NavigationsIntoAnotherContext</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>S10 rule list loses Portfolio.Features
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryReadStabilityIntegrationTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveriesControllerIntegrationTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryFeatureSelectionScopeIntegrationTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/Slice00OneForecastPerBatchScenarios.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/FastWithManyFeaturesAcceptanceTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/Slice05LighterRoundsScenarios.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/Slice06SizeWarningInTheLogScenarios.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/FasterUpdatesAcceptanceTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ParentFromIssueLinks/Slice02ParentFromLinkSpecifications.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioDeleteSerialisationTests.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/QuietWriteBack/QuietWriteBackAcceptanceTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TeamDeletionIntegrationTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/ForecastRoundsKeepTheirRefreshLogEntryTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/CycleTimeOutliersWireContractTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/LighterRoundsOnPostgresTests.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandlerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/TeamDataRefreshedGoldTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeletionTests.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange through the navigation (D9)
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Portfolio.Features removed; join re-mapped with pinned columns, includes dropped
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Portfolio.Features removed; join re-mapped with pinned columns, includes dropped
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Portfolio.Features removed; join re-mapped with pinned columns, includes dropped
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>S10 rule list loses Portfolio.Features
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Touched model and service files each hold one type (FeatureWork, Feature, Portfolio, the services); LighthouseAppContext holds one type; no file of several types is touched
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S5</h3>
+
+<h4>Targets</h4>
+
+<p>None.</p>
+
+<p>docs/feature/story-6395-s13-aggregate-boundaries-in-persistence/design/kpi13-measurements.md</p>
+
+<h4>Verification</h4>
+
+<pre><code>grep -n B5 docs/feature/story-6395-s13-aggregate-boundaries-in-persistence/design/kpi13-measurements.md
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Maintainer reads kpi13-measurements.md
+</code></pre>
+
+<pre><code>Unit side and Portfolio load after-run on a fresh baseline copy recorded; catalogue entries closed
+</code></pre>
+
+<pre><code>Missing after-run row
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>None.</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>None.</p>
+
+<h5>Impact</h5>
+
+<p>None.</p>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Touched model and service files each hold one type (FeatureWork, Feature, Portfolio, the services); LighthouseAppContext holds one type; no file of several types is touched
+</code></pre>
+
+<p>reuse</p>
+
+<pre><code>S5 changes no code: KPI 13 after-run and catalogue entries are documents
+</code></pre>
+
+<p>impact</p>
+
+<pre><code>No code target
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
 
 <p>None.</p>
 
