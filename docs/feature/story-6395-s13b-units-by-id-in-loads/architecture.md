@@ -5869,7 +5869,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitR
 Extend
 
 ```text
-Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test's service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio's Features; arrange-only.
+Acceptance host wiring: registers FeatureRepository as IFeatureRepository and the same scoped instance as IFeatureListReader in the test's service collection, because services built there now ask for a Portfolio's Features: DeliveryRuleService (a writer) and the refresh's writer read through IFeatureRepository, DeliverySourceResolver through IFeatureListReader; arrange-only.
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpgradeFixture\.cs
@@ -5877,7 +5877,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/Upgra
 Extend
 
 ```text
-Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test's service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio's Features; arrange-only.
+Acceptance host wiring: registers FeatureRepository as IFeatureRepository and the same scoped instance as IFeatureListReader in the test's service collection, because services built there now ask for a Portfolio's Features: DeliveryRuleService (a writer) and the refresh's writer read through IFeatureRepository, DeliverySourceResolver through IFeatureListReader; arrange-only.
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/RefreshesStayTheSameTest\.cs
@@ -5885,7 +5885,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/Refreshe
 Extend
 
 ```text
-Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test's service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio's Features; arrange-only.
+Acceptance host wiring: registers FeatureRepository as IFeatureRepository and the same scoped instance as IFeatureListReader in the test's service collection, because services built there now ask for a Portfolio's Features: DeliveryRuleService (a writer) and the refresh's writer read through IFeatureRepository, DeliverySourceResolver through IFeatureListReader; arrange-only.
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/TeamMetricsFollowTheTeamRefreshTest\.cs
@@ -5893,7 +5893,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/TeamMetr
 Extend
 
 ```text
-Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test's service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio's Features; arrange-only.
+Acceptance host wiring: registers FeatureRepository as IFeatureRepository and the same scoped instance as IFeatureListReader in the test's service collection, because services built there now ask for a Portfolio's Features: DeliveryRuleService (a writer) and the refresh's writer read through IFeatureRepository, DeliverySourceResolver through IFeatureListReader; arrange-only.
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/FeatureHasNoChildWorkItemsYetTest\.cs
@@ -6072,6 +6072,14 @@ Extend
 Host decision 5: the row 'Completion gives what a portfolio's features carried' takes its item population from IFeatureListReader.FeaturesOfPortfolio instead of PortfolioRepository.GetById(..).Features; checked not a self-comparison (expected side is the seeded rows), so moved, not deleted.
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/QuietWriteBack\/QuietWriteBackAcceptanceTest\.cs
+
+Extend
+
+```text
+Test double only: the fake forecast run takes its feature ids from IFeatureListReader.FeaturesOfPortfolio, because ForecastUpdater hands over a Portfolio loaded without its Features; no assertion changes. Changed in the S3 commit; its S4 target stays.
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest\.cs
 
 #### Verification
@@ -6117,7 +6125,7 @@ None.
 ##### Decisions
 
 ```text
-S3 ports: no new port method. Readers that only show or count use the existing IFeatureListReader.FeaturesOfPortfolio (untracked, forecast order) or IPortfolioRepository.FeatureCountOf; the two writers (WorkItemService refresh, and PortfolioController's settings save that releases the Features) use the existing IFeatureRepository.EveryFeatureOfPortfolio (tracked, Portfolios included), so the join rows are written from the Feature side. Reason: both reads already exist and are tested (the spike built clean with them); D3's untracked FeaturesOfPortfolio cannot carry a write.
+S3 ports: no new port method. Readers that only show or count use the existing IFeatureListReader.FeaturesOfPortfolio (untracked, forecast order) or IPortfolioRepository.FeatureCountOf; the three writers (WorkItemService refresh, PortfolioController's settings save that releases the Features, and DeliveryRuleService's recompute, which attaches the Features to a Delivery through delivery.ReplaceFeatures; host-accepted after the S3 craft) use the existing IFeatureRepository.EveryFeatureOfPortfolio (tracked, Portfolios included), so the join rows are written from the Feature side and a tracked Feature is never met by an untracked copy of itself. Reason: both reads already exist and are tested (the spike built clean with them); D3's untracked FeaturesOfPortfolio cannot carry a write.
 ```
 
 ```text
@@ -6129,7 +6137,7 @@ S3 leaves Portfolio.UpdateFeatures in place as the arrange-only writer; S4 remov
 ```
 
 ```text
-S3 signature changes measured by the spike: PortfolioDto(portfolio, features, ordering, unitNames, readable); PortfolioSettingDto and ToPortfolioSettingDto gain the leaf unit ids before UnitNames (UnitNames keeps no order, so it cannot stand in); DtoExtensions.CreateInvolvedTeamDtos takes the ids; TeamExtensions.CreateTeamDto takes the Features by Portfolio. IDeliveryRuleService.RecomputeRuleBasedDeliveries does NOT change (superseded by the host decision on its pinned signature, recorded separately). Constructors gain IFeatureListReader: DeliveriesController, DeliveryRulesController, PortfoliosController, TeamController, TeamsController, DeliverySourceResolver, DeliveryRuleService, DependencyRefreshReporter, WriteBackTriggerService; PortfolioController gains IFeatureRepository. WriteBackTriggerService would then break S107 (8 parameters), so the Features are an argument of its two Resolve methods (IWriteBackTriggerService.ResolveForecastWriteBackForPortfolio and ResolveFeatureWriteBackForPortfolio take (Portfolio, IReadOnlyList<Feature>)); no suppression.
+S3 signature changes measured by the spike: PortfolioDto(portfolio, features, ordering, unitNames, readable); PortfolioSettingDto and ToPortfolioSettingDto gain the leaf unit ids before UnitNames (UnitNames keeps no order, so it cannot stand in); DtoExtensions.CreateInvolvedTeamDtos takes the ids; TeamExtensions.CreateTeamDto takes the Features by Portfolio. IDeliveryRuleService.RecomputeRuleBasedDeliveries does NOT change (superseded by the host decision on its pinned signature, recorded separately). Constructors gain IFeatureListReader: DeliveriesController, DeliveryRulesController, PortfoliosController, TeamController, TeamsController, DeliverySourceResolver, DependencyRefreshReporter, WriteBackTriggerService; PortfolioController and DeliveryRuleService gain IFeatureRepository (DeliveryRuleService is a writer, see host decision 1). WriteBackTriggerService would then break S107 (8 parameters), so the Features are an argument of its two Resolve methods (IWriteBackTriggerService.ResolveForecastWriteBackForPortfolio and ResolveFeatureWriteBackForPortfolio take (Portfolio, IReadOnlyList<Feature>)); no suppression.
 ```
 
 ```text
@@ -6137,11 +6145,11 @@ S3 list endpoints: PortfoliosController, TeamController and TeamsController need
 ```
 
 ```text
-Host decision 1: IDeliveryRuleService.RecomputeRuleBasedDeliveries keeps its pinned signature (Portfolio, RecordableDeliveries). DeliveryRuleService reads the Portfolio's Features itself through IFeatureListReader.FeaturesOfPortfolio, injected in its constructor. DeliveryRuleServiceApiPreservationTest (the ADR-012 pin) stays unchanged and no ADR changes. Reason: the pin exists so callers of the rule service do not change shape; the Features the method needs are reachable from the Portfolio id through the platform reader, so widening the public signature buys nothing and would need an ADR amendment. Supersedes the spike-measured re-size 'RecomputeRuleBasedDeliveries gains the Portfolio's Features'.
+Host decision 1 (amended after S3 craft, host-accepted): IDeliveryRuleService.RecomputeRuleBasedDeliveries keeps its pinned signature (Portfolio, RecordableDeliveries). DeliveryRuleService reads the Portfolio's Features itself through IFeatureRepository.EveryFeatureOfPortfolio (TRACKED), injected in its constructor, not through IFeatureListReader.FeaturesOfPortfolio. DeliveryRuleServiceApiPreservationTest (the ADR-012 pin) stays unchanged and no ADR changes. PortfolioUpdater, PortfolioUpdaterTest and ArchivedDeliveryStaleAggregateRaceIntegrationTest follow. Reason for the pin: callers of the rule service do not change shape; the Features the method needs are reachable from the Portfolio id, so widening the public signature buys nothing and would need an ADR amendment. Reason for the tracked read: the recompute attaches the Features to a Delivery (delivery.ReplaceFeatures), so it is a writer, and the design's writer rule gives writers the tracked repository; an untracked copy next to an already tracked Feature failed with 'cannot be tracked because another instance with the same key value is already being tracked' in the host-started ArchivedDeliveryStaleAggregateRace and RecurringBlackout tests. Supersedes the spike-measured re-size 'RecomputeRuleBasedDeliveries gains the Portfolio's Features' and the earlier IFeatureListReader choice.
 ```
 
 ```text
-Host decision 2: PromisesModuleBoundariesArchUnitTest's ApplicationEdgesBelowItOrIntoThePlatform list gains the edge Promises.Application -> Lighthouse.Backend.Services.Interfaces.Repositories.IFeatureListReader (DeliverySourceResolver and DeliveryRuleService now read the Features of a Portfolio through the platform reader instead of the Portfolio.Features navigation). The rule file is an S3 target; the list grows only by the edge(s) the rule's own failure names, since the rule compares its inline list with the compiled code both ways. Reason: the edge points into the platform reader, which the rule's list already admits as a category; it replaces a navigation into Work Items' graph, so no boundary is widened.
+Host decision 2 (amended after S3 craft, host-accepted): PromisesModuleBoundariesArchUnitTest's ApplicationEdgesBelowItOrIntoThePlatform list gains two edges: DeliveryRuleService -> Lighthouse.Backend.Services.Interfaces.Repositories.IFeatureRepository (the tracked writer read of host decision 1) and DeliverySourceResolver -> Lighthouse.Backend.Services.Interfaces.Repositories.IFeatureListReader (a read-only resolver), not one IFeatureListReader edge for both. Both now read the Features of a Portfolio through a platform repository or reader instead of the Portfolio.Features navigation. The rule file is an S3 target; the list grows only by the edges the rule's own failure names, since the rule compares its inline list with the compiled code both ways. Reason: each edge points into the platform repositories and readers, which the rule's list already admits as a category; they replace a navigation into Work Items' graph, so no boundary is widened, and the reader/writer split follows the design's writer rule. Note: QuietWriteBackAcceptanceTest's fake forecast run takes its feature ids from IFeatureListReader.FeaturesOfPortfolio, because ForecastUpdater hands over a Portfolio loaded without its Features; a declared-target test-double edit.
 ```
 
 ```text
@@ -6847,7 +6855,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitR
 Extend
 
 ```text
-Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test's service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio's Features; arrange-only.
+Acceptance host wiring: registers FeatureRepository as IFeatureRepository and the same scoped instance as IFeatureListReader in the test's service collection, because services built there now ask for a Portfolio's Features: DeliveryRuleService (a writer) and the refresh's writer read through IFeatureRepository, DeliverySourceResolver through IFeatureListReader; arrange-only.
 ```
 
 UpgradeFixture
@@ -6857,7 +6865,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/Upgra
 Extend
 
 ```text
-Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test's service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio's Features; arrange-only.
+Acceptance host wiring: registers FeatureRepository as IFeatureRepository and the same scoped instance as IFeatureListReader in the test's service collection, because services built there now ask for a Portfolio's Features: DeliveryRuleService (a writer) and the refresh's writer read through IFeatureRepository, DeliverySourceResolver through IFeatureListReader; arrange-only.
 ```
 
 RefreshesStayTheSameTest
@@ -6867,7 +6875,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/Refreshe
 Extend
 
 ```text
-Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test's service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio's Features; arrange-only.
+Acceptance host wiring: registers FeatureRepository as IFeatureRepository and the same scoped instance as IFeatureListReader in the test's service collection, because services built there now ask for a Portfolio's Features: DeliveryRuleService (a writer) and the refresh's writer read through IFeatureRepository, DeliverySourceResolver through IFeatureListReader; arrange-only.
 ```
 
 TeamMetricsFollowTheTeamRefreshTest
@@ -6877,7 +6885,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/TeamMetr
 Extend
 
 ```text
-Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test's service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio's Features; arrange-only.
+Acceptance host wiring: registers FeatureRepository as IFeatureRepository and the same scoped instance as IFeatureListReader in the test's service collection, because services built there now ask for a Portfolio's Features: DeliveryRuleService (a writer) and the refresh's writer read through IFeatureRepository, DeliverySourceResolver through IFeatureListReader; arrange-only.
 ```
 
 FeatureHasNoChildWorkItemsYetTest
@@ -7098,6 +7106,16 @@ Extend
 
 ```text
 Host decision 5: the row 'Completion gives what a portfolio's features carried' takes its item population from IFeatureListReader.FeaturesOfPortfolio instead of PortfolioRepository.GetById(..).Features; checked not a self-comparison (expected side is the seeded rows), so moved, not deleted.
+```
+
+QuietWriteBackAcceptanceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/QuietWriteBack\/QuietWriteBackAcceptanceTest\.cs\:1
+
+Extend
+
+```text
+Test double only: the fake forecast run takes its feature ids from IFeatureListReader.FeaturesOfPortfolio, because ForecastUpdater hands over a Portfolio loaded without its Features; no assertion changes. Changed in the S3 commit; its S4 target stays.
 ```
 
 ##### Impact
@@ -7779,7 +7797,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitR
 Changed
 
 ```text
-Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test's service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio's Features; arrange-only.
+Acceptance host wiring: registers FeatureRepository as IFeatureRepository and the same scoped instance as IFeatureListReader in the test's service collection, because services built there now ask for a Portfolio's Features: DeliveryRuleService (a writer) and the refresh's writer read through IFeatureRepository, DeliverySourceResolver through IFeatureListReader; arrange-only.
 ```
 
 test
@@ -7789,7 +7807,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/Upgra
 Changed
 
 ```text
-Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test's service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio's Features; arrange-only.
+Acceptance host wiring: registers FeatureRepository as IFeatureRepository and the same scoped instance as IFeatureListReader in the test's service collection, because services built there now ask for a Portfolio's Features: DeliveryRuleService (a writer) and the refresh's writer read through IFeatureRepository, DeliverySourceResolver through IFeatureListReader; arrange-only.
 ```
 
 test
@@ -7799,7 +7817,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/Refreshe
 Changed
 
 ```text
-Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test's service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio's Features; arrange-only.
+Acceptance host wiring: registers FeatureRepository as IFeatureRepository and the same scoped instance as IFeatureListReader in the test's service collection, because services built there now ask for a Portfolio's Features: DeliveryRuleService (a writer) and the refresh's writer read through IFeatureRepository, DeliverySourceResolver through IFeatureListReader; arrange-only.
 ```
 
 test
@@ -7809,7 +7827,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/TeamMetr
 Changed
 
 ```text
-Acceptance host wiring: registers IFeatureListReader (as the IFeatureRepository) in the test's service collection, because services built there (DeliveryRuleService, DeliverySourceResolver, the refresh) now ask it for a Portfolio's Features; arrange-only.
+Acceptance host wiring: registers FeatureRepository as IFeatureRepository and the same scoped instance as IFeatureListReader in the test's service collection, because services built there now ask for a Portfolio's Features: DeliveryRuleService (a writer) and the refresh's writer read through IFeatureRepository, DeliverySourceResolver through IFeatureListReader; arrange-only.
 ```
 
 test
@@ -8030,6 +8048,16 @@ Changed
 
 ```text
 Host decision 5: the row 'Completion gives what a portfolio's features carried' takes its item population from IFeatureListReader.FeaturesOfPortfolio instead of PortfolioRepository.GetById(..).Features; checked not a self-comparison (expected side is the seeded rows), so moved, not deleted.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/QuietWriteBack\/QuietWriteBackAcceptanceTest\.cs\:1
+
+Changed
+
+```text
+Test double only: the fake forecast run takes its feature ids from IFeatureListReader.FeaturesOfPortfolio, because ForecastUpdater hands over a Portfolio loaded without its Features; no assertion changes. Changed in the S3 commit; its S4 target stays.
 ```
 
 ##### Agreement
