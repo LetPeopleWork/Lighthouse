@@ -144,7 +144,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.Promises.Application.DeliveryForecastPublishingService -> Lighthouse.Backend.Services.Interfaces.Repositories.RecordableDeliveries",
             "Lighthouse.Backend.Modules.Promises.Application.DeliveryRuleService -> Lighthouse.Backend.Services.Interfaces.Repositories.IFeatureRepository",
             "Lighthouse.Backend.Modules.Promises.Application.DeliveryRuleService -> Lighthouse.Backend.Services.Interfaces.Repositories.RecordableDeliveries",
-            "Lighthouse.Backend.Modules.Promises.Application.DeliverySourceResolver -> Lighthouse.Backend.Services.Interfaces.Repositories.IFeatureListReader",
+            "Lighthouse.Backend.Modules.Promises.Application.DeliverySourceResolver -> Lighthouse.Backend.Services.Interfaces.Repositories.IFeatureRepository",
             "Lighthouse.Backend.Modules.Promises.Application.DeliverySourceSyncService -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
             "Lighthouse.Backend.Modules.Promises.Application.DeliverySourceSyncService -> Lighthouse.Backend.Services.Interfaces.Repositories.RecordableDeliveries",
             "Lighthouse.Backend.Modules.Promises.Application.IDeliveryForecastPublishingService -> Lighthouse.Backend.Services.Interfaces.Repositories.RecordableDeliveries",

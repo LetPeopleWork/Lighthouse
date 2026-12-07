@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Moq;
 
 namespace Lighthouse.Backend.Tests.TestDoubles
 {
@@ -10,6 +11,16 @@ namespace Lighthouse.Backend.Tests.TestDoubles
     public sealed class FeaturesHeldByThePortfolios(Func<int, IEnumerable<Feature>> featuresOf) : IFeatureListReader
     {
         public IReadOnlyList<Feature> FeaturesOfPortfolio(int portfolioId) => [.. featuresOf(portfolioId)];
+
+        public IReadOnlyList<Feature> FeaturesOfPortfolioWithoutTheirPortfolios(int portfolioId) => FeaturesOfPortfolio(portfolioId);
+
+        /// <summary>The same Features for a reader that attaches them to something, which asks for the tracked read.</summary>
+        public IFeatureRepository AsTrackedRepository()
+        {
+            var repository = new Mock<IFeatureRepository>();
+            repository.Setup(r => r.EveryFeatureOfPortfolio(It.IsAny<int>())).Returns((int portfolioId) => FeaturesOfPortfolio(portfolioId));
+            return repository.Object;
+        }
 
         public IReadOnlyDictionary<int, IReadOnlyList<Feature>> FeaturesOfPortfolios(IReadOnlyCollection<int> portfolioIds)
             => portfolioIds.Distinct().ToDictionary(id => id, FeaturesOfPortfolio);

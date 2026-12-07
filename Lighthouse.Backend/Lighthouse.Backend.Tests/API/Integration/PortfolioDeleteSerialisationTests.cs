@@ -276,9 +276,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         private List<int> GetAllFeatureIdsForPortfolio(int portfolioId)
         {
             using var scope = hostedFactory.Services.CreateScope();
-            var repo = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
-            var portfolio = repo.GetById(portfolioId);
-            return portfolio?.Features.Select(f => f.Id).ToList() ?? [];
+            return [.. scope.ServiceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfPortfolio(portfolioId).Select(f => f.Id)];
         }
 
         private async Task WaitForInflightUpdate(int id, UpdateType updateType, TimeSpan timeout)

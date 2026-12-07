@@ -52,7 +52,7 @@ namespace Lighthouse.Backend.API
         {
             return await ReadPortfolio(portfolioId, async portfolio =>
             {
-                var features = featureRepository.FeaturesOfPortfolio(portfolio.Id);
+                var features = featureRepository.FeaturesOfPortfolioWithoutTheirPortfolios(portfolio.Id);
                 var teamIds = Feature.LeafUnitIdsOf(features).ToArray();
                 var readableTeamIds = await rbacAdministrationService
                     .GetReadableTeamIdsAsync(User, teamIds, HttpContext?.RequestAborted ?? default)
@@ -163,7 +163,7 @@ namespace Lighthouse.Backend.API
             return AnswerTo(outcome, savedPortfolio, sizeGuess);
         }
 
-        private IReadOnlyCollection<int> LeafUnitIdsOf(Portfolio portfolio) => Feature.LeafUnitIdsOf(featureRepository.FeaturesOfPortfolio(portfolio.Id));
+        private IReadOnlyCollection<int> LeafUnitIdsOf(Portfolio portfolio) => Feature.LeafUnitIdsOf(featureRepository.FeaturesOfPortfolioWithoutTheirPortfolios(portfolio.Id));
 
         private void ApplyRequestedSettings(Portfolio portfolio, PortfolioSettingDto portfolioSetting)
         {

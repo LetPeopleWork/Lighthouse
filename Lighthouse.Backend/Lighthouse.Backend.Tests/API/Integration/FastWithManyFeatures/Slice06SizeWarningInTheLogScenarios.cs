@@ -158,7 +158,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
         private int TheFeaturesStoredFor(int portfolioId)
         {
             using var scope = Factory.Services.CreateScope();
-            return scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetById(portfolioId)!.Features.Count;
+            return scope.ServiceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfPortfolio(portfolioId).Count;
         }
     }
 }

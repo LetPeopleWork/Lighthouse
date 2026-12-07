@@ -15,6 +15,13 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         IReadOnlyList<Feature> FeaturesOfPortfolio(int portfolioId);
 
         /// <summary>
+        /// The Features of one Portfolio in forecast order with their work per unit and what they depend on.
+        /// <see cref="Feature.Portfolios"/> is empty on all of them, so nothing returned may name a Feature's
+        /// Portfolios or be saved. Nothing is tracked.
+        /// </summary>
+        IReadOnlyList<Feature> FeaturesOfPortfolioWithoutTheirPortfolios(int portfolioId);
+
+        /// <summary>
         /// The Features of several Portfolios in one read, grouped by Portfolio id, each group read exactly as
         /// <see cref="FeaturesOfPortfolio"/> reads it. Every id asked for is a key, with an empty list when the
         /// Portfolio holds no Feature. A Feature in two Portfolios is one object in both groups. Nothing is tracked.

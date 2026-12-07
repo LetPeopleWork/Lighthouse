@@ -103,6 +103,9 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         public IReadOnlyList<Feature> FeaturesOfPortfolio(int portfolioId)
             => UntrackedListRead(GetFeatures().Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == portfolioId)));
 
+        public IReadOnlyList<Feature> FeaturesOfPortfolioWithoutTheirPortfolios(int portfolioId)
+            => UntrackedListRead(FeaturesWithTheirWork().Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == portfolioId)));
+
         public IReadOnlyDictionary<int, IReadOnlyList<Feature>> FeaturesOfPortfolios(IReadOnlyCollection<int> portfolioIds)
         {
             if (portfolioIds.Count == 0)
@@ -155,12 +158,13 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         public Feature? FeatureWithReferenceId(string referenceId)
             => GetByPredicate(feature => feature.ReferenceId == referenceId);
 
-        private IQueryable<Feature> GetFeatures()
+        private IQueryable<Feature> GetFeatures() => FeaturesWithTheirWork().Include(f => f.Portfolios);
+
+        private IQueryable<Feature> FeaturesWithTheirWork()
         {
             // Split queries are configured globally for every relational provider (DatabaseConfigurator), so S8733's Cartesian explosion cannot occur.
 #pragma warning disable S8733
             return Context.Features
-                .Include(f => f.Portfolios)
                 .Include(f => f.FeatureWork)
                 .Include(f => f.DependsOnReferences);
 #pragma warning restore S8733

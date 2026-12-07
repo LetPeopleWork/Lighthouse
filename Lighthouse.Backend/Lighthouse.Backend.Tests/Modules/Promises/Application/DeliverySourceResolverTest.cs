@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             providerMock = new Mock<IDeliverySourceProvider>();
             arranged.Clear();
 
-            subject = new DeliverySourceResolver(connectorFactoryMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => arranged.Where(portfolio => portfolio.Id == id).SelectMany(portfolio => portfolio.Features)));
+            subject = new DeliverySourceResolver(connectorFactoryMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => arranged.Where(portfolio => portfolio.Id == id).SelectMany(portfolio => portfolio.Features)).AsTrackedRepository());
         }
 
         [Test]

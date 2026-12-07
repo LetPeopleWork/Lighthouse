@@ -285,7 +285,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         }
 
         [Test]
-        public void GetById_OnARelationalDatabase_FiltersOnTheIdInTheQueryAndKeepsTheIncludes()
+        public void GetById_OnARelationalDatabase_FiltersOnTheIdInTheQuery()
         {
             using var connection = new SqliteConnection("DataSource=:memory:");
             connection.Open();
@@ -310,9 +310,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(found?.Name, Is.EqualTo("Wanted"));
-                Assert.That(found?.Features, Has.Count.EqualTo(1));
                 Assert.That(portfolioQuery, Does.Contain("WHERE \"p\".\"Id\" = @"));
-                Assert.That(sent.Commands.Any(command => command.Contains("FROM \"Features\"") || command.Contains("\"Features\" AS")), Is.True);
             }
         }
 

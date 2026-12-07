@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.API
         ILighthouseClock clock,
         IDeliverySourceResolver deliverySourceResolver,
         IItemForecastReader itemForecasts,
-        IFeatureListReader featureListReader)
+        IFeatureRepository featureRepository)
 #pragma warning restore S107
         : ControllerBase
     {
@@ -684,7 +684,7 @@ namespace Lighthouse.Backend.API
         {
             var portfolio = units.FindPortfolio(portfolioId);
 
-            return portfolio == null ? [] : [.. featureListReader.FeaturesOfPortfolio(portfolio.Id)];
+            return portfolio == null ? [] : [.. featureRepository.EveryFeatureOfPortfolio(portfolio.Id)];
         }
 
         private IActionResult? VerifyDeliveryRequest(int portfolioId, UpdateDeliveryRequest request)

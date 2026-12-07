@@ -173,30 +173,33 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var context = provider.GetRequiredService<LighthouseAppContext>();
 
             var portfolio = portfolioRepository.GetAll().Single();
-            var teamId = portfolio.Features.SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).First();
+            var held = provider.GetRequiredService<IFeatureRepository>().EveryFeatureOfPortfolio(portfolio.Id);
+            var teamId = held.SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).First();
             var team = context.Teams.Single(candidate => candidate.Id == teamId);
 
-            var gone = portfolio.Features.SingleOrDefault(feature => feature.Name == RemovedFeatureName);
+            var gone = held.SingleOrDefault(feature => feature.Name == RemovedFeatureName);
             if (gone is not null)
             {
-                portfolio.Features.Remove(gone);
+                gone.IsNoLongerHeldBy(portfolio);
                 context.Features.Remove(gone);
             }
 
-            var renamed = portfolio.Features.SingleOrDefault(feature => feature.Name == RenamedFeatureName);
+            var renamed = held.SingleOrDefault(feature => feature.Name == RenamedFeatureName);
             if (renamed is not null)
             {
                 renamed.Name = $"{RenamedFeatureName} (renamed by the refresh)";
             }
 
-            foreach (var work in portfolio.Features.Where(feature => feature.Name == RecountedFeatureName).SelectMany(feature => feature.FeatureWork))
+            foreach (var work in held.Where(feature => feature.Name == RecountedFeatureName).SelectMany(feature => feature.FeatureWork))
             {
                 work.TotalWorkItems += 7;
                 work.RemainingWorkItems += 5;
             }
 
-            var arrivalNumber = portfolio.Features.Count + 1;
-            portfolio.Features.Add(ForecastableFeature(team, $"Reporting {arrivalNumber}", $"FTR-NEW-{arrivalNumber}"));
+            var arrivalNumber = held.Count + 1;
+            var arrival = ForecastableFeature(team, $"Reporting {arrivalNumber}", $"FTR-NEW-{arrivalNumber}");
+            arrival.IsHeldBy(portfolio);
+            context.Features.Add(arrival);
 
             await portfolioRepository.Save();
         }

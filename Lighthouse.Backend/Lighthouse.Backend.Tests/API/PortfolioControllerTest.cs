@@ -1069,6 +1069,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var features = new Mock<IFeatureRepository>();
             features.Setup(x => x.FeaturesOfPortfolio(It.IsAny<int>())).Returns((int id) => [.. (unitReaderMock.Object.FindPortfolio(id) ?? portfolioRepoMock.Object.OneWithoutForecasts(id))?.Features ?? []]);
+            features.Setup(x => x.FeaturesOfPortfolioWithoutTheirPortfolios(It.IsAny<int>())).Returns((int id) => [.. (unitReaderMock.Object.FindPortfolio(id) ?? portfolioRepoMock.Object.OneWithoutForecasts(id))?.Features ?? []]);
             features.Setup(x => x.EveryFeatureOfPortfolio(It.IsAny<int>())).Returns((int id) => [.. unitReaderMock.Object.FindPortfolio(id)?.Features ?? []]);
             return features.Object;
         }

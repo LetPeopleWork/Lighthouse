@@ -456,7 +456,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
                 {
                     using var scope = factory.Services.CreateScope();
                     var store = scope.ServiceProvider.GetRequiredService<IItemForecastStore>();
-                    var forecasts = store.ForecastsToReplace([.. portfolio.Features.Select(feature => feature.Id)], CancellationToken.None).GetAwaiter().GetResult();
+                    var forecasts = store.ForecastsToReplace([.. scope.ServiceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfPortfolio(portfolio.Id).Select(feature => feature.Id)], CancellationToken.None).GetAwaiter().GetResult();
 
                     foreach (var forecast in forecasts.Values)
                     {
