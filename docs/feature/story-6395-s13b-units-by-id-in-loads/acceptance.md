@@ -61,6 +61,136 @@ Carried by the existing unmodified API, DTO and reader tests and NoPendingModelC
 
 crafter
 
+### S2
+
+##### Covers
+
+P1
+
+```text
+Build the database model of the application for SQLite and for PostgreSQL without connecting, and look at a Feature's work and the Feature
+```
+
+```text
+A Feature's work has no navigation to its Team, the Team none back to the work, and neither the work nor the Feature has a member that holds a Team or a list of Teams
+```
+
+```text
+Loading a Feature can no longer load the Team on the other side of the Work Items and Organisation boundary; a failure names each remaining member, such as FeatureWork.Team and Feature.Teams
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest\.cs
+
+FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest\.FeatureWorkHoldsOnlyTheTeamIdAndNoWayToLoadTheTeam
+
+```text
+A Team reached through an inherited base-class member of the work or Feature, or through another entity type the work navigates to; the IL rule on the navigations-into-another-context list covers that wider net
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+P1
+
+```text
+Build the database model for SQLite and for PostgreSQL without connecting, and read the foreign key from a Feature's work to its Team
+```
+
+```text
+The foreign key is still there on column TeamId, required, pointing at the Team's id, deleting with the Team, and named FK_FeatureWork_Teams_TeamId, in table FeatureWork
+```
+
+```text
+Deleting a Team still deletes the work rows assigned to it, and the stored schema does not change when the navigation goes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest\.cs
+
+FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest\.FeatureWorkStillPointsAtItsTeamByTodaysForeignKey
+
+```text
+A second, extra foreign key, or a changed type or nullability of the TeamId column itself; the pending-model-changes check on both providers catches those
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+Build the database model for SQLite and for PostgreSQL without connecting, and read the indexes of a Feature's work
+```
+
+```text
+A unique index on FeatureId then TeamId exists and is named IX_FeatureWork_FeatureId_TeamId
+```
+
+```text
+A Feature still holds at most one work row per Team after the navigation goes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest\.cs
+
+FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest\.AFeatureHoldsAtMostOneWorkRowPerTeam
+
+```text
+Losing the separate index on TeamId alone; the pending-model-changes check on both providers catches that
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+Compare the database model in code with the latest migration snapshot of SQLite and of PostgreSQL after the navigation is removed
+```
+
+```text
+No pending model change on either provider, with the check left unmodified
+```
+
+```text
+Removing the navigation changes no table, column, foreign key, cascade or index the database stores
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/NoPendingModelChangesTest\.cs
+
+NoPendingModelChangesTest
+
+```text
+A schema change recorded together with a new migration and snapshot; the expand-only migration guard and the slice review catch a new migration
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
