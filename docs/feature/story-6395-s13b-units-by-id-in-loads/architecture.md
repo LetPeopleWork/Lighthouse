@@ -1433,7 +1433,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\
 Extend
 
 ```text
-constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+constructor gains IUnitReader; moved to the service-port harness (no web host); gains one row proving the unit names are read once per recording, not once per Delivery; other assertions unchanged
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DefaultFeatureSizingTest\.cs
@@ -1666,6 +1666,10 @@ None.
 
 ```text
 Delivery names no unit. Models/Delivery.cs is shared kernel and may depend on no module (KernelRuleVerdict), so Delivery.TeamsWithoutForecast(forecasts, UnitNames) is replaced by Delivery.LeafUnitsWithoutForecast(IReadOnlyDictionary<int, ItemForecast> forecasts) returning IReadOnlyList<int>: each leaf unit id that has remaining work on one of the Delivery's Features and no forecast, once, in Feature order. Naming stays with UnitNames (Organisation contract): DeliveryWithLikelihoodDto (API) and DeliveryMetricValuesProjector (Promises) call unitNames.NamesOf(delivery.LeafUnitsWithoutForecast(forecasts)), which decides distinct and ordered names. Wire shape unchanged: TeamsWithoutForecast stays a distinct, ordered list of names; the snapshot's TeamsWithoutForecastJson is unchanged.
+```
+
+```text
+DeliveryMetricSnapshotRecordingHandlerTest keeps the new row HandleAsync_SeveralDeliveries_ReadsTheUnitNamesOnceForAllOfThem, and its target, reuse and impact reasons now say so. Reason: the row is the craft test that proves the slice-review fix (the recording reads the unit names once per recording, not once per Delivery); it belongs beside the other handler rows at the service port, and the earlier reason 'assertions unchanged' was written before that fix existed (host decision on the S1 re-review finding).
 ```
 
 ##### Constraints
@@ -2551,7 +2555,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\
 Extend
 
 ```text
-constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+constructor gains IUnitReader; moved to the service-port harness (no web host); gains one row proving the unit names are read once per recording, not once per Delivery; other assertions unchanged
 ```
 
 DefaultFeatureSizingTest
@@ -3663,7 +3667,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\
 Changed
 
 ```text
-constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+constructor gains IUnitReader; moved to the service-port harness (no web host); gains one row proving the unit names are read once per recording, not once per Delivery; other assertions unchanged
 ```
 
 test

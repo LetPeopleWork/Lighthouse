@@ -1399,7 +1399,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Extend</p>
 
-<pre><code>constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+<pre><code>constructor gains IUnitReader; moved to the service-port harness (no web host); gains one row proving the unit names are read once per recording, not once per Delivery; other assertions unchanged
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs</p>
@@ -1604,6 +1604,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h5>Decisions</h5>
 
 <pre><code>Delivery names no unit. Models/Delivery.cs is shared kernel and may depend on no module (KernelRuleVerdict), so Delivery.TeamsWithoutForecast(forecasts, UnitNames) is replaced by Delivery.LeafUnitsWithoutForecast(IReadOnlyDictionary&lt;int, ItemForecast&gt; forecasts) returning IReadOnlyList&lt;int&gt;: each leaf unit id that has remaining work on one of the Delivery&#x27;s Features and no forecast, once, in Feature order. Naming stays with UnitNames (Organisation contract): DeliveryWithLikelihoodDto (API) and DeliveryMetricValuesProjector (Promises) call unitNames.NamesOf(delivery.LeafUnitsWithoutForecast(forecasts)), which decides distinct and ordered names. Wire shape unchanged: TeamsWithoutForecast stays a distinct, ordered list of names; the snapshot&#x27;s TeamsWithoutForecastJson is unchanged.
+</code></pre>
+
+<pre><code>DeliveryMetricSnapshotRecordingHandlerTest keeps the new row HandleAsync_SeveralDeliveries_ReadsTheUnitNamesOnceForAllOfThem, and its target, reuse and impact reasons now say so. Reason: the row is the craft test that proves the slice-review fix (the recording reads the unit names once per recording, not once per Delivery); it belongs beside the other handler rows at the service port, and the earlier reason &#x27;assertions unchanged&#x27; was written before that fix existed (host decision on the S1 re-review finding).
 </code></pre>
 
 <h5>Constraints</h5>
@@ -2401,7 +2404,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Extend</p>
 
-<pre><code>constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+<pre><code>constructor gains IUnitReader; moved to the service-port harness (no web host); gains one row proving the unit names are read once per recording, not once per Delivery; other assertions unchanged
 </code></pre>
 
 <p>DefaultFeatureSizingTest</p>
@@ -3402,7 +3405,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Changed</p>
 
-<pre><code>constructor gains IUnitReader; arrange and wiring only, assertions unchanged
+<pre><code>constructor gains IUnitReader; moved to the service-port harness (no web host); gains one row proving the unit names are read once per recording, not once per Delivery; other assertions unchanged
 </code></pre>
 
 <p>test</p>

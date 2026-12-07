@@ -110,7 +110,7 @@
 "C": 1,
 "D": 8,
 "E": 5,
-"F": 255,
+"F": 257,
 "K": 6,
 "L": 4,
 "P": 5,
@@ -489,7 +489,8 @@
 },
 "records": {
 "decisions": [
-"F248"
+"F248",
+"F257"
 ],
 "impact": [
 {
@@ -1018,7 +1019,7 @@
 "decision": "Changed",
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandlerTest.cs:1",
-"reason": "F228"
+"reason": "F256"
 },
 {
 "decision": "Changed",
@@ -1691,7 +1692,7 @@
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandlerTest.cs:1",
-"reason": "F228",
+"reason": "F256",
 "symbol": "DeliveryMetricSnapshotRecordingHandlerTest"
 },
 {
@@ -2273,7 +2274,7 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandlerTest.cs",
-"reason": "F228"
+"reason": "F256"
 },
 {
 "change": "Extend",
@@ -4230,6 +4231,8 @@
 "F253": "S1 wiring: the constructor takes UnitNames (required) and passes it to CreateInvolvedTeamDtos for the involved-team names, the same change as PortfolioDto; JSON shape and values unchanged; callers are PortfolioExtensions.ToPortfolioSettingDto and test arrange rows already declared S1 targets",
 "F254": "S1 wiring: ToPortfolioSettingDto takes UnitNames (required) and forwards it to the PortfolioSettingDto constructor; callers PortfolioController and PortfolioExtensionsTest (both S1 targets) pass unitReader.NamesOf or a test UnitNames",
 "F255": "S1 driven adapter: NamesOf(teamIds) is the one no-tracking query (id and name only, UnitNames.None for an empty set) behind UnitReader.NamesOf, the IUnitReader member S1 adds; it lives on the Organisation repository UnitReader already delegates to, so no second owner of the Team-name query appears; no mapping change",
+"F256": "constructor gains IUnitReader; moved to the service-port harness (no web host); gains one row proving the unit names are read once per recording, not once per Delivery; other assertions unchanged",
+"F257": "DeliveryMetricSnapshotRecordingHandlerTest keeps the new row HandleAsync_SeveralDeliveries_ReadsTheUnitNamesOnceForAllOfThem, and its target, reuse and impact reasons now say so. Reason: the row is the craft test that proves the slice-review fix (the recording reads the unit names once per recording, not once per Delivery); it belongs beside the other handler rows at the service port, and the earlier reason 'assertions unchanged' was written before that fix existed (host decision on the S1 re-review finding).",
 "F26": "Sizes (25 files on Feature.Teams, 26 on Portfolio.Features) are re-checked at the start; before the oracle of each removal slice (S2, S4) the architect removes the navigation in a scratch worktree and declares every file that breaks as a target. The architect may re-cut slices within 5.",
 "F27": "Where S10 A's cross-context navigation rule already lists a removed edge, B removes the entry from that list instead of adding its own rule (one rule per law).",
 "F28": "Maintainer reads a ratchet rule failure that names each remaining reader of FeatureWork.Team, then watches the list shrink to empty and the navigation disappear.",
