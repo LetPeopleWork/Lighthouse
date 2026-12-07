@@ -41,7 +41,8 @@ namespace Lighthouse.Backend.API
         IUnitLifecycle unitLifecycle,
         ILighthouseClock clock,
         OwnerSettingRefusals ownerSettingRefusals,
-        IDefaultSizeGuessStore defaultSizeGuessStore)
+        IDefaultSizeGuessStore defaultSizeGuessStore,
+        IFeatureRepository featureRepository)
         : ControllerBase
 #pragma warning restore S107
     {
@@ -51,14 +52,15 @@ namespace Lighthouse.Backend.API
         {
             return await ReadPortfolio(portfolioId, async portfolio =>
             {
-                var teamIds = portfolio.LeafUnitIds.ToArray();
+                var features = featureRepository.FeaturesOfPortfolio(portfolio.Id);
+                var teamIds = Feature.LeafUnitIdsOf(features).ToArray();
                 var readableTeamIds = await rbacAdministrationService
                     .GetReadableTeamIdsAsync(User, teamIds, HttpContext?.RequestAborted ?? default)
                     .ConfigureAwait(false);
                 var readableTeamIdSet = (readableTeamIds ?? teamIds)
                     .ToHashSet();
 
-                return new PortfolioDto(portfolio, featureOrdering, unitReader.NamesOf(teamIds), readableTeamIdSet);
+                return new PortfolioDto(portfolio, features, featureOrdering, unitReader.NamesOf(teamIds), readableTeamIdSet);
             });
         }
 
@@ -161,6 +163,8 @@ namespace Lighthouse.Backend.API
             return AnswerTo(outcome, savedPortfolio, sizeGuess);
         }
 
+        private IReadOnlyCollection<int> LeafUnitIdsOf(Portfolio portfolio) => Feature.LeafUnitIdsOf(featureRepository.FeaturesOfPortfolio(portfolio.Id));
+
         private void ApplyRequestedSettings(Portfolio portfolio, PortfolioSettingDto portfolioSetting)
         {
             if (portfolio.WorkItemRelatedSettingsChanged(portfolioSetting))
@@ -168,7 +172,10 @@ namespace Lighthouse.Backend.API
                 // Drop this portfolio's claim on its Features rather than deleting them: another
                 // portfolio may still hold the same Feature. The orphan cleanup deletes the ones
                 // nobody claims any more.
-                portfolio.UpdateFeatures([]);
+                foreach (var held in featureRepository.EveryFeatureOfPortfolio(portfolio.Id))
+                {
+                    held.IsNoLongerHeldBy(portfolio);
+                }
             }
 
             portfolio.SyncWithPortfolioSettings(portfolioSetting, unitReader);
@@ -183,7 +190,7 @@ namespace Lighthouse.Backend.API
         private ActionResult<PortfolioSettingDto> AnswerTo(UnitSaveOutcome outcome, Portfolio? savedPortfolio, DefaultSizeGuessValues sizeGuess) => outcome switch
         {
             UnitSaveOutcome.ItemTypeNotMapped refused => this.ItemTypeNotOnLevel(UnitRefusals.PortfolioItemTypeNotOnLevel, refused),
-            UnitSaveOutcome.UnitSaved when savedPortfolio is not null => Ok(savedPortfolio.ToPortfolioSettingDto(sizeGuess, unitReader.NamesOf(savedPortfolio.LeafUnitIds.ToArray()))),
+            UnitSaveOutcome.UnitSaved when savedPortfolio is not null => Ok(savedPortfolio.ToPortfolioSettingDto(sizeGuess, LeafUnitIdsOf(savedPortfolio), unitReader.NamesOf(LeafUnitIdsOf(savedPortfolio).ToArray()))),
             UnitSaveOutcome.ChangedMeanwhile => this.SavedByAnotherMeanwhile(),
             _ => NotFound(),
         };
@@ -216,7 +223,8 @@ namespace Lighthouse.Backend.API
         {
             return await ReadPortfolio(portfolioId, async portfolio =>
             {
-                var relatedTeamIds = portfolio.LeafUnitIds.AsEnumerable();
+                var leafUnitIds = LeafUnitIdsOf(portfolio);
+                var relatedTeamIds = leafUnitIds.AsEnumerable();
                 if (portfolio.OwningTeam is not null)
                 {
                     relatedTeamIds = relatedTeamIds.Append(portfolio.OwningTeam.Id);
@@ -231,7 +239,7 @@ namespace Lighthouse.Backend.API
                     .ToHashSet();
 
                 var sizeGuess = await defaultSizeGuessStore.For(UnitId.ForPortfolio(portfolio.Id), HttpContext?.RequestAborted ?? default);
-                var portfolioSettingDto = portfolio.ToPortfolioSettingDto(sizeGuess, unitReader.NamesOf(portfolio.LeafUnitIds.ToArray()), readableTeamIdSet);
+                var portfolioSettingDto = portfolio.ToPortfolioSettingDto(sizeGuess, leafUnitIds, unitReader.NamesOf(leafUnitIds.ToArray()), readableTeamIdSet);
                 portfolioSettingDto.BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(portfolio);
                 return portfolioSettingDto;
             });

@@ -85,6 +85,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddSingleton<Cache<string, object>>();
             services.AddSingleton<UpdateCancellationContext>();
             services.AddScoped<IFeatureRepository, FeatureRepository>();
+            services.AddScoped<IFeatureListReader>(provider => provider.GetRequiredService<IFeatureRepository>());
             services.AddScoped<IWorkItemRepository, WorkItemRepository>();
             services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();
             services.AddScoped<IFeatureStateTransitionRepository, FeatureStateTransitionRepository>();

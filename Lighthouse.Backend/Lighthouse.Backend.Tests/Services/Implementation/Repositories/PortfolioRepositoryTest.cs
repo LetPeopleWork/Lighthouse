@@ -52,7 +52,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(foundProject, Is.EqualTo(project));
-                Assert.That(foundProject.LeafUnitIds, Is.EqualTo([team.Id]));
+                Assert.That(Feature.LeafUnitIdsOf(foundProject.Features), Is.EqualTo([team.Id]));
             }
         }
 

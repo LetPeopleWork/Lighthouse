@@ -109,7 +109,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                     if (eligibility is RefreshEligibility.Skip)
                     {
                         outcome = KeptBecauseItNeedsItemTypes(project.Name);
-                        itemCount = project.Features.Count;
+                        itemCount = serviceProvider.GetRequiredService<IPortfolioRepository>().FeatureCountOf(project.Id);
                         success = true;
                         return;
                     }
@@ -141,7 +141,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
 
                     writeBackCollector.Stage(
                         project.WorkTrackingSystemConnection,
-                        writeBackTriggerService.ResolveFeatureWriteBackForPortfolio(project));
+                        writeBackTriggerService.ResolveFeatureWriteBackForPortfolio(project, serviceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfPortfolio(project.Id)));
 
                     // Forecasting here as well would run the unseeded simulation a second time for the
                     // same portfolio in one bulk refresh, and the operator would watch the delivery date
@@ -149,7 +149,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                     // collapse every request raised during this refresh into a single run.
                     forecastUpdater.TriggerUpdate(project.Id);
 
-                    itemCount = project.Features.Count;
+                    itemCount = serviceProvider.GetRequiredService<IPortfolioRepository>().FeatureCountOf(project.Id);
                     success = true;
 
                     WarnWhenTheUpdateLeavesTheLargePortfolio(project, new PortfolioSize(itemCount));

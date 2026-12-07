@@ -26,8 +26,18 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         private Portfolio Known(Portfolio portfolio)
         {
             portfoliosRefreshed[portfolio.Id] = portfolio;
+            portfolio.Features.ForEach(feature => feature.IsHeldBy(portfolio));
+            featureRepositoryMock.Setup(x => x.EveryFeatureOfPortfolio(portfolio.Id)).Returns(() => [.. portfolio.Features.Concat(FeaturesAddedFor(portfolio)).Distinct()]);
             return portfolio;
         }
+
+        // The refresh writes the join rows from the Feature side, so what a Portfolio holds afterwards is read
+        // from the Features it arranged or added, by whom they name as their Portfolios.
+        private List<Feature> FeaturesHeldBy(Portfolio portfolio)
+            => [.. portfolio.Features.Concat(FeaturesAddedFor(portfolio)).Distinct().Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolio.Id))];
+
+        private IEnumerable<Feature> FeaturesAddedFor(Portfolio portfolio)
+            => featureRepositoryMock.TheFeaturesAddedFor(portfolio.Id);
 
 
         private static readonly ParentCandidate[] TwoIssuesNobodyHoldsAsAFeature =
@@ -155,9 +165,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(project.Features.ToList(), Has.Count.EqualTo(1));
+                Assert.That(FeaturesHeldBy(project).ToList(), Has.Count.EqualTo(1));
 
-                var actualFeature = project.Features.Single();
+                var actualFeature = FeaturesHeldBy(project).Single();
                 Assert.That(actualFeature.ReferenceId, Is.EqualTo(feature.ReferenceId));
                 Assert.That(feature.IsUsingDefaultFeatureSize, Is.False);
             }
@@ -178,7 +188,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var subject = CreateSubject();
             await subject.UpdateFeaturesForPortfolio(Known(project));
 
-            Assert.That(project.Features, Is.Empty);
+            Assert.That(FeaturesHeldBy(project), Is.Empty);
         }
 
         [Test]
@@ -205,9 +215,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(project.Features, Has.Count.EqualTo(2));
+                Assert.That(FeaturesHeldBy(project), Has.Count.EqualTo(2));
 
-                var feature = project.Features[0];
+                var feature = FeaturesHeldBy(project)[0];
 
                 var isDefault = defaultWork == expectedWork;
                 Assert.That(feature.IsUsingDefaultFeatureSize, Is.EqualTo(isDefault));
@@ -241,9 +251,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(project.Features, Has.Count.EqualTo(1));
+                Assert.That(FeaturesHeldBy(project), Has.Count.EqualTo(1));
 
-                var featureToVerify = project.Features[0];
+                var featureToVerify = FeaturesHeldBy(project)[0];
 
                 Assert.That(featureToVerify.IsUsingDefaultFeatureSize, Is.False);
                 Assert.That(featureToVerify.FeatureWork.Sum(x => x.RemainingWorkItems), Is.EqualTo(expectedWork));
@@ -274,9 +284,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(project.Features, Has.Count.EqualTo(2));
+                Assert.That(FeaturesHeldBy(project), Has.Count.EqualTo(2));
 
-                var feature = project.Features.Single(f => f.ReferenceId == "12");
+                var feature = FeaturesHeldBy(project).Single(f => f.ReferenceId == "12");
                 Assert.That(feature.IsUsingDefaultFeatureSize, Is.True);
                 Assert.That(feature.FeatureWork.Sum(x => x.RemainingWorkItems), Is.EqualTo(7));
             }
@@ -300,9 +310,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(project.Features, Has.Count.EqualTo(2));
+                Assert.That(FeaturesHeldBy(project), Has.Count.EqualTo(2));
 
-                var feature = project.Features[0];
+                var feature = FeaturesHeldBy(project)[0];
                 Assert.That(feature.FeatureWork.Sum(x => x.RemainingWorkItems), Is.EqualTo(12));
                 Assert.That(feature.IsUsingDefaultFeatureSize, Is.True);
             }
@@ -327,11 +337,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(portfolio.Features, Has.Count.EqualTo(2));
+                Assert.That(FeaturesHeldBy(portfolio), Has.Count.EqualTo(2));
 
-                Assert.That(portfolio.LeafUnitIds, Has.Count.EqualTo(2));
+                Assert.That(Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), Has.Count.EqualTo(2));
 
-                foreach (var feature in portfolio.Features)
+                foreach (var feature in FeaturesHeldBy(portfolio))
                 {
                     Assert.That(feature.FeatureWork.Sum(x => x.RemainingWorkItems), Is.EqualTo(12));
                     Assert.That(feature.IsUsingDefaultFeatureSize, Is.True);
@@ -387,7 +397,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             using (Assert.EnterMultipleScope())
             {
-                var feature = project.Features[0];
+                var feature = FeaturesHeldBy(project)[0];
                 Assert.That(feature.FeatureWork.Sum(x => x.RemainingWorkItems), Is.EqualTo(expectedValue));
                 Assert.That(feature.IsUsingDefaultFeatureSize, Is.True);
             }
@@ -473,7 +483,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             using (Assert.EnterMultipleScope())
             {
-                var feature = project.Features[0];
+                var feature = FeaturesHeldBy(project)[0];
                 Assert.That(feature.FeatureWork.Sum(x => x.RemainingWorkItems), Is.EqualTo(12));
                 Assert.That(feature.IsUsingDefaultFeatureSize, Is.True);
             }
@@ -496,8 +506,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var subject = CreateSubject();
             await subject.UpdateFeaturesForPortfolio(Known(project));
 
-            Assert.That(project.Features, Has.Count.EqualTo(2));
-            Assert.That(project.Features[0].FeatureWork.Sum(x => x.RemainingWorkItems), Is.EqualTo(12));
+            Assert.That(FeaturesHeldBy(project), Has.Count.EqualTo(2));
+            Assert.That(FeaturesHeldBy(project)[0].FeatureWork.Sum(x => x.RemainingWorkItems), Is.EqualTo(12));
         }
 
         [Test]
@@ -517,8 +527,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var subject = CreateSubject();
             await subject.UpdateFeaturesForPortfolio(Known(project));
 
-            Assert.That(project.Features, Has.Count.EqualTo(2));
-            Assert.That(project.Features[0].FeatureWork.Sum(x => x.RemainingWorkItems), Is.EqualTo(7));
+            Assert.That(FeaturesHeldBy(project), Has.Count.EqualTo(2));
+            Assert.That(FeaturesHeldBy(project)[0].FeatureWork.Sum(x => x.RemainingWorkItems), Is.EqualTo(7));
         }
 
         [Test]
@@ -539,8 +549,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var subject = CreateSubject();
             await subject.UpdateFeaturesForPortfolio(Known(project));
 
-            Assert.That(project.Features, Has.Count.EqualTo(2));
-            Assert.That(project.Features[0].FeatureWork.Sum(x => x.RemainingWorkItems), Is.Zero);
+            Assert.That(FeaturesHeldBy(project), Has.Count.EqualTo(2));
+            Assert.That(FeaturesHeldBy(project)[0].FeatureWork.Sum(x => x.RemainingWorkItems), Is.Zero);
         }
 
         [Test]
@@ -565,9 +575,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(project.Features, Has.Count.EqualTo(2));
+                Assert.That(FeaturesHeldBy(project), Has.Count.EqualTo(2));
 
-                var featureWork = project.Features[0].FeatureWork;
+                var featureWork = FeaturesHeldBy(project)[0].FeatureWork;
                 Assert.That(featureWork.Sum(x => x.RemainingWorkItems), Is.EqualTo(12));
                 Assert.That(featureWork[^1].RemainingWorkItems, Is.EqualTo(6));
                 Assert.That(featureWork[^1].RemainingWorkItems, Is.EqualTo(6));
@@ -590,7 +600,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var subject = CreateSubject();
             await subject.UpdateFeaturesForPortfolio(Known(project));
 
-            var actualFeature = project.Features.Single();
+            var actualFeature = FeaturesHeldBy(project).Single();
             Assert.That(actualFeature.GetRemainingWorkForTeam(team), Is.EqualTo(remainingWorkItems));
         }
 
@@ -632,9 +642,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var subject = CreateSubject();
             await subject.UpdateFeaturesForPortfolio(Known(project));
 
-            var actualFeature1 = project.Features[0];
+            var actualFeature1 = FeaturesHeldBy(project)[0];
             Assert.That(actualFeature1.GetRemainingWorkForTeam(team1), Is.EqualTo(remainingWorkItemsFeature1));
-            var actualFeature2 = project.Features[^1];
+            var actualFeature2 = FeaturesHeldBy(project)[^1];
             Assert.That(actualFeature2.GetRemainingWorkForTeam(team2), Is.EqualTo(remainingWorkItemsFeature2));
         }
 
@@ -658,7 +668,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var subject = CreateSubject();
             await subject.UpdateFeaturesForPortfolio(Known(project));
 
-            var actualFeature = project.Features.Single();
+            var actualFeature = FeaturesHeldBy(project).Single();
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(actualFeature.GetRemainingWorkForTeam(team1), Is.EqualTo(remainingWorkItemsTeam1));
@@ -686,7 +696,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             using (Assert.EnterMultipleScope())
             {
-                var featureToVerify = project.Features.Single();
+                var featureToVerify = FeaturesHeldBy(project).Single();
 
                 Assert.That(featureToVerify.FeatureWork, Has.Count.EqualTo(2));
                 Assert.That(featureToVerify.FeatureWork[0].TotalWorkItems, Is.EqualTo(6));
@@ -716,7 +726,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             using (Assert.EnterMultipleScope())
             {
-                var featureToVerify = project.Features.Single();
+                var featureToVerify = FeaturesHeldBy(project).Single();
 
                 Assert.That(featureToVerify.FeatureWork, Has.Count.EqualTo(1));
                 Assert.That(featureToVerify.FeatureWork[^1].TotalWorkItems, Is.EqualTo(12));
@@ -758,7 +768,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             using (Assert.EnterMultipleScope())
             {
-                var featureToVerify = portfolio.Features.Single();
+                var featureToVerify = FeaturesHeldBy(portfolio).Single();
 
                 Assert.That(featureToVerify.FeatureWork, Has.Count.EqualTo(1));
                 Assert.That(featureToVerify.FeatureWork[^1].TotalWorkItems, Is.EqualTo(12));
@@ -798,7 +808,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             using (Assert.EnterMultipleScope())
             {
-                var featureToVerify = portfolio.Features.Single();
+                var featureToVerify = FeaturesHeldBy(portfolio).Single();
 
                 Assert.That(featureToVerify.FeatureWork, Has.Count.EqualTo(1));
                 Assert.That(featureToVerify.FeatureWork[^1].TotalWorkItems, Is.EqualTo(12));
@@ -840,7 +850,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             using (Assert.EnterMultipleScope())
             {
-                var featureToVerify = portfolio.Features.Single();
+                var featureToVerify = FeaturesHeldBy(portfolio).Single();
 
                 Assert.That(featureToVerify.FeatureWork, Has.Count.EqualTo(2));
                 Assert.That(featureToVerify.FeatureWork[0].TotalWorkItems, Is.EqualTo(6));
@@ -885,7 +895,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             using (Assert.EnterMultipleScope())
             {
-                var featureToVerify = portfolio.Features.Single();
+                var featureToVerify = FeaturesHeldBy(portfolio).Single();
 
                 Assert.That(featureToVerify.FeatureWork, Has.Count.EqualTo(2));
                 Assert.That(featureToVerify.FeatureWork[0].TotalWorkItems, Is.EqualTo(6));
@@ -930,7 +940,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             using (Assert.EnterMultipleScope())
             {
-                var featureToVerify = portfolio.Features.Single();
+                var featureToVerify = FeaturesHeldBy(portfolio).Single();
 
                 Assert.That(featureToVerify.FeatureWork, Has.Count.EqualTo(1));
                 Assert.That(featureToVerify.FeatureWork[0].TotalWorkItems, Is.EqualTo(12));
@@ -972,7 +982,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             using (Assert.EnterMultipleScope())
             {
-                var featureToVerify = portfolio.Features.Single();
+                var featureToVerify = FeaturesHeldBy(portfolio).Single();
 
                 Assert.That(featureToVerify.FeatureWork, Has.Count.EqualTo(3));
 
@@ -2549,7 +2559,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             {
                 Assert.That(async () => await subject.UpdateFeaturesForPortfolio(Known(portfolio)), Throws.Exception);
 
-                Assert.That(portfolio.Features, Has.Count.EqualTo(1),
+                Assert.That(FeaturesHeldBy(portfolio), Has.Count.EqualTo(1),
                     "Membership is rebuilt from what the query still returns, so a fetch that threw would strip "
                     + "every claim - and a Feature no portfolio claims is deleted outright by the orphan cleanup.");
             }
@@ -2666,9 +2676,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(project.Features, Has.Count.EqualTo(1));
+                Assert.That(FeaturesHeldBy(project), Has.Count.EqualTo(1));
 
-                var actualFeature = project.Features.Single();
+                var actualFeature = FeaturesHeldBy(project).Single();
                 Assert.That(actualFeature.IsUsingDefaultFeatureSize, Is.False);
                 Assert.That(actualFeature.FeatureWork.Sum(x => x.RemainingWorkItems), Is.EqualTo(11));
             }

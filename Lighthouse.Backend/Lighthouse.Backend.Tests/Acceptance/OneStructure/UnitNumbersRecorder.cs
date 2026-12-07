@@ -211,15 +211,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 var unit = $"Portfolio {portfolio.Id} {portfolio.Name}";
                 var metrics = services.GetRequiredService<IPortfolioMetricsService>();
 
-                CountsByType(lines, unit, portfolio.Features.Select(feature => feature.Type));
+                var features = services.GetRequiredService<IFeatureRepository>().EveryFeatureOfPortfolio(portfolio.Id);
+                CountsByType(lines, unit, features.Select(feature => feature.Type));
                 lines[$"{unit} | throughput over 90 days"] = $"{metrics.GetThroughputForPortfolio(portfolio, windowStart, windowEnd).Total}";
                 lines[$"{unit} | total Work Item Age"] = $"{metrics.GetTotalWorkItemAge(portfolio, windowEnd)}";
                 lines[$"{unit} | Work Item Age percentiles"] = Percentiles(metrics.GetWorkItemAgePercentilesForPortfolio(portfolio, windowEnd));
 
                 var forecasts = services.GetRequiredService<IItemForecastReader>()
-                    .ForecastsOf([.. portfolio.Features.Select(feature => feature.Id)], ForecastParts.Completion).GetAwaiter().GetResult();
+                    .ForecastsOf([.. features.Select(feature => feature.Id)], ForecastParts.Completion).GetAwaiter().GetResult();
 
-                foreach (var feature in portfolio.Features)
+                foreach (var feature in features)
                 {
                     lines[$"{unit} | Feature {feature.ReferenceId} When forecast 50/70/85/95"] = string.Join(" ", TheFourPercentiles.Select(forecasts[feature.Id].Completion().GetProbability));
                 }
@@ -265,6 +266,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped<IPortfolioRepository>(provider => provider.GetRequiredService<PortfolioRepository>());
             services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<PortfolioRepository>());
             services.AddScoped<IFeatureRepository, FeatureRepository>();
+            services.AddScoped<IFeatureListReader>(provider => provider.GetRequiredService<IFeatureRepository>());
             services.AddScoped<IWorkItemRepository, WorkItemRepository>();
             services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();
             services.AddScoped<IFeatureStateTransitionRepository, FeatureStateTransitionRepository>();

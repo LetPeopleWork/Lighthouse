@@ -38,8 +38,9 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             connectorFactoryMock = new Mock<IWorkTrackingConnectorFactory>();
             providerMock = new Mock<IDeliverySourceProvider>();
+            arranged.Clear();
 
-            subject = new DeliverySourceResolver(connectorFactoryMock.Object);
+            subject = new DeliverySourceResolver(connectorFactoryMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => arranged.Where(portfolio => portfolio.Id == id).SelectMany(portfolio => portfolio.Features)));
         }
 
         [Test]
@@ -242,7 +243,9 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 .Returns(providerMock.As<IWorkTrackingConnector>().Object);
         }
 
-        private static Portfolio GivenAPortfolioTracking(params string[] referenceIds)
+        private readonly List<Portfolio> arranged = [];
+
+        private Portfolio GivenAPortfolioTracking(params string[] referenceIds)
         {
             var portfolio = new Portfolio
             {
@@ -266,6 +269,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 });
             }
 
+            arranged.Add(portfolio);
             return portfolio;
         }
     }

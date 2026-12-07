@@ -743,9 +743,12 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             logger.LogDebug("Done Updating Remaining Work for Portfolio {PortfolioName}", portfolio.Name);
         }
 
+        private PortfolioFeatures HeldBy(Portfolio portfolio) => new(portfolio, featureRepository.EveryFeatureOfPortfolio(portfolio.Id));
+
         private void RefreshRemainingWork(Portfolio project)
         {
-            foreach (var feature in project.Features)
+            var held = HeldBy(project).All;
+            foreach (var feature in held)
             {
                 feature.ClearFeatureWork();
                 feature.IsUsingDefaultFeatureSize = false;
@@ -767,7 +770,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 }
             }
 
-            foreach (var feature in project.Features)
+            foreach (var feature in held)
             {
                 feature.FeatureWork.RemoveAll(f => f.TotalWorkItems == 0);
             }
@@ -775,7 +778,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
         private void ExtrapolateNotBrokenDownFeatures(Portfolio portfolio)
         {
-            foreach (var feature in portfolio.GetFeaturesToOverrideWithDefaultSize(defaultSizeGuesses[portfolio.Id].OverrideRealChildCountStates))
+            foreach (var feature in HeldBy(portfolio).ToOverrideWithDefaultSize(defaultSizeGuesses[portfolio.Id].OverrideRealChildCountStates))
             {
                 var actualTotal = feature.FeatureWork.Sum(x => x.TotalWorkItems);
                 var defaultSize = GetDefaultRemainingWork(portfolio);
@@ -789,7 +792,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             // Stryker disable once all: per-record narration. Its control asserts the set is present at Debug by fragment, so emptying one line deliberately leaves the others.
             logger.LogDebug("Extrapolating Not Broken Down Features for Portfolio {PortfolioName}", portfolio.Name);
 
-            foreach (var feature in portfolio.GetFeaturesToExtrapolate())
+            foreach (var feature in HeldBy(portfolio).ToExtrapolate())
             {
                 // Stryker disable once all: same set — the extrapolation decision it narrates is the assignment below, whose own mutant is killed.
                 logger.LogDebug("Feature {FeatureName} has no Work - Extrapolating", feature.Name);
@@ -811,7 +814,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 return;
             }
 
-            var involvedTeamIds = portfolio.LeafUnitIds;
+            var involvedTeamIds = HeldBy(portfolio).LeafUnitIds;
             var involvedTeams = unitReader.AllTeams().Where(team => involvedTeamIds.Contains(team.Id)).ToList();
 
             var owningTeams = involvedTeams.Count > 0
@@ -943,7 +946,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             // Read BEFORE UpdateFeatures below clears the collection: what the portfolio already stores is
             // the resolver's input, and an empty or unstamped set is what keeps an upgraded instance on the
             // full path for one cycle.
-            var storedFeatures = portfolio.Features.ToList();
+            var held = HeldBy(portfolio);
+            var storedFeatures = held.All.ToList();
 
             var fetch = await ResolveRemoteFeatureFetch(connector, portfolio, storedFeatures, fetchShapeChanged);
 
@@ -974,7 +978,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             // The whole surviving set, not the downloads: a Feature nobody had to download this cycle is
             // still one this portfolio holds. A Feature left in no portfolio is deleted by the
             // orphaned-Feature cleanup the updater runs, unless a Feature in a portfolio names it as its parent.
-            portfolio.UpdateFeatures(featureOrdering.Order(featuresTheQueryStillReturns));
+            held.Replace(featureOrdering.Order(featuresTheQueryStillReturns));
 
             await featureRepository.Save();
 
@@ -1381,7 +1385,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         private async Task RefreshParentFeatures(Portfolio project, bool fetchShapeChanged, HashSet<string> downloadedByTheFeatureHalf)
         {
             var workItemService = GetWorkItemServiceForWorkTrackingSystem(project.WorkTrackingSystemConnection.WorkTrackingSystem);
-            var parentFeatureIds = project.Features
+            var parentFeatureIds = HeldBy(project).All
                 .Where(f => !string.IsNullOrEmpty(f.ParentReferenceId))
                 .Select(f => f.ParentReferenceId)
                 .Distinct()

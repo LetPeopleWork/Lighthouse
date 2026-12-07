@@ -8,9 +8,6 @@ namespace Lighthouse.Backend.Models
 
         public override List<string> WorkItemTypes { get; set; } = ["Epic"];
 
-        /// <summary>The leaf units that hold work under this Portfolio's Features, each once, in the order the work lists them.</summary>
-        public IReadOnlyList<int> LeafUnitIds => [.. Features.SelectMany(f => f.FeatureWork).Select(fw => fw.TeamId).Distinct()];
-
         public List<Feature> Features { get; } = [];
 
         public int DefaultAmountOfWorkItemsPerFeature { get; set; } = 25;
@@ -198,16 +195,6 @@ namespace Lighthouse.Backend.Models
             Features.AddRange(features);
         }
 
-        public IEnumerable<Feature> GetFeaturesToExtrapolate()
-        {
-            if (!InfersDefaultFeatureSize)
-            {
-                return [];
-            }
-
-            return Features.Where(feature => feature.IsOpenWithoutChildWorkItems);
-        }
-
         public override IReadOnlyCollection<int?> OwnFieldIds() => [
             .. OwnParentSourceFieldIds(),
             OwnDependencyOverrideAdditionalFieldDefinitionId,
@@ -215,16 +202,5 @@ namespace Lighthouse.Backend.Models
             OwnFeatureOwnerAdditionalFieldDefinitionId,
             OwnEstimationAdditionalFieldDefinitionId,
         ];
-
-        /// <summary>The states come from the Portfolio's default-size guess in Work Items, which this Portfolio's own column only copies.</summary>
-        public IEnumerable<Feature> GetFeaturesToOverrideWithDefaultSize(IReadOnlyCollection<string> overrideRealChildCountStates)
-        {
-            if (!InfersDefaultFeatureSize)
-            {
-                return [];
-            }
-
-            return Features.Where(f => overrideRealChildCountStates.Contains(f.State));
-        }
     }
 }

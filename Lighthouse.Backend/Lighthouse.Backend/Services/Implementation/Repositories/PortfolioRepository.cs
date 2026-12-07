@@ -74,7 +74,6 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         {
             logger.LogInformation("Removing Project with {Id}", id);
             var itemToRemove = Context.Portfolios
-                .Include(p => p.Features)
                 .SingleOrDefault(p => p.Id == id);
 
             if (itemToRemove != null)
@@ -122,7 +121,6 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             return Context.Portfolios
                 .AsNoTrackingWithIdentityResolution()
                 .Include(p => p.OwningTeam)
-                .Include(p => p.Features).ThenInclude(f => f.FeatureWork)
                 .Include(p => p.WorkTrackingSystemConnection.Options)
                 .Include(p => p.WorkTrackingSystemConnection.AdditionalFieldDefinitions);
 #pragma warning restore S8733
@@ -133,7 +131,6 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             // Split queries are configured globally for every relational provider (DatabaseConfigurator), so S8733's Cartesian explosion cannot occur.
 #pragma warning disable S8733
             return Context.Portfolios
-                .Include(r => r.Features).ThenInclude(f => f.FeatureWork)
                 .Include(p => p.WorkTrackingSystemConnection.Options)
                 .Include(p => p.WorkTrackingSystemConnection.AdditionalFieldDefinitions)
                 .Include(p => p.WorkTrackingSystemConnection.WriteBackMappingDefinitions);

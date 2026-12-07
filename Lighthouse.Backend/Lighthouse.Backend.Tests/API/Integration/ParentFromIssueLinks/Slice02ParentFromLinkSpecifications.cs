@@ -497,6 +497,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
                 .Callback((Feature feature) => whatStorageHoldsForTheFeatures.Add(feature));
 
             storage
+                .Setup(repository => repository.EveryFeatureOfPortfolio(It.IsAny<int>()))
+                .Returns((int portfolioId) => [.. whatStorageHoldsForTheFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolioId))]);
+
+            storage
                 .Setup(repository => repository.GetStoredFeatureCreatedDates())
                 .Returns(() => new StoredFeatures(whatStorageHoldsForTheFeatures.ToDictionary(feature => feature.ReferenceId, feature => feature.CreatedDate)));
 
@@ -516,13 +520,16 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
             return storage.Object;
         }
 
+        private List<Feature> TheFeaturesOfThePortfolioBeingSized()
+            => [.. whatStorageHoldsForTheFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == ThePortfolioBeingSized().Id))];
+
         private List<string> WhichFeaturesAreSizedByThePortfolioDefault()
-            => ThePortfolioBeingSized().Features
+            => TheFeaturesOfThePortfolioBeingSized()
                 .FindAll(feature => feature.IsUsingDefaultFeatureSize)
                 .ConvertAll(feature => feature.ReferenceId);
 
         private Dictionary<string, int> HowManyChildrenEachFeatureEndedUpWith()
-            => ThePortfolioBeingSized().Features.ToDictionary(
+            => TheFeaturesOfThePortfolioBeingSized().ToDictionary(
                 feature => feature.ReferenceId,
                 feature => feature.FeatureWork.Sum(work => work.TotalWorkItems));
 

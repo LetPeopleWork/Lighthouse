@@ -233,7 +233,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
             {
                 EveryFeatureById => features.FeaturesWithIds(AllFourItems()),
                 TheFeaturesOfThePortfolioForTheList => features.FeaturesOfPortfolio(portfolioId),
-                TheFeaturesOfThePortfolio => [.. new PortfolioRepository(context, NullLogger<PortfolioRepository>.Instance).GetById(portfolioId)!.Features],
+                TheFeaturesOfThePortfolio => features.FeaturesOfPortfolio(portfolioId),
                 TheFeaturesOfTheDelivery => [.. new DeliveryRepository(context, NullLogger<DeliveryRepository>.Instance).GetById(deliveryId)!.Features],
                 TheFeaturesTheTeamsWorkOn => features.FeaturesWorkedOnBy([atlas.Id, borealis.Id]),
                 TheWholeGraphWithoutHistograms => features.WholeGraphWithoutHistograms(),

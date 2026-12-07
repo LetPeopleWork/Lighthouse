@@ -38,7 +38,8 @@ namespace Lighthouse.Backend.API
         ILighthouseClock clock,
         OwnerSettingRefusals ownerSettingRefusals,
         IForecastInputFingerprintStore fingerprintStore,
-        IDefaultSizeGuessStore defaultSizeGuessStore)
+        IDefaultSizeGuessStore defaultSizeGuessStore,
+        IFeatureListReader featureListReader)
         : ControllerBase
 #pragma warning restore S107
     {
@@ -54,7 +55,8 @@ namespace Lighthouse.Backend.API
                 .GetReadablePortfolioIdsAsync(User, portfolioIds, HttpContext?.RequestAborted ?? default)
                 .ConfigureAwait(false);
             var readablePortfolioIdSet = (readablePortfolioIds ?? portfolioIds).ToHashSet();
-            var teamIds = allPortfolios.SelectMany(p => p.LeafUnitIds).Distinct().ToArray();
+            var featuresByPortfolio = featureListReader.FeaturesOfPortfolios([.. allPortfolios.Select(p => p.Id)]);
+            var teamIds = featuresByPortfolio.Values.SelectMany(Feature.LeafUnitIdsOf).Distinct().ToArray();
             var unitNames = unitReader.NamesOf(teamIds);
             var readableTeamIdSet = await rbacAdministrationService
                 .GetReadableTeamIdsAsync(User, teamIds, HttpContext?.RequestAborted ?? default)
@@ -64,7 +66,7 @@ namespace Lighthouse.Backend.API
 
             foreach (var portfolio in allPortfolios.Where(portfolio => readablePortfolioIdSet.Contains(portfolio.Id)))
             {
-                var portfolioDto = new PortfolioDto(portfolio, featureOrdering, unitNames, effectiveReadableTeamIds);
+                var portfolioDto = new PortfolioDto(portfolio, featuresByPortfolio[portfolio.Id], featureOrdering, unitNames, effectiveReadableTeamIds);
                 portfolioDtos.Add(portfolioDto);
             }
 
@@ -143,7 +145,7 @@ namespace Lighthouse.Backend.API
 
             await rbacAdministrationService.EnsureCreatorPortfolioAdminAsync(User, newPortfolio.Id, cancellationToken);
 
-            return Ok(newPortfolio.ToPortfolioSettingDto(sizeGuess, UnitNames.None));
+            return Ok(newPortfolio.ToPortfolioSettingDto(sizeGuess, [], UnitNames.None));
         }
 
         [HttpPost("validate")]

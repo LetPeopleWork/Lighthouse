@@ -125,6 +125,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
 
             var portfolio = new Portfolio { Id = 1, Name = "Portfolio" };
             portfolio.UpdateFeatures(features);
+            featureRepositoryMock.Setup(x => x.FeaturesOfPortfolio(portfolio.Id)).Returns([.. portfolio.Features]);
 
             await AForecastService().UpdateForecastsForPortfolio(portfolio, DateOnly.MinValue);
 
@@ -235,6 +236,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
 
             var portfolio = new Portfolio { Id = 1, Name = "Portfolio" };
             portfolio.UpdateFeatures(features);
+            featureRepositoryMock.Setup(x => x.FeaturesOfPortfolio(portfolio.Id)).Returns([.. portfolio.Features]);
 
             await AForecastService().UpdateForecastsForPortfolio(portfolio, DateOnly.MinValue);
 

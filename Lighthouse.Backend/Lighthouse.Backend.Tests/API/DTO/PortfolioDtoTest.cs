@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
 
         private static PortfolioDto CreateSubject(Portfolio project, UnitNames? unitNames = null)
         {
-            return new PortfolioDto(project, FeatureOrderingTestHelper.FollowingTheTracker(), unitNames ?? UnitNames.None);
+            return new PortfolioDto(project, project.Features, FeatureOrderingTestHelper.FollowingTheTracker(), unitNames ?? UnitNames.None);
         }
     }
 }

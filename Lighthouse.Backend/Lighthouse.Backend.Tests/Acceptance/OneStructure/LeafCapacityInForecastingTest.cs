@@ -518,7 +518,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 }
 
                 using var reading = installation.NewScope();
-                var features = reading.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetAll().Single(candidate => candidate.Name == Checkout).Features;
+                var checkoutId = reading.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetAll().Single(candidate => candidate.Name == Checkout).Id;
+                var features = reading.ServiceProvider.GetRequiredService<IFeatureRepository>().EveryFeatureOfPortfolio(checkoutId);
                 var stored = await reading.ServiceProvider.GetRequiredService<IItemForecastReader>().ForecastsOf([.. features.Select(feature => feature.Id)], ForecastParts.Completion);
                 return string.Join("; ", features.OrderBy(feature => feature.ReferenceId, StringComparer.Ordinal)
                     .Select(feature => $"{feature.ReferenceId} {string.Join(" ", TheFourPercentiles.Select(percentile => $"{percentile}%: {stored[feature.Id].Completion().GetProbability(percentile)} days"))}"));
@@ -678,6 +679,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddSingleton<Cache<string, object>>();
             services.AddSingleton<UpdateCancellationContext>();
             services.AddScoped<IFeatureRepository, FeatureRepository>();
+            services.AddScoped<IFeatureListReader>(provider => provider.GetRequiredService<IFeatureRepository>());
             services.AddScoped<IWorkItemRepository, WorkItemRepository>();
             services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();
             services.AddScoped<IFeatureStateTransitionRepository, FeatureStateTransitionRepository>();

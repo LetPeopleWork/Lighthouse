@@ -3,6 +3,7 @@ using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Services.Implementation;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Modules.Promises.Application;
+using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.Promises.Application
 {
@@ -10,11 +11,13 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
     public class DeliveryRuleServiceTest
     {
         private DeliveryRuleService subject;
+        private Mock<IFeatureRepository> featureRepository;
 
         [SetUp]
         public void SetUp()
         {
-            subject = new DeliveryRuleService();
+            featureRepository = new Mock<IFeatureRepository>();
+            subject = new DeliveryRuleService(featureRepository.Object);
         }
 
         [Test]
@@ -534,7 +537,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             };
             delivery.ReplaceFeatures([CreateFeature("OriginalFeature")]);
 
-            subject.RecomputeRuleBasedDeliveries(portfolio, new RecordableDeliveries([delivery]));
+            RecomputeReadingTheFeaturesOf(portfolio, new RecordableDeliveries([delivery]));
 
             Assert.That(delivery.Features.Select(f => f.Name), Is.EquivalentTo(["OriginalFeature"]));
         }
@@ -562,7 +565,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             };
             delivery.ReplaceFeatures([CreateFeature("OriginalFeature")]);
 
-            subject.RecomputeRuleBasedDeliveries(portfolio, new RecordableDeliveries([delivery]));
+            RecomputeReadingTheFeaturesOf(portfolio, new RecordableDeliveries([delivery]));
 
             Assert.That(delivery.Features.Select(f => f.Name), Is.EquivalentTo(["OriginalFeature"]));
         }
@@ -597,6 +600,13 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             }
 
             return feature;
+        }
+
+        private void RecomputeReadingTheFeaturesOf(Portfolio portfolio, RecordableDeliveries deliveries)
+        {
+            featureRepository.Setup(r => r.EveryFeatureOfPortfolio(portfolio.Id)).Returns(portfolio.Features.ToList());
+
+            subject.RecomputeRuleBasedDeliveries(portfolio, deliveries);
         }
 
         private static Portfolio CreatePortfolio()
@@ -635,7 +645,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             };
             delivery.ReplaceFeatures([CreateFeature("OriginalFeature")]);
 
-            subject.RecomputeRuleBasedDeliveries(portfolio, new RecordableDeliveries([delivery]));
+            RecomputeReadingTheFeaturesOf(portfolio, new RecordableDeliveries([delivery]));
 
             Assert.That(delivery.Features, Has.Count.EqualTo(1));
             Assert.That(delivery.Features[0].Name, Is.EqualTo("OriginalFeature"));
@@ -655,7 +665,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 RuleSchemaVersion = 1
             };
 
-            subject.RecomputeRuleBasedDeliveries(portfolio, new RecordableDeliveries([delivery]));
+            RecomputeReadingTheFeaturesOf(portfolio, new RecordableDeliveries([delivery]));
 
             Assert.That(delivery.Features.Select(f => f.Name), Is.EquivalentTo(["Epic1"]));
         }
@@ -681,7 +691,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 RuleSchemaVersion = 1
             };
 
-            subject.RecomputeRuleBasedDeliveries(portfolio, new RecordableDeliveries([delivery]));
+            RecomputeReadingTheFeaturesOf(portfolio, new RecordableDeliveries([delivery]));
 
             Assert.That(delivery.Features, Has.Count.EqualTo(2));
             Assert.That(delivery.Features.Select(f => f.Name), Is.EquivalentTo(["Epic1", "Epic2"]));
@@ -699,7 +709,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 RuleDefinitionJson = null
             };
 
-            subject.RecomputeRuleBasedDeliveries(portfolio, new RecordableDeliveries([delivery]));
+            RecomputeReadingTheFeaturesOf(portfolio, new RecordableDeliveries([delivery]));
 
             Assert.That(delivery.Features, Is.Empty);
         }
@@ -724,7 +734,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             };
             delivery.ReplaceFeatures([CreateFeature("OldFeature")]);
 
-            subject.RecomputeRuleBasedDeliveries(portfolio, new RecordableDeliveries([delivery]));
+            RecomputeReadingTheFeaturesOf(portfolio, new RecordableDeliveries([delivery]));
 
             Assert.That(delivery.Features, Has.Count.EqualTo(1));
             Assert.That(delivery.Features[0].Name, Is.EqualTo("NewFeature"));
@@ -761,7 +771,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 RuleSchemaVersion = 1
             };
 
-            subject.RecomputeRuleBasedDeliveries(portfolio, new RecordableDeliveries([delivery1, delivery2]));
+            RecomputeReadingTheFeaturesOf(portfolio, new RecordableDeliveries([delivery1, delivery2]));
 
             using (Assert.EnterMultipleScope())
             {

@@ -19,6 +19,12 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 .Setup(r => r.FeaturesWorkedOnBy(It.IsAny<IReadOnlyCollection<int>>()))
                 .Returns((IReadOnlyCollection<int> teamIds) => held.Where(feature => feature.FeatureWork.Any(work => teamIds.Contains(work.TeamId))).ToList());
             repository
+                .Setup(r => r.EveryFeatureOfPortfolio(It.IsAny<int>()))
+                .Returns(() => held);
+            repository
+                .Setup(r => r.FeaturesOfPortfolio(It.IsAny<int>()))
+                .Returns(() => held);
+            repository
                 .Setup(r => r.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>()))
                 .Returns((IReadOnlyCollection<int> featureIds) => held.Where(feature => featureIds.Contains(feature.Id)).ToList());
             repository
@@ -59,6 +65,31 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 .Setup(r => r.EveryFeatureOfPortfolio(It.IsAny<int>()))
                 .Returns((int portfolioId) => OfPortfolio(features(), portfolioId).ToList());
         }
+
+        /// <summary>
+        /// A refresh reads back the Features it just added, by the Portfolios they name; this double answers
+        /// that read from the Features the refresh handed to <c>Add</c>.
+        /// </summary>
+        public static void HoldsWhatTheRefreshAdds(this Mock<IFeatureRepository> repository)
+        {
+            repository
+                .Setup(r => r.EveryFeatureOfPortfolio(It.IsAny<int>()))
+                .Returns((int portfolioId) => repository.TheFeaturesAddedFor(portfolioId));
+        }
+
+        /// <summary>The Features the refresh added or found by reference, that now name the Portfolio, the latest per reference.</summary>
+        public static IReadOnlyList<Feature> TheFeaturesAddedFor(this Mock<IFeatureRepository> repository, int portfolioId)
+            => [.. repository.Invocations
+                .Select(invocation => invocation.Method.Name switch
+                {
+                    nameof(IFeatureRepository.Add) => invocation.Arguments[0] as Feature,
+                    nameof(IFeatureRepository.FeatureWithReferenceId) => invocation.ReturnValue as Feature,
+                    _ => null,
+                })
+                .OfType<Feature>()
+                .Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolioId))
+                .GroupBy(feature => feature.ReferenceId)
+                .Select(sameReference => sameReference.Last())];
 
         public static void AnswersTransitionReadsFrom(this Mock<IFeatureStateTransitionRepository> repository, IEnumerable<FeatureStateTransition> transitions)
         {

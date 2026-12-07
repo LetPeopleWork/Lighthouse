@@ -129,6 +129,10 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             SetupServiceProviderMock(Mock.Of<ITrackedWorkItemCount>());
             SetupServiceProviderMock<IUnitReader>(new UnitReader(teamRepoMock.Object, projectRepoMock.Object));
             SetupServiceProviderMock(appSettingServiceMock.Object);
+            SetupServiceProviderMock<IFeatureListReader>(new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => projectRepoMock.Object.GetById(id)?.Features ?? []));
+            var portfolioRepositoryMock = new Mock<IPortfolioRepository>();
+            portfolioRepositoryMock.Setup(x => x.FeatureCountOf(It.IsAny<int>())).Returns((int id) => projectRepoMock.Object.GetById(id)?.Features.Count ?? 0);
+            SetupServiceProviderMock(portfolioRepositoryMock.Object);
             SetupServiceProviderMock(forecastServiceMock.Object);
             SetupServiceProviderMock(workItemServiceMock.Object);
             SetupServiceProviderMock(licenseServiceMock.Object);
@@ -413,7 +417,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var subject = CreateSubject();
             subject.TriggerUpdate(project.Id);
 
-            writeBackTriggerServiceMock.Verify(x => x.ResolveFeatureWriteBackForPortfolio(project), Times.Once);
+            writeBackTriggerServiceMock.Verify(x => x.ResolveFeatureWriteBackForPortfolio(project, project.Features), Times.Once);
         }
 
         [Test]

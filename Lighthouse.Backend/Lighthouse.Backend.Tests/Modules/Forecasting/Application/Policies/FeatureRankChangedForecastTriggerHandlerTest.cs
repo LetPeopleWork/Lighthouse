@@ -144,7 +144,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
             featureRepositoryMock.Setup(r => r.GetById(feature.Id)).Returns(feature);
             portfolioRepositoryMock.Setup(r => r.GetById(portfolio.Id)).Returns(portfolio);
             portfolioCatalogueMock.Setup(r => r.OneWithoutForecasts(portfolio.Id)).Returns(portfolio);
-            portfolioCatalogueMock.Setup(r => r.TeamIdsOf(portfolio.Id)).Returns(portfolio.LeafUnitIds.ToList());
+            portfolioCatalogueMock.Setup(r => r.TeamIdsOf(portfolio.Id)).Returns(Feature.LeafUnitIdsOf(portfolio.Features).ToList());
         }
 
         private void GivenTheSiblingTeamStandsQueued()

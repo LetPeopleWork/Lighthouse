@@ -76,6 +76,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             var portfolio = new Portfolio { Id = 1, Name = "Portfolio" };
             portfolio.UpdateFeatures(all);
+            features.Setup(x => x.FeaturesOfPortfolio(portfolio.Id)).Returns([.. portfolio.Features]);
 
             await TheSimulation(draws, limits, waits).UpdateForecastsForPortfolio(portfolio, DateOnly.MinValue);
 

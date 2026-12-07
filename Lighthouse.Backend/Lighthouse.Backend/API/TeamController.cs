@@ -47,7 +47,8 @@ namespace Lighthouse.Backend.API
         ILicenseService licenseService,
         ILighthouseClock clock,
         OwnerSettingRefusals ownerSettingRefusals,
-        ILeafCapacityStore leafCapacityStore)
+        ILeafCapacityStore leafCapacityStore,
+        IFeatureListReader featureListReader)
         : ControllerBase
     {
         internal const int MinStalenessThresholdDays = 0;
@@ -72,7 +73,7 @@ namespace Lighthouse.Backend.API
                 var readablePortfolioIdSet = (readablePortfolioIds ?? portfolioIds)
                     .ToHashSet();
 
-                var teamDto = team.CreateTeamDto(allPortfolios, clock.Today, readablePortfolioIdSet);
+                var teamDto = team.CreateTeamDto(allPortfolios, featureListReader.FeaturesOfPortfolios([.. allPortfolios.Select(p => p.Id)]), clock.Today, readablePortfolioIdSet);
                 var throughputSettings = team.GetThroughputSettings(clock.Today);
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(throughputSettings.StartDate, throughputSettings.EndDate);
                 teamDto.HasThroughputBlackoutOverlap = blackoutPeriods.HasOverlapWithDateRange(throughputSettings.StartDate, throughputSettings.EndDate);

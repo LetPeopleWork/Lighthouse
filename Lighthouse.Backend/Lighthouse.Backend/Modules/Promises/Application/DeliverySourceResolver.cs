@@ -1,10 +1,12 @@
+using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.DeliverySources;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 
 namespace Lighthouse.Backend.Modules.Promises.Application
 {
-    public class DeliverySourceResolver(IWorkTrackingConnectorFactory workTrackingConnectorFactory) : IDeliverySourceResolver
+    public class DeliverySourceResolver(IWorkTrackingConnectorFactory workTrackingConnectorFactory,
+        IFeatureListReader featureListReader) : IDeliverySourceResolver
     {
         public async Task<IReadOnlyDictionary<string, PortfolioSourcePreview>> ResolveForPortfolio(
             Portfolio portfolio, string sourceKey, IReadOnlyList<string> sourceReferences, DeliverySourceSweepPurpose purpose)
@@ -21,7 +23,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
             }
 
             var resolutions = await provider.ResolveMany(connection, sourceKey, sourceReferences, purpose);
-            var trackedByReferenceId = portfolio.Features
+            var trackedByReferenceId = featureListReader.FeaturesOfPortfolio(portfolio.Id)
                 .GroupBy(feature => feature.ReferenceId)
                 .ToDictionary(group => group.Key, group => group.ToList());
 

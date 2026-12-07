@@ -19,11 +19,11 @@ namespace Lighthouse.Backend.API.Helpers
 
         extension(Team team)
         {
-            public TeamDto CreateTeamDto(List<Portfolio> allPortfolios, DateOnly today, ISet<int>? readablePortfolioIds = null)
+            public TeamDto CreateTeamDto(List<Portfolio> allPortfolios, IReadOnlyDictionary<int, IReadOnlyList<Feature>> featuresByPortfolio, DateOnly today, ISet<int>? readablePortfolioIds = null)
             {
                 var teamDto = new TeamDto(team, today);
 
-                var portfolios = allPortfolios.Where(p => p.LeafUnitIds.Contains(team.Id));
+                var portfolios = allPortfolios.Where(p => Feature.LeafUnitIdsOf(featuresByPortfolio[p.Id]).Contains(team.Id));
                 if (readablePortfolioIds is not null)
                 {
                     portfolios = portfolios.Where(p => readablePortfolioIds.Contains(p.Id));
@@ -32,7 +32,7 @@ namespace Lighthouse.Backend.API.Helpers
                 var visiblePortfolios = portfolios.ToList();
                 var portfolioReferences = visiblePortfolios.Select(t => new EntityReferenceDto(t.Id, t.Name));
                 var features = visiblePortfolios
-                    .SelectMany(f => f.Features)
+                    .SelectMany(p => featuresByPortfolio[p.Id])
                     .Where(f => f.FeatureWork.Exists(rw => rw.TeamId == team.Id))
                     .Select(f => new EntityReferenceDto(f.Id, f.Name));
 

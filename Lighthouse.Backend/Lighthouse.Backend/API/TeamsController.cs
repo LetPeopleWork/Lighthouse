@@ -39,7 +39,8 @@ namespace Lighthouse.Backend.API
         ILighthouseClock clock,
         OwnerSettingRefusals ownerSettingRefusals,
         ILeafCapacityStore leafCapacityStore,
-        IForecastInputFingerprintStore fingerprintStore)
+        IForecastInputFingerprintStore fingerprintStore,
+        IFeatureListReader featureListReader)
         : ControllerBase
     {
         [CheckedInHandler("Returns only the Teams, and the Portfolios they work for, that the caller may read.")]
@@ -55,6 +56,7 @@ namespace Lighthouse.Backend.API
                 .ConfigureAwait(false);
             var allPortfolios = portfolioRepository.AllWithoutForecasts().ToList();
             var portfolioIds = allPortfolios.Select(p => p.Id).ToArray();
+            var featuresByPortfolio = featureListReader.FeaturesOfPortfolios(portfolioIds);
             var readablePortfolioIdSet = await rbacAdministrationService
                 .GetReadablePortfolioIdsAsync(User, portfolioIds, HttpContext?.RequestAborted ?? default)
                 .ConfigureAwait(false);
@@ -66,7 +68,7 @@ namespace Lighthouse.Backend.API
 
             foreach (var team in allTeams.Where(team => readableTeamIdSet.Contains(team.Id)))
             {
-                var teamDto = team.CreateTeamDto(allPortfolios, clock.Today, readablePortfolioIdsSet);
+                var teamDto = team.CreateTeamDto(allPortfolios, featuresByPortfolio, clock.Today, readablePortfolioIdsSet);
                 var throughputSettings = team.GetThroughputSettings(clock.Today);
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(throughputSettings.StartDate, throughputSettings.EndDate);
                 teamDto.HasThroughputBlackoutOverlap = blackoutPeriods.HasOverlapWithDateRange(throughputSettings.StartDate, throughputSettings.EndDate);

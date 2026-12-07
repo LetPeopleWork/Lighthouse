@@ -103,6 +103,19 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         public IReadOnlyList<Feature> FeaturesOfPortfolio(int portfolioId)
             => UntrackedListRead(GetFeatures().Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == portfolioId)));
 
+        public IReadOnlyDictionary<int, IReadOnlyList<Feature>> FeaturesOfPortfolios(IReadOnlyCollection<int> portfolioIds)
+        {
+            if (portfolioIds.Count == 0)
+            {
+                return new Dictionary<int, IReadOnlyList<Feature>>();
+            }
+
+            var held = UntrackedListRead(GetFeatures().Where(feature => feature.Portfolios.Any(portfolio => portfolioIds.Contains(portfolio.Id))));
+            return portfolioIds.Distinct().ToDictionary(
+                portfolioId => portfolioId,
+                portfolioId => (IReadOnlyList<Feature>)[.. held.Where(feature => feature.Portfolios.Exists(portfolio => portfolio.Id == portfolioId))]);
+        }
+
         public IReadOnlyList<Feature> FeaturesOfTeam(int teamId)
             => UntrackedListRead(GetFeatures().Where(feature => feature.FeatureWork.Any(work => work.TeamId == teamId)));
 

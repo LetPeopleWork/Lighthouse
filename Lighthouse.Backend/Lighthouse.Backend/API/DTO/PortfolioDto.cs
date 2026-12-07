@@ -10,11 +10,11 @@ namespace Lighthouse.Backend.API.DTO
         {
         }
 
-        public PortfolioDto(Portfolio portfolio, IFeatureOrdering featureOrdering, UnitNames unitNames, ISet<int>? readableTeamIds = null) : base(portfolio)
+        public PortfolioDto(Portfolio portfolio, IReadOnlyList<Feature> features, IFeatureOrdering featureOrdering, UnitNames unitNames, ISet<int>? readableTeamIds = null) : base(portfolio)
         {
-            InvolvedTeams.AddRange(portfolio.CreateInvolvedTeamDtos(unitNames, readableTeamIds));
+            InvolvedTeams.AddRange(DtoExtensions.CreateInvolvedTeamDtos(Feature.LeafUnitIdsOf(features), unitNames, readableTeamIds));
 
-            foreach (var feature in featureOrdering.Order(portfolio.Features))
+            foreach (var feature in featureOrdering.Order(features))
             {
                 Features.Add(new EntityReferenceDto(feature.Id, feature.Name));
             }

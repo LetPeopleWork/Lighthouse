@@ -240,7 +240,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
                 await PassTheForecastOn(portfolio, outcome, confirmWatch.ElapsedMilliseconds, serviceProvider);
                 await RecordWhatTheForecastWasComputedFrom(portfolio.Id, outcome, serviceProvider);
 
-                itemCount = portfolio.Features.Count;
+                itemCount = serviceProvider.GetRequiredService<IPortfolioRepository>().FeatureCountOf(portfolio.Id);
                 skipped = WasSkipped(outcome);
                 success = true;
             }
@@ -336,9 +336,8 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
             }
 
             var withItsFeatures = new Portfolio { Id = portfolio.Id, Name = portfolio.Name, WorkTrackingSystemConnection = connection };
-            withItsFeatures.UpdateFeatures(serviceProvider.GetRequiredService<IFeatureRepository>().FeaturesOfPortfolio(portfolio.Id));
 
-            return (connection, await serviceProvider.GetRequiredService<IWriteBackTriggerService>().ResolveForecastWriteBackForPortfolio(withItsFeatures));
+            return (connection, await serviceProvider.GetRequiredService<IWriteBackTriggerService>().ResolveForecastWriteBackForPortfolio(withItsFeatures, serviceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfPortfolio(portfolio.Id)));
         }
 
         private static bool MapsAForecast(WorkTrackingSystemConnection connection)

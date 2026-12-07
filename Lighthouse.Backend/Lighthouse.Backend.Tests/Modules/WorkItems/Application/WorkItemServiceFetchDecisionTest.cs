@@ -212,6 +212,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             portfolio.UpdateTime = TheDayEverythingWasLastRead;
             portfolio.FetchFingerprint = FetchFingerprint.For(portfolio);
             portfolio.UpdateFeatures([.. TheStoredRecords.Select(AFeature)]);
+            portfolio.Features.ForEach(feature => feature.IsHeldBy(portfolio));
+            featureRepository.Setup(repository => repository.EveryFeatureOfPortfolio(portfolio.Id)).Returns(() => [.. portfolio.Features]);
 
             scanner.Setup(source => source.SweepFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
                 .ReturnsAsync([.. TheStoredRecords.Select(referenceId => new RemoteRecordStamp(referenceId, TheDayEverythingWasLastRead))]);

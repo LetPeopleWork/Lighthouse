@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Dependencies;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
@@ -14,19 +15,21 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
         IDependencyDecision dependencyDecision,
         IItemForecastReader itemForecasts,
         IUnitReader unitReader,
-        ILogger<DependencyRefreshReporter> logger) : IDependencyRefreshReporter
+        ILogger<DependencyRefreshReporter> logger,
+        IFeatureListReader featureListReader) : IDependencyRefreshReporter
     {
         public async Task ReportOn(Portfolio portfolio)
         {
+            var features = featureListReader.FeaturesOfPortfolio(portfolio.Id);
             var forecasts = await itemForecasts
-                .ForecastsOf([.. portfolio.Features.Select(feature => feature.Id)], ForecastParts.CompletionWithoutHistograms)
+                .ForecastsOf([.. features.Select(feature => feature.Id)], ForecastParts.CompletionWithoutHistograms)
                 .ConfigureAwait(false);
 
-            var decided = dependencyDecision.About(portfolio.Features, forecasts);
+            var decided = dependencyDecision.About(features, forecasts);
 
             ReportTheCircles(portfolio, decided);
             ReportWhatCannotBeForecast(portfolio, decided);
-            ReportWhatAPremiumLicenceWouldHaveAccountedFor(portfolio, decided);
+            ReportWhatAPremiumLicenceWouldHaveAccountedFor(portfolio, features, decided);
         }
 
         /// <summary>
@@ -38,7 +41,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
         /// licensed instance and on a Portfolio that has set its dependencies aside: both of those present
         /// nothing held back, and a warning about an empty set is a line that teaches people to skip lines.
         /// </summary>
-        private void ReportWhatAPremiumLicenceWouldHaveAccountedFor(Portfolio portfolio, HonouredDependencies decided)
+        private void ReportWhatAPremiumLicenceWouldHaveAccountedFor(Portfolio portfolio, IReadOnlyList<Feature> features, HonouredDependencies decided)
         {
             var featuresHeldBack = decided.Verdicts
                 .Where(verdict => verdict.Reason == NotHonouredReason.NotLicensed)
@@ -50,7 +53,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
                 return;
             }
 
-            var teamIdsReadingWrong = Feature.LeafUnitIdsOf(portfolio.Features.Where(feature => featuresHeldBack.Contains(feature.ReferenceId)));
+            var teamIdsReadingWrong = Feature.LeafUnitIdsOf(features.Where(feature => featuresHeldBack.Contains(feature.ReferenceId)));
             var teamsReadingWrong = unitReader.NamesOf(teamIdsReadingWrong).NamesOf(teamIdsReadingWrong)
                 .Distinct(StringComparer.Ordinal)
                 .Order(StringComparer.Ordinal)

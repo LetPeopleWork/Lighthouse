@@ -32,9 +32,9 @@ namespace Lighthouse.Backend.API.DTO
             return forecastDtos;
         }
 
-        public static IEnumerable<EntityReferenceDto> CreateInvolvedTeamDtos(this Portfolio portfolio, UnitNames unitNames, ISet<int>? readableTeamIds = null)
+        public static IEnumerable<EntityReferenceDto> CreateInvolvedTeamDtos(IEnumerable<int> leafUnitIds, UnitNames unitNames, ISet<int>? readableTeamIds = null)
         {
-            foreach (var teamId in portfolio.LeafUnitIds)
+            foreach (var teamId in leafUnitIds)
             {
                 var name = unitNames.NameOf(teamId);
                 if (name is null || (readableTeamIds is not null && !readableTeamIds.Contains(teamId)))

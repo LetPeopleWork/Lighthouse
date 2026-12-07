@@ -41,7 +41,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var portfolio = new Portfolio { Name = "Test Portfolio" };
             portfolio.StateMappings.Add(new StateMapping { Name = "Dev Done", States = ["Resolved", "Verified"] });
 
-            var dto = new PortfolioSettingDto(portfolio, UnitNames.None);
+            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(portfolio.Features), UnitNames.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var portfolio = new Portfolio { Name = "Test Portfolio" };
 
-            var dto = new PortfolioSettingDto(portfolio, UnitNames.None);
+            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(portfolio.Features), UnitNames.None);
 
             Assert.That(dto.StateMappings, Is.Empty);
         }

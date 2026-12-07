@@ -30,7 +30,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
     public sealed class WorkItemServiceTestBuilder
     {
         private IWorkTrackingConnectorFactory workTrackingConnectorFactory = Mock.Of<IWorkTrackingConnectorFactory>();
-        private IFeatureRepository featureRepository = Mock.Of<IFeatureRepository>();
+        private IFeatureRepository featureRepository = HoldingNoFeatures(Mock.Of<IFeatureRepository>());
         private IWorkItemRepository workItemRepository = Mock.Of<IWorkItemRepository>(repository =>
             repository.ItemsOfTeam(It.IsAny<int>()) == new List<WorkItem>() &&
             repository.ItemsWithParent(It.IsAny<string>()) == new List<WorkItem>());
@@ -79,7 +79,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
         public WorkItemServiceTestBuilder WithFeatureRepository(IFeatureRepository repository)
         {
-            featureRepository = repository;
+            featureRepository = HoldingNoFeatures(repository);
             return this;
         }
 
@@ -131,6 +131,21 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             return this;
         }
 
+        /// <summary>
+        /// A refresh reads the Features a Portfolio holds before it changes them, and a bare mock hands back
+        /// null for a list. A mock that answers nothing for that read holds no Feature, as an empty database does;
+        /// a fixture that sets the read up still wins.
+        /// </summary>
+        private static IFeatureRepository HoldingNoFeatures(IFeatureRepository repository)
+        {
+            if (repository is IMocked)
+            {
+                Mock.Get(repository).SetReturnsDefault<IReadOnlyList<Feature>>([]);
+            }
+
+            return repository;
+        }
+
         public WorkItemService Build()
             => new(
                 logger,
@@ -154,7 +169,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                     new DependencyDecision(new DependencyHonourPolicy(), ALicensedInstance()),
                     ForecastsArrangedForTheFeatures.AnsweringFrom(() => featureRepository.GetAll()),
                     UnitsOfTheTeams.Of([]),
-                    Mock.Of<ILogger<DependencyRefreshReporter>>()),
+                    Mock.Of<ILogger<DependencyRefreshReporter>>(),
+                    new FeaturesHeldByThePortfolios(id => featureRepository.GetAll().Where(feature => feature.Portfolios.Exists(owner => owner.Id == id)))),
                 new UpdateCancellationContext(),
                 clock,
                 defaultSizeGuessStore ?? new SizeGuessFromTheColumns(id => storedPortfolios.GetById(id)));

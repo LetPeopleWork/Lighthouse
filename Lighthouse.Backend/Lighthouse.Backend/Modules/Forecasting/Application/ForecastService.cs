@@ -96,7 +96,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         public async Task<ForecastRunOutcome> UpdateForecastsForPortfolio(Portfolio portfolio, DateOnly instanceDay, CancellationToken cancellationToken = default)
         {
             var recorded = await fingerprintStore.Read(UnitId.ForPortfolio(portfolio.Id), cancellationToken);
-            var teams = TeamsOfTheUnits(portfolio.LeafUnitIds).Values.ToList();
+            var teams = TeamsOfTheUnits([.. Feature.LeafUnitIdsOf(featureRepository.FeaturesOfPortfolio(portfolio.Id))]).Values.ToList();
 
             logger.LogInformation("Running Monte Carlo Forecast for all Features with involved of teams {Teams}", string.Join(',', teams.Select(t => t.Name)));
 

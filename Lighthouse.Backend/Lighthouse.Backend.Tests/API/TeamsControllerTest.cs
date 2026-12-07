@@ -748,7 +748,8 @@ namespace Lighthouse.Backend.Tests.API
                 new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow),
                 new OwnerSettingRefusals(connectionReaderMock.Object, terminologyServiceMock.Object),
                 Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam,
-                fingerprintStoreMock.Object);
+                fingerprintStoreMock.Object,
+                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => portfolioRepositoryMock.Object.AllWithoutForecasts().Where(p => p.Id == id).SelectMany(p => p.Features)));
         }
     }
 }

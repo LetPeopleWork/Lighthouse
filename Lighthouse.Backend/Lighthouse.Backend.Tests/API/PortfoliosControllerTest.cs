@@ -535,7 +535,8 @@ namespace Lighthouse.Backend.Tests.API
                 TestToday.Clock,
                 new OwnerSettingRefusals(connectionReaderMock.Object, terminologyServiceMock.Object),
                 fingerprintStoreMock.Object,
-                defaultSizeGuessStoreMock.Object
+                defaultSizeGuessStoreMock.Object,
+                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => portfolioRepoMock.Object.AllWithoutForecasts().Where(p => p.Id == id).SelectMany(p => p.Features))
             );
         }
 

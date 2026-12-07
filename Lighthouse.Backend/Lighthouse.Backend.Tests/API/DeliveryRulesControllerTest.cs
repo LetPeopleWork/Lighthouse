@@ -37,7 +37,8 @@ namespace Lighthouse.Backend.Tests.API
                 blackoutPeriodServiceMock.Object,
                 Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IBlockedItemService>(),
                 TestToday.Clock,
-                new ForecastsArrangedForTheFeatures());
+                new ForecastsArrangedForTheFeatures(),
+                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => unitReaderMock.Object.FindPortfolio(id)?.Features ?? []));
         }
 
         [Test]

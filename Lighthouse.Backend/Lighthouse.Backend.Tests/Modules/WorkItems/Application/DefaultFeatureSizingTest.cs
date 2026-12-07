@@ -239,7 +239,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     theTeam.FeatureWIP = 1;
                 }
 
-                featureRepository.Holds(portfolio.Features);
+                featureRepository.Holds(featureRepository.TheFeaturesAddedFor(portfolio.Id));
 
                 var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                     new RandomNumberService(),
@@ -389,8 +389,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     .Setup(source => source.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
                     .ReturnsAsync([feature!]);
 
+                featureRepository.HoldsWhatTheRefreshAdds();
                 var service = new WorkItemServiceTestBuilder()
                     .WithConnector(connector.Object)
+                    .WithFeatureRepository(featureRepository.Object)
                     .WithWorkItemRepository(workItemRepository.Object)
                     .WithPortfolioMetricsService(history.Object)
                     .WithTeamRepository(teamRepository.Object)
@@ -436,7 +438,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             public void TheStoredSizingSettingsAre(int defaultFeatureSize, string overrideState, int sizeEstimateField, bool defaultSizingIsOn)
             {
-                var read = new PortfolioSettingDto(portfolio, UnitNames.None);
+                var read = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(portfolio.Features), UnitNames.None);
                 var theSwitchTheFormReads = JsonSerializer.SerializeToNode(read, AsTheFormReadsIt)!["infersDefaultFeatureSize"]?.GetValue<bool>();
 
                 using (Assert.EnterMultipleScope())
@@ -452,7 +454,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 }
             }
 
-            private Feature TheRefreshedFeature() => portfolio.Features.Single(refreshed => refreshed.ReferenceId == TheFeatureReference);
+            private Feature TheRefreshedFeature() => featureRepository.TheFeaturesAddedFor(portfolio.Id).Single(refreshed => refreshed.ReferenceId == TheFeatureReference);
 
             private Team ATeam(string name)
             {

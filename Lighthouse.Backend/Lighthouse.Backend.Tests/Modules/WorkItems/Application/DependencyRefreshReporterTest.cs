@@ -103,7 +103,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 new DependencyDecision(new DependencyHonourPolicy(), licenseService.Object),
                 new ForecastsArrangedForTheFeatures([.. portfolio.Features]),
                 UnitsOfTheTeams.Of([TheTeam]),
-                logger.Object);
+                logger.Object,
+                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(_ => portfolio.Features));
 
             await reporter.ReportOn(portfolio);
         }

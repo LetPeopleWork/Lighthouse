@@ -369,7 +369,8 @@ namespace Lighthouse.Backend.Tests.API
                 new DeliveryMetricValuesProjector(blackoutPeriodServiceMock.Object),
                 clock,
                 deliverySourceResolverMock.Object,
-                forecasts);
+                forecasts,
+                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => unitReaderMock.Object.FindPortfolio(id)?.Features ?? []));
         }
 
         [Test]

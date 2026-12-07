@@ -158,7 +158,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         {
             using var scope = factory.Services.CreateScope();
             var subject = ActivatorUtilities.CreateInstance<WriteBackTriggerService>(scope.ServiceProvider, new ForecastsArrangedForTheFeatures([.. portfolio.Features]));
-            capturedUpdates.AddRange(subject.ResolveForecastWriteBackForPortfolio(portfolio).GetAwaiter().GetResult());
+            capturedUpdates.AddRange(subject.ResolveForecastWriteBackForPortfolio(portfolio, portfolio.Features).GetAwaiter().GetResult());
         }
 
         private async Task ConfigureRecurringRuleCovering(DateOnly firstDay, DateOnly secondDay)

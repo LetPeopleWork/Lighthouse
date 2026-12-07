@@ -1011,6 +1011,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             
             portfolio.UpdateFeatures(features);
             
+            featureRepositoryMock.Setup(x => x.FeaturesOfPortfolio(portfolio.Id)).Returns([.. portfolio.Features]);
+            
             return portfolio;
         }
     }

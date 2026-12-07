@@ -110,6 +110,18 @@ namespace Lighthouse.Backend.Models
 
         public string OwningTeam { get; set; } = string.Empty;
 
+        /// <summary>Writes the join row from this side: the Portfolio no longer holds the Feature.</summary>
+        public void IsNoLongerHeldBy(Portfolio portfolio) => Portfolios.RemoveAll(owner => owner.Id == portfolio.Id);
+
+        /// <summary>Writes the join row from this side: the Portfolio holds the Feature.</summary>
+        public void IsHeldBy(Portfolio portfolio)
+        {
+            if (!Portfolios.Exists(owner => owner.Id == portfolio.Id))
+            {
+                Portfolios.Add(portfolio);
+            }
+        }
+
         /// <summary>Each leaf unit that holds work under any of these Features once, for a reader that asks the names of all of them together.</summary>
         public static IReadOnlyCollection<int> LeafUnitIdsOf(IEnumerable<Feature> features)
             => [.. features.SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).Distinct()];

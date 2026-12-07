@@ -25,7 +25,8 @@ namespace Lighthouse.Backend.API
         IBlackoutPeriodService blackoutPeriodService,
         IBlockedItemService blockedItemService,
         ILighthouseClock clock,
-        IItemForecastReader itemForecasts)
+        IItemForecastReader itemForecasts,
+        IFeatureListReader featureListReader)
         : ControllerBase
     {
         [HttpGet("schema")]
@@ -60,7 +61,7 @@ namespace Lighthouse.Backend.API
             }
 
             var ruleSet = ConvertToRuleSet(request);
-            var result = deliveryRuleService.GetMatchingFeaturesForRuleset(ruleSet, portfolio.Features).ToList();
+            var result = deliveryRuleService.GetMatchingFeaturesForRuleset(ruleSet, featureListReader.FeaturesOfPortfolio(portfolio.Id)).ToList();
             var forecasts = await itemForecasts.ForecastsOf([.. result.Select(feature => feature.Id).Distinct()], ForecastParts.Completion);
             var forecastWindowStart = clock.TodayAsUtcMidnight;
             var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(

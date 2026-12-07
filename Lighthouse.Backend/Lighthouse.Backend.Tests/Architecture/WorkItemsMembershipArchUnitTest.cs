@@ -48,6 +48,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             ["OrphanedFeatureCleanupService"] = "Work Items, once it reads Features through a repository port instead of the database context",
             ["IOrphanedFeatureCleanupService"] = "Work Items, together with its only implementation, once the cleanup reads Features through a repository port",
+            ["PortfolioFeatures"] = "Work Items, the Portfolio and its Features read together through the Features reader, which stays with the repositories",
         };
 
         private static readonly string[] RefreshLogCandidates =

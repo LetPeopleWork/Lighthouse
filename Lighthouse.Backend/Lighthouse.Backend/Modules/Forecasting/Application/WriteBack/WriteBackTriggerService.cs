@@ -63,20 +63,20 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
             }
         }
 
-        public async Task<IReadOnlyList<WriteBackFieldUpdate>> ResolveForecastWriteBackForPortfolio(Portfolio portfolio)
+        public async Task<IReadOnlyList<WriteBackFieldUpdate>> ResolveForecastWriteBackForPortfolio(Portfolio portfolio, IReadOnlyList<Feature> features)
         {
-            var forecasts = await itemForecastReader.ForecastsOf([.. portfolio.Features.Select(feature => feature.Id)], ForecastParts.CompletionAndItemStart);
+            var forecasts = await itemForecastReader.ForecastsOf([.. features.Select(feature => feature.Id)], ForecastParts.CompletionAndItemStart);
 
-            return ResolvePortfolioWriteBack(portfolio, isForecast: true, forecasts);
+            return ResolvePortfolioWriteBack(portfolio, features, isForecast: true, forecasts);
         }
 
-        public IReadOnlyList<WriteBackFieldUpdate> ResolveFeatureWriteBackForPortfolio(Portfolio portfolio)
+        public IReadOnlyList<WriteBackFieldUpdate> ResolveFeatureWriteBackForPortfolio(Portfolio portfolio, IReadOnlyList<Feature> features)
         {
             // A Feature's own values ask nothing of its forecast.
-            return ResolvePortfolioWriteBack(portfolio, isForecast: false, new Dictionary<int, ItemForecast>());
+            return ResolvePortfolioWriteBack(portfolio, features, isForecast: false, new Dictionary<int, ItemForecast>());
         }
 
-        private List<WriteBackFieldUpdate> ResolvePortfolioWriteBack(Portfolio portfolio, bool isForecast, IReadOnlyDictionary<int, ItemForecast> forecasts)
+        private List<WriteBackFieldUpdate> ResolvePortfolioWriteBack(Portfolio portfolio, IReadOnlyList<Feature> features, bool isForecast, IReadOnlyDictionary<int, ItemForecast> forecasts)
         {
             try
             {
@@ -96,7 +96,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
                     "Resolving {WriteBackType} write-back for portfolio {PortfolioId} ({PortfolioName}), {MappingCount} mapping(s)",
                     isForecast ? "forecast" : "feature", portfolio.Id, portfolio.Name, mappings.Count);
 
-                return ResolvePortfolioUpdates(mappings, portfolio.Features, forecasts);
+                return ResolvePortfolioUpdates(mappings, features, forecasts);
             }
 #pragma warning disable CA1031
             catch (Exception ex)
@@ -168,7 +168,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
 
         private List<WriteBackFieldUpdate> ResolvePortfolioUpdates(
             List<WriteBackMappingDefinition> mappings,
-            List<Feature> features,
+            IReadOnlyList<Feature> features,
             IReadOnlyDictionary<int, ItemForecast> forecasts)
         {
             var updates = new List<WriteBackFieldUpdate>();
@@ -209,7 +209,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
         private List<WriteBackFieldUpdate> TheUpdatesFor(
             WriteBackMappingDefinition mapping,
             string fieldReference,
-            List<Feature> features,
+            IReadOnlyList<Feature> features,
             IReadOnlyDictionary<int, ItemForecast> forecasts)
         {
             var resolved = new List<WriteBackFieldUpdate>();

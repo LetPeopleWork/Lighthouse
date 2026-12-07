@@ -11,14 +11,16 @@ namespace Lighthouse.Backend.Modules.Promises.Application
     {
         private readonly IRuleEvaluator<Feature> ruleEvaluator;
         private readonly IRuleFieldProvider<Feature> fieldProvider;
+        private readonly IFeatureRepository featureRepository;
 
-        public DeliveryRuleService()
-            : this(new RuleEvaluator<Feature>(), new FeatureFieldProvider())
+        public DeliveryRuleService(IFeatureRepository featureRepository)
+            : this(featureRepository, new RuleEvaluator<Feature>(), new FeatureFieldProvider())
         {
         }
 
-        public DeliveryRuleService(IRuleEvaluator<Feature> ruleEvaluator, IRuleFieldProvider<Feature> fieldProvider)
+        public DeliveryRuleService(IFeatureRepository featureRepository, IRuleEvaluator<Feature> ruleEvaluator, IRuleFieldProvider<Feature> fieldProvider)
         {
+            this.featureRepository = featureRepository;
             this.ruleEvaluator = ruleEvaluator;
             this.fieldProvider = fieldProvider;
         }
@@ -57,6 +59,8 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         /// </summary>
         public void RecomputeRuleBasedDeliveries(Portfolio portfolio, RecordableDeliveries deliveries)
         {
+            var features = featureRepository.EveryFeatureOfPortfolio(portfolio.Id);
+
             foreach (var delivery in deliveries.Where(d => d.SelectionMode == DeliverySelectionMode.RuleBased))
             {
                 if (string.IsNullOrEmpty(delivery.RuleDefinitionJson))
@@ -78,10 +82,10 @@ namespace Lighthouse.Backend.Modules.Promises.Application
                     continue;
                 }
 
-                var features = GetMatchingFeaturesForRuleset(ruleSet, portfolio.Features);
-                if (features.Any())
+                var matching = GetMatchingFeaturesForRuleset(ruleSet, features);
+                if (matching.Any())
                 {
-                    delivery.ReplaceFeatures(features);
+                    delivery.ReplaceFeatures(matching);
                 }
             }
         }

@@ -235,7 +235,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                     new FakeLighthouseClock(TestToday.FrozenNow),
                     new OwnerSettingRefusals(connections, Mock.Of<ITerminologyService>()),
                     new ForecastInputFingerprintStore(context),
-                    new DefaultSizeGuessStore(context));
+                    new DefaultSizeGuessStore(context),
+                    new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(_ => []));
 
                 var response = await controller.CreatePortfolio(Read(payload));
 
@@ -281,7 +282,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                 var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
                 var repository = new PortfolioRepository(context, NullLogger<PortfolioRepository>.Instance);
 
-                return new PortfolioSettingDto(repository.GetById(id)!, UnitNames.None);
+                return new PortfolioSettingDto(repository.GetById(id)!, [], UnitNames.None);
             }
 
             private static PortfolioSettingDto Read(JsonObject payload)

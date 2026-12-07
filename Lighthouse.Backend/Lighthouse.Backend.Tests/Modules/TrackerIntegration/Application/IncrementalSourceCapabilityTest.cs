@@ -4,6 +4,7 @@ using Lighthouse.Backend.Models.Validation;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.AzureDevOps;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -349,7 +350,11 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
             => new WorkItemServiceTestBuilder().WithConnector(connector.Object).Build().UpdateWorkItemsForTeam(team);
 
         private static Task<SyncOutcome> WhenThePortfolioIsRefreshed(Mock<IWorkTrackingConnector> connector, Portfolio portfolio)
-            => new WorkItemServiceTestBuilder().WithConnector(connector.Object).Build().UpdateFeaturesForPortfolio(portfolio);
+        {
+            var features = new Mock<IFeatureRepository>();
+            features.HoldsWhatTheRefreshAdds();
+            return new WorkItemServiceTestBuilder().WithConnector(connector.Object).WithFeatureRepository(features.Object).Build().UpdateFeaturesForPortfolio(portfolio);
+        }
 
         private static void ThenTheWholeQueryWasDownloadedOnceAndNothingWasSwept(Mock<IWorkTrackingConnector> connector, FullDownload download)
         {

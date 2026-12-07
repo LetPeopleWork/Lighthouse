@@ -5,6 +5,7 @@ using Lighthouse.Backend.Models.WriteBack;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Services.Interfaces;
+using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -66,8 +67,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 Assert.That(read.Select(portfolio => portfolio.Name), Is.EquivalentTo(PlatformThenPayments));
 
                 var platform = read.Single(portfolio => portfolio.Name == "Platform");
-                Assert.That(platform.Features.Select(feature => feature.Name), Is.EquivalentTo(CheckoutThenSearch));
-                Assert.That(platform.Features.SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).Distinct(), Is.EquivalentTo(new[] { atlasId, borealisId }));
+                Assert.That(FeaturesOf(platform).Select(feature => feature.Name), Is.EquivalentTo(CheckoutThenSearch));
+                Assert.That(FeaturesOf(platform).SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).Distinct(), Is.EquivalentTo(new[] { atlasId, borealisId }));
             }
         }
 
@@ -89,7 +90,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         public void No_forecast_and_no_histogram_row_is_read_although_the_Features_hold_them()
         {
             var read = TheRepository(out var context).AllWithoutForecasts();
-            var features = read.SelectMany(portfolio => portfolio.Features).ToList();
+            var features = read.SelectMany(portfolio => new FeatureRepository(context, FeatureOrderingTestHelper.FollowingTheTracker(), NullLogger<FeatureRepository>.Instance).FeaturesOfPortfolio(portfolio.Id)).ToList();
 
             using (Assert.EnterMultipleScope())
             {
@@ -105,7 +106,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         {
             var platform = TheRepository(out _).AllWithoutForecasts().Single(portfolio => portfolio.Name == "Platform");
 
-            var atlasInEachFeature = platform.Features
+            var atlasInEachFeature = FeaturesOf(platform)
                 .SelectMany(feature => feature.FeatureWork)
                 .Select(work => work.TeamId)
                 .Where(teamId => teamId == atlasId)
@@ -138,8 +139,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             {
                 Assert.That(one, Is.Not.Null);
                 Assert.That(one!.Name, Is.EqualTo("Platform"));
-                Assert.That(one.Features.Select(feature => feature.Name), Is.EquivalentTo(CheckoutThenSearch));
-                Assert.That(one.Features.SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).Distinct(), Is.EquivalentTo(new[] { atlasId, borealisId }));
+                Assert.That(FeaturesOf(one).Select(feature => feature.Name), Is.EquivalentTo(CheckoutThenSearch));
+                Assert.That(FeaturesOf(one).SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).Distinct(), Is.EquivalentTo(new[] { atlasId, borealisId }));
             }
         }
 
@@ -214,6 +215,10 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             context = AContext();
             return new PortfolioRepository(context, NullLogger<PortfolioRepository>.Instance);
         }
+
+        // The Portfolio read no longer carries its Features; Work Items answers them.
+        private IReadOnlyList<Feature> FeaturesOf(Portfolio portfolio)
+            => new FeatureRepository(AContext(), FeatureOrderingTestHelper.FollowingTheTracker(), NullLogger<FeatureRepository>.Instance).FeaturesOfPortfolio(portfolio.Id);
 
         private LighthouseAppContext AContext()
             => new(options, new Mock<ICryptoService>().Object, Mock.Of<ILogger<LighthouseAppContext>>());

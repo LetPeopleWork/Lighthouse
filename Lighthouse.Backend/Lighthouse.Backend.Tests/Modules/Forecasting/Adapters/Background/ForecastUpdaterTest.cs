@@ -110,7 +110,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
 
             forecastInputsMock
                 .Setup(x => x.TeamIdsOf(It.IsAny<int>()))
-                .Returns((int portfolioId) => forecastInputsMock.Object.OneWithoutForecasts(portfolioId)?.LeafUnitIds.ToList() ?? []);
+                .Returns((int portfolioId) => forecastInputsMock.Object.OneWithoutForecasts(portfolioId) is { } portfolio ? Feature.LeafUnitIdsOf(portfolio.Features).ToList() : []);
 
             itemForecastStoreMock = new Mock<IItemForecastStore>();
             featureRepositoryMock = new Mock<IFeatureRepository>();
@@ -126,6 +126,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             SetupServiceProviderMock(forecastInputsMock.Object);
             SetupServiceProviderMock(fingerprintStoreMock.Object);
             SetupServiceProviderMock(featureRepositoryMock.Object);
+            SetupServiceProviderMock<IFeatureListReader>(featureRepositoryMock.Object);
             SetupServiceProviderMock(itemForecastStoreMock.Object);
             SetupServiceProviderMock(forecastServiceMock.Object);
             SetupServiceProviderMock(writeBackTriggerServiceMock.Object);
@@ -201,7 +202,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
 
             subject.TriggerUpdate(portfolio.Id);
 
-            writeBackTriggerServiceMock.Verify(x => x.ResolveForecastWriteBackForPortfolio(TheWriteBackPortfolioOf(portfolio)), Times.Once);
+            writeBackTriggerServiceMock.Verify(x => x.ResolveForecastWriteBackForPortfolio(TheWriteBackPortfolioOf(portfolio), It.IsAny<IReadOnlyList<Feature>>()), Times.Once);
         }
 
         [Test]
@@ -213,9 +214,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             featureRepositoryMock.Setup(x => x.FeaturesOfPortfolio(portfolio.Id)).Returns([storedFeature]);
 
             Portfolio? resolved = null;
+            IReadOnlyList<Feature>? resolvedFeatures = null;
             writeBackTriggerServiceMock
-                .Setup(x => x.ResolveForecastWriteBackForPortfolio(It.IsAny<Portfolio>()))
-                .Callback((Portfolio given) => resolved = given)
+                .Setup(x => x.ResolveForecastWriteBackForPortfolio(It.IsAny<Portfolio>(), It.IsAny<IReadOnlyList<Feature>>()))
+                .Callback((Portfolio given, IReadOnlyList<Feature> features) => { resolved = given; resolvedFeatures = features; })
                 .Returns(Task.FromResult<IReadOnlyList<WriteBackFieldUpdate>>([]));
 
             CreateSubject().TriggerUpdate(portfolio.Id);
@@ -223,7 +225,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(resolved?.Id, Is.EqualTo(portfolio.Id));
-                Assert.That(resolved?.Features, Has.Exactly(1).SameAs(storedFeature));
+                Assert.That(resolvedFeatures, Has.Exactly(1).SameAs(storedFeature));
+                Assert.That(resolvedFeatures, Has.Count.EqualTo(1));
                 Assert.That(resolved?.WorkTrackingSystemConnection.WriteBackMappingDefinitions, Has.Count.EqualTo(1));
             }
         }
@@ -238,7 +241,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             CreateSubject().TriggerUpdate(portfolio.Id);
 
             featureRepositoryMock.Verify(x => x.FeaturesOfPortfolio(It.IsAny<int>()), Times.Never);
-            writeBackTriggerServiceMock.Verify(x => x.ResolveForecastWriteBackForPortfolio(It.IsAny<Portfolio>()), Times.Never);
+            writeBackTriggerServiceMock.Verify(x => x.ResolveForecastWriteBackForPortfolio(It.IsAny<Portfolio>(), It.IsAny<IReadOnlyList<Feature>>()), Times.Never);
             domainEventDispatcherMock.Verify(x => x.PublishAsync(It.IsAny<PortfolioForecastsUpdated>(), It.IsAny<CancellationToken>()), Times.Once);
         }
 
@@ -250,7 +253,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             forecastInputsMock.Setup(x => x.OneWithoutForecasts(portfolio.Id)).Returns(portfolio);
             connectionReaderMock.Setup(x => x.Find(TheConnectionId)).Returns(loadedConnection);
             writeBackTriggerServiceMock
-                .Setup(x => x.ResolveForecastWriteBackForPortfolio(It.IsAny<Portfolio>()))
+                .Setup(x => x.ResolveForecastWriteBackForPortfolio(It.IsAny<Portfolio>(), It.IsAny<IReadOnlyList<Feature>>()))
                 .ReturnsAsync((IReadOnlyList<WriteBackFieldUpdate>)[new WriteBackFieldUpdate { WorkItemId = "PLAT-1", TargetFieldReference = "customfield_10042", Value = "2026-11-30" }]);
 
             CreateSubject().TriggerUpdate(portfolio.Id);
@@ -314,7 +317,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             CreateSubject().TriggerUpdate(portfolio.Id);
 
             featureRepositoryMock.Verify(x => x.FeaturesOfPortfolio(It.IsAny<int>()), Times.Never);
-            writeBackTriggerServiceMock.Verify(x => x.ResolveForecastWriteBackForPortfolio(It.IsAny<Portfolio>()), Times.Never);
+            writeBackTriggerServiceMock.Verify(x => x.ResolveForecastWriteBackForPortfolio(It.IsAny<Portfolio>(), It.IsAny<IReadOnlyList<Feature>>()), Times.Never);
         }
 
         [Test]
@@ -326,7 +329,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
 
             subject.TriggerUpdate(1);
 
-            writeBackTriggerServiceMock.Verify(x => x.ResolveForecastWriteBackForPortfolio(It.IsAny<Portfolio>()), Times.Never);
+            writeBackTriggerServiceMock.Verify(x => x.ResolveForecastWriteBackForPortfolio(It.IsAny<Portfolio>(), It.IsAny<IReadOnlyList<Feature>>()), Times.Never);
         }
 
         [Test]
@@ -353,7 +356,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
 
             var dispatchSequence = new List<string>();
             writeBackTriggerServiceMock
-                .Setup(x => x.ResolveForecastWriteBackForPortfolio(TheWriteBackPortfolioOf(portfolio)))
+                .Setup(x => x.ResolveForecastWriteBackForPortfolio(TheWriteBackPortfolioOf(portfolio), It.IsAny<IReadOnlyList<Feature>>()))
                 .Callback(() => dispatchSequence.Add("forecastWriteBack"))
                 .Returns(Task.FromResult<IReadOnlyList<WriteBackFieldUpdate>>([]));
             domainEventDispatcherMock
@@ -998,7 +1001,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             var subject = CreateSubject();
             subject.TriggerUpdate(portfolio.Id);
 
-            writeBackTriggerServiceMock.Verify(x => x.ResolveForecastWriteBackForPortfolio(TheWriteBackPortfolioOf(portfolio)), Times.Once);
+            writeBackTriggerServiceMock.Verify(x => x.ResolveForecastWriteBackForPortfolio(TheWriteBackPortfolioOf(portfolio), It.IsAny<IReadOnlyList<Feature>>()), Times.Once);
             domainEventDispatcherMock.Verify(x => x.PublishAsync(It.Is<PortfolioForecastsUpdated>(e => e.PortfolioId == portfolio.Id), It.IsAny<CancellationToken>()), Times.Once);
             VerifyNoOtherInputRecordingCalls();
         }
@@ -1012,7 +1015,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
 
             var sequence = new List<string>();
             writeBackTriggerServiceMock
-                .Setup(x => x.ResolveForecastWriteBackForPortfolio(TheWriteBackPortfolioOf(portfolio)))
+                .Setup(x => x.ResolveForecastWriteBackForPortfolio(TheWriteBackPortfolioOf(portfolio), It.IsAny<IReadOnlyList<Feature>>()))
                 .Callback(() => sequence.Add("forecastWriteBack"))
                 .Returns(Task.FromResult<IReadOnlyList<WriteBackFieldUpdate>>([]));
             domainEventDispatcherMock
@@ -1272,7 +1275,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
                 })
                 .Returns(Task.CompletedTask);
             writeBackTriggerServiceMock
-                .Setup(x => x.ResolveForecastWriteBackForPortfolio(TheWriteBackPortfolioOf(portfolio)))
+                .Setup(x => x.ResolveForecastWriteBackForPortfolio(TheWriteBackPortfolioOf(portfolio), It.IsAny<IReadOnlyList<Feature>>()))
                 .Callback(() => sequence.Add("forecastWriteBack"))
                 .Returns(Task.FromResult<IReadOnlyList<WriteBackFieldUpdate>>([]));
             domainEventDispatcherMock
@@ -1337,6 +1340,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
         {
             forecastInputsMock.Verify(x => x.OneWithoutForecasts(It.IsAny<int>()), Times.AtMost(int.MaxValue));
             forecastInputsMock.Verify(x => x.TeamIdsOf(It.IsAny<int>()), Times.AtMost(int.MaxValue));
+            forecastInputsMock.Verify(x => x.FeatureCountOf(It.IsAny<int>()), Times.AtMost(int.MaxValue));
             forecastInputsMock.VerifyNoOtherCalls();
             fingerprintStoreMock.VerifyNoOtherCalls();
         }

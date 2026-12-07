@@ -41,7 +41,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var subject = CreateSubject();
 
-            Assert.That(subject.LeafUnitIds, Is.Empty);
+            Assert.That(Feature.LeafUnitIdsOf(subject.Features), Is.Empty);
         }
 
         [Test]
@@ -50,11 +50,11 @@ namespace Lighthouse.Backend.Tests.Models
             var subject = CreateSubject();
             subject.UpdateFeatures([new Feature(), new Feature()]);
 
-            Assert.That(subject.LeafUnitIds, Is.Empty);
+            Assert.That(Feature.LeafUnitIdsOf(subject.Features), Is.Empty);
         }
 
         [Test]
-        public void LeafUnitIds_SingleFeatureWithSingleTeam_ReturnsThatTeam()
+        public void LeafUnitIds_SingleFeatureWithSingleTeam_ReturnsThatTeamsId()
         {
             var team = new Team { Id = 1 };
             var feature = new Feature(team, remainingItems: 3);
@@ -62,11 +62,11 @@ namespace Lighthouse.Backend.Tests.Models
             var subject = CreateSubject();
             subject.UpdateFeatures([feature]);
 
-            Assert.That(subject.LeafUnitIds, Is.EqualTo([team.Id]));
+            Assert.That(Feature.LeafUnitIdsOf(subject.Features), Is.EqualTo([team.Id]));
         }
 
         [Test]
-        public void LeafUnitIds_MultipleFeaturesDifferentTeams_ReturnsAllDistinctTeams()
+        public void LeafUnitIds_MultipleFeaturesDifferentTeams_ReturnsAllDistinctTeamIds()
         {
             var teamA = new Team { Id = 1 };
             var teamB = new Team { Id = 2 };
@@ -77,7 +77,7 @@ namespace Lighthouse.Backend.Tests.Models
                 new Feature(teamB, remainingItems: 1),
             ]);
 
-            Assert.That(subject.LeafUnitIds, Is.EquivalentTo(new[] { teamA.Id, teamB.Id }));
+            Assert.That(Feature.LeafUnitIdsOf(subject.Features), Is.EquivalentTo(new[] { teamA.Id, teamB.Id }));
         }
 
         [Test]
@@ -93,13 +93,13 @@ namespace Lighthouse.Backend.Tests.Models
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(subject.LeafUnitIds, Has.Count.EqualTo(1));
-                Assert.That(subject.LeafUnitIds, Contains.Item(team.Id));
+                Assert.That(Feature.LeafUnitIdsOf(subject.Features), Has.Count.EqualTo(1));
+                Assert.That(Feature.LeafUnitIdsOf(subject.Features), Contains.Item(team.Id));
             }
         }
 
         [Test]
-        public void LeafUnitIds_SingleFeatureMultipleTeams_ReturnsAllTeams()
+        public void LeafUnitIds_SingleFeatureMultipleTeams_ReturnsAllTeamIds()
         {
             var teamA = new Team { Id = 1 };
             var teamB = new Team { Id = 2 };
@@ -108,7 +108,7 @@ namespace Lighthouse.Backend.Tests.Models
             var subject = CreateSubject();
             subject.UpdateFeatures([feature]);
 
-            Assert.That(subject.LeafUnitIds, Is.EquivalentTo([teamA.Id, teamB.Id]));
+            Assert.That(Feature.LeafUnitIdsOf(subject.Features), Is.EquivalentTo([teamA.Id, teamB.Id]));
         }
 
         private static Portfolio CreateSubject()

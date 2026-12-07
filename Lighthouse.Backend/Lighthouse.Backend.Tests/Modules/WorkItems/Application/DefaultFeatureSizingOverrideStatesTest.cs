@@ -98,6 +98,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             private readonly List<Team> teams = [];
             private readonly List<WorkItem> workItems = [];
             private readonly Mock<IPortfolioMetricsService> history = new();
+            private readonly Mock<IFeatureRepository> featureRepository = new();
             private readonly Mock<IWorkTrackingConnector> connector = new();
             private readonly Portfolio portfolio = AJiraPortfolio();
             private int ids;
@@ -169,8 +170,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     .Setup(source => source.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
                     .ReturnsAsync([feature!]);
 
+                featureRepository.HoldsWhatTheRefreshAdds();
                 var service = new WorkItemServiceTestBuilder()
                     .WithConnector(connector.Object)
+                    .WithFeatureRepository(featureRepository.Object)
                     .WithWorkItemRepository(workItemRepository.Object)
                     .WithPortfolioMetricsService(history.Object)
                     .WithTeamRepository(teamRepository.Object)
@@ -212,7 +215,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 }
             }
 
-            private Feature TheRefreshedFeature() => portfolio.Features.Single(refreshed => refreshed.ReferenceId == TheFeatureReference);
+            private Feature TheRefreshedFeature() => featureRepository.TheFeaturesAddedFor(portfolio.Id).Single(refreshed => refreshed.ReferenceId == TheFeatureReference);
 
             private Team ATeam(string name)
             {

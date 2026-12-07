@@ -84,14 +84,17 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var teamRepository = new Mock<IRepository<Team>>();
             teamRepository.Setup(repository => repository.GetAll()).Returns(teams);
 
+            var featureRepository = new Mock<IFeatureRepository>();
+            featureRepository.HoldsWhatTheRefreshAdds();
             var service = new WorkItemServiceTestBuilder()
                 .WithConnector(connector.Object)
+                .WithFeatureRepository(featureRepository.Object)
                 .WithTeamRepository(teamRepository.Object)
                 .Build();
 
             await service.UpdateFeaturesForPortfolio(portfolio);
 
-            var refreshed = portfolio.Features.Single();
+            var refreshed = featureRepository.TheFeaturesAddedFor(portfolio.Id).Single();
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(OnTheFeaturePayload(refreshed, UnitNames.Of(teams)), Is.EqualTo(saysNoChildWorkItemsYet), $"After a refresh with default sizing {(defaultSizingIsOn ? "on" : "off")}, the Feature payload must carry hasNoChildWorkItemsYet = {saysNoChildWorkItemsYet}.");
