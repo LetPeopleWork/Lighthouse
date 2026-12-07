@@ -255,7 +255,7 @@
 "C": 1,
 "D": 12,
 "E": 5,
-"F": 335,
+"F": 337,
 "K": 6,
 "L": 4,
 "P": 5,
@@ -2582,7 +2582,8 @@
 },
 "records": {
 "decisions": [
-"F335"
+"F335",
+"F337"
 ],
 "impact": [
 {
@@ -2841,7 +2842,7 @@
 "decision": "Changed",
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs:1",
-"reason": "F334"
+"reason": "F336"
 }
 ],
 "not_applicable": [
@@ -3106,7 +3107,7 @@
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs:1",
-"reason": "F334",
+"reason": "F336",
 "symbol": "RepositoryConditionLookupOnBothProvidersTests"
 }
 ]
@@ -3325,7 +3326,7 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs",
-"reason": "F334"
+"reason": "F336"
 }
 ],
 "verification": [
@@ -5254,6 +5255,8 @@
 "F333": "An exemption that hides non-exempt readers, or no exemption at all",
 "F334": "saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only",
 "F335": "Tests that build Features from Teams not yet saved now save their Teams first (arrange only). Reason: with FeatureWork.Team removed, EF no longer fixes up FeatureWork.TeamId from a Team inserted in the same SaveChanges, so such arranges fail on FK_FeatureWork_Teams_TeamId (SQLite FK 19 and Postgres). Production is unaffected: the only FeatureWork producers are the Feature(team, ...) constructors and Feature.AddOrUpdateWorkForTeam; its callers WorkItemService (lines ~766 and ~858) pass Teams loaded from the database (the work item's Team, and unitReader.AllTeams()); ForecastService.When builds an in-memory fake Feature that is never saved; the Team create paths (TeamsController, DemoDataFactory demo Team) build no Feature or FeatureWork in the same save. Checked by grep, not by a run.",
+"F336": "saves its Teams before building the Features (without the navigation EF no longer fills TeamId from an unsaved Team); deletes the Tracked<Team> == 1 row, which pinned the FeatureWork→Team include S1 dropped (D10)",
+"F337": "Host decision: in RepositoryConditionLookupOnBothProvidersTests the S2 crafter deletes the instance.Tracked<Team>() == 1 assertion of A_Feature_looked_up_by_a_condition_reads_and_tracks_only_its_own_graph. It pinned the FeatureWork→Team include that S1 already dropped (7ffe4bf94), hidden until now by the FK failure in its arrange, and fails on both providers (0 Teams tracked). Under D10's rule a row pinning a load the design already removed is deleted; with no navigation a Feature read cannot load a Team, which the S2 oracle proves.",
 "F36": "Readers and rules over Portfolio.Features go through Work Items.",
 "F38": "Portfolio load no longer reaches the Feature graph.",
 "F39": "The maintainer reads the KPI 13 after-run for the unit side and Portfolio load on a fresh copy of the baseline, and the catalogue entries for these navigations marked closed.",

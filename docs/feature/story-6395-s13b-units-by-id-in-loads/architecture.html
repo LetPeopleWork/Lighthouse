@@ -4004,7 +4004,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Extend</p>
 
-<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+<pre><code>saves its Teams before building the Features (without the navigation EF no longer fills TeamId from an unsaved Team); deletes the Tracked&lt;Team&gt; == 1 row, which pinned the FeatureWork→Team include S1 dropped (D10)
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest.cs</p>
@@ -4048,6 +4048,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h5>Decisions</h5>
 
 <pre><code>Tests that build Features from Teams not yet saved now save their Teams first (arrange only). Reason: with FeatureWork.Team removed, EF no longer fixes up FeatureWork.TeamId from a Team inserted in the same SaveChanges, so such arranges fail on FK_FeatureWork_Teams_TeamId (SQLite FK 19 and Postgres). Production is unaffected: the only FeatureWork producers are the Feature(team, ...) constructors and Feature.AddOrUpdateWorkForTeam; its callers WorkItemService (lines ~766 and ~858) pass Teams loaded from the database (the work item&#x27;s Team, and unitReader.AllTeams()); ForecastService.When builds an in-memory fake Feature that is never saved; the Team create paths (TeamsController, DemoDataFactory demo Team) build no Feature or FeatureWork in the same save. Checked by grep, not by a run.
+</code></pre>
+
+<pre><code>Host decision: in RepositoryConditionLookupOnBothProvidersTests the S2 crafter deletes the instance.Tracked&lt;Team&gt;() == 1 assertion of A_Feature_looked_up_by_a_condition_reads_and_tracks_only_its_own_graph. It pinned the FeatureWork→Team include that S1 already dropped (7ffe4bf94), hidden until now by the FK failure in its arrange, and fails on both providers (0 Teams tracked). Under D10&#x27;s rule a row pinning a load the design already removed is deleted; with no navigation a Feature read cannot load a Team, which the S2 oracle proves.
 </code></pre>
 
 <h5>Constraints</h5>
@@ -4440,7 +4443,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Extend</p>
 
-<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+<pre><code>saves its Teams before building the Features (without the navigation EF no longer fills TeamId from an unsaved Team); deletes the Tracked&lt;Team&gt; == 1 row, which pinned the FeatureWork→Team include S1 dropped (D10)
 </code></pre>
 
 <h5>Impact</h5>
@@ -4829,7 +4832,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Changed</p>
 
-<pre><code>saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+<pre><code>saves its Teams before building the Features (without the navigation EF no longer fills TeamId from an unsaved Team); deletes the Tracked&lt;Team&gt; == 1 row, which pinned the FeatureWork→Team include S1 dropped (D10)
 </code></pre>
 
 <h5>Agreement</h5>

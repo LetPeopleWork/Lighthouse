@@ -4337,7 +4337,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/Reposi
 Extend
 
 ```text
-saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+saves its Teams before building the Features (without the navigation EF no longer fills TeamId from an unsaved Team); deletes the Tracked<Team> == 1 row, which pinned the FeatureWork→Team include S1 dropped (D10)
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest\.cs
@@ -4386,6 +4386,10 @@ None.
 
 ```text
 Tests that build Features from Teams not yet saved now save their Teams first (arrange only). Reason: with FeatureWork.Team removed, EF no longer fixes up FeatureWork.TeamId from a Team inserted in the same SaveChanges, so such arranges fail on FK_FeatureWork_Teams_TeamId (SQLite FK 19 and Postgres). Production is unaffected: the only FeatureWork producers are the Feature(team, ...) constructors and Feature.AddOrUpdateWorkForTeam; its callers WorkItemService (lines ~766 and ~858) pass Teams loaded from the database (the work item's Team, and unitReader.AllTeams()); ForecastService.When builds an in-memory fake Feature that is never saved; the Team create paths (TeamsController, DemoDataFactory demo Team) build no Feature or FeatureWork in the same save. Checked by grep, not by a run.
+```
+
+```text
+Host decision: in RepositoryConditionLookupOnBothProvidersTests the S2 crafter deletes the instance.Tracked<Team>() == 1 assertion of A_Feature_looked_up_by_a_condition_reads_and_tracks_only_its_own_graph. It pinned the FeatureWork→Team include that S1 already dropped (7ffe4bf94), hidden until now by the FK failure in its arrange, and fails on both providers (0 Teams tracked). Under D10's rule a row pinning a load the design already removed is deleted; with no navigation a Feature read cannot load a Team, which the S2 oracle proves.
 ```
 
 ##### Constraints
@@ -4821,7 +4825,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/Reposi
 Extend
 
 ```text
-saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+saves its Teams before building the Features (without the navigation EF no longer fills TeamId from an unsaved Team); deletes the Tracked<Team> == 1 row, which pinned the FeatureWork→Team include S1 dropped (D10)
 ```
 
 ##### Impact
@@ -5253,7 +5257,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/Reposi
 Changed
 
 ```text
-saves its Teams before building the Features: without the navigation EF no longer fills TeamId from an unsaved Team; arrange only
+saves its Teams before building the Features (without the navigation EF no longer fills TeamId from an unsaved Team); deletes the Tracked<Team> == 1 row, which pinned the FeatureWork→Team include S1 dropped (D10)
 ```
 
 ##### Agreement
