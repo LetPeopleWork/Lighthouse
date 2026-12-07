@@ -1580,6 +1580,46 @@ Extend
 lists the new published Contracts value UnitNames
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs
+
+Extend
+
+```text
+S1 wiring: Feature (Work Items' own aggregate, which holds FeatureWork.TeamId) gains the static LeafUnitIdsOf(features), the distinct leaf unit ids under a set of Features, so each route that renders Features asks IUnitReader.NamesOf once per request instead of reading FeatureWork.Team; one owner for that projection, read by the controller and FeatureListRows call sites already declared S1 targets; no navigation or mapping change (S2 still removes FeatureWork.Team and Feature.Teams in this file)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/PortfolioDto\.cs
+
+Extend
+
+```text
+S1 wiring: the constructor takes UnitNames (required) and passes it to CreateInvolvedTeamDtos, so the involved-team names come from IUnitReader instead of the Team graph; JSON shape and values unchanged; its production caller PortfolioController (already an S1 target) supplies unitReader.NamesOf
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/PortfolioSettingDto\.cs
+
+Extend
+
+```text
+S1 wiring: the constructor takes UnitNames (required) and passes it to CreateInvolvedTeamDtos for the involved-team names, the same change as PortfolioDto; JSON shape and values unchanged; callers are PortfolioExtensions.ToPortfolioSettingDto and test arrange rows already declared S1 targets
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/Helpers\/PortfolioExtensions\.cs
+
+Extend
+
+```text
+S1 wiring: ToPortfolioSettingDto takes UnitNames (required) and forwards it to the PortfolioSettingDto constructor; callers PortfolioController and PortfolioExtensionsTest (both S1 targets) pass unitReader.NamesOf or a test UnitNames
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/TeamRepository\.cs
+
+Extend
+
+```text
+S1 driven adapter: NamesOf(teamIds) is the one no-tracking query (id and name only, UnitNames.None for an empty set) behind UnitReader.NamesOf, the IUnitReader member S1 adds; it lives on the Organisation repository UnitReader already delegates to, so no second owner of the Team-name query appears; no mapping change
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FeatureWorkHoldsTheLeafUnitIdArchUnitTest\.cs
 
 #### Verification
@@ -2694,6 +2734,56 @@ Extend
 lists the new published Contracts value UnitNames
 ```
 
+LeafUnitIdsOf
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs\:117
+
+Extend
+
+```text
+S1 wiring: Feature (Work Items' own aggregate, which holds FeatureWork.TeamId) gains the static LeafUnitIdsOf(features), the distinct leaf unit ids under a set of Features, so each route that renders Features asks IUnitReader.NamesOf once per request instead of reading FeatureWork.Team; one owner for that projection, read by the controller and FeatureListRows call sites already declared S1 targets; no navigation or mapping change (S2 still removes FeatureWork.Team and Feature.Teams in this file)
+```
+
+PortfolioDto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/PortfolioDto\.cs\:13
+
+Extend
+
+```text
+S1 wiring: the constructor takes UnitNames (required) and passes it to CreateInvolvedTeamDtos, so the involved-team names come from IUnitReader instead of the Team graph; JSON shape and values unchanged; its production caller PortfolioController (already an S1 target) supplies unitReader.NamesOf
+```
+
+PortfolioSettingDto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/PortfolioSettingDto\.cs\:13
+
+Extend
+
+```text
+S1 wiring: the constructor takes UnitNames (required) and passes it to CreateInvolvedTeamDtos for the involved-team names, the same change as PortfolioDto; JSON shape and values unchanged; callers are PortfolioExtensions.ToPortfolioSettingDto and test arrange rows already declared S1 targets
+```
+
+ToPortfolioSettingDto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/Helpers\/PortfolioExtensions\.cs\:11
+
+Extend
+
+```text
+S1 wiring: ToPortfolioSettingDto takes UnitNames (required) and forwards it to the PortfolioSettingDto constructor; callers PortfolioController and PortfolioExtensionsTest (both S1 targets) pass unitReader.NamesOf or a test UnitNames
+```
+
+NamesOf
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/TeamRepository\.cs\:81
+
+Extend
+
+```text
+S1 driven adapter: NamesOf(teamIds) is the one no-tracking query (id and name only, UnitNames.None for an empty set) behind UnitReader.NamesOf, the IUnitReader member S1 adds; it lives on the Organisation repository UnitReader already delegates to, so no second owner of the Team-name query appears; no mapping change
+```
+
 ##### Impact
 
 test
@@ -3754,6 +3844,56 @@ Changed
 
 ```text
 lists the new published Contracts value UnitNames
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs\:117
+
+Changed
+
+```text
+S1 wiring: Feature (Work Items' own aggregate, which holds FeatureWork.TeamId) gains the static LeafUnitIdsOf(features), the distinct leaf unit ids under a set of Features, so each route that renders Features asks IUnitReader.NamesOf once per request instead of reading FeatureWork.Team; one owner for that projection, read by the controller and FeatureListRows call sites already declared S1 targets; no navigation or mapping change (S2 still removes FeatureWork.Team and Feature.Teams in this file)
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/PortfolioDto\.cs\:13
+
+Changed
+
+```text
+S1 wiring: the constructor takes UnitNames (required) and passes it to CreateInvolvedTeamDtos, so the involved-team names come from IUnitReader instead of the Team graph; JSON shape and values unchanged; its production caller PortfolioController (already an S1 target) supplies unitReader.NamesOf
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/PortfolioSettingDto\.cs\:13
+
+Changed
+
+```text
+S1 wiring: the constructor takes UnitNames (required) and passes it to CreateInvolvedTeamDtos for the involved-team names, the same change as PortfolioDto; JSON shape and values unchanged; callers are PortfolioExtensions.ToPortfolioSettingDto and test arrange rows already declared S1 targets
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/Helpers\/PortfolioExtensions\.cs\:11
+
+Changed
+
+```text
+S1 wiring: ToPortfolioSettingDto takes UnitNames (required) and forwards it to the PortfolioSettingDto constructor; callers PortfolioController and PortfolioExtensionsTest (both S1 targets) pass unitReader.NamesOf or a test UnitNames
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/TeamRepository\.cs\:81
+
+Changed
+
+```text
+S1 driven adapter: NamesOf(teamIds) is the one no-tracking query (id and name only, UnitNames.None for an empty set) behind UnitReader.NamesOf, the IUnitReader member S1 adds; it lives on the Organisation repository UnitReader already delegates to, so no second owner of the Team-name query appears; no mapping change
 ```
 
 ##### Agreement
