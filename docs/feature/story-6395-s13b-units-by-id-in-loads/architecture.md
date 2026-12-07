@@ -1521,7 +1521,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/ServicePortHarness
 Extend
 
 ```text
-Registers IUnitReader for ForecastService, which now resolves units only through it; wiring only, so RealityCheckAtThePortTest, SeededForecastsStayTheSameTest and ForecastRoundWritesThroughTheStoreRelationalTest run unchanged
+Registers IUnitReader as UnitReader, together with the scoped TeamRepository and PortfolioRepository it needs, in the harness's base container before the test's own registrations, for ForecastService, which now resolves units only through it; wiring only. RealityCheckAtThePortTest, SeededForecastsStayTheSameTest and ForecastRoundWritesThroughTheStoreRelationalTest build through this harness with their own registration callbacks, none of which registers IUnitReader, and ForecastRoundWritesThroughTheStoreRelationalTest registers no TeamRepository, so they run unchanged
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioMetricsControllerTests\.cs
@@ -1570,6 +1570,14 @@ Extend
 
 ```text
 Contract-shape row pins the leaf unit id the reader brings (work.TeamId) instead of work.Team.Name, the same expected Team as an id, because S1 drops the FeatureWork-to-Team include on purpose (same pinned-shape change as the four relational reader tests)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OrganisationSetupPublishesItsContractsArchUnitTest\.cs
+
+Extend
+
+```text
+lists the new published Contracts value UnitNames
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FeatureWorkHoldsTheLeafUnitIdArchUnitTest\.cs
@@ -2613,7 +2621,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/ServicePortHarness
 Extend
 
 ```text
-Registers IUnitReader for ForecastService, which now resolves units only through it; wiring only, so RealityCheckAtThePortTest, SeededForecastsStayTheSameTest and ForecastRoundWritesThroughTheStoreRelationalTest run unchanged
+Registers IUnitReader as UnitReader, together with the scoped TeamRepository and PortfolioRepository it needs, in the harness's base container before the test's own registrations, for ForecastService, which now resolves units only through it; wiring only. RealityCheckAtThePortTest, SeededForecastsStayTheSameTest and ForecastRoundWritesThroughTheStoreRelationalTest build through this harness with their own registration callbacks, none of which registers IUnitReader, and ForecastRoundWritesThroughTheStoreRelationalTest registers no TeamRepository, so they run unchanged
 ```
 
 PortfolioMetricsControllerTests
@@ -2674,6 +2682,16 @@ Extend
 
 ```text
 Contract-shape row pins the leaf unit id the reader brings (work.TeamId) instead of work.Team.Name, the same expected Team as an id, because S1 drops the FeatureWork-to-Team include on purpose (same pinned-shape change as the four relational reader tests)
+```
+
+OrganisationSetupPublishesItsContractsArchUnitTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OrganisationSetupPublishesItsContractsArchUnitTest\.cs\:1
+
+Extend
+
+```text
+lists the new published Contracts value UnitNames
 ```
 
 ##### Impact
@@ -3665,7 +3683,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/ServicePortHarness
 Changed
 
 ```text
-Registers IUnitReader for ForecastService, which now resolves units only through it; wiring only, so RealityCheckAtThePortTest, SeededForecastsStayTheSameTest and ForecastRoundWritesThroughTheStoreRelationalTest run unchanged
+Registers IUnitReader as UnitReader, together with the scoped TeamRepository and PortfolioRepository it needs, in the harness's base container before the test's own registrations, for ForecastService, which now resolves units only through it; wiring only. RealityCheckAtThePortTest, SeededForecastsStayTheSameTest and ForecastRoundWritesThroughTheStoreRelationalTest build through this harness with their own registration callbacks, none of which registers IUnitReader, and ForecastRoundWritesThroughTheStoreRelationalTest registers no TeamRepository, so they run unchanged
 ```
 
 test
@@ -3726,6 +3744,16 @@ Changed
 
 ```text
 Contract-shape row pins the leaf unit id the reader brings (work.TeamId) instead of work.Team.Name, the same expected Team as an id, because S1 drops the FeatureWork-to-Team include on purpose (same pinned-shape change as the four relational reader tests)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OrganisationSetupPublishesItsContractsArchUnitTest\.cs\:1
+
+Changed
+
+```text
+lists the new published Contracts value UnitNames
 ```
 
 ##### Agreement

@@ -110,7 +110,7 @@
 "C": 1,
 "D": 8,
 "E": 5,
-"F": 248,
+"F": 250,
 "K": 6,
 "L": 4,
 "P": 5,
@@ -1084,7 +1084,7 @@
 "decision": "Changed",
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ServicePortHarness.cs:1",
-"reason": "F245"
+"reason": "F249"
 },
 {
 "decision": "Changed",
@@ -1121,6 +1121,12 @@
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeaturesWithReferenceIdsRelationalTest.cs:1",
 "reason": "F247"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs:1",
+"reason": "F250"
 }
 ],
 "not_applicable": [
@@ -1721,7 +1727,7 @@
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ServicePortHarness.cs:1",
-"reason": "F245",
+"reason": "F249",
 "symbol": "ServicePortHarness"
 },
 {
@@ -1759,6 +1765,12 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeaturesWithReferenceIdsRelationalTest.cs:1",
 "reason": "F247",
 "symbol": "FeaturesWithReferenceIdsRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs:1",
+"reason": "F250",
+"symbol": "OrganisationSetupPublishesItsContractsArchUnitTest"
 }
 ]
 },
@@ -2256,7 +2268,7 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ServicePortHarness.cs",
-"reason": "F245"
+"reason": "F249"
 },
 {
 "change": "Extend",
@@ -2287,6 +2299,11 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeaturesWithReferenceIdsRelationalTest.cs",
 "reason": "F247"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs",
+"reason": "F250"
 }
 ],
 "verification": [
@@ -4117,11 +4134,12 @@
 "F242": "Asks IUnitReader.NamesOf for Delivery.LeafUnitsWithoutForecast and passes the UnitNames to the DTOs it builds",
 "F243": "TeamsWithoutForecast(forecasts, UnitNames) becomes LeafUnitsWithoutForecast(forecasts) answering leaf unit ids, so the shared kernel depends on no module",
 "F244": "Publishes the new Contracts value UnitNames: one InPlace entry (OrganisationSetup) in PublishedInPlace, so ContextContractsMembershipArchUnitTest's map matches the compiled published set; no entry removed",
-"F245": "Registers IUnitReader for ForecastService, which now resolves units only through it; wiring only, so RealityCheckAtThePortTest, SeededForecastsStayTheSameTest and ForecastRoundWritesThroughTheStoreRelationalTest run unchanged",
 "F246": "Loose Mock<IUnitReader> now answers NamesOf for the controller under test (a loose mock returns null); arrange and wiring only, assertions unchanged",
 "F247": "Contract-shape row pins the leaf unit id the reader brings (work.TeamId) instead of work.Team.Name, the same expected Team as an id, because S1 drops the FeatureWork-to-Team include on purpose (same pinned-shape change as the four relational reader tests)",
 "F248": "Delivery names no unit. Models/Delivery.cs is shared kernel and may depend on no module (KernelRuleVerdict), so Delivery.TeamsWithoutForecast(forecasts, UnitNames) is replaced by Delivery.LeafUnitsWithoutForecast(IReadOnlyDictionary<int, ItemForecast> forecasts) returning IReadOnlyList<int>: each leaf unit id that has remaining work on one of the Delivery's Features and no forecast, once, in Feature order. Naming stays with UnitNames (Organisation contract): DeliveryWithLikelihoodDto (API) and DeliveryMetricValuesProjector (Promises) call unitNames.NamesOf(delivery.LeafUnitsWithoutForecast(forecasts)), which decides distinct and ordered names. Wire shape unchanged: TeamsWithoutForecast stays a distinct, ordered list of names; the snapshot's TeamsWithoutForecastJson is unchanged.",
+"F249": "Registers IUnitReader as UnitReader, together with the scoped TeamRepository and PortfolioRepository it needs, in the harness's base container before the test's own registrations, for ForecastService, which now resolves units only through it; wiring only. RealityCheckAtThePortTest, SeededForecastsStayTheSameTest and ForecastRoundWritesThroughTheStoreRelationalTest build through this harness with their own registration callbacks, none of which registers IUnitReader, and ForecastRoundWritesThroughTheStoreRelationalTest registers no TeamRepository, so they run unchanged",
 "F25": "Maintainer 2026-12-05: rigor thorough for S2 (B2) and S4 (B4), standard for S1, S3, S5; S10 A (join tables pinned) shipped before B4, so removing Portfolio.Features renames no column.",
+"F250": "lists the new published Contracts value UnitNames",
 "F26": "Sizes (25 files on Feature.Teams, 26 on Portfolio.Features) are re-checked at the start; before the oracle of each removal slice (S2, S4) the architect removes the navigation in a scratch worktree and declares every file that breaks as a target. The architect may re-cut slices within 5.",
 "F27": "Where S10 A's cross-context navigation rule already lists a removed edge, B removes the entry from that list instead of adding its own rule (one rule per law).",
 "F28": "Maintainer reads a ratchet rule failure that names each remaining reader of FeatureWork.Team, then watches the list shrink to empty and the navigation disappear.",
