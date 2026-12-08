@@ -1,5 +1,5 @@
 schema_version: 1
-updated: 2026-11-29
+updated: 2026-12-08
 feature_context:
   - rbac-enhancements
   - work-tracking-oauth-authentication
@@ -79,6 +79,7 @@ feature_context:
   - api-shape-evaluation
   - story-6563-sle-attainment
   - story-6709-skills-over-mcp
+  - epic-6749-connect-llm
 
 jobs:
   - id: job-rbac-bootstrap
@@ -9261,3 +9262,84 @@ jobs:
       habit: Downloading a zip from the release page and unpacking it into the assistant's skills folder.
     opportunity_score: {importance: 3, current_satisfaction: 2, gap: 2, rationale: "Desk estimate; small download counts, no user report; the standard and three major hosts exist."}
     related: [job-assistant-user-get-sound-flow-answers, job-maintainer-keep-shipped-clients-patched-without-toil]
+  - id: job-assistant-user-reach-lighthouse-from-the-assistant-i-already-use
+    title: Reach my Lighthouse from the assistant I already use, in about a minute
+    persona: "delivery-lead-rte (also product-owner, flow-coach, viewer); config-admin switches it on"
+    feature_context: epic-6749-connect-llm
+    ado: "Epic #6749 Connect your LLM to Lighthouse in one minute (folds in Stories #6736 and #6747; #6709 stays Closed as history)"
+    created: 2026-12-08
+    note: >
+      NEW in epic-6749-connect-llm. DISCOVER 2026-12-08: desk evidence plus the maintainer's customer conversations, no
+      structured interviews.
+      Observations: (O1) Connecting today takes three or four manual steps per assistant: find the Clients README, create
+      an API key, paste a JSON block or a `claude mcp add` line with URL and key, and, until #6709 is released, install
+      four skill zips by hand (lighthouse-clients packages/mcp-stdio/README.md, Installation to Claude Desktop sections).
+      (O2) Clients release v2026.11.01.335 assets, read 2026-12-08: skill zips 31, 30, 15, 11; lighthouse-mcp-stdio.mcpb
+      19; lh binaries 1 to 4. (O3) npm, 2026-11-08 to 2026-12-07: lighthouse-mcp-http 332, lighthouse-mcp-stdio 327,
+      lighthouse-mcp-core 281, lighthouse-cli 229, lighthouse-client 238 (includes CI and mirrors, so an upper bound on
+      people); about half the month read on 2026-11-29. (O4) #6709 (skills over MCP) is finished in lighthouse-clients
+      but not released: five story-6709 changesets pending, npm still serves 1.6.0 of 2026-11-01, so served skills have
+      no adoption signal yet. (O5) Microsoft Copilot Studio and Microsoft 365 Copilot declarative agents connect only to
+      a remote HTTP MCP server, with OAuth 2.x or Entra single sign-on (declarative agents) or an API key or OAuth 2.0
+      (Copilot Studio); parts are still preview (Microsoft Learn, read 2026-12-08). The stdio server cannot serve them,
+      and mcp-http needs a second container someone hosts. (O6) Usage data already tags events with Source Mcp
+      (docs/settings/usagedata.md), so the share of use through MCP can be read in PostHog. (O7) Lighthouse has GitHub
+      issues off; lighthouse-clients has no user issue about MCP or setup. (O8) Maintainer, customer conversations
+      October to December 2026: people at two enterprise customers said their organisations mainly use Microsoft
+      Copilot; some engineers use other assistants, but at least some stakeholders would reach Lighthouse through
+      Copilot. (O9) 2026-12-03, a prospective customer's security review questioned that the API accepts IdP bearer
+      tokens with no audience configured (Epic #6749 description). (O10) Maintainer, 2026-12-08: further customers are
+      known to use the Lighthouse skills and the MCP server today, so use exists beyond the download counts; the
+      maintainer expects demand to grow and judges now the time to make connecting easier.
+      Inferences: (I1) Microsoft Copilot users cannot connect today at all, not just slowly (O5, O8); (I2) a remote MCP
+      endpoint at the instance URL removes the extra container and is what Copilot needs (O5); (I3) the setup steps and
+      per-host instructions are a barrier for people who are not engineers, the stakeholders O8 names (O1); (I4) how
+      Microsoft Copilot signs in decides the bearer question O9 raises.
+      Counter-evidence considered: (C1) download counts are small and cannot tell people from bots or repeat downloads;
+      (C2) no user has reported that setup is too hard or that they gave up; (C3) O8 is two customers, reported second
+      hand, with no count of stakeholders; (C4) Microsoft's MCP support is partly preview and can still change; (C5) a
+      server-side MCP is a new way into the server, which security reviews will look at (O9).
+      Decision: VALIDATED at low confidence, on the maintainer's call (same bar as #6709). Riskiest open assumptions:
+      (A1) people who try Lighthouse with an assistant give up at setup; (A2) stakeholders at Copilot-first customers
+      connect and keep using it; (A3) admins switch an in-server MCP on; (A4) a setup skill gets a new user configured in
+      about 5 minutes. A1, A2 and A4 go to DEVOPS as usage-data events (connected, skills fetched, setup finished);
+      A3 goes to DISCUSS with the bearer decision. No baseline exists for the 1-minute and 5-minute goals.
+      Open for DIVERGE: MCP inside the server, or the Clients MCP kept with a connect command, or a mix; how Microsoft
+      Copilot and the other hosts sign in.
+      2026-12-08 - DIVERGE of epic-6749-connect-llm (two review rounds: round 1 rejected on wording and one fact, round 2
+      approved with conditions, scores recomputed): six options, none removed by DVF. Ranking: MCP on the Lighthouse
+      server with an admin toggle and a per-user API key the UI creates into a copied connect command, serving the
+      skills and a setup skill, bearer kept only for Microsoft 365 Copilot declarative agents and only with an audience
+      set (4.30); the same server MCP with browser sign-in and tokens Lighthouse issues itself (4.05, wins if declarative
+      agents are the Copilot surface customers need and they will not register an Entra app); a Microsoft 365 app with
+      an API plugin from the OpenAPI document (3.25); today's Clients MCP plus a page of connect commands in the UI
+      (3.10); a Microsoft Graph connector that copies Lighthouse data (2.85); a multi-tenant MCP service run by
+      LetPeopleWork (2.40). Fact found in review: Lighthouse stores only a hash of an API key, so each copied command
+      creates a new key. Open for DISCUSS: which Copilot surface comes first (Copilot Studio or declarative agents);
+      whether Copilot Studio keeps one key per user; bearer on /mcp only or also on the REST API; when the stdio package
+      and the MCPB bundle stop. Job wording unchanged. See docs/feature/epic-6749-connect-llm/diverge/.
+      2026-12-08 - Maintainer decisions after DIVERGE: (M1) MCP moves into the Lighthouse server, as recommended. (M2)
+      Sign-in: the default is browser sign-in with the same method the instance's web UI uses; an API key is a second
+      option a user can pick (for example for Copilot Studio). The API-key path need not meet the one-minute goal; a
+      ready-made command with a new key is optional, only if it is cheap. This takes the runner-up's sign-in onto the
+      recommended direction. (M3) The Clients MCP packages (stdio, MCPB, mcp-http) and the CLI are marked deprecated and
+      not developed further. (M4) Serving skills is key. Host correction to the DIVERGE research, which said the .NET SDK
+      has no Skills support: the official package ModelContextProtocol.Extensions.Skills exists on NuGet (2.4.0, 2.4.1,
+      read 2026-12-08), beside ModelContextProtocol.AspNetCore 2.4.1; its APIs are marked experimental (MCPEXP005) and
+      the extension text is still beta.
+    job_story: >
+      When I want answers from Lighthouse while I work in the assistant my organisation already gives me,
+      I want to connect that assistant to my Lighthouse in about a minute, without installing or hosting anything,
+      so I can ask about my Teams' and Portfolios' flow and forecasts where I already am, and a colleague can do the
+      same by copying what I did.
+    dimensions:
+      functional: Any user connects the assistant they already use (Microsoft Copilot included) to their own Lighthouse instance in about a minute, with the know-how for that instance included, once an admin allows it; a new user can then set Lighthouse up with the assistant in about 5 minutes.
+      emotional: From "this is for engineers who can edit JSON and host a container" to "I copied one thing and it works".
+      social: Stakeholders who live in Microsoft Copilot use Lighthouse without asking an engineer; an admin can tell security review exactly how assistants sign in.
+    forces:
+      push: Microsoft Copilot cannot use today's stdio server, and mcp-http means hosting another container (O5); three or four manual steps per assistant (O1).
+      pull: Copilot-first customers ask for it (O8); a remote MCP endpoint and served skills are standard now (O5, #6709).
+      anxiety: "Is a way for assistants into the server safe? Who signs in as whom? Will my admin allow it? (O9)"
+      habit: Using the Lighthouse web page, or asking an engineer who runs lh or the MCP server.
+    opportunity_score: {importance: 4, current_satisfaction: 1, gap: 3, rationale: "Desk estimate plus two customers reported second hand; Copilot users cannot connect at all today; numbers too small to size demand."}
+    related: [job-assistant-user-get-current-lighthouse-skills-from-the-server, job-mcp-caller-own-identity, job-operator-decide-usage-data-for-a-shared-mcp-server]
