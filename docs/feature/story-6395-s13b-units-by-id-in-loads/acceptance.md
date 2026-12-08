@@ -680,6 +680,34 @@ Preserved obligations of the earlier slices in unchanged files; they add no new 
 
 
 
+### S5
+
+##### Covers
+
+P5
+
+```text
+The maintainer reads the KPI 13 measurements document after the last slice is done
+```
+
+```text
+The after-run for the unit side and the Portfolio load, taken on a fresh copy of the baseline, is recorded, and the catalogue entries for the two navigations are marked closed
+```
+
+```text
+The maintainer sees the measured payoff for units and the closed catalogue entries
+```
+
+##### Disposition
+
+NotTested
+
+```text
+A measurement document, no code: no public port or declared locator observes it. It is checked by the whole-candidate review and EXAMINE. A grep would only see that a row exists, not that the number was measured the baseline way.
+```
+
+whole\-candidate\-review\-and\-examine
+
 ## Expectations
 
 ### Rows
