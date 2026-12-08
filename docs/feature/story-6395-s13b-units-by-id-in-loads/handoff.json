@@ -260,11 +260,11 @@
 "obligations": [
 "T5"
 ],
-"still_passes_if": "F413",
+"still_passes_if": "F439",
 "test": "PortfolioFeaturesJoinWithoutANavigationTest.APortfolioHasNoWayToLoadTheFeaturesItHolds",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/PortfolioFeaturesJoinWithoutANavigationTest.cs"
 },
-"expected": "F411",
+"expected": "F438",
 "stimulus": "F410",
 "user_result": "F412"
 },
@@ -389,7 +389,7 @@
 "C": 1,
 "D": 12,
 "E": 5,
-"F": 437,
+"F": 439,
 "K": 6,
 "L": 4,
 "P": 5,
@@ -6988,9 +6988,7 @@
 "F409": "Arrange links Features from the Feature side and stores them explicitly; GetProjectById_ProjectHasInvolvedTeams and GetProjectById_ProjectHasFeatures read the loaded Portfolio's Features, so they read",
 "F41": "The architecture tests show no navigation B removes",
 "F410": "Build the stored-data model of both database providers without a connection and look at what a Portfolio can load",
-"F411": "A Portfolio has no list, link or member of any kind leading to Features on either provider",
 "F412": "Loading a Portfolio no longer loads the Feature graph; a Portfolio's Features are asked of Work Items",
-"F413": "Would still pass if a Portfolio reached its Features through a member declared on its base class or through a method; the base class holds no Feature today and the read-through-Work-Items ratchet covers method callers. NoPendingModelChangesTest cannot see this at all: dropping a navigation is no schema change, so this row is the only model-level check that the navigation is gone (RED today, naming Portfolio.Features on both providers).",
 "F414": "Build the stored-data model of both database providers without a connection and look at the list of Portfolios a Feature holds",
 "F415": "A Feature still lists the Portfolios holding it through table FeaturePortfolio, column FeaturesId pointing at Feature and column PortfoliosId pointing at Portfolio, each deleted with its row",
 "F416": "Every Feature keeps the Portfolios it belongs to, stored exactly as before, and deleting a Feature or a Portfolio still removes its links",
@@ -7017,6 +7015,8 @@
 "F435": "Feature work still has no Team navigation and keeps its TeamId foreign key; no production reader of FeatureWork.Team or Feature.Teams returns; unit names resolve as before",
 "F436": "The earlier removals stay done while Portfolio.Features goes",
 "F437": "Preserved obligations of the earlier slices in unchanged files; they add no new observation here and would pass for any change that leaves Feature work alone.",
+"F438": "A Portfolio has no navigation backed by a member, no many-to-many list backed by a member and no declared member of any kind leading to Features on either provider; the shadow inverse EF adds to the Feature's list of Portfolios is not counted, since no Portfolio member holds Features through it",
+"F439": "Would still pass for a Feature member declared on Portfolio's base class (none today), and for a string-named include through the shadow inverse; the readers ratchet covers production readers. NoPendingModelChangesTest cannot see a navigation at all. RED before the removal (commit 400534479, worktree run): failed on both providers naming Portfolio.Features; GREEN after it (daf546b96): 4 of 4 passed.",
 "F44": "S10 #6384 feature A, design row S10-5 approved by the maintainer at the DESIGN hold of 2026-12-05 and shipped in e192295c5 (commit 47a7c05a3, 'a Team no longer reaches its Work Items'); S10 A's navigations-into-another-context rule (D7: one rule per law)",
 "F45": "Team.WorkItems no longer exists at HEAD 2426e5dfc, so no list can end with it; the edges B removes already sit on S10 A's NavigationsIntoAnotherContext list, which B shrinks instead of adding a second rule for the same law",
 "F46": "The other S10 navigation rows of D7 (WorkItem.Team, Feature.Portfolios, Delivery.Portfolio and the rest; Team.WorkItems is already gone, removed by S10 feature A) stay for the data-ownership Story (#6384 feature B); Delivery.Features stays for #6785; physical splits and schema changes are out.",

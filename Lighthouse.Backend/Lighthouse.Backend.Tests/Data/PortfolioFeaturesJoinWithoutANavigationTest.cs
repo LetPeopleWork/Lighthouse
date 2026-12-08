@@ -38,6 +38,8 @@ namespace Lighthouse.Backend.Tests.StoredData
                 .UseNpgsql("Host=not-opened;Database=not-opened").Options);
         }
 
+        // EF gives every many-to-many list an inverse on the other side. Without a Portfolio member that inverse is a
+        // shadow entry in the model only, and no member on Portfolio would hold Features loaded through it, so it is left out.
         [TestCaseSource(nameof(Providers))]
         public void APortfolioHasNoWayToLoadTheFeaturesItHolds(string provider)
         {
@@ -45,13 +47,13 @@ namespace Lighthouse.Backend.Tests.StoredData
 
             var reachingTheFeatures = portfolio.GetNavigations().Where(n => n.TargetEntityType.ClrType == typeof(Feature))
                 .Select(n => $"Portfolio.{n.Name}")
-                .Concat(portfolio.GetSkipNavigations().Where(n => n.TargetEntityType.ClrType == typeof(Feature))
+                .Concat(portfolio.GetSkipNavigations().Where(n => n.TargetEntityType.ClrType == typeof(Feature) && !n.IsShadowProperty())
                     .Select(n => $"Portfolio.{n.Name}"))
                 .Concat(MembersReachingAFeature(typeof(Portfolio)))
                 .Distinct();
 
             Assert.That(reachingTheFeatures, Is.Empty,
-                $"On {provider} a Portfolio still reaches the Features it holds through the members named here. "
+                $"On {provider} a Portfolio still reaches the Features it holds through the members named here, each a navigation or member a caller can load or read through. "
                 + "Loading a Portfolio then loads the Feature graph that belongs to Work Items. "
                 + "Remove the members, keep the link on the Feature's list of Portfolios, and read a Portfolio's Features through Work Items.");
         }

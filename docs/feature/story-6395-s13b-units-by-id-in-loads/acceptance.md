@@ -459,7 +459,7 @@ Build the stored-data model of both database providers without a connection and 
 ```
 
 ```text
-A Portfolio has no list, link or member of any kind leading to Features on either provider
+A Portfolio has no navigation backed by a member, no many-to-many list backed by a member and no declared member of any kind leading to Features on either provider; the shadow inverse EF adds to the Feature's list of Portfolios is not counted, since no Portfolio member holds Features through it
 ```
 
 ```text
@@ -475,7 +475,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/PortfolioFeaturesJoinWith
 PortfolioFeaturesJoinWithoutANavigationTest\.APortfolioHasNoWayToLoadTheFeaturesItHolds
 
 ```text
-Would still pass if a Portfolio reached its Features through a member declared on its base class or through a method; the base class holds no Feature today and the read-through-Work-Items ratchet covers method callers. NoPendingModelChangesTest cannot see this at all: dropping a navigation is no schema change, so this row is the only model-level check that the navigation is gone (RED today, naming Portfolio.Features on both providers).
+Would still pass for a Feature member declared on Portfolio's base class (none today), and for a string-named include through the shadow inverse; the readers ratchet covers production readers. NoPendingModelChangesTest cannot see a navigation at all. RED before the removal (commit 400534479, worktree run): failed on both providers naming Portfolio.Features; GREEN after it (daf546b96): 4 of 4 passed.
 ```
 
 ###### Obligations
