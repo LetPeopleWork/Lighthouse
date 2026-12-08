@@ -312,7 +312,7 @@ namespace Lighthouse.Backend.Data
             // them would rename a column. Stating the table here keeps today's schema whichever navigations remain.
             modelBuilder.Entity<Feature>()
                 .HasMany(f => f.Portfolios)
-                .WithMany(p => p.Features)
+                .WithMany()
                 .UsingEntity(
                     "FeaturePortfolio",
                     toPortfolio => toPortfolio.HasOne(typeof(Portfolio)).WithMany().HasForeignKey("PortfoliosId").OnDelete(DeleteBehavior.Cascade),

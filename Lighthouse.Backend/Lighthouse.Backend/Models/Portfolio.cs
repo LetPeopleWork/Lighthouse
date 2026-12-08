@@ -8,8 +8,6 @@ namespace Lighthouse.Backend.Models
 
         public override List<string> WorkItemTypes { get; set; } = ["Epic"];
 
-        public List<Feature> Features { get; } = [];
-
         public int DefaultAmountOfWorkItemsPerFeature { get; set; } = 25;
 
         public bool InfersDefaultFeatureSize { get; set; }
@@ -187,12 +185,6 @@ namespace Lighthouse.Backend.Models
         {
             get => new(storedDependencyFieldSource, OwnDependencyOverrideAdditionalFieldDefinitionId);
             set => (storedDependencyFieldSource, OwnDependencyOverrideAdditionalFieldDefinitionId) = (value.Source, value.OwnValue);
-        }
-
-        public void UpdateFeatures(IEnumerable<Feature> features)
-        {
-            Features.Clear();
-            Features.AddRange(features);
         }
 
         public override IReadOnlyCollection<int?> OwnFieldIds() => [

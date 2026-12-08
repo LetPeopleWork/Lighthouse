@@ -218,13 +218,11 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         /// <summary>
         /// Stored collections, not settings: an operator cannot edit them, the sync writes them.
-        /// Read-only navigation properties are skipped by the walk itself; these are named so the reason
-        /// is on the record rather than implied by an accessor check.
+        /// Read-only navigation properties are skipped by the walk itself; a collection named here has its
+        /// reason on the record rather than implied by an accessor check.
         /// </summary>
         private static readonly string[] WhatTheSyncOwnsRatherThanTheOperator =
-        [
-            nameof(Portfolio.Features),
-        ];
+        [];
 
         [Test]
         public void EveryPropertyThatShapesAFetchIsEitherInTheFingerprintOrExplicitlyExcluded()
