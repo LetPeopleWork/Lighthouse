@@ -9326,7 +9326,9 @@ jobs:
       not developed further. (M4) Serving skills is key. Host correction to the DIVERGE research, which said the .NET SDK
       has no Skills support: the official package ModelContextProtocol.Extensions.Skills exists on NuGet (2.4.0, 2.4.1,
       read 2026-12-08), beside ModelContextProtocol.AspNetCore 2.4.1; its APIs are marked experimental (MCPEXP005) and
-      the extension text is still beta.
+      the extension text is still beta. (M5) Microsoft 365 Copilot declarative agents are out of scope; regular agents
+      (Claude, GitHub Copilot, OpenCode, Copilot Studio as one case) are the target, so no bearer path is kept for
+      declarative agents.
     job_story: >
       When I want answers from Lighthouse while I work in the assistant my organisation already gives me,
       I want to connect that assistant to my Lighthouse in about a minute, without installing or hosting anything,
