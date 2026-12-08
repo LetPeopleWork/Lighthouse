@@ -8386,12 +8386,92 @@ None.
 
 #### Targets
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/FeatureHasNoChildWorkItemsYetTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/BaselineSettingsDtoTest\.cs
 
 Extend
 
 ```text
-arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/EstimationFieldDtoTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/PortfolioDtoTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/PortfolioSettingDtoCompatibilityTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/SettingsOwnerDtoRoundTripTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/StateMappingDtoRoundTripTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerArchiveTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerUtcTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveryRulesControllerTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Helpers\/PortfolioExtensionsTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ArchivedDeliveryReadStabilityIntegrationTest\.cs
@@ -8399,7 +8479,23 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ArchivedDeliv
 Extend
 
 ```text
-arrange through the navigation (D9)
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in the full run)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ArchivedDeliveryStaleAggregateRaceIntegrationTest\.cs
+
+Extend
+
+```text
+Arrange stores the Features explicitly; letting go of every Feature removes the links from the Feature side
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ArchivedDeliveryWriteRefusalIntegrationTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveriesControllerIntegrationTest\.cs
@@ -8407,7 +8503,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveriesCon
 Extend
 
 ```text
-arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryArchiveClosurePinIntegrationTest\.cs
@@ -8415,7 +8511,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryArchi
 Extend
 
 ```text
-arrange through the navigation (D9)
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in the full run)
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryFeatureSelectionScopeIntegrationTest\.cs
@@ -8423,15 +8519,15 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryFeatu
 Extend
 
 ```text
-arrange through the navigation (D9)
+Arrange stores both Portfolios' Features explicitly; dropping a Feature from a Portfolio loads the Feature with its Portfolios and removes the link there
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/Slice00OneForecastPerBatchScenarios\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/BenchmarkPortfolio\.cs
 
 Extend
 
 ```text
-arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/FastWithManyFeaturesAcceptanceTest\.cs
@@ -8439,7 +8535,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyF
 Extend
 
 ```text
-arrange through the navigation (D9)
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in the full run)
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/MovedRoutesLoadForecastRowsOnceScenarios\.cs
@@ -8447,7 +8543,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyF
 Extend
 
 ```text
-arrange through the navigation (D9)
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in the full run)
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice05LighterRoundsScenarios\.cs
@@ -8455,15 +8551,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyF
 Extend
 
 ```text
-arrange through the navigation (D9)
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice06SizeWarningInTheLogScenarios\.cs
-
-Extend
-
-```text
-arrange through the navigation (D9)
+Adds a Feature to a stored Portfolio: links from the Feature side and stores the Feature explicitly
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FasterUpdates\/FasterUpdatesAcceptanceTest\.cs
@@ -8471,15 +8559,23 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FasterUpdates
 Extend
 
 ```text
-arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ParentFromIssueLinks\/Slice02ParentFromLinkSpecifications\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastedStartDates\/ForecastedStartDateAcceptanceTest\.cs
 
 Extend
 
 ```text
-arrange through the navigation (D9)
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in the full run)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastedStartDates\/StartForecastWallClockProbe\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/PortfolioDeleteSerialisationTests\.cs
@@ -8487,15 +8583,31 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/PortfolioDele
 Extend
 
 ```text
-arrange through the navigation (D9)
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in the full run)
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/QuietWriteBack\/QuietWriteBackAcceptanceTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/PortfolioOwningTeamSaveIntegrationTest\.cs
 
 Extend
 
 ```text
-arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/QuietWriteBack\/Slice01WriteBackCollectionSpecifications\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/RecurringBlackoutRulesDeliveryIntegrationTest\.cs
+
+Extend
+
+```text
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in the full run)
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/RecurringBlackoutRulesWriteBackIntegrationTest\.cs
@@ -8503,7 +8615,23 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/RecurringBlac
 Extend
 
 ```text
-arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ResponsiveDuringUpdates\/ForecastWhileItUpdatesAcceptanceTest\.cs
+
+Extend
+
+```text
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in the full run)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/TeamDeleteSerialisationTests\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/TeamDeletionIntegrationTest\.cs
@@ -8511,7 +8639,39 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/TeamDeletionI
 Extend
 
 ```text
-arrange through the navigation (D9)
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in the full run)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioControllerTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfoliosControllerTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamControllerTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamsControllerTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/ForecastRoundsKeepTheirRefreshLogEntryTest\.cs
@@ -8519,111 +8679,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/Foreca
 Extend
 
 ```text
-arrange through the navigation (D9)
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/FeatureLevelSettingsInRecordsTest\.cs
-
-Extend
-
-```text
-arrange through the navigation (D9)
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/LeafCapacityInForecastingTest\.cs
-
-Extend
-
-```text
-arrange through the navigation (D9)
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneRefreshPerUnitTest\.cs
-
-Extend
-
-```text
-arrange through the navigation (D9)
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitNumbersRecorder\.cs
-
-Extend
-
-```text
-arrange through the navigation (D9)
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/CycleTimeOutliersWireContractTest\.cs
-
-Extend
-
-```text
-arrange through the navigation (D9)
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/LighterRoundsOnPostgresTests\.cs
-
-Extend
-
-```text
-arrange through the navigation (D9)
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Adapters\/Persistence\/ItemForecastReaderRelationalTest\.cs
-
-Extend
-
-```text
-arrange through the navigation (D9)
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/Policies\/FeatureRankChangedForecastTriggerHandlerTest\.cs
-
-Extend
-
-```text
-arrange through the navigation (D9)
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/DomainEvents\/TeamDataRefreshedGoldTest\.cs
-
-Extend
-
-```text
-arrange through the navigation (D9)
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/DeletionTests\.cs
-
-Extend
-
-```text
-arrange through the navigation (D9)
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/PortfolioCatalogueReaderRelationalTest\.cs
-
-Extend
-
-```text
-arrange through the navigation (D9)
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/LighthouseAppContext\.cs
-
-Extend
-
-```text
-Declaration and mapping only: Portfolio.Features removed, join re-mapped with HasMany(f => f.Portfolios).WithMany(), pinned columns and cascades unchanged
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Portfolio\.cs
-
-Extend
-
-```text
-Declaration and mapping only: Portfolio.Features removed, join re-mapped with HasMany(f => f.Portfolios).WithMany(), pinned columns and cascades unchanged
+Stored Features are added explicitly; the faked unchanged-forecast outcome takes the Feature ids from the database, because the Portfolio it is handed holds no Features
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/NavigationsIntoAnotherContext\.cs
@@ -8631,7 +8687,311 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/Na
 Extend
 
 ```text
-S10 rule list loses Portfolio.Features
+The S10 list loses Portfolio.Features
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DependencySingleDecisionArchUnitTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FeatureSourceCapabilityArchUnitTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FetchShapingPropertyGuardTest\.cs
+
+Extend
+
+```text
+Its stored-collection exclusion list names Portfolio.Features; the entry goes with the property (the list becomes empty, nothing loosened)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/CycleTimeOutliersWireContractTest\.cs
+
+Extend
+
+```text
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in the full run)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastInputFingerprintAcrossProvidersTests\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastOnTheLaneIdentityOnPostgresTests\.cs
+
+Extend
+
+```text
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in the full run)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/LighterRoundsOnPostgresTests\.cs
+
+Extend
+
+```text
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in the full run)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/PortfolioTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Adapters\/Background\/ForecastUpdaterTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastDrawCoordinatesTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceCrossTeamDependencyTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceDependencyTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceStartDayTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/MultiTeamJointForecastTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/OnePortfolioForecast\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/Policies\/FeatureOrderingPolicyChangedForecastTriggerHandlerTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/Policies\/FeatureRankChangedForecastTriggerHandlerTest\.cs
+
+Extend
+
+```text
+Arrange holds the Feature on the Portfolio from the Feature side once; the extra feature.Portfolios.Add of the same Portfolio double-counts it (forecast ran twice)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/BlackoutForecastShiftWriteBackTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerServiceTest\.BeyondTheHorizon\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerServiceTest\.StartDates\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerServiceTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Domain\/ForecastRunThatCannotEndTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveryRuleServiceTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliverySourceResolverTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DefaultFeatureSizingTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DependencyRefreshReporterTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/WorkItemServiceFetchDecisionTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/WorkItemServiceTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Repository\/DeliveryRepositoryTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/PortfolioUpdaterTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/RefreshLogKeepsTheSyncModeTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/DomainEvents\/TeamDataRefreshedGoldTest\.cs
+
+Extend
+
+```text
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in the full run)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/DeletionTests\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/PortfolioRepositoryTest\.cs
+
+Extend
+
+```text
+Arrange links Features from the Feature side and stores them explicitly; GetProjectById_ProjectHasInvolvedTeams and GetProjectById_ProjectHasFeatures read the loaded Portfolio's Features, so they read the Features of the Portfolio through FeatureRepository instead
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/TeamRepositoryTest\.cs
+
+Extend
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/LighthouseAppContext\.cs
+
+Extend
+
+```text
+Join mapped one-sided: HasMany(f => f.Portfolios).WithMany() with the explicit FeaturePortfolio UsingEntity; table, PortfoliosId/FeaturesId columns, key, index and both cascades unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Portfolio\.cs
+
+Extend
+
+```text
+Removes the Features declaration and UpdateFeatures; Feature.Portfolios is the only side of the link
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/PortfolioFeaturesJoinWithoutANavigationTest\.cs
@@ -8674,13 +9034,49 @@ P4
 
 #### Prefactoring
 
-None.
+```text
+L1 test-arrange move: every test that holds Features through Portfolio.Features or UpdateFeatures links them from the Feature side (IsHeldBy), keeps its own list and stores Features explicitly, while the navigation still exists; makes the removal commit a four-file change
+```
+
+```text
+Every existing test outcome: the full filtered dotnet test stays green with no assertion change beyond the D10 rows named in the S4 decisions
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/FastWithManyFeaturesAcceptanceTest\.cs
+
+##### Verification
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration
+```
 
 #### Records
 
 ##### Decisions
 
-None.
+```text
+Mapping without the navigation: modelBuilder.Entity<Feature>().HasMany(f => f.Portfolios).WithMany().UsingEntity("FeaturePortfolio", ...) with the existing explicit PortfoliosId/FeaturesId foreign keys, key, index and both cascades. Measured in the scratch spike: production compiles with no other change (S3 left no production reader) and NoPendingModelChangesTest stays green unmodified on Sqlite and on Postgres in the full filtered run.
+```
+
+```text
+Tests arrange the Portfolio-Feature link from the Feature side: feature.IsHeldBy(portfolio) to hold, IsNoLongerHeldBy or Feature.Portfolios.RemoveAll to let go; a test that needs the set keeps its own List<Feature>, and test doubles answer from that list. No test-side substitute for Portfolio.Features (no static holder keyed on the Portfolio): the spike used one only to measure the breakage; it is not part of the design.
+```
+
+```text
+EF arrange stores Features explicitly (context.Features.Add or the Feature repository) before saving. Measured reason: without Portfolio.Features EF no longer discovers the Features from the saved Portfolio, so they were never inserted; that caused about 120 of the 129 first full-run failures (FK failure, empty reads, Feature id 0). A Feature added with a new Portfolio in Feature.Portfolios inserts that Portfolio too. Feature.IsHeldBy compares Portfolios by id, so a Feature held by two Portfolios is linked only after both Portfolios are saved (two unsaved Portfolios both have id 0 and the second link is skipped).
+```
+
+```text
+Rows that change beyond arrange (D10): PortfolioRepositoryTest GetProjectById_ProjectHasInvolvedTeams_LoadsCorrectlyFromDatabase and GetProjectById_ProjectHasFeatures_LoadsCorrectlyFromDatabase asserted the loaded Portfolio's Features; they read the Portfolio's Features through FeatureRepository (IFeatureListReader.FeaturesOfPortfolio) on the same database instead, keeping their leaf-unit-id and count assertions. FeatureRankChangedForecastTriggerHandlerTest drops its second feature.Portfolios.Add of the same Portfolio (IsHeldBy already links it; doubled, the forecast ran twice). ForecastRoundsKeepTheirRefreshLogEntryTest's faked unchanged outcome takes the Feature ids from the database. FetchShapingPropertyGuardTest's stored-collection exclusion list loses nameof(Portfolio.Features). No other row loses an assertion.
+```
+
+```text
+Size and order: 76 files (Portfolio.cs, LighthouseAppContext.cs, NavigationsIntoAnotherContext.cs, FetchShapingPropertyGuardTest.cs and 72 test files), about 240 compile sites, mechanical, under a day with the spike diff as the map of sites. The crafter makes two commits: first a behaviour-free test commit moving every arrange off Portfolio.Features/UpdateFeatures while the navigation still exists (full filtered suite green), then the removal commit. One slice; no re-cut.
+```
+
+```text
+The spike's test-only PortfolioHeldFeatures (a ConditionalWeakTable keyed on the Portfolio) does not ship: it would bring Portfolio.Features back as a hidden side table that tests share and that no database read fills. The crafter instead, per site: keeps a local List<Feature> of the Features the test links; links each from the Feature side with feature.IsHeldBy(portfolio); in EF-backed tests adds those Features to the context or the Feature repository before saving (saving the Portfolios first where one Feature is held by two new Portfolios); and lets test doubles (FeaturesHeldByThePortfolios, Moq setups) answer from that local list. No new support file in TestDoubles.
+```
 
 ##### Constraints
 
@@ -8688,626 +9084,1546 @@ None.
 
 ##### Reuse
 
-FeatureHasNoChildWorkItemsYetTest
+IsHeldBy
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/FeatureHasNoChildWorkItemsYetTest\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs\:117
 
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-ArchivedDeliveryReadStabilityIntegrationTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ArchivedDeliveryReadStabilityIntegrationTest\.cs\:1
-
-Extend
+Reuse
 
 ```text
-Arrange through the navigation (D9)
-```
-
-DeliveriesControllerIntegrationTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveriesControllerIntegrationTest\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-DeliveryArchiveClosurePinIntegrationTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryArchiveClosurePinIntegrationTest\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-DeliveryFeatureSelectionScopeIntegrationTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryFeatureSelectionScopeIntegrationTest\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-Slice00OneForecastPerBatchScenarios
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/Slice00OneForecastPerBatchScenarios\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-FastWithManyFeaturesAcceptanceTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/FastWithManyFeaturesAcceptanceTest\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-MovedRoutesLoadForecastRowsOnceScenarios
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/MovedRoutesLoadForecastRowsOnceScenarios\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-Slice05LighterRoundsScenarios
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice05LighterRoundsScenarios\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-Slice06SizeWarningInTheLogScenarios
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice06SizeWarningInTheLogScenarios\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-FasterUpdatesAcceptanceTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FasterUpdates\/FasterUpdatesAcceptanceTest\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-Slice02ParentFromLinkTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ParentFromIssueLinks\/Slice02ParentFromLinkSpecifications\.cs\:32
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-PortfolioDeleteSerialisationTests
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/PortfolioDeleteSerialisationTests\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-QuietWriteBackAcceptanceTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/QuietWriteBack\/QuietWriteBackAcceptanceTest\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-RecurringBlackoutRulesWriteBackIntegrationTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/RecurringBlackoutRulesWriteBackIntegrationTest\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-TeamDeletionIntegrationTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/TeamDeletionIntegrationTest\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-ForecastRoundsKeepTheirRefreshLogEntryTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/ForecastRoundsKeepTheirRefreshLogEntryTest\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-FeatureLevelSettingsInRecordsTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/FeatureLevelSettingsInRecordsTest\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-LeafCapacityInForecastingTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/LeafCapacityInForecastingTest\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-OneRefreshPerUnitTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneRefreshPerUnitTest\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-UnitNumbersRecorder
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitNumbersRecorder\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-CycleTimeOutliersWireContractTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/CycleTimeOutliersWireContractTest\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-LighterRoundsOnPostgresTests
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/LighterRoundsOnPostgresTests\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-ItemForecastReaderRelationalTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Adapters\/Persistence\/ItemForecastReaderRelationalTest\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-FeatureRankChangedForecastTriggerHandlerTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/Policies\/FeatureRankChangedForecastTriggerHandlerTest\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-TeamDataRefreshedGoldTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/DomainEvents\/TeamDataRefreshedGoldTest\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-DeletionTests
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/DeletionTests\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
-```
-
-PortfolioCatalogueReaderRelationalTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/PortfolioCatalogueReaderRelationalTest\.cs\:1
-
-Extend
-
-```text
-Arrange through the navigation (D9)
+The Work Items side writer of the Portfolio link; every test arrange that held a Feature through Portfolio.Features or UpdateFeatures links through it (IsNoLongerHeldBy to let go)
 ```
 
 LighthouseAppContext
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/LighthouseAppContext\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/LighthouseAppContext\.cs\:28
 
 Extend
 
 ```text
-Declaration and mapping only: Portfolio.Features removed, join re-mapped with HasMany(f => f.Portfolios).WithMany(), pinned columns and cascades unchanged
+Owner of the FeaturePortfolio mapping; the explicit UsingEntity pinned by S10 stays, WithMany(p => p.Features) becomes WithMany()
 ```
 
 Portfolio
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Portfolio\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Portfolio\.cs\:5
 
 Extend
 
 ```text
-Declaration and mapping only: Portfolio.Features removed, join re-mapped with HasMany(f => f.Portfolios).WithMany(), pinned columns and cascades unchanged
+Owner of the removed navigation and UpdateFeatures; both go
+```
+
+ForecastRoundsKeepTheirRefreshLogEntryTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/ForecastRoundsKeepTheirRefreshLogEntryTest\.cs\:46
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+DeliveriesControllerArchiveTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerArchiveTest\.cs\:22
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+DeliveriesControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerTest\.cs\:29
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+DeliveriesControllerUtcTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerUtcTest\.cs\:23
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+DeliveryRulesControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveryRulesControllerTest\.cs\:18
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+BaselineSettingsDtoTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/BaselineSettingsDtoTest\.cs\:7
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+EstimationFieldDtoTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/EstimationFieldDtoTest\.cs\:8
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+PortfolioDtoTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/PortfolioDtoTest\.cs\:8
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+PortfolioSettingDtoCompatibilityTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/PortfolioSettingDtoCompatibilityTest\.cs\:23
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+SettingsOwnerDtoRoundTripTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/SettingsOwnerDtoRoundTripTest\.cs\:20
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+StateMappingDtoRoundTripTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/StateMappingDtoRoundTripTest\.cs\:7
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+PortfolioExtensionsTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Helpers\/PortfolioExtensionsTest\.cs\:14
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+ArchivedDeliveryReadStabilityIntegrationTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ArchivedDeliveryReadStabilityIntegrationTest\.cs\:30
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+ArchivedDeliveryStaleAggregateRaceIntegrationTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ArchivedDeliveryStaleAggregateRaceIntegrationTest\.cs\:32
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+ArchivedDeliveryWriteRefusalIntegrationTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ArchivedDeliveryWriteRefusalIntegrationTest\.cs\:32
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+DeliveriesControllerIntegrationTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveriesControllerIntegrationTest\.cs\:14
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+DeliveryArchiveClosurePinIntegrationTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryArchiveClosurePinIntegrationTest\.cs\:27
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+DeliveryFeatureSelectionScopeIntegrationTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryFeatureSelectionScopeIntegrationTest\.cs\:31
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+BenchmarkPortfolio
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/BenchmarkPortfolio\.cs\:29
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+FasterUpdatesAcceptanceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FasterUpdates\/FasterUpdatesAcceptanceTest\.cs\:56
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+FastWithManyFeaturesAcceptanceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/FastWithManyFeaturesAcceptanceTest\.cs\:41
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+MovedRoutesLoadForecastRowsOnceScenarios
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/MovedRoutesLoadForecastRowsOnceScenarios\.cs\:23
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+Slice05LighterRoundsScenarios
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice05LighterRoundsScenarios\.cs\:31
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+ForecastedStartDateAcceptanceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastedStartDates\/ForecastedStartDateAcceptanceTest\.cs\:78
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+StartForecastWallClockProbe
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastedStartDates\/StartForecastWallClockProbe\.cs\:36
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+PortfolioDeleteSerialisationTests
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/PortfolioDeleteSerialisationTests\.cs\:26
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+PortfolioOwningTeamSaveIntegrationTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/PortfolioOwningTeamSaveIntegrationTest\.cs\:19
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+RecurringBlackoutRulesDeliveryIntegrationTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/RecurringBlackoutRulesDeliveryIntegrationTest\.cs\:20
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+RecurringBlackoutRulesWriteBackIntegrationTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/RecurringBlackoutRulesWriteBackIntegrationTest\.cs\:29
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+ForecastWhileItUpdatesAcceptanceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ResponsiveDuringUpdates\/ForecastWhileItUpdatesAcceptanceTest\.cs\:38
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+TeamDeleteSerialisationTests
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/TeamDeleteSerialisationTests\.cs\:27
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+TeamDeletionIntegrationTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/TeamDeletionIntegrationTest\.cs\:9
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+PortfolioControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioControllerTest\.cs\:29
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+PortfoliosControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfoliosControllerTest\.cs\:26
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+TeamControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamControllerTest\.cs\:31
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+TeamsControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamsControllerTest\.cs\:29
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
 ```
 
 NavigationsIntoAnotherContext
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/NavigationsIntoAnotherContext\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/NavigationsIntoAnotherContext\.cs\:8
 
 Extend
 
 ```text
-S10 rule list loses Portfolio.Features
+S10 list, one rule per law: loses Portfolio.Features
+```
+
+DependencySingleDecisionArchUnitTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DependencySingleDecisionArchUnitTest\.cs\:40
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+FeatureSourceCapabilityArchUnitTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FeatureSourceCapabilityArchUnitTest\.cs\:20
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+FetchShapingPropertyGuardTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FetchShapingPropertyGuardTest\.cs\:33
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+CycleTimeOutliersWireContractTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/CycleTimeOutliersWireContractTest\.cs\:16
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+ForecastInputFingerprintAcrossProvidersTests
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastInputFingerprintAcrossProvidersTests\.cs\:34
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+ForecastOnTheLaneIdentityOnPostgresTests
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastOnTheLaneIdentityOnPostgresTests\.cs\:34
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+LighterRoundsOnPostgresTests
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/LighterRoundsOnPostgresTests\.cs\:30
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+PortfolioTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/PortfolioTest\.cs\:5
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+ForecastUpdaterTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Adapters\/Background\/ForecastUpdaterTest\.cs\:32
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+ForecastDrawCoordinatesTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastDrawCoordinatesTest\.cs\:30
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+ForecastServiceCrossTeamDependencyTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceCrossTeamDependencyTest\.cs\:30
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+ForecastServiceDependencyTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceDependencyTest\.cs\:29
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+ForecastServiceStartDayTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceStartDayTest\.cs\:29
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+ForecastServiceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceTest\.cs\:21
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+MultiTeamJointForecastTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/MultiTeamJointForecastTest\.cs\:21
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+OnePortfolioForecast
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/OnePortfolioForecast\.cs\:24
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+FeatureOrderingPolicyChangedForecastTriggerHandlerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/Policies\/FeatureOrderingPolicyChangedForecastTriggerHandlerTest\.cs\:28
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+FeatureRankChangedForecastTriggerHandlerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/Policies\/FeatureRankChangedForecastTriggerHandlerTest\.cs\:27
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+BlackoutForecastShiftWriteBackTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/BlackoutForecastShiftWriteBackTest\.cs\:22
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+WriteBackTriggerServiceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerServiceTest\.cs\:19
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+ForecastRunThatCannotEndTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Domain\/ForecastRunThatCannotEndTest\.cs\:30
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+DeliveryRuleServiceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveryRuleServiceTest\.cs\:11
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+DeliverySourceResolverTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliverySourceResolverTest\.cs\:18
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+DefaultFeatureSizingTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DefaultFeatureSizingTest\.cs\:31
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+DependencyRefreshReporterTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DependencyRefreshReporterTest\.cs\:20
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+WorkItemServiceFetchDecisionTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/WorkItemServiceFetchDecisionTest\.cs\:17
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+WorkItemServiceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/WorkItemServiceTest\.cs\:21
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+DeliveryRepositoryTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Repository\/DeliveryRepositoryTest\.cs\:8
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+PortfolioUpdaterTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/PortfolioUpdaterTest\.cs\:33
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+RefreshLogKeepsTheSyncModeTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/RefreshLogKeepsTheSyncModeTest\.cs\:31
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+TeamDataRefreshedGoldTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/DomainEvents\/TeamDataRefreshedGoldTest\.cs\:12
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+DeletionTests
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/DeletionTests\.cs\:14
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+PortfolioRepositoryTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/PortfolioRepositoryTest\.cs\:18
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+TeamRepositoryTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/TeamRepositoryTest\.cs\:9
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange (or the named D10 row) changes
+```
+
+Slice01WriteBackCollectionTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/QuietWriteBack\/Slice01WriteBackCollectionSpecifications\.cs\:18
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange changes
+```
+
+WriteBackTriggerServiceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerServiceTest\.BeyondTheHorizon\.cs\:18
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange changes
+```
+
+WriteBackTriggerServiceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerServiceTest\.StartDates\.cs\:19
+
+Extend
+
+```text
+Existing test class keeps its rows; only its arrange changes
+```
+
+FeaturesOfPortfolio
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IFeatureListReader\.cs\:15
+
+Reuse
+
+```text
+Assertions that read a stored Portfolio's Features read them here; S3 moved every production reader
 ```
 
 ##### Impact
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/FeatureHasNoChildWorkItemsYetTest\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/BaselineSettingsDtoTest\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ArchivedDeliveryReadStabilityIntegrationTest\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/EstimationFieldDtoTest\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveriesControllerIntegrationTest\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/PortfolioDtoTest\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryArchiveClosurePinIntegrationTest\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/PortfolioSettingDtoCompatibilityTest\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryFeatureSelectionScopeIntegrationTest\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/SettingsOwnerDtoRoundTripTest\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/Slice00OneForecastPerBatchScenarios\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/StateMappingDtoRoundTripTest\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/FastWithManyFeaturesAcceptanceTest\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerArchiveTest\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/MovedRoutesLoadForecastRowsOnceScenarios\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerTest\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice05LighterRoundsScenarios\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerUtcTest\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice06SizeWarningInTheLogScenarios\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveryRulesControllerTest\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FasterUpdates\/FasterUpdatesAcceptanceTest\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Helpers\/PortfolioExtensionsTest\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ParentFromIssueLinks\/Slice02ParentFromLinkSpecifications\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ArchivedDeliveryReadStabilityIntegrationTest\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in 
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/PortfolioDeleteSerialisationTests\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ArchivedDeliveryStaleAggregateRaceIntegrationTest\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+Arrange stores the Features explicitly; letting go of every Feature removes the links from the Feature side
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/QuietWriteBack\/QuietWriteBackAcceptanceTest\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ArchivedDeliveryWriteRefusalIntegrationTest\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/RecurringBlackoutRulesWriteBackIntegrationTest\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveriesControllerIntegrationTest\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/TeamDeletionIntegrationTest\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryArchiveClosurePinIntegrationTest\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in 
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/ForecastRoundsKeepTheirRefreshLogEntryTest\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryFeatureSelectionScopeIntegrationTest\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+Arrange stores both Portfolios' Features explicitly; dropping a Feature from a Portfolio loads the Feature with its Portfolios and removes the link there
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/FeatureLevelSettingsInRecordsTest\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/BenchmarkPortfolio\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/LeafCapacityInForecastingTest\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/FastWithManyFeaturesAcceptanceTest\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in 
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneRefreshPerUnitTest\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/MovedRoutesLoadForecastRowsOnceScenarios\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in 
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitNumbersRecorder\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice05LighterRoundsScenarios\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+Adds a Feature to a stored Portfolio: links from the Feature side and stores the Feature explicitly
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/CycleTimeOutliersWireContractTest\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FasterUpdates\/FasterUpdatesAcceptanceTest\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/LighterRoundsOnPostgresTests\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastedStartDates\/ForecastedStartDateAcceptanceTest\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in 
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Adapters\/Persistence\/ItemForecastReaderRelationalTest\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastedStartDates\/StartForecastWallClockProbe\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/Policies\/FeatureRankChangedForecastTriggerHandlerTest\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/PortfolioDeleteSerialisationTests\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in 
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/DomainEvents\/TeamDataRefreshedGoldTest\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/PortfolioOwningTeamSaveIntegrationTest\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/DeletionTests\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/QuietWriteBack\/Slice01WriteBackCollectionSpecifications\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/PortfolioCatalogueReaderRelationalTest\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/RecurringBlackoutRulesDeliveryIntegrationTest\.cs
 
 Changed
 
 ```text
-Arrange through the navigation (D9)
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in 
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/RecurringBlackoutRulesWriteBackIntegrationTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ResponsiveDuringUpdates\/ForecastWhileItUpdatesAcceptanceTest\.cs
+
+Changed
+
+```text
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in 
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/TeamDeleteSerialisationTests\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/TeamDeletionIntegrationTest\.cs
+
+Changed
+
+```text
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in 
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioControllerTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfoliosControllerTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamControllerTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamsControllerTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/ForecastRoundsKeepTheirRefreshLogEntryTest\.cs
+
+Changed
+
+```text
+Stored Features are added explicitly; the faked unchanged-forecast outcome takes the Feature ids from the database, because the Portfolio it is handed holds no Features
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/NavigationsIntoAnotherContext\.cs
+
+Changed
+
+```text
+The S10 list loses Portfolio.Features
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DependencySingleDecisionArchUnitTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FeatureSourceCapabilityArchUnitTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FetchShapingPropertyGuardTest\.cs
+
+Changed
+
+```text
+Its stored-collection exclusion list names Portfolio.Features; the entry goes with the property (the list becomes empty, nothing loosened)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/CycleTimeOutliersWireContractTest\.cs
+
+Changed
+
+```text
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in 
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastInputFingerprintAcrossProvidersTests\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastOnTheLaneIdentityOnPostgresTests\.cs
+
+Changed
+
+```text
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in 
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/LighterRoundsOnPostgresTests\.cs
+
+Changed
+
+```text
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in 
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/PortfolioTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Adapters\/Background\/ForecastUpdaterTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastDrawCoordinatesTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceCrossTeamDependencyTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceDependencyTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceStartDayTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/MultiTeamJointForecastTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/OnePortfolioForecast\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/Policies\/FeatureOrderingPolicyChangedForecastTriggerHandlerTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/Policies\/FeatureRankChangedForecastTriggerHandlerTest\.cs
+
+Changed
+
+```text
+Arrange holds the Feature on the Portfolio from the Feature side once; the extra feature.Portfolios.Add of the same Portfolio double-counts it (forecast ran twice)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/BlackoutForecastShiftWriteBackTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerServiceTest\.BeyondTheHorizon\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerServiceTest\.StartDates\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerServiceTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Domain\/ForecastRunThatCannotEndTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveryRuleServiceTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliverySourceResolverTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DefaultFeatureSizingTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DependencyRefreshReporterTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/WorkItemServiceFetchDecisionTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/WorkItemServiceTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Repository\/DeliveryRepositoryTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/PortfolioUpdaterTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/RefreshLogKeepsTheSyncModeTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/DomainEvents\/TeamDataRefreshedGoldTest\.cs
+
+Changed
+
+```text
+EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in 
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/DeletionTests\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/PortfolioRepositoryTest\.cs
+
+Changed
+
+```text
+Arrange links Features from the Feature side and stores them explicitly; GetProjectById_ProjectHasInvolvedTeams and GetProjectById_ProjectHasFeatures read the loaded Portfolio's Features, so they read
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/TeamRepositoryTest\.cs
+
+Changed
+
+```text
+Compile edit only: arrange or test double used Portfolio.Features/UpdateFeatures as a holder; links from the Feature side (IsHeldBy) and keeps its own list; no assertion changes
 ```
 
 production
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/LighthouseAppContext\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/LighthouseAppContext\.cs
 
 Changed
 
 ```text
-Declaration and mapping only: Portfolio.Features removed, join re-mapped with HasMany(f => f.Portfolios).WithMany(), pinned columns and cascades unchanged
+Join mapped one-sided: HasMany(f => f.Portfolios).WithMany() with the explicit FeaturePortfolio UsingEntity; table, PortfoliosId/FeaturesId columns, key, index and both cascades unchanged
 ```
 
 production
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Portfolio\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Portfolio\.cs
 
 Changed
 
 ```text
-Declaration and mapping only: Portfolio.Features removed, join re-mapped with HasMany(f => f.Portfolios).WithMany(), pinned columns and cascades unchanged
-```
-
-test
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/NavigationsIntoAnotherContext\.cs\:1
-
-Changed
-
-```text
-S10 rule list loses Portfolio.Features
+Removes the Features declaration and UpdateFeatures; Feature.Portfolios is the only side of the link
 ```
 
 ##### Agreement
@@ -9316,11 +10632,7 @@ None.
 
 ##### Not applicable
 
-prefactoring
-
-```text
-Touched model and service files each hold one type (FeatureWork, Feature, Portfolio, the services); LighthouseAppContext holds one type; no file of several types is touched
-```
+None.
 
 ##### Boundaries
 
