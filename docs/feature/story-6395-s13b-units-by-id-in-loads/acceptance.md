@@ -448,6 +448,238 @@ An exemption that hides non-exempt readers, or no exemption at all
 
 
 
+### S4
+
+##### Covers
+
+P2
+
+```text
+Build the stored-data model of both database providers without a connection and look at what a Portfolio can load
+```
+
+```text
+A Portfolio has no list, link or member of any kind leading to Features on either provider
+```
+
+```text
+Loading a Portfolio no longer loads the Feature graph; a Portfolio's Features are asked of Work Items
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/PortfolioFeaturesJoinWithoutANavigationTest\.cs
+
+PortfolioFeaturesJoinWithoutANavigationTest\.APortfolioHasNoWayToLoadTheFeaturesItHolds
+
+```text
+Would still pass if a Portfolio reached its Features through a member declared on its base class or through a method; the base class holds no Feature today and the read-through-Work-Items ratchet covers method callers. NoPendingModelChangesTest cannot see this at all: dropping a navigation is no schema change, so this row is the only model-level check that the navigation is gone (RED today, naming Portfolio.Features on both providers).
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Build the stored-data model of both database providers without a connection and look at the list of Portfolios a Feature holds
+```
+
+```text
+A Feature still lists the Portfolios holding it through table FeaturePortfolio, column FeaturesId pointing at Feature and column PortfoliosId pointing at Portfolio, each deleted with its row
+```
+
+```text
+Every Feature keeps the Portfolios it belongs to, stored exactly as before, and deleting a Feature or a Portfolio still removes its links
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/PortfolioFeaturesJoinWithoutANavigationTest\.cs
+
+PortfolioFeaturesJoinWithoutANavigationTest\.AFeatureStillListsThePortfoliosHoldingItThroughTodaysJoinColumns
+
+```text
+Would still pass if the key order or the PortfoliosId index changed (JoinTablesArePinnedTest and NoPendingModelChangesTest hold those). It adds over NoPendingModelChangesTest that it compares with today's columns, not with the migrations, so a new migration that renames PortfoliosId or drops a cascade cannot turn it green, and over JoinTablesArePinnedTest that it reads both providers and ties the remaining Feature-side list to those columns. Deliberate breaks seen red: PortfoliosId renamed to PortfolioId, and Restrict on FeaturesId, each on both providers, then restored.
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P3
+
+```text
+Compare the stored-data model of each provider with the migrations after the navigation is removed
+```
+
+```text
+No pending model change on SQLite or on PostgreSQL, with the test file unmodified
+```
+
+```text
+The database schema does not change: no table, column, foreign key, cascade or join column
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/NoPendingModelChangesTest\.cs
+
+NoPendingModelChangesTest
+
+```text
+Would still pass if a migration were added alongside a rename; the row above pins today's columns independently of the migrations.
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P4
+
+```text
+Run the navigations-into-another-context rule over the compiled model after the removal
+```
+
+```text
+Its inline list no longer holds Portfolio.Features, and the list equals the navigations found, both ways
+```
+
+```text
+The maintainer sees Portfolio.Features leave the navigations-into-another-context list
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/NoNavigationIntoAnotherContextsEntityArchUnitTest\.cs
+
+NoNavigationIntoAnotherContextsEntityArchUnitTest
+
+```text
+Would still pass only if both the list entry and the navigation stayed, which the first row refuses; the both-ways comparison names a listed navigation that no longer exists.
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P4
+
+```text
+Run the ratchet over the production readers of a Portfolio's Features
+```
+
+```text
+No production type reads Portfolio.Features; the list stays empty, compared both ways
+```
+
+```text
+Readers ask Work Items for a Portfolio's Features; no reader comes back
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest\.cs
+
+PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest
+
+```text
+Would still pass for a reader through reflection or a string-named EF include; the first row removes the member those would need.
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P2
+
+```text
+Read the Features of a Portfolio through Work Items for a Portfolio with none, a Feature held by two Portfolios, and a Portfolio with many Features
+```
+
+```text
+Exactly the Features linked in the join table, read once per route
+```
+
+```text
+Pages and forecasts show the same Features of a Portfolio as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/PortfolioCatalogueReaderRelationalTest\.cs
+
+PortfolioCatalogueReaderRelationalTest and the FastWithManyFeatures classes
+
+```text
+Existing unchanged readers; they would still pass if a craft-edited arrange stopped storing its Features and a case then read an empty set where its assertion tolerates one. Reviewers check that the arrange edits store Features explicitly (the design's measured cause of empty reads).
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P4
+
+```text
+Run the earlier slices' checks of the Feature's work after this removal
+```
+
+```text
+Feature work still has no Team navigation and keeps its TeamId foreign key; no production reader of FeatureWork.Team or Feature.Teams returns; unit names resolve as before
+```
+
+```text
+The earlier removals stay done while Portfolio.Features goes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest\.cs
+
+FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest and FeatureWorkHoldsTheLeafUnitIdArchUnitTest
+
+```text
+Preserved obligations of the earlier slices in unchanged files; they add no new observation here and would pass for any change that leaves Feature work alone.
+```
+
+###### Obligations
+
+
+
+
+
+
 ## Expectations
 
 ### Rows

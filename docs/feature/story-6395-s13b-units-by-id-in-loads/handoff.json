@@ -249,13 +249,147 @@
 "stimulus": "F330",
 "user_result": "F332"
 }
+],
+"S4": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F413",
+"test": "PortfolioFeaturesJoinWithoutANavigationTest.APortfolioHasNoWayToLoadTheFeaturesItHolds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/PortfolioFeaturesJoinWithoutANavigationTest.cs"
+},
+"expected": "F411",
+"stimulus": "F410",
+"user_result": "F412"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5",
+"L1/F94",
+"L1/F95"
+],
+"still_passes_if": "F417",
+"test": "PortfolioFeaturesJoinWithoutANavigationTest.AFeatureStillListsThePortfoliosHoldingItThroughTodaysJoinColumns",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/PortfolioFeaturesJoinWithoutANavigationTest.cs"
+},
+"expected": "F415",
+"stimulus": "F414",
+"user_result": "F416"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F94",
+"L1/F95"
+],
+"still_passes_if": "F421",
+"test": "NoPendingModelChangesTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/NoPendingModelChangesTest.cs"
+},
+"expected": "F419",
+"stimulus": "F418",
+"user_result": "F420"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2",
+"L4/F108",
+"L4/F109"
+],
+"still_passes_if": "F425",
+"test": "NoNavigationIntoAnotherContextsEntityArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NoNavigationIntoAnotherContextsEntityArchUnitTest.cs"
+},
+"expected": "F423",
+"stimulus": "F422",
+"user_result": "F424"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3",
+"L4/F108",
+"L4/F109"
+],
+"still_passes_if": "F429",
+"test": "PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest.cs"
+},
+"expected": "F427",
+"stimulus": "F426",
+"user_result": "F428"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F103",
+"L3/F104",
+"L3/F105"
+],
+"still_passes_if": "F433",
+"test": "PortfolioCatalogueReaderRelationalTest and the FastWithManyFeatures classes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs"
+},
+"expected": "F431",
+"stimulus": "F430",
+"user_result": "F432"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1",
+"T4",
+"L2/F98",
+"L2/F99",
+"L2/F100"
+],
+"still_passes_if": "F437",
+"test": "FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest and FeatureWorkHoldsTheLeafUnitIdArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest.cs"
+},
+"expected": "F435",
+"stimulus": "F434",
+"user_result": "F436"
+}
 ]
 },
 "counters": {
 "C": 1,
 "D": 12,
 "E": 5,
-"F": 409,
+"F": 437,
 "K": 6,
 "L": 4,
 "P": 5,
@@ -6853,8 +6987,36 @@
 "F408": "EF arrange: compile edit plus explicit store; the Features were inserted only by graph discovery from Portfolio.Features, so without it they were never saved (FK failure, empty reads, Feature id 0 in ",
 "F409": "Arrange links Features from the Feature side and stores them explicitly; GetProjectById_ProjectHasInvolvedTeams and GetProjectById_ProjectHasFeatures read the loaded Portfolio's Features, so they read",
 "F41": "The architecture tests show no navigation B removes",
+"F410": "Build the stored-data model of both database providers without a connection and look at what a Portfolio can load",
+"F411": "A Portfolio has no list, link or member of any kind leading to Features on either provider",
+"F412": "Loading a Portfolio no longer loads the Feature graph; a Portfolio's Features are asked of Work Items",
+"F413": "Would still pass if a Portfolio reached its Features through a member declared on its base class or through a method; the base class holds no Feature today and the read-through-Work-Items ratchet covers method callers. NoPendingModelChangesTest cannot see this at all: dropping a navigation is no schema change, so this row is the only model-level check that the navigation is gone (RED today, naming Portfolio.Features on both providers).",
+"F414": "Build the stored-data model of both database providers without a connection and look at the list of Portfolios a Feature holds",
+"F415": "A Feature still lists the Portfolios holding it through table FeaturePortfolio, column FeaturesId pointing at Feature and column PortfoliosId pointing at Portfolio, each deleted with its row",
+"F416": "Every Feature keeps the Portfolios it belongs to, stored exactly as before, and deleting a Feature or a Portfolio still removes its links",
+"F417": "Would still pass if the key order or the PortfoliosId index changed (JoinTablesArePinnedTest and NoPendingModelChangesTest hold those). It adds over NoPendingModelChangesTest that it compares with today's columns, not with the migrations, so a new migration that renames PortfoliosId or drops a cascade cannot turn it green, and over JoinTablesArePinnedTest that it reads both providers and ties the remaining Feature-side list to those columns. Deliberate breaks seen red: PortfoliosId renamed to PortfolioId, and Restrict on FeaturesId, each on both providers, then restored.",
+"F418": "Compare the stored-data model of each provider with the migrations after the navigation is removed",
+"F419": "No pending model change on SQLite or on PostgreSQL, with the test file unmodified",
 "F42": "the ratchet rule FeatureWorkHoldsTheLeafUnitIdArchUnitTest, a ratchet rule over the readers of Portfolio.Features, and S10's NoNavigationIntoAnotherContextsEntityArchUnitTest, each with an inline list compared both ways",
+"F420": "The database schema does not change: no table, column, foreign key, cascade or join column",
+"F421": "Would still pass if a migration were added alongside a rename; the row above pins today's columns independently of the migrations.",
+"F422": "Run the navigations-into-another-context rule over the compiled model after the removal",
+"F423": "Its inline list no longer holds Portfolio.Features, and the list equals the navigations found, both ways",
+"F424": "The maintainer sees Portfolio.Features leave the navigations-into-another-context list",
+"F425": "Would still pass only if both the list entry and the navigation stayed, which the first row refuses; the both-ways comparison names a listed navigation that no longer exists.",
+"F426": "Run the ratchet over the production readers of a Portfolio's Features",
+"F427": "No production type reads Portfolio.Features; the list stays empty, compared both ways",
+"F428": "Readers ask Work Items for a Portfolio's Features; no reader comes back",
+"F429": "Would still pass for a reader through reflection or a string-named EF include; the first row removes the member those would need.",
 "F43": "the first two rules list no user, and the navigations-into-another-context list no longer holds Feature.Teams, FeatureWork.Team or Portfolio.Features",
+"F430": "Read the Features of a Portfolio through Work Items for a Portfolio with none, a Feature held by two Portfolios, and a Portfolio with many Features",
+"F431": "Exactly the Features linked in the join table, read once per route",
+"F432": "Pages and forecasts show the same Features of a Portfolio as before",
+"F433": "Existing unchanged readers; they would still pass if a craft-edited arrange stopped storing its Features and a case then read an empty set where its assertion tolerates one. Reviewers check that the arrange edits store Features explicitly (the design's measured cause of empty reads).",
+"F434": "Run the earlier slices' checks of the Feature's work after this removal",
+"F435": "Feature work still has no Team navigation and keeps its TeamId foreign key; no production reader of FeatureWork.Team or Feature.Teams returns; unit names resolve as before",
+"F436": "The earlier removals stay done while Portfolio.Features goes",
+"F437": "Preserved obligations of the earlier slices in unchanged files; they add no new observation here and would pass for any change that leaves Feature work alone.",
 "F44": "S10 #6384 feature A, design row S10-5 approved by the maintainer at the DESIGN hold of 2026-12-05 and shipped in e192295c5 (commit 47a7c05a3, 'a Team no longer reaches its Work Items'); S10 A's navigations-into-another-context rule (D7: one rule per law)",
 "F45": "Team.WorkItems no longer exists at HEAD 2426e5dfc, so no list can end with it; the edges B removes already sit on S10 A's NavigationsIntoAnotherContext list, which B shrinks instead of adding a second rule for the same law",
 "F46": "The other S10 navigation rows of D7 (WorkItem.Team, Feature.Portfolios, Delivery.Portfolio and the rest; Team.WorkItems is already gone, removed by S10 feature A) stay for the data-ownership Story (#6384 feature B); Delivery.Features stays for #6785; physical splits and schema changes are out.",

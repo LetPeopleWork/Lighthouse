@@ -546,6 +546,210 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Build the stored-data model of both database providers without a connection and look at what a Portfolio can load
+</code></pre>
+
+<pre><code>A Portfolio has no list, link or member of any kind leading to Features on either provider
+</code></pre>
+
+<pre><code>Loading a Portfolio no longer loads the Feature graph; a Portfolio&#x27;s Features are asked of Work Items
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/PortfolioFeaturesJoinWithoutANavigationTest.cs</p>
+
+<p>PortfolioFeaturesJoinWithoutANavigationTest.APortfolioHasNoWayToLoadTheFeaturesItHolds</p>
+
+<pre><code>Would still pass if a Portfolio reached its Features through a member declared on its base class or through a method; the base class holds no Feature today and the read-through-Work-Items ratchet covers method callers. NoPendingModelChangesTest cannot see this at all: dropping a navigation is no schema change, so this row is the only model-level check that the navigation is gone (RED today, naming Portfolio.Features on both providers).
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Build the stored-data model of both database providers without a connection and look at the list of Portfolios a Feature holds
+</code></pre>
+
+<pre><code>A Feature still lists the Portfolios holding it through table FeaturePortfolio, column FeaturesId pointing at Feature and column PortfoliosId pointing at Portfolio, each deleted with its row
+</code></pre>
+
+<pre><code>Every Feature keeps the Portfolios it belongs to, stored exactly as before, and deleting a Feature or a Portfolio still removes its links
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/PortfolioFeaturesJoinWithoutANavigationTest.cs</p>
+
+<p>PortfolioFeaturesJoinWithoutANavigationTest.AFeatureStillListsThePortfoliosHoldingItThroughTodaysJoinColumns</p>
+
+<pre><code>Would still pass if the key order or the PortfoliosId index changed (JoinTablesArePinnedTest and NoPendingModelChangesTest hold those). It adds over NoPendingModelChangesTest that it compares with today&#x27;s columns, not with the migrations, so a new migration that renames PortfoliosId or drops a cascade cannot turn it green, and over JoinTablesArePinnedTest that it reads both providers and ties the remaining Feature-side list to those columns. Deliberate breaks seen red: PortfoliosId renamed to PortfolioId, and Restrict on FeaturesId, each on both providers, then restored.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Compare the stored-data model of each provider with the migrations after the navigation is removed
+</code></pre>
+
+<pre><code>No pending model change on SQLite or on PostgreSQL, with the test file unmodified
+</code></pre>
+
+<pre><code>The database schema does not change: no table, column, foreign key, cascade or join column
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/NoPendingModelChangesTest.cs</p>
+
+<p>NoPendingModelChangesTest</p>
+
+<pre><code>Would still pass if a migration were added alongside a rename; the row above pins today&#x27;s columns independently of the migrations.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Run the navigations-into-another-context rule over the compiled model after the removal
+</code></pre>
+
+<pre><code>Its inline list no longer holds Portfolio.Features, and the list equals the navigations found, both ways
+</code></pre>
+
+<pre><code>The maintainer sees Portfolio.Features leave the navigations-into-another-context list
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NoNavigationIntoAnotherContextsEntityArchUnitTest.cs</p>
+
+<p>NoNavigationIntoAnotherContextsEntityArchUnitTest</p>
+
+<pre><code>Would still pass only if both the list entry and the navigation stayed, which the first row refuses; the both-ways comparison names a listed navigation that no longer exists.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Run the ratchet over the production readers of a Portfolio&#x27;s Features
+</code></pre>
+
+<pre><code>No production type reads Portfolio.Features; the list stays empty, compared both ways
+</code></pre>
+
+<pre><code>Readers ask Work Items for a Portfolio&#x27;s Features; no reader comes back
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest.cs</p>
+
+<p>PortfolioFeaturesAreReadThroughWorkItemsArchUnitTest</p>
+
+<pre><code>Would still pass for a reader through reflection or a string-named EF include; the first row removes the member those would need.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Read the Features of a Portfolio through Work Items for a Portfolio with none, a Feature held by two Portfolios, and a Portfolio with many Features
+</code></pre>
+
+<pre><code>Exactly the Features linked in the join table, read once per route
+</code></pre>
+
+<pre><code>Pages and forecasts show the same Features of a Portfolio as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs</p>
+
+<p>PortfolioCatalogueReaderRelationalTest and the FastWithManyFeatures classes</p>
+
+<pre><code>Existing unchanged readers; they would still pass if a craft-edited arrange stopped storing its Features and a case then read an empty set where its assertion tolerates one. Reviewers check that the arrange edits store Features explicitly (the design&#x27;s measured cause of empty reads).
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Run the earlier slices&#x27; checks of the Feature&#x27;s work after this removal
+</code></pre>
+
+<pre><code>Feature work still has no Team navigation and keeps its TeamId foreign key; no production reader of FeatureWork.Team or Feature.Teams returns; unit names resolve as before
+</code></pre>
+
+<pre><code>The earlier removals stay done while Portfolio.Features goes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest.cs</p>
+
+<p>FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest and FeatureWorkHoldsTheLeafUnitIdArchUnitTest</p>
+
+<pre><code>Preserved obligations of the earlier slices in unchanged files; they add no new observation here and would pass for any change that leaves Feature work alone.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
