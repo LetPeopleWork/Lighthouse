@@ -309,5 +309,69 @@ namespace Lighthouse.Backend.Tests.Models
         {
             return new Feature();
         }
+
+        [Test]
+        public void LeafUnitIdsOf_NoFeatures_ReturnsEmptyList()
+        {
+            Assert.That(Feature.LeafUnitIdsOf([]), Is.Empty);
+        }
+
+        [Test]
+        public void LeafUnitIdsOf_FeaturesWithNoFeatureWork_ReturnsEmptyList()
+        {
+            Feature[] heldFeatures = [new Feature(), new Feature()];
+
+            Assert.That(Feature.LeafUnitIdsOf(heldFeatures), Is.Empty);
+        }
+
+        [Test]
+        public void LeafUnitIdsOf_SingleFeatureWithSingleTeam_ReturnsThatTeamsId()
+        {
+            var team = new Team { Id = 1 };
+            var feature = new Feature(team, remainingItems: 3);
+
+            Assert.That(Feature.LeafUnitIdsOf([feature]), Is.EqualTo([team.Id]));
+        }
+
+        [Test]
+        public void LeafUnitIdsOf_MultipleFeaturesDifferentTeams_ReturnsAllDistinctTeamIds()
+        {
+            var teamA = new Team { Id = 1 };
+            var teamB = new Team { Id = 2 };
+
+            Feature[] heldFeatures = [
+                new Feature(teamA, remainingItems: 1),
+                new Feature(teamB, remainingItems: 1),
+            ];
+
+            Assert.That(Feature.LeafUnitIdsOf(heldFeatures), Is.EquivalentTo(new[] { teamA.Id, teamB.Id }));
+        }
+
+        [Test]
+        public void LeafUnitIdsOf_SameTeamAcrossMultipleFeatures_IsReturnedOnlyOnce()
+        {
+            var team = new Team { Id = 1 };
+
+            Feature[] heldFeatures = [
+                new Feature(team, remainingItems: 1),
+                new Feature(team, remainingItems: 2),
+            ];
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(Feature.LeafUnitIdsOf(heldFeatures), Has.Count.EqualTo(1));
+                Assert.That(Feature.LeafUnitIdsOf(heldFeatures), Contains.Item(team.Id));
+            }
+        }
+
+        [Test]
+        public void LeafUnitIdsOf_SingleFeatureMultipleTeams_ReturnsAllTeamIds()
+        {
+            var teamA = new Team { Id = 1 };
+            var teamB = new Team { Id = 2 };
+            var feature = new Feature([(teamA, 1, 5), (teamB, 2, 5)]);
+
+            Assert.That(Feature.LeafUnitIdsOf([feature]), Is.EquivalentTo([teamA.Id, teamB.Id]));
+        }
     }
 }
