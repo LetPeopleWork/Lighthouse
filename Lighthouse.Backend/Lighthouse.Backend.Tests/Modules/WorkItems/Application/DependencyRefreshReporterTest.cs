@@ -85,31 +85,31 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         {
             var logger = new Mock<ILogger<DependencyRefreshReporter>>();
 
-            var portfolio = APortfolioWhereOneFeatureWaitsOnAnother();
-            portfolio.IgnoreDependencies = true;
+            var arranged = APortfolioWhereOneFeatureWaitsOnAnother();
+            arranged.Portfolio.IgnoreDependencies = true;
 
-            await ReportOn(portfolio, hasPremiumLicence: false, logger);
+            await ReportOn(arranged, hasPremiumLicence: false, logger);
 
             Assert.That(TheWarnings(logger), Is.Empty);
         }
 
         private static async Task ReportOn(
-            Portfolio portfolio, bool hasPremiumLicence, Mock<ILogger<DependencyRefreshReporter>> logger)
+            (Portfolio Portfolio, Feature[] Features) arranged, bool hasPremiumLicence, Mock<ILogger<DependencyRefreshReporter>> logger)
         {
             var licenseService = new Mock<ILicenseService>();
             licenseService.Setup(licence => licence.CanUsePremiumFeatures()).Returns(hasPremiumLicence);
 
             var reporter = new DependencyRefreshReporter(
                 new DependencyDecision(new DependencyHonourPolicy(), licenseService.Object),
-                new ForecastsArrangedForTheFeatures([.. portfolio.Features]),
+                new ForecastsArrangedForTheFeatures(arranged.Features),
                 UnitsOfTheTeams.Of([TheTeam]),
                 logger.Object,
-                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(_ => portfolio.Features));
+                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(_ => arranged.Features));
 
-            await reporter.ReportOn(portfolio);
+            await reporter.ReportOn(arranged.Portfolio);
         }
 
-        private static Portfolio APortfolioWhereOneFeatureWaitsOnAnother()
+        private static (Portfolio Portfolio, Feature[] Features) APortfolioWhereOneFeatureWaitsOnAnother()
         {
             var team = TheTeam;
             var portfolio = new Portfolio { Id = 1, Name = "Platform" };
@@ -119,15 +119,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             dependent.ReplaceDependsOnReferences(
                 [new FeatureDependencyReference(dependent.Id, blocker.ReferenceId, Backend.Models.Dependencies.DependencySource.TrackerLink)]);
 
-            portfolio.UpdateFeatures([dependent, blocker]);
+            dependent.IsHeldBy(portfolio);
+            blocker.IsHeldBy(portfolio);
 
-            // The other half of the relation, which the store fills in and an in-memory Portfolio does not.
-            // Without it the two Features share no Portfolio and every dependency between them reads as
-            // reaching outside one - which is a true answer to a fixture that never said where they live.
-            dependent.Portfolios.Add(portfolio);
-            blocker.Portfolios.Add(portfolio);
-
-            return portfolio;
+            return (portfolio, [dependent, blocker]);
         }
 
         private static Feature AFeature(int id, string referenceId, Team team)

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.UpdateQueue;
 using System.Collections.Concurrent;
@@ -248,9 +249,14 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 Name = portfolioName,
                 WorkTrackingSystemConnection = workTrackingSystemConnection,
             };
-            portfolio.UpdateFeatures([
+            Feature[] heldFeatures = [
                 new Feature(team, 5) { Name = "Feature A", Order = "1" },
-            ]);
+            ];
+            foreach (var held in heldFeatures)
+            {
+                held.IsHeldBy(portfolio);
+            }
+            sp.GetRequiredService<LighthouseAppContext>().Features.AddRange(heldFeatures);
 
             var portfolioRepository = sp.GetRequiredService<IRepository<Portfolio>>();
             portfolioRepository.Add(portfolio);

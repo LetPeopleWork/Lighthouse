@@ -17,6 +17,18 @@ namespace Lighthouse.Backend.Tests.API
     [TestFixture]
     public class DeliveryRulesControllerTest
     {
+        private readonly List<Feature> arrangedFeatures = [];
+
+        private void Hold(Portfolio portfolio, Feature feature)
+        {
+            feature.IsHeldBy(portfolio);
+            arrangedFeatures.Add(feature);
+        }
+
+        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => FeaturesHeldBy(portfolio.Id);
+
+        private List<Feature> FeaturesHeldBy(int portfolioId) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolioId))];
+
         private Mock<IUnitReader> unitReaderMock;
         private Mock<IDeliveryRuleService> deliveryRuleServiceMock;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
@@ -25,6 +37,8 @@ namespace Lighthouse.Backend.Tests.API
         [SetUp]
         public void SetUp()
         {
+            arrangedFeatures.Clear();
+
             unitReaderMock = new Mock<IUnitReader>();
             unitReaderMock.Setup(reader => reader.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.None);
             deliveryRuleServiceMock = new Mock<IDeliveryRuleService>();
@@ -38,7 +52,7 @@ namespace Lighthouse.Backend.Tests.API
                 Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IBlockedItemService>(),
                 TestToday.Clock,
                 new ForecastsArrangedForTheFeatures(),
-                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => unitReaderMock.Object.FindPortfolio(id)?.Features ?? []));
+                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id)));
         }
 
         [Test]
@@ -113,7 +127,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var portfolio = CreateTestPortfolio();
             var feature = CreateTestFeature();
-            portfolio.Features.Add(feature);
+            Hold(portfolio, feature);
             
             unitReaderMock.Setup(r => r.FindPortfolio(1)).Returns(portfolio);
             

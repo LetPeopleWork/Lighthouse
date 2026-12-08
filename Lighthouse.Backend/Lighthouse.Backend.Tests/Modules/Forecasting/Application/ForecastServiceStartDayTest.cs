@@ -309,8 +309,11 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             featureRepository.Holds(features);
 
             var portfolio = new Portfolio { Id = 1, Name = "Portfolio" };
-            portfolio.UpdateFeatures(features);
-            featureRepository.Setup(x => x.FeaturesOfPortfolio(portfolio.Id)).Returns([.. portfolio.Features]);
+            foreach (var held in features)
+            {
+                held.IsHeldBy(portfolio);
+            }
+            featureRepository.Setup(x => x.FeaturesOfPortfolio(portfolio.Id)).Returns([.. features]);
 
             var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                 new RandomNumberService(),

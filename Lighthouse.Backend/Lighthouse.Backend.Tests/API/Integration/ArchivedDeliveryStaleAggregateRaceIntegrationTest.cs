@@ -375,7 +375,12 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var portfolioRepository = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
             var portfolio = portfolioRepository.GetById(portfolioId)!;
 
-            portfolio.UpdateFeatures([]);
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var heldFeatures = context.Features.Include(feature => feature.Portfolios).Where(feature => feature.Portfolios.Any(owner => owner.Id == portfolioId)).ToList();
+            foreach (var feature in heldFeatures)
+            {
+                feature.IsNoLongerHeldBy(portfolio);
+            }
             await portfolioRepository.Save();
         }
 
@@ -395,7 +400,9 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var payments = new Feature([(team, 4, 12)]) { Name = "Payments", Order = "12", Type = MatchedType };
 
             var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = connection };
-            portfolio.UpdateFeatures([checkout, payments]);
+            checkout.IsHeldBy(portfolio);
+            payments.IsHeldBy(portfolio);
+            provider.GetRequiredService<LighthouseAppContext>().Features.AddRange(checkout, payments);
 
             var portfolioRepository = provider.GetRequiredService<IRepository<Portfolio>>();
             portfolioRepository.Add(portfolio);

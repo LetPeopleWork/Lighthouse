@@ -28,6 +28,17 @@ namespace Lighthouse.Backend.Tests.API.Integration
     [Category("recurring-blackout-events")]
     public class RecurringBlackoutRulesWriteBackIntegrationTest : IntegrationFixture
     {
+        private readonly List<Feature> arrangedFeatures = [];
+
+        private void Hold(Portfolio portfolio, Feature feature)
+        {
+            feature.IsHeldBy(portfolio);
+            arrangedFeatures.Add(feature);
+        }
+
+        // The Portfolios here are never stored and all carry id 0, so a Feature is matched to the very Portfolio it was arranged on.
+        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => ReferenceEquals(owner, portfolio)))];
+
         private const int WorkingDaysToCompletion = 10;
         private const string FieldReference = "customfield_forecast";
 
@@ -64,6 +75,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
         [SetUp]
         public void PrepareTheHostForTheTest()
         {
+            arrangedFeatures.Clear();
+
             using var _ = FixtureSetupTimer.Measure(GetType().Name, FixtureSetupTimer.MeasurementKind.SetUp);
 
             capturedUpdates = [];
@@ -157,8 +170,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
         private void ResolveWriteBack(Portfolio portfolio)
         {
             using var scope = factory.Services.CreateScope();
-            var subject = ActivatorUtilities.CreateInstance<WriteBackTriggerService>(scope.ServiceProvider, new ForecastsArrangedForTheFeatures([.. portfolio.Features]));
-            capturedUpdates.AddRange(subject.ResolveForecastWriteBackForPortfolio(portfolio, portfolio.Features).GetAwaiter().GetResult());
+            var subject = ActivatorUtilities.CreateInstance<WriteBackTriggerService>(scope.ServiceProvider, new ForecastsArrangedForTheFeatures([.. FeaturesHeldBy(portfolio)]));
+            capturedUpdates.AddRange(subject.ResolveForecastWriteBackForPortfolio(portfolio, FeaturesHeldBy(portfolio)).GetAwaiter().GetResult());
         }
 
         private async Task ConfigureRecurringRuleCovering(DateOnly firstDay, DateOnly secondDay)
@@ -204,7 +217,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             return new WhenForecast(simulation, DateTime.UtcNow) { HasSufficientData = true };
         }
 
-        private static Portfolio PortfolioWithForecastedFeature(int workingDays)
+        private Portfolio PortfolioWithForecastedFeature(int workingDays)
         {
             var connection = new WorkTrackingSystemConnection { Name = "Connection" };
             var additionalField = new AdditionalFieldDefinition { Reference = FieldReference, DisplayName = "Forecast" };
@@ -228,7 +241,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([DeterministicForecast(workingDays)]);
 
             var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = connection };
-            portfolio.UpdateFeatures([feature]);
+            Hold(portfolio, feature);
 
             return portfolio;
         }

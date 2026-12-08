@@ -371,7 +371,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast(simulation, DateTime.UtcNow) { HasSufficientData = true, TeamId = team.Id }]);
 
             var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = connection };
-            portfolio.UpdateFeatures([feature]);
+            feature.IsHeldBy(portfolio);
 
             var portfolioRepository = provider.GetRequiredService<IRepository<Portfolio>>();
             portfolioRepository.Add(portfolio);

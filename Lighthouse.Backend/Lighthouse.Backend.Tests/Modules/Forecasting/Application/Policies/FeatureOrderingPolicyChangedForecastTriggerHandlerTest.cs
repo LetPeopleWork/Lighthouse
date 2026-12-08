@@ -27,6 +27,18 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
     /// </summary>
     public class FeatureOrderingPolicyChangedForecastTriggerHandlerTest : UpdateServiceTestBase
     {
+        private readonly List<Feature> arrangedFeatures = [];
+
+        private void Hold(Portfolio portfolio, Feature feature)
+        {
+            feature.IsHeldBy(portfolio);
+            arrangedFeatures.Add(feature);
+        }
+
+        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => FeaturesHeldBy(portfolio.Id);
+
+        private List<Feature> FeaturesHeldBy(int portfolioId) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolioId))];
+
         private const int SiblingTeamId = 42;
 
         private Mock<IRepository<Portfolio>> portfolioRepositoryMock;
@@ -46,6 +58,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
         [SetUp]
         public void SetUp()
         {
+            arrangedFeatures.Clear();
+
             portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
             portfolioCatalogueMock = new Mock<IPortfolioRepository>();
             forecastUpdaterMock = new Mock<IForecastUpdater>();
@@ -143,7 +157,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
             portfolioCatalogueMock.Setup(r => r.AllIds()).Returns([portfolio.Id]);
             portfolioRepositoryMock.Setup(r => r.GetById(portfolio.Id)).Returns(portfolio);
             portfolioCatalogueMock.Setup(r => r.OneWithoutForecasts(portfolio.Id)).Returns(portfolio);
-            portfolioCatalogueMock.Setup(r => r.TeamIdsOf(portfolio.Id)).Returns(Feature.LeafUnitIdsOf(portfolio.Features).ToList());
+            portfolioCatalogueMock.Setup(r => r.TeamIdsOf(portfolio.Id)).Returns(Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)).ToList());
         }
 
         private void GivenTheSiblingTeamStandsQueued()
@@ -160,7 +174,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
             feature.FeatureWork.Add(new FeatureWork(team, 3, 5, feature));
 
             var portfolio = new Portfolio { Name = "Portfolio", Id = 1, UpdateTime = Now };
-            portfolio.UpdateFeatures([feature]);
+            Hold(portfolio, feature);
 
             return portfolio;
         }

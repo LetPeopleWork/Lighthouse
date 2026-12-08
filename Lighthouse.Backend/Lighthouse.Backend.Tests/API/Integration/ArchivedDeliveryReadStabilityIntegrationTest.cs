@@ -217,11 +217,16 @@ namespace Lighthouse.Backend.Tests.API.Integration
             await teamRepository.Save();
 
             var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = connection };
-            portfolio.UpdateFeatures([
+            Feature[] heldFeatures = [
                 ForecastableFeature(team, RemovedFeatureName, "FTR-1"),
                 ForecastableFeature(team, RenamedFeatureName, "FTR-2"),
                 ForecastableFeature(team, RecountedFeatureName, "FTR-3"),
-            ]);
+            ];
+            foreach (var held in heldFeatures)
+            {
+                held.IsHeldBy(portfolio);
+            }
+            provider.GetRequiredService<LighthouseAppContext>().Features.AddRange(heldFeatures);
 
             var portfolioRepository = provider.GetRequiredService<IRepository<Portfolio>>();
             portfolioRepository.Add(portfolio);

@@ -438,7 +438,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             public void TheStoredSizingSettingsAre(int defaultFeatureSize, string overrideState, int sizeEstimateField, bool defaultSizingIsOn)
             {
-                var read = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(portfolio.Features), UnitNames.None);
+                var read = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None);
                 var theSwitchTheFormReads = JsonSerializer.SerializeToNode(read, AsTheFormReadsIt)!["infersDefaultFeatureSize"]?.GetValue<bool>();
 
                 using (Assert.EnterMultipleScope())

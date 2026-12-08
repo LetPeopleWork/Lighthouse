@@ -36,7 +36,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
                 CreateMapping(WriteBackValueSource.ForecastPercentile50, WriteBackAppliesTo.Portfolio, "Custom.Forecast50", WriteBackTargetValueType.Date));
 
-            portfolio.Features.Add(AFeatureTwoTeamsFinishInSixOfTenRuns());
+            Hold(portfolio, AFeatureTwoTeamsFinishInSixOfTenRuns());
 
             var plan = await ForecastWriteBackOf(CreateSubject(), portfolio);
 

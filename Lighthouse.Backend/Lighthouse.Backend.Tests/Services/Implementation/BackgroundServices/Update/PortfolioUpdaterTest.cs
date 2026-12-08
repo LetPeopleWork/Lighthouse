@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
+﻿using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Models.Encryption;
@@ -32,6 +33,18 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 {
     public class PortfolioUpdaterTest : UpdateServiceTestBase
     {
+        private readonly List<Feature> arrangedFeatures = [];
+
+        private void Hold(Portfolio portfolio, Feature feature)
+        {
+            feature.IsHeldBy(portfolio);
+            arrangedFeatures.Add(feature);
+        }
+
+        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => FeaturesHeldBy(portfolio.Id);
+
+        private List<Feature> FeaturesHeldBy(int portfolioId) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolioId))];
+
         private const string ConnectionName = "Company Jira";
 
         private const string SecretFieldKey = "Personal Access Token";
@@ -83,6 +96,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
         [SetUp]
         public void SetUp()
         {
+            arrangedFeatures.Clear();
+
             projectRepoMock = UnitRepositoryDoubles.Portfolios();
             appSettingServiceMock = new Mock<IAppSettingService>();
             forecastServiceMock = new Mock<IForecastService>();
@@ -129,9 +144,9 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             SetupServiceProviderMock(Mock.Of<ITrackedWorkItemCount>());
             SetupServiceProviderMock<IUnitReader>(new UnitReader(teamRepoMock.Object, projectRepoMock.Object));
             SetupServiceProviderMock(appSettingServiceMock.Object);
-            SetupServiceProviderMock<IFeatureListReader>(new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => projectRepoMock.Object.GetById(id)?.Features ?? []));
+            SetupServiceProviderMock<IFeatureListReader>(new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id)));
             var portfolioRepositoryMock = new Mock<IPortfolioRepository>();
-            portfolioRepositoryMock.Setup(x => x.FeatureCountOf(It.IsAny<int>())).Returns((int id) => projectRepoMock.Object.GetById(id)?.Features.Count ?? 0);
+            portfolioRepositoryMock.Setup(x => x.FeatureCountOf(It.IsAny<int>())).Returns((int id) => FeaturesHeldBy(id).Count);
             SetupServiceProviderMock(portfolioRepositoryMock.Object);
             SetupServiceProviderMock(forecastServiceMock.Object);
             SetupServiceProviderMock(workItemServiceMock.Object);
@@ -417,7 +432,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var subject = CreateSubject();
             subject.TriggerUpdate(project.Id);
 
-            writeBackTriggerServiceMock.Verify(x => x.ResolveFeatureWriteBackForPortfolio(project, project.Features), Times.Once);
+            writeBackTriggerServiceMock.Verify(x => x.ResolveFeatureWriteBackForPortfolio(project, It.Is<IReadOnlyList<Feature>>(held => held.SequenceEqual(FeaturesHeldBy(project)))), Times.Once);
         }
 
         [Test]
@@ -639,7 +654,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var team = CreateTeam();
             for (var index = 0; index < count; index++)
             {
-                project.Features.Add(new Feature(team, 1) { Id = idCounter++ });
+                Hold(project, new Feature(team, 1) { Id = idCounter++ });
             }
         }
 
@@ -686,7 +701,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
                 Assert.That(recordedRefresh?.Type, Is.EqualTo(RefreshType.Portfolio));
                 Assert.That(recordedRefresh?.EntityId, Is.EqualTo(project.Id));
                 Assert.That(recordedRefresh?.EntityName, Is.EqualTo(project.Name));
-                Assert.That(recordedRefresh?.ItemCount, Is.EqualTo(project.Features.Count));
+                Assert.That(recordedRefresh?.ItemCount, Is.EqualTo(FeaturesHeldBy(project).Count));
                 Assert.That(recordedRefresh?.Mode, Is.EqualTo(SyncMode.Delta));
                 Assert.That(recordedRefresh?.RecordsScanned, Is.Zero);
                 Assert.That(recordedRefresh?.RecordsFetched, Is.Zero);
@@ -1211,7 +1226,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             foreach (var team in teams)
             {
                 var feature = new Feature(team, 12) { Id = idCounter++ };
-                portfolio.Features.Add(feature);
+                Hold(portfolio, feature);
             }
 
             portfolio.WorkItemTypes.Add("Feature");

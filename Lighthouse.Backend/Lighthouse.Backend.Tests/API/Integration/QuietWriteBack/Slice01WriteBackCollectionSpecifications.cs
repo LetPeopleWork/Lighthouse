@@ -93,7 +93,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.QuietWriteBack
 
             var entity = sp.GetRequiredService<IRepository<Portfolio>>().GetById(portfolio.Id)!;
 
-            sp.GetRequiredService<IWriteBackTriggerService>().ResolveFeatureWriteBackForPortfolio(entity, entity.Features);
+            sp.GetRequiredService<IWriteBackTriggerService>().ResolveFeatureWriteBackForPortfolio(entity, sp.GetRequiredService<IFeatureRepository>().EveryFeatureOfPortfolio(entity.Id));
         }
 
         // --- Then ---

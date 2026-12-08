@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.Models;
+﻿using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Tests.Models
 {
@@ -39,18 +40,20 @@ namespace Lighthouse.Backend.Tests.Models
         [Test]
         public void LeafUnitIds_NoFeatures_ReturnsEmptyList()
         {
-            var subject = CreateSubject();
-
-            Assert.That(Feature.LeafUnitIdsOf(subject.Features), Is.Empty);
+            Assert.That(Feature.LeafUnitIdsOf([]), Is.Empty);
         }
 
         [Test]
         public void LeafUnitIds_FeaturesWithNoFeatureWork_ReturnsEmptyList()
         {
             var subject = CreateSubject();
-            subject.UpdateFeatures([new Feature(), new Feature()]);
+            Feature[] heldFeatures = [new Feature(), new Feature()];
+            foreach (var held in heldFeatures)
+            {
+                held.IsHeldBy(subject);
+            }
 
-            Assert.That(Feature.LeafUnitIdsOf(subject.Features), Is.Empty);
+            Assert.That(Feature.LeafUnitIdsOf(heldFeatures), Is.Empty);
         }
 
         [Test]
@@ -60,9 +63,9 @@ namespace Lighthouse.Backend.Tests.Models
             var feature = new Feature(team, remainingItems: 3);
 
             var subject = CreateSubject();
-            subject.UpdateFeatures([feature]);
+            feature.IsHeldBy(subject);
 
-            Assert.That(Feature.LeafUnitIdsOf(subject.Features), Is.EqualTo([team.Id]));
+            Assert.That(Feature.LeafUnitIdsOf([feature]), Is.EqualTo([team.Id]));
         }
 
         [Test]
@@ -72,12 +75,16 @@ namespace Lighthouse.Backend.Tests.Models
             var teamB = new Team { Id = 2 };
 
             var subject = CreateSubject();
-            subject.UpdateFeatures([
+            Feature[] heldFeatures = [
                 new Feature(teamA, remainingItems: 1),
                 new Feature(teamB, remainingItems: 1),
-            ]);
+            ];
+            foreach (var held in heldFeatures)
+            {
+                held.IsHeldBy(subject);
+            }
 
-            Assert.That(Feature.LeafUnitIdsOf(subject.Features), Is.EquivalentTo(new[] { teamA.Id, teamB.Id }));
+            Assert.That(Feature.LeafUnitIdsOf(heldFeatures), Is.EquivalentTo(new[] { teamA.Id, teamB.Id }));
         }
 
         [Test]
@@ -86,15 +93,19 @@ namespace Lighthouse.Backend.Tests.Models
             var team = new Team { Id = 1 };
 
             var subject = CreateSubject();
-            subject.UpdateFeatures([
+            Feature[] heldFeatures = [
                 new Feature(team, remainingItems: 1),
                 new Feature(team, remainingItems: 2),
-            ]);
+            ];
+            foreach (var held in heldFeatures)
+            {
+                held.IsHeldBy(subject);
+            }
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(Feature.LeafUnitIdsOf(subject.Features), Has.Count.EqualTo(1));
-                Assert.That(Feature.LeafUnitIdsOf(subject.Features), Contains.Item(team.Id));
+                Assert.That(Feature.LeafUnitIdsOf(heldFeatures), Has.Count.EqualTo(1));
+                Assert.That(Feature.LeafUnitIdsOf(heldFeatures), Contains.Item(team.Id));
             }
         }
 
@@ -106,9 +117,9 @@ namespace Lighthouse.Backend.Tests.Models
             var feature = new Feature([(teamA, 1, 5), (teamB, 2, 5)]);
 
             var subject = CreateSubject();
-            subject.UpdateFeatures([feature]);
+            feature.IsHeldBy(subject);
 
-            Assert.That(Feature.LeafUnitIdsOf(subject.Features), Is.EquivalentTo([teamA.Id, teamB.Id]));
+            Assert.That(Feature.LeafUnitIdsOf([feature]), Is.EquivalentTo([teamA.Id, teamB.Id]));
         }
 
         private static Portfolio CreateSubject()

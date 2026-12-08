@@ -32,7 +32,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var portfolio = new Portfolio().OwningEstimationField(7);
 
-            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(portfolio.Features), UnitNames.None);
+            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None);
 
             Assert.That(dto.EstimationAdditionalFieldDefinitionId, Is.EqualTo(7));
         }
@@ -42,7 +42,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var portfolio = new Portfolio();
 
-            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(portfolio.Features), UnitNames.None);
+            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None);
 
             Assert.That(dto.EstimationAdditionalFieldDefinitionId, Is.Null);
         }
@@ -72,7 +72,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var portfolio = new Portfolio().OwningEstimationUnit("T-Shirt");
 
-            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(portfolio.Features), UnitNames.None);
+            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None);
 
             Assert.That(dto.EstimationUnit, Is.EqualTo("T-Shirt"));
         }
@@ -82,7 +82,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var portfolio = new Portfolio();
 
-            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(portfolio.Features), UnitNames.None);
+            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None);
 
             Assert.That(dto.EstimationUnit, Is.Null);
         }
@@ -132,7 +132,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var portfolio = new Portfolio().OwningNonNumericEstimation(true);
 
-            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(portfolio.Features), UnitNames.None);
+            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None);
 
             Assert.That(dto.UseNonNumericEstimation, Is.True);
         }
@@ -142,7 +142,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var portfolio = new Portfolio().OwningEstimationCategories(["S", "M", "L"]);
 
-            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(portfolio.Features), UnitNames.None);
+            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None);
 
             Assert.That(dto.EstimationCategoryValues, Is.EqualTo(new List<string> { "S", "M", "L" }));
         }

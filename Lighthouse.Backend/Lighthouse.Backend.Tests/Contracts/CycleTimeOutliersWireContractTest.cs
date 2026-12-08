@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Data;
 using System.Net;
 using System.Text.Json;
 using Lighthouse.Backend.Models;
@@ -99,7 +100,12 @@ namespace Lighthouse.Backend.Tests.Contracts
             };
             var baseline = ClosedFeatures(baselineStart.AddDays(1), "B", BaselineWithALimitOf30);
             var shown = ClosedFeatures(rangeStart.AddDays(1), "S", shownCycleTimes);
-            portfolio.Features.AddRange(baseline.Concat(shown));
+            Feature[] heldFeatures = [.. baseline.Concat(shown)];
+            foreach (var held in heldFeatures)
+            {
+                held.IsHeldBy(portfolio);
+            }
+            scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Features.AddRange(heldFeatures);
 
             var portfolios = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
             portfolios.Add(portfolio);

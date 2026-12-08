@@ -15,10 +15,11 @@ namespace Lighthouse.Backend.Tests.API.Integration
             loadResponse.EnsureSuccessStatusCode();
 
             var team = await DatabaseContext.Teams.SingleAsync();
-            var portfolio = await DatabaseContext.Portfolios.Include(p => p.Features).SingleAsync();
+            var portfolio = await DatabaseContext.Portfolios.SingleAsync();
 
             var feature = new Feature { Name = "Test Epic", Order = "1" };
-            portfolio.Features.Add(feature);
+            feature.IsHeldBy(portfolio);
+            DatabaseContext.Features.AddRange(feature);
             await DatabaseContext.SaveChangesAsync();
 
             var whenForecast = new WhenForecast { FeatureId = feature.Id, TeamId = team.Id, NumberOfItems = 5 };

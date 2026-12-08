@@ -79,7 +79,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
                 Name = "Benchmark Portfolio",
                 UpdateTime = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
             };
-            portfolio.UpdateFeatures(features);
+            foreach (var held in features)
+            {
+                held.IsHeldBy(portfolio);
+            }
 
             Portfolio = portfolio;
             Features = features;

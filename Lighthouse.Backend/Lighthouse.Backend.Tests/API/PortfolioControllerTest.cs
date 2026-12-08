@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+﻿using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
@@ -28,6 +29,18 @@ namespace Lighthouse.Backend.Tests.API
 {
     public class PortfolioControllerTest
     {
+        private readonly List<Feature> arrangedFeatures = [];
+
+        private void Hold(Portfolio portfolio, Feature feature)
+        {
+            feature.IsHeldBy(portfolio);
+            arrangedFeatures.Add(feature);
+        }
+
+        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => FeaturesHeldBy(portfolio.Id);
+
+        private List<Feature> FeaturesHeldBy(int portfolioId) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolioId))];
+
         private Mock<IPortfolioRepository> portfolioRepoMock;
         private Mock<IUnitReader> unitReaderMock;
         private Mock<IUnitStore> unitStoreMock;
@@ -43,6 +56,8 @@ namespace Lighthouse.Backend.Tests.API
         [SetUp]
         public void Setup()
         {
+            arrangedFeatures.Clear();
+
             portfolioRepoMock = new Mock<IPortfolioRepository>();
             connectionReaderMock = new Mock<IConnectionReader>();
             terminologyServiceMock = new Mock<ITerminologyService>();
@@ -105,8 +120,8 @@ namespace Lighthouse.Backend.Tests.API
             var visibleTeam = new Team { Id = 1, Name = "Visible Team" };
             var hiddenTeam = new Team { Id = 2, Name = "Hidden Team" };
             var portfolio = new Portfolio { Id = 42, Name = "Portfolio" };
-            portfolio.Features.Add(new Feature(visibleTeam, 3));
-            portfolio.Features.Add(new Feature(hiddenTeam, 5));
+            Hold(portfolio, new Feature(visibleTeam, 3));
+            Hold(portfolio, new Feature(hiddenTeam, 5));
 
             unitReaderMock.Setup(x => x.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.Of([visibleTeam, hiddenTeam]));
             portfolioRepoMock.Setup(x => x.OneWithoutForecasts(42)).Returns(portfolio);
@@ -200,8 +215,8 @@ namespace Lighthouse.Backend.Tests.API
             var visibleTeam = new Team { Id = 1, Name = "Visible Team" };
             var hiddenTeam = new Team { Id = 2, Name = "Hidden Team" };
             var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeam = hiddenTeam, OwningTeamId = hiddenTeam.Id };
-            portfolio.Features.Add(new Feature(visibleTeam, 3));
-            portfolio.Features.Add(new Feature(hiddenTeam, 5));
+            Hold(portfolio, new Feature(visibleTeam, 3));
+            Hold(portfolio, new Feature(hiddenTeam, 5));
 
             unitReaderMock.Setup(x => x.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.Of([visibleTeam, hiddenTeam]));
             portfolioRepoMock.Setup(x => x.OneWithoutForecasts(42)).Returns(portfolio);
@@ -250,7 +265,7 @@ namespace Lighthouse.Backend.Tests.API
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: []);
             var subject = CreateSubject();
 
-            var settings = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(portfolio.Features), UnitNames.None) { OwningTeam = null };
+            var settings = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
             await subject.UpdatePortfolio(42, settings);
 
             using (Assert.EnterMultipleScope())
@@ -268,7 +283,7 @@ namespace Lighthouse.Backend.Tests.API
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: [owner.Id]);
             var subject = CreateSubject();
 
-            var settings = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(portfolio.Features), UnitNames.None) { OwningTeam = null };
+            var settings = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
             await subject.UpdatePortfolio(42, settings);
 
             using (Assert.EnterMultipleScope())
@@ -335,7 +350,7 @@ namespace Lighthouse.Backend.Tests.API
             var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeamId = owner.Id };
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: []);
 
-            var settings = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(portfolio.Features), UnitNames.None) { OwningTeam = null };
+            var settings = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
             await CreateSubject().UpdatePortfolio(42, settings);
 
             using (Assert.EnterMultipleScope())
@@ -353,7 +368,7 @@ namespace Lighthouse.Backend.Tests.API
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: []);
             unitReaderMock.Setup(x => x.FindTeam(owner.Id)).Returns((Team?)null);
 
-            var settings = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(portfolio.Features), UnitNames.None) { OwningTeam = null };
+            var settings = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
             await CreateSubject().UpdatePortfolio(42, settings);
 
             using (Assert.EnterMultipleScope())
@@ -927,7 +942,7 @@ namespace Lighthouse.Backend.Tests.API
             var involved = new Team { Id = 1, Name = "Involved" };
             var owning = new Team { Id = 2, Name = "Owning" };
             var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeam = owning, OwningTeamId = owning.Id };
-            portfolio.Features.Add(new Feature(involved, 3));
+            Hold(portfolio, new Feature(involved, 3));
             portfolioRepoMock.Setup(x => x.OneWithoutForecasts(42)).Returns(portfolio);
             var asked = new List<int>();
             var tokenSeen = CancellationToken.None;
@@ -957,7 +972,7 @@ namespace Lighthouse.Backend.Tests.API
             using var aborted = new CancellationTokenSource();
             var team = new Team { Id = 1, Name = "Team" };
             var portfolio = new Portfolio { Id = 42, Name = "Portfolio" };
-            portfolio.Features.Add(new Feature(team, 3));
+            Hold(portfolio, new Feature(team, 3));
             portfolioRepoMock.Setup(x => x.OneWithoutForecasts(42)).Returns(portfolio);
             var tokenSeen = CancellationToken.None;
             rbacAdministrationServiceMock
@@ -1068,9 +1083,9 @@ namespace Lighthouse.Backend.Tests.API
         private IFeatureRepository TheFeaturesOfTheRepositoryPortfolios()
         {
             var features = new Mock<IFeatureRepository>();
-            features.Setup(x => x.FeaturesOfPortfolio(It.IsAny<int>())).Returns((int id) => [.. (unitReaderMock.Object.FindPortfolio(id) ?? portfolioRepoMock.Object.OneWithoutForecasts(id))?.Features ?? []]);
-            features.Setup(x => x.FeaturesOfPortfolioWithoutTheirPortfolios(It.IsAny<int>())).Returns((int id) => [.. (unitReaderMock.Object.FindPortfolio(id) ?? portfolioRepoMock.Object.OneWithoutForecasts(id))?.Features ?? []]);
-            features.Setup(x => x.EveryFeatureOfPortfolio(It.IsAny<int>())).Returns((int id) => [.. unitReaderMock.Object.FindPortfolio(id)?.Features ?? []]);
+            features.Setup(x => x.FeaturesOfPortfolio(It.IsAny<int>())).Returns((int id) => [.. FeaturesHeldBy(id)]);
+            features.Setup(x => x.FeaturesOfPortfolioWithoutTheirPortfolios(It.IsAny<int>())).Returns((int id) => [.. FeaturesHeldBy(id)]);
+            features.Setup(x => x.EveryFeatureOfPortfolio(It.IsAny<int>())).Returns((int id) => [.. FeaturesHeldBy(id)]);
             return features.Object;
         }
 

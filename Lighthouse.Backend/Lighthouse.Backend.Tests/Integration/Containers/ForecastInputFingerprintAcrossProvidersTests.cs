@@ -112,7 +112,9 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var unrelated = AFeature("OPS-12", "1", (elsewhere, 4));
 
             var portfolio = new Portfolio { Name = "Payments Platform", WorkTrackingSystemConnection = AConnection("Payments Platform") };
-            portfolio.UpdateFeatures([cardVault, refunds, settlement]);
+            cardVault.IsHeldBy(portfolio);
+            refunds.IsHeldBy(portfolio);
+            settlement.IsHeldBy(portfolio);
 
             context.Portfolios.Add(portfolio);
             context.Features.Add(unrelated);

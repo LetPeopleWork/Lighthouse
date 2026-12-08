@@ -17,6 +17,18 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
     [Category("slice-01a")]
     public class DeliverySourceResolverTest
     {
+        private readonly List<Feature> arrangedFeatures = [];
+
+        private void Hold(Portfolio portfolio, Feature feature)
+        {
+            feature.IsHeldBy(portfolio);
+            arrangedFeatures.Add(feature);
+        }
+
+        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => FeaturesHeldBy(portfolio.Id);
+
+        private List<Feature> FeaturesHeldBy(int portfolioId) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolioId))];
+
         private const string SourceKey = "jira-release";
         private const string TheRelease = "10004";
         private const string TrackedItem = "LGH-1";
@@ -36,11 +48,13 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         [SetUp]
         public void SetUp()
         {
+            arrangedFeatures.Clear();
+
             connectorFactoryMock = new Mock<IWorkTrackingConnectorFactory>();
             providerMock = new Mock<IDeliverySourceProvider>();
             arranged.Clear();
 
-            subject = new DeliverySourceResolver(connectorFactoryMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => arranged.Where(portfolio => portfolio.Id == id).SelectMany(portfolio => portfolio.Features)).AsTrackedRepository());
+            subject = new DeliverySourceResolver(connectorFactoryMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id)).AsTrackedRepository());
         }
 
         [Test]
@@ -260,7 +274,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
 
             foreach (var referenceId in referenceIds)
             {
-                portfolio.Features.Add(new Feature
+                Hold(portfolio, new Feature
                 {
                     ReferenceId = referenceId,
                     Name = referenceId,

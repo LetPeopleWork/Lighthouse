@@ -800,7 +800,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
                 ParentReferenceId = string.Empty,
             });
 
-            portfolio.Features.Add(feature);
+            feature.IsHeldBy(portfolio);
             feature.Portfolios.Add(portfolio);
 
             if (teamId.HasValue)
@@ -875,7 +875,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
                     LastChangedRemote = record.StoredStamp,
                 };
 
-                portfolio.Features.Add(feature);
+                feature.IsHeldBy(portfolio);
                 feature.Portfolios.Add(portfolio);
                 repository.Add(feature);
             }

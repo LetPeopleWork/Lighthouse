@@ -168,9 +168,13 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 Name = $"Portfolio {Guid.NewGuid():N}",
                 WorkTrackingSystemConnection = workTrackingSystemConnection,
             };
-            portfolio.UpdateFeatures([
+            Feature[] heldFeatures = [
                 new Feature(team, 5) { Name = "Feature A", Order = "1" },
-            ]);
+            ];
+            foreach (var held in heldFeatures)
+            {
+                held.IsHeldBy(portfolio);
+            }
 
             var portfolioRepository = sp.GetRequiredService<IRepository<Portfolio>>();
             portfolioRepository.Add(portfolio);

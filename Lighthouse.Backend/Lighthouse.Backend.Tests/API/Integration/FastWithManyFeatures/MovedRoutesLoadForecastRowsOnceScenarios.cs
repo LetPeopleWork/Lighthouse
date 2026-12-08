@@ -213,7 +213,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
             };
             foreach (var feature in features)
             {
-                platform.Features.Add(feature);
+                feature.IsHeldBy(platform);
+                context.Features.AddRange(feature);
             }
 
             context.SaveChanges();

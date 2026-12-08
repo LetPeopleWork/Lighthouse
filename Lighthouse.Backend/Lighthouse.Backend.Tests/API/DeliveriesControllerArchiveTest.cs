@@ -340,7 +340,7 @@ namespace Lighthouse.Backend.Tests.API
                 TestToday.Clock,
                 Mock.Of<IDeliverySourceResolver>(),
                 forecasts,
-                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => unitReaderMock.Object.FindPortfolio(id)?.Features ?? []).AsTrackedRepository());
+                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(_ => []).AsTrackedRepository());
         }
     }
 }

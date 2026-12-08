@@ -1,4 +1,4 @@
-using Lighthouse.Backend.Modules.Access.Adapters.Http;
+﻿using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.DTO.Archived;
@@ -28,6 +28,18 @@ namespace Lighthouse.Backend.Tests.API
 {
     public class DeliveriesControllerTest
     {
+        private readonly List<Feature> arrangedFeatures = [];
+
+        private void Hold(Portfolio portfolio, Feature feature)
+        {
+            feature.IsHeldBy(portfolio);
+            arrangedFeatures.Add(feature);
+        }
+
+        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => FeaturesHeldBy(portfolio.Id);
+
+        private List<Feature> FeaturesHeldBy(int portfolioId) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolioId))];
+
         private readonly ForecastsOfTheFeaturesItIsShown forecasts = new();
 
         private List<Delivery> Shown(IEnumerable<Delivery> deliveries)
@@ -53,6 +65,8 @@ namespace Lighthouse.Backend.Tests.API
         [SetUp]
         public void Setup()
         {
+            arrangedFeatures.Clear();
+
             deliveryRepositoryMock = new Mock<IDeliveryRepository>();
             unitReaderMock = new Mock<IUnitReader>();
             unitReaderMock.Setup(x => x.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.None);
@@ -370,7 +384,7 @@ namespace Lighthouse.Backend.Tests.API
                 clock,
                 deliverySourceResolverMock.Object,
                 forecasts,
-                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => unitReaderMock.Object.FindPortfolio(id)?.Features ?? []).AsTrackedRepository());
+                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id)).AsTrackedRepository());
         }
 
         [Test]
@@ -952,14 +966,15 @@ namespace Lighthouse.Backend.Tests.API
 
             var portfolio = new Portfolio
             {
-                Id = portfolioId,
-                Features = { new Feature { Id = 12 } }
+                Id = portfolioId
+                
             };
+            Hold(portfolio, new Feature { Id = 12 });
 
             unitReaderMock.Setup(x => x.FindPortfolio(portfolioId)).Returns(portfolio);
             deliveryRuleServiceMock.Setup(x =>
                     x.GetMatchingFeaturesForRuleset(It.IsAny<WorkItemRuleSet>(), It.IsAny<IEnumerable<Feature>>()))
-                .Returns(portfolio.Features);
+                .Returns(FeaturesHeldBy(portfolio));
 
             Delivery? savedDelivery = null;
             deliveryRepositoryMock.Setup(x => x.Add(It.IsAny<Delivery>()))
@@ -999,9 +1014,10 @@ namespace Lighthouse.Backend.Tests.API
 
             var portfolio = new Portfolio
             {
-                Id = portfolioId,
-                Features = { new Feature { Id = 12 } }
+                Id = portfolioId
+                
             };
+            Hold(portfolio, new Feature { Id = 12 });
 
             unitReaderMock.Setup(x => x.FindPortfolio(portfolioId)).Returns(portfolio);
             deliveryRuleServiceMock.Setup(x =>

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using System.Net;
@@ -287,7 +288,11 @@ namespace Lighthouse.Backend.Tests.API.Integration
             }
 
             var portfolio = new Portfolio { Name = $"Test Portfolio {Guid.NewGuid():N}", WorkTrackingSystemConnection = connection };
-            portfolio.UpdateFeatures(features);
+            foreach (var held in features)
+            {
+                held.IsHeldBy(portfolio);
+            }
+            scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Features.AddRange(features);
 
             var portfolioRepository = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
             portfolioRepository.Add(portfolio);

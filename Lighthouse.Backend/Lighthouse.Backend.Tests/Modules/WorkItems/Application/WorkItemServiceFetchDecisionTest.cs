@@ -211,9 +211,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             portfolio.WorkTrackingSystemConnection = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.Jira };
             portfolio.UpdateTime = TheDayEverythingWasLastRead;
             portfolio.FetchFingerprint = FetchFingerprint.For(portfolio);
-            portfolio.UpdateFeatures([.. TheStoredRecords.Select(AFeature)]);
-            portfolio.Features.ForEach(feature => feature.IsHeldBy(portfolio));
-            featureRepository.Setup(repository => repository.EveryFeatureOfPortfolio(portfolio.Id)).Returns(() => [.. portfolio.Features]);
+            Feature[] heldFeatures = [.. TheStoredRecords.Select(AFeature)];
+            foreach (var held in heldFeatures)
+            {
+                held.IsHeldBy(portfolio);
+            }
+            featureRepository.Setup(repository => repository.EveryFeatureOfPortfolio(portfolio.Id)).Returns(() => [.. heldFeatures]);
 
             scanner.Setup(source => source.SweepFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
                 .ReturnsAsync([.. TheStoredRecords.Select(referenceId => new RemoteRecordStamp(referenceId, TheDayEverythingWasLastRead))]);

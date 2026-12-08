@@ -115,7 +115,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             }
 
             var before = (portfolio.DependencyFieldSource, portfolio.DependencyOverrideAdditionalFieldDefinitionId);
-            var read = JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(portfolio.Features), UnitNames.None), AsTheApiWritesIt)!.AsObject();
+            var read = JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheApiWritesIt)!.AsObject();
             if (!echoesEveryProperty)
             {
                 read.Remove("dependencyFieldSource");
@@ -170,7 +170,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             }
 
             var before = (portfolio.SizeEstimateFieldSource, portfolio.SizeEstimateAdditionalFieldDefinitionId);
-            var read = JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(portfolio.Features), UnitNames.None), AsTheApiWritesIt)!.AsObject();
+            var read = JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheApiWritesIt)!.AsObject();
             if (!echoesEveryProperty)
             {
                 read.Remove("sizeEstimateSource");
@@ -226,7 +226,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             }
 
             var before = (portfolio.FeatureOwnerFieldSource, portfolio.FeatureOwnerAdditionalFieldDefinitionId);
-            var read = JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(portfolio.Features), UnitNames.None), AsTheApiWritesIt)!.AsObject();
+            var read = JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheApiWritesIt)!.AsObject();
             if (!echoesEveryProperty)
             {
                 read.Remove("featureOwnerSource");

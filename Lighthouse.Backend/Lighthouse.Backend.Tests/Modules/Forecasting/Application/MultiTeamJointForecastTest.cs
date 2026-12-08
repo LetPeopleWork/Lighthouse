@@ -124,9 +124,12 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 UpdateTime = TestToday.FrozenNow.UtcDateTime,
             };
 
-            portfolio.UpdateFeatures(features);
+            foreach (var held in features)
+            {
+                held.IsHeldBy(portfolio);
+            }
 
-            featureRepositoryMock.Setup(x => x.FeaturesOfPortfolio(portfolio.Id)).Returns([.. portfolio.Features]);
+            featureRepositoryMock.Setup(x => x.FeaturesOfPortfolio(portfolio.Id)).Returns([.. features]);
 
             return portfolio;
         }

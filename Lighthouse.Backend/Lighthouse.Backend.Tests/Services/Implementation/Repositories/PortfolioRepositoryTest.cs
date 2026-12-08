@@ -1,4 +1,5 @@
-﻿using System.Data.Common;
+﻿using Lighthouse.Backend.Tests.TestDoubles;
+using System.Data.Common;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Platform.Encryption;
@@ -41,7 +42,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var feature = new Feature { Name = "Feature", Order = "12" };
             feature.FeatureWork.Add(new FeatureWork(team, 12, 37, feature));
 
-            project.Features.Add(feature);
+            feature.IsHeldBy(project);
+            DatabaseContext.Features.AddRange(feature);
 
             // Act
             subject.Add(project);
@@ -52,7 +54,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(foundProject, Is.EqualTo(project));
-                Assert.That(Feature.LeafUnitIdsOf(foundProject.Features), Is.EqualTo([team.Id]));
+                Assert.That(Feature.LeafUnitIdsOf(FeaturesOfPortfolio(foundProject!.Id)), Is.EqualTo([team.Id]));
             }
         }
 
@@ -72,7 +74,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var project = new Portfolio { Name = "Name", WorkTrackingSystemConnection = workTrackingSystemConnection };
             var feature = new Feature { Name = "MyFeature", Order = "12" };
 
-            project.Features.Add(feature);
+            feature.IsHeldBy(project);
+            DatabaseContext.Features.AddRange(feature);
 
             // Act
             subject.Add(project);
@@ -83,7 +86,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(foundProject, Is.EqualTo(project));
-                Assert.That(foundProject.Features, Has.Count.EqualTo(1));
+                Assert.That(FeaturesOfPortfolio(foundProject!.Id), Has.Count.EqualTo(1));
             }
         }
 
@@ -144,7 +147,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var portfolio = new Portfolio { Name = "Portfolio", WorkTrackingSystemConnection = connection };
             var feature = new Feature { Name = "Feature", Order = "12" };
             feature.FeatureWork.Add(new FeatureWork(team, 12, 37, feature));
-            portfolio.Features.Add(feature);
+            feature.IsHeldBy(portfolio);
+            DatabaseContext.Features.AddRange(feature);
 
             subject.Add(portfolio);
             await subject.Save();
@@ -173,7 +177,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             {
                 var feature = new Feature { Name = featureName, Order = "12" };
                 feature.FeatureWork.Add(new FeatureWork(team, 1, 2, feature));
-                portfolio.Features.Add(feature);
+                feature.IsHeldBy(portfolio);
+                DatabaseContext.Features.AddRange(feature);
             }
 
             subject.Add(portfolio);
@@ -199,7 +204,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var feature = new Feature { Name = "Feature", Order = "12" };
             feature.FeatureWork.Add(new FeatureWork(team, 5, 10, feature));
             feature.FeatureWork.Add(new FeatureWork(otherTeam, 7, 10, feature));
-            portfolio.Features.Add(feature);
+            feature.IsHeldBy(portfolio);
+            DatabaseContext.Features.AddRange(feature);
 
             subject.Add(portfolio);
             await subject.Save();
@@ -223,7 +229,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var portfolio = new Portfolio { Name = "Portfolio", WorkTrackingSystemConnection = connection };
             var feature = new Feature { Name = "Feature", Order = "12" };
             feature.FeatureWork.Add(new FeatureWork(otherTeam, 12, 37, feature));
-            portfolio.Features.Add(feature);
+            feature.IsHeldBy(portfolio);
+            DatabaseContext.Features.AddRange(feature);
 
             subject.Add(portfolio);
             await subject.Save();
@@ -261,7 +268,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             Assert.That(portfolioIds, Is.EquivalentTo(new[] { shared.Id, ownedByOnboarding.Id }));
         }
 
-        private static Portfolio APortfolioWorkedOnBy(string name, WorkTrackingSystemConnection connection, params Team[] teams)
+        private Portfolio APortfolioWorkedOnBy(string name, WorkTrackingSystemConnection connection, params Team[] teams)
         {
             var portfolio = new Portfolio { Name = name, WorkTrackingSystemConnection = connection };
 
@@ -269,7 +276,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             {
                 var feature = new Feature { Name = $"{name} for {team.Name}", Order = "12" };
                 feature.FeatureWork.Add(new FeatureWork(team, 1, 2, feature));
-                portfolio.Features.Add(feature);
+                feature.IsHeldBy(portfolio);
+                DatabaseContext.Features.AddRange(feature);
             }
 
             return portfolio;
@@ -298,7 +306,9 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             using var context = new LighthouseAppContext(options, new Mock<ICryptoService>().Object, Mock.Of<ILogger<LighthouseAppContext>>());
             context.Database.EnsureCreated();
             var wanted = new Portfolio { Name = "Wanted", WorkTrackingSystemConnection = CreateConnection() };
-            wanted.Features.Add(new Feature { Name = "Held", Order = "1" });
+            var held1 = new Feature { Name = "Held", Order = "1" };
+            held1.IsHeldBy(wanted);
+            context.Features.Add(held1);
             context.Portfolios.AddRange(wanted, new Portfolio { Name = "Other", WorkTrackingSystemConnection = CreateConnection() });
             context.SaveChanges();
             context.ChangeTracker.Clear();
@@ -328,10 +338,16 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             using var context = new LighthouseAppContext(options, new Mock<ICryptoService>().Object, Mock.Of<ILogger<LighthouseAppContext>>());
             context.Database.EnsureCreated();
             var wanted = new Portfolio { Name = "Wanted", WorkTrackingSystemConnection = CreateConnection() };
-            wanted.Features.Add(new Feature { Name = "One", Order = "1" });
-            wanted.Features.Add(new Feature { Name = "Two", Order = "2" });
+            var held2 = new Feature { Name = "One", Order = "1" };
+            held2.IsHeldBy(wanted);
+            context.Features.Add(held2);
+            var held3 = new Feature { Name = "Two", Order = "2" };
+            held3.IsHeldBy(wanted);
+            context.Features.Add(held3);
             var other = new Portfolio { Name = "Other", WorkTrackingSystemConnection = CreateConnection() };
-            other.Features.Add(new Feature { Name = "Three", Order = "3" });
+            var held4 = new Feature { Name = "Three", Order = "3" };
+            held4.IsHeldBy(other);
+            context.Features.Add(held4);
             context.Portfolios.AddRange(wanted, other);
             context.SaveChanges();
             context.ChangeTracker.Clear();
@@ -358,11 +374,16 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             context.Database.EnsureCreated();
             var shared = new Feature { Name = "Shared", Order = "1" };
             var first = new Portfolio { Name = "First", WorkTrackingSystemConnection = CreateConnection() };
-            first.Features.Add(shared);
-            first.Features.Add(new Feature { Name = "Only first", Order = "2" });
             var second = new Portfolio { Name = "Second", WorkTrackingSystemConnection = CreateConnection() };
-            second.Features.Add(shared);
             context.Portfolios.AddRange(first, second);
+            context.SaveChanges();
+            shared.IsHeldBy(first);
+            context.Features.AddRange(shared);
+            var held5 = new Feature { Name = "Only first", Order = "2" };
+            held5.IsHeldBy(first);
+            context.Features.Add(held5);
+            shared.IsHeldBy(second);
+            context.Features.AddRange(shared);
             context.SaveChanges();
             context.ChangeTracker.Clear();
 
@@ -399,6 +420,9 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 Name = "Connection"
             };
         }
+
+        private IReadOnlyList<Feature> FeaturesOfPortfolio(int portfolioId)
+            => new FeatureRepository(DatabaseContext, FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>()).FeaturesOfPortfolio(portfolioId);
 
         private PortfolioRepository CreateSubject()
         {

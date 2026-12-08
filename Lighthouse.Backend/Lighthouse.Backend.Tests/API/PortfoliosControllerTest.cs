@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.Modules.WorkItems.Contracts;
+﻿using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
@@ -25,6 +26,18 @@ namespace Lighthouse.Backend.Tests.API
 {
     public class PortfoliosControllerTest
     {
+        private readonly List<Feature> arrangedFeatures = [];
+
+        private void Hold(Portfolio portfolio, Feature feature)
+        {
+            feature.IsHeldBy(portfolio);
+            arrangedFeatures.Add(feature);
+        }
+
+        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => FeaturesHeldBy(portfolio.Id);
+
+        private List<Feature> FeaturesHeldBy(int portfolioId) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolioId))];
+
         private Mock<IPortfolioRepository> portfolioRepoMock;
         private Mock<IUnitReader> unitReaderMock;
 
@@ -43,6 +56,8 @@ namespace Lighthouse.Backend.Tests.API
         [SetUp]
         public void Setup()
         {
+            arrangedFeatures.Clear();
+
             fingerprintStoreMock = new Mock<IForecastInputFingerprintStore>();
             defaultSizeGuessStoreMock = new Mock<IDefaultSizeGuessStore>();
             portfolioRepoMock = new Mock<IPortfolioRepository>();
@@ -450,8 +465,8 @@ namespace Lighthouse.Backend.Tests.API
             var visibleTeam = new Team { Id = 1, Name = "Visible Team" };
             var hiddenTeam = new Team { Id = 2, Name = "Hidden Team" };
             var portfolio = new Portfolio { Id = 42, Name = "Portfolio" };
-            portfolio.Features.Add(new Feature(visibleTeam, 3));
-            portfolio.Features.Add(new Feature(hiddenTeam, 5));
+            Hold(portfolio, new Feature(visibleTeam, 3));
+            Hold(portfolio, new Feature(hiddenTeam, 5));
 
             unitReaderMock.Setup(reader => reader.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.Of([visibleTeam, hiddenTeam]));
             portfolioRepoMock.Setup(x => x.AllWithoutForecasts()).Returns([portfolio]);
@@ -536,7 +551,7 @@ namespace Lighthouse.Backend.Tests.API
                 new OwnerSettingRefusals(connectionReaderMock.Object, terminologyServiceMock.Object),
                 fingerprintStoreMock.Object,
                 defaultSizeGuessStoreMock.Object,
-                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => portfolioRepoMock.Object.AllWithoutForecasts().Where(p => p.Id == id).SelectMany(p => p.Features))
+                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id))
             );
         }
 

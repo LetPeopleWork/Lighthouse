@@ -550,7 +550,11 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 WorkTrackingSystemConnection =  workTrackingSystemConnection,
             };
             
-            portfolio.UpdateFeatures([new Feature(team, 12){ Name = "Feature", Order = "12" }]);
+            Feature[] heldFeatures = [new Feature(team, 12){ Name = "Feature", Order = "12" }];
+            foreach (var held in heldFeatures)
+            {
+                held.IsHeldBy(portfolio);
+            }
             
             var portfolioRepository = ServiceProvider.GetService<IRepository<Portfolio>>();
             portfolioRepository.Add(portfolio);
@@ -571,7 +575,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 Name = "Other Portfolio",
                 WorkTrackingSystemConnection = portfolio.WorkTrackingSystemConnection,
             };
-            otherPortfolio.UpdateFeatures([feature]);
+            feature.IsHeldBy(otherPortfolio);
 
             var portfolioRepository = ServiceProvider.GetService<IRepository<Portfolio>>();
             portfolioRepository.Add(otherPortfolio);
@@ -600,7 +604,11 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 features.Add(feature);
             }
 
-            portfolio.UpdateFeatures([.. portfolio.Features, .. features]);
+            Feature[] heldFeatures = [.. features];
+            foreach (var held in heldFeatures)
+            {
+                held.IsHeldBy(portfolio);
+            }
             await featureRepository.Save();
 
             return featureRepository.GetAll().ToList();

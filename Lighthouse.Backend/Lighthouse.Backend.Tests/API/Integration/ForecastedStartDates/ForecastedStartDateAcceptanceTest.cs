@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Data;
 using System.Text.Json;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Dependencies;
@@ -189,7 +190,11 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
                 WorkTrackingSystemConnection = connection,
             };
 
-            portfolio.UpdateFeatures(features);
+            foreach (var held in features)
+            {
+                held.IsHeldBy(portfolio);
+            }
+            ServiceProvider.GetRequiredService<LighthouseAppContext>().Features.AddRange(features);
 
             var portfolios = ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
             portfolios.Add(portfolio);

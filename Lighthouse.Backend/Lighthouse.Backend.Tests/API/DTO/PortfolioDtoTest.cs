@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.API.DTO;
+﻿using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
@@ -33,10 +34,13 @@ namespace Lighthouse.Backend.Tests.API.DTO
 
             var portfolio = new Portfolio();
 
-            portfolio.Features.Add(new Feature(team1, 12));
-            portfolio.Features.Add(new Feature(team2, 12));
+            Feature[] heldFeatures = [new Feature(team1, 12), new Feature(team2, 12)];
+            foreach (var held in heldFeatures)
+            {
+                held.IsHeldBy(portfolio);
+            }
 
-            var subject = CreateSubject(portfolio, UnitNames.Of([team1, team2]));
+            var subject = CreateSubject(portfolio, UnitNames.Of([team1, team2]), heldFeatures);
 
             using (Assert.EnterMultipleScope())
             {
@@ -46,9 +50,9 @@ namespace Lighthouse.Backend.Tests.API.DTO
             }
         }
 
-        private static PortfolioDto CreateSubject(Portfolio project, UnitNames? unitNames = null)
+        private static PortfolioDto CreateSubject(Portfolio project, UnitNames? unitNames = null, IEnumerable<Feature>? heldFeatures = null)
         {
-            return new PortfolioDto(project, project.Features, FeatureOrderingTestHelper.FollowingTheTracker(), unitNames ?? UnitNames.None);
+            return new PortfolioDto(project, [.. heldFeatures ?? []], FeatureOrderingTestHelper.FollowingTheTracker(), unitNames ?? UnitNames.None);
         }
     }
 }

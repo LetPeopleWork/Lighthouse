@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+﻿using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
@@ -30,6 +31,18 @@ namespace Lighthouse.Backend.Tests.API
 {
     public class TeamControllerTest
     {
+        private readonly List<Feature> arrangedFeatures = [];
+
+        private void Hold(Portfolio portfolio, Feature feature)
+        {
+            feature.IsHeldBy(portfolio);
+            arrangedFeatures.Add(feature);
+        }
+
+        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => FeaturesHeldBy(portfolio.Id);
+
+        private List<Feature> FeaturesHeldBy(int portfolioId) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolioId))];
+
         private Mock<IUnitReader> unitReaderMock;
         private Mock<IUnitStore> unitStoreMock;
         private Mock<IPortfolioRepository> portfolioRepositoryMock;
@@ -48,6 +61,8 @@ namespace Lighthouse.Backend.Tests.API
         [SetUp]
         public void Setup()
         {
+            arrangedFeatures.Clear();
+
             unitReaderMock = new Mock<IUnitReader>();
             unitStoreMock = new Mock<IUnitStore>();
             connectionReaderMock = new Mock<IConnectionReader>();
@@ -1238,10 +1253,10 @@ namespace Lighthouse.Backend.Tests.API
             return new Portfolio { Id = id, Name = name };
         }
 
-        private static void CreateFeature(Portfolio portfolio, Team team, int remainingWork)
+        private void CreateFeature(Portfolio portfolio, Team team, int remainingWork)
         {
             var feature = new Feature(team, remainingWork);
-            portfolio.Features.Add(feature);
+            Hold(portfolio, feature);
         }
 
         // Stands in for the settings service the way it answers for a stored Team: the request's changes land on
@@ -1271,7 +1286,7 @@ namespace Lighthouse.Backend.Tests.API
             return new TeamController(
                 unitReaderMock.Object, unitStoreMock.Object, portfolioRepositoryMock.Object, workItemRepoMock.Object, unitSettingsMock.Object, blackoutPeriodServiceMock.Object, unitLifecycleMock.Object, rbacAdministrationServiceMock.Object, forecastFilterRuleServiceMock.Object, blockedItemServiceMock.Object, licenseServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), new OwnerSettingRefusals(connectionReaderMock.Object, terminologyServiceMock.Object),
                 new Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam(async id => await unitSettingsMock.Object.ReadTeamSettings(id, CancellationToken.None) is TeamSettingsView.Found found ? found.Team : null),
-                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => portfolioRepositoryMock.Object.AllWithoutForecasts().Where(p => p.Id == id).SelectMany(p => p.Features)));
+                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id)));
         }
     }
 }

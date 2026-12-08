@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.Models;
+﻿using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.Logging;
@@ -90,7 +91,11 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 Name = "Portfolio",
                 WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "PortfolioConnection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps }
             };
-            portfolio.UpdateFeatures([new Feature(team, 12) { Name = "Feature", Order = "12" }]);
+            Feature[] heldFeatures = [new Feature(team, 12) { Name = "Feature", Order = "12" }];
+            foreach (var held in heldFeatures)
+            {
+                held.IsHeldBy(portfolio);
+            }
             
             DatabaseContext.Portfolios.Add(portfolio);
             await DatabaseContext.SaveChangesAsync();

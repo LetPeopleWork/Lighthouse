@@ -23,18 +23,25 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         // answered from the columns of the Portfolio the test hands to the refresh.
         private readonly Dictionary<int, Portfolio> portfoliosRefreshed = [];
 
+        private readonly List<Feature> arrangedFeatures = [];
+
+        private void Hold(Portfolio portfolio, Feature feature)
+        {
+            feature.IsHeldBy(portfolio);
+            arrangedFeatures.Add(feature);
+        }
+
         private Portfolio Known(Portfolio portfolio)
         {
             portfoliosRefreshed[portfolio.Id] = portfolio;
-            portfolio.Features.ForEach(feature => feature.IsHeldBy(portfolio));
-            featureRepositoryMock.Setup(x => x.EveryFeatureOfPortfolio(portfolio.Id)).Returns(() => [.. portfolio.Features.Concat(FeaturesAddedFor(portfolio)).Distinct()]);
+            featureRepositoryMock.Setup(x => x.EveryFeatureOfPortfolio(portfolio.Id)).Returns(() => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolio.Id)).Concat(FeaturesAddedFor(portfolio)).Distinct()]);
             return portfolio;
         }
 
         // The refresh writes the join rows from the Feature side, so what a Portfolio holds afterwards is read
         // from the Features it arranged or added, by whom they name as their Portfolios.
         private List<Feature> FeaturesHeldBy(Portfolio portfolio)
-            => [.. portfolio.Features.Concat(FeaturesAddedFor(portfolio)).Distinct().Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolio.Id))];
+            => [.. arrangedFeatures.Concat(FeaturesAddedFor(portfolio)).Distinct().Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolio.Id))];
 
         private IEnumerable<Feature> FeaturesAddedFor(Portfolio portfolio)
             => featureRepositoryMock.TheFeaturesAddedFor(portfolio.Id);
@@ -101,6 +108,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         [SetUp]
         public void SetUp()
         {
+            arrangedFeatures.Clear();
             workTrackingConnectorMock = new Mock<IWorkTrackingConnector>();
             featureRepositoryMock = new Mock<IFeatureRepository>();
             workItemRepositoryMock = new Mock<IWorkItemRepository>();
@@ -181,7 +189,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var existingFeature = new Feature(team, 12) { Id = 12 };
 
-            project.Features.Add(existingFeature);
+            Hold(project, existingFeature);
 
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature>()));
 
@@ -1731,9 +1739,13 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var portfolio = CreatePortfolio();
             portfolio.OwnParentOverride(TheFieldThatNamesTheLinkType);
             portfolio.FetchFingerprint = FetchFingerprint.For(portfolio);
-            portfolio.UpdateFeatures([
+            Feature[] heldFeatures = [
                 .. EveryKindOfFeature.Select(referenceId => AStampedFeature(referenceId, whenEveryStoredRecordLastChanged)),
-                AStampedFeature(TheFeatureThatSatStill, whenEveryStoredRecordLastChanged)]);
+                AStampedFeature(TheFeatureThatSatStill, whenEveryStoredRecordLastChanged)];
+            foreach (var held in heldFeatures)
+            {
+                Hold(portfolio, held);
+            }
             var stored = TheFeaturesTheRefreshStores();
 
             TheTrackerCanBeScanned();
@@ -1779,7 +1791,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var portfolio = CreatePortfolio();
             portfolio.FetchFingerprint = FetchFingerprint.For(portfolio);
-            portfolio.UpdateFeatures([AStampedFeature(TheFeatureThatSatStill, whenEveryStoredRecordLastChanged)]);
+            Feature[] heldFeatures = [AStampedFeature(TheFeatureThatSatStill, whenEveryStoredRecordLastChanged)];
+            foreach (var held in heldFeatures)
+            {
+                Hold(portfolio, held);
+            }
 
             TheTrackerCannotBeScannedOnThisConnection();
 
@@ -2249,7 +2265,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var portfolio = CreatePortfolio();
             portfolio.FetchFingerprint = FetchFingerprint.For(portfolio);
-            portfolio.UpdateFeatures([.. EveryKindOfFeature.Select(referenceId => AStampedFeature(referenceId, whenEveryStoredRecordLastChanged))]);
+            Feature[] heldFeatures = [.. EveryKindOfFeature.Select(referenceId => AStampedFeature(referenceId, whenEveryStoredRecordLastChanged))];
+            foreach (var held in heldFeatures)
+            {
+                Hold(portfolio, held);
+            }
 
             TheTrackerCanBeScanned();
 
@@ -2401,7 +2421,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             portfolio.OwnParentOverride(TheFieldThatNamesTheLinkType);
             portfolio.FetchFingerprint = FetchFingerprint.For(portfolio);
             var theStoredFeature = AFeatureUnderTheIssueAbove(whenEveryStoredRecordLastChanged);
-            portfolio.UpdateFeatures([theStoredFeature]);
+            Hold(portfolio, theStoredFeature);
             var theStoredIssueAbove = AStampedFeature(TheIssueAbove, whenEveryStoredRecordLastChanged);
             theStoredIssueAbove.IsParentFeature = true;
             List<Feature> everythingStored = [theStoredFeature, theStoredIssueAbove];
@@ -2449,7 +2469,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             portfolio.OwnParentOverride(TheFieldThatNamesTheLinkType);
             portfolio.FetchFingerprint = FetchFingerprint.For(portfolio);
             var theStoredFeature = AFeatureUnderTheIssueAbove(whenEveryStoredRecordLastChanged);
-            portfolio.UpdateFeatures([theStoredFeature]);
+            Hold(portfolio, theStoredFeature);
             var theStoredIssueAbove = AStampedFeature(TheIssueAbove, whenEveryStoredRecordLastChanged);
             theStoredIssueAbove.IsParentFeature = true;
             List<Feature> everythingStored = [theStoredFeature, theStoredIssueAbove];
@@ -2548,7 +2568,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         public void UpdateFeaturesForPortfolio_TrackerCouldNotBeAsked_KeepsTheFeaturesThePortfolioHolds()
         {
             var portfolio = CreatePortfolio();
-            portfolio.UpdateFeatures([new Feature { Id = idCounter++, ReferenceId = "FTR-1" }]);
+            Feature[] heldFeatures = [new Feature { Id = idCounter++, ReferenceId = "FTR-1" }];
+            foreach (var held in heldFeatures)
+            {
+                Hold(portfolio, held);
+            }
 
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio, CancellationToken.None))
                 .ThrowsAsync(new InvalidOperationException("The tracker could not be asked."));

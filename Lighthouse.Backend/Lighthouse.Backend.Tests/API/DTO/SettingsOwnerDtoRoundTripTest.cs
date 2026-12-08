@@ -55,7 +55,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var portfolio = new Portfolio();
 
             portfolio.SyncWithPortfolioSettings(sent, teamRepository.Object);
-            var received = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(portfolio.Features), UnitNames.None);
+            var received = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None);
 
             AssertEverySettingCameBack(sent, received);
         }
@@ -242,7 +242,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 portfolio.OwnParentOverride(TheOwnParentField);
             }
 
-            var page = JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(portfolio.Features), UnitNames.None), AsTheWireSendsIt)!.AsObject();
+            var page = JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheWireSendsIt)!.AsObject();
 
             using (Assert.EnterMultipleScope())
             {

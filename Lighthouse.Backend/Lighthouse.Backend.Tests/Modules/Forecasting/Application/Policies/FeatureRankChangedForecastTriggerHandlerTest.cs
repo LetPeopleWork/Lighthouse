@@ -26,6 +26,18 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
     /// </summary>
     public class FeatureRankChangedForecastTriggerHandlerTest : UpdateServiceTestBase
     {
+        private readonly List<Feature> arrangedFeatures = [];
+
+        private void Hold(Portfolio portfolio, Feature feature)
+        {
+            feature.IsHeldBy(portfolio);
+            arrangedFeatures.Add(feature);
+        }
+
+        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => FeaturesHeldBy(portfolio.Id);
+
+        private List<Feature> FeaturesHeldBy(int portfolioId) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolioId))];
+
         private const int SiblingTeamId = 42;
 
         private Mock<IFeatureRepository> featureRepositoryMock;
@@ -46,6 +58,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
         [SetUp]
         public void SetUp()
         {
+            arrangedFeatures.Clear();
+
             featureRepositoryMock = new Mock<IFeatureRepository>();
             portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
             portfolioCatalogueMock = new Mock<IPortfolioRepository>();
@@ -138,13 +152,12 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
 
         private void GivenTheMovedFeatureBelongsToThe(Portfolio portfolio)
         {
-            var feature = portfolio.Features[0];
-            feature.Portfolios.Add(portfolio);
+            var feature = FeaturesHeldBy(portfolio)[0];
 
             featureRepositoryMock.Setup(r => r.GetById(feature.Id)).Returns(feature);
             portfolioRepositoryMock.Setup(r => r.GetById(portfolio.Id)).Returns(portfolio);
             portfolioCatalogueMock.Setup(r => r.OneWithoutForecasts(portfolio.Id)).Returns(portfolio);
-            portfolioCatalogueMock.Setup(r => r.TeamIdsOf(portfolio.Id)).Returns(Feature.LeafUnitIdsOf(portfolio.Features).ToList());
+            portfolioCatalogueMock.Setup(r => r.TeamIdsOf(portfolio.Id)).Returns(Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)).ToList());
         }
 
         private void GivenTheSiblingTeamStandsQueued()
@@ -161,7 +174,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
             feature.FeatureWork.Add(new FeatureWork(team, 3, 5, feature));
 
             var portfolio = new Portfolio { Name = "Portfolio", Id = 1, UpdateTime = Now };
-            portfolio.UpdateFeatures([feature]);
+            Hold(portfolio, feature);
 
             return portfolio;
         }

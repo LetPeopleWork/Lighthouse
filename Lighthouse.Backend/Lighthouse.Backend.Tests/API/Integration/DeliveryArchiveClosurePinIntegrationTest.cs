@@ -384,7 +384,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
             WhenForecast[] featureCompletion = [new WhenForecast(simulation, DateTime.UtcNow) { HasSufficientData = true, TeamId = team.Id }];
 
             var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = connection };
-            portfolio.UpdateFeatures([feature]);
+            feature.IsHeldBy(portfolio);
+            provider.GetRequiredService<LighthouseAppContext>().Features.AddRange(feature);
 
             var portfolioRepository = provider.GetRequiredService<IRepository<Portfolio>>();
             portfolioRepository.Add(portfolio);
@@ -438,7 +439,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
             simulation.SimulationResults[20] = 1000;
             WhenForecast[] arrivalCompletion = [new WhenForecast(simulation, DateTime.UtcNow) { HasSufficientData = true, TeamId = team.Id }];
 
-            portfolio.Features.Add(arrival);
+            arrival.IsHeldBy(portfolio);
+            scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Features.AddRange(arrival);
             await portfolioRepository.Save();
             await StoreTheCompletionOf(scope.ServiceProvider, arrival.Id, arrivalCompletion);
         }

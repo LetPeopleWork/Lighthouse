@@ -135,9 +135,14 @@ namespace Lighthouse.Backend.Tests.API.Integration.ResponsiveDuringUpdates
                 var team = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(teamId)!;
                 var portfolio = portfolios.GetById(portfolioId)!;
 
-                portfolio.UpdateFeatures([
+                Feature[] heldFeatures = [
                     new Feature(team, FiveItems) { Name = featureName, ReferenceId = "PAY-1", Order = "10" },
-                ]);
+                ];
+                foreach (var held in heldFeatures)
+                {
+                    held.IsHeldBy(portfolio);
+                }
+                scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Features.AddRange(heldFeatures);
 
                 portfolios.Update(portfolio);
                 portfolios.Save().GetAwaiter().GetResult();

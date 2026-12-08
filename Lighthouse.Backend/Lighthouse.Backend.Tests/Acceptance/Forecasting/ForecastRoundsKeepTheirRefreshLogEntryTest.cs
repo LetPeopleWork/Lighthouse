@@ -173,7 +173,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             dbContext.SaveChanges();
 
             var portfolio = new Portfolio { Name = ThePortfolioName, WorkTrackingSystemConnectionId = connection.Id };
-            portfolio.UpdateFeatures(featureNames.Select((name, index) => new Feature
+            Feature[] heldFeatures = [.. featureNames.Select((name, index) => new Feature
             {
                 ReferenceId = $"FEAT-{index + 1}",
                 Name = name,
@@ -183,11 +183,24 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
                 Url = string.Empty,
                 ParentReferenceId = string.Empty,
                 Order = $"{index + 1}",
-            }));
+            })];
+            foreach (var held in heldFeatures)
+            {
+                held.IsHeldBy(portfolio);
+            }
+            dbContext.Features.AddRange(heldFeatures);
             dbContext.Portfolios.Add(portfolio);
             dbContext.SaveChanges();
 
             return portfolio.Id;
+        }
+
+        private List<int> FeatureIdsOf(int portfolioId)
+        {
+            using var scope = harness.NewScope();
+            return [.. scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Features
+                .Where(feature => feature.Portfolios.Any(owner => owner.Id == portfolioId))
+                .Select(feature => feature.Id)];
         }
 
         private void GivenTheForecastComputesNewForecasts()
@@ -199,7 +212,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             => forecast
                 .Setup(service => service.UpdateForecastsForPortfolio(It.IsAny<Portfolio>(), It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((Portfolio portfolio, DateOnly _, CancellationToken _) =>
-                    new ForecastRunOutcome.ConfirmedUnchanged([.. portfolio.Features.Select(feature => feature.Id)]));
+                    new ForecastRunOutcome.ConfirmedUnchanged([.. FeatureIdsOf(portfolio.Id)]));
 
         private void GivenTheForecastFails()
             => forecast

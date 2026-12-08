@@ -124,8 +124,11 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
             featureRepositoryMock.Holds(features);
 
             var portfolio = new Portfolio { Id = 1, Name = "Portfolio" };
-            portfolio.UpdateFeatures(features);
-            featureRepositoryMock.Setup(x => x.FeaturesOfPortfolio(portfolio.Id)).Returns([.. portfolio.Features]);
+            foreach (var held in features)
+            {
+                held.IsHeldBy(portfolio);
+            }
+            featureRepositoryMock.Setup(x => x.FeaturesOfPortfolio(portfolio.Id)).Returns([.. features]);
 
             await AForecastService().UpdateForecastsForPortfolio(portfolio, DateOnly.MinValue);
 
@@ -235,8 +238,11 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
             featureRepositoryMock.Holds(features);
 
             var portfolio = new Portfolio { Id = 1, Name = "Portfolio" };
-            portfolio.UpdateFeatures(features);
-            featureRepositoryMock.Setup(x => x.FeaturesOfPortfolio(portfolio.Id)).Returns([.. portfolio.Features]);
+            foreach (var held in features)
+            {
+                held.IsHeldBy(portfolio);
+            }
+            featureRepositoryMock.Setup(x => x.FeaturesOfPortfolio(portfolio.Id)).Returns([.. features]);
 
             await AForecastService().UpdateForecastsForPortfolio(portfolio, DateOnly.MinValue);
 

@@ -206,7 +206,12 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             await context.SaveChangesAsync();
 
             var portfolio = new Portfolio { Name = "Platform Modernisation", WorkTrackingSystemConnection = connection };
-            portfolio.UpdateFeatures([new Feature(team, 5) { Name = "Billing Migration", ReferenceId = "PAY-1", Order = "10" }]);
+            Feature[] heldFeatures = [new Feature(team, 5) { Name = "Billing Migration", ReferenceId = "PAY-1", Order = "10" }];
+            foreach (var held in heldFeatures)
+            {
+                held.IsHeldBy(portfolio);
+            }
+            context.Features.AddRange(heldFeatures);
             context.Portfolios.Add(portfolio);
 
             await context.SaveChangesAsync();

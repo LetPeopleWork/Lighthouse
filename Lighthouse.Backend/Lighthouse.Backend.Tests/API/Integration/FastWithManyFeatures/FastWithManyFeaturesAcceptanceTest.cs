@@ -325,10 +325,15 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
         {
             using var scope = Factory.Services.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            var portfolio = context.Portfolios.Include(p => p.Features).Single(p => p.Id == portfolioId);
+            var portfolio = context.Portfolios.Single(p => p.Id == portfolioId);
 
             var stored = features.Select(held => (Held: held, Feature: AStoredFeature(context, held))).ToList();
-            portfolio.Features.AddRange(stored.Select(entry => entry.Feature));
+            Feature[] heldFeatures = [.. stored.Select(entry => entry.Feature)];
+            foreach (var held in heldFeatures)
+            {
+                held.IsHeldBy(portfolio);
+            }
+            context.Features.AddRange(heldFeatures);
             context.SaveChanges();
 
             // The forecast rows name their Feature by id, so they are stored once each Feature has one.

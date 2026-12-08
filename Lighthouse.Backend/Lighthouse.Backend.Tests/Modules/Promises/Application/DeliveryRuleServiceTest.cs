@@ -10,12 +10,26 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
     [TestFixture]
     public class DeliveryRuleServiceTest
     {
+        private readonly List<Feature> arrangedFeatures = [];
+
+        private void Hold(Portfolio portfolio, Feature feature)
+        {
+            feature.IsHeldBy(portfolio);
+            arrangedFeatures.Add(feature);
+        }
+
+        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => FeaturesHeldBy(portfolio.Id);
+
+        private List<Feature> FeaturesHeldBy(int portfolioId) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolioId))];
+
         private DeliveryRuleService subject;
         private Mock<IFeatureRepository> featureRepository;
 
         [SetUp]
         public void SetUp()
         {
+            arrangedFeatures.Clear();
+
             featureRepository = new Mock<IFeatureRepository>();
             subject = new DeliveryRuleService(featureRepository.Object);
         }
@@ -527,7 +541,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         public void RecomputeRuleBasedDeliveries_StoredRuleThatReadsAsNoRule_LeavesTheFeaturesAsTheyAre(string storedRule)
         {
             var portfolio = CreatePortfolio();
-            portfolio.Features.Add(CreateFeature("Epic1", type: "Epic"));
+            Hold(portfolio, CreateFeature("Epic1", type: "Epic"));
 
             var delivery = new Delivery("Rule-Based", DateTime.UtcNow.AddDays(30), 1)
             {
@@ -546,8 +560,8 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         public void RecomputeRuleBasedDeliveries_RuleNamingOnlyADeletedAdditionalField_LeavesTheFeaturesAsTheyAre()
         {
             var portfolio = CreatePortfolio();
-            portfolio.Features.Add(CreateFeature("Epic1", type: "Epic"));
-            portfolio.Features.Add(CreateFeature("Bug1", type: "Bug"));
+            Hold(portfolio, CreateFeature("Epic1", type: "Epic"));
+            Hold(portfolio, CreateFeature("Bug1", type: "Bug"));
 
             // Every Feature reads a deleted field as empty, so this condition alone would match the
             // whole Portfolio and replace the Delivery's Features with all of them.
@@ -604,7 +618,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
 
         private void RecomputeReadingTheFeaturesOf(Portfolio portfolio, RecordableDeliveries deliveries)
         {
-            featureRepository.Setup(r => r.EveryFeatureOfPortfolio(portfolio.Id)).Returns(portfolio.Features.ToList());
+            featureRepository.Setup(r => r.EveryFeatureOfPortfolio(portfolio.Id)).Returns(FeaturesHeldBy(portfolio).ToList());
 
             subject.RecomputeRuleBasedDeliveries(portfolio, deliveries);
         }
@@ -637,7 +651,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         public void RecomputeRuleBasedDeliveries_ManualDelivery_NotModified()
         {
             var portfolio = CreatePortfolio();
-            portfolio.Features.Add(CreateFeature("Feature1", type: "Epic"));
+            Hold(portfolio, CreateFeature("Feature1", type: "Epic"));
 
             var delivery = new Delivery("Manual", DateTime.UtcNow.AddDays(30), 1)
             {
@@ -655,8 +669,8 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         public void RecomputeRuleBasedDeliveries_CamelCaseRuleDefinition_UpdatesFeatures()
         {
             var portfolio = CreatePortfolio();
-            portfolio.Features.Add(CreateFeature("Epic1", type: "Epic"));
-            portfolio.Features.Add(CreateFeature("Bug1", type: "Bug"));
+            Hold(portfolio, CreateFeature("Epic1", type: "Epic"));
+            Hold(portfolio, CreateFeature("Bug1", type: "Bug"));
 
             var delivery = new Delivery("Rule-Based", DateTime.UtcNow.AddDays(30), 1)
             {
@@ -674,9 +688,9 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         public void RecomputeRuleBasedDeliveries_RuleBasedDelivery_UpdatesFeatures()
         {
             var portfolio = CreatePortfolio();
-            portfolio.Features.Add(CreateFeature("Epic1", type: "Epic"));
-            portfolio.Features.Add(CreateFeature("Bug1", type: "Bug"));
-            portfolio.Features.Add(CreateFeature("Epic2", type: "Epic"));
+            Hold(portfolio, CreateFeature("Epic1", type: "Epic"));
+            Hold(portfolio, CreateFeature("Bug1", type: "Bug"));
+            Hold(portfolio, CreateFeature("Epic2", type: "Epic"));
 
             var ruleSet = new WorkItemRuleSet
             {
@@ -701,7 +715,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         public void RecomputeRuleBasedDeliveries_NullRuleDefinitionJson_Skipped()
         {
             var portfolio = CreatePortfolio();
-            portfolio.Features.Add(CreateFeature("Feature1"));
+            Hold(portfolio, CreateFeature("Feature1"));
 
             var delivery = new Delivery("Rule-Based", DateTime.UtcNow.AddDays(30), 1)
             {
@@ -718,7 +732,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         public void RecomputeRuleBasedDeliveries_ClearsExistingFeatures()
         {
             var portfolio = CreatePortfolio();
-            portfolio.Features.Add(CreateFeature("NewFeature", type: "Epic"));
+            Hold(portfolio, CreateFeature("NewFeature", type: "Epic"));
 
             var ruleSet = new WorkItemRuleSet
             {
@@ -744,8 +758,8 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         public void RecomputeRuleBasedDeliveries_MultipleDeliveries_AllProcessed()
         {
             var portfolio = CreatePortfolio();
-            portfolio.Features.Add(CreateFeature("Epic1", type: "Epic"));
-            portfolio.Features.Add(CreateFeature("Bug1", type: "Bug"));
+            Hold(portfolio, CreateFeature("Epic1", type: "Epic"));
+            Hold(portfolio, CreateFeature("Bug1", type: "Bug"));
 
             var epicRule = new WorkItemRuleSet
             {

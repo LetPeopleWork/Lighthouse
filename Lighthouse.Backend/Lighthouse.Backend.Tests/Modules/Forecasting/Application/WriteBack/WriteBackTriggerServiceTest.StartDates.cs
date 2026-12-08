@@ -26,7 +26,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
                 CreateMapping(WriteBackValueSource.ForecastedStartPercentile85, WriteBackAppliesTo.Portfolio, "Custom.Start85", WriteBackTargetValueType.Date));
 
             var team = new Team { Id = 1, Name = "Team 1" };
-            portfolio.Features.Add(CreateFeatureExpectedToStartIn("F-30", team, workingDaysUntilStart: 6, daysAt85: 20));
+            Hold(portfolio, CreateFeatureExpectedToStartIn("F-30", team, workingDaysUntilStart: 6, daysAt85: 20));
 
             var subject = CreateSubject();
 
@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
                 CreateMapping(WriteBackValueSource.ForecastedStartPercentile50, WriteBackAppliesTo.Portfolio, "Custom.Start50", WriteBackTargetValueType.FormattedText, "MM/dd/yyyy"));
 
             var team = new Team { Id = 1, Name = "Team 1" };
-            portfolio.Features.Add(CreateFeatureExpectedToStartIn("F-31", team, workingDaysUntilStart: 4, daysAt50: 12));
+            Hold(portfolio, CreateFeatureExpectedToStartIn("F-31", team, workingDaysUntilStart: 4, daysAt50: 12));
 
             var subject = CreateSubject();
 
@@ -73,7 +73,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var team = new Team { Id = 1, Name = "Team 1" };
 
-            portfolio.Features.Add(AStartedFeature("F-32", team, new DateTime(2026, 2, 17, 9, 0, 0, DateTimeKind.Utc)));
+            Hold(portfolio, AStartedFeature("F-32", team, new DateTime(2026, 2, 17, 9, 0, 0, DateTimeKind.Utc)));
 
             var subject = CreateSubject();
 
@@ -107,7 +107,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             var team = new Team { Id = 1, Name = "Team 1" };
             var startedOn = DateTime.SpecifyKind(DateTime.Parse(startedAtUtc, CultureInfo.InvariantCulture), DateTimeKind.Utc);
 
-            portfolio.Features.Add(AStartedFeature("F-37", team, startedOn));
+            Hold(portfolio, AStartedFeature("F-37", team, startedOn));
 
             var subject = CreateSubject(TimeZoneInfo.FindSystemTimeZoneById(zoneId));
 
@@ -141,8 +141,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var open = CreateFeatureExpectedToStartIn("F-34", team, workingDaysUntilStart: 6, daysAt85: 20);
 
-            portfolio.Features.Add(done);
-            portfolio.Features.Add(open);
+            Hold(portfolio, done);
+            Hold(portfolio, open);
 
             var subject = CreateSubject();
 
@@ -179,8 +179,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             // An open Feature alongside, so the assertion cannot pass because nothing resolved at all.
             var open = CreateFeatureExpectedToStartIn("F-42", team, workingDaysUntilStart: 6, daysAt85: 20);
 
-            portfolio.Features.Add(closed);
-            portfolio.Features.Add(open);
+            Hold(portfolio, closed);
+            Hold(portfolio, open);
 
             var subject = CreateSubject();
 
@@ -212,16 +212,16 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             // A completion forecast but no start one: the state a Feature is in between the release that
             // added start rows and the first run that fills them.
-            portfolio.Features.Add(CreateFeatureWithForecast("F-35", StateCategories.ToDo, team, daysAt85: 20));
+            Hold(portfolio, CreateFeatureWithForecast("F-35", StateCategories.ToDo, team, daysAt85: 20));
 
             // Start rows that exist and were never run - an empty histogram, whose every percentile is day
             // zero, which projects to today.
             var neverRun = CreateFeatureWithForecast("F-38", StateCategories.ToDo, team, daysAt85: 20);
             ForecastsArrangedForTheFeatures.Of(neverRun).ReplaceStarts([new StartForecast(new Dictionary<int, int>(), DateTime.UtcNow)]);
-            portfolio.Features.Add(neverRun);
+            Hold(portfolio, neverRun);
 
             // A Feature that does have an answer, so neither of the above can pass by nothing resolving.
-            portfolio.Features.Add(CreateFeatureExpectedToStartIn("F-39", team, workingDaysUntilStart: 6, daysAt85: 20));
+            Hold(portfolio, CreateFeatureExpectedToStartIn("F-39", team, workingDaysUntilStart: 6, daysAt85: 20));
 
             var subject = CreateSubject();
 
@@ -252,7 +252,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
                 CreateMapping(WriteBackValueSource.ForecastPercentile85, WriteBackAppliesTo.Portfolio, "Custom.Forecast85", WriteBackTargetValueType.Date));
 
             var team = new Team { Id = 1, Name = "Team 1" };
-            portfolio.Features.Add(CreateFeatureExpectedToStartIn("F-40", team, workingDaysUntilStart: 6, daysAt85: 14));
+            Hold(portfolio, CreateFeatureExpectedToStartIn("F-40", team, workingDaysUntilStart: 6, daysAt85: 14));
 
             var subject = CreateSubject();
 

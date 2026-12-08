@@ -261,7 +261,12 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
                 StartedDate = Now.UtcDateTime.AddDays(-3),
             };
             auditTrail.AdditionalFieldValues[field.Id] = string.Empty;
-            owner.UpdateFeatures([.. owner.Features, auditTrail]);
+            Feature[] heldFeatures = [auditTrail];
+            foreach (var held in heldFeatures)
+            {
+                held.IsHeldBy(owner);
+            }
+            scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Features.AddRange(heldFeatures);
 
             portfolios.Update(owner);
             portfolios.Save().GetAwaiter().GetResult();

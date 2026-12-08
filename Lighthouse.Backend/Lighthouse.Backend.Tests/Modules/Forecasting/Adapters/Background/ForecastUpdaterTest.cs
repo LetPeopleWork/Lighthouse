@@ -31,6 +31,18 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
 {
     public class ForecastUpdaterTest : UpdateServiceTestBase
     {
+        private readonly List<Feature> arrangedFeatures = [];
+
+        private void Hold(Portfolio portfolio, Feature feature)
+        {
+            feature.IsHeldBy(portfolio);
+            arrangedFeatures.Add(feature);
+        }
+
+        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => FeaturesHeldBy(portfolio.Id);
+
+        private List<Feature> FeaturesHeldBy(int portfolioId) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolioId))];
+
         private Mock<IConnectionReader> connectionReaderMock;
         private Mock<ILicenseService> licenseServiceMock;
         private Mock<IAppSettingService> appSettingServiceMock;
@@ -77,6 +89,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
         [SetUp]
         public void Setup()
         {
+            arrangedFeatures.Clear();
+
             WriteBackCollectorMock.Reset();
             WriteBackCollectorMock.Setup(c => c.FlushAsync()).ReturnsAsync([]);
             connectionReaderMock = new Mock<IConnectionReader>();
@@ -110,7 +124,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
 
             forecastInputsMock
                 .Setup(x => x.TeamIdsOf(It.IsAny<int>()))
-                .Returns((int portfolioId) => forecastInputsMock.Object.OneWithoutForecasts(portfolioId) is { } portfolio ? Feature.LeafUnitIdsOf(portfolio.Features).ToList() : []);
+                .Returns((int portfolioId) => forecastInputsMock.Object.OneWithoutForecasts(portfolioId) is { } portfolio ? Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)).ToList() : []);
 
             itemForecastStoreMock = new Mock<IItemForecastStore>();
             featureRepositoryMock = new Mock<IFeatureRepository>();
@@ -723,7 +737,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             var portfolio = CreatePortfolio(firstFeature, secondFeature);
             forecastInputsMock.Setup(x => x.OneWithoutForecasts(portfolio.Id)).Returns(portfolio);
 
-            portfolio.UpdateFeatures([secondFeature, firstFeature]);
+            Hold(portfolio, secondFeature);
+            Hold(portfolio, firstFeature);
 
             var subject = CreateSubject(inProcessUpdateStatusStore);
 
@@ -1484,7 +1499,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
                 UpdateTime = lastUpdatedTime,
                 WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Id = TheConnectionId },
             };
-            portfolio.UpdateFeatures(features);
+            foreach (var held in features)
+            {
+                Hold(portfolio, held);
+            }
             return portfolio;
         }
 

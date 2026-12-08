@@ -21,12 +21,22 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
     [TestFixture]
     public class BlackoutForecastShiftWriteBackTest
     {
+        private readonly List<Feature> arrangedFeatures = [];
+
+        private void Hold(Portfolio portfolio, Feature feature)
+        {
+            feature.IsHeldBy(portfolio);
+            arrangedFeatures.Add(feature);
+        }
+
+        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Contains(portfolio))];
+
         private readonly ForecastsOfTheFeaturesItIsShown forecastsTheReaderIsShown = new();
 
         private Task<IReadOnlyList<WriteBackFieldUpdate>> ForecastWriteBackOf(WriteBackTriggerService service, Portfolio portfolio)
         {
-            forecastsTheReaderIsShown.Show(portfolio.Features);
-            return service.ResolveForecastWriteBackForPortfolio(portfolio, portfolio.Features);
+            forecastsTheReaderIsShown.Show(FeaturesHeldBy(portfolio));
+            return service.ResolveForecastWriteBackForPortfolio(portfolio, FeaturesHeldBy(portfolio));
         }
 
         private const int WorkingDaysToCompletion = 10;
@@ -49,6 +59,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         [SetUp]
         public void SetUp()
         {
+            arrangedFeatures.Clear();
             licenseServiceMock = new Mock<ILicenseService>();
             workItemRepositoryMock = new Mock<IWorkItemRepository>();
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
@@ -117,7 +128,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         {
             ConfigureBlackoutPeriod(DateOnly.FromDateTime(Today.AddDays(3)), DateOnly.FromDateTime(Today.AddDays(4)));
             var portfolio = PortfolioWithForecastedFeature(WorkingDaysToCompletion);
-            var feature = portfolio.Features.Single();
+            var feature = FeaturesHeldBy(portfolio).Single();
 
             capturedUpdates = [.. await ForecastWriteBackOf(subject, portfolio)];
 
@@ -193,12 +204,12 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             return new WhenForecast(simulation, DateTime.UtcNow) { HasSufficientData = true };
         }
 
-        private static Portfolio PortfolioWithForecastedFeature(int workingDays)
+        private Portfolio PortfolioWithForecastedFeature(int workingDays)
         {
             return PortfolioWithForecastedFeature(DeterministicForecast(workingDays), WriteBackValueSource.ForecastPercentile85);
         }
 
-        private static Portfolio PortfolioWithForecastedFeature(WhenForecast forecast, WriteBackValueSource valueSource)
+        private Portfolio PortfolioWithForecastedFeature(WhenForecast forecast, WriteBackValueSource valueSource)
         {
             var connection = new WorkTrackingSystemConnection { Name = "Connection" };
             var additionalField = new AdditionalFieldDefinition { Reference = FieldReference, DisplayName = "Forecast" };
@@ -222,7 +233,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([forecast]);
 
             var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = connection };
-            portfolio.UpdateFeatures([feature]);
+            Hold(portfolio, feature);
 
             return portfolio;
         }

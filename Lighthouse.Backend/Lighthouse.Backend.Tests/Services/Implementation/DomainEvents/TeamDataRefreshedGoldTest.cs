@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Application;
@@ -52,21 +53,22 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
             teamRepository.Add(team);
             await teamRepository.Save();
 
-            var firstPortfolio = PortfolioWorkedOnBy(team, "Gold Release A", "Connection A");
-            var secondPortfolio = PortfolioWorkedOnBy(team, "Gold Release B", "Connection B");
+            var first = PortfolioWorkedOnBy(team, "Gold Release A", "Connection A");
+            var second = PortfolioWorkedOnBy(team, "Gold Release B", "Connection B");
 
-            portfolioRepository.Add(firstPortfolio);
-            portfolioRepository.Add(secondPortfolio);
+            portfolioRepository.Add(first.Portfolio);
+            portfolioRepository.Add(second.Portfolio);
+            ServiceProvider.GetRequiredService<LighthouseAppContext>().Features.AddRange(first.Feature, second.Feature);
             await portfolioRepository.Save();
 
-            return new SeededTeam(team.Id, firstPortfolio.Id, secondPortfolio.Id);
+            return new SeededTeam(team.Id, first.Portfolio.Id, second.Portfolio.Id);
         }
 
         /// <summary>
         /// A team reaches a portfolio by working on one of its features, and by nothing else. Anything
         /// that attaches the two directly is invisible to every read in production.
         /// </summary>
-        private static Portfolio PortfolioWorkedOnBy(Team team, string portfolioName, string connectionName)
+        private static (Portfolio Portfolio, Feature Feature) PortfolioWorkedOnBy(Team team, string portfolioName, string connectionName)
         {
             var portfolio = new Portfolio
             {
@@ -76,9 +78,9 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
 
             var feature = new Feature { Name = $"{portfolioName} Feature", Order = "1" };
             feature.FeatureWork.Add(new FeatureWork(team, 5, 5, feature));
-            portfolio.Features.Add(feature);
+            feature.IsHeldBy(portfolio);
 
-            return portfolio;
+            return (portfolio, feature);
         }
 
         private sealed record SeededTeam(int TeamId, int FirstPortfolioId, int SecondPortfolioId);

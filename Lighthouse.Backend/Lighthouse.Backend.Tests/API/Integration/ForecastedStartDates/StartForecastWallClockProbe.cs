@@ -84,7 +84,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
             featureRepository.Holds(features);
 
             var portfolio = new Portfolio { Id = 1, Name = "Probe Portfolio" };
-            portfolio.UpdateFeatures(features);
+            foreach (var held in features)
+            {
+                held.IsHeldBy(portfolio);
+            }
 
             var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                 new RandomNumberService(),

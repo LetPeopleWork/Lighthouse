@@ -150,6 +150,6 @@ namespace Lighthouse.Backend.Tests.API.DTO
         }
 
         private static bool? TheSwitchTheSettingsFormReads(Portfolio portfolio)
-            => JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(portfolio.Features), UnitNames.None), AsTheFormReadsIt)!["infersDefaultFeatureSize"]?.GetValue<bool>();
+            => JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheFormReadsIt)!["infersDefaultFeatureSize"]?.GetValue<bool>();
     }
 }

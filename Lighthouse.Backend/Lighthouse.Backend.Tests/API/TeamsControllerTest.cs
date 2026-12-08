@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.Modules.WorkItems.Contracts;
+﻿using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
@@ -28,6 +29,18 @@ namespace Lighthouse.Backend.Tests.API
 {
     public class TeamsControllerTest
     {
+        private readonly List<Feature> arrangedFeatures = [];
+
+        private void Hold(Portfolio portfolio, Feature feature)
+        {
+            feature.IsHeldBy(portfolio);
+            arrangedFeatures.Add(feature);
+        }
+
+        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => FeaturesHeldBy(portfolio.Id);
+
+        private List<Feature> FeaturesHeldBy(int portfolioId) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolioId))];
+
         private Mock<IUnitReader> unitReaderMock;
         private Mock<IPortfolioRepository> portfolioRepositoryMock;
         private Mock<IForecastInputFingerprintStore> fingerprintStoreMock = null!;
@@ -47,6 +60,8 @@ namespace Lighthouse.Backend.Tests.API
         [SetUp]
         public void Setup()
         {
+            arrangedFeatures.Clear();
+
             unitReaderMock = new Mock<IUnitReader>();
             portfolioRepositoryMock = new Mock<IPortfolioRepository>();
             fingerprintStoreMock = new Mock<IForecastInputFingerprintStore>();
@@ -719,10 +734,10 @@ namespace Lighthouse.Backend.Tests.API
             return new Portfolio { Id = id, Name = name };
         }
 
-        private static void CreateFeature(Portfolio portfolio, Team team, int remainingWork)
+        private void CreateFeature(Portfolio portfolio, Team team, int remainingWork)
         {
             var feature = new Feature(team, remainingWork);
-            portfolio.Features.Add(feature);
+            Hold(portfolio, feature);
         }
 
         private TeamsController CreateSubject(Team[]? teams = null, Portfolio[]? portfolios = null)
@@ -749,7 +764,7 @@ namespace Lighthouse.Backend.Tests.API
                 new OwnerSettingRefusals(connectionReaderMock.Object, terminologyServiceMock.Object),
                 Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam,
                 fingerprintStoreMock.Object,
-                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => portfolioRepositoryMock.Object.AllWithoutForecasts().Where(p => p.Id == id).SelectMany(p => p.Features)));
+                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id)));
         }
     }
 }

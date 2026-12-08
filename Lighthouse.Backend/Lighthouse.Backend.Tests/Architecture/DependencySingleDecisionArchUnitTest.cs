@@ -920,7 +920,10 @@ namespace Lighthouse.Backend.Tests.Architecture
             featureRepository.Holds(features);
 
             var portfolio = new Portfolio { Id = 1, Name = "Portfolio" };
-            portfolio.UpdateFeatures(features);
+            foreach (var held in features)
+            {
+                held.IsHeldBy(portfolio);
+            }
 
             var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                 new Lighthouse.Backend.Tests.TestDoubles.SeededRandomNumberService(TheSeedBothRunsShare),

@@ -173,7 +173,7 @@ namespace Lighthouse.Backend.Tests.Repository
                 Order = "12",
             };
             featureRepository.Add(feature);
-            portfolio.UpdateFeatures([feature]);
+            feature.IsHeldBy(portfolio);
             await featureRepository.Save();
 
             // Add Delivery

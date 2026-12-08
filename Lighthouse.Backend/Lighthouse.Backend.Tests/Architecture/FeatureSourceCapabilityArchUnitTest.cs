@@ -178,7 +178,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             };
 
             var storedFeature = new Feature(new WorkItemBase { ReferenceId = "F-1", Name = "Stored before the refresh" });
-            portfolio.Features.Add(storedFeature);
+            storedFeature.IsHeldBy(portfolio);
 
             return new ServiceNowPortfolioScenario(portfolio, storedFeature, lastRefresh, new Mock<IFeatureRepository>());
         }
@@ -211,7 +211,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(
-                    scenario.Portfolio.Features,
+                    new[] { scenario.StoredFeature }.Where(feature => feature.Portfolios.Contains(scenario.Portfolio)),
                     Is.EquivalentTo(new[] { scenario.StoredFeature }),
                     "WHAT: the Portfolio's Features changed during a failed ServiceNow refresh. WHY: a refresh that read nothing must leave " +
                     "what the Portfolio holds as it was. HOW: fail at the Portfolio Feature read, before the Features are rebuilt.");

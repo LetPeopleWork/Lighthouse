@@ -75,8 +75,11 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             features.Holds(all);
 
             var portfolio = new Portfolio { Id = 1, Name = "Portfolio" };
-            portfolio.UpdateFeatures(all);
-            features.Setup(x => x.FeaturesOfPortfolio(portfolio.Id)).Returns([.. portfolio.Features]);
+            foreach (var held in all)
+            {
+                held.IsHeldBy(portfolio);
+            }
+            features.Setup(x => x.FeaturesOfPortfolio(portfolio.Id)).Returns([.. all]);
 
             await TheSimulation(draws, limits, waits).UpdateForecastsForPortfolio(portfolio, DateOnly.MinValue);
 

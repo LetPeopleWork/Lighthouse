@@ -294,10 +294,14 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var sharedFeature = ForecastableFeature(team, "Single Sign-On", "FTR-3");
 
             var ownPortfolio = new Portfolio { Name = "Own Portfolio", WorkTrackingSystemConnection = connection };
-            ownPortfolio.UpdateFeatures([ownFeature, sharedFeature]);
+            ownFeature.IsHeldBy(ownPortfolio);
+            sharedFeature.IsHeldBy(ownPortfolio);
+            provider.GetRequiredService<LighthouseAppContext>().Features.AddRange(ownFeature, sharedFeature);
 
             var otherPortfolio = new Portfolio { Name = "Other Portfolio", WorkTrackingSystemConnection = connection };
-            otherPortfolio.UpdateFeatures([foreignFeature, sharedFeature]);
+            foreignFeature.IsHeldBy(otherPortfolio);
+            sharedFeature.IsHeldBy(otherPortfolio);
+            provider.GetRequiredService<LighthouseAppContext>().Features.AddRange(foreignFeature, sharedFeature);
 
             var portfolioRepository = provider.GetRequiredService<IRepository<Portfolio>>();
             portfolioRepository.Add(ownPortfolio);
@@ -326,8 +330,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
         {
             using var scope = factory.Services.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            var portfolio = await context.Portfolios.Include(p => p.Features).SingleAsync(p => p.Id == portfolioId);
-            portfolio.Features.RemoveAll(feature => feature.Id == featureId);
+            var feature = await context.Features.Include(f => f.Portfolios).SingleAsync(f => f.Id == featureId);
+            feature.Portfolios.RemoveAll(owner => owner.Id == portfolioId);
             await context.SaveChangesAsync();
         }
 
