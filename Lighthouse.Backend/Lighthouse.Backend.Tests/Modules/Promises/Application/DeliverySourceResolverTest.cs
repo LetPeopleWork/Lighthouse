@@ -25,8 +25,6 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             arrangedFeatures.Add(feature);
         }
 
-        private List<Feature> FeaturesHeldBy(Portfolio portfolio) => FeaturesHeldBy(portfolio.Id);
-
         private List<Feature> FeaturesHeldBy(int portfolioId) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolioId))];
 
         private const string SourceKey = "jira-release";

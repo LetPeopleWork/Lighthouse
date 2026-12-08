@@ -11,8 +11,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
     /// The Feature is not a leaf, and that is what makes this slice its own design rather than slice 02
     /// pointed at a different method. Two failure modes have their own scenario each:
     ///
-    /// 1. <b>The portfolio is rebuilt from what was fetched.</b> Today <c>RefreshFeatures</c> hands
-    ///    <c>Portfolio.UpdateFeatures</c> the list it downloaded, and the departed-spell sweep the same
+    /// 1. <b>The portfolio is rebuilt from what was fetched.</b> A full refresh sets which Features
+    ///    the Portfolio holds from the list it downloaded, and hands the departed-spell sweep the same
     ///    list. Under delta that list holds only the Features that moved — so every unchanged Feature
     ///    loses its portfolio claim, is deleted by the orphaned-Feature cleanup the updater runs, and has
     ///    its open blocked spells closed. Data loss on a green sync.
