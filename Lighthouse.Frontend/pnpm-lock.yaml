@@ -352,7 +352,7 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
       vite:
-        specifier: ^8.4.0
+        specifier: ^8.4.1
         version: 8.4.1(@types/node@26.6.11)
       vitest:
         specifier: ^5.1.2
