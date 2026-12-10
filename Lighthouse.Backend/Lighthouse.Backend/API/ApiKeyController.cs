@@ -31,9 +31,9 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         public async Task<IActionResult> CreateApiKey([FromBody] CreateApiKeyRequest request, CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrWhiteSpace(request.Name))
+            if (!ApiKeyWithPermissions.CanBeNamed(request.Name, out var refusal))
             {
-                return BadRequest("API key name is required.");
+                return BadRequest(refusal);
             }
 
             var stableSubject = GetStableSubject();

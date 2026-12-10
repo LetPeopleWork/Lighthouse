@@ -13,6 +13,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         public static IReadOnlyList<string> AccessDomain { get; } =
         [
             "ApiKeyPrincipalFactory",
+            "ApiKeyWithPermissions",
             "BootstrapPolicy",
             "CurrentUserProfileStatus",
             "EmbedHandshakeOutcome",
@@ -21,7 +22,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             "GroupClaimParser",
             "GroupRuleUniquenessPolicy",
             "LastSystemAdminPolicy",
+            "PermissionRowChange",
             "RoleInScope",
+            "UserWithPermissions",
         ];
 
         public static IReadOnlyList<string> AccessApplication { get; } =

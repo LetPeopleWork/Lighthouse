@@ -256,27 +256,27 @@ unit id. No aggregate root of its own.
 
 | Root | Consistency boundary | Today / target |
 |---|---|---|
-| UserProfile | One user with its UserPermissions | Today anemic; rules in `RbacAdministrationService`. Target: holds its rules |
-| ApiKey | One key with its ApiKeyPermissions (cascade `LighthouseAppContext.cs:189-193`) | Today anemic. Target: holds its rules |
+| UserProfile | One user with its UserPermissions | `UserWithPermissions`, built from the rows in `RbacAdministrationService`; the EF rows stay plain |
+| ApiKey | One key with its ApiKeyPermissions (cascade `LighthouseAppContext.cs:189-193`) | `ApiKeyWithPermissions`, built from the rows; the EF rows stay plain |
 | RbacGroupMapping | Single row | Today and target |
 | EveryoneSignedInSetting | Single row | Today and target |
 
-`RoleInScope` (target VO): a role and a scope that is organisation-wide or a unit id. It is level-neutral; Epic 6455
+`RoleInScope` (VO): a role and a scope that is organisation-wide, all units or a unit id. It is level-neutral; Epic 6455
 replaces "Team or Portfolio" with "unit on a level" inside it. Everything stays behind `IRbacAdministrationService`.
 EmbedSessionToken is a single-row root. No follow-up.
 
 | # | Rule | Today (file:line) | Home | Moved by |
 |---|---|---|---|---|
-| 23 | Bootstrap only while no System Admin exists | `Modules/Access/Application/RbacAdministrationService.cs:481` | Policy (with the last-System-Admin rule) | #6787 |
-| 24 | Never remove the last System Admin | `RbacAdministrationService.cs:557` | Policy `LastSystemAdminPolicy`; the store keeps the final word on races | #6787 |
-| 25 | A role must be valid for its scope | `RbacAdministrationService.cs:725-735, 772-781` | VO `RoleInScope` | #6787 |
-| 26 | Removing unit assignments only for a unit scope | `RbacAdministrationService.cs:855` | VO (the scope inside `RoleInScope`) | #6787 |
+| 23 | Bootstrap only while no System Admin exists | `Modules/Access/Domain/BootstrapPolicy.cs` | Policy `BootstrapPolicy` | #6787, done |
+| 24 | Never remove the last System Admin | `LastSystemAdminPolicy.cs` | Policy `LastSystemAdminPolicy`, also when removing a user; one request at a time | #6787, done |
+| 25 | A role must be valid for its scope | `RoleInScope.cs` | VO `RoleInScope` | #6787, done |
+| 26 | Removing unit assignments only for a unit scope | `RoleInScope.cs` | VO (the scope inside `RoleInScope`) | #6787, done |
 | 27 | Only a System Admin changes everyone-signed-in; token required | `RbacAdministrationService.cs:1034-1045` | Boundary (authorization, not a data invariant) | stays |
-| 28 | Group value required; role valid for scope; no duplicate group, role and scope | `RbacAdministrationService.cs:1086-1097, 1157-1161, 1402` | VO, plus a duplicate group-mapping policy in Access | #6787 |
-| 29 | An API key needs a name; scope entries valid | `API/ApiKeyController.cs:33, 55` | ApiKey aggregate / VO | #6787 |
+| 28 | Group value required; role valid for scope; no duplicate group, role and scope | `RoleInScope.cs`, `GroupRuleUniquenessPolicy.cs`; the required value in `RbacAdministrationService` | VO, plus policy `GroupRuleUniquenessPolicy` | #6787, done |
+| 29 | An API key needs a name; scope entries valid | `ApiKeyWithPermissions.cs`, `RoleInScope.cs` | Aggregate `ApiKeyWithPermissions` / VO | #6787, done |
 
-#6787 runs under the `thorough` profile with the existing RBAC tests unmodified. Its DESIGN first checks today's guard
-against two concurrent "remove System Admin" requests and keeps it.
+#6787 runs under the `thorough` profile with the existing RBAC tests unmodified. Its DESIGN found no guard
+against two concurrent "remove System Admin" requests; by maintainer decision it adds none.
 
 ### Licensing
 

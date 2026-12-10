@@ -206,7 +206,7 @@ Once you are a System Admin, you can grant roles from two places.
 To take a role away, remove the person from that **Access** tab. To remove a user from Lighthouse altogether, click **Remove** in the Users table in **Settings → Access**. A user who has lost every role can still sign in, but Lighthouse shows them no teams or portfolios, unless a [system-wide rule](#system-wide-rules) reaches them.
 
 {: .note}
-You cannot revoke your own System Admin role if you are the only System Admin remaining. Lighthouse keeps at least one System Admin at all times.
+You cannot revoke your own System Admin role if you are the only System Admin remaining. Lighthouse keeps at least one System Admin at all times: the last one can neither lose the role nor be removed as a user.
 
 ---
 

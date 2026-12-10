@@ -55,19 +55,12 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 Salt = salt,
             };
 
-            var permissions = (scope ?? [])
-                .Select(entry => new ApiKeyPermission
-                {
-                    Role = entry.Role,
-                    ScopeType = entry.ScopeType,
-                    ScopeId = entry.ScopeId,
-                    GrantedAt = createdAt,
-                })
-                .ToList();
+            var limits = (scope ?? []).Select(entry => new PermissionRule(entry.ScopeType, entry.ScopeId, entry.Role));
+            var permissions = new ApiKeyWithPermissions(limits).RowsToStore(createdAt);
 
-            // A key with no permission row answers with its owner's full access, so a restricted key must never be stored
-            // without its rows. Postgres runs with a retrying execution strategy, which refuses a user-initiated
-            // transaction unless the whole unit of work is handed to it. SQLite's default strategy just invokes it.
+            // A limited key stored without its rows would be a full one. Postgres runs with a retrying execution strategy,
+            // which refuses a user-initiated transaction unless the whole unit of work is handed to it. SQLite's default
+            // strategy just invokes it.
             var strategy = context.Database.CreateExecutionStrategy();
             await strategy.ExecuteAsync(() => StoreKeyWithItsPermissionsAsync(apiKey, permissions));
 
@@ -81,7 +74,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             };
         }
 
-        private async Task StoreKeyWithItsPermissionsAsync(ApiKey apiKey, List<ApiKeyPermission> permissions)
+        private async Task StoreKeyWithItsPermissionsAsync(ApiKey apiKey, IReadOnlyList<ApiKeyPermission> permissions)
         {
             await using var transaction = await context.Database.BeginTransactionAsync();
 
@@ -112,7 +105,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             }
         }
 
-        private void ForgetWhatTheFailedCreateAdded(ApiKey apiKey, List<ApiKeyPermission> permissions)
+        private void ForgetWhatTheFailedCreateAdded(ApiKey apiKey, IReadOnlyList<ApiKeyPermission> permissions)
         {
             foreach (var permission in permissions)
             {

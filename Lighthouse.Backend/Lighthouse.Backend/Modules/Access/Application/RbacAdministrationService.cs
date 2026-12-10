@@ -22,9 +22,6 @@ namespace Lighthouse.Backend.Modules.Access.Application
         ILogger<RbacAdministrationService> logger,
         TimeProvider timeProvider) : IRbacAdministrationService
     {
-
-        private const string UserProfileString = "User profile";
-
         private const int AttemptsToRemoveUnitAssignments = 5;
 
         public async Task<RbacStatus> GetStatusAsync(CancellationToken cancellationToken = default)
@@ -496,35 +493,13 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
         public async Task<RbacOperationResult> GrantSystemAdminAsync(int userProfileId, CancellationToken cancellationToken = default)
         {
-            var userExists = await context.UserProfiles
-                .AnyAsync(p => p.Id == userProfileId, cancellationToken);
-
-            if (!userExists)
+            if (!await IsKnownAsync(userProfileId, cancellationToken))
             {
-                return RbacOperationResult.Failure(
-                    RbacOperationErrorCodes.UserNotFound,
-                    $"{UserProfileString} was not found.");
+                return UserNotFound();
             }
 
-            var existingPermission = await SystemAdminRows
-                .AnyAsync(p => p.UserProfileId == userProfileId, cancellationToken);
-
-            if (existingPermission)
-            {
-                return RbacOperationResult.Success();
-            }
-
-            context.UserPermissions.Add(new UserPermission
-            {
-                UserProfileId = userProfileId,
-                ScopeType = PermissionScopeType.System,
-                ScopeId = null,
-                Role = UserRole.SystemAdmin,
-                GrantedAt = timeProvider.GetUtcNow().UtcDateTime,
-            });
-
-            await context.SaveChangesAsync(cancellationToken);
-            return RbacOperationResult.Success();
+            var user = await GetUserWithPermissionsAsync(userProfileId, cancellationToken);
+            return await StoreAsync(user.GiveSystemAdmin(timeProvider.GetUtcNow().UtcDateTime), cancellationToken);
         }
 
         public async Task<RbacOperationResult> RevokeSystemAdminAsync(int userProfileId, CancellationToken cancellationToken = default)
@@ -535,13 +510,8 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 return removing;
             }
 
-            var systemAdminRowsOfTheUser = await SystemAdminRows
-                .Where(p => p.UserProfileId == userProfileId)
-                .ToListAsync(cancellationToken);
-
-            context.UserPermissions.RemoveRange(systemAdminRowsOfTheUser);
-            await context.SaveChangesAsync(cancellationToken);
-            return RbacOperationResult.Success();
+            var user = await GetUserWithPermissionsAsync(userProfileId, cancellationToken);
+            return await StoreAsync(user.TakeSystemAdmin(), cancellationToken);
         }
 
         public async Task<RbacOperationResult> DeleteUserAsync(int userProfileId, CancellationToken cancellationToken = default)
@@ -551,9 +521,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
             if (userProfile is null)
             {
-                return RbacOperationResult.Failure(
-                    RbacOperationErrorCodes.UserNotFound,
-                    $"{UserProfileString} was not found.");
+                return UserNotFound();
             }
 
             var removing = await AskLastSystemAdminPolicyToRemoveAsync(userProfileId, cancellationToken);
@@ -601,7 +569,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 return false;
             }
 
-            return await context.ApiKeyPermissions.AnyAsync(permission => permission.ApiKeyId == apiKeyId, cancellationToken);
+            return (await GetApiKeyWithPermissionsAsync(apiKeyId, cancellationToken)).IsLimited;
         }
 
         public async Task<bool> CanManageTeamMembershipAsync(ClaimsPrincipal principal, int teamId, CancellationToken cancellationToken = default)
@@ -700,134 +668,24 @@ namespace Lighthouse.Backend.Modules.Access.Application
             return users;
         }
 
-        public async Task<RbacOperationResult> SetTeamMemberRoleAsync(int userProfileId, int teamId, UserRole role, CancellationToken cancellationToken = default)
+        public Task<RbacOperationResult> SetTeamMemberRoleAsync(int userProfileId, int teamId, UserRole role, CancellationToken cancellationToken = default)
         {
-            if (!RoleInScope.TryForMember(UnitId.ForTeam(teamId), role, out _))
-            {
-                return RbacOperationResult.Failure(
-                    RbacOperationErrorCodes.InvalidRoleForScope,
-                    "Role is invalid for team scope.");
-            }
-
-            var userExists = await context.UserProfiles.AnyAsync(x => x.Id == userProfileId, cancellationToken);
-            if (!userExists)
-            {
-                return RbacOperationResult.Failure(
-                    RbacOperationErrorCodes.UserNotFound,
-                    $"{UserProfileString} was not found.");
-            }
-
-            var currentPermissions = await context.UserPermissions
-                .Where(x => x.UserProfileId == userProfileId
-                    && x.ScopeType == PermissionScopeType.Team
-                    && x.ScopeId == teamId
-                    && (x.Role == UserRole.TeamAdmin || x.Role == UserRole.Viewer))
-                .ToListAsync(cancellationToken);
-
-            var permissionsToRemove = currentPermissions.Where(x => x.Role != role).ToList();
-            if (permissionsToRemove.Count > 0)
-            {
-                context.UserPermissions.RemoveRange(permissionsToRemove);
-            }
-
-            if (!currentPermissions.Any(x => x.Role == role))
-            {
-                context.UserPermissions.Add(new UserPermission
-                {
-                    UserProfileId = userProfileId,
-                    ScopeType = PermissionScopeType.Team,
-                    ScopeId = teamId,
-                    Role = role,
-                    GrantedAt = timeProvider.GetUtcNow().UtcDateTime,
-                });
-            }
-
-            await context.SaveChangesAsync(cancellationToken);
-            return RbacOperationResult.Success();
+            return SetMemberRoleAsync(userProfileId, UnitId.ForTeam(teamId), role, "Role is invalid for team scope.", cancellationToken);
         }
 
-        public async Task<RbacOperationResult> SetPortfolioMemberRoleAsync(int userProfileId, int portfolioId, UserRole role, CancellationToken cancellationToken = default)
+        public Task<RbacOperationResult> SetPortfolioMemberRoleAsync(int userProfileId, int portfolioId, UserRole role, CancellationToken cancellationToken = default)
         {
-            if (!RoleInScope.TryForMember(UnitId.ForPortfolio(portfolioId), role, out _))
-            {
-                return RbacOperationResult.Failure(
-                    RbacOperationErrorCodes.InvalidRoleForScope,
-                    "Role is invalid for portfolio scope.");
-            }
-
-            var userExists = await context.UserProfiles.AnyAsync(x => x.Id == userProfileId, cancellationToken);
-            if (!userExists)
-            {
-                return RbacOperationResult.Failure(
-                    RbacOperationErrorCodes.UserNotFound,
-                    $"{UserProfileString} was not found.");
-            }
-
-            var currentPermissions = await context.UserPermissions
-                .Where(x => x.UserProfileId == userProfileId
-                    && x.ScopeType == PermissionScopeType.Portfolio
-                    && x.ScopeId == portfolioId
-                    && (x.Role == UserRole.PortfolioAdmin || x.Role == UserRole.Viewer))
-                .ToListAsync(cancellationToken);
-
-            var permissionsToRemove = currentPermissions.Where(x => x.Role != role).ToList();
-            if (permissionsToRemove.Count > 0)
-            {
-                context.UserPermissions.RemoveRange(permissionsToRemove);
-            }
-
-            if (!currentPermissions.Any(x => x.Role == role))
-            {
-                context.UserPermissions.Add(new UserPermission
-                {
-                    UserProfileId = userProfileId,
-                    ScopeType = PermissionScopeType.Portfolio,
-                    ScopeId = portfolioId,
-                    Role = role,
-                    GrantedAt = timeProvider.GetUtcNow().UtcDateTime,
-                });
-            }
-
-            await context.SaveChangesAsync(cancellationToken);
-            return RbacOperationResult.Success();
+            return SetMemberRoleAsync(userProfileId, UnitId.ForPortfolio(portfolioId), role, "Role is invalid for portfolio scope.", cancellationToken);
         }
 
-        public async Task<RbacOperationResult> RemoveTeamMemberAsync(int userProfileId, int teamId, CancellationToken cancellationToken = default)
+        public Task<RbacOperationResult> RemoveTeamMemberAsync(int userProfileId, int teamId, CancellationToken cancellationToken = default)
         {
-            var memberships = await context.UserPermissions
-                .Where(x => x.UserProfileId == userProfileId
-                    && x.ScopeType == PermissionScopeType.Team
-                    && x.ScopeId == teamId
-                    && (x.Role == UserRole.TeamAdmin || x.Role == UserRole.Viewer))
-                .ToListAsync(cancellationToken);
-
-            if (memberships.Count == 0)
-            {
-                return RbacOperationResult.Success();
-            }
-
-            context.UserPermissions.RemoveRange(memberships);
-            await context.SaveChangesAsync(cancellationToken);
-            return RbacOperationResult.Success();
+            return RemoveMemberAsync(userProfileId, UnitId.ForTeam(teamId), cancellationToken);
         }
 
-        public async Task<RbacOperationResult> RemovePortfolioMemberAsync(int userProfileId, int portfolioId, CancellationToken cancellationToken = default)
+        public Task<RbacOperationResult> RemovePortfolioMemberAsync(int userProfileId, int portfolioId, CancellationToken cancellationToken = default)
         {
-            var memberships = await context.UserPermissions
-                .Where(x => x.UserProfileId == userProfileId
-                    && x.ScopeType == PermissionScopeType.Portfolio
-                    && x.ScopeId == portfolioId
-                    && (x.Role == UserRole.PortfolioAdmin || x.Role == UserRole.Viewer))
-                .ToListAsync(cancellationToken);
-
-            if (memberships.Count == 0)
-            {
-                return RbacOperationResult.Success();
-            }
-
-            context.UserPermissions.RemoveRange(memberships);
-            await context.SaveChangesAsync(cancellationToken);
-            return RbacOperationResult.Success();
+            return RemoveMemberAsync(userProfileId, UnitId.ForPortfolio(portfolioId), cancellationToken);
         }
 
         public async Task<RbacOperationResult> RemoveUnitAssignmentsAsync(PermissionScopeType scopeType, int scopeId, CancellationToken cancellationToken = default)
@@ -1173,9 +1031,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
         /// owner covers: a row counts only when the owner's role on that unit gives at least the
         /// row's role there (SystemAdmin reaches every scope; TeamAdmin on a Team and PortfolioAdmin
         /// on a Portfolio cover their unit; Viewer covers only Viewer; a role that does not belong to
-        /// that kind of unit covers nothing). When the API key has zero
-        /// <see cref="ApiKeyPermission"/> rows, the owner's access is returned unchanged
-        /// (backwards-compatibility for legacy keys issued before per-key scoping).
+        /// that kind of unit covers nothing).
         /// </summary>
         private async Task<EffectiveAccess> GetEffectiveAccessAsync(
             ClaimsPrincipal principal,
@@ -1189,17 +1045,8 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 return ownerAccess;
             }
 
-            var apiKeyPermissions = await context.ApiKeyPermissions
-                .Where(permission => permission.ApiKeyId == apiKeyId)
-                .Select(permission => new PermissionRule(permission.ScopeType, permission.ScopeId, permission.Role))
-                .ToListAsync(cancellationToken);
-
-            if (apiKeyPermissions.Count == 0)
-            {
-                return ownerAccess;
-            }
-
-            return ownerAccess.LimitedTo(apiKeyPermissions);
+            var apiKey = await GetApiKeyWithPermissionsAsync(apiKeyId, cancellationToken);
+            return apiKey.AccessOutOf(ownerAccess);
         }
 
         private async Task<EffectiveAccess> GetOwnerEffectiveAccessAsync(
@@ -1352,6 +1199,72 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 .ToListAsync(cancellationToken);
 
             return new GroupRuleUniquenessPolicy(rulesOfTheGroup);
+        }
+
+        private Task<bool> IsKnownAsync(int userProfileId, CancellationToken cancellationToken)
+        {
+            return context.UserProfiles.AnyAsync(profile => profile.Id == userProfileId, cancellationToken);
+        }
+
+        private static RbacOperationResult UserNotFound()
+        {
+            return RbacOperationResult.Failure(
+                RbacOperationErrorCodes.UserNotFound,
+                "User profile was not found.");
+        }
+
+        private async Task<RbacOperationResult> SetMemberRoleAsync(
+            int userProfileId,
+            UnitId unit,
+            UserRole role,
+            string refusalOfTheRole,
+            CancellationToken cancellationToken)
+        {
+            if (!RoleInScope.TryForMember(unit, role, out _))
+            {
+                return RbacOperationResult.Failure(RbacOperationErrorCodes.InvalidRoleForScope, refusalOfTheRole);
+            }
+
+            if (!await IsKnownAsync(userProfileId, cancellationToken))
+            {
+                return UserNotFound();
+            }
+
+            var user = await GetUserWithPermissionsAsync(userProfileId, cancellationToken);
+            return await StoreAsync(user.SetRoleOn(unit, role, timeProvider.GetUtcNow().UtcDateTime), cancellationToken);
+        }
+
+        private async Task<RbacOperationResult> RemoveMemberAsync(int userProfileId, UnitId unit, CancellationToken cancellationToken)
+        {
+            var user = await GetUserWithPermissionsAsync(userProfileId, cancellationToken);
+            return await StoreAsync(user.Leave(unit), cancellationToken);
+        }
+
+        private async Task<UserWithPermissions> GetUserWithPermissionsAsync(int userProfileId, CancellationToken cancellationToken)
+        {
+            var rowsOfTheUser = await context.UserPermissions
+                .Where(permission => permission.UserProfileId == userProfileId)
+                .ToListAsync(cancellationToken);
+
+            return new UserWithPermissions(userProfileId, rowsOfTheUser);
+        }
+
+        private async Task<RbacOperationResult> StoreAsync(PermissionRowChange change, CancellationToken cancellationToken)
+        {
+            context.UserPermissions.RemoveRange(change.RowsToRemove);
+            context.UserPermissions.AddRange(change.RowsToAdd);
+            await context.SaveChangesAsync(cancellationToken);
+            return RbacOperationResult.Success();
+        }
+
+        private async Task<ApiKeyWithPermissions> GetApiKeyWithPermissionsAsync(int apiKeyId, CancellationToken cancellationToken)
+        {
+            var rowsOfTheKey = await context.ApiKeyPermissions
+                .Where(permission => permission.ApiKeyId == apiKeyId)
+                .Select(permission => new PermissionRule(permission.ScopeType, permission.ScopeId, permission.Role))
+                .ToListAsync(cancellationToken);
+
+            return new ApiKeyWithPermissions(rowsOfTheKey);
         }
 
         private IQueryable<UserPermission> SystemAdminRows => context.UserPermissions

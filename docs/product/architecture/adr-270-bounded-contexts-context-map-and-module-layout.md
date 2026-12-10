@@ -425,7 +425,7 @@ newcomer and on a stale entry, and only shrinks (ADR-268). The rules live in
 
 | Rule | What it allows | Baseline (outside types, or edges) |
 |---|---|---|
-| R-A1, layers | Every listed Access type lives in its layer, and none is left in the old `Services` Auth and Authorization namespaces | `Domain` 8 types (4 from `Services`, 4 from `Models`), `Application` 16, `Adapters.Http` 8 |
+| R-A1, layers | Every listed Access type lives in its layer, and none is left in the old `Services` Auth and Authorization namespaces | `Domain` 17 types (4 from `Models`; the rest include the access rules of Story 6787), `Application` 16, `Adapters.Http` 8 |
 | R-A2, Domain outbound | Access's `Domain` depends only on the kernel and the .NET base library | empty |
 | R-A3, Domain inbound | `API` and the composition root (legal), plus the list | 1: `FeatureListService` (`FeatureReadability`) |
 | R-A4, Application inbound | `API` and the composition root (legal), plus the list | 6: `FeatureDependencyRendering` (Work Items), `FeatureListActiveWork`, `FeatureListService`, `VoterIdentityResolver` (Refinement), `UsageDataInstanceProperties`, and `ApiKeyOwnerReconciliationSeeder` (added by Story 6735 when it started reading user profiles through Access's `IUserProfileReader`; it leaves the list when the seeder moves into Access). The report commands and queries and the usage-data consent service, expected from the design, do not reach Access |
@@ -945,8 +945,8 @@ the maintainer). The refresh process itself is still called sync.
 | Applies to | The part of a rule that says which units it covers. "All Teams and Portfolios" is its first and only value, so another could be added without changing the read check | `PermissionScopeType`, `AppliesTo` | |
 | Licence | Whether Premium is available and how many units are allowed | `License*` (American spelling in code) | |
 | Refinement settings | A leaf unit's refinement days, cadence, refinement states, readiness votes and need band, as one value object the leaf unit holds | `RefinementSettings` on `Team`, checked by `RefinementSettingsValidator` in `API/Helpers` | **Target (ADR-291)**: refuses an invalid value when built |
-| Role in scope | A role together with the scope it applies to: organisation-wide or one unit's id. A role that is not valid for its scope cannot be built | Checks in `RbacAdministrationService` | **Target (ADR-291)**: `RoleInScope`; level-neutral, so a unit on a level replaces Team or Portfolio inside it |
-| Last System Admin | The last System Admin can never be removed, and the first can be bootstrapped only while none exists. A rule across all users, so a named policy; the store keeps the final word on races | Checks in `RbacAdministrationService` | **Target (ADR-291)**: `LastSystemAdminPolicy` |
+| Role in scope | A role together with the scope it applies to: organisation-wide, all units or one unit's id. A role that is not valid for its scope cannot be built | `RoleInScope` | Level-neutral, so a unit on a level replaces Team or Portfolio inside it |
+| Last System Admin | The last System Admin can never be removed, and the first can be bootstrapped only while none exists. A rule across all users, so a named policy | `LastSystemAdminPolicy`, `BootstrapPolicy` | Asked when the role is taken away and when the user is removed, one request at a time |
 
 ### Context contract
 

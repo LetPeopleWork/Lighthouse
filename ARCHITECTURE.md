@@ -183,6 +183,7 @@ graph TD
   - its unit tests sit under `Lighthouse.Backend.Tests/Modules/Promises/{Application, Application/Policies}`, and `PromisesUnitTestPlacementTest` names the 22 files that stay in `Services` with their owners.
 - **Access module rules** (same reading and list convention; `AccessModuleBoundariesArchUnitTest`, Story 6363):
   - every listed Access type lives in its layer, and none is left in the old `Services` Auth and Authorization namespaces;
+  - its `Domain` holds the access rules: which role fits where (`RoleInScope`), the System Admin and group rule policies, and what the rows of a person or an API key allow (`UserWithPermissions`, `ApiKeyWithPermissions`);
   - its `Domain` depends only on the kernel (`Models`) and the .NET base library, and outside types reach it only from `API`, the composition root and 1 listed type (`FeatureListService`);
   - outside types reach its `Application` only from `API`, the composition root and 5 listed types (the Feature list and its active-work read, Work Items' dependency rendering, the voter identity resolver, the usage-data instance properties), and its `Adapters.Http` only from `API` and the composition root;
   - its `Application` depends on no `API` or module `Adapters` type, Licensing's `Application` is a legal target, and it reaches the platform, the data layer and EF Core only along 21 listed edges (the API key, embed session and generic repositories, the platform service, and the database context that three services use directly);
