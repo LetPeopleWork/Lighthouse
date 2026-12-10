@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain
         /// Makes <paramref name="next"/> the Portfolio's Features, writing the join rows from the Feature side:
         /// a Feature it no longer holds drops the Portfolio, a new one gains it.
         /// </summary>
-        public PortfolioFeatures Replace(IEnumerable<Feature> next)
+        public void Replace(IEnumerable<Feature> next)
         {
             var nextList = next.ToList();
             foreach (var dropped in features.Where(held => !nextList.Contains(held)))
@@ -34,8 +34,6 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain
             {
                 kept.IsHeldBy(portfolio);
             }
-
-            return new PortfolioFeatures(portfolio, nextList);
         }
     }
 }
