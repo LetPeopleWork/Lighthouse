@@ -391,7 +391,9 @@ Two rules keep the ownership true, both read from the compiled code and the EF m
   exception fails the build; a fixed one must leave its list.
 - **No entity navigates into another context's entity.** It refers to it by id instead. Today's navigations that
   still cross a context boundary are listed as a baseline that may only shrink. `Team` no longer reaches its Work
-  Items: the refresh log counts them through the Work Items port `ITrackedWorkItemCount`.
+  Items: the refresh log counts them through the Work Items port `ITrackedWorkItemCount`. `Portfolio` no longer reaches
+  its Features: readers ask Work Items (`FeaturesOfPortfolio`), which also holds the rules over them
+  (`PortfolioFeatures`). A Feature's work holds only its Team's id; names come from `IUnitReader`.
 
 Neither rule sees raw SQL, or a method on another context's entity that changes that entity's own fields.
 
