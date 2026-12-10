@@ -61,7 +61,8 @@
 "B": 1,
 "C": 1,
 "D": 6,
-"F": 208,
+"E": 6,
+"F": 220,
 "K": 10,
 "L": 4,
 "P": 6,
@@ -6442,6 +6443,64 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"lacuna": "F210",
+"promises": [
+"P1"
+],
+"text": "F209"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"lacuna": "F212",
+"promises": [
+"P2"
+],
+"text": "F211"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"lacuna": "F214",
+"promises": [
+"P3"
+],
+"text": "F213"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"lacuna": "F216",
+"promises": [
+"P4"
+],
+"text": "F215"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"lacuna": "F218",
+"promises": [
+"P5"
+],
+"text": "F217"
+},
+{
+"blocking": "yes",
+"id": "E6",
+"lacuna": "F220",
+"promises": [
+"P6"
+],
+"text": "F219"
+}
+]
+},
 "facts": {
 "F1": "Story 6384 S10 feature C: a Team or Portfolio refers to its tracker connection by id only; a unit on its connection is handed to the connectors and answers inherited settings, as cut in docs/feature/story-6384-s10-data-ownership/design/feature-b-recut.md (C1 to C3)",
 "F10": "Other navigations stay: WorkItem.Team, Feature.Portfolios, LeafCapacity.Team and DefaultSizeGuess.Portfolio wait for Epic 6455; Delivery.Features and Delivery.Portfolio go to Story 6785. Also out: any schema change, migration, API route, DTO shape or response change, change to foreign keys or cascades, new domain event, any layering of settings (Epic 6349), and the demo or UI surfaces.",
@@ -6565,8 +6624,20 @@
 "F206": "Both refreshes read Teams, Portfolios and connections the same number of times, and the default size goes to exactly the Features without Work Items, as today",
 "F207": "A Team refresh stays as quick with many Features as with one, and gives the same Features their default size",
 "F208": "The refresh reads a fixed number more per round; the number per round is pinned in S3",
+"F209": "A Team or Portfolio still shows and saves its tracker connection exactly as before, with nothing visibly depending on a direct unit-to-connection link; the connection is found by its id.",
 "F21": "The five trackers (Jira, Azure DevOps, Linear, ServiceNow, CSV) and the refresh of a Team, a Portfolio and the forecast fetch and behave exactly as today: the connectors receive the unit together with its connection, and the connection handed to a refresh is the tracked one from the same scope, so what the Jira refresh adds to it is still saved.",
+"F210": "Oracle sees structure (navigation gone, list entries removed); it does not show that a unit with a deleted/missing connection or a changed connection id behaves sensibly for the user.",
+"F211": "For each of Jira, Azure DevOps, Linear, ServiceNow and CSV, refreshing a Team, a Portfolio and the forecast fetches the same items and produces the same results as today; a Jira refresh still saves what it adds to the connection.",
+"F212": "Oracle does not see live trackers or each of the five trackers in each of three refresh paths; same-scope tracking is only observable through the saved result.",
+"F213": "Every inherited setting (estimation, parent sources, size field and others) reads the same value for a unit as before, and a unit's own value and the own-or-inherited choice are kept; a unit with no own value shows the connection's.",
+"F214": "Oracle does not see every setting on every tracker, nor that connectors never see defaults; compile-time forgetting-the-connection is not user-observable and goes to candidate review.",
+"F215": "After a user edits and saves a connection, exactly the units whose fetch the edit changes are refreshed, and none whose fetch is unchanged.",
+"F216": "Oracle does not see an edit that changes several settings at once or a unit using the connection with an own override that masks the edit.",
+"F217": "Refreshes, saving settings, the metrics page and the Feature child-items list do not do more reads as rows or items grow, and the stated counts are not exceeded.",
+"F218": "Counts show one sample size; growth with many rows is not observed, and pages with many rows may still be slow for the user.",
+"F219": "A user or client sees no change: same API routes, response shapes, snapshot values and events, no database schema change on either provider, and no loosened rule or baseline list.",
 "F22": "Host coordinator correction, 2026-12-10",
+"F220": "Finite observations cannot show absence of every changed route or value; schema and baseline-list absence is architectural and goes to candidate review.",
 "F23": "The fifth tracker is CSV, not GitHub; GitHub only serves release checks.",
 "F24": "Reads do not grow per row or per item. Unit and connection reads per round, from the re-cut: Team refresh 36+4N before, 13+N after (at most one read per connection for a Feature default size); Portfolio refresh 36 to 13; forecast round 7 to 5 (one connection read); saving a Team or Portfolio settings 12 before, never more than 12 after; metrics page with estimates 4 to 5 (the estimate lookup runs once per row without a read per row); a Feature child items list reads at most once per distinct Team or connection, never one per item.",
 "F25": "Since feature B the child-items route reads each distinct Team once, so the old row was out of date.",

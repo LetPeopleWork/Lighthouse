@@ -245,6 +245,118 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A Team or Portfolio still shows and saves its tracker connection exactly as before, with nothing visibly depending on a direct unit-to-connection link; the connection is found by its id.
+</code></pre>
+
+<pre><code>Oracle sees structure (navigation gone, list entries removed); it does not show that a unit with a deleted/missing connection or a changed connection id behaves sensibly for the user.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>For each of Jira, Azure DevOps, Linear, ServiceNow and CSV, refreshing a Team, a Portfolio and the forecast fetches the same items and produces the same results as today; a Jira refresh still saves what it adds to the connection.
+</code></pre>
+
+<pre><code>Oracle does not see live trackers or each of the five trackers in each of three refresh paths; same-scope tracking is only observable through the saved result.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>Every inherited setting (estimation, parent sources, size field and others) reads the same value for a unit as before, and a unit&#x27;s own value and the own-or-inherited choice are kept; a unit with no own value shows the connection&#x27;s.
+</code></pre>
+
+<pre><code>Oracle does not see every setting on every tracker, nor that connectors never see defaults; compile-time forgetting-the-connection is not user-observable and goes to candidate review.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>After a user edits and saves a connection, exactly the units whose fetch the edit changes are refreshed, and none whose fetch is unchanged.
+</code></pre>
+
+<pre><code>Oracle does not see an edit that changes several settings at once or a unit using the connection with an own override that masks the edit.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>Refreshes, saving settings, the metrics page and the Feature child-items list do not do more reads as rows or items grow, and the stated counts are not exceeded.
+</code></pre>
+
+<pre><code>Counts show one sample size; growth with many rows is not observed, and pages with many rows may still be slow for the user.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>A user or client sees no change: same API routes, response shapes, snapshot values and events, no database schema change on either provider, and no loosened rule or baseline list.
+</code></pre>
+
+<pre><code>Finite observations cannot show absence of every changed route or value; schema and baseline-list absence is architectural and goes to candidate review.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>
