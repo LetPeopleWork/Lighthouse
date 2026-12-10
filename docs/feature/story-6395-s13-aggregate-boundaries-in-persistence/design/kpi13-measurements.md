@@ -157,6 +157,13 @@ than after feature A. The refresh loaded the whole Portfolio's Features again fo
 size, 26 loads per refresh. The fix is in `7df114464`, with a test. The value tests and the architecture tests could
 not see it: the values were right and no type was out of place. The numbers above are from after the fix.
 
+The whole-candidate review then found the same kind of cost in the forecast round: it read every Team, each with its
+connection, three times. `cfe39a64d` reads them once. The numbers above are from before that fix.
+
+One cost is accepted. A Portfolio refresh reads the Portfolio's Features about five times, plus once per kind of
+Delivery source, where the loaded Portfolio used to carry them. The number does not grow with the number of Features.
+It was not measured: the runs above refresh a Team.
+
 ### Overlap: refresh and forecast round together, 10 runs
 
 | Measure | Result |
