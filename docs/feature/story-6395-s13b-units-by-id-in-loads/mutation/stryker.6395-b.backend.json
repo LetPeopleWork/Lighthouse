@@ -1,0 +1,32 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/WorkItems/Domain/PortfolioFeatures.cs",
+      "**/Modules/OrganisationSetup/Contracts/UnitNames.cs",
+      "**/Models/Feature.cs",
+      "**/API/FeatureDtoReadings.cs",
+      "**/Services/Implementation/Repositories/FeatureRepository.cs",
+      "**/Services/Implementation/Repositories/TeamRepository.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~Tests.Models|FullyQualifiedName~Tests.Modules.WorkItems|FullyQualifiedName~Tests.Modules.OrganisationSetup|FullyQualifiedName~Tests.API.DTO|FullyQualifiedName~Services.Implementation.Repositories|FullyQualifiedName~FeatureListServiceTest|FullyQualifiedName~PortfolioUpdaterTest)&FullyQualifiedName!~Tests.Acceptance&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
