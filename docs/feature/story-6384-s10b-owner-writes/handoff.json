@@ -3,7 +3,8 @@
 "B": 1,
 "C": 1,
 "D": 4,
-"F": 189,
+"E": 7,
+"F": 203,
 "K": 10,
 "L": 4,
 "P": 6,
@@ -6050,6 +6051,67 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F191",
+"promises": [
+"P1"
+],
+"text": "F190"
+},
+{
+"id": "E2",
+"lacuna": "F193",
+"promises": [
+"P2"
+],
+"text": "F192"
+},
+{
+"blocking": "no",
+"id": "E3",
+"lacuna": "F195",
+"promises": [
+"P3"
+],
+"text": "F194"
+},
+{
+"id": "E4",
+"lacuna": "F197",
+"promises": [
+"P4"
+],
+"text": "F196"
+},
+{
+"id": "E5",
+"lacuna": "F199",
+"promises": [
+"P5"
+],
+"text": "F198"
+},
+{
+"id": "E6",
+"lacuna": "F201",
+"promises": [
+"P5"
+],
+"text": "F200"
+},
+{
+"id": "E7",
+"lacuna": "F203",
+"promises": [
+"P6"
+],
+"text": "F202"
+}
+]
+},
 "facts": {
 "F1": "Story 6384 S10 feature B: the writes that Work Items owns move to Work Items, and inner code takes a unit's connection as a parameter, as cut in design/feature-b-recut.md (B1 to B4)",
 "F100": "a setter call outside the helper",
@@ -6147,8 +6209,22 @@
 "F188": "FeaturesController.cs holds one type, so nothing moves.",
 "F189": "No dependency, boundary or ownership changes: the controller already asks the unit reader.",
 "F19": "The maintainer opens the CI result after each slice and sees the ownership baseline list shrink, the behaviour tests unchanged and, for slices that change a load, the read-counting tests green.",
+"F190": "A maintainer reordering Features sees only the moved places change, saved all-or-nothing (retried on a Postgres conflict); the CI seeder fills ranks only where empty and never overwrites an existing order.",
+"F191": "Oracle does not see the user's data: an existing manual order or a partial failure could still be altered, and the 13-line writer list shrinking says nothing about behaviour.",
+"F192": "The demo's blocked history is still present and dated before the snapshots; deleting a Team still removes that Team's Feature work, with no other data removed.",
+"F193": "Oracle does not see which other rows a Team delete touches, or demo data ordering beyond samples.",
+"F194": "Test suites that put a Team or Portfolio on a connection keep their meaning and results: same tests, same pass/fail outcomes as before the helper.",
+"F195": "A pass count cannot show a test still checks what it checked; assertions may have been weakened.",
+"F196": "Write-back, delivery sources and rules, forecast filter, blocked and stage rules, connection health and the one-CSV-Team licence check give the same results as before, with no added database read per row or item.",
+"F197": "Oracle sees results, not the count of database reads or whether the same loaded object is used.",
+"F198": "For S1 to S4, API routes, DTO shapes, responses, database schema (pending-model-changes check green), events, snapshot values, manual Feature order, demo data and Team deletion are unchanged from today; no rule or baseline list is loosened.",
+"F199": "Unobserved routes or baselines could drift; absence of loosened rules is not visible from sampled responses.",
 "F2": "Work Items alone writes the manual Feature order, the demo's blocked history and Feature work; the tests and inner readers no longer depend on a unit holding its connection",
 "F20": "Not supplied",
+"F200": "S5 is the only visible change: Feature child-item estimates for a Team inheriting its estimation field; every other estimate is unchanged.",
+"F201": "Oracle may not probe other Team estimation setups for unintended change.",
+"F202": "GET /features/{id}/workitems shows each item's estimate when its Team inherits the estimation field from the connection, equal to the estimate the Team's own metrics show; items of Teams with their own field or none show what they showed before.",
+"F203": "Oracle may cover one inheritance case; mismatch with metrics or other setups could go unseen.",
 "F21": "The two Feature-order writers no longer touch the database from set-up: the ranking service and the rank seeder go through Work Items' port, set-up's baseline list for such writers is empty, and reordering and seeding behave as before, in one transaction with the retry.",
 "F22": "One port, two writers move to Work Items",
 "F23": "The demo's blocked history is written by Work Items, still before the snapshots, and the Team repository no longer deletes Feature work itself; deleting a Team still leaves no Feature work behind. The writer list shrinks by three entries.",

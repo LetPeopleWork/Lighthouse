@@ -160,6 +160,136 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A maintainer reordering Features sees only the moved places change, saved all-or-nothing (retried on a Postgres conflict); the CI seeder fills ranks only where empty and never overwrites an existing order.
+</code></pre>
+
+<pre><code>Oracle does not see the user&#x27;s data: an existing manual order or a partial failure could still be altered, and the 13-line writer list shrinking says nothing about behaviour.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>The demo&#x27;s blocked history is still present and dated before the snapshots; deleting a Team still removes that Team&#x27;s Feature work, with no other data removed.
+</code></pre>
+
+<pre><code>Oracle does not see which other rows a Team delete touches, or demo data ordering beyond samples.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>Test suites that put a Team or Portfolio on a connection keep their meaning and results: same tests, same pass/fail outcomes as before the helper.
+</code></pre>
+
+<pre><code>A pass count cannot show a test still checks what it checked; assertions may have been weakened.
+</code></pre>
+
+<p>no</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>Write-back, delivery sources and rules, forecast filter, blocked and stage rules, connection health and the one-CSV-Team licence check give the same results as before, with no added database read per row or item.
+</code></pre>
+
+<pre><code>Oracle sees results, not the count of database reads or whether the same loaded object is used.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>For S1 to S4, API routes, DTO shapes, responses, database schema (pending-model-changes check green), events, snapshot values, manual Feature order, demo data and Team deletion are unchanged from today; no rule or baseline list is loosened.
+</code></pre>
+
+<pre><code>Unobserved routes or baselines could drift; absence of loosened rules is not visible from sampled responses.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>S5 is the only visible change: Feature child-item estimates for a Team inheriting its estimation field; every other estimate is unchanged.
+</code></pre>
+
+<pre><code>Oracle may not probe other Team estimation setups for unintended change.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>GET /features/{id}/workitems shows each item&#x27;s estimate when its Team inherits the estimation field from the connection, equal to the estimate the Team&#x27;s own metrics show; items of Teams with their own field or none show what they showed before.
+</code></pre>
+
+<pre><code>Oracle may cover one inheritance case; mismatch with metrics or other setups could go unseen.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>
