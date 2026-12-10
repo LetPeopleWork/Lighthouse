@@ -246,7 +246,7 @@ namespace Lighthouse.Backend.Tests.Architecture.MadeUpInnerCode
 
     internal sealed class SetsTheConnectionOnly
     {
-        public void Put(Team team, WorkTrackingSystemConnection connection) => team.WorkTrackingSystemConnection = connection;
+        public void Put(IWorkTrackingSystemOptionsOwner owner, WorkTrackingSystemConnection connection) => owner.WorkTrackingSystemConnection = connection;
     }
 
     internal sealed class ReadsOnlyTheConnectionId

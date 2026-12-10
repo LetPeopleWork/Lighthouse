@@ -6,10 +6,10 @@ namespace Lighthouse.Backend.Modules.Promises.Application
 {
     public interface IDeliveryRuleService
     {
-        WorkItemRuleSchema GetRuleSchema(Portfolio portfolio);
+        WorkItemRuleSchema GetRuleSchema(WorkTrackingSystemConnection connection);
 
         IEnumerable<Feature> GetMatchingFeaturesForRuleset(WorkItemRuleSet ruleSet, IEnumerable<Feature> features);
 
-        void RecomputeRuleBasedDeliveries(Portfolio portfolio, RecordableDeliveries deliveries);
+        void RecomputeRuleBasedDeliveries(Portfolio portfolio, WorkTrackingSystemConnection connection, RecordableDeliveries deliveries);
     }
 }

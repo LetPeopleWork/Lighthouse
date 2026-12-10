@@ -400,6 +400,7 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Id = 1,
                 Name = "CSV",
+                WorkTrackingSystemConnectionId = csvWorkTrackingConnection.Id,
                 StoredOn = csvWorkTrackingConnection
             };
 

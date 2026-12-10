@@ -322,22 +322,20 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
         /// <summary>
         /// Staging dates needs the forecasts as they are stored now, histograms and all, so the write-back asks the forecast port for them here, after
         /// the round saved, and only for a Portfolio whose connection maps a forecast to a field the licence lets
-        /// us write. The mappings are read from the connection itself: the Portfolio this round carries is read
-        /// without them, and without forecasts, so resolving against it would stage nothing. The updates come back
+        /// us write. The mappings are read from the connection itself, which this looks up by the id on the Portfolio: the Portfolio this round carries is read
+        /// without them, so resolving against its own connection would stage nothing. The updates come back
         /// with that same connection, so a round never replaces a connection that carries its mappings with one that does not.
         /// </summary>
         private static async Task<(WorkTrackingSystemConnection Connection, IReadOnlyList<WriteBackFieldUpdate> Updates)> ReadAndResolveTheForecastWriteBack(Portfolio portfolio, IServiceProvider serviceProvider)
         {
-            var connection = serviceProvider.GetRequiredService<IConnectionReader>().Find(portfolio.WorkTrackingSystemConnection.Id);
+            var connection = serviceProvider.GetRequiredService<IConnectionReader>().Find(portfolio.WorkTrackingSystemConnectionId);
 
             if (connection is null || !MapsAForecast(connection) || !serviceProvider.GetRequiredService<ILicenseService>().CanUsePremiumFeatures())
             {
                 return (portfolio.WorkTrackingSystemConnection, []);
             }
 
-            var withItsFeatures = new Portfolio { Id = portfolio.Id, Name = portfolio.Name, WorkTrackingSystemConnection = connection };
-
-            return (connection, await serviceProvider.GetRequiredService<IWriteBackTriggerService>().ResolveForecastWriteBackForPortfolio(withItsFeatures, serviceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfPortfolio(portfolio.Id)));
+            return (connection, await serviceProvider.GetRequiredService<IWriteBackTriggerService>().ResolveForecastWriteBackForPortfolio(portfolio, connection, serviceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfPortfolio(portfolio.Id)));
         }
 
         private static bool MapsAForecast(WorkTrackingSystemConnection connection)

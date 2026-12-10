@@ -59,7 +59,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
 
             await subject.HandleAsync(new PortfolioForecastsUpdated(ThePortfolio), CancellationToken.None);
 
-            publishingServiceMock.Verify(service => service.PublishForPortfolio(portfolio, deliveries), Times.Once);
+            publishingServiceMock.Verify(service => service.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, deliveries), Times.Once);
         }
 
         /// <summary>
@@ -75,7 +75,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             GivenTheRecordableDeliveries();
             var whatHappenedInWhichOrder = new List<string>();
             publishingServiceMock
-                .Setup(service => service.PublishForPortfolio(It.IsAny<Portfolio>(), It.IsAny<RecordableDeliveries>()))
+                .Setup(service => service.PublishForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<RecordableDeliveries>()))
                 .Callback(() => whatHappenedInWhichOrder.Add("published"))
                 .Returns(Task.CompletedTask);
             deliveryRepositoryMock
@@ -136,7 +136,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
 
             unitReaderMock.Verify(repository => repository.FindPortfolio(It.IsAny<int>()), Times.Never);
             publishingServiceMock.Verify(
-                service => service.PublishForPortfolio(It.IsAny<Portfolio>(), It.IsAny<RecordableDeliveries>()),
+                service => service.PublishForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<RecordableDeliveries>()),
                 Times.Never);
         }
 
@@ -149,7 +149,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             await subject.HandleAsync(new PortfolioForecastsUpdated(ThePortfolio), CancellationToken.None);
 
             publishingServiceMock.Verify(
-                service => service.PublishForPortfolio(It.IsAny<Portfolio>(), It.IsAny<RecordableDeliveries>()),
+                service => service.PublishForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<RecordableDeliveries>()),
                 Times.Never);
         }
 
@@ -164,7 +164,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             GivenAPortfolio();
             GivenTheRecordableDeliveries();
             publishingServiceMock
-                .Setup(service => service.PublishForPortfolio(It.IsAny<Portfolio>(), It.IsAny<RecordableDeliveries>()))
+                .Setup(service => service.PublishForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<RecordableDeliveries>()))
                 .ThrowsAsync(new InvalidOperationException("the connection could not be resolved"));
 
             await Assert.DoesNotThrowAsync(() => subject.HandleAsync(new PortfolioForecastsUpdated(ThePortfolio), CancellationToken.None));

@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             AssertPublicMethodSignature(
                 methodName: "GetRuleSchema",
-                expectedParameterTypes: [typeof(Portfolio)],
+                expectedParameterTypes: [typeof(WorkTrackingSystemConnection)],
                 expectedReturnType: typeof(WorkItemRuleSchema));
         }
 
@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             AssertPublicMethodSignature(
                 methodName: "RecomputeRuleBasedDeliveries",
-                expectedParameterTypes: [typeof(Portfolio), typeof(RecordableDeliveries)],
+                expectedParameterTypes: [typeof(Portfolio), typeof(WorkTrackingSystemConnection), typeof(RecordableDeliveries)],
                 expectedReturnType: typeof(void));
         }
 

@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         /// </summary>
         private static readonly int[] ThePercentilesTheProductShows = [70, 85, 95];
 
-        public async Task PublishForPortfolio(Portfolio portfolio, RecordableDeliveries deliveries)
+        public async Task PublishForPortfolio(Portfolio portfolio, WorkTrackingSystemConnection connection, RecordableDeliveries deliveries)
         {
             ArgumentNullException.ThrowIfNull(portfolio);
             ArgumentNullException.ThrowIfNull(deliveries);
@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
                 return;
             }
 
-            if (PublisherBehind(portfolio) is not { } publisher)
+            if (PublisherBehind(portfolio, connection) is not { } publisher)
             {
                 return;
             }
@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
 
             foreach (var delivery in broadcasting)
             {
-                await PublishOne(portfolio, publisher, delivery, forecasts, today, blackoutPeriods);
+                await PublishOne(connection, publisher, delivery, forecasts, today, blackoutPeriods);
             }
         }
 
@@ -89,10 +89,8 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         /// reasons. This pass hangs off the forecast, which carries every number on the Portfolio, so
         /// letting that throw escape would lose all of them over one connection nobody can read.
         /// </summary>
-        private IDeliveryForecastPublisher? PublisherBehind(Portfolio portfolio)
+        private IDeliveryForecastPublisher? PublisherBehind(Portfolio portfolio, WorkTrackingSystemConnection connection)
         {
-            var connection = portfolio.WorkTrackingSystemConnection;
-
             try
             {
                 return workTrackingConnectorFactory.GetWorkTrackingConnector(connection.WorkTrackingSystem) is IDeliveryForecastPublisher publisher
@@ -117,7 +115,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         }
 
         private async Task PublishOne(
-            Portfolio portfolio,
+            WorkTrackingSystemConnection connection,
             IDeliveryForecastPublisher publisher,
             Delivery delivery,
             IReadOnlyDictionary<int, ItemForecast> forecasts,
@@ -137,7 +135,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
 
             var publication = new DeliveryForecastPublication(delivery.SourceKey!, delivery.SourceReference!, renderer.Render(block));
 
-            var result = await WriteWithoutTakingTheRoundDown(portfolio, publisher, delivery, publication);
+            var result = await WriteWithoutTakingTheRoundDown(connection, publisher, delivery, publication);
 
             if (result is null)
             {
@@ -179,14 +177,14 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         /// the absence of one.
         /// </summary>
         private async Task<DeliveryForecastPublishResult?> WriteWithoutTakingTheRoundDown(
-            Portfolio portfolio,
+            WorkTrackingSystemConnection connection,
             IDeliveryForecastPublisher publisher,
             Delivery delivery,
             DeliveryForecastPublication publication)
         {
             try
             {
-                return await publisher.PublishAsync(portfolio.WorkTrackingSystemConnection, publication);
+                return await publisher.PublishAsync(connection, publication);
             }
 #pragma warning disable CA1031 // a source that could not be written to costs its own Delivery this round and nothing else
             catch (Exception exception)

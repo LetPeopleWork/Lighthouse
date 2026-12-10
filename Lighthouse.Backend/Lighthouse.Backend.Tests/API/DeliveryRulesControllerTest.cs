@@ -76,7 +76,7 @@ namespace Lighthouse.Backend.Tests.API
             };
             
             unitReaderMock.Setup(r => r.FindPortfolio(1)).Returns(portfolio);
-            deliveryRuleServiceMock.Setup(s => s.GetRuleSchema(portfolio)).Returns(schema);
+            deliveryRuleServiceMock.Setup(s => s.GetRuleSchema(portfolio.WorkTrackingSystemConnection)).Returns(schema);
 
             var result = subject.GetSchema(1);
 

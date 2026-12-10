@@ -190,7 +190,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
             await subject.StartAsync(CancellationToken.None);
 
-            await WaitUntilVerified(() => writeBackTriggerServiceMock.Verify(x => x.ResolveWriteBackForTeam(team), Times.Once));
+            await WaitUntilVerified(() => writeBackTriggerServiceMock.Verify(x => x.ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection), Times.Once));
         }
 
         [Test]
@@ -455,7 +455,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
                     c => c.Stage(It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<IReadOnlyList<WriteBackFieldUpdate>>()),
                     Times.Never,
                     "Staging a write-back would carry the same unreadable credential out to the work tracking system on the flush.");
-                writeBackTriggerServiceMock.Verify(x => x.ResolveWriteBackForTeam(It.IsAny<Team>()), Times.Never);
+                writeBackTriggerServiceMock.Verify(x => x.ResolveWriteBackForTeam(It.IsAny<Team>(), It.IsAny<WorkTrackingSystemConnection>()), Times.Never);
             }
         }
 
@@ -612,7 +612,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
                 .Setup(x => x.UpdateTeamData(team))
                 .ReturnsAsync(SyncOutcome.FullSync(2) with { Findings = [ARelationTypeAsParentOverride] });
             writeBackTriggerServiceMock
-                .Setup(x => x.ResolveWriteBackForTeam(team))
+                .Setup(x => x.ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection))
                 .Throws(new InvalidOperationException("the write-back could not be resolved"));
 
             CreateSubject().TriggerUpdate(team.Id);

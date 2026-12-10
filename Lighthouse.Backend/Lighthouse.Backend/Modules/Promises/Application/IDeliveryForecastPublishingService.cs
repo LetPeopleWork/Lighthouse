@@ -14,6 +14,6 @@ namespace Lighthouse.Backend.Modules.Promises.Application
     /// </summary>
     public interface IDeliveryForecastPublishingService
     {
-        Task PublishForPortfolio(Portfolio portfolio, RecordableDeliveries deliveries);
+        Task PublishForPortfolio(Portfolio portfolio, WorkTrackingSystemConnection connection, RecordableDeliveries deliveries);
     }
 }

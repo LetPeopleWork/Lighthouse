@@ -32,7 +32,7 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
             var logs = LogsOn(team.Id, workItems);
             var readerKey = voterIdentityResolver.ReaderKeyFrom(presentedVoterKey);
             var readiness = team.RefinementSettings?.Readiness ?? new ReadinessSetting();
-            var stages = stageRuleMatcher.MatchFor(team, workItems);
+            var stages = stageRuleMatcher.MatchFor(team, team.WorkTrackingSystemConnection, workItems);
             var rows = workItems
                 .Select(item => RowFor(item, logs.GetValueOrDefault(item.ReferenceId, []), readerKey, readiness, stages))
                 .ToList();

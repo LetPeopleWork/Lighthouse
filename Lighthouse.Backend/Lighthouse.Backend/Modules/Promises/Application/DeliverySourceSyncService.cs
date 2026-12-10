@@ -10,7 +10,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         ILighthouseClock clock,
         ILogger<DeliverySourceSyncService> logger) : IDeliverySourceSyncService
     {
-        public async Task ResyncSourceBoundDeliveries(Portfolio portfolio, RecordableDeliveries deliveries)
+        public async Task ResyncSourceBoundDeliveries(Portfolio portfolio, WorkTrackingSystemConnection connection, RecordableDeliveries deliveries)
         {
             ArgumentNullException.ThrowIfNull(portfolio);
             ArgumentNullException.ThrowIfNull(deliveries);
@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
 
             foreach (var onOneSource in followingASource.GroupBy(delivery => delivery.SourceKey!))
             {
-                await ResyncEverythingOnOneSource(portfolio, onOneSource.Key, [.. onOneSource]);
+                await ResyncEverythingOnOneSource(portfolio, connection, onOneSource.Key, [.. onOneSource]);
             }
         }
 
@@ -34,12 +34,12 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         /// permanent failure that is about the connection would arrive looking exactly like a blip, and
         /// slice 03 could never tell a Delivery whose source is finished from one whose source is down.
         /// </summary>
-        private async Task ResyncEverythingOnOneSource(Portfolio portfolio, string sourceKey, IReadOnlyList<Delivery> deliveries)
+        private async Task ResyncEverythingOnOneSource(Portfolio portfolio, WorkTrackingSystemConnection connection, string sourceKey, IReadOnlyList<Delivery> deliveries)
         {
             bool stillOffered;
             try
             {
-                stillOffered = resolver.OffersSource(portfolio, sourceKey);
+                stillOffered = resolver.OffersSource(connection, sourceKey);
             }
 #pragma warning disable CA1031 // asking what a connection offers reaches the same connector resolution the read does, and must cost no more than the read does
             catch (Exception exception)
@@ -74,7 +74,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
                 return;
             }
 
-            var previews = await AskTheSourceWithoutTakingTheRefreshDown(portfolio, sourceKey, deliveries);
+            var previews = await AskTheSourceWithoutTakingTheRefreshDown(portfolio, connection, sourceKey, deliveries);
 
             if (previews is null)
             {
@@ -94,13 +94,13 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         /// letting either reach the refresh would lose all of them over one source nobody can read.
         /// </summary>
         private async Task<IReadOnlyDictionary<string, PortfolioSourcePreview>?> AskTheSourceWithoutTakingTheRefreshDown(
-            Portfolio portfolio, string sourceKey, IReadOnlyList<Delivery> deliveries)
+            Portfolio portfolio, WorkTrackingSystemConnection connection, string sourceKey, IReadOnlyList<Delivery> deliveries)
         {
             var references = deliveries.Select(delivery => delivery.SourceReference!).Distinct().ToList();
 
             try
             {
-                return await resolver.ResolveForPortfolio(portfolio, sourceKey, references, DeliverySourceSweepPurpose.Refresh);
+                return await resolver.ResolveForPortfolio(portfolio, connection, sourceKey, references, DeliverySourceSweepPurpose.Refresh);
             }
 #pragma warning disable CA1031 // an unreadable source costs its own Deliveries their refresh and nothing else; the next refresh asks again
             catch (Exception exception)

@@ -73,7 +73,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             Assert.That(result, Is.Not.Null);
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(result!.Conditions, Has.Count.EqualTo(1));
+                Assert.That(result.Conditions, Has.Count.EqualTo(1));
                 Assert.That(result.Conditions[0].FieldKey, Is.EqualTo("workitem.type"));
                 Assert.That(result.Conditions[0].Operator, Is.EqualTo("equals"));
                 Assert.That(result.Conditions[0].Value, Is.EqualTo("Bug"));
@@ -86,7 +86,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var team = CreateTeam();
             var subject = CreateSubject();
 
-            var schema = subject.GetSchema(team);
+            var schema = subject.GetSchema(team.WorkTrackingSystemConnection);
 
             using (Assert.EnterMultipleScope())
             {
@@ -115,7 +115,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 new AdditionalFieldDefinition { Id = 13, DisplayName = "Priority" });
             var subject = CreateSubject();
 
-            var schema = subject.GetSchema(team);
+            var schema = subject.GetSchema(team.WorkTrackingSystemConnection);
 
             using (Assert.EnterMultipleScope())
             {
@@ -244,11 +244,11 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             });
             var subject = CreateSubject();
 
-            var result = WorkItemRuleSetJson.Deserialize(subject.GetStoredRuleSetJsonForEditing(team));
+            var result = WorkItemRuleSetJson.Deserialize(subject.GetStoredRuleSetJsonForEditing(team, team.WorkTrackingSystemConnection));
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(result!.Conditions, Has.Count.EqualTo(1));
+                Assert.That(result.Conditions, Has.Count.EqualTo(1));
                 Assert.That(result.Conditions[0].FieldKey, Is.EqualTo("workitem.type"));
             }
         }
@@ -263,7 +263,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             });
             var subject = CreateSubject();
 
-            Assert.That(subject.GetStoredRuleSetJsonForEditing(team), Is.Null);
+            Assert.That(subject.GetStoredRuleSetJsonForEditing(team, team.WorkTrackingSystemConnection), Is.Null);
         }
 
         [Test]
@@ -275,9 +275,9 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var team = CreateTeam(forecastFilterRuleSetJson: SerializeRuleSet(CreateNonEmptyRuleSet()));
             var subject = CreateSubject();
 
-            var result = WorkItemRuleSetJson.Deserialize(subject.GetStoredRuleSetJsonForEditing(team));
+            var result = WorkItemRuleSetJson.Deserialize(subject.GetStoredRuleSetJsonForEditing(team, team.WorkTrackingSystemConnection));
 
-            Assert.That(result!.Conditions, Has.Count.EqualTo(1));
+            Assert.That(result.Conditions, Has.Count.EqualTo(1));
         }
 
         [Test]
@@ -311,9 +311,9 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             };
             var subject = CreateSubject();
 
-            var result = WorkItemRuleSetJson.Deserialize(subject.GetStoredRuleSetJsonForEditing(team));
+            var result = WorkItemRuleSetJson.Deserialize(subject.GetStoredRuleSetJsonForEditing(team, team.WorkTrackingSystemConnection));
 
-            Assert.That(result!.Conditions, Has.Count.EqualTo(1));
+            Assert.That(result.Conditions, Has.Count.EqualTo(1));
         }
 
         [Test]
@@ -321,7 +321,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         {
             var team = CreateTeamWithAdditionalFields(new AdditionalFieldDefinition { Id = 42, DisplayName = "Impediment" });
 
-            var schema = CreateSubject().GetSchema(team);
+            var schema = CreateSubject().GetSchema(team.WorkTrackingSystemConnection);
 
             var additionalField = schema.Fields.Single(f => f.FieldKey == "additionalField.42");
             Assert.That(additionalField.IsMultiValue, Is.False);

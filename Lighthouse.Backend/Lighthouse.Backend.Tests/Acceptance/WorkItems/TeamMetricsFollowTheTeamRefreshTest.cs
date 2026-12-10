@@ -516,7 +516,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
         private static IWriteBackTriggerService NothingToWriteBack()
         {
             var trigger = new Mock<IWriteBackTriggerService>();
-            trigger.Setup(service => service.ResolveWriteBackForTeam(It.IsAny<Team>())).Returns([]);
+            trigger.Setup(service => service.ResolveWriteBackForTeam(It.IsAny<Team>(), It.IsAny<WorkTrackingSystemConnection>())).Returns([]);
             return trigger.Object;
         }
 

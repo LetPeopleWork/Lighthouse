@@ -16,8 +16,8 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
         /// The Team's own stage rules, judged against the fields its tracker still offers: a field that went away
         /// reads as empty on every Work Item, so a rule still naming it would match at random.
         /// </summary>
-        public StageMatches MatchFor(Team team, List<WorkItem> workItems)
-            => Match(StageRuleHealing.HealedStageRulesOf(team, forecastFilterRuleService), workItems);
+        public StageMatches MatchFor(Team team, WorkTrackingSystemConnection? connection, List<WorkItem> workItems)
+            => Match(StageRuleHealing.HealedStageRulesOf(team, connection, forecastFilterRuleService), workItems);
 
         public StageMatches Match(StageRules? rules, List<WorkItem> workItems)
         {
@@ -35,14 +35,5 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
             => rule is null
                 ? new HashSet<WorkItem>(ReferenceEqualityComparer.Instance)
                 : new HashSet<WorkItem>(ruleEvaluator.Match(rule, workItems, fieldProvider), ReferenceEqualityComparer.Instance);
-    }
-
-    /// <summary>Whether the Team uses stages at all, and the Work Items its Ready and Being refined rules each match.</summary>
-    public sealed record StageMatches(bool StagesConfigured, IReadOnlySet<WorkItem> Ready, IReadOnlySet<WorkItem> BeingRefined)
-    {
-        public static StageMatches NoStages { get; } = new(false, new HashSet<WorkItem>(), new HashSet<WorkItem>());
-
-        public RefinementStage? StageOf(WorkItem workItem)
-            => StagesConfigured ? RefinementResolution.StageOf(Ready.Contains(workItem), BeingRefined.Contains(workItem)) : null;
     }
 }

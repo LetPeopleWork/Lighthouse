@@ -25,11 +25,11 @@ namespace Lighthouse.Backend.Modules.Promises.Application
             this.fieldProvider = fieldProvider;
         }
 
-        public WorkItemRuleSchema GetRuleSchema(Portfolio portfolio)
+        public WorkItemRuleSchema GetRuleSchema(WorkTrackingSystemConnection connection)
         {
             var fields = fieldProvider.GetFixedFields().ToList();
 
-            foreach (var additionalField in portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions)
+            foreach (var additionalField in connection.AdditionalFieldDefinitions)
             {
                 fields.Add(new WorkItemRuleFieldDefinition
                 {
@@ -57,7 +57,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         /// Takes the narrowed collection rather than any list of Deliveries, so a Delivery that has
         /// been retired cannot reach the re-match loop by being passed to it.
         /// </summary>
-        public void RecomputeRuleBasedDeliveries(Portfolio portfolio, RecordableDeliveries deliveries)
+        public void RecomputeRuleBasedDeliveries(Portfolio portfolio, WorkTrackingSystemConnection connection, RecordableDeliveries deliveries)
         {
             var features = featureRepository.EveryFeatureOfPortfolio(portfolio.Id);
 
@@ -76,7 +76,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
 
                 // A condition naming a deleted additional field reads every feature's value as
                 // empty, so a negated operator on it would match the whole portfolio.
-                var ruleSet = AdditionalFieldRuleHealing.WithoutFieldsMissingFrom(stored, GetRuleSchema(portfolio));
+                var ruleSet = AdditionalFieldRuleHealing.WithoutFieldsMissingFrom(stored, GetRuleSchema(connection));
                 if (ruleSet.Conditions.Count == 0)
                 {
                     continue;

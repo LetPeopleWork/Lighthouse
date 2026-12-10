@@ -743,10 +743,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>A forecast round writes back for one Portfolio
 </code></pre>
 
-<pre><code>The Portfolio&#x27;s connection is asked for exactly once and the write-back runs
+<pre><code>The Portfolio&#x27;s connection is asked for exactly once, and the write-back receives, once, that very connection
 </code></pre>
 
-<pre><code>No extra database read per Portfolio in a forecast round
+<pre><code>No extra database read per Portfolio in a forecast round, and the write-back stages from the connection that was read
 </code></pre>
 
 <h5>Disposition</h5>
@@ -755,9 +755,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs</p>
 
-<p>Update_ShouldAskForThePortfoliosConnectionOnce_WhenTheRoundWritesBack</p>
+<p>Update_ShouldAskForThePortfoliosConnectionOnceAndHandThatConnectionToTheWriteBack_WhenTheRoundWritesBack</p>
 
-<pre><code>the round asks twice for a Portfolio whose connection is never used (an extra read is a count of 2)
+<pre><code>the round hands the write-back a copy or another connection with the same mappings (the mapping-count row alone would accept it)
 </code></pre>
 
 <h6>Obligations</h6>

@@ -60,30 +60,30 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             };
         }
 
-        public string GetEffectiveRuleSetJson(WorkTrackingSystemOptionsOwner owner)
+        public string GetEffectiveRuleSetJson(WorkTrackingSystemOptionsOwner owner, WorkTrackingSystemConnection? connection)
         {
             var ruleSet = GetEffectiveRuleSet(owner);
 
             // No connection means no way to know which additional fields exist, and an owner
             // without one has no additional-field rules worth healing anyway.
-            if (owner.WorkTrackingSystemConnection != null)
+            if (connection != null)
             {
-                ruleSet = AdditionalFieldRuleHealing.WithoutFieldsMissingFrom(ruleSet, GetSchema(owner));
+                ruleSet = AdditionalFieldRuleHealing.WithoutFieldsMissingFrom(ruleSet, GetSchema(owner, connection));
             }
 
             return WorkItemRuleSetJson.Serialize(ruleSet);
         }
 
-        public bool ValidateRuleSet(WorkItemRuleSet ruleSet, WorkTrackingSystemOptionsOwner owner)
+        public bool ValidateRuleSet(WorkItemRuleSet ruleSet, WorkTrackingSystemOptionsOwner owner, WorkTrackingSystemConnection connection)
         {
-            return workItemRuleEvaluator.IsValid(ruleSet, GetSchema(owner));
+            return workItemRuleEvaluator.IsValid(ruleSet, GetSchema(owner, connection));
         }
 
-        private WorkItemRuleSchema GetSchema(WorkTrackingSystemOptionsOwner owner)
+        private WorkItemRuleSchema GetSchema(WorkTrackingSystemOptionsOwner owner, WorkTrackingSystemConnection connection)
         {
             var fields = FixedFieldsFor(owner).ToList();
 
-            foreach (var additionalField in owner.WorkTrackingSystemConnection.AdditionalFieldDefinitions)
+            foreach (var additionalField in connection.AdditionalFieldDefinitions)
             {
                 fields.Add(new WorkItemRuleFieldDefinition
                 {

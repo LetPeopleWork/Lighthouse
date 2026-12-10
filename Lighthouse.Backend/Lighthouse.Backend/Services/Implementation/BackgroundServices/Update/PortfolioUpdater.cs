@@ -124,12 +124,12 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                     var deliverySourceSyncService = serviceProvider.GetRequiredService<IDeliverySourceSyncService>();
 
                     var deliveries = deliveryRepository.GetRecordableByPortfolio(project.Id);
-                    deliveryRuleService.RecomputeRuleBasedDeliveries(project, deliveries);
+                    deliveryRuleService.RecomputeRuleBasedDeliveries(project, project.WorkTrackingSystemConnection, deliveries);
 
                     // Both passes decide what a Delivery holds, and both run before the one save, so a
                     // Delivery is written once per refresh however it was chosen. The source pass reads
                     // the Features the fetch above has just brought in, so it cannot move above it.
-                    await deliverySourceSyncService.ResyncSourceBoundDeliveries(project, deliveries);
+                    await deliverySourceSyncService.ResyncSourceBoundDeliveries(project, project.WorkTrackingSystemConnection, deliveries);
 
                     await SaveRecomputedDeliveries(deliveryRepository, project);
 
@@ -141,7 +141,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
 
                     writeBackCollector.Stage(
                         project.WorkTrackingSystemConnection,
-                        writeBackTriggerService.ResolveFeatureWriteBackForPortfolio(project, serviceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfPortfolio(project.Id)));
+                        writeBackTriggerService.ResolveFeatureWriteBackForPortfolio(project, project.WorkTrackingSystemConnection, serviceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfPortfolio(project.Id)));
 
                     // Forecasting here as well would run the unseeded simulation a second time for the
                     // same portfolio in one bulk refresh, and the operator would watch the delivery date

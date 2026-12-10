@@ -170,7 +170,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             // the empty "add at least one rule" state despite a configured rule.
             var team = new Team { BlockedRuleSetJson = RuleSetJson(("workitem.state", "equals", "Blocked")) };
 
-            var json = CreateSut().GetEffectiveRuleSetJson(team);
+            var json = CreateSut().GetEffectiveRuleSetJson(team, team.WorkTrackingSystemConnection);
 
             using (Assert.EnterMultipleScope())
             {
@@ -198,7 +198,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 CamelCase);
             var team = new Team { BlockedRuleSetJson = storedCamel };
 
-            var json = CreateSut().GetEffectiveRuleSetJson(team);
+            var json = CreateSut().GetEffectiveRuleSetJson(team, team.WorkTrackingSystemConnection);
 
             using (Assert.EnterMultipleScope())
             {
@@ -214,7 +214,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 RuleSetJson(("workitem.state", "equals", "Blocked"), ("additionalField.42", "equals", "Yes"), ("additionalField.99", "equals", "Yes")),
                 42);
 
-            var json = CreateSut().GetEffectiveRuleSetJson(team);
+            var json = CreateSut().GetEffectiveRuleSetJson(team, team.WorkTrackingSystemConnection);
 
             var ruleSet = JsonSerializer.Deserialize<WorkItemRuleSet>(json, CaseInsensitive);
             Assert.That(
@@ -229,7 +229,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 RuleSetJson(("workitem.tags", "contains", "Impediment"), ("additionalField.42", "equals", "Yes")),
                 42);
 
-            var json = CreateSut().GetEffectiveRuleSetJson(team);
+            var json = CreateSut().GetEffectiveRuleSetJson(team, team.WorkTrackingSystemConnection);
 
             var ruleSet = JsonSerializer.Deserialize<WorkItemRuleSet>(json, CaseInsensitive);
             Assert.That(ruleSet!.Conditions, Has.Count.EqualTo(2));
@@ -260,7 +260,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 Conditions = [new WorkItemRuleCondition { FieldKey = "feature.state", Operator = "equals", Value = "On Hold" }],
             };
 
-            Assert.That(CreateSut().ValidateRuleSet(ruleSet, portfolio), Is.True);
+            Assert.That(CreateSut().ValidateRuleSet(ruleSet, portfolio, portfolio.WorkTrackingSystemConnection), Is.True);
         }
 
         [Test]
@@ -272,7 +272,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 Conditions = [new WorkItemRuleCondition { FieldKey = "feature.state", Operator = "equals", Value = "On Hold" }],
             };
 
-            Assert.That(CreateSut().ValidateRuleSet(ruleSet, team), Is.False);
+            Assert.That(CreateSut().ValidateRuleSet(ruleSet, team, team.WorkTrackingSystemConnection), Is.False);
         }
 
         private static Team TeamWithAdditionalFields(string blockedRuleSetJson, params int[] definedFieldIds)

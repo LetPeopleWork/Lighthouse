@@ -96,7 +96,7 @@ namespace Lighthouse.Backend.Tests.API
 
             unitReaderMock.Setup(x => x.FindPortfolio(It.IsAny<int>())).Returns(ThePortfolio());
             deliverySourceResolverMock
-                .Setup(x => x.OffersSource(It.IsAny<Portfolio>(), JiraReleaseSourceKey))
+                .Setup(x => x.OffersSource(It.IsAny<WorkTrackingSystemConnection>(), JiraReleaseSourceKey))
                 .Returns(true);
             rbacAdministrationServiceMock
                 .Setup(x => x.CanSatisfyRequirementAsync(
@@ -1539,7 +1539,7 @@ namespace Lighthouse.Backend.Tests.API
                     Is.EqualTo($"Portfolio with ID {ThePortfolioItLivesIn} offers no delivery source called '{TheKeyOneLetterOut}'"),
                     "naming the key back is what tells a caller they asked for something that does not exist here, rather than that the Portfolio itself is missing.");
                 deliverySourceResolverMock.Verify(
-                    x => x.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
+                    x => x.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
                     Times.Never,
                     "the Jira connector throws on a key it does not offer, so asking it would turn a typo into a 500.");
                 Assert.That(persistedDelivery, Is.Null);
@@ -1582,7 +1582,7 @@ namespace Lighthouse.Backend.Tests.API
             await saveIt(CreateSubject(), ADeliveryFollowingTheRelease());
 
             deliverySourceResolverMock.Verify(x => x.ResolveForPortfolio(
-                It.IsAny<Portfolio>(), JiraReleaseSourceKey, It.IsAny<IReadOnlyList<string>>(), DeliverySourceSweepPurpose.Save), Times.Once());
+                It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), JiraReleaseSourceKey, It.IsAny<IReadOnlyList<string>>(), DeliverySourceSweepPurpose.Save), Times.Once());
         }
 
         /// <summary>
@@ -1595,7 +1595,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
             deliverySourceResolverMock
-                .Setup(x => x.OffersSource(It.IsAny<Portfolio>(), It.IsAny<string>()))
+                .Setup(x => x.OffersSource(It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>()))
                 .Returns(false);
 
             var result = await CreateSubject().CreateDelivery(ThePortfolioItLivesIn, ADeliveryFollowingTheRelease());
@@ -1655,7 +1655,7 @@ namespace Lighthouse.Backend.Tests.API
                 resolution, trackedFeatures, trackedFeatures.Length);
 
             deliverySourceResolverMock
-                .Setup(x => x.ResolveForPortfolio(It.IsAny<Portfolio>(), JiraReleaseSourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
+                .Setup(x => x.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), JiraReleaseSourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
                 .ReturnsAsync(releasesTheResolverAnswersFor);
         }
 

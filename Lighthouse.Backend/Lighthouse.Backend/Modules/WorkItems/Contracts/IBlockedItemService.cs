@@ -26,8 +26,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Contracts
         /// <c>JsonSerializer.Serialize</c>, whose PascalCase output the frontend cannot parse
         /// (it silently falls back to an empty rule set).
         /// </summary>
-        string GetEffectiveRuleSetJson(WorkTrackingSystemOptionsOwner owner);
+        string GetEffectiveRuleSetJson(WorkTrackingSystemOptionsOwner owner, WorkTrackingSystemConnection? connection);
 
-        bool ValidateRuleSet(WorkItemRuleSet ruleSet, WorkTrackingSystemOptionsOwner owner);
+        bool ValidateRuleSet(WorkItemRuleSet ruleSet, WorkTrackingSystemOptionsOwner owner, WorkTrackingSystemConnection connection);
     }
 }

@@ -671,11 +671,11 @@ A forecast round writes back for one Portfolio
 ```
 
 ```text
-The Portfolio's connection is asked for exactly once and the write-back runs
+The Portfolio's connection is asked for exactly once, and the write-back receives, once, that very connection
 ```
 
 ```text
-No extra database read per Portfolio in a forecast round
+No extra database read per Portfolio in a forecast round, and the write-back stages from the connection that was read
 ```
 
 ##### Disposition
@@ -684,10 +684,10 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Adapters\/Background\/ForecastUpdaterTest\.cs
 
-Update\_ShouldAskForThePortfoliosConnectionOnce\_WhenTheRoundWritesBack
+Update\_ShouldAskForThePortfoliosConnectionOnceAndHandThatConnectionToTheWriteBack\_WhenTheRoundWritesBack
 
 ```text
-the round asks twice for a Portfolio whose connection is never used (an extra read is a count of 2)
+the round hands the write-back a copy or another connection with the same mappings (the mapping-count row alone would accept it)
 ```
 
 ###### Obligations

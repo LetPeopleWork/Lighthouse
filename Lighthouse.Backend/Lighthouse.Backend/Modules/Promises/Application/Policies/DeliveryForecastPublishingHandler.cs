@@ -47,7 +47,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application.Policies
                     return;
                 }
 
-                await publishingService.PublishForPortfolio(portfolio, deliveries);
+                await publishingService.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, deliveries);
 
                 // What publishing writes to a Delivery is what its source answered - that the Release is
                 // not there, or the sentence it refused with. Somebody editing that Delivery while this

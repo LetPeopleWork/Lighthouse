@@ -41,7 +41,7 @@ namespace Lighthouse.Backend.API
                 return NotFound($"Portfolio with ID {portfolioId} not found");
             }
 
-            var schema = deliveryRuleService.GetRuleSchema(portfolio);
+            var schema = deliveryRuleService.GetRuleSchema(portfolio.WorkTrackingSystemConnection);
             return Ok(schema);
         }
 

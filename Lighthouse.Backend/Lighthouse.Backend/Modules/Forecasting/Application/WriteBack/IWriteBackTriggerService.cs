@@ -10,10 +10,10 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
     /// </summary>
     public interface IWriteBackTriggerService
     {
-        IReadOnlyList<WriteBackFieldUpdate> ResolveWriteBackForTeam(Team team);
+        IReadOnlyList<WriteBackFieldUpdate> ResolveWriteBackForTeam(Team team, WorkTrackingSystemConnection connection);
 
-        Task<IReadOnlyList<WriteBackFieldUpdate>> ResolveForecastWriteBackForPortfolio(Portfolio portfolio, IReadOnlyList<Feature> features);
+        Task<IReadOnlyList<WriteBackFieldUpdate>> ResolveForecastWriteBackForPortfolio(Portfolio portfolio, WorkTrackingSystemConnection connection, IReadOnlyList<Feature> features);
 
-        IReadOnlyList<WriteBackFieldUpdate> ResolveFeatureWriteBackForPortfolio(Portfolio portfolio, IReadOnlyList<Feature> features);
+        IReadOnlyList<WriteBackFieldUpdate> ResolveFeatureWriteBackForPortfolio(Portfolio portfolio, WorkTrackingSystemConnection connection, IReadOnlyList<Feature> features);
     }
 }

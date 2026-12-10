@@ -311,7 +311,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.SleRisk
                 AdditionalFieldDefinition = new AdditionalFieldDefinition { Reference = "Custom.Risk", DisplayName = "Risk" },
             });
 
-            var plan = sp.GetRequiredService<IWriteBackTriggerService>().ResolveWriteBackForTeam(team);
+            var plan = sp.GetRequiredService<IWriteBackTriggerService>().ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection);
             var written = plan
                 .Where(update => update.TargetFieldReference == "Custom.Risk")
                 .ToDictionary(update => update.WorkItemId, update => update.Value);

@@ -23,22 +23,23 @@ namespace Lighthouse.Backend.API.Helpers
         public static string? ValidateBlockedRuleSet(
             string? ruleSetJson,
             WorkTrackingSystemOptionsOwner owner,
+            WorkTrackingSystemConnection connection,
             IBlockedItemService blockedItemService)
         {
-            return Validate(ruleSetJson, BlockedLabel, ruleSet => blockedItemService.ValidateRuleSet(ruleSet, owner));
+            return Validate(ruleSetJson, BlockedLabel, ruleSet => blockedItemService.ValidateRuleSet(ruleSet, owner, connection));
         }
 
         public static string? ValidateForecastFilterRuleSet(
             string? ruleSetJson,
-            Team team,
+            WorkTrackingSystemConnection connection,
             IForecastFilterRuleService forecastFilterRuleService)
         {
-            return Validate(ruleSetJson, ForecastFilterLabel, ruleSet => forecastFilterRuleService.ValidateRuleSet(ruleSet, team));
+            return Validate(ruleSetJson, ForecastFilterLabel, ruleSet => forecastFilterRuleService.ValidateRuleSet(ruleSet, connection));
         }
 
         public static string? ValidateStageRules(
             StageRulesDto? stageRules,
-            Team team,
+            WorkTrackingSystemConnection connection,
             IForecastFilterRuleService forecastFilterRuleService)
         {
             if (stageRules == null)
@@ -46,7 +47,7 @@ namespace Lighthouse.Backend.API.Helpers
                 return null;
             }
 
-            bool IsValid(WorkItemRuleSet ruleSet) => forecastFilterRuleService.ValidateRuleSet(ruleSet, team);
+            bool IsValid(WorkItemRuleSet ruleSet) => forecastFilterRuleService.ValidateRuleSet(ruleSet, connection);
 
             return Validate(stageRules.Ready?.ToRuleSet(), ReadyStageLabel, IsValid)
                 ?? Validate(stageRules.BeingRefined?.ToRuleSet(), BeingRefinedStageLabel, IsValid);

@@ -10,7 +10,6 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             "Lighthouse.Backend.Modules.FlowMetrics.Application.PortfolioMetricsService -> Feature",
             "Lighthouse.Backend.Modules.FlowMetrics.Application.TeamMetricsService -> Feature",
             "Lighthouse.Backend.Modules.FlowMetrics.Application.TeamMetricsService -> WorkItem",
-            "Lighthouse.Backend.Modules.Forecasting.Adapters.Background.ForecastUpdater -> Team",
             "Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ForecastInputFingerprintStore -> Portfolio",
             "Lighthouse.Backend.Modules.OrganisationSetup.Domain.ConnectionFieldDefaults -> WorkTrackingSystemConnection",
             "Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.AzureDevOps.AzureDevOpsWorkTrackingConnector -> Feature",

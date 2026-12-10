@@ -19,7 +19,7 @@ namespace Lighthouse.Backend.API.Helpers
 
         private const string NothingWasSaved = "Nothing was saved.";
 
-        public ObjectResult? RefusalOf(ControllerBase controller, SettingsOwnerKind kind, WorkTrackingSystemOptionsOwner? owner, SettingsOwnerDtoBase setting)
+        public ObjectResult? RefusalOf(ControllerBase controller, SettingsOwnerKind kind, WorkTrackingSystemOptionsOwner? owner, WorkTrackingSystemConnection? ownerConnection, SettingsOwnerDtoBase setting)
         {
             var sourced = SourcedSettingsSentFor(owner, setting, TheTermsThisInstanceUses());
 
@@ -38,10 +38,10 @@ namespace Lighthouse.Backend.API.Helpers
                     StatusCodes.Status400BadRequest,
                     $"{kind.Code}-parent-sources-refused",
                     title: $"The {NounFor(kind)} names parent sources that cannot be kept.",
-                    detail: $"{WhyTheListCannotBeKept(refused.Violations, owner, setting)}. {NothingWasSaved}");
+                    detail: $"{WhyTheListCannotBeKept(refused.Violations, ownerConnection, setting)}. {NothingWasSaved}");
             }
 
-            if (owner is not null && sourced.Find(each => each.FieldsOwnedOnceTaken().Any(field => NamesAFieldItsConnectionLacks(owner, setting, field))) is { } lacking)
+            if (owner is not null && sourced.Find(each => each.FieldsOwnedOnceTaken().Any(field => NamesAFieldItsConnectionLacks(ownerConnection, setting, field))) is { } lacking)
             {
                 return controller.RefusedWithCode(
                     StatusCodes.Status400BadRequest,
@@ -94,7 +94,7 @@ namespace Lighthouse.Backend.API.Helpers
                 ? [.. list.AdditionalFieldIds()]
                 : [owner?.ParentOverrideOwnedOnceTaken(setting.ParentOverrideSource, owner.ParentOverrideFieldAsSent(setting))];
 
-        private string WhyTheListCannotBeKept(IReadOnlyList<ParentSourcesViolation> violations, WorkTrackingSystemOptionsOwner owner, SettingsOwnerDtoBase setting)
+        private string WhyTheListCannotBeKept(IReadOnlyList<ParentSourcesViolation> violations, WorkTrackingSystemConnection? ownerConnection, SettingsOwnerDtoBase setting)
         {
             if (violations.Contains(ParentSourcesViolation.FieldWithoutAnId))
             {
@@ -111,15 +111,15 @@ namespace Lighthouse.Backend.API.Helpers
                 return $"A list holds at most {ParentSources.Maximum} sources";
             }
 
-            return $"{NameOfTheRepeatedEntry(owner, setting)} is already in the list";
+            return $"{NameOfTheRepeatedEntry(ownerConnection, setting)} is already in the list";
         }
 
-        private string NameOfTheRepeatedEntry(WorkTrackingSystemOptionsOwner owner, SettingsOwnerDtoBase setting)
+        private string NameOfTheRepeatedEntry(WorkTrackingSystemConnection? ownerConnection, SettingsOwnerDtoBase setting)
         {
             var repeated = setting.ParentSources?.GroupBy(entry => entry).First(group => group.Count() > 1).Key;
 
             return repeated?.AdditionalFieldDefinitionId is { } field
-                ? AdditionalFieldDefinition.NameShownIn(TheConnectionTheSaveLeavesItOn(owner, setting), field)
+                ? AdditionalFieldDefinition.NameShownIn(TheConnectionTheSaveLeavesItOn(ownerConnection, setting), field)
                 : "Parent";
         }
 
@@ -143,14 +143,14 @@ namespace Lighthouse.Backend.API.Helpers
         // Only a field the owner will hold as its own is judged. One sent along with following is not what the
         // owner reads, such as the old default's field in a copy read before the default moved. It is judged
         // against the connection the save leaves the owner on, which a save may also change.
-        private bool NamesAFieldItsConnectionLacks(WorkTrackingSystemOptionsOwner owner, SettingsOwnerDtoBase setting, int? fieldOwnedOnceTaken)
+        private bool NamesAFieldItsConnectionLacks(WorkTrackingSystemConnection? ownerConnection, SettingsOwnerDtoBase setting, int? fieldOwnedOnceTaken)
             => fieldOwnedOnceTaken is { } field
-                && TheConnectionTheSaveLeavesItOn(owner, setting) is { } connection
+                && TheConnectionTheSaveLeavesItOn(ownerConnection, setting) is { } connection
                 && !connection.HoldsStoredField(field);
 
-        private WorkTrackingSystemConnection? TheConnectionTheSaveLeavesItOn(WorkTrackingSystemOptionsOwner owner, SettingsOwnerDtoBase setting)
-            => owner.WorkTrackingSystemConnection?.Id == setting.WorkTrackingSystemConnectionId
-                ? owner.WorkTrackingSystemConnection
+        private WorkTrackingSystemConnection? TheConnectionTheSaveLeavesItOn(WorkTrackingSystemConnection? ownerConnection, SettingsOwnerDtoBase setting)
+            => ownerConnection?.Id == setting.WorkTrackingSystemConnectionId
+                ? ownerConnection
                 : connections.Find(setting.WorkTrackingSystemConnectionId);
     }
 }

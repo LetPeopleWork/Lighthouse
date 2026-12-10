@@ -118,7 +118,7 @@ namespace Lighthouse.Backend.API
                 newPortfolio.StartOnConnection(connection);
             }
 
-            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Portfolio, newPortfolio, portfolioSetting) is { } settingRefusal)
+            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Portfolio, newPortfolio, newPortfolio.WorkTrackingSystemConnection, portfolioSetting) is { } settingRefusal)
             {
                 return settingRefusal;
             }
@@ -160,7 +160,7 @@ namespace Lighthouse.Backend.API
             }
 
             var portfolio = new Portfolio { WorkTrackingSystemConnection = workTrackingSystem };
-            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Portfolio, portfolio, portfolioSettingDto) is { } settingRefusal)
+            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Portfolio, portfolio, portfolio.WorkTrackingSystemConnection, portfolioSettingDto) is { } settingRefusal)
             {
                 return settingRefusal;
             }

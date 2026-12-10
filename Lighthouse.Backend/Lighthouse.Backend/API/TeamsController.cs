@@ -142,7 +142,7 @@ namespace Lighthouse.Backend.API
                 newTeam.WorkTrackingSystemConnection = connection;
             }
 
-            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Team, newTeam, teamSetting) is { } settingRefusal)
+            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Team, newTeam, newTeam.WorkTrackingSystemConnection, teamSetting) is { } settingRefusal)
             {
                 return settingRefusal;
             }
@@ -153,10 +153,11 @@ namespace Lighthouse.Backend.API
             {
                 var csvWorkTrackingSystems = connectionReader.All()
                     .Where(wts => wts.WorkTrackingSystem == WorkTrackingSystems.Csv)
-                    .Select(wts => wts.Id);
+                    .Select(wts => wts.Id)
+                    .ToHashSet();
 
                 if (csvWorkTrackingSystems.Contains(teamSetting.WorkTrackingSystemConnectionId)
-                    && unitReader.AllTeams().Any(t => t.WorkTrackingSystemConnection.WorkTrackingSystem == WorkTrackingSystems.Csv))
+                    && unitReader.AllTeams().Any(t => csvWorkTrackingSystems.Contains(t.WorkTrackingSystemConnectionId)))
                 {
                     return StatusCode(StatusCodes.Status403Forbidden, new
                     {
@@ -193,9 +194,7 @@ namespace Lighthouse.Backend.API
             }
 
             var connection = connectionReader.Find(teamSetting.WorkTrackingSystemConnectionId);
-            var newTeam = new Team { WorkTrackingSystemConnection = connection ?? new WorkTrackingSystemConnection() };
-
-            return RuleSetValidation.ValidateStageRules(stageRules, newTeam, forecastFilterRuleService);
+            return RuleSetValidation.ValidateStageRules(stageRules, connection ?? new WorkTrackingSystemConnection(), forecastFilterRuleService);
         }
 
         [HttpPost("validate")]
@@ -216,7 +215,7 @@ namespace Lighthouse.Backend.API
             }
 
             var team = new Team { WorkTrackingSystemConnection = workTrackingSystem };
-            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Team, team, teamSettingDto) is { } settingRefusal)
+            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Team, team, team.WorkTrackingSystemConnection, teamSettingDto) is { } settingRefusal)
             {
                 return settingRefusal;
             }

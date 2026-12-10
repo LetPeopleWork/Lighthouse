@@ -582,13 +582,13 @@ namespace Lighthouse.Backend.API
                 return (null, null);
             }
 
-            if (!deliverySourceResolver.OffersSource(portfolio, request.SourceKey!))
+            if (!deliverySourceResolver.OffersSource(portfolio.WorkTrackingSystemConnection, request.SourceKey!))
             {
                 return (NotFound($"Portfolio with ID {portfolio.Id} offers no delivery source called '{request.SourceKey}'"), null);
             }
 
             var previews = await deliverySourceResolver.ResolveForPortfolio(
-                portfolio, request.SourceKey!, [request.SourceReference!], DeliverySourceSweepPurpose.Save);
+                portfolio, portfolio.WorkTrackingSystemConnection, request.SourceKey!, [request.SourceReference!], DeliverySourceSweepPurpose.Save);
 
             if (!previews.TryGetValue(request.SourceReference!, out var preview))
             {

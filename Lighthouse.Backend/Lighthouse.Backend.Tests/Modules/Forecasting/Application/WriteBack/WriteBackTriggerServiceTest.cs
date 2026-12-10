@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         private Task<IReadOnlyList<WriteBackFieldUpdate>> ForecastWriteBackOf(WriteBackTriggerService service, Portfolio portfolio)
         {
             forecastsTheReaderIsShown.Show(FeaturesHeldBy(portfolio));
-            return service.ResolveForecastWriteBackForPortfolio(portfolio, FeaturesHeldBy(portfolio));
+            return service.ResolveForecastWriteBackForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, FeaturesHeldBy(portfolio));
         }
 
         private Mock<ILicenseService> licenseServiceMock;
@@ -76,7 +76,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveWriteBackForTeam(team);
+            var plan = subject.ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection);
 
             Assert.That(plan, Is.Empty);
         }
@@ -90,7 +90,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveWriteBackForTeam(team);
+            var plan = subject.ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection);
 
             Assert.That(plan, Is.Empty);
         }
@@ -110,7 +110,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveWriteBackForTeam(team);
+            var plan = subject.ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection);
 
             Assert.That(plan, Is.Empty);
         }
@@ -129,7 +129,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveWriteBackForTeam(team);
+            var plan = subject.ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection);
 
             AssertPlanned(plan, updates =>
                         updates.Count == 1 &&
@@ -155,7 +155,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveWriteBackForTeam(team);
+            var plan = subject.ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection);
 
             AssertPlanned(plan, updates =>
                         updates.Count == 1 &&
@@ -176,7 +176,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveWriteBackForTeam(team);
+            var plan = subject.ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection);
 
             AssertPlanned(plan, updates =>
                         updates.Count == 1 &&
@@ -197,7 +197,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveWriteBackForTeam(team);
+            var plan = subject.ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection);
 
             Assert.That(plan, Is.Empty);
         }
@@ -220,7 +220,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            Assert.DoesNotThrow(() => subject.ResolveWriteBackForTeam(team));
+            Assert.DoesNotThrow(() => subject.ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection));
         }
 
         [Test]
@@ -241,7 +241,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveWriteBackForTeam(team);
+            var plan = subject.ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection);
 
             AssertSingleErrorLoggedContaining("Write-back resolution failed for team");
         }
@@ -265,7 +265,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveFeatureWriteBackForPortfolio(portfolio, FeaturesHeldBy(portfolio));
+            var plan = subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, FeaturesHeldBy(portfolio));
 
             Assert.That(plan, Is.Empty);
         }
@@ -279,7 +279,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveFeatureWriteBackForPortfolio(portfolio, FeaturesHeldBy(portfolio));
+            var plan = subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, FeaturesHeldBy(portfolio));
 
             Assert.That(plan, Is.Empty);
         }
@@ -298,7 +298,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveFeatureWriteBackForPortfolio(portfolio, FeaturesHeldBy(portfolio));
+            var plan = subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, FeaturesHeldBy(portfolio));
 
             Assert.That(plan, Is.Empty);
         }
@@ -337,7 +337,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveFeatureWriteBackForPortfolio(portfolio, FeaturesHeldBy(portfolio));
+            var plan = subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, FeaturesHeldBy(portfolio));
 
             AssertPlanned(plan, updates =>
                         updates.Count == 2 &&
@@ -428,7 +428,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            Assert.DoesNotThrow(() => subject.ResolveFeatureWriteBackForPortfolio(portfolio, FeaturesHeldBy(portfolio)));
+            Assert.DoesNotThrow(() => subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, FeaturesHeldBy(portfolio)));
         }
 
         [Test]
@@ -446,7 +446,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveFeatureWriteBackForPortfolio(portfolio, FeaturesHeldBy(portfolio));
+            var plan = subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, FeaturesHeldBy(portfolio));
 
             AssertPlanned(plan, updates =>
                         updates.Count == 1 &&
@@ -488,7 +488,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            Assert.DoesNotThrow(() => subject.ResolveWriteBackForTeam(team));
+            Assert.DoesNotThrow(() => subject.ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection));
         }
 
         [Test]
@@ -503,7 +503,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            Assert.DoesNotThrow(() => subject.ResolveFeatureWriteBackForPortfolio(portfolio, FeaturesHeldBy(portfolio)));
+            Assert.DoesNotThrow(() => subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, FeaturesHeldBy(portfolio)));
         }
 
         [Test]
@@ -537,7 +537,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveFeatureWriteBackForPortfolio(portfolio, FeaturesHeldBy(portfolio));
+            var plan = subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, FeaturesHeldBy(portfolio));
 
             AssertPlanned(plan, updates =>
                         updates.Count == 1 &&
@@ -557,7 +557,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveWriteBackForTeam(team);
+            var plan = subject.ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection);
 
             var infoInvocations = loggerMock.Invocations
                 .Where(i => i.Arguments[0] is LogLevel.Information)
@@ -574,7 +574,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             SetupWorkItemsForTeam(team.Id, [CreateWorkItem("101", StateCategories.Doing, team, startedDate: FixedNowUtc.AddDays(-5))]);
 
-            var plan = CreateSubject().ResolveWriteBackForTeam(team);
+            var plan = CreateSubject().ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection);
 
             Assert.That(plan, Is.Empty,
                 "A mapping whose field the connection no longer defines has nowhere to write; skipping it beats guessing.");
@@ -588,7 +588,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(UnresolvedMapping(WriteBackAppliesTo.Portfolio));
             Hold(portfolio, CreateFeature("F-90", StateCategories.Doing, new Team { Id = 1, Name = "Team 1" }, remainingItems: 5, totalItems: 10));
 
-            var plan = CreateSubject().ResolveFeatureWriteBackForPortfolio(portfolio, FeaturesHeldBy(portfolio));
+            var plan = CreateSubject().ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, FeaturesHeldBy(portfolio));
 
             Assert.That(plan, Is.Empty);
             AssertWarningLoggedContaining("AdditionalFieldDefinition is not resolved");
@@ -625,7 +625,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
                 CreateMapping(WriteBackValueSource.FeatureSize, WriteBackAppliesTo.Portfolio, "Custom.Size"));
 
-            CreateSubject().ResolveFeatureWriteBackForPortfolio(portfolio, FeaturesHeldBy(portfolio));
+            CreateSubject().ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, FeaturesHeldBy(portfolio));
 
             // A Portfolio refresh runs two passes over the same items. The log is where an operator
             // tells them apart, so naming the wrong one is a real defect rather than a typo.
@@ -660,7 +660,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            subject.ResolveWriteBackForTeam(team);
+            subject.ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection);
 
             workItemRepositoryMock.Verify(
                 r => r.ItemsOfTeam(It.IsAny<int>()),
@@ -682,7 +682,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveFeatureWriteBackForPortfolio(portfolio, FeaturesHeldBy(portfolio));
+            var plan = subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, FeaturesHeldBy(portfolio));
 
             AssertPlanned(plan, updates =>
                 updates.Count == 1 &&
@@ -743,7 +743,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            subject.ResolveFeatureWriteBackForPortfolio(portfolio, FeaturesHeldBy(portfolio));
+            subject.ResolveFeatureWriteBackForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, FeaturesHeldBy(portfolio));
 
             AssertSingleErrorLoggedContaining("Write-back resolution failed for portfolio");
         }
@@ -778,7 +778,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             team.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
                 CreateMapping(WriteBackValueSource.SleRisk, WriteBackAppliesTo.Team, "Custom.Risk"));
 
-            var plan = CreateSubject().ResolveWriteBackForTeam(team);
+            var plan = CreateSubject().ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection);
 
             AssertPlanned(plan, updates => updates.Count == 1
                 && updates[0].WorkItemId == "WIP-1"
@@ -798,7 +798,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             team.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
                 CreateMapping(WriteBackValueSource.SleRisk, WriteBackAppliesTo.Team, "Custom.Risk"));
 
-            var plan = CreateSubject().ResolveWriteBackForTeam(team);
+            var plan = CreateSubject().ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection);
 
             Assert.That(plan[0].Value, Does.Not.Contain("%").And.Not.Contain("."));
         }
@@ -821,7 +821,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             team.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
                 CreateMapping(WriteBackValueSource.SleRisk, WriteBackAppliesTo.Team, "Custom.Risk"));
 
-            var plan = CreateSubject().ResolveWriteBackForTeam(team);
+            var plan = CreateSubject().ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection);
 
             AssertPlanned(plan, updates => updates.Count == 1 && updates[0].WorkItemId == "WIP-1");
         }
@@ -839,7 +839,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             team.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
                 CreateMapping(WriteBackValueSource.SleRisk, WriteBackAppliesTo.Team, "Custom.Risk"));
 
-            var plan = CreateSubject().ResolveWriteBackForTeam(team);
+            var plan = CreateSubject().ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection);
 
             Assert.That(plan, Is.Empty);
         }
@@ -865,7 +865,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             team.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
                 CreateMapping(WriteBackValueSource.SleRisk, WriteBackAppliesTo.Team, "Custom.Risk"));
 
-            CreateSubject().ResolveWriteBackForTeam(team);
+            CreateSubject().ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection);
 
             teamMetricsServiceMock.Verify(s => s.GetSleRiskForTeam(team), Times.Once);
         }
@@ -884,7 +884,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             team.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
                 CreateMapping(WriteBackValueSource.WorkItemAgeCycleTime, WriteBackAppliesTo.Team, "Custom.Age"));
 
-            var plan = CreateSubject().ResolveWriteBackForTeam(team);
+            var plan = CreateSubject().ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection);
 
             using (Assert.EnterMultipleScope())
             {
@@ -909,7 +909,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             team.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
                 CreateMapping(WriteBackValueSource.WorkItemAgeCycleTime, WriteBackAppliesTo.Team, "Custom.Age"));
 
-            CreateSubject().ResolveWriteBackForTeam(team);
+            CreateSubject().ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection);
 
             teamMetricsServiceMock.Verify(s => s.GetSleRiskForTeam(It.IsAny<Team>()), Times.Never);
         }

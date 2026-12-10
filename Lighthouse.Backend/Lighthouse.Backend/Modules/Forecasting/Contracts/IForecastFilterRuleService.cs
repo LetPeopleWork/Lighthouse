@@ -6,7 +6,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Contracts
 {
     public interface IForecastFilterRuleService
     {
-        WorkItemRuleSchema GetSchema(Team team);
+        WorkItemRuleSchema GetSchema(WorkTrackingSystemConnection connection);
 
         WorkItemRuleSet? GetEffectiveRuleSet(Team team);
 
@@ -15,10 +15,10 @@ namespace Lighthouse.Backend.Modules.Forecasting.Contracts
         /// connection no longer defines are dropped, so the editor never shows a row that would
         /// fail validation on the way back. Null when the team has no filter left to show.
         /// </summary>
-        string? GetStoredRuleSetJsonForEditing(Team team);
+        string? GetStoredRuleSetJsonForEditing(Team team, WorkTrackingSystemConnection? connection);
 
         IEnumerable<WorkItem> Filter(IEnumerable<WorkItem> items, WorkItemRuleSet ruleSet);
 
-        bool ValidateRuleSet(WorkItemRuleSet ruleSet, Team team);
+        bool ValidateRuleSet(WorkItemRuleSet ruleSet, WorkTrackingSystemConnection connection);
     }
 }

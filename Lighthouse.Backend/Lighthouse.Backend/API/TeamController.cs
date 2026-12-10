@@ -191,13 +191,13 @@ namespace Lighthouse.Backend.API
         private TeamSettingDto SettingsOf(Team team, LeafCapacityView capacity)
         {
             var teamSettingDto = team.ToTeamSettingDto(capacity, clock.Today);
-            teamSettingDto.BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(team);
-            teamSettingDto.ForecastFilterRuleSetJson = forecastFilterRuleService.GetStoredRuleSetJsonForEditing(team);
+            teamSettingDto.BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(team, team.WorkTrackingSystemConnection);
+            teamSettingDto.ForecastFilterRuleSetJson = forecastFilterRuleService.GetStoredRuleSetJsonForEditing(team, team.WorkTrackingSystemConnection);
 
             // A stage rule naming a field that went away would come back on the next save and fail its
             // validation, rejecting every later settings save; reading it without that field clears it.
             if (teamSettingDto.Refinement is { } refinement
-                && StageRuleHealing.HealedStageRulesOf(team, forecastFilterRuleService) is { } stageRules)
+                && StageRuleHealing.HealedStageRulesOf(team, team.WorkTrackingSystemConnection, forecastFilterRuleService) is { } stageRules)
             {
                 refinement.StageRules = new StageRulesDto(stageRules);
             }
@@ -209,7 +209,7 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "teamId")]
         public ActionResult<WorkItemRuleSchema> GetForecastFilterSchema(int teamId)
         {
-            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, team => forecastFilterRuleService.GetSchema(team));
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, team => forecastFilterRuleService.GetSchema(team.WorkTrackingSystemConnection));
         }
 
         private ObjectResult? RefusalOf(int teamId, TeamSettingDto teamSetting, bool canUsePremiumFeatures)
@@ -249,7 +249,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(stalenessError);
             }
 
-            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Team, storedTeam, teamSetting) is { } settingRefusal)
+            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Team, storedTeam, storedTeam?.WorkTrackingSystemConnection, teamSetting) is { } settingRefusal)
             {
                 return settingRefusal;
             }
@@ -300,11 +300,11 @@ namespace Lighthouse.Backend.API
             }
 
             var filterError = RuleSetValidation.ValidateForecastFilterRuleSet(
-                teamSetting.ForecastFilterRuleSetJson, team, forecastFilterRuleService);
+                teamSetting.ForecastFilterRuleSetJson, team.WorkTrackingSystemConnection, forecastFilterRuleService);
 
             return filterError
-                ?? RuleSetValidation.ValidateBlockedRuleSet(teamSetting.BlockedRuleSetJson, team, blockedItemService)
-                ?? RuleSetValidation.ValidateStageRules(teamSetting.Refinement?.StageRules, team, forecastFilterRuleService);
+                ?? RuleSetValidation.ValidateBlockedRuleSet(teamSetting.BlockedRuleSetJson, team, team.WorkTrackingSystemConnection, blockedItemService)
+                ?? RuleSetValidation.ValidateStageRules(teamSetting.Refinement?.StageRules, team.WorkTrackingSystemConnection, forecastFilterRuleService);
         }
     }
 #pragma warning restore S6960

@@ -130,14 +130,14 @@ namespace Lighthouse.Backend.API
             if (portfolioForValidation != null)
             {
                 var blockedError = RuleSetValidation.ValidateBlockedRuleSet(
-                    portfolioSetting.BlockedRuleSetJson, portfolioForValidation, blockedItemService);
+                    portfolioSetting.BlockedRuleSetJson, portfolioForValidation, portfolioForValidation.WorkTrackingSystemConnection, blockedItemService);
                 if (blockedError != null)
                 {
                     return BadRequest(blockedError);
                 }
             }
 
-            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Portfolio, portfolioForValidation, portfolioSetting) is { } settingRefusal)
+            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Portfolio, portfolioForValidation, portfolioForValidation?.WorkTrackingSystemConnection, portfolioSetting) is { } settingRefusal)
             {
                 return settingRefusal;
             }
@@ -246,7 +246,7 @@ namespace Lighthouse.Backend.API
 
                 var sizeGuess = await defaultSizeGuessStore.For(UnitId.ForPortfolio(portfolio.Id), HttpContext?.RequestAborted ?? default);
                 var portfolioSettingDto = portfolio.ToPortfolioSettingDto(sizeGuess, leafUnitIds, unitReader.NamesOf(leafUnitIds.ToArray()), readableTeamIdSet);
-                portfolioSettingDto.BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(portfolio);
+                portfolioSettingDto.BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(portfolio, portfolio.WorkTrackingSystemConnection);
                 return portfolioSettingDto;
             });
         }

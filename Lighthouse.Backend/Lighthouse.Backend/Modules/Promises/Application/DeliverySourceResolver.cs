@@ -9,12 +9,12 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         IFeatureRepository featureRepository) : IDeliverySourceResolver
     {
         public async Task<IReadOnlyDictionary<string, PortfolioSourcePreview>> ResolveForPortfolio(
-            Portfolio portfolio, string sourceKey, IReadOnlyList<string> sourceReferences, DeliverySourceSweepPurpose purpose)
+            Portfolio portfolio, WorkTrackingSystemConnection connection, string sourceKey, IReadOnlyList<string> sourceReferences, DeliverySourceSweepPurpose purpose)
         {
             ArgumentNullException.ThrowIfNull(portfolio);
+            ArgumentNullException.ThrowIfNull(connection);
             ArgumentNullException.ThrowIfNull(sourceReferences);
 
-            var connection = portfolio.WorkTrackingSystemConnection;
             var connector = workTrackingConnectorFactory.GetWorkTrackingConnector(connection.WorkTrackingSystem);
 
             if (connector is not IDeliverySourceProvider provider)
@@ -36,11 +36,10 @@ namespace Lighthouse.Backend.Modules.Promises.Application
             return previews;
         }
 
-        public bool OffersSource(Portfolio portfolio, string sourceKey)
+        public bool OffersSource(WorkTrackingSystemConnection connection, string sourceKey)
         {
-            ArgumentNullException.ThrowIfNull(portfolio);
+            ArgumentNullException.ThrowIfNull(connection);
 
-            var connection = portfolio.WorkTrackingSystemConnection;
             var connector = workTrackingConnectorFactory.GetWorkTrackingConnector(connection.WorkTrackingSystem);
 
             return connector is IDeliverySourceProvider provider

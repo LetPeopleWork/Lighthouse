@@ -80,14 +80,14 @@ namespace Lighthouse.Backend.Tests.API
             rbacAdministrationServiceMock = new Mock<IRbacAdministrationService>();
             forecastFilterRuleServiceMock = new Mock<IForecastFilterRuleService>();
             forecastFilterRuleServiceMock
-                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<Team>()))
+                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<WorkTrackingSystemConnection>()))
                 .Returns(true);
             blockedItemServiceMock = new Mock<IBlockedItemService>();
             blockedItemServiceMock
                 .Setup(x => x.GetEffectiveRuleSet(It.IsAny<WorkTrackingSystemOptionsOwner>()))
                 .Returns(new WorkItemRuleSet());
             blockedItemServiceMock
-                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<WorkTrackingSystemOptionsOwner>()))
+                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<WorkTrackingSystemOptionsOwner>(), It.IsAny<WorkTrackingSystemConnection>()))
                 .Returns(true);
             licenseServiceMock = new Mock<ILicenseService>();
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
@@ -834,7 +834,7 @@ namespace Lighthouse.Backend.Tests.API
             var team = new Team { Id = 1 };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             blockedItemServiceMock
-                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<WorkTrackingSystemOptionsOwner>()))
+                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<WorkTrackingSystemOptionsOwner>(), It.IsAny<WorkTrackingSystemConnection>()))
                 .Returns(false);
 
             var dto = new TeamSettingDto
@@ -855,7 +855,7 @@ namespace Lighthouse.Backend.Tests.API
             var team = new Team { Id = 1 };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             forecastFilterRuleServiceMock
-                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<Team>()))
+                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<WorkTrackingSystemConnection>()))
                 .Returns(false);
 
             var dto = new TeamSettingDto
@@ -886,7 +886,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
                 Assert.That(ShapeOf(team.RefinementSettings?.StageRules.Ready), Is.EqualTo("or: workitem.tags contains ready | workitem.type equals Bug"));
                 Assert.That(ShapeOf(team.RefinementSettings?.StageRules.BeingRefined), Is.EqualTo("or: workitem.tags contains refining | workitem.type equals Bug"));
-                forecastFilterRuleServiceMock.Verify(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), team), Times.Exactly(2));
+                forecastFilterRuleServiceMock.Verify(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), team.WorkTrackingSystemConnection), Times.Exactly(2));
                 VerifyTeamSaved(Times.Once());
             }
         }
@@ -898,7 +898,7 @@ namespace Lighthouse.Backend.Tests.API
             var team = new Team { Id = 1, DoneItemsCutoffDays = 180 };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             forecastFilterRuleServiceMock
-                .Setup(x => x.ValidateRuleSet(It.Is<WorkItemRuleSet>(ruleSet => ruleSet.Conditions[0].Value == "unknown"), It.IsAny<Team>()))
+                .Setup(x => x.ValidateRuleSet(It.Is<WorkItemRuleSet>(ruleSet => ruleSet.Conditions[0].Value == "unknown"), It.IsAny<WorkTrackingSystemConnection>()))
                 .Returns(false);
 
             var dto = readyIsInvalid
@@ -932,7 +932,7 @@ namespace Lighthouse.Backend.Tests.API
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
-                forecastFilterRuleServiceMock.Verify(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<Team>()), Times.Never);
+                forecastFilterRuleServiceMock.Verify(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<WorkTrackingSystemConnection>()), Times.Never);
             }
         }
 

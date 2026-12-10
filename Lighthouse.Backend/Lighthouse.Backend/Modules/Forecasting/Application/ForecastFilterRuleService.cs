@@ -14,11 +14,11 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         ILicenseService licenseService)
         : IForecastFilterRuleService, IThroughputFilter
     {
-        public WorkItemRuleSchema GetSchema(Team team)
+        public WorkItemRuleSchema GetSchema(WorkTrackingSystemConnection connection)
         {
             var fields = fieldProvider.GetFixedFields().ToList();
 
-            foreach (var additionalField in team.WorkTrackingSystemConnection.AdditionalFieldDefinitions)
+            foreach (var additionalField in connection.AdditionalFieldDefinitions)
             {
                 fields.Add(new WorkItemRuleFieldDefinition
                 {
@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             return ruleSet == null || ruleSet.Conditions.Count == 0 ? null : ruleSet;
         }
 
-        public string? GetStoredRuleSetJsonForEditing(Team team)
+        public string? GetStoredRuleSetJsonForEditing(Team team, WorkTrackingSystemConnection? connection)
         {
             // Deliberately not routed through GetEffectiveRuleSet: that one answers "does this
             // filter apply", which is false on a free licence, and a downgraded tenant must still
@@ -67,9 +67,9 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
                 return null;
             }
 
-            var healed = team.WorkTrackingSystemConnection == null
+            var healed = connection == null
                 ? stored
-                : AdditionalFieldRuleHealing.WithoutFieldsMissingFrom(stored, GetSchema(team));
+                : AdditionalFieldRuleHealing.WithoutFieldsMissingFrom(stored, GetSchema(connection));
 
             return healed.Conditions.Count == 0 ? null : WorkItemRuleSetJson.Serialize(healed);
         }
@@ -81,9 +81,9 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             return materialised.Except(matched, WorkItemReferenceIdComparer.Instance).ToList();
         }
 
-        public bool ValidateRuleSet(WorkItemRuleSet ruleSet, Team team)
+        public bool ValidateRuleSet(WorkItemRuleSet ruleSet, WorkTrackingSystemConnection connection)
         {
-            return ruleEvaluator.IsValid(ruleSet, GetSchema(team));
+            return ruleEvaluator.IsValid(ruleSet, GetSchema(connection));
         }
 
         private sealed class WorkItemReferenceIdComparer : IEqualityComparer<WorkItem>

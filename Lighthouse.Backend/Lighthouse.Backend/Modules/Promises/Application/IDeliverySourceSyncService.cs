@@ -15,6 +15,6 @@ namespace Lighthouse.Backend.Modules.Promises.Application
     /// </summary>
     public interface IDeliverySourceSyncService
     {
-        Task ResyncSourceBoundDeliveries(Portfolio portfolio, RecordableDeliveries deliveries);
+        Task ResyncSourceBoundDeliveries(Portfolio portfolio, WorkTrackingSystemConnection connection, RecordableDeliveries deliveries);
     }
 }

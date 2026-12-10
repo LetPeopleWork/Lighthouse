@@ -86,7 +86,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                 var writeBackTriggerService = serviceProvider.GetRequiredService<IWriteBackTriggerService>();
                 serviceProvider.GetRequiredService<IWriteBackCollector>().Stage(
                     team.WorkTrackingSystemConnection,
-                    writeBackTriggerService.ResolveWriteBackForTeam(team));
+                    writeBackTriggerService.ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection));
 
                 itemCount = trackedWorkItems.OfTeam(team.Id);
                 success = true;

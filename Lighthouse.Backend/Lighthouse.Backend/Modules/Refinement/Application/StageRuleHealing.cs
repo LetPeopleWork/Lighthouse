@@ -10,12 +10,12 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
         /// The Team's stage rules without the conditions on fields its tracker no longer offers. A Team without a
         /// tracker connection has no fields to judge them against, so its rules come back as stored.
         /// </summary>
-        public static StageRules? HealedStageRulesOf(Team team, IForecastFilterRuleService forecastFilterRuleService)
+        public static StageRules? HealedStageRulesOf(Team team, WorkTrackingSystemConnection? connection, IForecastFilterRuleService forecastFilterRuleService)
         {
             var stored = team.RefinementSettings?.StageRules;
-            return stored is null || team.WorkTrackingSystemConnection is null
+            return stored is null || connection is null
                 ? stored
-                : stored.WithoutFieldsMissingFrom(forecastFilterRuleService.GetSchema(team));
+                : stored.WithoutFieldsMissingFrom(forecastFilterRuleService.GetSchema(connection));
         }
     }
 }

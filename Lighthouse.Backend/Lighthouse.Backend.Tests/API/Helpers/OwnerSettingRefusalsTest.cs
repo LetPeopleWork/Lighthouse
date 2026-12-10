@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             var terminology = new Mock<ITerminologyService>();
             terminology.Setup(service => service.GetAll()).Returns([]);
 
-            return new OwnerSettingRefusals(connections.Object, terminology.Object).RefusalOf(new AController(), kind, owner, save);
+            return new OwnerSettingRefusals(connections.Object, terminology.Object).RefusalOf(new AController(), kind, owner, owner?.WorkTrackingSystemConnection, save);
         }
 
         private static IEnumerable<TestCaseData> ListsThatCannotBeKept()

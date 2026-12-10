@@ -43,7 +43,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             clock = new FakeLighthouseClock(TheRefreshRanAt);
 
             resolverMock
-                .Setup(resolver => resolver.OffersSource(It.IsAny<Portfolio>(), It.IsAny<string>()))
+                .Setup(resolver => resolver.OffersSource(It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>()))
                 .Returns(true);
 
             subject = new DeliverySourceSyncService(
@@ -62,15 +62,15 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var portfolio = APortfolio();
             var delivery = ADeliveryFollowing(ReleaseSourceKey, TheRelease);
             resolverMock
-                .Setup(resolver => resolver.OffersSource(portfolio, ReleaseSourceKey))
+                .Setup(resolver => resolver.OffersSource(portfolio.WorkTrackingSystemConnection, ReleaseSourceKey))
                 .Returns(false);
 
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([delivery]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([delivery]));
 
             using (Assert.EnterMultipleScope())
             {
                 resolverMock.Verify(
-                    resolver => resolver.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
+                    resolver => resolver.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
                     Times.Never);
                 Assert.That(delivery.SourceLastSyncedOn, Is.Null);
             }
@@ -82,10 +82,10 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var portfolio = APortfolio();
             var onTheSourceThatWent = ADeliveryFollowing(ASecondSourceKey, ASecondRelease);
             var onTheSourceThatStayed = ADeliveryFollowing(ReleaseSourceKey, TheRelease);
-            resolverMock.Setup(resolver => resolver.OffersSource(portfolio, ASecondSourceKey)).Returns(false);
+            resolverMock.Setup(resolver => resolver.OffersSource(portfolio.WorkTrackingSystemConnection, ASecondSourceKey)).Returns(false);
             GivenTheReleaseResolvesTo(TheRelease, ARelease(TheNameItHasNow, TheDateItHasNow));
 
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([onTheSourceThatWent, onTheSourceThatStayed]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([onTheSourceThatWent, onTheSourceThatStayed]));
 
             using (Assert.EnterMultipleScope())
             {
@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var theWorkTheReleaseNowCarries = AFeatureNamed(TrackedItem);
             GivenTheReleaseResolvesTo(TheRelease, ARelease(TheNameItHasNow, TheDateItHasNow), theWorkTheReleaseNowCarries);
 
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([delivery]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([delivery]));
 
             using (Assert.EnterMultipleScope())
             {
@@ -117,7 +117,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var (portfolio, delivery) = APortfolioWithADeliveryFollowingTheRelease();
             GivenTheReleaseResolvesTo(TheRelease, ARelease(TheNameItHasNow, TheDateItHasNow));
 
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([delivery]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([delivery]));
 
             Assert.That(delivery.SourceLastSyncedOn, Is.EqualTo(clock.TodayAsUtcMidnight));
         }
@@ -134,11 +134,11 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var (portfolio, delivery) = APortfolioWithADeliveryFollowingTheRelease();
             GivenTheReleaseResolvesTo(TheRelease, ARelease(TheNameItHasNow, TheDateItHasNow));
 
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([delivery]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([delivery]));
             var afterTheFirstRefresh = delivery.SourceLastSyncedOn;
 
             clock.SetInstant(TheRefreshRanAt.AddHours(6));
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([delivery]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([delivery]));
 
             Assert.That(delivery.SourceLastSyncedOn, Is.EqualTo(afterTheFirstRefresh));
         }
@@ -149,11 +149,11 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var (portfolio, delivery) = APortfolioWithADeliveryFollowingTheRelease();
             GivenTheReleaseResolvesTo(TheRelease, ARelease(TheNameItHasNow, TheDateItHasNow));
 
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([delivery]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([delivery]));
             var afterTheFirstRefresh = delivery.SourceLastSyncedOn;
 
             clock.SetInstant(TheRefreshRanAt.AddDays(1));
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([delivery]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([delivery]));
 
             Assert.That(delivery.SourceLastSyncedOn, Is.Not.EqualTo(afterTheFirstRefresh));
         }
@@ -170,11 +170,12 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var second = ADeliveryFollowing(ReleaseSourceKey, ASecondRelease);
             GivenTheReleaseResolvesTo(TheRelease, ARelease(TheNameItHasNow, TheDateItHasNow));
 
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([first, second]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([first, second]));
 
             resolverMock.Verify(
                 resolver => resolver.ResolveForPortfolio(
                     portfolio,
+                    portfolio.WorkTrackingSystemConnection,
                     ReleaseSourceKey,
                     It.Is<IReadOnlyList<string>>(references => references.Count == 2
                         && references.Contains(TheRelease)
@@ -188,10 +189,10 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var portfolio = APortfolio();
             GivenTheReleaseResolvesTo(TheRelease, ARelease(TheNameItHasNow, TheDateItHasNow));
 
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([ADeliveryFollowing(ReleaseSourceKey, TheRelease)]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([ADeliveryFollowing(ReleaseSourceKey, TheRelease)]));
 
             resolverMock.Verify(resolver => resolver.ResolveForPortfolio(
-                portfolio, ReleaseSourceKey, It.IsAny<IReadOnlyList<string>>(), DeliverySourceSweepPurpose.Refresh), Times.Once());
+                portfolio, portfolio.WorkTrackingSystemConnection, ReleaseSourceKey, It.IsAny<IReadOnlyList<string>>(), DeliverySourceSweepPurpose.Refresh), Times.Once());
         }
 
         [Test]
@@ -202,12 +203,12 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var followingSomethingElse = ADeliveryFollowing(ASecondSourceKey, ASecondRelease);
             GivenNothingResolves();
 
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([followingARelease, followingSomethingElse]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([followingARelease, followingSomethingElse]));
 
             using (Assert.EnterMultipleScope())
             {
-                resolverMock.Verify(resolver => resolver.ResolveForPortfolio(portfolio, ReleaseSourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()), Times.Once);
-                resolverMock.Verify(resolver => resolver.ResolveForPortfolio(portfolio, ASecondSourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()), Times.Once);
+                resolverMock.Verify(resolver => resolver.ResolveForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, ReleaseSourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()), Times.Once);
+                resolverMock.Verify(resolver => resolver.ResolveForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, ASecondSourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()), Times.Once);
             }
         }
 
@@ -216,10 +217,10 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var portfolio = APortfolio();
 
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([theirs]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([theirs]));
 
             resolverMock.Verify(
-                resolver => resolver.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
+                resolver => resolver.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
                 Times.Never);
         }
 
@@ -247,7 +248,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 [TheRelease] = new(whatCameBack, [], 0),
             });
 
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([delivery]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([delivery]));
 
             Assert.That(delivery.SourceUnavailableReason, Is.EqualTo(expected));
         }
@@ -296,9 +297,9 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var portfolio = APortfolio();
             var first = ADeliveryFollowing(ReleaseSourceKey, TheRelease);
             var second = ADeliveryFollowing(ReleaseSourceKey, ASecondRelease);
-            resolverMock.Setup(resolver => resolver.OffersSource(portfolio, ReleaseSourceKey)).Returns(false);
+            resolverMock.Setup(resolver => resolver.OffersSource(portfolio.WorkTrackingSystemConnection, ReleaseSourceKey)).Returns(false);
 
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([first, second]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([first, second]));
 
             using (Assert.EnterMultipleScope())
             {
@@ -319,7 +320,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var delivery = ADeliveryFollowing(ReleaseSourceKey, TheRelease);
             GivenTheSourceCannotBeAskedAtAll(ReleaseSourceKey, new HttpRequestException("the remote closed the connection"));
 
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([delivery]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([delivery]));
 
             Assert.That(delivery.SourceUnavailableReason, Is.Null);
         }
@@ -331,7 +332,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             delivery.MarkSourceUnavailable(DeliverySourceUnavailableReason.SourceNotFound);
             GivenTheReleaseResolvesTo(TheRelease, ARelease(TheNameItHasNow, TheDateItHasNow));
 
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([delivery]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([delivery]));
 
             using (Assert.EnterMultipleScope())
             {
@@ -351,7 +352,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 [TheRelease] = new(whatCameBack, [], 0),
             });
 
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([delivery]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([delivery]));
 
             using (Assert.EnterMultipleScope())
             {
@@ -381,7 +382,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var whatItSaidBefore = delivery.Name;
             GivenTheResolverAnswers(ReleaseSourceKey, new Dictionary<string, PortfolioSourcePreview>());
 
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([delivery]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([delivery]));
 
             using (Assert.EnterMultipleScope())
             {
@@ -405,7 +406,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             GivenTheSourceCannotBeAskedAtAll(ASecondSourceKey, howItFailed);
             GivenTheReleaseResolvesTo(TheRelease, ARelease(TheNameItHasNow, TheDateItHasNow));
 
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([onASourceThatThrows, onASourceThatAnswers]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([onASourceThatThrows, onASourceThatAnswers]));
 
             using (Assert.EnterMultipleScope())
             {
@@ -432,7 +433,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 [ASecondRelease] = new(new DeliverySourceResolution.Resolved(new DeliverySourceSnapshot(TheNameItHasNow, TheDateItHasNow, [])), [], 0),
             });
 
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([theOneWithTheBadAnswer, theOneBesideIt]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([theOneWithTheBadAnswer, theOneBesideIt]));
 
             using (Assert.EnterMultipleScope())
             {
@@ -459,10 +460,10 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 SourceReference = sourceReference,
             };
 
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([halfWritten]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([halfWritten]));
 
             resolverMock.Verify(
-                resolver => resolver.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
+                resolver => resolver.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
                 Times.Never);
         }
 
@@ -479,10 +480,10 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var portfolio = APortfolio();
 
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([]));
 
             resolverMock.Verify(
-                resolver => resolver.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
+                resolver => resolver.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
                 Times.Never);
         }
 
@@ -498,13 +499,13 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var second = ADeliveryFollowing(ReleaseSourceKey, TheRelease);
             GivenTheReleaseResolvesTo(TheRelease, ARelease(TheNameItHasNow, TheDateItHasNow));
 
-            await subject.ResyncSourceBoundDeliveries(portfolio, new RecordableDeliveries([first, second]));
+            await subject.ResyncSourceBoundDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, new RecordableDeliveries([first, second]));
 
             using (Assert.EnterMultipleScope())
             {
                 resolverMock.Verify(
                     resolver => resolver.ResolveForPortfolio(
-                        portfolio, ReleaseSourceKey, It.Is<IReadOnlyList<string>>(references => references.Count == 1), It.IsAny<DeliverySourceSweepPurpose>()),
+                        portfolio, portfolio.WorkTrackingSystemConnection, ReleaseSourceKey, It.Is<IReadOnlyList<string>>(references => references.Count == 1), It.IsAny<DeliverySourceSweepPurpose>()),
                     Times.Once);
                 Assert.That(first.Name, Is.EqualTo(TheNameItHasNow));
                 Assert.That(second.Name, Is.EqualTo(TheNameItHasNow));
@@ -532,21 +533,21 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         private void GivenTheResolverAnswers(string sourceKey, Dictionary<string, PortfolioSourcePreview> previews)
         {
             resolverMock
-                .Setup(resolver => resolver.ResolveForPortfolio(It.IsAny<Portfolio>(), sourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
+                .Setup(resolver => resolver.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), sourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
                 .ReturnsAsync(previews);
         }
 
         private void GivenNothingResolves()
         {
             resolverMock
-                .Setup(resolver => resolver.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
+                .Setup(resolver => resolver.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
                 .ReturnsAsync(new Dictionary<string, PortfolioSourcePreview>());
         }
 
         private void GivenTheSourceCannotBeAskedAtAll(string sourceKey, Exception howItFailed)
         {
             resolverMock
-                .Setup(resolver => resolver.ResolveForPortfolio(It.IsAny<Portfolio>(), sourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
+                .Setup(resolver => resolver.ResolveForPortfolio(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), sourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
                 .ThrowsAsync(howItFailed);
         }
 

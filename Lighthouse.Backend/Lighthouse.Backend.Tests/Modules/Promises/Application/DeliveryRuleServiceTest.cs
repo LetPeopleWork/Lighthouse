@@ -461,7 +461,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var portfolio = CreatePortfolio();
 
-            var schema = subject.GetRuleSchema(portfolio);
+            var schema = subject.GetRuleSchema(portfolio.WorkTrackingSystemConnection);
 
             using (Assert.EnterMultipleScope())
             {
@@ -479,7 +479,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var portfolio = CreatePortfolio();
 
-            var schema = subject.GetRuleSchema(portfolio);
+            var schema = subject.GetRuleSchema(portfolio.WorkTrackingSystemConnection);
 
             using (Assert.EnterMultipleScope())
             {
@@ -497,7 +497,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var portfolio = CreatePortfolio();
 
-            var schema = subject.GetRuleSchema(portfolio);
+            var schema = subject.GetRuleSchema(portfolio.WorkTrackingSystemConnection);
 
             using (Assert.EnterMultipleScope())
             {
@@ -514,7 +514,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 new AdditionalFieldDefinition { Id = 2, DisplayName = "Priority" }
             );
 
-            var schema = subject.GetRuleSchema(portfolio);
+            var schema = subject.GetRuleSchema(portfolio.WorkTrackingSystemConnection);
 
             using (Assert.EnterMultipleScope())
             {
@@ -528,7 +528,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var portfolio = CreatePortfolioWithAdditionalFields(new AdditionalFieldDefinition { Id = 1, DisplayName = "Sprint" });
 
-            var schema = subject.GetRuleSchema(portfolio);
+            var schema = subject.GetRuleSchema(portfolio.WorkTrackingSystemConnection);
 
             var sprint = schema.Fields.Single(f => f.FieldKey == "additionalField.1");
             Assert.That(sprint.IsMultiValue, Is.False);
@@ -618,7 +618,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             featureRepository.Setup(r => r.EveryFeatureOfPortfolio(portfolio.Id)).Returns(FeaturesHeldBy(portfolio).ToList());
 
-            subject.RecomputeRuleBasedDeliveries(portfolio, deliveries);
+            subject.RecomputeRuleBasedDeliveries(portfolio, portfolio.WorkTrackingSystemConnection, deliveries);
         }
 
         private static Portfolio CreatePortfolio()

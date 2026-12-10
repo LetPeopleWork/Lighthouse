@@ -326,7 +326,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var subject = CreateSubject();
             subject.TriggerUpdate(project.Id);
 
-            deliveryRuleServiceMock.Verify(x => x.RecomputeRuleBasedDeliveries(project, expectedDeliveries), Times.Once);
+            deliveryRuleServiceMock.Verify(x => x.RecomputeRuleBasedDeliveries(project, project.WorkTrackingSystemConnection, expectedDeliveries), Times.Once);
         }
 
         [Test]
@@ -342,7 +342,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             CreateSubject().TriggerUpdate(project.Id);
 
             deliverySourceSyncServiceMock.Verify(
-                x => x.ResyncSourceBoundDeliveries(project, theDeliveriesTheRefreshMayWriteTo), Times.Once);
+                x => x.ResyncSourceBoundDeliveries(project, project.WorkTrackingSystemConnection, theDeliveriesTheRefreshMayWriteTo), Times.Once);
         }
 
         /// <summary>
@@ -371,7 +371,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
                 .Callback(() => whatHappenedInWhatOrder.Add("fetched"))
                 .ReturnsAsync(SyncOutcome.None);
             deliverySourceSyncServiceMock
-                .Setup(x => x.ResyncSourceBoundDeliveries(It.IsAny<Portfolio>(), It.IsAny<RecordableDeliveries>()))
+                .Setup(x => x.ResyncSourceBoundDeliveries(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<RecordableDeliveries>()))
                 .Callback(() => whatHappenedInWhatOrder.Add("synced"))
                 .Returns(Task.CompletedTask);
             deliveryRepositoryMock
@@ -432,7 +432,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var subject = CreateSubject();
             subject.TriggerUpdate(project.Id);
 
-            writeBackTriggerServiceMock.Verify(x => x.ResolveFeatureWriteBackForPortfolio(project, It.Is<IReadOnlyList<Feature>>(held => held.SequenceEqual(FeaturesHeldBy(project)))), Times.Once);
+            writeBackTriggerServiceMock.Verify(x => x.ResolveFeatureWriteBackForPortfolio(project, project.WorkTrackingSystemConnection, It.Is<IReadOnlyList<Feature>>(held => held.SequenceEqual(FeaturesHeldBy(project)))), Times.Once);
         }
 
         [Test]
@@ -795,7 +795,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
                 .Setup(x => x.UpdateFeaturesForPortfolio(project))
                 .ReturnsAsync(SyncOutcome.FullSync(2) with { Findings = [finding] });
             deliverySourceSyncServiceMock
-                .Setup(x => x.ResyncSourceBoundDeliveries(It.IsAny<Portfolio>(), It.IsAny<RecordableDeliveries>()))
+                .Setup(x => x.ResyncSourceBoundDeliveries(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<RecordableDeliveries>()))
                 .ThrowsAsync(new InvalidOperationException("the save failed"));
 
             CreateSubject().TriggerUpdate(project.Id);

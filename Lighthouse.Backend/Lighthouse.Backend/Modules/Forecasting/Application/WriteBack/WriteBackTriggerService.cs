@@ -28,11 +28,11 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
         private static readonly HashSet<WriteBackValueSource> ForecastSources =
             [.. WriteBackValueSources.Completion, .. WriteBackValueSources.Start];
 
-        public IReadOnlyList<WriteBackFieldUpdate> ResolveWriteBackForTeam(Team team)
+        public IReadOnlyList<WriteBackFieldUpdate> ResolveWriteBackForTeam(Team team, WorkTrackingSystemConnection connection)
         {
             try
             {
-                var mappings = team.WorkTrackingSystemConnection.WriteBackMappingDefinitions
+                var mappings = connection.WriteBackMappingDefinitions
                     .Where(m => m.AppliesTo == WriteBackAppliesTo.Team)
                     .ToList();
 
@@ -63,24 +63,24 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
             }
         }
 
-        public async Task<IReadOnlyList<WriteBackFieldUpdate>> ResolveForecastWriteBackForPortfolio(Portfolio portfolio, IReadOnlyList<Feature> features)
+        public async Task<IReadOnlyList<WriteBackFieldUpdate>> ResolveForecastWriteBackForPortfolio(Portfolio portfolio, WorkTrackingSystemConnection connection, IReadOnlyList<Feature> features)
         {
             var forecasts = await itemForecastReader.ForecastsOf([.. features.Select(feature => feature.Id)], ForecastParts.CompletionAndItemStart);
 
-            return ResolvePortfolioWriteBack(portfolio, features, isForecast: true, forecasts);
+            return ResolvePortfolioWriteBack(portfolio, connection, features, isForecast: true, forecasts);
         }
 
-        public IReadOnlyList<WriteBackFieldUpdate> ResolveFeatureWriteBackForPortfolio(Portfolio portfolio, IReadOnlyList<Feature> features)
+        public IReadOnlyList<WriteBackFieldUpdate> ResolveFeatureWriteBackForPortfolio(Portfolio portfolio, WorkTrackingSystemConnection connection, IReadOnlyList<Feature> features)
         {
             // A Feature's own values ask nothing of its forecast.
-            return ResolvePortfolioWriteBack(portfolio, features, isForecast: false, new Dictionary<int, ItemForecast>());
+            return ResolvePortfolioWriteBack(portfolio, connection, features, isForecast: false, new Dictionary<int, ItemForecast>());
         }
 
-        private List<WriteBackFieldUpdate> ResolvePortfolioWriteBack(Portfolio portfolio, IReadOnlyList<Feature> features, bool isForecast, IReadOnlyDictionary<int, ItemForecast> forecasts)
+        private List<WriteBackFieldUpdate> ResolvePortfolioWriteBack(Portfolio portfolio, WorkTrackingSystemConnection connection, IReadOnlyList<Feature> features, bool isForecast, IReadOnlyDictionary<int, ItemForecast> forecasts)
         {
             try
             {
-                var mappings = portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions
+                var mappings = connection.WriteBackMappingDefinitions
                     .Where(m => m.AppliesTo == WriteBackAppliesTo.Portfolio)
                     .Where(m => isForecast
                         ? ForecastSources.Contains(m.ValueSource)

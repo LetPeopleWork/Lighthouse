@@ -81,7 +81,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Setup(x => x.GetEffectiveRuleSet(It.IsAny<WorkTrackingSystemOptionsOwner>()))
                 .Returns(new WorkItemRuleSet());
             blockedItemServiceMock
-                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<WorkTrackingSystemOptionsOwner>()))
+                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<WorkTrackingSystemOptionsOwner>(), It.IsAny<WorkTrackingSystemConnection>()))
                 .Returns(true);
             rbacAdministrationServiceMock
                 .Setup(x => x.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
@@ -633,7 +633,7 @@ namespace Lighthouse.Backend.Tests.API
             var portfolio = new Portfolio { Id = 1 };
             unitReaderMock.Setup(x => x.FindPortfolio(1)).Returns(portfolio);
             blockedItemServiceMock
-                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<WorkTrackingSystemOptionsOwner>()))
+                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<WorkTrackingSystemOptionsOwner>(), It.IsAny<WorkTrackingSystemConnection>()))
                 .Returns(false);
 
             var dto = new PortfolioSettingDto
@@ -927,7 +927,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var portfolio = new Portfolio { Id = 12, Name = "Portfolio" };
             portfolioRepoMock.Setup(x => x.OneWithoutForecasts(12)).Returns(portfolio);
-            blockedItemServiceMock.Setup(x => x.GetEffectiveRuleSetJson(portfolio)).Returns("{\"effective\":true}");
+            blockedItemServiceMock.Setup(x => x.GetEffectiveRuleSetJson(portfolio, portfolio.WorkTrackingSystemConnection)).Returns("{\"effective\":true}");
 
             var result = await CreateSubject().GetPortfolioSettings(12);
 

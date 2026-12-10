@@ -98,7 +98,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var (portfolio, delivery) = APortfolioBroadcastingOneDelivery();
 
-            await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([delivery])));
+            await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([delivery])));
 
             publisherMock.Verify(
                 publisher => publisher.PublishAsync(
@@ -122,7 +122,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var (portfolio, delivery) = APortfolioBroadcastingOneDelivery();
             var onScreen = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, NoBlackoutPeriods, UnitNames.Of([Alpha]));
 
-            await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([delivery])));
+            await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([delivery])));
 
             var published = blocksComposed.Single();
             using (Assert.EnterMultipleScope())
@@ -142,7 +142,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var (portfolio, delivery) = APortfolioBroadcastingOneDelivery();
 
-            await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([delivery])));
+            await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([delivery])));
 
             Assert.That(
                 blocksComposed.Single().Percentiles.Select(percentile => percentile.Percentile),
@@ -165,7 +165,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var theOneNobodyBroadcasts = ADeliveryChosenByHand(AFeatureWithAForecast());
             theOneNobodyBroadcasts.Reschedule(broadcasting.Date.AddDays(365));
 
-            await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([broadcasting, theOneNobodyBroadcasts])));
+            await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([broadcasting, theOneNobodyBroadcasts])));
 
             Assert.That(calendarWindowEnds, Has.All.GreaterThan(theOneNobodyBroadcasts.Date),
                 "the window has to cover every Delivery of the Portfolio, or the published dates and the shown dates come off two different calendars.");
@@ -183,7 +183,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var portfolio = APortfolio();
             var delivery = ABroadcastingDelivery(TheRelease);
 
-            await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([delivery])));
+            await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([delivery])));
 
             publisherMock.Verify(
                 publisher => publisher.PublishAsync(It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<DeliveryForecastPublication>()),
@@ -207,7 +207,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 .Callback(() => clock.SetInstant(TheRoundRanAt.AddDays(1)))
                 .ReturnsAsync(new DeliveryForecastPublishResult.Published());
 
-            await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([first, second])));
+            await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([first, second])));
 
             using (Assert.EnterMultipleScope())
             {
@@ -221,7 +221,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var portfolio = APortfolio();
 
-            await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([theDelivery()])));
+            await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([theDelivery()])));
 
             publisherMock.Verify(
                 publisher => publisher.PublishAsync(It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<DeliveryForecastPublication>()),
@@ -251,7 +251,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var portfolio = APortfolio();
             var delivery = ABroadcastingDelivery(TheRelease, AFeatureNobodyCanForecast());
 
-            await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([delivery])));
+            await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([delivery])));
 
             publisherMock.Verify(
                 publisher => publisher.PublishAsync(It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<DeliveryForecastPublication>()),
@@ -266,7 +266,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 .Setup(factory => factory.GetWorkTrackingConnector(It.IsAny<WorkTrackingSystems>()))
                 .Returns(Mock.Of<IWorkTrackingConnector>());
 
-            await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([delivery])));
+            await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([delivery])));
 
             Assert.That(delivery.SourceUnavailableReason, Is.Null,
                 "a connector that cannot publish says nothing about whether the Release is still there.");
@@ -285,7 +285,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 .Setup(publisher => publisher.SupportsDeliveryForecastPublishing(It.IsAny<WorkTrackingSystemConnection>()))
                 .Returns(false);
 
-            await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([delivery])));
+            await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([delivery])));
 
             publisherMock.Verify(
                 publisher => publisher.PublishAsync(It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<DeliveryForecastPublication>()),
@@ -300,7 +300,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 .Setup(factory => factory.GetWorkTrackingConnector(It.IsAny<WorkTrackingSystems>()))
                 .Throws(new InvalidOperationException("the credential could not be read"));
 
-            await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([delivery])));
+            await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([delivery])));
 
             Assert.That(delivery.SourceUnavailableReason, Is.Null);
         }
@@ -317,7 +317,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var (portfolio, delivery) = APortfolioBroadcastingOneDelivery();
             GivenTheRemoteAnswers(new DeliveryForecastPublishResult.TargetMissing());
 
-            await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([delivery])));
+            await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([delivery])));
 
             Assert.That(delivery.SourceUnavailableReason, Is.EqualTo(DeliverySourceUnavailableReason.SourceNotFound));
         }
@@ -328,7 +328,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var (portfolio, delivery) = APortfolioBroadcastingOneDelivery();
             GivenTheRemoteAnswers(new DeliveryForecastPublishResult.Refused(WhatJiraSaid));
 
-            await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([delivery])));
+            await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([delivery])));
 
             Assert.That(delivery.SourceUnavailableReason, Is.Null);
         }
@@ -343,7 +343,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var (portfolio, delivery) = APortfolioBroadcastingOneDelivery();
             GivenTheRemoteAnswers(new DeliveryForecastPublishResult.Refused(WhatJiraSaid));
 
-            await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([delivery])));
+            await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([delivery])));
 
             using (Assert.EnterMultipleScope())
             {
@@ -358,7 +358,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var (portfolio, delivery) = APortfolioBroadcastingOneDelivery();
             delivery.RecordPublishRefusal(WhatJiraSaid, clock.Today.AddDays(-3));
 
-            await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([delivery])));
+            await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([delivery])));
 
             using (Assert.EnterMultipleScope())
             {
@@ -384,7 +384,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                     It.Is<DeliveryForecastPublication>(publication => publication.SourceReference == TheRelease)))
                 .ReturnsAsync(new DeliveryForecastPublishResult.Refused(WhatJiraSaid));
 
-            await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([refused, accepted])));
+            await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([refused, accepted])));
 
             using (Assert.EnterMultipleScope())
             {
@@ -406,7 +406,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 .Setup(publisher => publisher.PublishAsync(It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<DeliveryForecastPublication>()))
                 .ThrowsAsync(new HttpRequestException("Jira was briefly unreachable"));
 
-            await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([delivery])));
+            await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([delivery])));
 
             Assert.That(delivery.LastPublishRefusalReason, Is.Null);
         }
@@ -424,7 +424,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             delivery.RecordPublishRefusal(WhatJiraSaid, clock.Today.AddDays(-1));
             GivenTheRemoteAnswers(new DeliveryForecastPublishResult.TargetMissing());
 
-            await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([delivery])));
+            await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([delivery])));
 
             using (Assert.EnterMultipleScope())
             {
@@ -439,7 +439,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var (portfolio, delivery) = APortfolioBroadcastingOneDelivery();
             var versionBefore = delivery.ConcurrencyToken;
 
-            await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([delivery])));
+            await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([delivery])));
 
             using (Assert.EnterMultipleScope())
             {
@@ -461,7 +461,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 .Setup(publisher => publisher.PublishAsync(It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<DeliveryForecastPublication>()))
                 .ThrowsAsync(new HttpRequestException("Jira was briefly unreachable"));
 
-            await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([delivery])));
+            await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([delivery])));
 
             Assert.That(delivery.SourceUnavailableReason, Is.Null);
         }
@@ -478,7 +478,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                     It.Is<DeliveryForecastPublication>(publication => publication.SourceReference == TheRelease)))
                 .ThrowsAsync(new HttpRequestException("Jira was briefly unreachable"));
 
-            await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([theOneThatFails, theOneBesideIt])));
+            await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([theOneThatFails, theOneBesideIt])));
 
             publisherMock.Verify(
                 publisher => publisher.PublishAsync(
@@ -492,7 +492,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var portfolio = APortfolio();
 
-            await subject.PublishForPortfolio(portfolio, Shown(new RecordableDeliveries([AForecastableDeliveryChosenByHand()])));
+            await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([AForecastableDeliveryChosenByHand()])));
 
             connectorFactoryMock.Verify(
                 factory => factory.GetWorkTrackingConnector(It.IsAny<WorkTrackingSystems>()),

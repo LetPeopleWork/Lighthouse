@@ -340,13 +340,13 @@
 "obligations": [
 "L4"
 ],
-"still_passes_if": "F290",
-"test": "Update_ShouldAskForThePortfoliosConnectionOnce_WhenTheRoundWritesBack",
+"still_passes_if": "F297",
+"test": "Update_ShouldAskForThePortfoliosConnectionOnceAndHandThatConnectionToTheWriteBack_WhenTheRoundWritesBack",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs"
 },
-"expected": "F288",
+"expected": "F295",
 "stimulus": "F287",
-"user_result": "F289"
+"user_result": "F296"
 },
 {
 "covers": [
@@ -373,7 +373,7 @@
 "C": 1,
 "D": 4,
 "E": 7,
-"F": 294,
+"F": 297,
 "K": 10,
 "L": 4,
 "P": 6,
@@ -6682,14 +6682,14 @@
 "F285": "Nothing the user or a client sees changes",
 "F286": "Pinned by the existing behaviour tests the crafter extends with the extra argument only; a new row would repeat them",
 "F287": "A forecast round writes back for one Portfolio",
-"F288": "The Portfolio's connection is asked for exactly once and the write-back runs",
-"F289": "No extra database read per Portfolio in a forecast round",
 "F29": "Paradigm object_oriented, ports and adapters, as the repository has it. S1 to S4 are slices B1 to B4 of docs/feature/story-6384-s10-data-ownership/design/feature-b-recut.md; feature C is out, and no slice here prepares or assumes its answer.",
-"F290": "the round asks twice for a Portfolio whose connection is never used (an extra read is a count of 2)",
 "F291": "A second CSV Team is created without a premium licence while a CSV Team exists",
 "F292": "Refused with 403; the connections and the Teams are each read exactly once",
 "F293": "No extra database read per Team on the one-CSV-Team check",
 "F294": "the check reads the Teams or the connections once per Team",
+"F295": "The Portfolio's connection is asked for exactly once, and the write-back receives, once, that very connection",
+"F296": "No extra database read per Portfolio in a forecast round, and the write-back stages from the connection that was read",
+"F297": "the round hands the write-back a copy or another connection with the same mappings (the mapping-count row alone would accept it)",
 "F3": "The Lighthouse maintainer and the CI build can rely on Work Items alone writing the manual Feature order: both writers (the ranking service and the rank seeder) go through one port in Work Items' Contracts. A reorder still changes only the moved places, in one transaction with the Postgres retry, and the seeder still fills only where the rank is empty. Set-up's list of writers into another context's tables loses all 13 of its lines.",
 "F30": "Each slice goes port or parameter first, then the callers, then the list lines leave, all in the slice. No new event, no schema change, no new ADR: ADR-292 (one owner per table) and ADR-268 (inline lists compared both ways) already decide it.",
 "F31": "No model for the manual order: one database transaction and one fill-only-where-empty check move unchanged to another class, so no new protocol, concurrency or crash window appears. No model for the blocked history, the Team delete, the test helper and the parameters: none shares state across actors or has more than one step. The checks are the IL rules, the relational SQLite rows and the unchanged behaviour tests. No generated property is added, because no law here ranges over a new input domain.",
