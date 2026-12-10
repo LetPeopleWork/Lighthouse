@@ -209,6 +209,260 @@
 "stimulus": "F349",
 "user_result": "F351"
 }
+],
+"S2": [
+{
+"covers": [
+"P2",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F176",
+"L4/F177",
+"L4/F178",
+"L4/F179"
+],
+"still_passes_if": "F376",
+"test": "Removing_a_person",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/SystemAdminAndGroupRulePoliciesTest.cs"
+},
+"expected": "F374",
+"stimulus": "F373",
+"user_result": "F375"
+},
+{
+"covers": [
+"P2",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F176",
+"L4/F177",
+"L4/F178",
+"L4/F179"
+],
+"still_passes_if": "F380",
+"test": "Taking_System_Admin_from_a_person",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/SystemAdminAndGroupRulePoliciesTest.cs"
+},
+"expected": "F378",
+"stimulus": "F377",
+"user_result": "F379"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F176"
+],
+"still_passes_if": "F384",
+"test": "Asking_to_remove_the_only_stored_System_Admin",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/SystemAdminAndGroupRulePoliciesTest.cs"
+},
+"expected": "F382",
+"stimulus": "F381",
+"user_result": "F383"
+},
+{
+"covers": [
+"P2",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F178"
+],
+"still_passes_if": "F388",
+"test": "Asking_to_remove_one_of_two_System_Admins_succeeds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/SystemAdminAndGroupRulePoliciesTest.cs"
+},
+"expected": "F386",
+"stimulus": "F385",
+"user_result": "F387"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F178"
+],
+"still_passes_if": "F392",
+"test": "Reading_with_many_System_Admins",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/SystemAdminAndGroupRulePoliciesTest.cs"
+},
+"expected": "F390",
+"stimulus": "F389",
+"user_result": "F391"
+},
+{
+"covers": [
+"P2",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F182",
+"L5/F183",
+"L5/F184"
+],
+"still_passes_if": "F396",
+"test": "Claiming_to_be_the_first_System_Admin",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/SystemAdminAndGroupRulePoliciesTest.cs"
+},
+"expected": "F394",
+"stimulus": "F393",
+"user_result": "F395"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F181"
+],
+"still_passes_if": "F400",
+"test": "Without_an_emergency_admin_the_first_signed_in_user_still_becomes_System_Admin",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/EmergencyAdminsCloseBootstrapTest.cs"
+},
+"expected": "F398",
+"stimulus": "F397",
+"user_result": "F399"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F186"
+],
+"still_passes_if": "F404",
+"test": "Adding_a_rule_the_group_already_has_on_all_units_is_refused",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/SystemAdminAndGroupRulePoliciesTest.cs"
+},
+"expected": "F402",
+"stimulus": "F401",
+"user_result": "F403"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F188"
+],
+"still_passes_if": "F408",
+"test": "Changing_a_rule_to_a_role_the_group_already_has_on_all_units_is_refused",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/SystemAdminAndGroupRulePoliciesTest.cs"
+},
+"expected": "F406",
+"stimulus": "F405",
+"user_result": "F407"
+},
+{
+"covers": [
+"P2",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F187",
+"L6/F189"
+],
+"still_passes_if": "F412",
+"test": "Changing_a_Viewer_rule_beside_another",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/SystemAdminAndGroupRulePoliciesTest.cs"
+},
+"expected": "F410",
+"stimulus": "F409",
+"user_result": "F411"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F187"
+],
+"still_passes_if": "F416",
+"test": "The_rules_list_is_ordered_by_group_then_scope_then_unit_then_role",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SystemWideAccess/ViewerOnAllAtThePortTest.cs"
+},
+"expected": "F414",
+"stimulus": "F413",
+"user_result": "F415"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F175"
+],
+"still_passes_if": "F420",
+"test": "DeleteUserAsync_WhenUserHasNoPermissions_StillDeletesProfile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/RbacAdministrationServiceTest.cs"
+},
+"expected": "F418",
+"stimulus": "F417",
+"user_result": "F419"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F424",
+"test": "The_rule_has_a_home_of_its_own_in_the_Access_Domain_and_the_service_asks_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/SystemAdminAndGroupRulePoliciesTest.cs"
+},
+"expected": "F422",
+"stimulus": "F421",
+"user_result": "F423"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F428",
+"test": "EveryAccessType_LivesInItsLayer_AndNoneIsLeftInTheOldServicesNamespaces",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F426",
+"stimulus": "F425",
+"user_result": "F427"
+}
 ]
 },
 "counters": {
@@ -216,7 +470,7 @@
 "C": 3,
 "D": 7,
 "E": 10,
-"F": 372,
+"F": 428,
 "K": 6,
 "L": 10,
 "P": 4,
@@ -1986,12 +2240,68 @@
 "F370": "Absence of loosening is a universal claim; finitely sampled refusals cannot show that no case now slips through, so counterexample hunting by the user is needed.",
 "F371": "Rows that already break a rule (e.g. a role not fitting its scope) still load, still appear in lists, grant nothing, and can still be removed.",
 "F372": "Existing bad data is not created by normal routes; an oracle needs seeded legacy rows, and a user only sees it in lists, access results and removal on a real database.",
+"F373": "A person is removed: the only stored System Admin, the same with two System Admin rows, one of two admins where either of them has two rows, and someone who is no System Admin.",
+"F374": "The only one is refused with the code LastSystemAdmin and the text Cannot remove the last System Admin., and the person and every row stay. In the other cases the person and all their rows go and the other admin keeps theirs.",
+"F375": "The last System Admin cannot be removed; everyone else can.",
+"F376": "Removing a person reads or writes in separate steps that only two requests at once could tell apart.",
+"F377": "The System Admin role is taken from the same five people.",
+"F378": "The only one is refused with that code and text and keeps every row. A person with two rows loses both and keeps their Team role. Someone who is no System Admin changes nothing.",
+"F379": "A person listed twice as System Admin can be demoted instead of the page failing, and the last one cannot.",
 "F38": "Reading access (EffectiveAccess) and listing rows stay on the raw rows and are not edited. Rows that already break a rule still load, list, grant nothing and can be removed; RoleInScope is built only when something is written.",
+"F380": "A person holding three rows keeps their Team role but loses a role this test never gives them, such as one on a Portfolio.",
+"F381": "The only stored System Admin, a System Admin through an SSO group, and a configured emergency admin each ask to remove the only stored System Admin.",
+"F382": "Each is answered 400 with Cannot remove the last System Admin., and the person and their rows stay.",
+"F383": "Whoever asks, the last stored System Admin stays.",
+"F384": "The refusal is lifted for a person who is admin both through a group and through the configuration.",
+"F385": "One of two stored System Admins asks to remove themselves.",
+"F386": "The answer is 204, the person is gone and the other is still System Admin.",
+"F387": "A System Admin can be removed while another remains.",
+"F388": "The answer is 204 for a person who no longer exists.",
+"F389": "A person is removed, or loses System Admin, while twenty others are System Admin in two rows each.",
 "F39": "No rule or list is loosened. The one list that grows is AccessDomain in Architecture/AccessAndLicensingMembership.cs, by exactly the types the slice creates; it is compared with the compiled code both ways, so each slice edits it in its craft. No HostUsersStillToMove entry changes: no touched test starts a host.",
+"F390": "Removing makes at most three reads and taking the role at most two, so nothing is read per row.",
+"F391": "Removing people stays quick on an instance with many System Admins.",
+"F392": "One read fetches every column of every System Admin row instead of the persons only.",
+"F393": "Someone claims the first System Admin role while one is stored, while an emergency admin is configured, and while both hold.",
+"F394": "Refused with AlreadyBootstrapped and A System Admin already exists., and nobody gains a role.",
+"F395": "Nobody takes over an instance that already has a System Admin.",
+"F396": "The claim is refused with the same text also when none exists; the next row catches that.",
+"F397": "Someone claims the first System Admin role on an instance with none stored and none configured. Existing test, unchanged.",
+"F398": "They become System Admin.",
+"F399": "The first person still sets the instance up.",
 "F4": "A System Admin cannot remove the last stored System Admin by removing the user: it is refused with 400 \"Cannot remove the last System Admin.\", as removing the role already is, and the access page keeps its text \"Failed to remove user.\". A person with two System Admin rows can be demoted instead of getting a 500. The last-System-Admin rule, the first-System-Admin claim rule and the duplicate group rule each live in one small type without a database (LastSystemAdminPolicy, BootstrapPolicy, GroupRuleUniquenessPolicy), tested alone, with the same texts as today.",
 "F40": "IRbacAdministrationService and IApiKeyService keep every signature; ClaimsDrivenRbacAdministrationService, the only hand-written implementation of IRbacAdministrationService in the tests, and every Moq double follow nothing.",
+"F400": "The role is granted without the date it was given.",
+"F401": "A rule equal to a stored one on all units is added, with spaces around the group name.",
+"F402": "Refused with DuplicateGroupMapping and This group already has this role here.",
+"F403": "A group rule is not stored twice.",
+"F404": "An equal rule on one Team is stored; the existing rule tests catch that.",
+"F405": "A rule on all units is changed to the role another rule of the group already has there.",
+"F406": "Refused with that code and text, and the rule keeps its role.",
+"F407": "Changing a rule cannot make two equal ones.",
+"F408": "The change onto an equal rule on one Team is stored; the existing rule tests catch that.",
+"F409": "A rule stored twice is saved with its own role; a rule is changed to a role its group has on another Team, and to a role another group has here.",
 "F41": "Unit numbers carry no bound: any int is accepted today for a Team, a Portfolio or a key entry, and no check that the unit exists is added.",
+"F410": "Each is accepted and stored.",
+"F411": "A System Admin can still change a rule when nothing equal stands in the way.",
+"F412": "A rule on a Team is refused because of the Portfolio with the same number.",
+"F413": "The same role is added for one group on two Teams and on all units. Existing test, unchanged.",
+"F414": "All are stored and listed.",
+"F415": "A group can have the same role in several places.",
+"F416": "The same role on two Portfolios is refused.",
+"F417": "A user is removed on an instance with no System Admin stored. Existing test, unchanged.",
+"F418": "The removal succeeds.",
+"F419": "People can be removed before access is set up.",
 "F42": "Each slice's oracle is one new file that holds its own scenario on ServicePortHarness, names no type that does not exist yet (the missing type is found by name in the compiled code), and is never edited by a later slice. It declares no support file.",
+"F420": "The removal leaves another table naming the person.",
+"F421": "The compiled production code and the list of Access Domain types are read for the three rules.",
+"F422": "Each rule has its type in the Access Domain, the list names it and the service reaches it.",
+"F423": "None: where a rule lives is not seen by a user.",
+"F424": "The service reaches a rule and also keeps a check of its own beside it.",
+"F425": "The compiled Access Domain is compared with its list both ways. Existing test, unchanged.",
+"F426": "It holds exactly the listed types.",
+"F427": "None: which types the Domain holds is not seen by a user.",
+"F428": "A listed type reaches the database; the other tests of that class catch that.",
 "F43": "Producer and consumers of every touched port ship in one deployable and change in one commit; the answers that clients read keep their shape, status and text.",
 "F44": "IRbacAdministrationService and the API key controller action CreateApiKey, built in process with no host",
 "F45": "LighthouseAppContext (UserPermissions, RbacGroupMappings, ApiKeyPermissions)",

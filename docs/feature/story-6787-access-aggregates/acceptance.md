@@ -380,6 +380,461 @@ A type used only in a catch clause or a named attribute argument is not seen.
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P2
+
+P4
+
+```text
+A person is removed: the only stored System Admin, the same with two System Admin rows, one of two admins where either of them has two rows, and someone who is no System Admin.
+```
+
+```text
+The only one is refused with the code LastSystemAdmin and the text Cannot remove the last System Admin., and the person and every row stay. In the other cases the person and all their rows go and the other admin keeps theirs.
+```
+
+```text
+The last System Admin cannot be removed; everyone else can.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/SystemAdminAndGroupRulePoliciesTest\.cs
+
+Removing\_a\_person
+
+```text
+Removing a person reads or writes in separate steps that only two requests at once could tell apart.
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P2
+
+P4
+
+```text
+The System Admin role is taken from the same five people.
+```
+
+```text
+The only one is refused with that code and text and keeps every row. A person with two rows loses both and keeps their Team role. Someone who is no System Admin changes nothing.
+```
+
+```text
+A person listed twice as System Admin can be demoted instead of the page failing, and the last one cannot.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/SystemAdminAndGroupRulePoliciesTest\.cs
+
+Taking\_System\_Admin\_from\_a\_person
+
+```text
+A person holding three rows keeps their Team role but loses a role this test never gives them, such as one on a Portfolio.
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P2
+
+```text
+The only stored System Admin, a System Admin through an SSO group, and a configured emergency admin each ask to remove the only stored System Admin.
+```
+
+```text
+Each is answered 400 with Cannot remove the last System Admin., and the person and their rows stay.
+```
+
+```text
+Whoever asks, the last stored System Admin stays.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/SystemAdminAndGroupRulePoliciesTest\.cs
+
+Asking\_to\_remove\_the\_only\_stored\_System\_Admin
+
+```text
+The refusal is lifted for a person who is admin both through a group and through the configuration.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+P4
+
+```text
+One of two stored System Admins asks to remove themselves.
+```
+
+```text
+The answer is 204, the person is gone and the other is still System Admin.
+```
+
+```text
+A System Admin can be removed while another remains.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/SystemAdminAndGroupRulePoliciesTest\.cs
+
+Asking\_to\_remove\_one\_of\_two\_System\_Admins\_succeeds
+
+```text
+The answer is 204 for a person who no longer exists.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A person is removed, or loses System Admin, while twenty others are System Admin in two rows each.
+```
+
+```text
+Removing makes at most three reads and taking the role at most two, so nothing is read per row.
+```
+
+```text
+Removing people stays quick on an instance with many System Admins.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/SystemAdminAndGroupRulePoliciesTest\.cs
+
+Reading\_with\_many\_System\_Admins
+
+```text
+One read fetches every column of every System Admin row instead of the persons only.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+P4
+
+```text
+Someone claims the first System Admin role while one is stored, while an emergency admin is configured, and while both hold.
+```
+
+```text
+Refused with AlreadyBootstrapped and A System Admin already exists., and nobody gains a role.
+```
+
+```text
+Nobody takes over an instance that already has a System Admin.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/SystemAdminAndGroupRulePoliciesTest\.cs
+
+Claiming\_to\_be\_the\_first\_System\_Admin
+
+```text
+The claim is refused with the same text also when none exists; the next row catches that.
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P4
+
+```text
+Someone claims the first System Admin role on an instance with none stored and none configured. Existing test, unchanged.
+```
+
+```text
+They become System Admin.
+```
+
+```text
+The first person still sets the instance up.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/EmergencyAdminsCloseBootstrapTest\.cs
+
+Without\_an\_emergency\_admin\_the\_first\_signed\_in\_user\_still\_becomes\_System\_Admin
+
+```text
+The role is granted without the date it was given.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A rule equal to a stored one on all units is added, with spaces around the group name.
+```
+
+```text
+Refused with DuplicateGroupMapping and This group already has this role here.
+```
+
+```text
+A group rule is not stored twice.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/SystemAdminAndGroupRulePoliciesTest\.cs
+
+Adding\_a\_rule\_the\_group\_already\_has\_on\_all\_units\_is\_refused
+
+```text
+An equal rule on one Team is stored; the existing rule tests catch that.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A rule on all units is changed to the role another rule of the group already has there.
+```
+
+```text
+Refused with that code and text, and the rule keeps its role.
+```
+
+```text
+Changing a rule cannot make two equal ones.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/SystemAdminAndGroupRulePoliciesTest\.cs
+
+Changing\_a\_rule\_to\_a\_role\_the\_group\_already\_has\_on\_all\_units\_is\_refused
+
+```text
+The change onto an equal rule on one Team is stored; the existing rule tests catch that.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+P4
+
+```text
+A rule stored twice is saved with its own role; a rule is changed to a role its group has on another Team, and to a role another group has here.
+```
+
+```text
+Each is accepted and stored.
+```
+
+```text
+A System Admin can still change a rule when nothing equal stands in the way.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/SystemAdminAndGroupRulePoliciesTest\.cs
+
+Changing\_a\_Viewer\_rule\_beside\_another
+
+```text
+A rule on a Team is refused because of the Portfolio with the same number.
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P4
+
+```text
+The same role is added for one group on two Teams and on all units. Existing test, unchanged.
+```
+
+```text
+All are stored and listed.
+```
+
+```text
+A group can have the same role in several places.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/SystemWideAccess\/ViewerOnAllAtThePortTest\.cs
+
+The\_rules\_list\_is\_ordered\_by\_group\_then\_scope\_then\_unit\_then\_role
+
+```text
+The same role on two Portfolios is refused.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A user is removed on an instance with no System Admin stored. Existing test, unchanged.
+```
+
+```text
+The removal succeeds.
+```
+
+```text
+People can be removed before access is set up.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/RbacAdministrationServiceTest\.cs
+
+DeleteUserAsync\_WhenUserHasNoPermissions\_StillDeletesProfile
+
+```text
+The removal leaves another table naming the person.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The compiled production code and the list of Access Domain types are read for the three rules.
+```
+
+```text
+Each rule has its type in the Access Domain, the list names it and the service reaches it.
+```
+
+```text
+None: where a rule lives is not seen by a user.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/SystemAdminAndGroupRulePoliciesTest\.cs
+
+The\_rule\_has\_a\_home\_of\_its\_own\_in\_the\_Access\_Domain\_and\_the\_service\_asks\_it
+
+```text
+The service reaches a rule and also keeps a check of its own beside it.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The compiled Access Domain is compared with its list both ways. Existing test, unchanged.
+```
+
+```text
+It holds exactly the listed types.
+```
+
+```text
+None: which types the Domain holds is not seen by a user.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/AccessModuleBoundariesArchUnitTest\.cs
+
+EveryAccessType\_LivesInItsLayer\_AndNoneIsLeftInTheOldServicesNamespaces
+
+```text
+A listed type reaches the database; the other tests of that class catch that.
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
