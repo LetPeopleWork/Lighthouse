@@ -1005,7 +1005,33 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>Waivers</h3>
 
-<p>None.</p>
+<h4>E4</h4>
+
+<pre><code>The maintainer, through the standing permission of 2026-12-05 for observation-gap waivers in this run; recorded by the host
+</code></pre>
+
+<pre><code>2026-12-10T08:29:02Z
+</code></pre>
+
+<pre><code>The examiner saw both rules pass with empty reader lists, but no public probe prints the contents of the cross-context navigation list.
+</code></pre>
+
+<pre><code>The two-way list test passes in architecture-rules. The host read the list in NavigationsIntoAnotherContext.cs: eight entries, none of Feature.Teams, FeatureWork.Team or Portfolio.Features.
+</code></pre>
+
+<h4>E5</h4>
+
+<pre><code>The maintainer, through the standing permission of 2026-12-05 for observation-gap waivers in this run; recorded by the host
+</code></pre>
+
+<pre><code>2026-12-10T08:29:02Z
+</code></pre>
+
+<pre><code>The KPI 13 measurements and the catalogue are internal documents; the public examine workspace does not hold them.
+</code></pre>
+
+<pre><code>The whole-candidate review read the After-run B5 section and the ADR-291 rows and found them consistent with the code.
+</code></pre>
 
 <h2>Charter</h2>
 
@@ -1054,16 +1080,32 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>E4</h3>
 
-<p>not_examined</p>
+<p>unmet</p>
 
-<pre><code>Inline list contents and the Portfolio.Features reader rule are not visible through the public probes; only that the rules pass (both-way comparison) is observed (O3). Owner: evidence capture; remedy: expose the list or a named probe.
+<h4>Observations</h4>
+
+<pre><code>architecture-rules PortfolioFeatures: 17/17 pass incl. NothingOutsideThePortfolioReadsItsFeatures_SoTheListOfReadersIsEmpty, made-up reader/query/lambda/async offenders named, exempt declarer checked one way, stale listed reader fails. Together with earlier leaf-unit rule (7/7, empty list) the first two rules list no user. NOT seen: the contents of the navigations-into-another-context list, so the claim that Feature.Teams, FeatureWork.Team and Portfolio.Features are absent from it is only implied by the both-way test passing, not shown.
 </code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
 
 <h3>E5</h3>
 
-<p>not_examined</p>
+<p>unmet</p>
 
-<pre><code>KPI 13 measurements and catalogue are not in the public workspace; no probe reads them. Owner: evidence capture; remedy: publish kpi13-measurements.md to examine read.
+<h4>Observations</h4>
+
+<pre><code>Looked for the KPI 13 measurements document (after-run rows, baseline method, catalogue closure) via examine read of the public workspace (empty) and the declared probes (none prints it). Could not see it.
 </code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
 
 </body></html>

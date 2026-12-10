@@ -969,7 +969,41 @@ None.
 
 ### Waivers
 
-None.
+#### E4
+
+```text
+The maintainer, through the standing permission of 2026-12-05 for observation-gap waivers in this run; recorded by the host
+```
+
+```text
+2026-12-10T08:29:02Z
+```
+
+```text
+The examiner saw both rules pass with empty reader lists, but no public probe prints the contents of the cross-context navigation list.
+```
+
+```text
+The two-way list test passes in architecture-rules. The host read the list in NavigationsIntoAnotherContext.cs: eight entries, none of Feature.Teams, FeatureWork.Team or Portfolio.Features.
+```
+
+#### E5
+
+```text
+The maintainer, through the standing permission of 2026-12-05 for observation-gap waivers in this run; recorded by the host
+```
+
+```text
+2026-12-10T08:29:02Z
+```
+
+```text
+The KPI 13 measurements and the catalogue are internal documents; the public examine workspace does not hold them.
+```
+
+```text
+The whole-candidate review read the After-run B5 section and the ADR-291 rows and found them consistent with the code.
+```
 
 ## Charter
 
@@ -1025,16 +1059,32 @@ Answer comparisons origin/main (806c9add0) vs HEAD (9e8a4b188), all VERDICT IDEN
 
 ### E4
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Inline list contents and the Portfolio.Features reader rule are not visible through the public probes; only that the rules pass (both-way comparison) is observed (O3). Owner: evidence capture; remedy: expose the list or a named probe.
+architecture-rules PortfolioFeatures: 17/17 pass incl. NothingOutsideThePortfolioReadsItsFeatures_SoTheListOfReadersIsEmpty, made-up reader/query/lambda/async offenders named, exempt declarer checked one way, stale listed reader fails. Together with earlier leaf-unit rule (7/7, empty list) the first two rules list no user. NOT seen: the contents of the navigations-into-another-context list, so the claim that Feature.Teams, FeatureWork.Team and Portfolio.Features are absent from it is only implied by the both-way test passing, not shown.
 ```
+
+observation_gap
+
+#### Waiver
+
+None.
 
 ### E5
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-KPI 13 measurements and catalogue are not in the public workspace; no probe reads them. Owner: evidence capture; remedy: publish kpi13-measurements.md to examine read.
+Looked for the KPI 13 measurements document (after-run rows, baseline method, catalogue closure) via examine read of the public workspace (empty) and the declared probes (none prints it). Could not see it.
 ```
+
+observation_gap
+
+#### Waiver
+
+None.

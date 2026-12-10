@@ -489,7 +489,7 @@
 "C": 1,
 "D": 12,
 "E": 5,
-"F": 472,
+"F": 480,
 "K": 6,
 "L": 4,
 "P": 5,
@@ -6752,12 +6752,18 @@
 "verdict": "met"
 },
 "E4": {
-"reason": "F471",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F473"
+],
+"verdict": "unmet"
 },
 "E5": {
-"reason": "F472",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F474"
+],
+"verdict": "unmet"
 }
 },
 "expectations": {
@@ -6802,7 +6808,21 @@
 ],
 "text": "F61"
 }
-]
+],
+"waivers": {
+"E4": {
+"by": "F475",
+"coverage": "F478",
+"reason": "F477",
+"waived_at": "F476"
+},
+"E5": {
+"by": "F475",
+"coverage": "F480",
+"reason": "F479",
+"waived_at": "F476"
+}
+}
 },
 "facts": {
 "F1": "Story #6395 S13 feature B: Work Items' loads refer to units by id. FeatureWork holds the leaf unit id only (FeatureWork.Team and the Feature.Teams computed from it go; names come through IUnitReader), and Portfolio.Features goes (one-sided many-to-many, join table unchanged; readers ask Work Items' FeaturesOfPortfolio and Portfolio's rules over its Features move to Work Items), per the DESIGN record docs/feature/story-6395-s13-aggregate-boundaries-in-persistence/feature-delta.md (nwdes feature B, rows B1-B5).",
@@ -7182,9 +7202,15 @@
 "F469": "Answer comparisons origin/main (806c9add0) vs HEAD (9e8a4b188), all VERDICT IDENTICAL: deliveries 23 answers; forecast 128; refresh 343 (incl. 2136 parent-placement); access 10; platform 12; refresh-reactions: Team refresh recorded identically (Team Voyager 22 in progress, 5 blocked on both). Zero differences in Feature list, features, work-items, forecasts, metrics. Note: base origin/main is much older than S13B alone, so this covers the sum of changes.",
 "F47": "Maintainer sees the same for Portfolio.Features: its readers leave, then the navigation disappears and leaves the navigations-into-another-context list.",
 "F470": "architecture-rules FeatureWorkHoldsTheLeafUnitId: 7/7 pass incl. NothingReadsTheUnitsOfAFeatureItsWorkOrAPortfolio_SoTheListOfReadersIsEmpty, made-up reader/query/lambda offenders named, listed-but-no-longer-reading fails (both-way). NoNavigationIntoAnotherContext: 10/10 pass incl. EveryNavigationIntoAnotherContextsEntity_IsOnTheBaseline_AndEveryListedNavigationStillExists (both-way) and unlisted/stale-list failure tests. The list contents themselves and a Portfolio.Features reader rule by name were not visible to me; a name filter for Portfolio rule not probed. KPI 13 measurements doc and catalogue are not in the public workspace (public dir empty), so S5 not observable.",
-"F471": "Inline list contents and the Portfolio.Features reader rule are not visible through the public probes; only that the rules pass (both-way comparison) is observed (O3). Owner: evidence capture; remedy: expose the list or a named probe.",
-"F472": "KPI 13 measurements and catalogue are not in the public workspace; no probe reads them. Owner: evidence capture; remedy: publish kpi13-measurements.md to examine read.",
+"F473": "architecture-rules PortfolioFeatures: 17/17 pass incl. NothingOutsideThePortfolioReadsItsFeatures_SoTheListOfReadersIsEmpty, made-up reader/query/lambda/async offenders named, exempt declarer checked one way, stale listed reader fails. Together with earlier leaf-unit rule (7/7, empty list) the first two rules list no user. NOT seen: the contents of the navigations-into-another-context list, so the claim that Feature.Teams, FeatureWork.Team and Portfolio.Features are absent from it is only implied by the both-way test passing, not shown.",
+"F474": "Looked for the KPI 13 measurements document (after-run rows, baseline method, catalogue closure) via examine read of the public workspace (empty) and the declared probes (none prints it). Could not see it.",
+"F475": "The maintainer, through the standing permission of 2026-12-05 for observation-gap waivers in this run; recorded by the host",
+"F476": "2026-12-10T08:29:02Z",
+"F477": "The examiner saw both rules pass with empty reader lists, but no public probe prints the contents of the cross-context navigation list.",
+"F478": "The two-way list test passes in architecture-rules. The host read the list in NavigationsIntoAnotherContext.cs: eight entries, none of Feature.Teams, FeatureWork.Team or Portfolio.Features.",
+"F479": "The KPI 13 measurements and the catalogue are internal documents; the public examine workspace does not hold them.",
 "F48": "The maintainer sees FeatureWork.Team and Feature.Teams gone, their includes dropped, NoPendingModelChangesTest green unmodified on both providers, and both off the navigations-into-another-context list, which fails if a navigation returns.",
+"F480": "The whole-candidate review read the After-run B5 section and the ADR-291 rows and found them consistent with the code.",
 "F49": "FeatureWork no longer navigates to Team; loads drop its includes.",
 "F5": "Nothing a user sees or the database stores changes",
 "F50": "The maintainer sees the new rule over the readers of Portfolio.Features pass with an empty list, readers asking Work Items' FeaturesOfPortfolio, and behaviour tests green unchanged.",
