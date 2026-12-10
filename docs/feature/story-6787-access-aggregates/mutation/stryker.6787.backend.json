@@ -1,0 +1,36 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/Access/Domain/ApiKeyWithPermissions.cs",
+      "**/Modules/Access/Domain/BootstrapPolicy.cs",
+      "**/Modules/Access/Domain/GroupRuleUniquenessPolicy.cs",
+      "**/Modules/Access/Domain/LastSystemAdminPolicy.cs",
+      "**/Modules/Access/Domain/PermissionRowChange.cs",
+      "**/Modules/Access/Domain/RoleInScope.cs",
+      "**/Modules/Access/Domain/UserWithPermissions.cs",
+      "**/Modules/Access/Application/ApiKeyService.cs",
+      "**/Modules/Access/Application/RbacAdministrationService.cs",
+      "**/API/ApiKeyController.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~Tests.Acceptance.AccessRules|FullyQualifiedName~Tests.Modules.Access|FullyQualifiedName~ApiKeyControllerTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
