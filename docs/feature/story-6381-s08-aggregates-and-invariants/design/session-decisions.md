@@ -153,3 +153,27 @@ per context" holding the catalogue from these decisions, ARCHITECTURE.md updated
    EmbedSessionToken (Access) are single-row roots; RefreshLog (Work Items) is an append-only record. No follow-up.
 3. Seed row 15 (parent sources name fields that exist on the connection) is a named policy for now and moves with the
    per-connection-and-level settings of Epic 6349.
+
+## Round 9 — how the follow-ups run (2026-12-10)
+
+Done: #6787 and the whole of #6384. Seven Stories are left. They run in two lanes, one in the main checkout and one in a
+worktree, each Story with its own push, and one heavy test run at a time.
+
+| Order | Lane 1 | Lane 2 |
+|---|---|---|
+| 1 | #6781 (designed, 2 slices) | #6786 (designed, 2 slices) |
+| 2 | #6782, then #6783 (both need a short design; after #6781) | #6788 (designed, 3 slices) |
+| 3 | #6784 (designed, 3 slices) | takes over what is left |
+| 4 | #6785 (needs its design) | |
+
+**#6781 to #6785 come before Epic 6455 starts** (they touch the unit settings and the Delivery that Epic reworks);
+#6786 and #6788 may slip past it.
+
+Decided by the maintainer on 2026-12-10:
+- Rigor `standard` for #6781, #6782, #6783, #6784 slices 1 and 2, #6786 and #6788; `thorough` for #6784 slice 3 and #6785.
+- #6781: a refusal shows in the error box that both the create wizard and the clone form already have, in the server's
+  words. While saving, as today. After a refusal the user stays, the input is kept, and the box clears on the next try.
+- #6784 adds `InvalidValueException` and its filter, which #6782 and #6783 need too; whichever comes first brings it.
+- #6785 also takes `Delivery.Portfolio`. `WorkItem.Team`, `Feature.Portfolios`, `LeafCapacity.Team`,
+  `DefaultSizeGuess.Portfolio` and `Portfolio.OwningTeam` wait for Epic 6455.
+- #6786 corrects ADR-291's sentence about the race when a connection is deleted; no Bug.
