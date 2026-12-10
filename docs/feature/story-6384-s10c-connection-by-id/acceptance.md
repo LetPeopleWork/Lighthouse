@@ -101,6 +101,139 @@ The refresh reads a fixed number more per round; the number per round is pinned 
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P3
+
+```text
+Scan the compiled production code for members of a Team, a Portfolio or what they share that answer a setting it may inherit
+```
+
+```text
+None: no member finds a default of the connection, directly or through another, none carries the name of an answer, and none takes a sent setting without the default. Today the check fails and names the 40 members still there
+```
+
+```text
+The maintainer who forgets the connection gets a compile error, never a silent no setting
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DataOwnership\/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest\.cs
+
+ATeamOrAPortfolioAloneAnswersNoInheritedSetting
+
+```text
+A unit answers with its own value alone, under a name that no answer has today; a member that reads the connection is named under any name
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+P6
+
+```text
+Ask a Team and a Portfolio on its connection for its estimation and parent sources, and the Portfolio for its size, feature owner and dependency field, while it owns a value, owns none, inherits a default, and inherits where only the other level has a default; then save back what it inherits, and another value; then put a Team on no connection
+```
+
+```text
+The own value, none, the default of its own level, and none, each with the name of the default beside it; saving back what it inherits keeps inheriting, saving another value owns it; no connection is refused, naming the Team and its stored connection. Today every answer row fails because the unit on its connection lacks the member; the same rows pass against the unit's own members
+```
+
+```text
+Estimates, parents, sizes, owners and dependencies stay what they are today
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DataOwnership\/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest\.cs
+
+AUnitOnItsConnectionAnswersEachInheritedSetting
+
+```text
+Two members give the right setting of this unit but a reader asks for the wrong one of them; the tests of the readers see that
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P3
+
+```text
+Scan the compiled production code for who reads a Team's or a Portfolio's own value of an inherited setting, or asks the unit about one while supplying a default
+```
+
+```text
+Only the units themselves and the unit on its connection, in plain code, a lambda, an async method or a query; the database mapping does not count. Nobody reads an own value today, and the second check, OnlyAUnitOnItsConnectionTellsAUnitTheDefault, fails today and names OwnerSettingRefusals, PortfolioExtensions and WorkTrackingSystemOptionsOwnerExtensions
+```
+
+```text
+The build names code that would show an inherited setting as not set
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DataOwnership\/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest\.cs
+
+OnlyAUnitOnItsConnectionReadsTheOwnValueOfAnInheritedSetting
+
+```text
+Code reads an own value by reflection, or through the list of fields a unit owns
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+P6
+
+```text
+Open five pages of a Team's metrics through their controller over relational SQLite, with one and with six work items, the Team inheriting its estimation
+```
+
+```text
+Every row shows the connection's estimate, and six rows read Teams, Portfolios and connections as often as one. Holds today and has to stay so
+```
+
+```text
+The metrics pages show the same estimates as today and do not get slower with more items
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/DataOwnership\/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest\.cs
+
+AMetricsPageShowsTheInheritedEstimateAndReadsUnitsAndConnectionsAsOftenForSixItemsAsForOne
+
+```text
+A page reads the connection a few times more, but the same number for any number of items; the absolute count belongs to the last slice
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

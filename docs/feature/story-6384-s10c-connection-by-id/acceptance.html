@@ -243,6 +243,123 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Scan the compiled production code for members of a Team, a Portfolio or what they share that answer a setting it may inherit
+</code></pre>
+
+<pre><code>None: no member finds a default of the connection, directly or through another, none carries the name of an answer, and none takes a sent setting without the default. Today the check fails and names the 40 members still there
+</code></pre>
+
+<pre><code>The maintainer who forgets the connection gets a compile error, never a silent no setting
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest.cs</p>
+
+<p>ATeamOrAPortfolioAloneAnswersNoInheritedSetting</p>
+
+<pre><code>A unit answers with its own value alone, under a name that no answer has today; a member that reads the connection is named under any name
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<p>P6</p>
+
+<pre><code>Ask a Team and a Portfolio on its connection for its estimation and parent sources, and the Portfolio for its size, feature owner and dependency field, while it owns a value, owns none, inherits a default, and inherits where only the other level has a default; then save back what it inherits, and another value; then put a Team on no connection
+</code></pre>
+
+<pre><code>The own value, none, the default of its own level, and none, each with the name of the default beside it; saving back what it inherits keeps inheriting, saving another value owns it; no connection is refused, naming the Team and its stored connection. Today every answer row fails because the unit on its connection lacks the member; the same rows pass against the unit&#x27;s own members
+</code></pre>
+
+<pre><code>Estimates, parents, sizes, owners and dependencies stay what they are today
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest.cs</p>
+
+<p>AUnitOnItsConnectionAnswersEachInheritedSetting</p>
+
+<pre><code>Two members give the right setting of this unit but a reader asks for the wrong one of them; the tests of the readers see that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Scan the compiled production code for who reads a Team&#x27;s or a Portfolio&#x27;s own value of an inherited setting, or asks the unit about one while supplying a default
+</code></pre>
+
+<pre><code>Only the units themselves and the unit on its connection, in plain code, a lambda, an async method or a query; the database mapping does not count. Nobody reads an own value today, and the second check, OnlyAUnitOnItsConnectionTellsAUnitTheDefault, fails today and names OwnerSettingRefusals, PortfolioExtensions and WorkTrackingSystemOptionsOwnerExtensions
+</code></pre>
+
+<pre><code>The build names code that would show an inherited setting as not set
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest.cs</p>
+
+<p>OnlyAUnitOnItsConnectionReadsTheOwnValueOfAnInheritedSetting</p>
+
+<pre><code>Code reads an own value by reflection, or through the list of fields a unit owns
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<pre><code>Open five pages of a Team&#x27;s metrics through their controller over relational SQLite, with one and with six work items, the Team inheriting its estimation
+</code></pre>
+
+<pre><code>Every row shows the connection&#x27;s estimate, and six rows read Teams, Portfolios and connections as often as one. Holds today and has to stay so
+</code></pre>
+
+<pre><code>The metrics pages show the same estimates as today and do not get slower with more items
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest.cs</p>
+
+<p>AMetricsPageShowsTheInheritedEstimateAndReadsUnitsAndConnectionsAsOftenForSixItemsAsForOne</p>
+
+<pre><code>A page reads the connection a few times more, but the same number for any number of items; the absolute count belongs to the last slice
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
