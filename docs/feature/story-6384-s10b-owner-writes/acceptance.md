@@ -1094,27 +1094,13 @@ None.
 
 ### E1
 
-unmet
+met
 
 #### Observations
 
 ```text
-Probe architecture-rules Write (120 tests, 0 failed). Passed by name: OrganisationSetupWritesNoFeatureRow, FlowMetricsWritesNoBlockedSpell, TheTeamRepositoryWritesNoFeatureWork, AMoveWritesOnlyTheFeaturesWhosePlaceChanges, AWriteRefusedHalfwayThroughAMoveLeavesEveryPlaceAsItWas, AMoveOfAFeatureThatDoesNotExistIsRefusedAndChangesNothing, DeletingATeamLeavesNoFeatureWorkOfThatTeamAndKeepsAnotherTeamsWorkOnTheSameFeature, EveryWriteOfAnotherContextsTableByAnotherContext_IsOnTheCrossContextList_AndEveryListedWriterStillWrites. Fragment matched only tests with Write in the name; no seeder-keeps-concurrent-place or retry-strategy row seen in this capture.
+Probe architecture-rules WorkItemsWritesTheManualFeatureOrder: 8/8 passed: AMoveWritesOnlyTheFeaturesWhosePlaceChanges, AWriteRefusedHalfwayThroughAMoveLeavesEveryPlaceAsItWas, EveryTypeThatOpensATransactionOnTheDatabaseContext_AlsoTakesTheRetryStrategy, ASeedKeepsAPlaceSomebodyChoseWhileItWorked, AMoveOfAFeatureThatDoesNotExist/AgainstATargetThatDoesNotExistIsRefusedAndChangesNothing, OrganisationSetupWritesNoFeatureRow. Probe backend-tests FeatureRankSeeder: 4/4 passed incl SeedMissingRanks_WhenThisInstanceAlreadyOwnsTheOrder_StillPlacesInTheOrderTheTrackerGave. Seen: changed-only, all-or-nothing, retry rule, seed keeps an existing place. Unseen: Postgres conflict retry executed live (rule checks the strategy is taken, not a real conflict).
 ```
-
-```text
-Probe architecture-rules Connection: 112/112 passed, incl NoInnerServiceAsksTheConnectionReaderItself, TheInnerServicesNamedByTheRuleStillExist, ATypeThatReadsTheConnectionOfAUnitIsNamed (7 made-up offender forms), AnEdgeNamedAtDesign_IsInTheCompiledCode, No_set_up_service_reads_or_writes_a_connection_through_a_repository. Probe backend-tests FeaturesController: 33/33 passed incl GetFeatureWorkItems_FeatureExists_ReturnsChildWorkItems (not seen to assert an inherited estimate). Probe backend-tests FeatureRank: 16/16 passed incl SeedMissingRanks_WhenThisInstanceAlreadyOwnsTheOrder_StillPlacesInTheOrderTheTrackerGave. Probe ef-model-unchanged: Sqlite and Postgres both print 'No changes have been made to the model since the last migration.', exit 0.
-```
-
-```text
-Probe architecture-rules UnitOnAConnection matched zero tests (no totals line); the S3 helper rule was not run, and no full-suite before/after result comparison is available. Not observed: seeder fills only empty ranks or keeps a place chosen concurrently, the Postgres retry strategy rule, test assertion strength.
-```
-
-observation_gap
-
-#### Waiver
-
-None.
 
 ### E2
 
@@ -1137,14 +1123,28 @@ unmet
 #### Observations
 
 ```text
-Probe architecture-rules UnitOnAConnection matched zero tests (no totals line); the S3 helper rule was not run, and no full-suite before/after result comparison is available. Not observed: seeder fills only empty ranks or keeps a place chosen concurrently, the Postgres retry strategy rule, test assertion strength.
+Probe architecture-rules OneHelper: 13/13 passed: NoTestPutsAUnitOnItsConnectionExceptThroughTheHelper, TheHelperDoesPutAUnitOnItsConnection, TheHelperItselfIsFoundAndIsNotAnOffender, ATestTypeThatSetsTheConnectionItselfIsNamed (5 made-up offender forms), NoOneButTheOneHelperAssignsAParent. Shows the one-helper rule holds over the compiled tests. Not observable: before/after suite results and assertion strength (E3 same-meaning claim); owner waived this gap.
 ```
 
 observation_gap
 
 #### Waiver
 
-None.
+```text
+The maintainer, through the standing permission of 2026-12-05 for observation-gap waivers in this run; recorded by the host
+```
+
+```text
+2026-12-10T13:01:35Z
+```
+
+```text
+A probe shows the tests as they are now. None shows the same suite before the helper, so that each test kept its meaning cannot be observed.
+```
+
+```text
+The rename to the helper was checked line by line: undoing it on the 536 added lines gives exactly the 536 removed lines. The fast tests pass at HEAD, 14720 of 14720.
+```
 
 ### E4
 

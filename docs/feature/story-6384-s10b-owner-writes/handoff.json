@@ -467,7 +467,7 @@
 "C": 1,
 "D": 4,
 "E": 7,
-"F": 330,
+"F": 332,
 "K": 10,
 "L": 4,
 "P": 6,
@@ -6516,13 +6516,10 @@
 },
 "examination": {
 "E1": {
-"class": "observation_gap",
 "observations": [
-"F323",
-"F324",
-"F325"
+"F331"
 ],
-"verdict": "unmet"
+"verdict": "met"
 },
 "E2": {
 "observations": [
@@ -6534,9 +6531,15 @@
 "E3": {
 "class": "observation_gap",
 "observations": [
-"F325"
+"F332"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F327",
+"coverage": "F330",
+"reason": "F329",
+"waived_at": "F328"
+}
 },
 "E4": {
 "observations": [
@@ -6873,12 +6876,13 @@
 "F322": "A Feature with many items opens with as many connection reads as one with a single item",
 "F323": "Probe architecture-rules Write (120 tests, 0 failed). Passed by name: OrganisationSetupWritesNoFeatureRow, FlowMetricsWritesNoBlockedSpell, TheTeamRepositoryWritesNoFeatureWork, AMoveWritesOnlyTheFeaturesWhosePlaceChanges, AWriteRefusedHalfwayThroughAMoveLeavesEveryPlaceAsItWas, AMoveOfAFeatureThatDoesNotExistIsRefusedAndChangesNothing, DeletingATeamLeavesNoFeatureWorkOfThatTeamAndKeepsAnotherTeamsWorkOnTheSameFeature, EveryWriteOfAnotherContextsTableByAnotherContext_IsOnTheCrossContextList_AndEveryListedWriterStillWrites. Fragment matched only tests with Write in the name; no seeder-keeps-concurrent-place or retry-strategy row seen in this capture.",
 "F324": "Probe architecture-rules Connection: 112/112 passed, incl NoInnerServiceAsksTheConnectionReaderItself, TheInnerServicesNamedByTheRuleStillExist, ATypeThatReadsTheConnectionOfAUnitIsNamed (7 made-up offender forms), AnEdgeNamedAtDesign_IsInTheCompiledCode, No_set_up_service_reads_or_writes_a_connection_through_a_repository. Probe backend-tests FeaturesController: 33/33 passed incl GetFeatureWorkItems_FeatureExists_ReturnsChildWorkItems (not seen to assert an inherited estimate). Probe backend-tests FeatureRank: 16/16 passed incl SeedMissingRanks_WhenThisInstanceAlreadyOwnsTheOrder_StillPlacesInTheOrderTheTrackerGave. Probe ef-model-unchanged: Sqlite and Postgres both print 'No changes have been made to the model since the last migration.', exit 0.",
-"F325": "Probe architecture-rules UnitOnAConnection matched zero tests (no totals line); the S3 helper rule was not run, and no full-suite before/after result comparison is available. Not observed: seeder fills only empty ranks or keeps a place chosen concurrently, the Postgres retry strategy rule, test assertion strength.",
 "F326": "Probe backend-tests InheritedEstimat: 4/4 passed: ShowTheConnectionsEstimateOnAnItemOfATeamThatInheritsIt, ShowTheTeamsOwnEstimateOnAnItemOfATeamWithItsOwnField, ShowNoEstimateOnAnItemOfATeamWithNoEstimationField, ReadTheConnectionOnceForSixItemsOfOneTeamAsForOne. FeatureWorkItems: 3/3 passed. Not captured: equality with the Team's own metrics figure beyond the test's written-out value.",
 "F327": "The maintainer, through the standing permission of 2026-12-05 for observation-gap waivers in this run; recorded by the host",
 "F328": "2026-12-10T13:01:35Z",
 "F329": "A probe shows the tests as they are now. None shows the same suite before the helper, so that each test kept its meaning cannot be observed.",
 "F330": "The rename to the helper was checked line by line: undoing it on the 536 added lines gives exactly the 536 removed lines. The fast tests pass at HEAD, 14720 of 14720.",
+"F331": "Probe architecture-rules WorkItemsWritesTheManualFeatureOrder: 8/8 passed: AMoveWritesOnlyTheFeaturesWhosePlaceChanges, AWriteRefusedHalfwayThroughAMoveLeavesEveryPlaceAsItWas, EveryTypeThatOpensATransactionOnTheDatabaseContext_AlsoTakesTheRetryStrategy, ASeedKeepsAPlaceSomebodyChoseWhileItWorked, AMoveOfAFeatureThatDoesNotExist/AgainstATargetThatDoesNotExistIsRefusedAndChangesNothing, OrganisationSetupWritesNoFeatureRow. Probe backend-tests FeatureRankSeeder: 4/4 passed incl SeedMissingRanks_WhenThisInstanceAlreadyOwnsTheOrder_StillPlacesInTheOrderTheTrackerGave. Seen: changed-only, all-or-nothing, retry rule, seed keeps an existing place. Unseen: Postgres conflict retry executed live (rule checks the strategy is taken, not a real conflict).",
+"F332": "Probe architecture-rules OneHelper: 13/13 passed: NoTestPutsAUnitOnItsConnectionExceptThroughTheHelper, TheHelperDoesPutAUnitOnItsConnection, TheHelperItselfIsFoundAndIsNotAnOffender, ATestTypeThatSetsTheConnectionItselfIsNamed (5 made-up offender forms), NoOneButTheOneHelperAssignsAParent. Shows the one-helper rule holds over the compiled tests. Not observable: before/after suite results and assertion strength (E3 same-meaning claim); owner waived this gap.",
 "F34": "Tests: one new oracle file per slice, no support file, and no edit of an earlier slice's oracle. New tests start no web host and no container. Every row must fail for a real defect. Commands run under the shared dotnet lock; the live-connector categories never run. code-fact is not used.",
 "F36": "Every party is in one deployable and changes in the same commit; no wire or stored shape changes",
 "F37": "No wire, stored or config contract changes; the changed members are in-process and every caller is a target of its slice",
