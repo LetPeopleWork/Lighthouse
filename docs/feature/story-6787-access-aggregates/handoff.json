@@ -760,7 +760,7 @@
 "C": 3,
 "D": 7,
 "E": 10,
-"F": 495,
+"F": 505,
 "K": 6,
 "L": 10,
 "P": 4,
@@ -2142,6 +2142,84 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F496"
+],
+"verdict": "met"
+},
+"E10": {
+"class": "observation_gap",
+"observations": [
+"F498"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F500",
+"coverage": "F505",
+"reason": "F504",
+"waived_at": "F501"
+}
+},
+"E2": {
+"observations": [
+"F496"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F497",
+"F498"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F497"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F497"
+],
+"verdict": "met"
+},
+"E6": {
+"observations": [
+"F499"
+],
+"verdict": "met"
+},
+"E7": {
+"observations": [
+"F499"
+],
+"verdict": "met"
+},
+"E8": {
+"class": "observation_gap",
+"observations": [
+"F498"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F500",
+"coverage": "F503",
+"reason": "F502",
+"waived_at": "F501"
+}
+},
+"E9": {
+"observations": [
+"F498",
+"F496"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -2224,7 +2302,21 @@
 ],
 "text": "F371"
 }
-]
+],
+"waivers": {
+"E10": {
+"by": "F500",
+"coverage": "F505",
+"reason": "F504",
+"waived_at": "F501"
+},
+"E8": {
+"by": "F500",
+"coverage": "F503",
+"reason": "F502",
+"waived_at": "F501"
+}
+}
 },
 "facts": {
 "F1": "Story 6787 S08-F6: the Access rules get a home of their own (role in scope, the last System Admin, the first System Admin, duplicate group rules, and what a user's or a key's rows allow), and removing a user asks the last-System-Admin rule too",
@@ -2666,8 +2758,18 @@
 "F493": "They are the same, so no new type is left unchecked.",
 "F494": "Every rule's type is held to the boundary.",
 "F495": "A type sits on the wrong layer's list; the layer rule fails for that.",
+"F496": "Probe backend-tests Acceptance.AccessRules: 75/75 passed over a real database. Role/scope refusals listed per path: team member and portfolio member ('Role is invalid for team scope.' / '...portfolio scope.'), group rule refusals for every invalid role/scope pair incl. SystemAdmin+unit and Viewer on System/Team, API key entries stored as sent (SystemAdmin on System 5 stored; AllUnits and 99 cases), first refused key entry decides (403 before 400). RoleInScope home exists on Access Domain and both callers asked.",
+"F497": "Same run: removing the only System Admin refused with its text and nothing removed, also with two rows, self-removal, SSO-group admin and emergency admin cases; with a second admin removal succeeds (also when that admin has two rows); person with two System Admin rows demoted when another admin exists, refused when only one; first-admin claim refused once one stored or emergency admin configured; LastSystemAdminPolicy, BootstrapPolicy, GroupRuleUniquenessPolicy exist and service asks them. Group rule duplicate tests (equal, own role, other team) pass.",
+"F498": "Probe access-answers-compare d7f0a8188 HEAD: VERDICT IDENTICAL, all 10 Access/Licensing answers match base and candidate. Probe ef-model-unchanged: no model change since last migration, Sqlite and Postgres. Probe frontend-tests RbacSettings: 7 files, 40 tests passed incl. 'says when a user could not be removed'. Not observed: that existing RBAC tests are unmodified (repository fact, no diff admitted); no probe seeded legacy rule-breaking rows then listed and removed them (only indirect: a rule stored twice can be saved with its own role; key limited to a role giving nothing reaches nothing).",
+"F499": "Probes backend-tests Acceptance.AccessRules and RbacAdministration (75 + 186 passed): made System Admin gets one row and keeps roles; leave a Team/Portfolio drops both roles only; set unit role leaves one role; unnamed and spaces-only key refused and not stored; key with no limits reaches everything, one limit reaches that unit only, System Admin key limited with unit number reaches nothing; no scope rows means not restricted; RemoveUnitAssignments deletes a key left with no row and narrows a key with another unit, incl. concurrency retries. UserWithPermissions/ApiKeyWithPermissions home tests pass.",
 "F5": "The maintainer and the CI build can rely on what one user's or one API key's rows allow living in one small type each, without a database (UserWithPermissions, ApiKeyWithPermissions), tested alone: give or take System Admin, set the one role on a unit, leave a unit, and an unnamed key refused. A key with no rows still carries its owner's full access, and a limited key never ends with no rows.",
 "F50": "The Access rule types",
+"F500": "host, under the maintainer's permission for observation gaps",
+"F501": "2026-12-10T15:40:28Z",
+"F502": "No examiner probe shows a diff. The host read it: between origin/main and this commit no existing test changed, except seven new type names on an architecture membership list.",
+"F503": "git diff --diff-filter=MDR origin/main HEAD on the test project; ef-model-unchanged found no schema change; access-answers-compare found every answer identical.",
+"F504": "No examiner probe can seed rows that break a rule. The oracles seed them, and the code that lists rows and that removes a person or a unit is not touched.",
+"F505": "Acceptance.AccessRules: a key limited to a role that gives nothing reaches nothing, a System Admin row with a unit number is kept and grants nothing, a group rule stored twice can be saved, rows that do not fit stay when a role changes.",
 "F51": "Not applicable: every rule is a synchronous answer from values handed in, so nothing has to happen eventually.",
 "F52": "A caller writes a permission row without asking the rule type, as RbacAdministrationService can, since the rows stay plain entities",
 "F53": "Reading access ignores a row that breaks a rule",

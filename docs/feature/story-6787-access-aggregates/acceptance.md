@@ -1595,7 +1595,41 @@ None.
 
 ### Waivers
 
-None.
+#### E8
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-10T15:40:28Z
+```
+
+```text
+No examiner probe shows a diff. The host read it: between origin/main and this commit no existing test changed, except seven new type names on an architecture membership list.
+```
+
+```text
+git diff --diff-filter=MDR origin/main HEAD on the test project; ef-model-unchanged found no schema change; access-answers-compare found every answer identical.
+```
+
+#### E10
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-10T15:40:28Z
+```
+
+```text
+No examiner probe can seed rows that break a rule. The oracles seed them, and the code that lists rows and that removes a person or a unit is not touched.
+```
+
+```text
+Acceptance.AccessRules: a key limited to a role that gives nothing reaches nothing, a System Admin row with a unit number is kept and grants nothing, a group rule stored twice can be saved, rows that do not fit stay when a role changes.
+```
 
 ## Charter
 
@@ -1603,4 +1637,150 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+Probe backend-tests Acceptance.AccessRules: 75/75 passed over a real database. Role/scope refusals listed per path: team member and portfolio member ('Role is invalid for team scope.' / '...portfolio scope.'), group rule refusals for every invalid role/scope pair incl. SystemAdmin+unit and Viewer on System/Team, API key entries stored as sent (SystemAdmin on System 5 stored; AllUnits and 99 cases), first refused key entry decides (403 before 400). RoleInScope home exists on Access Domain and both callers asked.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Probe backend-tests Acceptance.AccessRules: 75/75 passed over a real database. Role/scope refusals listed per path: team member and portfolio member ('Role is invalid for team scope.' / '...portfolio scope.'), group rule refusals for every invalid role/scope pair incl. SystemAdmin+unit and Viewer on System/Team, API key entries stored as sent (SystemAdmin on System 5 stored; AllUnits and 99 cases), first refused key entry decides (403 before 400). RoleInScope home exists on Access Domain and both callers asked.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+Same run: removing the only System Admin refused with its text and nothing removed, also with two rows, self-removal, SSO-group admin and emergency admin cases; with a second admin removal succeeds (also when that admin has two rows); person with two System Admin rows demoted when another admin exists, refused when only one; first-admin claim refused once one stored or emergency admin configured; LastSystemAdminPolicy, BootstrapPolicy, GroupRuleUniquenessPolicy exist and service asks them. Group rule duplicate tests (equal, own role, other team) pass.
+```
+
+```text
+Probe access-answers-compare d7f0a8188 HEAD: VERDICT IDENTICAL, all 10 Access/Licensing answers match base and candidate. Probe ef-model-unchanged: no model change since last migration, Sqlite and Postgres. Probe frontend-tests RbacSettings: 7 files, 40 tests passed incl. 'says when a user could not be removed'. Not observed: that existing RBAC tests are unmodified (repository fact, no diff admitted); no probe seeded legacy rule-breaking rows then listed and removed them (only indirect: a rule stored twice can be saved with its own role; key limited to a role giving nothing reaches nothing).
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+Same run: removing the only System Admin refused with its text and nothing removed, also with two rows, self-removal, SSO-group admin and emergency admin cases; with a second admin removal succeeds (also when that admin has two rows); person with two System Admin rows demoted when another admin exists, refused when only one; first-admin claim refused once one stored or emergency admin configured; LastSystemAdminPolicy, BootstrapPolicy, GroupRuleUniquenessPolicy exist and service asks them. Group rule duplicate tests (equal, own role, other team) pass.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+Same run: removing the only System Admin refused with its text and nothing removed, also with two rows, self-removal, SSO-group admin and emergency admin cases; with a second admin removal succeeds (also when that admin has two rows); person with two System Admin rows demoted when another admin exists, refused when only one; first-admin claim refused once one stored or emergency admin configured; LastSystemAdminPolicy, BootstrapPolicy, GroupRuleUniquenessPolicy exist and service asks them. Group rule duplicate tests (equal, own role, other team) pass.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+Probes backend-tests Acceptance.AccessRules and RbacAdministration (75 + 186 passed): made System Admin gets one row and keeps roles; leave a Team/Portfolio drops both roles only; set unit role leaves one role; unnamed and spaces-only key refused and not stored; key with no limits reaches everything, one limit reaches that unit only, System Admin key limited with unit number reaches nothing; no scope rows means not restricted; RemoveUnitAssignments deletes a key left with no row and narrows a key with another unit, incl. concurrency retries. UserWithPermissions/ApiKeyWithPermissions home tests pass.
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+Probes backend-tests Acceptance.AccessRules and RbacAdministration (75 + 186 passed): made System Admin gets one row and keeps roles; leave a Team/Portfolio drops both roles only; set unit role leaves one role; unnamed and spaces-only key refused and not stored; key with no limits reaches everything, one limit reaches that unit only, System Admin key limited with unit number reaches nothing; no scope rows means not restricted; RemoveUnitAssignments deletes a key left with no row and narrows a key with another unit, incl. concurrency retries. UserWithPermissions/ApiKeyWithPermissions home tests pass.
+```
+
+### E8
+
+unmet
+
+#### Observations
+
+```text
+Probe access-answers-compare d7f0a8188 HEAD: VERDICT IDENTICAL, all 10 Access/Licensing answers match base and candidate. Probe ef-model-unchanged: no model change since last migration, Sqlite and Postgres. Probe frontend-tests RbacSettings: 7 files, 40 tests passed incl. 'says when a user could not be removed'. Not observed: that existing RBAC tests are unmodified (repository fact, no diff admitted); no probe seeded legacy rule-breaking rows then listed and removed them (only indirect: a rule stored twice can be saved with its own role; key limited to a role giving nothing reaches nothing).
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-10T15:40:28Z
+```
+
+```text
+No examiner probe shows a diff. The host read it: between origin/main and this commit no existing test changed, except seven new type names on an architecture membership list.
+```
+
+```text
+git diff --diff-filter=MDR origin/main HEAD on the test project; ef-model-unchanged found no schema change; access-answers-compare found every answer identical.
+```
+
+### E9
+
+met
+
+#### Observations
+
+```text
+Probe access-answers-compare d7f0a8188 HEAD: VERDICT IDENTICAL, all 10 Access/Licensing answers match base and candidate. Probe ef-model-unchanged: no model change since last migration, Sqlite and Postgres. Probe frontend-tests RbacSettings: 7 files, 40 tests passed incl. 'says when a user could not be removed'. Not observed: that existing RBAC tests are unmodified (repository fact, no diff admitted); no probe seeded legacy rule-breaking rows then listed and removed them (only indirect: a rule stored twice can be saved with its own role; key limited to a role giving nothing reaches nothing).
+```
+
+```text
+Probe backend-tests Acceptance.AccessRules: 75/75 passed over a real database. Role/scope refusals listed per path: team member and portfolio member ('Role is invalid for team scope.' / '...portfolio scope.'), group rule refusals for every invalid role/scope pair incl. SystemAdmin+unit and Viewer on System/Team, API key entries stored as sent (SystemAdmin on System 5 stored; AllUnits and 99 cases), first refused key entry decides (403 before 400). RoleInScope home exists on Access Domain and both callers asked.
+```
+
+### E10
+
+unmet
+
+#### Observations
+
+```text
+Probe access-answers-compare d7f0a8188 HEAD: VERDICT IDENTICAL, all 10 Access/Licensing answers match base and candidate. Probe ef-model-unchanged: no model change since last migration, Sqlite and Postgres. Probe frontend-tests RbacSettings: 7 files, 40 tests passed incl. 'says when a user could not be removed'. Not observed: that existing RBAC tests are unmodified (repository fact, no diff admitted); no probe seeded legacy rule-breaking rows then listed and removed them (only indirect: a rule stored twice can be saved with its own role; key limited to a role giving nothing reaches nothing).
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-10T15:40:28Z
+```
+
+```text
+No examiner probe can seed rows that break a rule. The oracles seed them, and the code that lists rows and that removes a person or a unit is not touched.
+```
+
+```text
+Acceptance.AccessRules: a key limited to a role that gives nothing reaches nothing, a System Admin row with a unit number is kept and grants nothing, a group rule stored twice can be saved, rows that do not fit stay when a role changes.
+```
