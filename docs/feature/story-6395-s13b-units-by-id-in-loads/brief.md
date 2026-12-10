@@ -298,11 +298,11 @@ Readers and rules over Portfolio.Features go through Work Items.
 ##### Rework
 
 ```text
-1
+2
 ```
 
 ```text
-The KPI 13 after-run found two defects in how default-sized Features get their work: the refresh reads the Portfolio's whole Feature set and every Team again for each such Feature, and the involved Teams are taken in stored order instead of the order their work first appears in, so leftover items can go to another Team
+The whole-candidate review found that one forecast round reads every Team, each with its connection, two or three times, because the Teams no longer come with the Features' work
 ```
 
 ### S4
