@@ -68,25 +68,27 @@ namespace Lighthouse.Backend.Services.Implementation
             return new EstimateNormalizationBatchResult(results, estimates.Count, mapped, unmapped, invalid);
         }
 
-        public static EstimateNormalizationResult? EstimateOf(WorkTrackingSystemOptionsOwner owner, WorkItemBase item)
+        public static EstimateNormalizationResult? EstimateOf(UnitOnItsConnection owner, WorkItemBase item)
         {
-            if (owner.EstimationAdditionalFieldDefinitionId is not { } fieldId)
+            var estimation = owner.EffectiveEstimation;
+            if (estimation.AdditionalFieldDefinitionId is not { } fieldId)
             {
                 return null;
             }
 
-            return Normalize(RawEstimate(item, fieldId), owner.UseNonNumericEstimation, owner.EstimationCategoryValues);
+            return Normalize(RawEstimate(item, fieldId), estimation.UseNonNumericEstimation, estimation.CategoryValues);
         }
 
-        public static EstimateNormalizationBatchResult? EstimatesOf(WorkTrackingSystemOptionsOwner owner, IReadOnlyList<WorkItemBase> items)
+        public static EstimateNormalizationBatchResult? EstimatesOf(UnitOnItsConnection owner, IReadOnlyList<WorkItemBase> items)
         {
-            if (owner.EstimationAdditionalFieldDefinitionId is not { } fieldId)
+            var estimation = owner.EffectiveEstimation;
+            if (estimation.AdditionalFieldDefinitionId is not { } fieldId)
             {
                 return null;
             }
 
             var estimates = items.Select(item => RawEstimate(item, fieldId)).ToList();
-            return NormalizeBatch(estimates, owner.UseNonNumericEstimation, owner.EstimationCategoryValues);
+            return NormalizeBatch(estimates, estimation.UseNonNumericEstimation, estimation.CategoryValues);
         }
 
         private static string? RawEstimate(WorkItemBase item, int fieldId)

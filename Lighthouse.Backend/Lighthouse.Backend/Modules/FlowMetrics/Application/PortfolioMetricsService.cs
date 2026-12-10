@@ -548,23 +548,25 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             return InSizeChartWindow(allFeatures, startDate, endDate).ToList();
         }
 
-        public EstimationVsCycleTimeResponse GetEstimationVsCycleTimeData(Portfolio portfolio, DateTime startDate, DateTime endDate)
+        public EstimationVsCycleTimeResponse GetEstimationVsCycleTimeData(PortfolioOnItsConnection portfolioOnItsConnection, DateTime startDate, DateTime endDate)
         {
+            var portfolio = portfolioOnItsConnection.Portfolio;
             logger.LogDebug("Getting Estimation vs Cycle Time Data for Portfolio {PortfolioName} between {StartDate} and {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
             return GetFromCacheIfExists(portfolio, $"EstimationVsCycleTime_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
                 var closedFeatures = GetFeaturesClosedInDateRange(portfolio, startDate, endDate);
-                return BuildEstimationVsCycleTimeResponse(portfolio, closedFeatures);
+                return BuildEstimationVsCycleTimeResponse(portfolioOnItsConnection, closedFeatures);
             }, logger);
         }
 
-        public FeatureSizeEstimationResponse GetFeatureSizeEstimationData(Portfolio portfolio, DateTime startDate, DateTime endDate)
+        public FeatureSizeEstimationResponse GetFeatureSizeEstimationData(PortfolioOnItsConnection portfolioOnItsConnection, DateTime startDate, DateTime endDate)
         {
+            var portfolio = portfolioOnItsConnection.Portfolio;
             logger.LogDebug("Getting Feature Size Estimation Data for Portfolio {PortfolioName} between {StartDate} and {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
             var allFeatures = GetAllFeaturesForSizeChart(portfolio, startDate, endDate);
-            return BuildFeatureSizeEstimationResponse(portfolio, allFeatures);
+            return BuildFeatureSizeEstimationResponse(portfolioOnItsConnection, allFeatures);
         }
 
         public int GetTotalWorkItemAge(Portfolio portfolio, DateTime endDate)

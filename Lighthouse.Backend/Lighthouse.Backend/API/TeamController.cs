@@ -9,6 +9,7 @@ using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.UpdateQueue;
 using Lighthouse.Backend.Modules.Refinement.Application;
@@ -35,6 +36,7 @@ namespace Lighthouse.Backend.API
     [ApiController]
     public class TeamController(
         IUnitReader unitReader,
+        IConnectionReader connectionReader,
         IUnitStore unitStore,
         IPortfolioRepository portfolioRepository,
         IWorkItemRepository workItemRepository,
@@ -155,7 +157,7 @@ namespace Lighthouse.Backend.API
                 workItemRepository.RemoveWorkItemsForTeam(team.Id);
             }
 
-            team.SyncTeamWithTeamSettings(teamSetting);
+            OnTheConnectionItIsStoredOn(team).SyncTeamWithTeamSettings(teamSetting);
             team.BlockedRuleSetJson = teamSetting.BlockedRuleSetJson;
 
             if (teamSetting.ConcurrencyToken.HasValue)
@@ -167,10 +169,16 @@ namespace Lighthouse.Backend.API
         private ActionResult<TeamSettingDto> AnswerTo(UnitSaveOutcome outcome, Team? savedTeam) => outcome switch
         {
             UnitSaveOutcome.ItemTypeNotMapped refused => this.ItemTypeNotOnLevel(UnitRefusals.TeamItemTypeNotOnLevel, refused),
-            UnitSaveOutcome.UnitSaved when savedTeam is not null => Ok(new TeamSettingDto(savedTeam, clock.Today)),
+            UnitSaveOutcome.UnitSaved when savedTeam is not null => Ok(new TeamSettingDto(OnTheConnectionItIsStoredOn(savedTeam), clock.Today)),
             UnitSaveOutcome.ChangedMeanwhile => this.SavedByAnotherMeanwhile(),
             _ => NotFound(),
         };
+
+        // A save may move the Team to another connection, which is then the one its settings are answered from.
+        private TeamOnItsConnection OnTheConnectionItIsStoredOn(Team team)
+            => new(team, team.WorkTrackingSystemConnection is { } loaded && loaded.Id == team.WorkTrackingSystemConnectionId
+                ? loaded
+                : connectionReader.Find(team.WorkTrackingSystemConnectionId)!);
 
         [HttpGet("settings")]
         [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "teamId")]
@@ -190,7 +198,7 @@ namespace Lighthouse.Backend.API
 
         private TeamSettingDto SettingsOf(Team team, LeafCapacityView capacity)
         {
-            var teamSettingDto = team.ToTeamSettingDto(capacity, clock.Today);
+            var teamSettingDto = OnTheConnectionItIsStoredOn(team).ToTeamSettingDto(capacity, clock.Today);
             teamSettingDto.BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(team, team.WorkTrackingSystemConnection);
             teamSettingDto.ForecastFilterRuleSetJson = forecastFilterRuleService.GetStoredRuleSetJsonForEditing(team, team.WorkTrackingSystemConnection);
 
@@ -249,7 +257,8 @@ namespace Lighthouse.Backend.API
                 return BadRequest(stalenessError);
             }
 
-            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Team, storedTeam, storedTeam?.WorkTrackingSystemConnection, teamSetting) is { } settingRefusal)
+            var storedTeamOnItsConnection = storedTeam is null ? null : OnTheConnectionItIsStoredOn(storedTeam);
+            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Team, storedTeamOnItsConnection, storedTeamOnItsConnection?.Connection, teamSetting) is { } settingRefusal)
             {
                 return settingRefusal;
             }

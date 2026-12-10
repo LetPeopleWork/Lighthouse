@@ -205,7 +205,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                 payload["id"] = id;
                 payload["workTrackingSystemConnectionId"] = portfolio.WorkTrackingSystemConnectionId;
 
-                portfolio.SyncWithPortfolioSettings(Read(payload), Mock.Of<IUnitReader>());
+                portfolio.OnItsConnection().SyncWithPortfolioSettings(Read(payload), Mock.Of<IUnitReader>());
                 await repository.Save();
             }
 
@@ -282,7 +282,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                 var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
                 var repository = new PortfolioRepository(context, NullLogger<PortfolioRepository>.Instance);
 
-                return new PortfolioSettingDto(repository.GetById(id)!, [], UnitNames.None);
+                return new PortfolioSettingDto(repository.GetById(id)!.OnItsConnection(), [], UnitNames.None);
             }
 
             private static PortfolioSettingDto Read(JsonObject payload)

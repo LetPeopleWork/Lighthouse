@@ -7,6 +7,7 @@ using Lighthouse.Backend.Modules.FlowMetrics.Domain;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Platform.UpdateQueue;
@@ -33,6 +34,7 @@ namespace Lighthouse.Backend.API
     public class PortfolioController(
         IPortfolioRepository portfolioRepository,
         IUnitReader unitReader,
+        IConnectionReader connectionReader,
         IUnitStore unitStore,
         IUnitSettings unitSettings,
         IRbacAdministrationService rbacAdministrationService,
@@ -137,7 +139,8 @@ namespace Lighthouse.Backend.API
                 }
             }
 
-            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Portfolio, portfolioForValidation, portfolioForValidation?.WorkTrackingSystemConnection, portfolioSetting) is { } settingRefusal)
+            var storedPortfolio = portfolioForValidation is null ? null : OnTheConnectionItIsStoredOn(portfolioForValidation);
+            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Portfolio, storedPortfolio, storedPortfolio?.Connection, portfolioSetting) is { } settingRefusal)
             {
                 return settingRefusal;
             }
@@ -168,7 +171,7 @@ namespace Lighthouse.Backend.API
         private PortfolioSettingDto SettingDtoOf(Portfolio portfolio, DefaultSizeGuessValues sizeGuess)
         {
             var leafUnitIds = LeafUnitIdsOf(portfolio);
-            return portfolio.ToPortfolioSettingDto(sizeGuess, leafUnitIds, unitReader.NamesOf(leafUnitIds.ToArray()));
+            return OnTheConnectionItIsStoredOn(portfolio).ToPortfolioSettingDto(sizeGuess, leafUnitIds, unitReader.NamesOf(leafUnitIds.ToArray()));
         }
 
         private void ApplyRequestedSettings(Portfolio portfolio, PortfolioSettingDto portfolioSetting)
@@ -184,7 +187,7 @@ namespace Lighthouse.Backend.API
                 }
             }
 
-            portfolio.SyncWithPortfolioSettings(portfolioSetting, unitReader);
+            OnTheConnectionItIsStoredOn(portfolio).SyncWithPortfolioSettings(portfolioSetting, unitReader);
             portfolio.BlockedRuleSetJson = portfolioSetting.BlockedRuleSetJson;
 
             if (portfolioSetting.ConcurrencyToken.HasValue)
@@ -223,6 +226,12 @@ namespace Lighthouse.Backend.API
             }
         }
 
+        // A save may move the Portfolio to another connection, which is then the one its settings are answered from.
+        private PortfolioOnItsConnection OnTheConnectionItIsStoredOn(Portfolio portfolio)
+            => new(portfolio, portfolio.WorkTrackingSystemConnection is { } loaded && loaded.Id == portfolio.WorkTrackingSystemConnectionId
+                ? loaded
+                : connectionReader.Find(portfolio.WorkTrackingSystemConnectionId)!);
+
         [HttpGet("settings")]
         [RbacGuard(RbacGuardRequirement.PortfolioRead, ScopeIdRouteKey = "portfolioId")]
         public async Task<ActionResult<PortfolioSettingDto>> GetPortfolioSettings(int portfolioId)
@@ -245,7 +254,7 @@ namespace Lighthouse.Backend.API
                     .ToHashSet();
 
                 var sizeGuess = await defaultSizeGuessStore.For(UnitId.ForPortfolio(portfolio.Id), HttpContext?.RequestAborted ?? default);
-                var portfolioSettingDto = portfolio.ToPortfolioSettingDto(sizeGuess, leafUnitIds, unitReader.NamesOf(leafUnitIds.ToArray()), readableTeamIdSet);
+                var portfolioSettingDto = OnTheConnectionItIsStoredOn(portfolio).ToPortfolioSettingDto(sizeGuess, leafUnitIds, unitReader.NamesOf(leafUnitIds.ToArray()), readableTeamIdSet);
                 portfolioSettingDto.BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(portfolio, portfolio.WorkTrackingSystemConnection);
                 return portfolioSettingDto;
             });

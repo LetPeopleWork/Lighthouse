@@ -127,9 +127,9 @@ namespace Lighthouse.Backend.Tests.Factories
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(storyPoints!.DisplayName, Is.EqualTo("Story Points"));
-                Assert.That(zenith.EstimationAdditionalFieldDefinitionId, Is.EqualTo(storyPoints.Id));
-                Assert.That(zenith.EstimationUnit, Is.EqualTo("Story Points"));
-                Assert.That(zenith.UseNonNumericEstimation, Is.False);
+                Assert.That(zenith.OnAConnectionWithoutDefaults().EstimationAdditionalFieldDefinitionId, Is.EqualTo(storyPoints.Id));
+                Assert.That(zenith.OnAConnectionWithoutDefaults().EstimationUnit, Is.EqualTo("Story Points"));
+                Assert.That(zenith.OnAConnectionWithoutDefaults().UseNonNumericEstimation, Is.False);
                 Assert.That(StoryPointsOf(zenith.DataRetrievalValue), Has.All.AnyOf(FibonacciPoints));
             }
         }
@@ -145,7 +145,7 @@ namespace Lighthouse.Backend.Tests.Factories
         {
             var demoTeam = CreateSubject().CreateDemoTeam(teamName);
 
-            Assert.That(demoTeam.EstimationAdditionalFieldDefinitionId, Is.Null);
+            Assert.That(demoTeam.OnAConnectionWithoutDefaults().EstimationAdditionalFieldDefinitionId, Is.Null);
         }
 
         private static List<string> StoryPointsOf(string csvContent)

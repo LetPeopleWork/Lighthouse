@@ -2036,7 +2036,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             testTeam.OwningEstimationField(null);
 
-            var result = subject.GetEstimationVsCycleTimeData(testTeam, TestToday.FrozenNow.UtcDateTime.AddDays(-30), TestToday.FrozenNow.UtcDateTime);
+            var result = subject.GetEstimationVsCycleTimeData(testTeam.OnAConnectionWithoutDefaults(), TestToday.FrozenNow.UtcDateTime.AddDays(-30), TestToday.FrozenNow.UtcDateTime);
 
             using (Assert.EnterMultipleScope())
             {
@@ -2051,7 +2051,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             testTeam.OwningEstimationField(42);
 
-            var result = subject.GetEstimationVsCycleTimeData(testTeam, TestToday.FrozenNow.UtcDateTime.AddDays(-30), TestToday.FrozenNow.UtcDateTime);
+            var result = subject.GetEstimationVsCycleTimeData(testTeam.OnAConnectionWithoutDefaults(), TestToday.FrozenNow.UtcDateTime.AddDays(-30), TestToday.FrozenNow.UtcDateTime);
 
             using (Assert.EnterMultipleScope())
             {
@@ -2081,7 +2081,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             item2.ClosedDate = startDate.AddDays(10);
             item2.AdditionalFieldValues[fieldId] = "8";
 
-            var result = subject.GetEstimationVsCycleTimeData(testTeam, startDate, endDate);
+            var result = subject.GetEstimationVsCycleTimeData(testTeam.OnAConnectionWithoutDefaults(), startDate, endDate);
 
             using (Assert.EnterMultipleScope())
             {
@@ -2109,7 +2109,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             item1.ClosedDate = startDate.AddDays(5);
             item1.AdditionalFieldValues[fieldId] = "3";
 
-            var result = subject.GetEstimationVsCycleTimeData(testTeam, startDate, endDate);
+            var result = subject.GetEstimationVsCycleTimeData(testTeam.OnAConnectionWithoutDefaults(), startDate, endDate);
 
             using (Assert.EnterMultipleScope())
             {
@@ -2136,7 +2136,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             item1.ClosedDate = startDate.AddDays(5);
             item1.AdditionalFieldValues[fieldId] = "3.5";
 
-            var result = subject.GetEstimationVsCycleTimeData(testTeam, startDate, endDate);
+            var result = subject.GetEstimationVsCycleTimeData(testTeam.OnAConnectionWithoutDefaults(), startDate, endDate);
 
             Assert.That(result.DataPoints[0].EstimationNumericValue, Is.EqualTo(3.5));
         }
@@ -2161,7 +2161,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             item2.ClosedDate = startDate.AddDays(5);
             item2.AdditionalFieldValues[fieldId] = "3";
 
-            var result = subject.GetEstimationVsCycleTimeData(testTeam, startDate, endDate);
+            var result = subject.GetEstimationVsCycleTimeData(testTeam.OnAConnectionWithoutDefaults(), startDate, endDate);
 
             using (Assert.EnterMultipleScope())
             {
@@ -2192,7 +2192,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             item2.ClosedDate = startDate.AddDays(5);
             item2.AdditionalFieldValues[fieldId] = "not-a-number";
 
-            var result = subject.GetEstimationVsCycleTimeData(testTeam, startDate, endDate);
+            var result = subject.GetEstimationVsCycleTimeData(testTeam.OnAConnectionWithoutDefaults(), startDate, endDate);
 
             using (Assert.EnterMultipleScope())
             {
@@ -2223,7 +2223,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             item2.StartedDate = startDate;
             item2.ClosedDate = startDate.AddDays(3);
 
-            var result = subject.GetEstimationVsCycleTimeData(testTeam, startDate, endDate);
+            var result = subject.GetEstimationVsCycleTimeData(testTeam.OnAConnectionWithoutDefaults(), startDate, endDate);
 
             using (Assert.EnterMultipleScope())
             {
@@ -2248,7 +2248,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             item1.ClosedDate = startDate.AddDays(5);
             item1.AdditionalFieldValues[fieldId] = "abc";
 
-            var result = subject.GetEstimationVsCycleTimeData(testTeam, startDate, endDate);
+            var result = subject.GetEstimationVsCycleTimeData(testTeam.OnAConnectionWithoutDefaults(), startDate, endDate);
 
             using (Assert.EnterMultipleScope())
             {
@@ -2280,7 +2280,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             item2.ClosedDate = startDate.AddDays(7);
             item2.AdditionalFieldValues[fieldId] = "XL";
 
-            var result = subject.GetEstimationVsCycleTimeData(testTeam, startDate, endDate);
+            var result = subject.GetEstimationVsCycleTimeData(testTeam.OnAConnectionWithoutDefaults(), startDate, endDate);
 
             var expectedCategories = new[] { "XS", "S", "M", "L", "XL" };
 
@@ -2320,7 +2320,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             item2.ClosedDate = startDate.AddDays(5);
             item2.AdditionalFieldValues[fieldId] = "XXL";
 
-            var result = subject.GetEstimationVsCycleTimeData(testTeam, startDate, endDate);
+            var result = subject.GetEstimationVsCycleTimeData(testTeam.OnAConnectionWithoutDefaults(), startDate, endDate);
 
             using (Assert.EnterMultipleScope())
             {
@@ -2345,7 +2345,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             item1.ClosedDate = startDate.AddDays(5);
             item1.AdditionalFieldValues[fieldId] = "3";
 
-            var result = subject.GetEstimationVsCycleTimeData(testTeam, startDate, endDate);
+            var result = subject.GetEstimationVsCycleTimeData(testTeam.OnAConnectionWithoutDefaults(), startDate, endDate);
 
             Assert.That(result.EstimationUnit, Is.EqualTo("Points"));
         }
@@ -2370,7 +2370,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             item2.ClosedDate = startDate.AddDays(5);
             item2.AdditionalFieldValues[fieldId] = "5";
 
-            var result = subject.GetEstimationVsCycleTimeData(testTeam, startDate, endDate);
+            var result = subject.GetEstimationVsCycleTimeData(testTeam.OnAConnectionWithoutDefaults(), startDate, endDate);
 
             using (Assert.EnterMultipleScope())
             {
@@ -2399,7 +2399,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             item2.ClosedDate = startDate.AddDays(-15);
             item2.AdditionalFieldValues[fieldId] = "5";
 
-            var result = subject.GetEstimationVsCycleTimeData(testTeam, startDate, endDate);
+            var result = subject.GetEstimationVsCycleTimeData(testTeam.OnAConnectionWithoutDefaults(), startDate, endDate);
 
             using (Assert.EnterMultipleScope())
             {

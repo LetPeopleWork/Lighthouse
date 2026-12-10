@@ -61,7 +61,7 @@ namespace Lighthouse.Backend.Tests.Models
             typeof(WorkTrackingSystemOptionsOwner).GetProperty(nameof(team.ParentSources))!
                 .SetValue(team, ListOf(ParentSourceEntry.Field(B), OwnParent));
 
-            Assert.That(team.TheEffectiveParentSources(), Is.SameAs(theDefault));
+            Assert.That(team.OnItsConnection().TheEffectiveParentSources(), Is.SameAs(theDefault));
         }
 
         [Test]
@@ -84,11 +84,11 @@ namespace Lighthouse.Backend.Tests.Models
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(owning.TheEffectiveParentSources(), Is.SameAs(ownList));
-                Assert.That(gaveItsListUp.TheEffectiveParentSources(), Is.SameAs(theDefaultForTeams));
+                Assert.That(owning.OnItsConnection().TheEffectiveParentSources(), Is.SameAs(ownList));
+                Assert.That(gaveItsListUp.OnItsConnection().TheEffectiveParentSources(), Is.SameAs(theDefaultForTeams));
                 Assert.That(gaveItsListUp.ParentSources, Is.Null, "A follower holds no list of its own.");
-                Assert.That(followingPortfolio.TheEffectiveParentSources(), Is.SameAs(theDefaultForPortfolios));
-                Assert.That(withoutADefault.TheEffectiveParentSources().Entries, Is.EqualTo(new[] { OwnParent }).AsCollection);
+                Assert.That(followingPortfolio.OnItsConnection().TheEffectiveParentSources(), Is.SameAs(theDefaultForPortfolios));
+                Assert.That(withoutADefault.OnItsConnection().TheEffectiveParentSources().Entries, Is.EqualTo(new[] { OwnParent }).AsCollection);
                 Assert.That(connection.ParentOverrideForPortfolios, Is.EqualTo(B), "The Portfolios' old column is written through like the Teams'.");
             }
         }

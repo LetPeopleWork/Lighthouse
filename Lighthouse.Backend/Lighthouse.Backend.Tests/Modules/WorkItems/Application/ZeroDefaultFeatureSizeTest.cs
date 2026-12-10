@@ -160,7 +160,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             {
                 var unitReaderForSettings = new Mock<IUnitReader>();
                 unitReaderForSettings.Setup(reader => reader.FindTeam(It.IsAny<int>())).Returns(owningTeam);
-                portfolio.SyncWithPortfolioSettings(
+                portfolio.OnItsConnection().SyncWithPortfolioSettings(
                     JsonSerializer.Deserialize<PortfolioSettingDto>(settings.ToJsonString(), AsTheRouteReadsIt)!,
                     unitReaderForSettings.Object);
 

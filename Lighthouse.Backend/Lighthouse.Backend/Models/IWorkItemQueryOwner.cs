@@ -22,10 +22,6 @@
 
         int DoneItemsCutoffDays { get; set; }
 
-        int? ParentOverrideAdditionalFieldDefinitionId { get; }
-
-        ParentSources TheEffectiveParentSources();
-
         StateCategories MapStateToStateCategory(string state);
 
         StateCategoryLists CategoryLists();

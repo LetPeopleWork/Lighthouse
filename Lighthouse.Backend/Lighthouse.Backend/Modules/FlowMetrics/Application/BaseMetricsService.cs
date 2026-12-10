@@ -1333,7 +1333,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         }
 
         protected EstimationVsCycleTimeResponse BuildEstimationVsCycleTimeResponse(
-            WorkTrackingSystemOptionsOwner owner,
+            UnitOnItsConnection owner,
             IEnumerable<WorkItemBase> closedItems)
         {
             var items = closedItems.ToList();
@@ -1412,7 +1412,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         }
 
         protected static FeatureSizeEstimationResponse BuildFeatureSizeEstimationResponse(
-            WorkTrackingSystemOptionsOwner owner,
+            UnitOnItsConnection owner,
             IEnumerable<WorkItemBase> allFeatures)
         {
             var items = allFeatures.ToList();

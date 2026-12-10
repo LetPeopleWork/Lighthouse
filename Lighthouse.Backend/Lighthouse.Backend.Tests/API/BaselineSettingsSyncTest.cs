@@ -16,7 +16,7 @@ namespace Lighthouse.Backend.Tests.API
             var start = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var dto = new TeamSettingDto { ProcessBehaviourChartBaselineStartDate = start, WorkTrackingSystemConnectionId = 1 };
 
-            team.SyncTeamWithTeamSettings(dto);
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(dto);
 
             Assert.That(team.ProcessBehaviourChartBaselineStartDate, Is.EqualTo(start));
         }
@@ -28,7 +28,7 @@ namespace Lighthouse.Backend.Tests.API
             var end = new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Utc);
             var dto = new TeamSettingDto { ProcessBehaviourChartBaselineEndDate = end, WorkTrackingSystemConnectionId = 1 };
 
-            team.SyncTeamWithTeamSettings(dto);
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(dto);
 
             Assert.That(team.ProcessBehaviourChartBaselineEndDate, Is.EqualTo(end));
         }
@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Tests.API
                 WorkTrackingSystemConnectionId = 1
             };
 
-            team.SyncTeamWithTeamSettings(dto);
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(dto);
 
             using (Assert.EnterMultipleScope())
             {
@@ -65,7 +65,7 @@ namespace Lighthouse.Backend.Tests.API
             var start = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var dto = new PortfolioSettingDto { ProcessBehaviourChartBaselineStartDate = start, WorkTrackingSystemConnectionId = 1 };
 
-            portfolio.SyncWithPortfolioSettings(dto, teamRepoMock.Object);
+            portfolio.OnAConnectionWithoutDefaults().SyncWithPortfolioSettings(dto, teamRepoMock.Object);
 
             Assert.That(portfolio.ProcessBehaviourChartBaselineStartDate, Is.EqualTo(start));
         }
@@ -78,7 +78,7 @@ namespace Lighthouse.Backend.Tests.API
             var end = new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Utc);
             var dto = new PortfolioSettingDto { ProcessBehaviourChartBaselineEndDate = end, WorkTrackingSystemConnectionId = 1 };
 
-            portfolio.SyncWithPortfolioSettings(dto, teamRepoMock.Object);
+            portfolio.OnAConnectionWithoutDefaults().SyncWithPortfolioSettings(dto, teamRepoMock.Object);
 
             Assert.That(portfolio.ProcessBehaviourChartBaselineEndDate, Is.EqualTo(end));
         }
@@ -99,7 +99,7 @@ namespace Lighthouse.Backend.Tests.API
                 WorkTrackingSystemConnectionId = 1
             };
 
-            portfolio.SyncWithPortfolioSettings(dto, teamRepoMock.Object);
+            portfolio.OnAConnectionWithoutDefaults().SyncWithPortfolioSettings(dto, teamRepoMock.Object);
 
             using (Assert.EnterMultipleScope())
             {

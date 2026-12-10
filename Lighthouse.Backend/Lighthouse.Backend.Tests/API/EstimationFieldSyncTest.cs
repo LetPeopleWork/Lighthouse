@@ -16,9 +16,9 @@ namespace Lighthouse.Backend.Tests.API
             var team = new Team();
             var dto = new TeamSettingDto { EstimationAdditionalFieldDefinitionId = 42, WorkTrackingSystemConnectionId = 1 };
 
-            team.SyncTeamWithTeamSettings(dto);
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(dto);
 
-            Assert.That(team.EstimationAdditionalFieldDefinitionId, Is.EqualTo(42));
+            Assert.That(team.OnAConnectionWithoutDefaults().EstimationAdditionalFieldDefinitionId, Is.EqualTo(42));
         }
 
         [Test]
@@ -27,9 +27,9 @@ namespace Lighthouse.Backend.Tests.API
             var team = new Team().OwningEstimationField(42);
             var dto = new TeamSettingDto { EstimationSource = SettingSource.Own, EstimationAdditionalFieldDefinitionId = null, WorkTrackingSystemConnectionId = 1 };
 
-            team.SyncTeamWithTeamSettings(dto);
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(dto);
 
-            Assert.That(team.EstimationAdditionalFieldDefinitionId, Is.Null);
+            Assert.That(team.OnAConnectionWithoutDefaults().EstimationAdditionalFieldDefinitionId, Is.Null);
         }
 
         [Test]
@@ -39,9 +39,9 @@ namespace Lighthouse.Backend.Tests.API
             var teamRepoMock = new Mock<IUnitReader>();
             var dto = new PortfolioSettingDto { EstimationAdditionalFieldDefinitionId = 7, WorkTrackingSystemConnectionId = 1 };
 
-            portfolio.SyncWithPortfolioSettings(dto, teamRepoMock.Object);
+            portfolio.OnAConnectionWithoutDefaults().SyncWithPortfolioSettings(dto, teamRepoMock.Object);
 
-            Assert.That(portfolio.EstimationAdditionalFieldDefinitionId, Is.EqualTo(7));
+            Assert.That(portfolio.OnAConnectionWithoutDefaults().EstimationAdditionalFieldDefinitionId, Is.EqualTo(7));
         }
 
         [Test]
@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.Tests.API
             var teamRepoMock = new Mock<IUnitReader>();
             var dto = new PortfolioSettingDto { ParentOverrideAdditionalFieldDefinitionId = 9, WorkTrackingSystemConnectionId = 1 };
 
-            portfolio.SyncWithPortfolioSettings(dto, teamRepoMock.Object);
+            portfolio.OnAConnectionWithoutDefaults().SyncWithPortfolioSettings(dto, teamRepoMock.Object);
 
             using (Assert.EnterMultipleScope())
             {
@@ -67,9 +67,9 @@ namespace Lighthouse.Backend.Tests.API
             var teamRepoMock = new Mock<IUnitReader>();
             var dto = new PortfolioSettingDto { EstimationSource = SettingSource.Own, EstimationAdditionalFieldDefinitionId = null, WorkTrackingSystemConnectionId = 1 };
 
-            portfolio.SyncWithPortfolioSettings(dto, teamRepoMock.Object);
+            portfolio.OnAConnectionWithoutDefaults().SyncWithPortfolioSettings(dto, teamRepoMock.Object);
 
-            Assert.That(portfolio.EstimationAdditionalFieldDefinitionId, Is.Null);
+            Assert.That(portfolio.OnAConnectionWithoutDefaults().EstimationAdditionalFieldDefinitionId, Is.Null);
         }
 
         [Test]
@@ -78,9 +78,9 @@ namespace Lighthouse.Backend.Tests.API
             var team = new Team();
             var dto = new TeamSettingDto { EstimationSource = SettingSource.Own, EstimationUnit = "Points", WorkTrackingSystemConnectionId = 1 };
 
-            team.SyncTeamWithTeamSettings(dto);
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(dto);
 
-            Assert.That(team.EstimationUnit, Is.EqualTo("Points"));
+            Assert.That(team.OnAConnectionWithoutDefaults().EstimationUnit, Is.EqualTo("Points"));
         }
 
         [Test]
@@ -89,9 +89,9 @@ namespace Lighthouse.Backend.Tests.API
             var team = new Team().OwningEstimationUnit("Points");
             var dto = new TeamSettingDto { EstimationSource = SettingSource.Own, EstimationUnit = null, WorkTrackingSystemConnectionId = 1 };
 
-            team.SyncTeamWithTeamSettings(dto);
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(dto);
 
-            Assert.That(team.EstimationUnit, Is.Null);
+            Assert.That(team.OnAConnectionWithoutDefaults().EstimationUnit, Is.Null);
         }
 
         [Test]
@@ -101,9 +101,9 @@ namespace Lighthouse.Backend.Tests.API
             var teamRepoMock = new Mock<IUnitReader>();
             var dto = new PortfolioSettingDto { EstimationSource = SettingSource.Own, EstimationUnit = "T-Shirt", WorkTrackingSystemConnectionId = 1 };
 
-            portfolio.SyncWithPortfolioSettings(dto, teamRepoMock.Object);
+            portfolio.OnAConnectionWithoutDefaults().SyncWithPortfolioSettings(dto, teamRepoMock.Object);
 
-            Assert.That(portfolio.EstimationUnit, Is.EqualTo("T-Shirt"));
+            Assert.That(portfolio.OnAConnectionWithoutDefaults().EstimationUnit, Is.EqualTo("T-Shirt"));
         }
 
         [Test]
@@ -113,9 +113,9 @@ namespace Lighthouse.Backend.Tests.API
             var teamRepoMock = new Mock<IUnitReader>();
             var dto = new PortfolioSettingDto { EstimationSource = SettingSource.Own, EstimationUnit = null, WorkTrackingSystemConnectionId = 1 };
 
-            portfolio.SyncWithPortfolioSettings(dto, teamRepoMock.Object);
+            portfolio.OnAConnectionWithoutDefaults().SyncWithPortfolioSettings(dto, teamRepoMock.Object);
 
-            Assert.That(portfolio.EstimationUnit, Is.Null);
+            Assert.That(portfolio.OnAConnectionWithoutDefaults().EstimationUnit, Is.Null);
         }
 
         [Test]
@@ -124,9 +124,9 @@ namespace Lighthouse.Backend.Tests.API
             var team = new Team();
             var dto = new TeamSettingDto { EstimationSource = SettingSource.Own, UseNonNumericEstimation = true, WorkTrackingSystemConnectionId = 1 };
 
-            team.SyncTeamWithTeamSettings(dto);
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(dto);
 
-            Assert.That(team.UseNonNumericEstimation, Is.True);
+            Assert.That(team.OnAConnectionWithoutDefaults().UseNonNumericEstimation, Is.True);
         }
 
         [Test]
@@ -135,9 +135,9 @@ namespace Lighthouse.Backend.Tests.API
             var team = new Team();
             var dto = new TeamSettingDto { EstimationSource = SettingSource.Own, EstimationCategoryValues = ["XS", "S", "M"], WorkTrackingSystemConnectionId = 1 };
 
-            team.SyncTeamWithTeamSettings(dto);
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(dto);
 
-            Assert.That(team.EstimationCategoryValues, Is.EqualTo(new List<string> { "XS", "S", "M" }));
+            Assert.That(team.OnAConnectionWithoutDefaults().EstimationCategoryValues, Is.EqualTo(new List<string> { "XS", "S", "M" }));
         }
 
         [Test]
@@ -147,9 +147,9 @@ namespace Lighthouse.Backend.Tests.API
             var teamRepoMock = new Mock<IUnitReader>();
             var dto = new PortfolioSettingDto { EstimationSource = SettingSource.Own, UseNonNumericEstimation = true, WorkTrackingSystemConnectionId = 1 };
 
-            portfolio.SyncWithPortfolioSettings(dto, teamRepoMock.Object);
+            portfolio.OnAConnectionWithoutDefaults().SyncWithPortfolioSettings(dto, teamRepoMock.Object);
 
-            Assert.That(portfolio.UseNonNumericEstimation, Is.True);
+            Assert.That(portfolio.OnAConnectionWithoutDefaults().UseNonNumericEstimation, Is.True);
         }
 
         [Test]
@@ -159,9 +159,9 @@ namespace Lighthouse.Backend.Tests.API
             var teamRepoMock = new Mock<IUnitReader>();
             var dto = new PortfolioSettingDto { EstimationSource = SettingSource.Own, EstimationCategoryValues = ["S", "M", "L"], WorkTrackingSystemConnectionId = 1 };
 
-            portfolio.SyncWithPortfolioSettings(dto, teamRepoMock.Object);
+            portfolio.OnAConnectionWithoutDefaults().SyncWithPortfolioSettings(dto, teamRepoMock.Object);
 
-            Assert.That(portfolio.EstimationCategoryValues, Is.EqualTo(new List<string> { "S", "M", "L" }));
+            Assert.That(portfolio.OnAConnectionWithoutDefaults().EstimationCategoryValues, Is.EqualTo(new List<string> { "S", "M", "L" }));
         }
     }
 }

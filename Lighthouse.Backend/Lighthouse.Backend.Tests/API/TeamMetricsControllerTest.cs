@@ -119,7 +119,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetThroughput_TeamExists_GetsThroughputFromTeamMetricsService()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedThroughput = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 88, 6]));
@@ -149,7 +149,7 @@ namespace Lighthouse.Backend.Tests.API
             // Simulates how ASP.NET model binding parses yyyy-MM-dd query parameters:
             // DateTime.Parse("2026-03-28") produces a DateTimeKind.Unspecified value
             // at midnight, preserving the calendar day without UTC reinterpretation.
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedThroughput = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 2, 3]));
@@ -212,7 +212,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetArrivals_TeamExists_GetsArrivalsFromTeamMetricsService()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedArrivals = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 88, 6]));
@@ -271,7 +271,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetArrivalsPbc_TeamExists_ReturnsPbcFromService()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedPbc = new ProcessBehaviourChart
@@ -318,7 +318,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task GetFeaturesInProgress_TeamExists_GetsFeaturesFromTeamMetricsService()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var feature1 = new Feature
@@ -372,7 +372,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetWipForTeam_TeamExists_GetsItemsFromTeamMetricsService()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var asOfDate = new DateTime(2025, 6, 15, 0, 0, 0, DateTimeKind.Utc);
@@ -412,7 +412,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetWipForTeam_BlockedItem_CurrentRange_IncludesBlockedSince()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             // UPSTREAM-7: asOfDate is today, so the live blocked evaluation still applies. The
@@ -475,7 +475,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetWipForTeam_HistoricRange_ResolvesBlockedFromTransitionHistory()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var asOfDate = TestToday.AmbientAsUtcMidnight.AddDays(-30);
@@ -522,7 +522,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetWipForTeam_HistoricRange_ItemWithoutBlockedHistory_FallsBackToLiveRule()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var asOfDate = TestToday.AmbientAsUtcMidnight.AddDays(-30);
@@ -553,7 +553,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetWipForTeam_HistoricRange_ItemWithHistoryButUnblockedThen_ReadsUnblocked()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var asOfDate = TestToday.AmbientAsUtcMidnight.AddDays(-30);
@@ -616,7 +616,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetCycleTimePercentilesForTeam_TeamExists_GetsPercentilesFromTeamMetricsService()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedPercentiles = new List<PercentileValue>
@@ -676,7 +676,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetCycleTimeDataForTeam_NamedDefinition_ReturnsTheDefinitionsItemsWithTheirEndDates()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
             var reachedReadyForRelease = new DateTime(2026, 11, 5, 0, 0, 0, DateTimeKind.Utc);
             var namedItems = new List<CycleTimeWorkItem>
@@ -700,7 +700,7 @@ namespace Lighthouse.Backend.Tests.API
         [TestCase(0)]
         public void GetCycleTimeDataForTeam_NoNamedDefinition_AsksForTheDefaultCycleTime(int? definitionId)
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
             var closedItems = new List<CycleTimeWorkItem>
             {
@@ -751,7 +751,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetWorkInProgressOverTime_TeamExists_GetsWorkInProgressOverTimeFromTeamMetricsService()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedData = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 2, 3]));
@@ -808,7 +808,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetMultiItemForecastPredictabilityScore_TeamExists_GetsPredictabilityScoreFromTeamMetricsService()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var howManyForecast = new HowManyForecast();
@@ -832,7 +832,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetMultiItemForecastPredictabilityScore_WithViewFiltered_RoutesToFilterAwareOverload()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedScore = new ForecastPredictabilityScore(new HowManyForecast());
@@ -852,7 +852,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetMultiItemForecastPredictabilityScore_WithViewOmitted_RoutesToSkipFilterOverload()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             teamMetricsServiceMock
@@ -884,7 +884,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetTotalWorkItemAge_TeamExists_GetsTotalWorkItemAgeFromTeamMetricsService()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             const int expectedTotalAge = 42;
@@ -940,7 +940,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetThroughputPbc_TeamExists_ReturnsPbcFromService()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedPbc = new ProcessBehaviourChart
@@ -1003,7 +1003,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetWipPbc_TeamExists_ReturnsPbcFromService()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedPbc = new ProcessBehaviourChart { Status = BaselineStatus.Ready };
@@ -1058,7 +1058,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetTotalWorkItemAgePbc_TeamExists_ReturnsPbcFromService()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedPbc = new ProcessBehaviourChart { Status = BaselineStatus.Ready };
@@ -1113,7 +1113,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetCycleTimePbc_TeamExists_ReturnsPbcFromService()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedPbc = new ProcessBehaviourChart { Status = BaselineStatus.Ready, XAxisKind = XAxisKind.DateTime };
@@ -1168,7 +1168,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetEstimationVsCycleTimeData_TeamExists_ReturnsDataFromService()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedResponse = new EstimationVsCycleTimeResponse(
@@ -1179,7 +1179,7 @@ namespace Lighthouse.Backend.Tests.API
                 [],
                 [new EstimationVsCycleTimeDataPoint([1, 2], 3.0, "3", 5)]);
 
-            teamMetricsServiceMock.Setup(service => service.GetEstimationVsCycleTimeData(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedResponse);
+            teamMetricsServiceMock.Setup(service => service.GetEstimationVsCycleTimeData(team.OnItsConnection(), It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedResponse);
 
             var subject = CreateSubject();
 
@@ -1198,7 +1198,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetThroughput_WithBlackoutPeriods_IncludesBlackoutDayIndices()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -1226,7 +1226,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetThroughput_NoBlackoutPeriods_BlackoutDayIndicesEmpty()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -1251,7 +1251,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetThroughputPbc_WithBlackoutPeriods_AnnotatesDataPointsWithIsBlackout()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -1294,7 +1294,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetThroughputPbc_NoBlackoutPeriods_NoDataPointsMarkedAsBlackout()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -1331,7 +1331,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetCycleTimePbc_WithBlackoutOnClosedDate_AnnotatesDataPoint()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -1388,7 +1388,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetForecastInputCandidates_TeamExists_DelegatesToTeamMetricsService()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedCandidates = new ForecastInputCandidatesDto
@@ -1438,7 +1438,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetThroughputInfo_TeamExists_ReturnsInfoFromService()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = TestToday.AmbientAsUtcMidnight.AddDays(-10);
@@ -1483,7 +1483,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetArrivalsInfo_TeamExists_ReturnsInfoFromService()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = TestToday.AmbientAsUtcMidnight.AddDays(-10);
@@ -1524,7 +1524,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetWipOverviewInfo_TeamExists_ReturnsInfoFromService()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = TestToday.AmbientAsUtcMidnight.AddDays(-10);
@@ -1564,7 +1564,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetFeaturesWorkedOnInfo_TeamExists_ReturnsInfoFromService()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = TestToday.AmbientAsUtcMidnight.AddDays(-10);
@@ -1604,7 +1604,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetTotalWorkItemAgeInfo_TeamExists_ReturnsInfoFromService()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = TestToday.AmbientAsUtcMidnight.AddDays(-10);
@@ -1644,7 +1644,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetPredictabilityScoreInfo_TeamExists_ReturnsInfoFromService()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = TestToday.AmbientAsUtcMidnight.AddDays(-10);
@@ -1684,7 +1684,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetCycleTimePercentilesInfo_TeamExists_ReturnsInfoFromService()
         {
-            var team = new Team { Id = 1 };
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = TestToday.AmbientAsUtcMidnight.AddDays(-10);

@@ -87,7 +87,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         [Test]
         public void AServiceNowTeam_IsAskedWhichKindsOfWorkAreItsOwn()
         {
-            var schema = new TeamSettingDto(ATeamOnAConnectionWithNoOptions(), Today).DataRetrievalSchema;
+            var schema = new TeamSettingDto(ATeamOnAConnectionWithNoOptions().OnItsConnection(), Today).DataRetrievalSchema;
 
             using (Assert.EnterMultipleScope())
             {

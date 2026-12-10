@@ -789,8 +789,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
 
         private List<WorkItem> TheWorkItemOf(Team team)
         {
-            var parentField = Remember(team.Name, OwnerSetting.ParentOverrideField, team, team.ParentOverrideAdditionalFieldDefinitionId);
-            Remember(team.Name, OwnerSetting.Estimation, team, team.EstimationAdditionalFieldDefinitionId);
+            var parentField = Remember(team.Name, OwnerSetting.ParentOverrideField, team, team.OnItsConnection().ParentOverrideAdditionalFieldDefinitionId);
+            Remember(team.Name, OwnerSetting.Estimation, team, team.OnItsConnection().EstimationAdditionalFieldDefinitionId);
 
             return
             [
@@ -813,18 +813,18 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
 
         private List<Feature> TheFeatureOf(Portfolio portfolio)
         {
-            var parentField = Remember(portfolio.Name, OwnerSetting.ParentOverrideField, portfolio, portfolio.ParentOverrideAdditionalFieldDefinitionId);
+            var parentField = Remember(portfolio.Name, OwnerSetting.ParentOverrideField, portfolio, portfolio.OnItsConnection().ParentOverrideAdditionalFieldDefinitionId);
             // A tracker reads no Dependency Field for a Portfolio that ignores its dependencies.
-            Remember(portfolio.Name, OwnerSetting.DependencyField, portfolio, portfolio.IgnoreDependencies ? null : portfolio.DependencyOverrideAdditionalFieldDefinitionId);
-            var sizeField = Remember(portfolio.Name, OwnerSetting.SizeEstimateField, portfolio, portfolio.SizeEstimateAdditionalFieldDefinitionId);
-            var ownerField = Remember(portfolio.Name, OwnerSetting.FeatureOwnerField, portfolio, portfolio.FeatureOwnerAdditionalFieldDefinitionId);
-            Remember(portfolio.Name, OwnerSetting.Estimation, portfolio, portfolio.EstimationAdditionalFieldDefinitionId);
+            Remember(portfolio.Name, OwnerSetting.DependencyField, portfolio, portfolio.IgnoreDependencies ? null : portfolio.OnItsConnection().DependencyOverrideAdditionalFieldDefinitionId);
+            var sizeField = Remember(portfolio.Name, OwnerSetting.SizeEstimateField, portfolio, portfolio.OnItsConnection().SizeEstimateAdditionalFieldDefinitionId);
+            var ownerField = Remember(portfolio.Name, OwnerSetting.FeatureOwnerField, portfolio, portfolio.OnItsConnection().FeatureOwnerAdditionalFieldDefinitionId);
+            Remember(portfolio.Name, OwnerSetting.Estimation, portfolio, portfolio.OnItsConnection().EstimationAdditionalFieldDefinitionId);
 
             return
             [
                 new Feature(new WorkItemBase
                 {
-                    AdditionalFieldValues = TheOwnerIn(ownerField, portfolio.FeatureOwnerAdditionalFieldDefinitionId),
+                    AdditionalFieldValues = TheOwnerIn(ownerField, portfolio.OnItsConnection().FeatureOwnerAdditionalFieldDefinitionId),
                     ReferenceId = TheItemOf(portfolio.Name),
                     Name = TheItemOf(portfolio.Name),
                     Type = "Epic",

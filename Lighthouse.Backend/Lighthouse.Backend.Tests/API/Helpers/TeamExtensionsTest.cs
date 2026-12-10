@@ -16,7 +16,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         {
             var team = ANewTeam();
 
-            team.SyncTeamWithTeamSettings(SettingsNaming(TheConnectionsDefault));
+            team.OnItsConnection().SyncTeamWithTeamSettings(SettingsNaming(TheConnectionsDefault));
 
             Assert.That(
                 (team.ParentOverrideSource, team.OwnParentOverrideAdditionalFieldDefinitionId),
@@ -28,7 +28,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         {
             var team = ANewTeam();
 
-            team.SyncTeamWithTeamSettings(SettingsNaming(AnotherField));
+            team.OnItsConnection().SyncTeamWithTeamSettings(SettingsNaming(AnotherField));
 
             Assert.That(
                 (team.ParentOverrideSource, team.OwnParentOverrideAdditionalFieldDefinitionId),
@@ -42,7 +42,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             var settings = SettingsNaming(TheConnectionsDefault);
             settings.ParentOverrideSource = SettingSource.Own;
 
-            team.SyncTeamWithTeamSettings(settings);
+            team.OnItsConnection().SyncTeamWithTeamSettings(settings);
 
             Assert.That(
                 (team.ParentOverrideSource, team.OwnParentOverrideAdditionalFieldDefinitionId),

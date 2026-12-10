@@ -10,8 +10,9 @@ namespace Lighthouse.Backend.API.DTO
         {            
         }
 
-        public PortfolioSettingDto(Portfolio portfolio, IEnumerable<int> leafUnitIds, UnitNames unitNames, ISet<int>? readableTeamIds = null) : base(portfolio)
+        public PortfolioSettingDto(PortfolioOnItsConnection portfolioOnItsConnection, IEnumerable<int> leafUnitIds, UnitNames unitNames, ISet<int>? readableTeamIds = null) : base(portfolioOnItsConnection)
         {
+            var portfolio = portfolioOnItsConnection.Portfolio;
             UsePercentileToCalculateDefaultAmountOfWorkItems = portfolio.UsePercentileToCalculateDefaultAmountOfWorkItems;
             DefaultAmountOfWorkItemsPerFeature = portfolio.DefaultAmountOfWorkItemsPerFeature;
             InfersDefaultFeatureSize = portfolio.InfersDefaultFeatureSize;
@@ -30,21 +31,17 @@ namespace Lighthouse.Backend.API.DTO
                 OwningTeam = new EntityReferenceDto(owningTeam.Id, owningTeam.Name);
             }
 
-            SizeEstimateAdditionalFieldDefinitionId = portfolio.SizeEstimateAdditionalFieldDefinitionId;
+            SizeEstimateAdditionalFieldDefinitionId = portfolioOnItsConnection.SizeEstimateAdditionalFieldDefinitionId;
             SizeEstimateSource = portfolio.SizeEstimateFieldSource;
-            SizeEstimateDefaultName = portfolio.SizeEstimateFieldDefaultName;
-            FeatureOwnerAdditionalFieldDefinitionId = portfolio.FeatureOwnerAdditionalFieldDefinitionId;
+            SizeEstimateDefaultName = portfolioOnItsConnection.SizeEstimateFieldDefaultName;
+            FeatureOwnerAdditionalFieldDefinitionId = portfolioOnItsConnection.FeatureOwnerAdditionalFieldDefinitionId;
             FeatureOwnerSource = portfolio.FeatureOwnerFieldSource;
-            FeatureOwnerDefaultName = portfolio.FeatureOwnerFieldDefaultName;
-            DependencyOverrideAdditionalFieldDefinitionId = portfolio.DependencyOverrideAdditionalFieldDefinitionId;
+            FeatureOwnerDefaultName = portfolioOnItsConnection.FeatureOwnerFieldDefaultName;
+            DependencyOverrideAdditionalFieldDefinitionId = portfolioOnItsConnection.DependencyOverrideAdditionalFieldDefinitionId;
             DependencyFieldSource = portfolio.DependencyFieldSource;
-            DependencyFieldDefaultName = portfolio.DependencyFieldDefaultName;
+            DependencyFieldDefaultName = portfolioOnItsConnection.DependencyFieldDefaultName;
             IgnoreDependencies = portfolio.IgnoreDependencies;
-
-            if (portfolio.WorkTrackingSystemConnection != null)
-            {
-                DataRetrievalSchema = DataRetrievalSchemaDto.ForPortfolio(portfolio.WorkTrackingSystemConnection.WorkTrackingSystem);
-            }
+            DataRetrievalSchema = DataRetrievalSchemaDto.ForPortfolio(portfolioOnItsConnection.Connection.WorkTrackingSystem);
         }
 
         public List<string> OverrideRealChildCountStates { get; set; } = [];

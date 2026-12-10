@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 ]
             };
 
-            team.SyncTeamWithTeamSettings(dto);
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(dto);
 
             using (Assert.EnterMultipleScope())
             {
@@ -47,7 +47,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 StateMappings = []
             };
 
-            team.SyncTeamWithTeamSettings(dto);
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(dto);
 
             Assert.That(team.StateMappings, Is.Empty);
         }
@@ -386,7 +386,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 },
             };
 
-            team.SyncTeamWithTeamSettings(dto);
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(dto);
 
             Assert.That(team.RefinementSettings.Cadence, Is.Null);
         }
@@ -406,7 +406,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 },
             };
 
-            team.SyncTeamWithTeamSettings(dto);
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(dto);
 
             Assert.That(team.RefinementSettings.Cadence?.Weekdays, Is.EqualTo(OnlyThursday));
         }
@@ -430,7 +430,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 Refinement = new RefinementSettingsDto { States = [new RefinementStateSettingDto { State = "Backlog" }], StageRules = stageRules },
             };
 
-            team.SyncTeamWithTeamSettings(dto);
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(dto);
 
             using (Assert.EnterMultipleScope())
             {

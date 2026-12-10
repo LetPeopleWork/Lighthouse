@@ -13,7 +13,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             team.StateMappings.Add(new StateMapping { Name = "In Progress", States = ["Active", "Resolved"] });
             team.StateMappings.Add(new StateMapping { Name = "Waiting", States = ["Blocked"] });
 
-            var dto = new TeamSettingDto(team, TestToday.Ambient);
+            var dto = new TeamSettingDto(team.OnAConnectionWithoutDefaults(), TestToday.Ambient);
 
             using (Assert.EnterMultipleScope())
             {
@@ -30,7 +30,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var team = new Team { Name = "Test Team" };
 
-            var dto = new TeamSettingDto(team, TestToday.Ambient);
+            var dto = new TeamSettingDto(team.OnAConnectionWithoutDefaults(), TestToday.Ambient);
 
             Assert.That(dto.StateMappings, Is.Empty);
         }
@@ -41,7 +41,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var portfolio = new Portfolio { Name = "Test Portfolio" };
             portfolio.StateMappings.Add(new StateMapping { Name = "Dev Done", States = ["Resolved", "Verified"] });
 
-            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None);
+            var dto = new PortfolioSettingDto(portfolio.OnAConnectionWithoutDefaults(), Feature.LeafUnitIdsOf([]), UnitNames.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var portfolio = new Portfolio { Name = "Test Portfolio" };
 
-            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None);
+            var dto = new PortfolioSettingDto(portfolio.OnAConnectionWithoutDefaults(), Feature.LeafUnitIdsOf([]), UnitNames.None);
 
             Assert.That(dto.StateMappings, Is.Empty);
         }

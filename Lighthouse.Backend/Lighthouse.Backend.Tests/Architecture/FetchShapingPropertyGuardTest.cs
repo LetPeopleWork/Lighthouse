@@ -53,6 +53,17 @@ namespace Lighthouse.Backend.Tests.Architecture
         ];
 
         /// <summary>
+        /// Where the settings a Team or a Portfolio may inherit are answered. They are computed, so none of them can be
+        /// set, but each is what a setting above comes to and has a cost of its own.
+        /// </summary>
+        private static readonly Type[] WhereTheInheritedSettingsAreAnswered =
+        [
+            typeof(UnitOnItsConnection),
+            typeof(TeamOnItsConnection),
+            typeof(PortfolioOnItsConnection),
+        ];
+
+        /// <summary>
         /// What a change to the property costs the next cycle. The point of the enum is that "nothing" is
         /// a decision somebody made, not a property nobody looked at.
         /// </summary>
@@ -110,19 +121,19 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "CONNECTION-SCOPED, and never in the connection's share: it reaches the fingerprint of each Team that follows it, as that Team's effective ParentSources, and of no Team that holds its own list."),
             new(nameof(WorkTrackingSystemConnection.ParentSourcesForPortfolios), Cost.ThroughTheOwnersEffectiveValue,
                 "CONNECTION-SCOPED, and never in the connection's share: it reaches the fingerprint of each Portfolio that follows it, as that Portfolio's effective ParentSources, and of no Portfolio that holds its own list."),
-            new(nameof(Portfolio.FeatureOwnerAdditionalFieldDefinitionId), Cost.AFullDownload,
+            new(nameof(PortfolioOnItsConnection.FeatureOwnerAdditionalFieldDefinitionId), Cost.AFullDownload,
                 "Read at sync time and stored as Feature.OwningTeam. Under delta an unchanged Feature is never re-derived, so the old owner survives the edit."),
             new(nameof(Portfolio.OwnFeatureOwnerAdditionalFieldDefinitionId), Cost.ThroughTheOwnersEffectiveValue,
                 "The Portfolio's own choice, read through FeatureOwnerAdditionalFieldDefinitionId only while the Portfolio does not follow the connection's default."),
             new(nameof(WorkTrackingSystemConnection.FeatureOwnerFieldForPortfolios), Cost.ThroughTheOwnersEffectiveValue,
                 "CONNECTION-SCOPED, and never in the connection's share: it reaches the fingerprint of each Portfolio that follows it, as that Portfolio's FeatureOwnerAdditionalFieldDefinitionId, and of no Portfolio that names its own field."),
-            new(nameof(Portfolio.SizeEstimateAdditionalFieldDefinitionId), Cost.AFullDownload,
+            new(nameof(PortfolioOnItsConnection.SizeEstimateAdditionalFieldDefinitionId), Cost.AFullDownload,
                 "Read at sync time and stored as Feature.EstimatedSize. Same mechanism as FeatureOwner."),
             new(nameof(Portfolio.OwnSizeEstimateAdditionalFieldDefinitionId), Cost.ThroughTheOwnersEffectiveValue,
                 "The Portfolio's own choice, read through SizeEstimateAdditionalFieldDefinitionId only while the Portfolio does not follow the connection's default."),
             new(nameof(WorkTrackingSystemConnection.SizeEstimateFieldForPortfolios), Cost.ThroughTheOwnersEffectiveValue,
                 "CONNECTION-SCOPED, and never in the connection's share: it reaches the fingerprint of each Portfolio that follows it, as that Portfolio's SizeEstimateAdditionalFieldDefinitionId, and of no Portfolio that names its own field."),
-            new(nameof(Portfolio.DependencyOverrideAdditionalFieldDefinitionId), Cost.AFullDownload,
+            new(nameof(PortfolioOnItsConnection.DependencyOverrideAdditionalFieldDefinitionId), Cost.AFullDownload,
                 "Decides where the connector reads a Feature's dependencies from - a named field instead of the tracker's own link - so it decides the whole stored edge set. It also decides whether the relations request is made at all."),
             new(nameof(Portfolio.OwnDependencyOverrideAdditionalFieldDefinitionId), Cost.ThroughTheOwnersEffectiveValue,
                 "The Portfolio's own choice, read through DependencyOverrideAdditionalFieldDefinitionId only while the Portfolio does not follow the connection's default."),
@@ -193,6 +204,18 @@ namespace Lighthouse.Backend.Tests.Architecture
             new(nameof(WorkTrackingSystemConnection.EstimationUnitForPortfolios), Cost.Nothing, "Stored part of EstimationForPortfolios."),
             new(nameof(WorkTrackingSystemConnection.UseNonNumericEstimationForPortfolios), Cost.Nothing, "Stored part of EstimationForPortfolios."),
             new(nameof(WorkTrackingSystemConnection.EstimationCategoryValuesForPortfolios), Cost.Nothing, "Stored part of EstimationForPortfolios."),
+
+            // --- Excluded: what a unit on its connection is made of, and what it only shows ---
+            new(nameof(UnitOnItsConnection.Unit), Cost.Nothing, "The Team or Portfolio itself; its own members are registered above."),
+            new(nameof(UnitOnItsConnection.Connection), Cost.Nothing, "The connection itself; its own members are registered above."),
+            new(nameof(TeamOnItsConnection.Team), Cost.Nothing, "As Unit."),
+            new(nameof(PortfolioOnItsConnection.Portfolio), Cost.Nothing, "As Unit."),
+            new(nameof(UnitOnItsConnection.EffectiveEstimation), Cost.Nothing, "As EstimationAdditionalFieldDefinitionId, which is a part of it."),
+            new(nameof(UnitOnItsConnection.EstimationDefaultName), Cost.Nothing, "The name of a default, shown on the settings page."),
+            new(nameof(UnitOnItsConnection.ParentOverrideDefaultName), Cost.Nothing, "As EstimationDefaultName."),
+            new(nameof(PortfolioOnItsConnection.FeatureOwnerFieldDefaultName), Cost.Nothing, "As EstimationDefaultName."),
+            new(nameof(PortfolioOnItsConnection.SizeEstimateFieldDefaultName), Cost.Nothing, "As EstimationDefaultName."),
+            new(nameof(PortfolioOnItsConnection.DependencyFieldDefaultName), Cost.Nothing, "As EstimationDefaultName."),
 
             // --- Excluded: Team-only, all read path or forecast input ---
             new(nameof(Team.FeatureWIP), Cost.Nothing, "Forecast input."),
@@ -314,7 +337,8 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         /// <summary>
-        /// Every property an operator can set, across the query owners and the connection they point at.
+        /// Every property an operator can set, across the query owners and the connection they point at, and every
+        /// setting that comes out of both.
         /// Write-ability is the filter: a computed property has no independent value to hash, and a
         /// sync-owned collection is not something anybody edits.
         /// </summary>
@@ -322,6 +346,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             => [.. TheSurfaceAnOperatorCanChange
                 .SelectMany(type => type.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
                 .Where(property => property.CanWrite || IsAnEditableCollection(property))
+                .Concat(WhereTheInheritedSettingsAreAnswered.SelectMany(type => type.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)))
                 .Select(property => property.Name)
                 .Where(name => !WhatTheSyncOwnsRatherThanTheOperator.Contains(name))
                 .Distinct(StringComparer.Ordinal)

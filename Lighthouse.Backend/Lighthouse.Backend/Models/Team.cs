@@ -28,12 +28,6 @@ namespace Lighthouse.Backend.Models
 
         public override int BlockedStalenessThresholdDays { get; set; }
 
-        protected override int? ParentOverrideConnectionDefault => WorkTrackingSystemConnection?.ParentOverrideForTeams;
-
-        protected override ParentSources? ParentSourcesConnectionDefault => WorkTrackingSystemConnection?.ParentSourcesForTeams;
-
-        protected override EstimationBundle EstimationConnectionDefault => WorkTrackingSystemConnection?.EstimationForTeams ?? EstimationBundle.None;
-
         public override bool FollowsConnectionDefault(ConnectionDefaultSetting setting) => setting switch
         {
             ConnectionDefaultSetting.ParentOverrideForTeams => FollowsParentOverrideDefault,

@@ -11,47 +11,48 @@ namespace Lighthouse.Backend.API.DTO
         {
         }
 
-        protected SettingsOwnerDtoBase(WorkTrackingSystemOptionsOwner workTrackingSystemOptionsOwner)
+        protected SettingsOwnerDtoBase(UnitOnItsConnection unitOnItsConnection)
         {
-            Id = workTrackingSystemOptionsOwner.Id;
-            Name = workTrackingSystemOptionsOwner.Name;
-            DataRetrievalValue = workTrackingSystemOptionsOwner.DataRetrievalValue;
-            WorkItemTypes = workTrackingSystemOptionsOwner.WorkItemTypes;
-            NeedsItemTypes = workTrackingSystemOptionsOwner.NeedsItemTypes;
-            ToDoStates = workTrackingSystemOptionsOwner.NormalisedStatesFor(workTrackingSystemOptionsOwner.ToDoStates);
-            DoingStates = workTrackingSystemOptionsOwner.NormalisedStatesFor(workTrackingSystemOptionsOwner.DoingStates);
-            DoneStates = workTrackingSystemOptionsOwner.NormalisedStatesFor(workTrackingSystemOptionsOwner.DoneStates);
-            ToDoDisplayStates = workTrackingSystemOptionsOwner.DisplayStatesFor(StateCategories.ToDo);
-            DoingDisplayStates = workTrackingSystemOptionsOwner.DisplayStatesFor(StateCategories.Doing);
-            DoneDisplayStates = workTrackingSystemOptionsOwner.DisplayStatesFor(StateCategories.Done);
-            WorkTrackingSystemConnectionId = workTrackingSystemOptionsOwner.WorkTrackingSystemConnectionId;
-            ServiceLevelExpectationProbability = workTrackingSystemOptionsOwner.ServiceLevelExpectationProbability;
-            ServiceLevelExpectationRange = workTrackingSystemOptionsOwner.ServiceLevelExpectationRange;
-            SystemWIPLimit = workTrackingSystemOptionsOwner.SystemWIPLimit;
-            BlockedRuleSetJson = workTrackingSystemOptionsOwner.BlockedRuleSetJson;
-            WaitStates = workTrackingSystemOptionsOwner.WaitStates;
-            var effectiveParentSources = workTrackingSystemOptionsOwner.TheEffectiveParentSources();
+            var unit = unitOnItsConnection.Unit;
+            Id = unit.Id;
+            Name = unit.Name;
+            DataRetrievalValue = unit.DataRetrievalValue;
+            WorkItemTypes = unit.WorkItemTypes;
+            NeedsItemTypes = unit.NeedsItemTypes;
+            ToDoStates = unit.NormalisedStatesFor(unit.ToDoStates);
+            DoingStates = unit.NormalisedStatesFor(unit.DoingStates);
+            DoneStates = unit.NormalisedStatesFor(unit.DoneStates);
+            ToDoDisplayStates = unit.DisplayStatesFor(StateCategories.ToDo);
+            DoingDisplayStates = unit.DisplayStatesFor(StateCategories.Doing);
+            DoneDisplayStates = unit.DisplayStatesFor(StateCategories.Done);
+            WorkTrackingSystemConnectionId = unit.WorkTrackingSystemConnectionId;
+            ServiceLevelExpectationProbability = unit.ServiceLevelExpectationProbability;
+            ServiceLevelExpectationRange = unit.ServiceLevelExpectationRange;
+            SystemWIPLimit = unit.SystemWIPLimit;
+            BlockedRuleSetJson = unit.BlockedRuleSetJson;
+            WaitStates = unit.WaitStates;
+            var effectiveParentSources = unitOnItsConnection.TheEffectiveParentSources();
             ParentSources = ParentSourceEntryDto.ListOf(effectiveParentSources);
-            ParentSourcesDefault = workTrackingSystemOptionsOwner.TheParentSourcesDefault() is { } parentSourcesDefault
+            ParentSourcesDefault = unitOnItsConnection.TheParentSourcesDefault() is { } parentSourcesDefault
                 ? ParentSourceEntryDto.ListOf(parentSourcesDefault)
                 : null;
             ParentOverrideAdditionalFieldDefinitionId = effectiveParentSources.ToTheLegacyField();
-            ParentOverrideSource = workTrackingSystemOptionsOwner.ParentOverrideSource;
-            ParentOverrideDefaultName = workTrackingSystemOptionsOwner.ParentOverrideDefaultName;
-            WorkTrackingSystem = workTrackingSystemOptionsOwner.WorkTrackingSystemConnection?.WorkTrackingSystem;
-            ProcessBehaviourChartBaselineStartDate = workTrackingSystemOptionsOwner.ProcessBehaviourChartBaselineStartDate;
-            ProcessBehaviourChartBaselineEndDate = workTrackingSystemOptionsOwner.ProcessBehaviourChartBaselineEndDate;
-            EstimationAdditionalFieldDefinitionId = workTrackingSystemOptionsOwner.EstimationAdditionalFieldDefinitionId;
-            EstimationUnit = workTrackingSystemOptionsOwner.EstimationUnit;
-            UseNonNumericEstimation = workTrackingSystemOptionsOwner.UseNonNumericEstimation;
-            EstimationCategoryValues = [.. workTrackingSystemOptionsOwner.EstimationCategoryValues];
-            EstimationSource = workTrackingSystemOptionsOwner.EstimationSource;
-            EstimationDefaultName = workTrackingSystemOptionsOwner.EstimationDefaultName;
-            StalenessThresholdDays = workTrackingSystemOptionsOwner.StalenessThresholdDays;
-            BlockedStalenessThresholdDays = workTrackingSystemOptionsOwner.BlockedStalenessThresholdDays;
-            StateMappings = workTrackingSystemOptionsOwner.StateMappings.Select(sm => new StateMappingDto(sm)).ToList();
-            CycleTimeDefinitions = workTrackingSystemOptionsOwner.CycleTimeDefinitions
-                .Select(definition => new CycleTimeDefinitionDto(definition, workTrackingSystemOptionsOwner.IsCycleTimeDefinitionValid(definition)))
+            ParentOverrideSource = unit.ParentOverrideSource;
+            ParentOverrideDefaultName = unitOnItsConnection.ParentOverrideDefaultName;
+            WorkTrackingSystem = unitOnItsConnection.Connection.WorkTrackingSystem;
+            ProcessBehaviourChartBaselineStartDate = unit.ProcessBehaviourChartBaselineStartDate;
+            ProcessBehaviourChartBaselineEndDate = unit.ProcessBehaviourChartBaselineEndDate;
+            EstimationAdditionalFieldDefinitionId = unitOnItsConnection.EstimationAdditionalFieldDefinitionId;
+            EstimationUnit = unitOnItsConnection.EstimationUnit;
+            UseNonNumericEstimation = unitOnItsConnection.UseNonNumericEstimation;
+            EstimationCategoryValues = [.. unitOnItsConnection.EstimationCategoryValues];
+            EstimationSource = unit.EstimationSource;
+            EstimationDefaultName = unitOnItsConnection.EstimationDefaultName;
+            StalenessThresholdDays = unit.StalenessThresholdDays;
+            BlockedStalenessThresholdDays = unit.BlockedStalenessThresholdDays;
+            StateMappings = unit.StateMappings.Select(sm => new StateMappingDto(sm)).ToList();
+            CycleTimeDefinitions = unit.CycleTimeDefinitions
+                .Select(definition => new CycleTimeDefinitionDto(definition, unit.IsCycleTimeDefinitionValid(definition)))
                 .ToList();
         }
 

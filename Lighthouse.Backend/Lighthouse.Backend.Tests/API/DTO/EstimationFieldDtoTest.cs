@@ -12,7 +12,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var team = new Team().OwningEstimationField(42);
 
-            var dto = new TeamSettingDto(team, TestToday.Ambient);
+            var dto = new TeamSettingDto(team.OnAConnectionWithoutDefaults(), TestToday.Ambient);
 
             Assert.That(dto.EstimationAdditionalFieldDefinitionId, Is.EqualTo(42));
         }
@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var team = new Team();
 
-            var dto = new TeamSettingDto(team, TestToday.Ambient);
+            var dto = new TeamSettingDto(team.OnAConnectionWithoutDefaults(), TestToday.Ambient);
 
             Assert.That(dto.EstimationAdditionalFieldDefinitionId, Is.Null);
         }
@@ -32,7 +32,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var portfolio = new Portfolio().OwningEstimationField(7);
 
-            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None);
+            var dto = new PortfolioSettingDto(portfolio.OnAConnectionWithoutDefaults(), Feature.LeafUnitIdsOf([]), UnitNames.None);
 
             Assert.That(dto.EstimationAdditionalFieldDefinitionId, Is.EqualTo(7));
         }
@@ -42,7 +42,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var portfolio = new Portfolio();
 
-            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None);
+            var dto = new PortfolioSettingDto(portfolio.OnAConnectionWithoutDefaults(), Feature.LeafUnitIdsOf([]), UnitNames.None);
 
             Assert.That(dto.EstimationAdditionalFieldDefinitionId, Is.Null);
         }
@@ -52,7 +52,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var team = new Team().OwningEstimationUnit("Points");
 
-            var dto = new TeamSettingDto(team, TestToday.Ambient);
+            var dto = new TeamSettingDto(team.OnAConnectionWithoutDefaults(), TestToday.Ambient);
 
             Assert.That(dto.EstimationUnit, Is.EqualTo("Points"));
         }
@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var team = new Team();
 
-            var dto = new TeamSettingDto(team, TestToday.Ambient);
+            var dto = new TeamSettingDto(team.OnAConnectionWithoutDefaults(), TestToday.Ambient);
 
             Assert.That(dto.EstimationUnit, Is.Null);
         }
@@ -72,7 +72,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var portfolio = new Portfolio().OwningEstimationUnit("T-Shirt");
 
-            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None);
+            var dto = new PortfolioSettingDto(portfolio.OnAConnectionWithoutDefaults(), Feature.LeafUnitIdsOf([]), UnitNames.None);
 
             Assert.That(dto.EstimationUnit, Is.EqualTo("T-Shirt"));
         }
@@ -82,7 +82,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var portfolio = new Portfolio();
 
-            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None);
+            var dto = new PortfolioSettingDto(portfolio.OnAConnectionWithoutDefaults(), Feature.LeafUnitIdsOf([]), UnitNames.None);
 
             Assert.That(dto.EstimationUnit, Is.Null);
         }
@@ -92,7 +92,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var team = new Team().OwningNonNumericEstimation(true);
 
-            var dto = new TeamSettingDto(team, TestToday.Ambient);
+            var dto = new TeamSettingDto(team.OnAConnectionWithoutDefaults(), TestToday.Ambient);
 
             Assert.That(dto.UseNonNumericEstimation, Is.True);
         }
@@ -102,7 +102,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var team = new Team();
 
-            var dto = new TeamSettingDto(team, TestToday.Ambient);
+            var dto = new TeamSettingDto(team.OnAConnectionWithoutDefaults(), TestToday.Ambient);
 
             Assert.That(dto.UseNonNumericEstimation, Is.False);
         }
@@ -112,7 +112,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var team = new Team().OwningEstimationCategories(["XS", "S", "M", "L", "XL"]);
 
-            var dto = new TeamSettingDto(team, TestToday.Ambient);
+            var dto = new TeamSettingDto(team.OnAConnectionWithoutDefaults(), TestToday.Ambient);
 
             Assert.That(dto.EstimationCategoryValues, Is.EqualTo(new List<string> { "XS", "S", "M", "L", "XL" }));
         }
@@ -122,7 +122,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var team = new Team();
 
-            var dto = new TeamSettingDto(team, TestToday.Ambient);
+            var dto = new TeamSettingDto(team.OnAConnectionWithoutDefaults(), TestToday.Ambient);
 
             Assert.That(dto.EstimationCategoryValues, Is.Empty);
         }
@@ -132,7 +132,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var portfolio = new Portfolio().OwningNonNumericEstimation(true);
 
-            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None);
+            var dto = new PortfolioSettingDto(portfolio.OnAConnectionWithoutDefaults(), Feature.LeafUnitIdsOf([]), UnitNames.None);
 
             Assert.That(dto.UseNonNumericEstimation, Is.True);
         }
@@ -142,7 +142,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var portfolio = new Portfolio().OwningEstimationCategories(["S", "M", "L"]);
 
-            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None);
+            var dto = new PortfolioSettingDto(portfolio.OnAConnectionWithoutDefaults(), Feature.LeafUnitIdsOf([]), UnitNames.None);
 
             Assert.That(dto.EstimationCategoryValues, Is.EqualTo(new List<string> { "S", "M", "L" }));
         }

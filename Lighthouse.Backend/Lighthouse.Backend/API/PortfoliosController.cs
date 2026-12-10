@@ -112,18 +112,21 @@ namespace Lighthouse.Backend.API
 
             portfolioSetting.Id = 0;
 
-            var newPortfolio = new Portfolio();
-            if (connectionReader.Find(portfolioSetting.WorkTrackingSystemConnectionId) is { } connection)
+            var newPortfolio = new Portfolio { WorkTrackingSystemConnectionId = portfolioSetting.WorkTrackingSystemConnectionId };
+            var connection = connectionReader.Find(portfolioSetting.WorkTrackingSystemConnectionId);
+            if (connection is not null)
             {
                 newPortfolio.StartOnConnection(connection);
             }
 
-            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Portfolio, newPortfolio, newPortfolio.WorkTrackingSystemConnection, portfolioSetting) is { } settingRefusal)
+            // A connection that is not stored holds no default.
+            var newPortfolioOnItsConnection = new PortfolioOnItsConnection(newPortfolio, connection ?? new WorkTrackingSystemConnection { Id = newPortfolio.WorkTrackingSystemConnectionId });
+            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Portfolio, newPortfolioOnItsConnection, connection, portfolioSetting) is { } settingRefusal)
             {
                 return settingRefusal;
             }
 
-            newPortfolio.SyncWithPortfolioSettings(portfolioSetting, unitReader);
+            newPortfolioOnItsConnection.SyncWithPortfolioSettings(portfolioSetting, unitReader);
             var sizeGuess = portfolioSetting.ToDefaultSizeGuess();
             await defaultSizeGuessStore.StageForNewPortfolio(newPortfolio, sizeGuess, cancellationToken);
 
@@ -145,7 +148,7 @@ namespace Lighthouse.Backend.API
 
             await rbacAdministrationService.EnsureCreatorPortfolioAdminAsync(User, newPortfolio.Id, cancellationToken);
 
-            return Ok(newPortfolio.ToPortfolioSettingDto(sizeGuess, [], UnitNames.None));
+            return Ok(newPortfolioOnItsConnection.ToPortfolioSettingDto(sizeGuess, [], UnitNames.None));
         }
 
         [HttpPost("validate")]
@@ -159,22 +162,23 @@ namespace Lighthouse.Backend.API
                 return NotFound();
             }
 
-            var portfolio = new Portfolio { WorkTrackingSystemConnection = workTrackingSystem };
-            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Portfolio, portfolio, portfolio.WorkTrackingSystemConnection, portfolioSettingDto) is { } settingRefusal)
+            var portfolio = new Portfolio { WorkTrackingSystemConnection = workTrackingSystem, WorkTrackingSystemConnectionId = portfolioSettingDto.WorkTrackingSystemConnectionId };
+            var portfolioOnItsConnection = new PortfolioOnItsConnection(portfolio, workTrackingSystem);
+            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Portfolio, portfolioOnItsConnection, workTrackingSystem, portfolioSettingDto) is { } settingRefusal)
             {
                 return settingRefusal;
             }
 
-            portfolio.SyncWithPortfolioSettings(portfolioSettingDto, unitReader);
+            portfolioOnItsConnection.SyncWithPortfolioSettings(portfolioSettingDto, unitReader);
 
             if (await unitItemTypes.Validate(portfolio, cancellationToken) is { } refused)
             {
                 return this.ItemTypeNotOnLevel(UnitRefusals.PortfolioItemTypeNotOnLevel, refused);
             }
 
-            var workItemService = workTrackingConnectorFactory.GetWorkTrackingConnector(portfolio.WorkTrackingSystemConnection.WorkTrackingSystem);
+            var workItemService = workTrackingConnectorFactory.GetWorkTrackingConnector(workTrackingSystem.WorkTrackingSystem);
 
-            var validationResult = await workItemService.ValidatePortfolioSettings(new PortfolioOnItsConnection(portfolio, workTrackingSystem));
+            var validationResult = await workItemService.ValidatePortfolioSettings(portfolioOnItsConnection);
             if (!validationResult.IsValid)
             {
                 return BadRequest(validationResult);

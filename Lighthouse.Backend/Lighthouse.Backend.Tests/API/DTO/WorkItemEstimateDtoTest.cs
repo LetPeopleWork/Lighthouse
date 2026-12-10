@@ -32,7 +32,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var portfolio = new Portfolio { Name = "Orion" };
 
-            var estimate = WorkItemEstimateDto.For(portfolio, FeatureEstimatedAs("5"));
+            var estimate = WorkItemEstimateDto.For(portfolio.OnAConnectionWithoutDefaults(), FeatureEstimatedAs("5"));
 
             Assert.That(estimate, Is.Null);
         }
@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         [Test]
         public void For_NumericEstimate_CarriesTheNumberItsLabelAndTheOwnersUnit()
         {
-            var estimate = WorkItemEstimateDto.For(NumericEstimationPortfolio(), FeatureEstimatedAs("5"));
+            var estimate = WorkItemEstimateDto.For(NumericEstimationPortfolio().OnAConnectionWithoutDefaults(), FeatureEstimatedAs("5"));
 
             Assert.That(estimate, Is.EqualTo(new WorkItemEstimateDto(5, "5", StoryPoints)));
         }
@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         [Test]
         public void For_CategoryEstimate_SortsByTheCategorysPlaceAndShowsItsName()
         {
-            var estimate = WorkItemEstimateDto.For(TShirtEstimationPortfolio(), FeatureEstimatedAs("l"));
+            var estimate = WorkItemEstimateDto.For(TShirtEstimationPortfolio().OnAConnectionWithoutDefaults(), FeatureEstimatedAs("l"));
 
             Assert.That(estimate, Is.EqualTo(new WorkItemEstimateDto(2, "L", null)));
         }
@@ -58,7 +58,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         [TestCase(null)]
         public void For_EstimateTheChartLeavesOut_IsConfiguredButEmpty(string? value)
         {
-            var estimate = WorkItemEstimateDto.For(TShirtEstimationPortfolio(), FeatureEstimatedAs(value));
+            var estimate = WorkItemEstimateDto.For(TShirtEstimationPortfolio().OnAConnectionWithoutDefaults(), FeatureEstimatedAs(value));
 
             Assert.That(estimate, Is.EqualTo(new WorkItemEstimateDto(null, null, null)));
         }
@@ -67,7 +67,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         [TestCase(null)]
         public void For_NothingUsableInANumericField_IsConfiguredButEmpty_AndKeepsTheUnit(string? value)
         {
-            var estimate = WorkItemEstimateDto.For(NumericEstimationPortfolio(), FeatureEstimatedAs(value));
+            var estimate = WorkItemEstimateDto.For(NumericEstimationPortfolio().OnAConnectionWithoutDefaults(), FeatureEstimatedAs(value));
 
             Assert.That(estimate, Is.EqualTo(new WorkItemEstimateDto(null, null, StoryPoints)));
         }

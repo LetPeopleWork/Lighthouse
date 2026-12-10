@@ -8,7 +8,7 @@ namespace Lighthouse.Backend.API.Helpers
 {
     public static class PortfolioExtensions
     {
-        public static PortfolioSettingDto ToPortfolioSettingDto(this Portfolio portfolio, DefaultSizeGuessValues sizeGuess, IEnumerable<int> leafUnitIds, UnitNames unitNames, ISet<int>? readableTeamIds = null)
+        public static PortfolioSettingDto ToPortfolioSettingDto(this PortfolioOnItsConnection portfolio, DefaultSizeGuessValues sizeGuess, IEnumerable<int> leafUnitIds, UnitNames unitNames, ISet<int>? readableTeamIds = null)
             => new(portfolio, leafUnitIds, unitNames, readableTeamIds)
             {
                 DefaultAmountOfWorkItemsPerFeature = sizeGuess.DefaultAmountOfWorkItemsPerFeature,
@@ -22,8 +22,9 @@ namespace Lighthouse.Backend.API.Helpers
             => new(portfolioSetting.DefaultAmountOfWorkItemsPerFeature, portfolioSetting.UsePercentileToCalculateDefaultAmountOfWorkItems,
                 portfolioSetting.PercentileHistoryInDays, portfolioSetting.DefaultWorkItemPercentile, [.. portfolioSetting.OverrideRealChildCountStates]);
 
-        public static void SyncWithPortfolioSettings(this Portfolio project, PortfolioSettingDto portfolioSetting, IUnitReader units)
+        public static void SyncWithPortfolioSettings(this PortfolioOnItsConnection portfolioOnItsConnection, PortfolioSettingDto portfolioSetting, IUnitReader units)
         {
+            var project = portfolioOnItsConnection.Portfolio;
             project.Name = portfolioSetting.Name;
             project.WorkItemTypes = portfolioSetting.WorkItemTypes;
             project.DataRetrievalValue = portfolioSetting.DataRetrievalValue;
@@ -37,10 +38,10 @@ namespace Lighthouse.Backend.API.Helpers
             project.OverrideRealChildCountStates = portfolioSetting.OverrideRealChildCountStates;
             project.DoneItemsCutoffDays = portfolioSetting.DoneItemsCutoffDays;
 
-            project.TakeFollowableSettingsAsSent(portfolioSetting);
-            project.TakeDependencyFieldAsSent(portfolioSetting.DependencyFieldSource, portfolioSetting.DependencyOverrideAdditionalFieldDefinitionId);
-            project.TakeSizeEstimateFieldAsSent(portfolioSetting.SizeEstimateSource, portfolioSetting.SizeEstimateAdditionalFieldDefinitionId);
-            project.TakeFeatureOwnerFieldAsSent(portfolioSetting.FeatureOwnerSource, portfolioSetting.FeatureOwnerAdditionalFieldDefinitionId);
+            portfolioOnItsConnection.TakeFollowableSettingsAsSent(portfolioSetting);
+            portfolioOnItsConnection.TakeDependencyFieldAsSent(portfolioSetting.DependencyFieldSource, portfolioSetting.DependencyOverrideAdditionalFieldDefinitionId);
+            portfolioOnItsConnection.TakeSizeEstimateFieldAsSent(portfolioSetting.SizeEstimateSource, portfolioSetting.SizeEstimateAdditionalFieldDefinitionId);
+            portfolioOnItsConnection.TakeFeatureOwnerFieldAsSent(portfolioSetting.FeatureOwnerSource, portfolioSetting.FeatureOwnerAdditionalFieldDefinitionId);
 
             project.WorkTrackingSystemConnectionId = portfolioSetting.WorkTrackingSystemConnectionId;
             project.IgnoreDependencies = portfolioSetting.IgnoreDependencies ?? project.IgnoreDependencies;

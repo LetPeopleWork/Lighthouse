@@ -40,12 +40,15 @@ namespace Lighthouse.Backend.API.Helpers
                 teamDto.Features.AddRange(features);
                 return teamDto;
             }
+        }
 
+        extension(TeamOnItsConnection teamOnItsConnection)
+        {
             public TeamSettingDto ToTeamSettingDto(LeafCapacityView capacity, DateOnly today)
             {
                 var window = capacity.ThroughputWindowOn(today);
 
-                return new TeamSettingDto(team, today)
+                return new TeamSettingDto(teamOnItsConnection, today)
                 {
                     ThroughputHistory = capacity.ThroughputHistoryDays,
                     UseFixedDatesForThroughput = capacity.UseFixedDatesForThroughput,
@@ -58,10 +61,11 @@ namespace Lighthouse.Backend.API.Helpers
 
             public void SyncTeamWithTeamSettings(TeamSettingDto teamSetting)
             {
+                var team = teamOnItsConnection.Team;
                 team.Name = teamSetting.Name;
                 team.DataRetrievalValue = teamSetting.DataRetrievalValue;
 
-                team.TakeFollowableSettingsAsSent(teamSetting);
+                teamOnItsConnection.TakeFollowableSettingsAsSent(teamSetting);
 
                 team.FeatureWIP = teamSetting.FeatureWIP;
                 team.UseFixedDatesForThroughput = teamSetting.UseFixedDatesForThroughput;

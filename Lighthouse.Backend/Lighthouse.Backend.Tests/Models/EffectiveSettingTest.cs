@@ -33,17 +33,7 @@ namespace Lighthouse.Backend.Tests.Models
                 team.FollowParentOverrideDefault();
             }
 
-            Assert.That(team.ParentOverrideAdditionalFieldDefinitionId, Is.EqualTo(expected));
-        }
-
-        [Test]
-        public void A_following_Team_built_without_its_connection_reads_no_field()
-        {
-            var team = new Team();
-
-            team.FollowParentOverrideDefault();
-
-            Assert.That(team.ParentOverrideAdditionalFieldDefinitionId, Is.Null);
+            Assert.That(team.OnItsConnection().ParentOverrideAdditionalFieldDefinitionId, Is.EqualTo(expected));
         }
 
         [TestCase(SettingSource.ConnectionDefault, null, null, null)]
@@ -72,7 +62,7 @@ namespace Lighthouse.Backend.Tests.Models
                 portfolio.FollowParentOverrideDefault();
             }
 
-            Assert.That(portfolio.ParentOverrideAdditionalFieldDefinitionId, Is.EqualTo(expected));
+            Assert.That(portfolio.OnItsConnection().ParentOverrideAdditionalFieldDefinitionId, Is.EqualTo(expected));
         }
 
         [Test]
@@ -85,7 +75,7 @@ namespace Lighthouse.Backend.Tests.Models
 
             team.FollowParentOverrideDefault();
 
-            Assert.That(team.ParentOverrideAdditionalFieldDefinitionId, Is.Null);
+            Assert.That(team.OnItsConnection().ParentOverrideAdditionalFieldDefinitionId, Is.Null);
         }
 
         [Test]
@@ -96,7 +86,7 @@ namespace Lighthouse.Backend.Tests.Models
                 StoredOn = new WorkTrackingSystemConnection { ParentOverrideForPortfolios = TheConnectionsDefault },
             };
 
-            Assert.That(portfolio.ParentOverrideAdditionalFieldDefinitionId, Is.EqualTo(TheConnectionsDefault));
+            Assert.That(portfolio.OnItsConnection().ParentOverrideAdditionalFieldDefinitionId, Is.EqualTo(TheConnectionsDefault));
         }
 
         [TestCase(SettingSource.ConnectionDefault, null, null, null)]
@@ -125,7 +115,7 @@ namespace Lighthouse.Backend.Tests.Models
                 portfolio.FollowDependencyFieldDefault();
             }
 
-            Assert.That(portfolio.DependencyOverrideAdditionalFieldDefinitionId, Is.EqualTo(expected));
+            Assert.That(portfolio.OnItsConnection().DependencyOverrideAdditionalFieldDefinitionId, Is.EqualTo(expected));
         }
 
         [Test]
@@ -136,7 +126,7 @@ namespace Lighthouse.Backend.Tests.Models
                 StoredOn = new WorkTrackingSystemConnection { DependencyFieldForPortfolios = TheConnectionsDefault },
             };
 
-            Assert.That(portfolio.DependencyOverrideAdditionalFieldDefinitionId, Is.EqualTo(TheConnectionsDefault));
+            Assert.That(portfolio.OnItsConnection().DependencyOverrideAdditionalFieldDefinitionId, Is.EqualTo(TheConnectionsDefault));
         }
 
         [TestCase(SettingSource.ConnectionDefault, null, null, null)]
@@ -166,7 +156,7 @@ namespace Lighthouse.Backend.Tests.Models
                 portfolio.FollowSizeEstimateFieldDefault();
             }
 
-            Assert.That(portfolio.SizeEstimateAdditionalFieldDefinitionId, Is.EqualTo(expected));
+            Assert.That(portfolio.OnItsConnection().SizeEstimateAdditionalFieldDefinitionId, Is.EqualTo(expected));
         }
 
         [Test]
@@ -177,7 +167,7 @@ namespace Lighthouse.Backend.Tests.Models
                 StoredOn = new WorkTrackingSystemConnection { SizeEstimateFieldForPortfolios = TheConnectionsDefault },
             };
 
-            Assert.That(portfolio.SizeEstimateAdditionalFieldDefinitionId, Is.EqualTo(TheConnectionsDefault));
+            Assert.That(portfolio.OnItsConnection().SizeEstimateAdditionalFieldDefinitionId, Is.EqualTo(TheConnectionsDefault));
         }
 
         [TestCase(SettingSource.ConnectionDefault, null, null, null)]
@@ -208,7 +198,7 @@ namespace Lighthouse.Backend.Tests.Models
                 portfolio.FollowFeatureOwnerFieldDefault();
             }
 
-            Assert.That(portfolio.FeatureOwnerAdditionalFieldDefinitionId, Is.EqualTo(expected));
+            Assert.That(portfolio.OnItsConnection().FeatureOwnerAdditionalFieldDefinitionId, Is.EqualTo(expected));
         }
 
         [Test]
@@ -219,7 +209,7 @@ namespace Lighthouse.Backend.Tests.Models
                 StoredOn = new WorkTrackingSystemConnection { FeatureOwnerFieldForPortfolios = TheConnectionsDefault },
             };
 
-            Assert.That(portfolio.FeatureOwnerAdditionalFieldDefinitionId, Is.EqualTo(TheConnectionsDefault));
+            Assert.That(portfolio.OnItsConnection().FeatureOwnerAdditionalFieldDefinitionId, Is.EqualTo(TheConnectionsDefault));
         }
 
         [Test]
@@ -232,7 +222,7 @@ namespace Lighthouse.Backend.Tests.Models
 
             portfolio.FollowParentOverrideDefault();
 
-            Assert.That(portfolio.ParentOverrideAdditionalFieldDefinitionId, Is.Null);
+            Assert.That(portfolio.OnItsConnection().ParentOverrideAdditionalFieldDefinitionId, Is.Null);
         }
     }
 }

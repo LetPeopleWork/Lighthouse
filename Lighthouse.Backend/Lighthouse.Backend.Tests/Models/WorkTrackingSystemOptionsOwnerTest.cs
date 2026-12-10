@@ -303,7 +303,7 @@ namespace Lighthouse.Backend.Tests.Models
             {
                 Assert.That(subject.ParentOverrideSource, Is.EqualTo(SettingSource.Own));
                 Assert.That(subject.OwnParentOverrideAdditionalFieldDefinitionId, Is.EqualTo(fieldId));
-                Assert.That(subject.ParentOverrideAdditionalFieldDefinitionId, Is.EqualTo(fieldId));
+                Assert.That(subject.ParentOverrideWith(null), Is.EqualTo(fieldId));
             }
         }
 
@@ -335,7 +335,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var subject = CreateSubject();
 
-            Assert.That(subject.ParentOverrideOwnedOnceTaken(SettingSource.Own, 4), Is.EqualTo(4));
+            Assert.That(subject.ParentOverrideOwnedOnceTaken(SettingSource.Own, 4, null), Is.EqualTo(4));
         }
 
         [Test]
@@ -344,7 +344,7 @@ namespace Lighthouse.Backend.Tests.Models
             var team = new Team();
             StoreOwnParentOverrideAsReadFromTheDatabase(team, 4);
 
-            Assert.That(team.ParentOverrideOwnedOnceTaken(null, null), Is.Null);
+            Assert.That(team.OnAConnectionWithoutDefaults().ParentOverrideOwnedOnceTaken(null, null), Is.Null);
         }
 
         [Test]
@@ -353,7 +353,7 @@ namespace Lighthouse.Backend.Tests.Models
             var subject = CreateSubject();
             subject.OwnParentOverride(4);
 
-            subject.TakeParentOverrideAsSent(SettingSource.ConnectionDefault, null);
+            subject.TakeParentOverrideAsSent(SettingSource.ConnectionDefault, null, null);
 
             using (Assert.EnterMultipleScope())
             {

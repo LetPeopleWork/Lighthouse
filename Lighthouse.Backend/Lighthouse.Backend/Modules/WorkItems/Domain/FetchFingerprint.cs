@@ -48,9 +48,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain
             // How the answer is read into the stored record.
             nameof(WorkTrackingSystemOptionsOwner.StateMappings),
             nameof(WorkTrackingSystemOptionsOwner.ParentSources),
-            nameof(Portfolio.FeatureOwnerAdditionalFieldDefinitionId),
-            nameof(Portfolio.SizeEstimateAdditionalFieldDefinitionId),
-            nameof(Portfolio.DependencyOverrideAdditionalFieldDefinitionId),
+            nameof(PortfolioOnItsConnection.FeatureOwnerAdditionalFieldDefinitionId),
+            nameof(PortfolioOnItsConnection.SizeEstimateAdditionalFieldDefinitionId),
+            nameof(PortfolioOnItsConnection.DependencyOverrideAdditionalFieldDefinitionId),
             .. ConnectionScopedProperties,
 
             nameof(WorkTrackingSystemOptionsOwner.WorkTrackingSystemConnectionId),

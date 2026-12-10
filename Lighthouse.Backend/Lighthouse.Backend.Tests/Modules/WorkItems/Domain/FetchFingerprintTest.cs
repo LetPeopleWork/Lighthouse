@@ -383,9 +383,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
             yield return Case(nameof(WorkTrackingSystemOptionsOwner.DoneStates), p => p.DoneStates = ["Done"]);
             yield return Case(nameof(WorkTrackingSystemOptionsOwner.StateMappings), p => p.StateMappings[0].States.Add("Testing"));
             yield return Case(nameof(WorkTrackingSystemOptionsOwner.ParentSources), p => p.OwnParentSources(ParentSources.Of([ParentSourceEntry.TrackerParent, ParentSourceEntry.Field(1)]).List!));
-            yield return Case(nameof(Portfolio.FeatureOwnerAdditionalFieldDefinitionId), p => p.OwnFeatureOwnerField(null));
-            yield return Case(nameof(Portfolio.SizeEstimateAdditionalFieldDefinitionId), p => p.OwnSizeEstimateField(3));
-            yield return Case(nameof(Portfolio.DependencyOverrideAdditionalFieldDefinitionId), p => p.OwnDependencyField(2));
+            yield return Case(nameof(PortfolioOnItsConnection.FeatureOwnerAdditionalFieldDefinitionId), p => p.OwnFeatureOwnerField(null));
+            yield return Case(nameof(PortfolioOnItsConnection.SizeEstimateAdditionalFieldDefinitionId), p => p.OwnSizeEstimateField(3));
+            yield return Case(nameof(PortfolioOnItsConnection.DependencyOverrideAdditionalFieldDefinitionId), p => p.OwnDependencyField(2));
             yield return Case(nameof(WorkTrackingSystemConnection.AdditionalFieldDefinitions), p => p.WorkTrackingSystemConnection.AdditionalFieldDefinitions[0].Reference = "customfield_99999");
             yield return Case(nameof(WorkTrackingSystemConnection.WorkTrackingSystem), p => p.WorkTrackingSystemConnection.WorkTrackingSystem = WorkTrackingSystems.AzureDevOps);
             yield return Case(nameof(WorkTrackingSystemOptionsOwner.WorkTrackingSystemConnectionId), p => p.WorkTrackingSystemConnectionId = p.WorkTrackingSystemConnection.Id = 8);
@@ -402,7 +402,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
             yield return Case(nameof(WorkTrackingSystemOptionsOwner.BlockedRuleSetJson), p => p.BlockedRuleSetJson = "{\"any\":true}");
             yield return Case(nameof(WorkTrackingSystemOptionsOwner.WaitStates), p => p.WaitStates = ["Review"]);
             yield return Case(nameof(WorkTrackingSystemOptionsOwner.CycleTimeDefinitions), p => p.CycleTimeDefinitions.Add(new CycleTimeDefinition { Name = "Dev", StartState = "Active", EndState = "Done" }));
-            yield return Case(nameof(WorkTrackingSystemOptionsOwner.EstimationAdditionalFieldDefinitionId), p => p.OwnEstimation(new EstimationBundle(3, null, false, [])));
+            yield return Case(nameof(UnitOnItsConnection.EstimationAdditionalFieldDefinitionId), p => p.OwnEstimation(new EstimationBundle(3, null, false, [])));
             yield return Case(nameof(Portfolio.DefaultAmountOfWorkItemsPerFeature), p => p.DefaultAmountOfWorkItemsPerFeature = 99);
             yield return Case(nameof(Portfolio.OwningTeamId), p => p.OwningTeamId = 5);
             yield return Case(nameof(Portfolio.IgnoreDependencies), p => p.IgnoreDependencies = true);

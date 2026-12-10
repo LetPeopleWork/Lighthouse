@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         {
             var team = new Team();
 
-            team.SyncTeamWithTeamSettings(Settings(["Analysis", "Active", "Blocked"], new StateMappingDto { Name = "Active", States = ["Active", "Resolved"] }));
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(Settings(["Analysis", "Active", "Blocked"], new StateMappingDto { Name = "Active", States = ["Active", "Resolved"] }));
 
             Assert.That(team.DoingStates, Is.EqualTo(Listed("Analysis", "Active", "Resolved", "Blocked")));
         }
@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         {
             var team = new Team();
 
-            team.SyncTeamWithTeamSettings(Settings(["Analysis", "Review", "Waiting"], new StateMappingDto { Name = "Review", States = ["Code Review", "Testing"] }));
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(Settings(["Analysis", "Review", "Waiting"], new StateMappingDto { Name = "Review", States = ["Code Review", "Testing"] }));
 
             Assert.That(team.DoingStates, Is.EqualTo(Listed("Analysis", "Code Review", "Testing", "Waiting")));
         }
@@ -44,7 +44,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             var team = new Team();
             team.StateMappings.Add(new StateMapping { Name = "Active", States = ["Active", "Resolved"] });
 
-            team.SyncTeamWithTeamSettings(Settings(["Active"], new StateMappingDto { Name = "Active", States = ["Active", "Blocked"] }));
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(Settings(["Active"], new StateMappingDto { Name = "Active", States = ["Active", "Blocked"] }));
 
             Assert.That(team.DoingStates, Is.EqualTo(Listed("Active", "Blocked")));
         }
@@ -55,7 +55,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             var team = new Team();
             team.StateMappings.Add(new StateMapping { Name = "Active", States = ["Active", "Resolved"] });
 
-            team.SyncTeamWithTeamSettings(Settings(["Analysis", "Active"]));
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(Settings(["Analysis", "Active"]));
 
             Assert.That(team.DoingStates, Is.EqualTo(Listed("Analysis", "Active")));
         }
@@ -65,7 +65,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         {
             var team = new Team();
 
-            team.SyncTeamWithTeamSettings(Settings(["Code Review", "Analysis", "Testing"], new StateMappingDto { Name = "Review", States = ["Code Review", "Testing"] }));
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(Settings(["Code Review", "Analysis", "Testing"], new StateMappingDto { Name = "Review", States = ["Code Review", "Testing"] }));
 
             Assert.That(team.DoingStates, Is.EqualTo(Listed("Code Review", "Analysis", "Testing")));
         }
@@ -75,7 +75,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         {
             var team = new Team();
 
-            team.SyncTeamWithTeamSettings(Settings(["Analysis", null!, "  ", "\t", "Testing"]));
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(Settings(["Analysis", null!, "  ", "\t", "Testing"]));
 
             Assert.That(team.DoingStates, Is.EqualTo(Listed("Analysis", "Testing")));
         }
@@ -87,7 +87,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             var settings = Settings(["Analysis", "Code Review", "Testing"], new StateMappingDto { Name = "Review", States = ["Code Review", "Testing"] });
             settings.Refinement = new RefinementSettingsDto { States = [new RefinementStateSettingDto { State = "Review" }] };
 
-            team.SyncTeamWithTeamSettings(settings);
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(settings);
 
             Assert.That(team.RefinementSettings?.States.Select(state => state.State), Is.EqualTo(Listed("Review")));
         }

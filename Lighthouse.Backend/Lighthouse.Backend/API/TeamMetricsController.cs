@@ -127,12 +127,14 @@ namespace Lighthouse.Backend.API
 
         private RunChartDataDto<RunChartWorkItemDto> ToRunChartDataDto(RunChartData data, Team team, DateTime? asOf = null)
         {
+            var teamOnItsConnection = OnItsConnection(team);
+
             // The run chart is typed to the base entity, but a blocked rule set belongs to a team and
             // is evaluated against that team's own work items.
             return RunChartDataDto<RunChartWorkItemDto>.From(
                 data,
                 item => item is WorkItem workItem && blockedItemService.IsBlocked(workItem, team),
-                (item, isBlocked) => new RunChartWorkItemDto(item, clock, isBlocked, asOf) { Estimate = WorkItemEstimateDto.For(team, item) });
+                (item, isBlocked) => new RunChartWorkItemDto(item, clock, isBlocked, asOf) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, item) });
         }
 
         [HttpGet("featuresInProgress")]
@@ -156,6 +158,7 @@ namespace Lighthouse.Backend.API
         {
             return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
             {
+                var teamOnItsConnection = OnItsConnection(team);
                 var workItems = teamMetricsService.GetWipSnapshotForTeam(team, asOfDate).ToList();
                 var asOfDay = DateOnly.FromDateTime(asOfDate);
 
@@ -192,7 +195,7 @@ namespace Lighthouse.Backend.API
                     var blockedSince = answerFromHistory ? blockedSpell?.EnteredAt : liveBlockedSince;
 
                     // Anchor age on asOfDate, not today, so the aging chart's dot heights match the chosen range.
-                    var dto = new WorkItemDto(w, clock, isBlocked, [], blockedSince, asOfDate) { Estimate = WorkItemEstimateDto.For(team, w) };
+                    var dto = new WorkItemDto(w, clock, isBlocked, [], blockedSince, asOfDate) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, w) };
                     dto.CarryStaleness(stalenessPolicy, clock.Zone, asOfDay);
                     return dto;
                 });
@@ -311,9 +314,14 @@ namespace Lighthouse.Backend.API
 
             LogDateBoundaries("cycleTimeData", teamId, startDate, endDate);
             return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
-                teamMetricsService.GetCycleTimeDataForTeam(team, startDate, endDate, IsNamedRequest(definitionId) ? definitionId : null)
-                    .Select(entry => new WorkItemDto(entry.WorkItem, clock, blockedItemService.IsBlocked(entry.WorkItem, team), entry.NamedCycleTimes) { Estimate = WorkItemEstimateDto.For(team, entry.WorkItem) }));
+            {
+                var teamOnItsConnection = OnItsConnection(team);
+                return teamMetricsService.GetCycleTimeDataForTeam(team, startDate, endDate, IsNamedRequest(definitionId) ? definitionId : null)
+                    .Select(entry => new WorkItemDto(entry.WorkItem, clock, blockedItemService.IsBlocked(entry.WorkItem, team), entry.NamedCycleTimes) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, entry.WorkItem) });
+            });
         }
+
+        private static TeamOnItsConnection OnItsConnection(Team team) => new(team, team.WorkTrackingSystemConnection);
 
         private static bool IsNamedRequest(int? definitionId) => definitionId is > 0;
 
@@ -546,7 +554,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) => teamMetricsService.GetEstimationVsCycleTimeData(team, startDate, endDate));
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) => teamMetricsService.GetEstimationVsCycleTimeData(OnItsConnection(team), startDate, endDate));
         }
 
         [HttpGet("blockedCountHistory")]
@@ -659,6 +667,7 @@ namespace Lighthouse.Backend.API
         {
             return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
             {
+                var teamOnItsConnection = OnItsConnection(team);
                 var targetDate = DateOnly.FromDateTime(date.Date);
                 var today = clock.Today;
 
@@ -667,14 +676,14 @@ namespace Lighthouse.Backend.API
                     return teamMetricsService
                         .GetBlockedEligibleItemsForTeam(team)
                         .Where(w => blockedItemService.IsBlocked(w, team))
-                        .Select(w => new WorkItemDto(w, clock, isBlocked: true, [], w.CurrentStateEnteredAt) { Estimate = WorkItemEstimateDto.For(team, w) });
+                        .Select(w => new WorkItemDto(w, clock, isBlocked: true, [], w.CurrentStateEnteredAt) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, w) });
                 }
 
                 var teamWorkItems = workItemRepository.ItemsOfTeam(teamId);
                 var blockedIds = workItemBlockedTransitionRepository.GetBlockedWorkItemIdsAt(targetDate);
                 var reconstructed = teamWorkItems
                     .Where(w => blockedIds.Contains(w.Id))
-                    .Select(w => new WorkItemDto(w, clock, isBlocked: true, [], null) { Estimate = WorkItemEstimateDto.For(team, w) })
+                    .Select(w => new WorkItemDto(w, clock, isBlocked: true, [], null) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, w) })
                     .ToList();
 
                 ReconcileReconstructedCountWithSnapshot(teamId, OwnerType.Team, targetDate, reconstructed.Count);

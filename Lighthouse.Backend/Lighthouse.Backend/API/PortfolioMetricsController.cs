@@ -114,12 +114,14 @@ namespace Lighthouse.Backend.API
 
         private RunChartDataDto<PortfolioRunChartWorkItemDto> ToRunChartDataDto(RunChartData data, Portfolio portfolio, DateTime? asOf = null)
         {
+            var portfolioOnItsConnection = OnItsConnection(portfolio);
+
             // The run chart is typed to the base entity, but a blocked rule set belongs to a portfolio
             // and is evaluated against that portfolio's own Features.
             return RunChartDataDto<PortfolioRunChartWorkItemDto>.From(
                 data,
                 item => item is Feature feature && blockedItemService.IsBlocked(feature, portfolio),
-                (item, isBlocked) => new PortfolioRunChartWorkItemDto(item, clock, isBlocked, asOf) { Estimate = WorkItemEstimateDto.For(portfolio, item) });
+                (item, isBlocked) => new PortfolioRunChartWorkItemDto(item, clock, isBlocked, asOf) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, item) });
         }
 
         [HttpGet("wip")]
@@ -127,6 +129,7 @@ namespace Lighthouse.Backend.API
         {
             return await this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, async (portfolio) =>
             {
+                var portfolioOnItsConnection = OnItsConnection(portfolio);
                 var features = portfolioMetricsService.GetInProgressFeaturesForPortfolio(portfolio, asOfDate).ToList();
                 var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
                 var forecastWindowStart = clock.TodayAsUtcMidnight;
@@ -178,7 +181,7 @@ namespace Lighthouse.Backend.API
                     var liveBlockedSince = openSpells.TryGetValue(f.Id, out var openSpell) ? openSpell.EnteredAt : (DateTime?)null;
                     var blockedSince = answerFromHistory ? blockedSpell?.EnteredAt : liveBlockedSince;
 
-                    var dto = new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, isBlocked, blockedSince, unitNames, null, null, asOfDate, statesAsOf.GetValueOrDefault(f.Id)) { Estimate = WorkItemEstimateDto.For(portfolio, f) };
+                    var dto = new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, isBlocked, blockedSince, unitNames, null, null, asOfDate, statesAsOf.GetValueOrDefault(f.Id)) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, f) };
                     dto.CarryStaleness(stalenessPolicy, clock.Zone, asOfDay);
                     return dto;
                 });
@@ -281,6 +284,7 @@ namespace Lighthouse.Backend.API
             LogDateBoundaries("cycleTimeData", portfolioId, startDate, endDate);
             return await this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, async (portfolio) =>
             {
+                var portfolioOnItsConnection = OnItsConnection(portfolio);
                 var data = portfolioMetricsService.GetNamedCycleTimeDataForPortfolio(portfolio, startDate, endDate, IsNamedRequest(definitionId) ? definitionId : null);
                 var features = data.Select(entry => entry.Feature).ToList();
                 var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
@@ -288,7 +292,7 @@ namespace Lighthouse.Backend.API
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
                     forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
                 var unitNames = unitReader.NamesOf(Feature.LeafUnitIdsOf(features));
-                return data.Select(entry => new FeatureDto(entry.Feature, forecasts[entry.Feature.Id], clock, blackoutPeriods, blockedItemService.IsBlocked(entry.Feature, portfolio), null, unitNames, namedCycleTimes: entry.NamedCycleTimes) { Estimate = WorkItemEstimateDto.For(portfolio, entry.Feature) });
+                return data.Select(entry => new FeatureDto(entry.Feature, forecasts[entry.Feature.Id], clock, blackoutPeriods, blockedItemService.IsBlocked(entry.Feature, portfolio), null, unitNames, namedCycleTimes: entry.NamedCycleTimes) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, entry.Feature) });
             });
         }
 
@@ -302,13 +306,14 @@ namespace Lighthouse.Backend.API
 
             return await this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, async (portfolio) =>
             {
+                var portfolioOnItsConnection = OnItsConnection(portfolio);
                 var features = portfolioMetricsService.GetAllFeaturesForSizeChart(portfolio, startDate, endDate).ToList();
                 var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
                 var forecastWindowStart = clock.TodayAsUtcMidnight;
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
                     forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
                 var unitNames = unitReader.NamesOf(Feature.LeafUnitIdsOf(features));
-                return features.Select(f => new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, blockedItemService.IsBlocked(f, portfolio), null, unitNames) { Estimate = WorkItemEstimateDto.For(portfolio, f) });
+                return features.Select(f => new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, blockedItemService.IsBlocked(f, portfolio), null, unitNames) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, f) });
             });
         }
 
@@ -542,7 +547,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) => portfolioMetricsService.GetEstimationVsCycleTimeData(portfolio, startDate, endDate));
+            return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) => portfolioMetricsService.GetEstimationVsCycleTimeData(OnItsConnection(portfolio), startDate, endDate));
         }
 
         [HttpGet("featureSizeEstimation")]
@@ -553,7 +558,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) => portfolioMetricsService.GetFeatureSizeEstimationData(portfolio, startDate, endDate));
+            return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) => portfolioMetricsService.GetFeatureSizeEstimationData(OnItsConnection(portfolio), startDate, endDate));
         }
 
         [HttpGet("blockedCountHistory")]
@@ -666,6 +671,7 @@ namespace Lighthouse.Backend.API
         {
             return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
             {
+                var portfolioOnItsConnection = OnItsConnection(portfolio);
                 var targetDate = DateOnly.FromDateTime(date.Date);
                 var today = clock.Today;
 
@@ -674,7 +680,7 @@ namespace Lighthouse.Backend.API
                     return portfolioMetricsService
                         .GetBlockedEligibleFeaturesForPortfolio(portfolio)
                         .Where(f => blockedItemService.IsBlocked(f, portfolio))
-                        .Select(f => new WorkItemDto(f, clock, isBlocked: true, [], f.CurrentStateEnteredAt) { Estimate = WorkItemEstimateDto.For(portfolio, f) });
+                        .Select(f => new WorkItemDto(f, clock, isBlocked: true, [], f.CurrentStateEnteredAt) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, f) });
                 }
 
                 // Reconstruct past membership READ-ONLY from feature-keyspace spell intervals (never
@@ -690,7 +696,7 @@ namespace Lighthouse.Backend.API
                 var reconstructed = portfolioMetricsService
                     .GetBlockedEligibleFeaturesForPortfolio(portfolio)
                     .Where(feature => blockedFeatureIds.Contains(feature.Id))
-                    .Select(feature => new WorkItemDto(feature, clock, isBlocked: true, [], feature.CurrentStateEnteredAt) { Estimate = WorkItemEstimateDto.For(portfolio, feature) })
+                    .Select(feature => new WorkItemDto(feature, clock, isBlocked: true, [], feature.CurrentStateEnteredAt) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, feature) })
                     .ToList();
 
                 ReconcileReconstructedCountWithSnapshot(portfolioId, OwnerType.Portfolio, targetDate, reconstructed.Count);
@@ -734,6 +740,8 @@ namespace Lighthouse.Backend.API
             logger.LogDebug("Metrics request {Endpoint} for portfolio {PortfolioId}: startDate={StartDate:yyyy-MM-dd} endDate={EndDate:yyyy-MM-dd} (Kind={StartKind}/{EndKind})",
                 endpoint, portfolioId, startDate, endDate, startDate.Kind, endDate.Kind);
         }
+
+        private static PortfolioOnItsConnection OnItsConnection(Portfolio portfolio) => new(portfolio, portfolio.WorkTrackingSystemConnection);
 
         private static bool IsNamedRequest(int? definitionId) => definitionId is > 0;
     }

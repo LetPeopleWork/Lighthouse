@@ -31,10 +31,10 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         {
             var portfolio = APortfolioFollowingTheDefault();
 
-            portfolio.SyncWithPortfolioSettings(SettingsNaming(null), Teams());
+            portfolio.OnItsConnection().SyncWithPortfolioSettings(SettingsNaming(null), Teams());
 
             Assert.That(
-                (portfolio.ParentOverrideSource, portfolio.ParentOverrideAdditionalFieldDefinitionId),
+                (portfolio.ParentOverrideSource, portfolio.OnItsConnection().ParentOverrideAdditionalFieldDefinitionId),
                 Is.EqualTo((SettingSource.ConnectionDefault, (int?)TheConnectionsDefault)));
         }
 
@@ -43,7 +43,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         {
             var portfolio = APortfolioFollowingTheDefault();
 
-            portfolio.SyncWithPortfolioSettings(SettingsNaming(TheConnectionsDefault), Teams());
+            portfolio.OnItsConnection().SyncWithPortfolioSettings(SettingsNaming(TheConnectionsDefault), Teams());
 
             Assert.That(portfolio.ParentOverrideSource, Is.EqualTo(SettingSource.ConnectionDefault));
         }
@@ -53,7 +53,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         {
             var portfolio = APortfolioOwning(ItsOwnField);
 
-            portfolio.SyncWithPortfolioSettings(SettingsNaming(null), Teams());
+            portfolio.OnItsConnection().SyncWithPortfolioSettings(SettingsNaming(null), Teams());
 
             Assert.That(
                 (portfolio.ParentOverrideSource, portfolio.OwnParentOverrideAdditionalFieldDefinitionId),
@@ -65,7 +65,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         {
             var portfolio = APortfolioFollowingTheDefault();
 
-            portfolio.SyncWithPortfolioSettings(SettingsNaming(AnotherField), Teams());
+            portfolio.OnItsConnection().SyncWithPortfolioSettings(SettingsNaming(AnotherField), Teams());
 
             Assert.That(
                 (portfolio.ParentOverrideSource, portfolio.OwnParentOverrideAdditionalFieldDefinitionId),
@@ -79,7 +79,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             var settings = SettingsNaming(ItsOwnField);
             settings.ParentOverrideSource = SettingSource.ConnectionDefault;
 
-            portfolio.SyncWithPortfolioSettings(settings, Teams());
+            portfolio.OnItsConnection().SyncWithPortfolioSettings(settings, Teams());
 
             Assert.That(
                 (portfolio.ParentOverrideSource, portfolio.OwnParentOverrideAdditionalFieldDefinitionId),
@@ -93,10 +93,10 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             var settings = SettingsNaming(null);
             settings.ParentOverrideSource = SettingSource.Own;
 
-            portfolio.SyncWithPortfolioSettings(settings, Teams());
+            portfolio.OnItsConnection().SyncWithPortfolioSettings(settings, Teams());
 
             Assert.That(
-                (portfolio.ParentOverrideSource, portfolio.ParentOverrideAdditionalFieldDefinitionId),
+                (portfolio.ParentOverrideSource, portfolio.OnItsConnection().ParentOverrideAdditionalFieldDefinitionId),
                 Is.EqualTo((SettingSource.Own, (int?)null)));
         }
 
@@ -114,17 +114,17 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 portfolio.OwnDependencyField(ItsOwnField);
             }
 
-            var before = (portfolio.DependencyFieldSource, portfolio.DependencyOverrideAdditionalFieldDefinitionId);
-            var read = JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheApiWritesIt)!.AsObject();
+            var before = (portfolio.DependencyFieldSource, portfolio.OnItsConnection().DependencyOverrideAdditionalFieldDefinitionId);
+            var read = JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheApiWritesIt)!.AsObject();
             if (!echoesEveryProperty)
             {
                 read.Remove("dependencyFieldSource");
                 read.Remove("dependencyFieldDefaultName");
             }
 
-            portfolio.SyncWithPortfolioSettings(read.Deserialize<PortfolioSettingDto>(AsTheApiWritesIt)!, Teams());
+            portfolio.OnItsConnection().SyncWithPortfolioSettings(read.Deserialize<PortfolioSettingDto>(AsTheApiWritesIt)!, Teams());
 
-            Assert.That((portfolio.DependencyFieldSource, portfolio.DependencyOverrideAdditionalFieldDefinitionId), Is.EqualTo(before));
+            Assert.That((portfolio.DependencyFieldSource, portfolio.OnItsConnection().DependencyOverrideAdditionalFieldDefinitionId), Is.EqualTo(before));
         }
 
         [Test]
@@ -136,10 +136,10 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             settings.DependencyFieldSource = SettingSource.ConnectionDefault;
             settings.DependencyOverrideAdditionalFieldDefinitionId = ItsOwnField;
 
-            portfolio.SyncWithPortfolioSettings(settings, Teams());
+            portfolio.OnItsConnection().SyncWithPortfolioSettings(settings, Teams());
 
             Assert.That(
-                (portfolio.DependencyFieldSource, portfolio.OwnDependencyOverrideAdditionalFieldDefinitionId, portfolio.DependencyOverrideAdditionalFieldDefinitionId),
+                (portfolio.DependencyFieldSource, portfolio.OwnDependencyOverrideAdditionalFieldDefinitionId, portfolio.OnItsConnection().DependencyOverrideAdditionalFieldDefinitionId),
                 Is.EqualTo((SettingSource.ConnectionDefault, (int?)null, (int?)TheConnectionsDefault)));
         }
 
@@ -150,10 +150,10 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             var settings = SettingsNaming(null);
             settings.DependencyFieldSource = SettingSource.Own;
 
-            portfolio.SyncWithPortfolioSettings(settings, Teams());
+            portfolio.OnItsConnection().SyncWithPortfolioSettings(settings, Teams());
 
             Assert.That(
-                (portfolio.DependencyFieldSource, portfolio.DependencyOverrideAdditionalFieldDefinitionId),
+                (portfolio.DependencyFieldSource, portfolio.OnItsConnection().DependencyOverrideAdditionalFieldDefinitionId),
                 Is.EqualTo((SettingSource.Own, (int?)null)));
         }
 
@@ -169,17 +169,17 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 portfolio.OwnSizeEstimateField(ItsOwnField);
             }
 
-            var before = (portfolio.SizeEstimateFieldSource, portfolio.SizeEstimateAdditionalFieldDefinitionId);
-            var read = JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheApiWritesIt)!.AsObject();
+            var before = (portfolio.SizeEstimateFieldSource, portfolio.OnItsConnection().SizeEstimateAdditionalFieldDefinitionId);
+            var read = JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheApiWritesIt)!.AsObject();
             if (!echoesEveryProperty)
             {
                 read.Remove("sizeEstimateSource");
                 read.Remove("sizeEstimateDefaultName");
             }
 
-            portfolio.SyncWithPortfolioSettings(read.Deserialize<PortfolioSettingDto>(AsTheApiWritesIt)!, Teams());
+            portfolio.OnItsConnection().SyncWithPortfolioSettings(read.Deserialize<PortfolioSettingDto>(AsTheApiWritesIt)!, Teams());
 
-            Assert.That((portfolio.SizeEstimateFieldSource, portfolio.SizeEstimateAdditionalFieldDefinitionId), Is.EqualTo(before));
+            Assert.That((portfolio.SizeEstimateFieldSource, portfolio.OnItsConnection().SizeEstimateAdditionalFieldDefinitionId), Is.EqualTo(before));
         }
 
         [Test]
@@ -191,10 +191,10 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             settings.SizeEstimateSource = SettingSource.ConnectionDefault;
             settings.SizeEstimateAdditionalFieldDefinitionId = ItsOwnField;
 
-            portfolio.SyncWithPortfolioSettings(settings, Teams());
+            portfolio.OnItsConnection().SyncWithPortfolioSettings(settings, Teams());
 
             Assert.That(
-                (portfolio.SizeEstimateFieldSource, portfolio.OwnSizeEstimateAdditionalFieldDefinitionId, portfolio.SizeEstimateAdditionalFieldDefinitionId),
+                (portfolio.SizeEstimateFieldSource, portfolio.OwnSizeEstimateAdditionalFieldDefinitionId, portfolio.OnItsConnection().SizeEstimateAdditionalFieldDefinitionId),
                 Is.EqualTo((SettingSource.ConnectionDefault, (int?)null, (int?)TheConnectionsDefault)));
         }
 
@@ -205,10 +205,10 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             var settings = SettingsNaming(null);
             settings.SizeEstimateSource = SettingSource.Own;
 
-            portfolio.SyncWithPortfolioSettings(settings, Teams());
+            portfolio.OnItsConnection().SyncWithPortfolioSettings(settings, Teams());
 
             Assert.That(
-                (portfolio.SizeEstimateFieldSource, portfolio.SizeEstimateAdditionalFieldDefinitionId),
+                (portfolio.SizeEstimateFieldSource, portfolio.OnItsConnection().SizeEstimateAdditionalFieldDefinitionId),
                 Is.EqualTo((SettingSource.Own, (int?)null)));
         }
 
@@ -225,17 +225,17 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 portfolio.OwnFeatureOwnerField(ItsOwnField);
             }
 
-            var before = (portfolio.FeatureOwnerFieldSource, portfolio.FeatureOwnerAdditionalFieldDefinitionId);
-            var read = JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheApiWritesIt)!.AsObject();
+            var before = (portfolio.FeatureOwnerFieldSource, portfolio.OnItsConnection().FeatureOwnerAdditionalFieldDefinitionId);
+            var read = JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheApiWritesIt)!.AsObject();
             if (!echoesEveryProperty)
             {
                 read.Remove("featureOwnerSource");
                 read.Remove("featureOwnerDefaultName");
             }
 
-            portfolio.SyncWithPortfolioSettings(read.Deserialize<PortfolioSettingDto>(AsTheApiWritesIt)!, Teams());
+            portfolio.OnItsConnection().SyncWithPortfolioSettings(read.Deserialize<PortfolioSettingDto>(AsTheApiWritesIt)!, Teams());
 
-            Assert.That((portfolio.FeatureOwnerFieldSource, portfolio.FeatureOwnerAdditionalFieldDefinitionId), Is.EqualTo(before));
+            Assert.That((portfolio.FeatureOwnerFieldSource, portfolio.OnItsConnection().FeatureOwnerAdditionalFieldDefinitionId), Is.EqualTo(before));
         }
 
         [Test]
@@ -247,10 +247,10 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             settings.FeatureOwnerSource = SettingSource.ConnectionDefault;
             settings.FeatureOwnerAdditionalFieldDefinitionId = ItsOwnField;
 
-            portfolio.SyncWithPortfolioSettings(settings, Teams());
+            portfolio.OnItsConnection().SyncWithPortfolioSettings(settings, Teams());
 
             Assert.That(
-                (portfolio.FeatureOwnerFieldSource, portfolio.OwnFeatureOwnerAdditionalFieldDefinitionId, portfolio.FeatureOwnerAdditionalFieldDefinitionId),
+                (portfolio.FeatureOwnerFieldSource, portfolio.OwnFeatureOwnerAdditionalFieldDefinitionId, portfolio.OnItsConnection().FeatureOwnerAdditionalFieldDefinitionId),
                 Is.EqualTo((SettingSource.ConnectionDefault, (int?)null, (int?)TheConnectionsDefault)));
         }
 
@@ -261,10 +261,10 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             var settings = SettingsNaming(null);
             settings.FeatureOwnerSource = SettingSource.Own;
 
-            portfolio.SyncWithPortfolioSettings(settings, Teams());
+            portfolio.OnItsConnection().SyncWithPortfolioSettings(settings, Teams());
 
             Assert.That(
-                (portfolio.FeatureOwnerFieldSource, portfolio.FeatureOwnerAdditionalFieldDefinitionId),
+                (portfolio.FeatureOwnerFieldSource, portfolio.OnItsConnection().FeatureOwnerAdditionalFieldDefinitionId),
                 Is.EqualTo((SettingSource.Own, (int?)null)));
         }
 
@@ -280,10 +280,10 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             var teams = new Mock<IUnitReader>();
             teams.Setup(repository => repository.FindTeam(ledger.Id)).Returns(ledger);
 
-            portfolio.SyncWithPortfolioSettings(settings, teams.Object);
+            portfolio.OnItsConnection().SyncWithPortfolioSettings(settings, teams.Object);
 
             Assert.That(
-                (portfolio.OwningTeam, portfolio.FeatureOwnerFieldSource, portfolio.FeatureOwnerAdditionalFieldDefinitionId),
+                (portfolio.OwningTeam, portfolio.FeatureOwnerFieldSource, portfolio.OnItsConnection().FeatureOwnerAdditionalFieldDefinitionId),
                 Is.EqualTo((ledger, SettingSource.ConnectionDefault, (int?)TheConnectionsDefault)));
         }
 
@@ -295,7 +295,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             var portfolio = APortfolioFollowingTheDefault();
             portfolio.IgnoreDependencies = true;
 
-            portfolio.SyncWithPortfolioSettings(new PortfolioSettingDto { WorkTrackingSystemConnectionId = 1, IgnoreDependencies = null }, Teams());
+            portfolio.OnItsConnection().SyncWithPortfolioSettings(new PortfolioSettingDto { WorkTrackingSystemConnectionId = 1, IgnoreDependencies = null }, Teams());
 
             using (Assert.EnterMultipleScope())
             {
@@ -318,7 +318,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             settings.BlockedRuleSetJson = "{\"rules\":[]}";
             settings.StateMappings = [new StateMappingDto { Name = " Review ", States = [" Code Review ", " QA "] }];
 
-            portfolio.SyncWithPortfolioSettings(settings, Teams());
+            portfolio.OnItsConnection().SyncWithPortfolioSettings(settings, Teams());
 
             using (Assert.EnterMultipleScope())
             {
@@ -343,7 +343,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             portfolio.ProcessBehaviourChartBaselineStartDate = new DateTime(2025, 3, 1, 0, 0, 0, DateTimeKind.Utc);
             portfolio.ProcessBehaviourChartBaselineEndDate = new DateTime(2025, 4, 1, 0, 0, 0, DateTimeKind.Utc);
 
-            portfolio.SyncWithPortfolioSettings(SettingsNaming(null), Teams());
+            portfolio.OnItsConnection().SyncWithPortfolioSettings(SettingsNaming(null), Teams());
 
             using (Assert.EnterMultipleScope())
             {
@@ -369,7 +369,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 new CycleTimeDefinitionDto { Id = 9, Name = "Unknown id", StartState = "A", EndState = "B" },
             ];
 
-            portfolio.SyncWithPortfolioSettings(settings, Teams());
+            portfolio.OnItsConnection().SyncWithPortfolioSettings(settings, Teams());
 
             using (Assert.EnterMultipleScope())
             {
@@ -391,7 +391,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 new CycleTimeDefinitionDto { Id = 0, Name = "Second", StartState = "A", EndState = "B" },
             ];
 
-            portfolio.SyncWithPortfolioSettings(settings, Teams());
+            portfolio.OnItsConnection().SyncWithPortfolioSettings(settings, Teams());
 
             Assert.That(portfolio.CycleTimeDefinitions.Select(definition => definition.Id), Is.EqualTo(OneThenTwo));
         }

@@ -40,12 +40,12 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var team = AFollowingTeam();
 
-            team.TakeEstimationAsSent(null, sent);
+            team.OnItsConnection().TakeEstimationAsSent(null, sent);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(team.EstimationSource, Is.EqualTo(SettingSource.Own));
-                Assert.That(team.EffectiveEstimation, Is.EqualTo(sent));
+                Assert.That(team.OnItsConnection().EffectiveEstimation, Is.EqualTo(sent));
             }
         }
 
@@ -54,12 +54,12 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var team = AFollowingTeam();
 
-            team.TakeEstimationAsSent(null, new EstimationBundle(StoryPoints, Points, true, ["S", "M", "L"]));
+            team.OnItsConnection().TakeEstimationAsSent(null, new EstimationBundle(StoryPoints, Points, true, ["S", "M", "L"]));
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(team.EstimationSource, Is.EqualTo(SettingSource.ConnectionDefault));
-                Assert.That(team.EffectiveEstimation, Is.EqualTo(TheDefault));
+                Assert.That(team.OnItsConnection().EffectiveEstimation, Is.EqualTo(TheDefault));
             }
         }
 
@@ -68,12 +68,12 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var team = AFollowingTeam();
 
-            team.TakeEstimationAsSent(null, new EstimationBundle(null, Sizes, false, ["XS"]));
+            team.OnItsConnection().TakeEstimationAsSent(null, new EstimationBundle(null, Sizes, false, ["XS"]));
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(team.EstimationSource, Is.EqualTo(SettingSource.ConnectionDefault));
-                Assert.That(team.EffectiveEstimation, Is.EqualTo(TheDefault));
+                Assert.That(team.OnItsConnection().EffectiveEstimation, Is.EqualTo(TheDefault));
             }
         }
 
@@ -84,12 +84,12 @@ namespace Lighthouse.Backend.Tests.Models
             var owned = new EstimationBundle(TShirtSize, Sizes, true, ["S", "M"]);
             team.OwnEstimation(owned);
 
-            team.TakeEstimationAsSent(null, EstimationBundle.None);
+            team.OnItsConnection().TakeEstimationAsSent(null, EstimationBundle.None);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(team.EstimationSource, Is.EqualTo(SettingSource.Own));
-                Assert.That(team.EffectiveEstimation, Is.EqualTo(owned));
+                Assert.That(team.OnItsConnection().EffectiveEstimation, Is.EqualTo(owned));
             }
         }
 
@@ -103,7 +103,7 @@ namespace Lighthouse.Backend.Tests.Models
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(team.EffectiveEstimation, Is.EqualTo(TheDefault));
+                Assert.That(team.OnItsConnection().EffectiveEstimation, Is.EqualTo(TheDefault));
                 Assert.That(team.OwnEstimationAdditionalFieldDefinitionId, Is.Null);
                 Assert.That(team.OwnEstimationUnit, Is.Null);
                 Assert.That(team.OwnUseNonNumericEstimation, Is.False);
@@ -120,7 +120,7 @@ namespace Lighthouse.Backend.Tests.Models
             team.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = StoryPoints, DisplayName = "Story Points", Reference = "customfield_10016" });
             team.WorkTrackingSystemConnection.EstimationForTeams = new EstimationBundle(StoryPoints, unit, false, []);
 
-            Assert.That(team.EstimationDefaultName, Is.EqualTo(named));
+            Assert.That(team.OnItsConnection().EstimationDefaultName, Is.EqualTo(named));
         }
 
         [Test]
@@ -143,7 +143,7 @@ namespace Lighthouse.Backend.Tests.Models
             connection.EstimationForPortfolios = TheDefault;
             var portfolio = new Portfolio { Name = "Card Issuing", StoredOn = connection };
 
-            Assert.That(portfolio.EffectiveEstimation, Is.EqualTo(TheDefault));
+            Assert.That(portfolio.OnItsConnection().EffectiveEstimation, Is.EqualTo(TheDefault));
         }
 
         [Test]
@@ -156,9 +156,9 @@ namespace Lighthouse.Backend.Tests.Models
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(team.EstimationSource, Is.EqualTo(SettingSource.ConnectionDefault));
-                Assert.That(team.EffectiveEstimation, Is.EqualTo(EstimationBundle.None));
-                Assert.That(team.EstimationAdditionalFieldDefinitionId, Is.Null);
-                Assert.That(team.EstimationDefaultName, Is.Null);
+                Assert.That(team.OnItsConnection().EffectiveEstimation, Is.EqualTo(EstimationBundle.None));
+                Assert.That(team.OnItsConnection().EstimationAdditionalFieldDefinitionId, Is.Null);
+                Assert.That(team.OnItsConnection().EstimationDefaultName, Is.Null);
             }
         }
 
@@ -175,7 +175,7 @@ namespace Lighthouse.Backend.Tests.Models
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(portfolio.EstimationSource, Is.EqualTo(SettingSource.ConnectionDefault));
-                Assert.That(portfolio.EstimationDefaultName, Is.EqualTo("Story Points, Points"));
+                Assert.That(portfolio.OnItsConnection().EstimationDefaultName, Is.EqualTo("Story Points, Points"));
             }
         }
 
@@ -191,7 +191,7 @@ namespace Lighthouse.Backend.Tests.Models
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(portfolio.EstimationSource, Is.EqualTo(SettingSource.Own));
-                Assert.That(portfolio.EffectiveEstimation, Is.EqualTo(owned));
+                Assert.That(portfolio.OnItsConnection().EffectiveEstimation, Is.EqualTo(owned));
             }
         }
 
@@ -201,14 +201,14 @@ namespace Lighthouse.Backend.Tests.Models
             var team = AFollowingTeam();
             var sent = new EstimationBundle(StoryPoints, null, false, ["S", "M", "L"]);
 
-            team.TakeEstimationAsSent(null, sent);
+            team.OnItsConnection().TakeEstimationAsSent(null, sent);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(team.EstimationSource, Is.EqualTo(SettingSource.Own));
-                Assert.That(team.EstimationAdditionalFieldDefinitionId, Is.EqualTo(StoryPoints));
-                Assert.That(team.EstimationUnit, Is.Null);
-                Assert.That(team.UseNonNumericEstimation, Is.False);
+                Assert.That(team.OnItsConnection().EstimationAdditionalFieldDefinitionId, Is.EqualTo(StoryPoints));
+                Assert.That(team.OnItsConnection().EstimationUnit, Is.Null);
+                Assert.That(team.OnItsConnection().UseNonNumericEstimation, Is.False);
             }
         }
 
@@ -219,12 +219,12 @@ namespace Lighthouse.Backend.Tests.Models
             team.WorkTrackingSystemConnection.EstimationForTeams = new EstimationBundle(StoryPoints, Points, false, []);
             var save = new TeamSettingDto { EstimationAdditionalFieldDefinitionId = StoryPoints, EstimationUnit = Points, EstimationCategoryValues = null };
 
-            team.TakeEstimationAsSent(save.EstimationSource, save.EstimationAsSent());
+            team.OnItsConnection().TakeEstimationAsSent(save.EstimationSource, save.EstimationAsSent());
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(team.EstimationSource, Is.EqualTo(SettingSource.ConnectionDefault));
-                Assert.That(team.EffectiveEstimation, Is.EqualTo(new EstimationBundle(StoryPoints, Points, false, [])));
+                Assert.That(team.OnItsConnection().EffectiveEstimation, Is.EqualTo(new EstimationBundle(StoryPoints, Points, false, [])));
             }
         }
 
@@ -233,19 +233,19 @@ namespace Lighthouse.Backend.Tests.Models
         public void A_script_saving_back_what_a_following_Team_read_leaves_it_following_whether_or_not_it_echoes_every_property(bool echoesEveryProperty)
         {
             var team = AFollowingTeam();
-            var read = JsonSerializer.SerializeToNode(new TeamSettingDto(team, new DateOnly(2026, 5, 1)), AsTheApiWritesIt)!.AsObject();
+            var read = JsonSerializer.SerializeToNode(new TeamSettingDto(team.OnItsConnection(), new DateOnly(2026, 5, 1)), AsTheApiWritesIt)!.AsObject();
             if (!echoesEveryProperty)
             {
                 read.Remove("estimationSource");
                 read.Remove("estimationDefaultName");
             }
 
-            team.SyncTeamWithTeamSettings(read.Deserialize<TeamSettingDto>(AsTheApiWritesIt)!);
+            team.OnItsConnection().SyncTeamWithTeamSettings(read.Deserialize<TeamSettingDto>(AsTheApiWritesIt)!);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(team.EstimationSource, Is.EqualTo(SettingSource.ConnectionDefault));
-                Assert.That(team.EffectiveEstimation, Is.EqualTo(TheDefault));
+                Assert.That(team.OnItsConnection().EffectiveEstimation, Is.EqualTo(TheDefault));
             }
         }
 

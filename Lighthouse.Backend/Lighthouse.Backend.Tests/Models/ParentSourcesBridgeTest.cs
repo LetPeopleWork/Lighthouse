@@ -35,9 +35,9 @@ namespace Lighthouse.Backend.Tests.Models
 
         private static readonly OldFieldWay Owning = new("Owning the old field", (team, field) => team.OwnParentOverride(field));
 
-        private static readonly OldFieldWay SentAsItsOwn = new("Sent with the source Own", (team, field) => team.TakeParentOverrideAsSent(SettingSource.Own, field));
+        private static readonly OldFieldWay SentAsItsOwn = new("Sent with the source Own", (team, field) => team.OnItsConnection().TakeParentOverrideAsSent(SettingSource.Own, field));
 
-        private static readonly OldFieldWay SentWithoutASource = new("Sent without a source", (team, field) => team.TakeParentOverrideAsSent(null, field));
+        private static readonly OldFieldWay SentWithoutASource = new("Sent without a source", (team, field) => team.OnItsConnection().TakeParentOverrideAsSent(null, field));
 
         private static IEnumerable<OldFieldWay> WaysToGiveAField() => [Owning, SentAsItsOwn, SentWithoutASource];
 
@@ -47,14 +47,14 @@ namespace Lighthouse.Backend.Tests.Models
         [TestCaseSource(nameof(WaysToGiveAField))]
         public void An_owner_given_the_old_field_lists_it_then_the_own_Parent(OldFieldWay way)
         {
-            var team = new Team();
+            var team = new Team { StoredOn = new WorkTrackingSystemConnection() };
 
             way.Give(team, A);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(team.ParentSources?.Entries, Is.EqualTo(TheFieldThenTheOwnParent(A)).AsCollection);
-                Assert.That(team.TheEffectiveParentSources().Entries, Is.EqualTo(TheFieldThenTheOwnParent(A)).AsCollection);
+                Assert.That(team.OnItsConnection().TheEffectiveParentSources().Entries, Is.EqualTo(TheFieldThenTheOwnParent(A)).AsCollection);
                 Assert.That(team.ParentOverrideSource, Is.EqualTo(SettingSource.Own));
                 Assert.That(team.OwnParentOverrideAdditionalFieldDefinitionId, Is.EqualTo(A));
             }
@@ -63,8 +63,8 @@ namespace Lighthouse.Backend.Tests.Models
         [TestCaseSource(nameof(WaysToGiveNoField))]
         public void An_owner_given_no_field_lists_the_own_Parent_alone(OldFieldWay way)
         {
-            var aFollower = new Team();
-            var anOwnerOfARicherList = new Team();
+            var aFollower = new Team { StoredOn = new WorkTrackingSystemConnection() };
+            var anOwnerOfARicherList = new Team { StoredOn = new WorkTrackingSystemConnection() };
             anOwnerOfARicherList.OwnParentSources(ARicherListStartingWith(A));
 
             way.Give(aFollower, null);
@@ -83,7 +83,7 @@ namespace Lighthouse.Backend.Tests.Models
         public void An_echo_of_the_projection_leaves_a_richer_list_alone(OldFieldWay way)
         {
             var richerList = ARicherListStartingWith(A);
-            var team = new Team();
+            var team = new Team { StoredOn = new WorkTrackingSystemConnection() };
             team.OwnParentSources(richerList);
 
             way.Give(team, richerList.ToTheLegacyField());
@@ -98,7 +98,7 @@ namespace Lighthouse.Backend.Tests.Models
         [TestCaseSource(nameof(WaysToGiveAField))]
         public void A_changed_old_field_replaces_a_richer_list(OldFieldWay way)
         {
-            var team = new Team();
+            var team = new Team { StoredOn = new WorkTrackingSystemConnection() };
             team.OwnParentSources(ARicherListStartingWith(A));
 
             way.Give(team, C);
@@ -118,7 +118,7 @@ namespace Lighthouse.Backend.Tests.Models
         private static IEnumerable<FollowWay> WaysToFollowTheDefault()
         {
             yield return new("Following through the old member", team => team.FollowParentOverrideDefault());
-            yield return new("Sent with the source Connection Default", team => team.TakeParentOverrideAsSent(SettingSource.ConnectionDefault, A));
+            yield return new("Sent with the source Connection Default", team => team.OnItsConnection().TakeParentOverrideAsSent(SettingSource.ConnectionDefault, A));
         }
 
         [TestCaseSource(nameof(WaysToFollowTheDefault))]
@@ -136,7 +136,7 @@ namespace Lighthouse.Backend.Tests.Models
             {
                 Assert.That(team.FollowsParentOverrideDefault, Is.True);
                 Assert.That(team.ParentSources, Is.Null, "A list left behind would come back the moment the owner chooses its own again.");
-                Assert.That(team.TheEffectiveParentSources(), Is.SameAs(theDefault));
+                Assert.That(team.OnItsConnection().TheEffectiveParentSources(), Is.SameAs(theDefault));
             }
         }
 
@@ -154,8 +154,8 @@ namespace Lighthouse.Backend.Tests.Models
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(followingTeam.TheEffectiveParentSources().Entries, Is.EqualTo(TheFieldThenTheOwnParent(A)).AsCollection);
-                Assert.That(followingPortfolio.TheEffectiveParentSources().Entries, Is.EqualTo(OnlyTheOwnParent).AsCollection, "The Portfolios hold a default of their own.");
+                Assert.That(followingTeam.OnItsConnection().TheEffectiveParentSources().Entries, Is.EqualTo(TheFieldThenTheOwnParent(A)).AsCollection);
+                Assert.That(followingPortfolio.OnItsConnection().TheEffectiveParentSources().Entries, Is.EqualTo(OnlyTheOwnParent).AsCollection, "The Portfolios hold a default of their own.");
             }
         }
 
@@ -170,8 +170,8 @@ namespace Lighthouse.Backend.Tests.Models
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(followingPortfolio.TheEffectiveParentSources().Entries, Is.EqualTo(TheFieldThenTheOwnParent(A)).AsCollection);
-                Assert.That(followingTeam.TheEffectiveParentSources().Entries, Is.EqualTo(OnlyTheOwnParent).AsCollection, "The Teams hold a default of their own.");
+                Assert.That(followingPortfolio.OnItsConnection().TheEffectiveParentSources().Entries, Is.EqualTo(TheFieldThenTheOwnParent(A)).AsCollection);
+                Assert.That(followingTeam.OnItsConnection().TheEffectiveParentSources().Entries, Is.EqualTo(OnlyTheOwnParent).AsCollection, "The Teams hold a default of their own.");
             }
         }
 
@@ -187,8 +187,8 @@ namespace Lighthouse.Backend.Tests.Models
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(followingTeam.TheEffectiveParentSources().Entries, Is.EqualTo(TheFieldThenTheOwnParent(A)).AsCollection);
-                Assert.That(followingPortfolio.TheEffectiveParentSources().Entries, Is.EqualTo(TheFieldThenTheOwnParent(C)).AsCollection);
+                Assert.That(followingTeam.OnItsConnection().TheEffectiveParentSources().Entries, Is.EqualTo(TheFieldThenTheOwnParent(A)).AsCollection);
+                Assert.That(followingPortfolio.OnItsConnection().TheEffectiveParentSources().Entries, Is.EqualTo(TheFieldThenTheOwnParent(C)).AsCollection);
             }
         }
 

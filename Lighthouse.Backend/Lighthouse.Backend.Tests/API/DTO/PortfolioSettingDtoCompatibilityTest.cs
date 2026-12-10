@@ -74,13 +74,13 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var portfolio = new Portfolio { Name = "Platform" };
 
-            portfolio.SyncWithPortfolioSettings(Deserialize(), Mock.Of<IUnitReader>());
+            portfolio.OnAConnectionWithoutDefaults().SyncWithPortfolioSettings(Deserialize(), Mock.Of<IUnitReader>());
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(portfolio.IgnoreDependencies, Is.False,
                     "Saying nothing has to mean what a Portfolio did before the setting was there.");
-                Assert.That(portfolio.DependencyOverrideAdditionalFieldDefinitionId, Is.Null);
+                Assert.That(portfolio.OnAConnectionWithoutDefaults().DependencyOverrideAdditionalFieldDefinitionId, Is.Null);
             }
         }
 
@@ -92,12 +92,12 @@ namespace Lighthouse.Backend.Tests.API.DTO
             settings.IgnoreDependencies = true;
             settings.DependencyOverrideAdditionalFieldDefinitionId = 7;
 
-            portfolio.SyncWithPortfolioSettings(settings, Mock.Of<IUnitReader>());
+            portfolio.OnAConnectionWithoutDefaults().SyncWithPortfolioSettings(settings, Mock.Of<IUnitReader>());
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(portfolio.IgnoreDependencies, Is.True);
-                Assert.That(portfolio.DependencyOverrideAdditionalFieldDefinitionId, Is.EqualTo(7));
+                Assert.That(portfolio.OnAConnectionWithoutDefaults().DependencyOverrideAdditionalFieldDefinitionId, Is.EqualTo(7));
             }
         }
 
@@ -122,10 +122,10 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var portfolio = new Portfolio { Name = "Platform" };
             if (heldBefore is not null)
             {
-                portfolio.SyncWithPortfolioSettings(Deserialize(AsSentBy(heldBefore)), Mock.Of<IUnitReader>());
+                portfolio.OnAConnectionWithoutDefaults().SyncWithPortfolioSettings(Deserialize(AsSentBy(heldBefore)), Mock.Of<IUnitReader>());
             }
 
-            portfolio.SyncWithPortfolioSettings(Deserialize(AsSentBy(sentNow)), Mock.Of<IUnitReader>());
+            portfolio.OnAConnectionWithoutDefaults().SyncWithPortfolioSettings(Deserialize(AsSentBy(sentNow)), Mock.Of<IUnitReader>());
 
             Assert.That(TheSwitchTheSettingsFormReads(portfolio), Is.EqualTo(heldAfter),
                 $"After a save that {(sentNow is null ? "does not mention" : $"sends {sentNow}")} infersDefaultFeatureSize on a Portfolio that held {(heldBefore?.ToString() ?? "nothing yet")}, "
@@ -150,6 +150,6 @@ namespace Lighthouse.Backend.Tests.API.DTO
         }
 
         private static bool? TheSwitchTheSettingsFormReads(Portfolio portfolio)
-            => JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheFormReadsIt)!["infersDefaultFeatureSize"]?.GetValue<bool>();
+            => JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio.OnAConnectionWithoutDefaults(), Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheFormReadsIt)!["infersDefaultFeatureSize"]?.GetValue<bool>();
     }
 }

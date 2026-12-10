@@ -98,33 +98,17 @@ namespace Lighthouse.Backend.Models
 
         public WorkTrackingSystemConnection WorkTrackingSystemConnection { get; set; }
 
-        /// <summary>The estimation this owner's pages read: its own bundle, or the connection's default while it follows.</summary>
-        [NotMapped]
-        public EstimationBundle EffectiveEstimation => Estimation.ReadWith(EstimationConnectionDefault);
-
-        [NotMapped]
-        public int? EstimationAdditionalFieldDefinitionId => EffectiveEstimation.AdditionalFieldDefinitionId;
-
-        [NotMapped]
-        public string? EstimationUnit => EffectiveEstimation.Unit;
-
-        [NotMapped]
-        public bool UseNonNumericEstimation => EffectiveEstimation.UseNonNumericEstimation;
-
-        [NotMapped]
-        public IReadOnlyList<string> EstimationCategoryValues => EffectiveEstimation.CategoryValues;
-
         // The columns keep their old names so that renaming what the code reads costs no schema change.
-        [Column(nameof(EstimationAdditionalFieldDefinitionId))]
+        [Column("EstimationAdditionalFieldDefinitionId")]
         public int? OwnEstimationAdditionalFieldDefinitionId { get; private set; }
 
-        [Column(nameof(EstimationUnit))]
+        [Column("EstimationUnit")]
         public string? OwnEstimationUnit { get; private set; }
 
-        [Column(nameof(UseNonNumericEstimation))]
+        [Column("UseNonNumericEstimation")]
         public bool OwnUseNonNumericEstimation { get; private set; }
 
-        [Column(nameof(EstimationCategoryValues))]
+        [Column("EstimationCategoryValues")]
         public List<string> OwnEstimationCategoryValues { get; private set; } = [];
 
         private SettingSource storedEstimationSource = SettingSource.ConnectionDefault;
@@ -135,14 +119,8 @@ namespace Lighthouse.Backend.Models
         [NotMapped]
         public bool FollowsEstimationDefault => Estimation.FollowsTheDefault;
 
-        protected virtual EstimationBundle EstimationConnectionDefault => EstimationBundle.None;
-
-        /// <summary>The field and unit of the connection's Estimation default, shown whichever source the owner chose.</summary>
-        [NotMapped]
-        public string? EstimationDefaultName
-            => WorkTrackingSystemConnection?.DisplayNameOfField(EstimationConnectionDefault.AdditionalFieldDefinitionId) is { } fieldName
-                ? EstimationConnectionDefault.NamedWith(fieldName)
-                : null;
+        /// <summary>The estimation this owner's pages read when its connection holds the given default: its own bundle, or the default while it follows.</summary>
+        public EstimationBundle EstimationWith(EstimationBundle connectionDefault) => Estimation.ReadWith(connectionDefault);
 
         public void FollowEstimationDefault() => Estimation = StoredEstimation.FollowingTheDefault;
 
@@ -150,11 +128,11 @@ namespace Lighthouse.Backend.Models
         public void OwnEstimation(EstimationBundle bundle) => Estimation = StoredEstimation.Owning(bundle);
 
         /// <summary>The Estimation Field this owner would hold as its own once the sent bundle is taken; null when it would follow, or own none.</summary>
-        public int? EstimationOwnedOnceTaken(SettingSource? sentSource, EstimationBundle sentBundle)
-            => Estimation.OwnedOnceTaking(sentSource, sentBundle, EstimationConnectionDefault);
+        public int? EstimationOwnedOnceTaken(SettingSource? sentSource, EstimationBundle sentBundle, EstimationBundle connectionDefault)
+            => Estimation.OwnedOnceTaking(sentSource, sentBundle, connectionDefault);
 
-        public void TakeEstimationAsSent(SettingSource? sentSource, EstimationBundle sentBundle)
-            => Estimation = Estimation.Taking(sentSource, sentBundle, EstimationConnectionDefault);
+        public void TakeEstimationAsSent(SettingSource? sentSource, EstimationBundle sentBundle, EstimationBundle connectionDefault)
+            => Estimation = Estimation.Taking(sentSource, sentBundle, connectionDefault);
 
         [NotMapped]
         private StoredEstimation Estimation
@@ -170,15 +148,8 @@ namespace Lighthouse.Backend.Models
             }
         }
 
-        /// <summary>
-        /// The Additional Field the connectors read an item's parent from, as this owner answers it: its
-        /// own choice, or the connection's default while it follows. Null means the tracker's own parent.
-        /// </summary>
-        [NotMapped]
-        public int? ParentOverrideAdditionalFieldDefinitionId => ParentOverride.ReadWith(ParentOverrideConnectionDefault);
-
         // The column keeps its old name so that renaming what the code reads costs no schema change.
-        [Column(nameof(ParentOverrideAdditionalFieldDefinitionId))]
+        [Column("ParentOverrideAdditionalFieldDefinitionId")]
         public int? OwnParentOverrideAdditionalFieldDefinitionId { get; private set; }
 
         // Stored in each owner's own table, and a new owner follows the connection's default.
@@ -190,21 +161,13 @@ namespace Lighthouse.Backend.Models
         [NotMapped]
         public bool FollowsParentOverrideDefault => ParentOverride.FollowsTheDefault;
 
-        protected virtual int? ParentOverrideConnectionDefault => null;
-
-        /// <summary>The field the connection's default names, shown whichever source the owner chose.</summary>
-        [NotMapped]
-        public string? ParentOverrideDefaultName => WorkTrackingSystemConnection?.DisplayNameOfField(ParentOverrideConnectionDefault);
+        /// <summary>The field this owner reads a parent from when its connection holds the given default; null means the tracker's own parent.</summary>
+        public int? ParentOverrideWith(int? connectionDefault) => ParentOverride.ReadWith(connectionDefault);
 
         public void FollowParentOverrideDefault() => HoldParentOverride(StoredSetting.FollowingTheDefault);
 
         /// <summary>This owner's own list. Null while it follows, which is not the same as an empty list: a list always names at least one place.</summary>
         public ParentSources? ParentSources { get; private set; }
-
-        protected virtual ParentSources? ParentSourcesConnectionDefault => null;
-
-        /// <summary>The list the connection's default names, shown whichever source the owner chose.</summary>
-        public ParentSources? TheParentSourcesDefault() => ParentSourcesConnectionDefault;
 
         /// <summary>The list becomes this owner's own, and the old column keeps what a build one release back can read of it.</summary>
         public void OwnParentSources(ParentSources list)
@@ -213,10 +176,10 @@ namespace Lighthouse.Backend.Models
             ParentSources = list;
         }
 
-        /// <summary>The owner's own list while it owns one, else the connection default's, else the tracker's own parent alone.</summary>
-        public ParentSources TheEffectiveParentSources()
+        /// <summary>The owner's own list while it owns one, else the given connection default, else the tracker's own parent alone.</summary>
+        public ParentSources ParentSourcesWith(ParentSources? connectionDefault)
             => (FollowsParentOverrideDefault ? null : ParentSources)
-                ?? ParentSourcesConnectionDefault
+                ?? connectionDefault
                 ?? ParentSources.OnlyTheTrackersOwnParent;
 
         /// <summary>The additional fields this owner holds as its own settings, so a field in use can name who uses it; a setting that follows a default adds a null.</summary>
@@ -228,11 +191,11 @@ namespace Lighthouse.Backend.Models
         public void OwnParentOverride(int? additionalFieldDefinitionId) => HoldParentOverride(StoredSetting.Owning(additionalFieldDefinitionId));
 
         /// <summary>The field this owner would hold as its own once the sent setting is taken; null when it would follow, or choose None.</summary>
-        public int? ParentOverrideOwnedOnceTaken(SettingSource? sentSource, int? sentField)
-            => ParentOverride.OwnedOnceTaking(sentSource, sentField, ParentOverrideConnectionDefault);
+        public int? ParentOverrideOwnedOnceTaken(SettingSource? sentSource, int? sentField, int? connectionDefault)
+            => ParentOverride.OwnedOnceTaking(sentSource, sentField, connectionDefault);
 
-        public void TakeParentOverrideAsSent(SettingSource? sentSource, int? sentField)
-            => HoldParentOverride(ParentOverride.Taking(sentSource, sentField, ParentOverrideConnectionDefault));
+        public void TakeParentOverrideAsSent(SettingSource? sentSource, int? sentField, int? connectionDefault)
+            => HoldParentOverride(ParentOverride.Taking(sentSource, sentField, connectionDefault));
 
         /// <summary>Whether this owner reads the given connection default; false for every default its kind is not offered.</summary>
         public virtual bool FollowsConnectionDefault(ConnectionDefaultSetting setting) => false;

@@ -6,7 +6,7 @@ namespace Lighthouse.Backend.API.DTO
 {
     public record WorkItemEstimateDto(double? Value, string? DisplayValue, string? Unit)
     {
-        public static WorkItemEstimateDto? For(WorkTrackingSystemOptionsOwner owner, WorkItemBase item)
+        public static WorkItemEstimateDto? For(UnitOnItsConnection owner, WorkItemBase item)
         {
             var estimate = EstimateNormalizer.EstimateOf(owner, item);
             if (estimate is null)

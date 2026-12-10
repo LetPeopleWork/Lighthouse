@@ -132,16 +132,16 @@ namespace Lighthouse.Backend.API
 
             // The unit reader loads a Team together with its connection, so the estimate a Team inherits from the
             // connection is the one its own metrics show. One read per distinct Team, however many items it has.
-            var teamsById = children
+            var teamsOnTheirConnection = children
                 .Where(w => w.Team != null)
                 .Select(w => w.TeamId)
                 .Distinct()
-                .ToDictionary(teamId => teamId, teamId => unitReader.FindTeam(teamId));
+                .ToDictionary(teamId => teamId, teamId => unitReader.FindTeam(teamId) is { } team ? new TeamOnItsConnection(team, team.WorkTrackingSystemConnection) : null);
 
             var items = children
                 .Select(w => new WorkItemDto(w, clock, w.Team != null && blockedItemService.IsBlocked(w, w.Team))
                 {
-                    Estimate = w.Team != null && teamsById[w.TeamId] is { } team ? WorkItemEstimateDto.For(team, w) : null
+                    Estimate = w.Team != null && teamsOnTheirConnection[w.TeamId] is { } team ? WorkItemEstimateDto.For(team, w) : null
                 })
                 .ToList();
 

@@ -74,6 +74,7 @@ namespace Lighthouse.Backend.Tests.API
 
             project = new Portfolio
             {
+                StoredOn = new WorkTrackingSystemConnection(),
                 Id = 1,
                 Name = "Test Project"
             };
@@ -175,7 +176,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetStartedItems_TeamExists_GetsStartedItemsFromTeamMetricsService()
         {
-            var portfolio = new Portfolio { Id = 1 };
+            var portfolio = new Portfolio { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReader.Setup(repo => repo.FindPortfolio(1)).Returns(portfolio);
 
             var expectedStartedItems = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 88, 6]));
@@ -228,7 +229,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetArrivals_PortfolioExists_GetsArrivalsFromService()
         {
-            var portfolio = new Portfolio { Id = 1 };
+            var portfolio = new Portfolio { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReader.Setup(repo => repo.FindPortfolio(1)).Returns(portfolio);
 
             var expectedArrivals = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 88, 6]));
@@ -281,7 +282,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetArrivalsPbc_PortfolioExists_ReturnsPbcFromService()
         {
-            var portfolio = new Portfolio { Id = 1 };
+            var portfolio = new Portfolio { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReader.Setup(repo => repo.FindPortfolio(1)).Returns(portfolio);
 
             var expectedPbc = new ProcessBehaviourChart
@@ -540,7 +541,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetMultiItemForecastPredictabilityScore_ProjectExists_GetsPredictabilityScoreFromTeamMetricsService()
         {
-            var portfolio = new Portfolio { Id = 1 };
+            var portfolio = new Portfolio { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReader.Setup(repo => repo.FindPortfolio(1)).Returns(portfolio);
 
             var howManyForecast = new HowManyForecast();
@@ -1007,7 +1008,7 @@ namespace Lighthouse.Backend.Tests.API
                 [],
                 [new EstimationVsCycleTimeDataPoint([1, 2], 3.0, "3", 5)]);
 
-            projectMetricsService.Setup(service => service.GetEstimationVsCycleTimeData(project, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedResponse);
+            projectMetricsService.Setup(service => service.GetEstimationVsCycleTimeData(project.OnItsConnection(), It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedResponse);
 
             var response = subject.GetEstimationVsCycleTimeData(project.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight);
 
@@ -1059,7 +1060,7 @@ namespace Lighthouse.Backend.Tests.API
                 [],
                 [new FeatureEstimationDataPoint(1, 5.0, "5"), new FeatureEstimationDataPoint(2, 3.0, "3")]);
 
-            projectMetricsService.Setup(service => service.GetFeatureSizeEstimationData(project, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedResponse);
+            projectMetricsService.Setup(service => service.GetFeatureSizeEstimationData(project.OnItsConnection(), It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedResponse);
 
             var response = subject.GetFeatureSizeEstimationData(project.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight);
 

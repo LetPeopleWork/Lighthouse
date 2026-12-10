@@ -26,11 +26,17 @@ namespace Lighthouse.Backend.Tests
         extension(Team team)
         {
             public TeamOnItsConnection OnItsConnection() => new(team, team.StoredOn);
+
+            /// <summary>For a test about what the Team holds itself: its connection has nothing to inherit.</summary>
+            public TeamOnItsConnection OnAConnectionWithoutDefaults() => new(team, new WorkTrackingSystemConnection { Id = team.WorkTrackingSystemConnectionId });
         }
 
         extension(Portfolio portfolio)
         {
             public PortfolioOnItsConnection OnItsConnection() => new(portfolio, portfolio.StoredOn);
+
+            /// <summary>For a test about what the Portfolio holds itself: its connection has nothing to inherit.</summary>
+            public PortfolioOnItsConnection OnAConnectionWithoutDefaults() => new(portfolio, new WorkTrackingSystemConnection { Id = portfolio.WorkTrackingSystemConnectionId });
         }
     }
 }

@@ -64,6 +64,7 @@ namespace Lighthouse.Backend.Tests.API
             unitReaderMock = new Mock<IUnitReader>();
             unitStoreMock = new Mock<IUnitStore>();
             connectionReaderMock = new Mock<IConnectionReader>();
+            connectionReaderMock.Setup(x => x.Find(It.IsAny<int>())).Returns((int id) => new WorkTrackingSystemConnection { Id = id });
             terminologyServiceMock = new Mock<ITerminologyService>();
             portfolioRepositoryMock = new Mock<IPortfolioRepository>();
             portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(It.IsAny<int>())).Returns([]);
@@ -204,7 +205,7 @@ namespace Lighthouse.Backend.Tests.API
             team.ThroughputHistory = 42;
             team.FeatureWIP = 3;
             team.DataRetrievalValue = "SELECT * FROM *";
-            team.WorkTrackingSystemConnectionId = 37;
+            team.StoredOn = new WorkTrackingSystemConnection { Id = 37 };
             team.OwnParentOverride(5);
             team.ServiceLevelExpectationProbability = 75;
             team.ServiceLevelExpectationRange = 10;
@@ -233,7 +234,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(teamSettingDto.DataRetrievalValue, Is.EqualTo(team.DataRetrievalValue));
                 Assert.That(teamSettingDto.WorkItemTypes, Is.EqualTo(team.WorkItemTypes));
                 Assert.That(teamSettingDto.WorkTrackingSystemConnectionId, Is.EqualTo(team.WorkTrackingSystemConnectionId));
-                Assert.That(teamSettingDto.ParentOverrideAdditionalFieldDefinitionId, Is.EqualTo(team.ParentOverrideAdditionalFieldDefinitionId));
+                Assert.That(teamSettingDto.ParentOverrideAdditionalFieldDefinitionId, Is.EqualTo(team.OnItsConnection().ParentOverrideAdditionalFieldDefinitionId));
                 Assert.That(teamSettingDto.ServiceLevelExpectationProbability, Is.EqualTo(team.ServiceLevelExpectationProbability));
                 Assert.That(teamSettingDto.ServiceLevelExpectationRange, Is.EqualTo(team.ServiceLevelExpectationRange));
                 Assert.That(teamSettingDto.SystemWIPLimit, Is.EqualTo(team.SystemWIPLimit));
@@ -261,7 +262,8 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdateTeam_GivenNewTeamSettings_UpdatesTeamAsync()
         {
-            var existingTeam = new Team { Id = 132 };
+            var existingTeam = new Team { Id = 132, StoredOn = new WorkTrackingSystemConnection() };
+            connectionReaderMock.Setup(x => x.Find(2)).Returns(new WorkTrackingSystemConnection { Id = 2, AdditionalFieldDefinitions = { new AdditionalFieldDefinition { Id = 7 } } });
 
             unitReaderMock.Setup(x => x.FindTeam(132)).Returns(existingTeam);
 
@@ -321,7 +323,7 @@ namespace Lighthouse.Backend.Tests.API
         [TestCase("Existing Query")]
         public async Task UpdateTeam_GivenNewQuery_KeepsExistingWorkItems(string workItemQuery)
         {
-            var existingTeam = new Team { Id = 132, DataRetrievalValue = "Existing Query", WorkItemTypes = ["User Story", "Bug"], WorkTrackingSystemConnectionId = 2, UpdateTime = TestToday.FrozenNow.UtcDateTime };
+            var existingTeam = new Team { Id = 132, DataRetrievalValue = "Existing Query", WorkItemTypes = ["User Story", "Bug"], UpdateTime = TestToday.FrozenNow.UtcDateTime, StoredOn = new WorkTrackingSystemConnection { Id = 2 } };
 
             unitReaderMock.Setup(x => x.FindTeam(132)).Returns(existingTeam);
 
@@ -356,7 +358,7 @@ namespace Lighthouse.Backend.Tests.API
         [TestCase("User Story", "Bug", "Task")]
         public async Task UpdateTeam_GivenWorkItemTypes_KeepsExistingWorkItems(params string[] workItemTypes)
         {
-            var existingTeam = new Team { Id = 132, DataRetrievalValue = "Existing Query", WorkItemTypes = ["User Story", "Bug"], WorkTrackingSystemConnectionId = 2, UpdateTime = TestToday.FrozenNow.UtcDateTime };
+            var existingTeam = new Team { Id = 132, DataRetrievalValue = "Existing Query", WorkItemTypes = ["User Story", "Bug"], UpdateTime = TestToday.FrozenNow.UtcDateTime, StoredOn = new WorkTrackingSystemConnection { Id = 2 } };
 
             unitReaderMock.Setup(x => x.FindTeam(132)).Returns(existingTeam);
 
@@ -392,7 +394,7 @@ namespace Lighthouse.Backend.Tests.API
         [TestCase(new[] { "To Do" }, new[] { "Doing" }, new[] { "Done", "Closed" })]
         public async Task UpdateTeam_GivenChangedStates_KeepsExistingWorkItems(string[] toDoStates, string[] doingStates, string[] doneStates)
         {
-            var existingTeam = new Team { Id = 132, DataRetrievalValue = "Existing Query", ToDoStates = ["To Do"], DoingStates = ["Doing"], DoneStates = ["Done"], WorkItemTypes = ["User Story", "Bug"], WorkTrackingSystemConnectionId = 2, UpdateTime = TestToday.FrozenNow.UtcDateTime };
+            var existingTeam = new Team { Id = 132, DataRetrievalValue = "Existing Query", ToDoStates = ["To Do"], DoingStates = ["Doing"], DoneStates = ["Done"], WorkItemTypes = ["User Story", "Bug"], UpdateTime = TestToday.FrozenNow.UtcDateTime, StoredOn = new WorkTrackingSystemConnection { Id = 2 } };
 
             unitReaderMock.Setup(x => x.FindTeam(132)).Returns(existingTeam);
 
@@ -426,7 +428,7 @@ namespace Lighthouse.Backend.Tests.API
         [TestCase(1, true)]
         public async Task UpdateTeam_GivenWorkTrackingSystemConnectionId_DeletesExistingWorkItems(int workTrackingSystemConnectionId, bool shouldDelete)
         {
-            var existingTeam = new Team { Id = 132, DataRetrievalValue = "Existing Query", WorkItemTypes = ["User Story", "Bug"], WorkTrackingSystemConnectionId = 2, UpdateTime = TestToday.FrozenNow.UtcDateTime };
+            var existingTeam = new Team { Id = 132, DataRetrievalValue = "Existing Query", WorkItemTypes = ["User Story", "Bug"], UpdateTime = TestToday.FrozenNow.UtcDateTime, StoredOn = new WorkTrackingSystemConnection { Id = 2 } };
 
             unitReaderMock.Setup(x => x.FindTeam(132)).Returns(existingTeam);
 
@@ -583,7 +585,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdateTeam_StoredThroughputHistoryZeroLeftUnchanged_ReturnsOkAndSavesOtherSetting()
         {
-            var team = new Team { Id = 1, ThroughputHistory = 0, DoneItemsCutoffDays = 180 };
+            var team = new Team { Id = 1, ThroughputHistory = 0, DoneItemsCutoffDays = 180, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var dto = new TeamSettingDto
@@ -637,7 +639,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdateTeam_ThroughputHistoryZeroWithFixedDates_ReturnsOk()
         {
-            var team = new Team { Id = 1, DoneItemsCutoffDays = 180 };
+            var team = new Team { Id = 1, DoneItemsCutoffDays = 180, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var dto = new TeamSettingDto
@@ -659,7 +661,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdateTeam_SettingsCarryAConcurrencyToken_AppliesItToTheStoredTeam()
         {
-            var team = new Team { Id = 1, DoneItemsCutoffDays = 180 };
+            var team = new Team { Id = 1, DoneItemsCutoffDays = 180, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             var token = Guid.NewGuid();
 
@@ -679,7 +681,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdateTeam_ValidBaseline_ReturnsOk()
         {
-            var team = new Team { Id = 1, DoneItemsCutoffDays = 180 };
+            var team = new Team { Id = 1, DoneItemsCutoffDays = 180, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var dto = new TeamSettingDto
@@ -873,7 +875,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdateTeam_ValidStageRules_ValidatesBothAgainstTheTeamAndSavesThem()
         {
-            var team = new Team { Id = 1, DoneItemsCutoffDays = 180 };
+            var team = new Team { Id = 1, DoneItemsCutoffDays = 180, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var dto = ASaveWithStageRules(AStageRuleOn("ready"), AStageRuleOn("refining"));
@@ -895,7 +897,7 @@ namespace Lighthouse.Backend.Tests.API
         [TestCase(false, "'Being refined when' rule is invalid")]
         public async Task UpdateTeam_InvalidStageRule_IsRefusedBeforeAnythingIsWritten(bool readyIsInvalid, string expectedError)
         {
-            var team = new Team { Id = 1, DoneItemsCutoffDays = 180 };
+            var team = new Team { Id = 1, DoneItemsCutoffDays = 180, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             forecastFilterRuleServiceMock
                 .Setup(x => x.ValidateRuleSet(It.Is<WorkItemRuleSet>(ruleSet => ruleSet.Conditions[0].Value == "unknown"), It.IsAny<WorkTrackingSystemConnection>()))
@@ -920,7 +922,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdateTeam_SaveWithoutStageRules_NeverValidatesThem()
         {
-            var team = new Team { Id = 1, DoneItemsCutoffDays = 180 };
+            var team = new Team { Id = 1, DoneItemsCutoffDays = 180, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var dto = ASaveWithStageRules(AStageRuleOn("ready"), AStageRuleOn("refining"));
@@ -971,7 +973,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdateTeam_ValidStateMappings_ReturnsOk()
         {
-            var team = new Team { Id = 1, DoneItemsCutoffDays = 180 };
+            var team = new Team { Id = 1, DoneItemsCutoffDays = 180, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var dto = new TeamSettingDto
@@ -1007,7 +1009,7 @@ namespace Lighthouse.Backend.Tests.API
         [TestCase(RefusedSetting.CycleTime)]
         public async Task UpdateTeam_OneSettingOfAnOtherwiseValidSaveRefused_IsRefusedAndNothingIsSaved(RefusedSetting refused)
         {
-            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180 });
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180, StoredOn = new WorkTrackingSystemConnection() });
             var dto = AValidTeamSave();
             Spoil(dto, refused);
 
@@ -1021,7 +1023,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateTeam_ACycleTimeEndingBeforeItStartsWithoutPremium_IsNotJudgedAndTheSaveGoesThrough()
         {
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(false);
-            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180 });
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180, StoredOn = new WorkTrackingSystemConnection() });
             var dto = AValidTeamSave();
             Spoil(dto, RefusedSetting.CycleTime);
 
@@ -1033,7 +1035,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdateTeam_NamingAParentOverrideSourceThisVersionDoesNotKnow_IsRefusedNamingTheSourcesItKnows()
         {
-            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180 });
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180, StoredOn = new WorkTrackingSystemConnection() });
             var dto = AValidTeamSave();
             dto.ParentOverrideSource = (SettingSource)7;
 
@@ -1057,7 +1059,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdateTeam_MovedToAnotherConnectionWithAnEstimationSourceThisVersionDoesNotKnow_IsRefusedAndKeepsItsWorkItems()
         {
-            var storedTeam = new Team { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 1 };
+            var storedTeam = new Team { Id = 1, DoneItemsCutoffDays = 180, StoredOn = new WorkTrackingSystemConnection { Id = 1 } };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(storedTeam);
             var dto = AValidTeamSave();
             dto.WorkTrackingSystemConnectionId = 2;
@@ -1282,7 +1284,7 @@ namespace Lighthouse.Backend.Tests.API
             portfolioRepositoryMock.Setup(x => x.AllWithoutForecasts()).Returns(portfolios);
 
             return new TeamController(
-                unitReaderMock.Object, unitStoreMock.Object, portfolioRepositoryMock.Object, workItemRepoMock.Object, unitSettingsMock.Object, blackoutPeriodServiceMock.Object, unitLifecycleMock.Object, rbacAdministrationServiceMock.Object, forecastFilterRuleServiceMock.Object, blockedItemServiceMock.Object, licenseServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), new OwnerSettingRefusals(connectionReaderMock.Object, terminologyServiceMock.Object),
+                unitReaderMock.Object, connectionReaderMock.Object, unitStoreMock.Object, portfolioRepositoryMock.Object, workItemRepoMock.Object, unitSettingsMock.Object, blackoutPeriodServiceMock.Object, unitLifecycleMock.Object, rbacAdministrationServiceMock.Object, forecastFilterRuleServiceMock.Object, blockedItemServiceMock.Object, licenseServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), new OwnerSettingRefusals(connectionReaderMock.Object, terminologyServiceMock.Object),
                 new Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam(async id => await unitSettingsMock.Object.ReadTeamSettings(id, CancellationToken.None) is TeamSettingsView.Found found ? found.Team : null),
                 new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id)));
         }

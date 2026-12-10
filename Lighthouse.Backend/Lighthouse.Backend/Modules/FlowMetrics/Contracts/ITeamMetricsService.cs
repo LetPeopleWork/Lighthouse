@@ -90,7 +90,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Contracts
 
         CumulativeStateTimeCandidatesDto GetCumulativeStateTimeCandidatesForTeam(Team team, DateTime startDate, DateTime endDate);
 
-        EstimationVsCycleTimeResponse GetEstimationVsCycleTimeData(Team team, DateTime startDate, DateTime endDate);
+        EstimationVsCycleTimeResponse GetEstimationVsCycleTimeData(TeamOnItsConnection teamOnItsConnection, DateTime startDate, DateTime endDate);
 
         int GetTotalWorkItemAge(Team team, DateTime endDate);
 

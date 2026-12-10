@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var team = new Team { Name = "Team Pulsar" };
 
-            var result = EstimateNormalizer.EstimateOf(team, ItemEstimatedAs("ST-1", "3"));
+            var result = EstimateNormalizer.EstimateOf(team.OnAConnectionWithoutDefaults(), ItemEstimatedAs("ST-1", "3"));
 
             Assert.That(result, Is.Null);
         }
@@ -42,7 +42,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         [Test]
         public void EstimateOf_NumericField_IsTheNumberTheChartPlots()
         {
-            var result = EstimateNormalizer.EstimateOf(NumericEstimationTeam(), ItemEstimatedAs("ST-1", "3.5"));
+            var result = EstimateNormalizer.EstimateOf(NumericEstimationTeam().OnAConnectionWithoutDefaults(), ItemEstimatedAs("ST-1", "3.5"));
 
             using (Assert.EnterMultipleScope())
             {
@@ -55,7 +55,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         [Test]
         public void EstimateOf_CategoryField_IsTheCategorysPlaceInTheOwnersListAndItsName()
         {
-            var result = EstimateNormalizer.EstimateOf(TShirtEstimationTeam(), ItemEstimatedAs("ST-1", "m"));
+            var result = EstimateNormalizer.EstimateOf(TShirtEstimationTeam().OnAConnectionWithoutDefaults(), ItemEstimatedAs("ST-1", "m"));
 
             using (Assert.EnterMultipleScope())
             {
@@ -68,7 +68,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         [Test]
         public void EstimateOf_CategoryMissingFromTheOwnersList_IsUnmapped()
         {
-            var result = EstimateNormalizer.EstimateOf(TShirtEstimationTeam(), ItemEstimatedAs("ST-1", "XXL"));
+            var result = EstimateNormalizer.EstimateOf(TShirtEstimationTeam().OnAConnectionWithoutDefaults(), ItemEstimatedAs("ST-1", "XXL"));
 
             Assert.That(result?.Status, Is.EqualTo(EstimateNormalizationStatus.Unmapped));
         }
@@ -77,7 +77,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         [TestCase("about three")]
         public void EstimateOf_NothingUsableInANumericField_IsInvalid(string estimate)
         {
-            var result = EstimateNormalizer.EstimateOf(NumericEstimationTeam(), ItemEstimatedAs("ST-1", estimate));
+            var result = EstimateNormalizer.EstimateOf(NumericEstimationTeam().OnAConnectionWithoutDefaults(), ItemEstimatedAs("ST-1", estimate));
 
             Assert.That(result?.Status, Is.EqualTo(EstimateNormalizationStatus.Invalid));
         }
@@ -89,7 +89,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
             var team = categories ? TShirtEstimationTeam() : NumericEstimationTeam();
             var item = ItemEstimatedAs("ST-1", null);
 
-            var result = EstimateNormalizer.EstimateOf(team, item);
+            var result = EstimateNormalizer.EstimateOf(team.OnAConnectionWithoutDefaults(), item);
 
             using (Assert.EnterMultipleScope())
             {
@@ -104,7 +104,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var team = new Team { Name = "Team Pulsar" };
 
-            var result = EstimateNormalizer.EstimatesOf(team, [ItemEstimatedAs("ST-1", "3")]);
+            var result = EstimateNormalizer.EstimatesOf(team.OnAConnectionWithoutDefaults(), [ItemEstimatedAs("ST-1", "3")]);
 
             Assert.That(result, Is.Null);
         }
@@ -120,7 +120,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
                 ItemEstimatedAs("ST-4", "XS"),
             ];
 
-            var result = EstimateNormalizer.EstimatesOf(TShirtEstimationTeam(), items);
+            var result = EstimateNormalizer.EstimatesOf(TShirtEstimationTeam().OnAConnectionWithoutDefaults(), items);
 
             using (Assert.EnterMultipleScope())
             {
@@ -137,8 +137,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
             var team = categories ? TShirtEstimationTeam() : NumericEstimationTeam();
             var item = ItemEstimatedAs("ST-1", estimate);
 
-            var single = EstimateNormalizer.EstimateOf(team, item);
-            var batch = EstimateNormalizer.EstimatesOf(team, [item]);
+            var single = EstimateNormalizer.EstimateOf(team.OnAConnectionWithoutDefaults(), item);
+            var batch = EstimateNormalizer.EstimatesOf(team.OnAConnectionWithoutDefaults(), [item]);
 
             Assert.That(single, Is.EqualTo(batch?.Results[0]));
         }

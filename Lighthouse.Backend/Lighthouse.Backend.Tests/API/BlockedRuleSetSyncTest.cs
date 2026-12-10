@@ -16,7 +16,7 @@ namespace Lighthouse.Backend.Tests.API
             var ruleSetJson = "{\"version\":1,\"mode\":\"and\",\"conditions\":[]}";
             var dto = new TeamSettingDto { BlockedRuleSetJson = ruleSetJson, WorkTrackingSystemConnectionId = 1 };
 
-            team.SyncTeamWithTeamSettings(dto);
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(dto);
 
             Assert.That(team.BlockedRuleSetJson, Is.EqualTo(ruleSetJson));
         }
@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.Tests.API
             var team = new Team { BlockedRuleSetJson = "{\"version\":1,\"mode\":\"and\",\"conditions\":[]}" };
             var dto = new TeamSettingDto { BlockedRuleSetJson = null, WorkTrackingSystemConnectionId = 1 };
 
-            team.SyncTeamWithTeamSettings(dto);
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(dto);
 
             Assert.That(team.BlockedRuleSetJson, Is.Null);
         }
@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Tests.API
             var ruleSetJson = "{\"version\":1,\"mode\":\"and\",\"conditions\":[]}";
             var dto = new PortfolioSettingDto { BlockedRuleSetJson = ruleSetJson, WorkTrackingSystemConnectionId = 1 };
 
-            portfolio.SyncWithPortfolioSettings(dto, teamRepoMock.Object);
+            portfolio.OnAConnectionWithoutDefaults().SyncWithPortfolioSettings(dto, teamRepoMock.Object);
 
             Assert.That(portfolio.BlockedRuleSetJson, Is.EqualTo(ruleSetJson));
         }
@@ -52,7 +52,7 @@ namespace Lighthouse.Backend.Tests.API
             var teamRepoMock = new Mock<IUnitReader>();
             var dto = new PortfolioSettingDto { BlockedRuleSetJson = null, WorkTrackingSystemConnectionId = 1 };
 
-            portfolio.SyncWithPortfolioSettings(dto, teamRepoMock.Object);
+            portfolio.OnAConnectionWithoutDefaults().SyncWithPortfolioSettings(dto, teamRepoMock.Object);
 
             Assert.That(portfolio.BlockedRuleSetJson, Is.Null);
         }

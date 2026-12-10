@@ -136,18 +136,21 @@ namespace Lighthouse.Backend.API
             }
 
             teamSetting.Id = 0;
-            var newTeam = new Team();
-            if (connectionReader.Find(teamSetting.WorkTrackingSystemConnectionId) is { } connection)
+            var newTeam = new Team { WorkTrackingSystemConnectionId = teamSetting.WorkTrackingSystemConnectionId };
+            var connection = connectionReader.Find(teamSetting.WorkTrackingSystemConnectionId);
+            if (connection is not null)
             {
                 newTeam.WorkTrackingSystemConnection = connection;
             }
 
-            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Team, newTeam, newTeam.WorkTrackingSystemConnection, teamSetting) is { } settingRefusal)
+            // A connection that is not stored holds no default.
+            var newTeamOnItsConnection = new TeamOnItsConnection(newTeam, connection ?? new WorkTrackingSystemConnection { Id = newTeam.WorkTrackingSystemConnectionId });
+            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Team, newTeamOnItsConnection, connection, teamSetting) is { } settingRefusal)
             {
                 return settingRefusal;
             }
 
-            newTeam.SyncTeamWithTeamSettings(teamSetting);
+            newTeamOnItsConnection.SyncTeamWithTeamSettings(teamSetting);
 
             if (!licenseService.CanUsePremiumFeatures())
             {
@@ -179,7 +182,7 @@ namespace Lighthouse.Backend.API
 
             await rbacAdministrationService.EnsureCreatorTeamAdminAsync(User, newTeam.Id, cancellationToken);
 
-            var teamSettingDto = new TeamSettingDto(newTeam, clock.Today);
+            var teamSettingDto = new TeamSettingDto(newTeamOnItsConnection, clock.Today);
             return Ok(teamSettingDto);
         }
 
@@ -214,22 +217,23 @@ namespace Lighthouse.Backend.API
                 return BadRequest(refinementErrors);
             }
 
-            var team = new Team { WorkTrackingSystemConnection = workTrackingSystem };
-            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Team, team, team.WorkTrackingSystemConnection, teamSettingDto) is { } settingRefusal)
+            var team = new Team { WorkTrackingSystemConnection = workTrackingSystem, WorkTrackingSystemConnectionId = teamSettingDto.WorkTrackingSystemConnectionId };
+            var teamOnItsConnection = new TeamOnItsConnection(team, workTrackingSystem);
+            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Team, teamOnItsConnection, workTrackingSystem, teamSettingDto) is { } settingRefusal)
             {
                 return settingRefusal;
             }
 
-            team.SyncTeamWithTeamSettings(teamSettingDto);
+            teamOnItsConnection.SyncTeamWithTeamSettings(teamSettingDto);
 
             if (await unitItemTypes.Validate(team, cancellationToken) is { } refused)
             {
                 return this.ItemTypeNotOnLevel(UnitRefusals.TeamItemTypeNotOnLevel, refused);
             }
 
-            var workItemService = workTrackingConnectorFactory.GetWorkTrackingConnector(team.WorkTrackingSystemConnection.WorkTrackingSystem);
+            var workItemService = workTrackingConnectorFactory.GetWorkTrackingConnector(workTrackingSystem.WorkTrackingSystem);
 
-            var validationResult = await workItemService.ValidateTeamSettings(new TeamOnItsConnection(team, workTrackingSystem));
+            var validationResult = await workItemService.ValidateTeamSettings(teamOnItsConnection);
             if (!validationResult.IsValid)
             {
                 return BadRequest(validationResult);

@@ -60,6 +60,7 @@ namespace Lighthouse.Backend.Tests.API
 
             portfolioRepoMock = new Mock<IPortfolioRepository>();
             connectionReaderMock = new Mock<IConnectionReader>();
+            connectionReaderMock.Setup(x => x.Find(It.IsAny<int>())).Returns((int id) => new WorkTrackingSystemConnection { Id = id });
             terminologyServiceMock = new Mock<ITerminologyService>();
             unitReaderMock = new Mock<IUnitReader>();
             unitReaderMock.Setup(x => x.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.None);
@@ -181,7 +182,7 @@ namespace Lighthouse.Backend.Tests.API
                 WorkItemTypes = ["Bug", "Feature"],
                 DataRetrievalValue = "SELECT * FROM WorkItems",
                 DefaultAmountOfWorkItemsPerFeature = 5,
-                WorkTrackingSystemConnectionId = 101
+                StoredOn = new WorkTrackingSystemConnection { Id = 101 },
             };
 
             portfolioRepoMock.Setup(x => x.OneWithoutForecasts(12)).Returns(portfolio);
@@ -214,7 +215,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var visibleTeam = new Team { Id = 1, Name = "Visible Team" };
             var hiddenTeam = new Team { Id = 2, Name = "Hidden Team" };
-            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeam = hiddenTeam, OwningTeamId = hiddenTeam.Id };
+            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeam = hiddenTeam, OwningTeamId = hiddenTeam.Id, StoredOn = new WorkTrackingSystemConnection() };
             Hold(portfolio, new Feature(visibleTeam, 3));
             Hold(portfolio, new Feature(hiddenTeam, 5));
 
@@ -241,7 +242,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdatePortfolio_OwningTeamTheCallerCannotRead_KeepsTheOwner()
         {
             var owner = new Team { Id = 2, Name = "Hidden Owner" };
-            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeam = owner, OwningTeamId = owner.Id };
+            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeam = owner, OwningTeamId = owner.Id, StoredOn = new WorkTrackingSystemConnection() };
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: []);
             var subject = CreateSubject();
 
@@ -261,11 +262,11 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdatePortfolio_StoredOwnerNotLoadedAndUnreadable_KeepsTheOwner()
         {
             var owner = new Team { Id = 2, Name = "Hidden Owner" };
-            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeamId = owner.Id };
+            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeamId = owner.Id, StoredOn = new WorkTrackingSystemConnection() };
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: []);
             var subject = CreateSubject();
 
-            var settings = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
+            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
             await subject.UpdatePortfolio(42, settings);
 
             using (Assert.EnterMultipleScope())
@@ -279,11 +280,11 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdatePortfolio_StoredOwnerNotLoadedAndReadable_SavingNoOwnerClearsIt()
         {
             var owner = new Team { Id = 2, Name = "Owner" };
-            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeamId = owner.Id };
+            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeamId = owner.Id, StoredOn = new WorkTrackingSystemConnection() };
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: [owner.Id]);
             var subject = CreateSubject();
 
-            var settings = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
+            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
             await subject.UpdatePortfolio(42, settings);
 
             using (Assert.EnterMultipleScope())
@@ -297,7 +298,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdatePortfolio_OwningTeamTheCallerCanRead_SavingNoOwnerClearsIt()
         {
             var owner = new Team { Id = 2, Name = "Owner" };
-            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeam = owner, OwningTeamId = owner.Id };
+            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeam = owner, OwningTeamId = owner.Id, StoredOn = new WorkTrackingSystemConnection() };
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: [owner.Id]);
             var subject = CreateSubject();
 
@@ -314,7 +315,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var owner = new Team { Id = 2, Name = "Owner" };
             var newOwner = new Team { Id = 3, Name = "New Owner" };
-            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeam = owner, OwningTeamId = owner.Id };
+            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeam = owner, OwningTeamId = owner.Id, StoredOn = new WorkTrackingSystemConnection() };
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: [owner.Id, newOwner.Id]);
             unitReaderMock.Setup(x => x.FindTeam(newOwner.Id)).Returns(newOwner);
             var subject = CreateSubject();
@@ -331,7 +332,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdatePortfolio_WithRbacOff_SavingNoOwnerClearsIt()
         {
             var owner = new Team { Id = 2, Name = "Owner" };
-            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeam = owner, OwningTeamId = owner.Id };
+            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeam = owner, OwningTeamId = owner.Id, StoredOn = new WorkTrackingSystemConnection() };
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: [owner.Id]);
             var subject = CreateSubject();
 
@@ -347,10 +348,10 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdatePortfolio_StoredOwnerUnreadable_TheOwnerKeptCarriesTheOwnersName()
         {
             var owner = new Team { Id = 2, Name = "Hidden Owner" };
-            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeamId = owner.Id };
+            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeamId = owner.Id, StoredOn = new WorkTrackingSystemConnection() };
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: []);
 
-            var settings = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
+            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
             await CreateSubject().UpdatePortfolio(42, settings);
 
             using (Assert.EnterMultipleScope())
@@ -364,11 +365,11 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdatePortfolio_StoredOwnerUnreadableAndGone_TheOwnerKeptCarriesAnEmptyName()
         {
             var owner = new Team { Id = 2, Name = "Gone Owner" };
-            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeamId = owner.Id };
+            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeamId = owner.Id, StoredOn = new WorkTrackingSystemConnection() };
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: []);
             unitReaderMock.Setup(x => x.FindTeam(owner.Id)).Returns((Team?)null);
 
-            var settings = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
+            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
             await CreateSubject().UpdatePortfolio(42, settings);
 
             using (Assert.EnterMultipleScope())
@@ -381,7 +382,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdatePortfolio_SettingsCarryAConcurrencyToken_AppliesItToTheStoredPortfolio()
         {
-            var portfolio = new Portfolio { Id = 42, Name = "Portfolio" };
+            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(x => x.FindPortfolio(42)).Returns(portfolio);
             var token = Guid.NewGuid();
 
@@ -419,7 +420,8 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdatePortfolio_GivenNewPortfolioSettings_UpdatesPortfolioAsync()
         {
-            var existingPortfolio = new Portfolio { Id = 132 };
+            var existingPortfolio = new Portfolio { Id = 132, StoredOn = new WorkTrackingSystemConnection() };
+            connectionReaderMock.Setup(x => x.Find(202)).Returns(new WorkTrackingSystemConnection { Id = 202, AdditionalFieldDefinitions = { new AdditionalFieldDefinition { Id = 1 }, new AdditionalFieldDefinition { Id = 2 } } });
             var existingTeam = new Team { Id = 42, Name = "My Team" };
 
             unitReaderMock.Setup(x => x.FindPortfolio(132)).Returns(existingPortfolio);
@@ -531,7 +533,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdatePortfolio_ValidBaseline_ReturnsOk()
         {
-            var existingPortfolio = new Portfolio { Id = 132 };
+            var existingPortfolio = new Portfolio { Id = 132, StoredOn = new WorkTrackingSystemConnection() };
             var existingTeam = new Team { Id = 42, Name = "My Team" };
 
             unitReaderMock.Setup(x => x.FindPortfolio(132)).Returns(existingPortfolio);
@@ -590,7 +592,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdatePortfolio_OfAStoredPortfolio_StagesTheRequestedSizeGuessForThatPortfolio()
         {
-            unitReaderMock.Setup(x => x.FindPortfolio(132)).Returns(new Portfolio { Id = 132 });
+            unitReaderMock.Setup(x => x.FindPortfolio(132)).Returns(new Portfolio { Id = 132, StoredOn = new WorkTrackingSystemConnection() });
             var storeMock = new Mock<IDefaultSizeGuessStore>();
             defaultSizeGuessStore = storeMock.Object;
             var request = new PortfolioSettingDto
@@ -673,7 +675,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdatePortfolio_NamingAParentOverrideSourceThisVersionDoesNotKnow_IsRefusedNamingTheSourcesItKnows()
         {
-            unitReaderMock.Setup(x => x.FindPortfolio(1)).Returns(new Portfolio { Id = 1 });
+            unitReaderMock.Setup(x => x.FindPortfolio(1)).Returns(new Portfolio { Id = 1, StoredOn = new WorkTrackingSystemConnection() });
             var dto = new PortfolioSettingDto { Id = 1, DoneItemsCutoffDays = 180, ParentOverrideSource = (SettingSource)7 };
 
             var result = await CreateSubject().AnsweringWithProblemDetails().UpdatePortfolio(1, dto);
@@ -725,7 +727,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdatePortfolio_NamingAParentOverrideSourceThisVersionDoesNotKnow_IsRefusedInTheWordsThisInstanceUses()
         {
             GivenThisInstanceCalls("Squad", "Squads", "Program", "Programs");
-            unitReaderMock.Setup(x => x.FindPortfolio(1)).Returns(new Portfolio { Id = 1 });
+            unitReaderMock.Setup(x => x.FindPortfolio(1)).Returns(new Portfolio { Id = 1, StoredOn = new WorkTrackingSystemConnection() });
             var dto = new PortfolioSettingDto { Id = 1, DoneItemsCutoffDays = 180, ParentOverrideSource = (SettingSource)7 };
 
             var result = await CreateSubject().AnsweringWithProblemDetails().UpdatePortfolio(1, dto);
@@ -759,7 +761,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdatePortfolio_NamingADependencyFieldSourceThisVersionDoesNotKnow_IsRefusedInTheWordsThisInstanceUses()
         {
             GivenThisInstanceCalls("Squad", "Squads", "Program", "Programs");
-            unitReaderMock.Setup(x => x.FindPortfolio(1)).Returns(new Portfolio { Id = 1 });
+            unitReaderMock.Setup(x => x.FindPortfolio(1)).Returns(new Portfolio { Id = 1, StoredOn = new WorkTrackingSystemConnection() });
             var dto = new PortfolioSettingDto { Id = 1, DoneItemsCutoffDays = 180, DependencyFieldSource = (SettingSource)7 };
 
             var result = await CreateSubject().AnsweringWithProblemDetails().UpdatePortfolio(1, dto);
@@ -830,7 +832,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdatePortfolio_NamingASizeEstimateFieldSourceThisVersionDoesNotKnow_IsRefused()
         {
-            unitReaderMock.Setup(x => x.FindPortfolio(1)).Returns(new Portfolio { Id = 1 });
+            unitReaderMock.Setup(x => x.FindPortfolio(1)).Returns(new Portfolio { Id = 1, StoredOn = new WorkTrackingSystemConnection() });
             var dto = new PortfolioSettingDto { Id = 1, DoneItemsCutoffDays = 180, SizeEstimateSource = (SettingSource)7 };
 
             var result = await CreateSubject().AnsweringWithProblemDetails().UpdatePortfolio(1, dto);
@@ -860,7 +862,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdatePortfolio_NamingAFeatureOwnerFieldSourceThisVersionDoesNotKnow_IsRefused()
         {
-            unitReaderMock.Setup(x => x.FindPortfolio(1)).Returns(new Portfolio { Id = 1 });
+            unitReaderMock.Setup(x => x.FindPortfolio(1)).Returns(new Portfolio { Id = 1, StoredOn = new WorkTrackingSystemConnection() });
             var dto = new PortfolioSettingDto { Id = 1, DoneItemsCutoffDays = 180, FeatureOwnerSource = (SettingSource)7 };
 
             var result = await CreateSubject().AnsweringWithProblemDetails().UpdatePortfolio(1, dto);
@@ -925,7 +927,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task GetPortfolioSettings_NamesTheBlockedRuleSetThePortfolioIsEffectivelyUnder()
         {
-            var portfolio = new Portfolio { Id = 12, Name = "Portfolio" };
+            var portfolio = new Portfolio { Id = 12, Name = "Portfolio", StoredOn = new WorkTrackingSystemConnection() };
             portfolioRepoMock.Setup(x => x.OneWithoutForecasts(12)).Returns(portfolio);
             blockedItemServiceMock.Setup(x => x.GetEffectiveRuleSetJson(portfolio, portfolio.WorkTrackingSystemConnection)).Returns("{\"effective\":true}");
 
@@ -941,7 +943,7 @@ namespace Lighthouse.Backend.Tests.API
             using var aborted = new CancellationTokenSource();
             var involved = new Team { Id = 1, Name = "Involved" };
             var owning = new Team { Id = 2, Name = "Owning" };
-            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeam = owning, OwningTeamId = owning.Id };
+            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeam = owning, OwningTeamId = owning.Id, StoredOn = new WorkTrackingSystemConnection() };
             Hold(portfolio, new Feature(involved, 3));
             portfolioRepoMock.Setup(x => x.OneWithoutForecasts(42)).Returns(portfolio);
             var asked = new List<int>();
@@ -1067,6 +1069,7 @@ namespace Lighthouse.Backend.Tests.API
             return new PortfolioController(
                 portfolioRepoMock.Object,
                 unitReaderMock.Object,
+                connectionReaderMock.Object,
                 unitStoreMock.Object,
                 unitSettingsMock.Object,
                 rbacAdministrationServiceMock.Object,

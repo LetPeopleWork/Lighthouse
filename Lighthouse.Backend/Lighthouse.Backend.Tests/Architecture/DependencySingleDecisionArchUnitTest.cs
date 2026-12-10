@@ -199,8 +199,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             // They answer the old members for the list, and keep the two in step.
             typeof(WorkTrackingSystemOptionsOwner).FullName!,
-            typeof(Team).FullName!,
-            typeof(Portfolio).FullName!,
+            typeof(UnitOnItsConnection).FullName!,
+            typeof(TeamOnItsConnection).FullName!,
+            typeof(PortfolioOnItsConnection).FullName!,
         ];
 
         private static readonly (Type DeclaredOn, string Member)[] TheOldParentMembers =
@@ -209,9 +210,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             (typeof(WorkTrackingSystemConnection), nameof(WorkTrackingSystemConnection.ParentOverrideForTeams)),
             (typeof(WorkTrackingSystemConnection), nameof(WorkTrackingSystemConnection.ParentOverrideForPortfolios)),
 
-            // The effective value is the road from a connector to those columns, on the owner and on the interface it reads the owner through.
-            (typeof(WorkTrackingSystemOptionsOwner), nameof(WorkTrackingSystemOptionsOwner.ParentOverrideAdditionalFieldDefinitionId)),
-            (typeof(IWorkItemQueryOwner), nameof(IWorkItemQueryOwner.ParentOverrideAdditionalFieldDefinitionId)),
+            // The effective value is the road from a connector to those columns, on the pair it is handed.
+            (typeof(UnitOnItsConnection), nameof(UnitOnItsConnection.ParentOverrideAdditionalFieldDefinitionId)),
         ];
 
         // The generic repository is named whole: the reading splits IRepository<Feature> into its two halves,

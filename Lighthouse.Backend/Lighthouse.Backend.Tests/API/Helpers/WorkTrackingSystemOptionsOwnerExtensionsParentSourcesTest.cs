@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         {
             var save = new TeamSettingDto { ParentSources = TheListItRead(), ParentOverrideSource = SettingSource.Own };
 
-            var outcome = AnOwnerHoldingTheList().ParentSourcesOwnedOnceTaken(save);
+            var outcome = AnOwnerHoldingTheList().OnAConnectionWithoutDefaults().ParentSourcesOwnedOnceTaken(save);
 
             Assert.That(outcome?.List?.ToStoredText(), Is.EqualTo(Held.ToStoredText()));
         }
@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         {
             var save = new TeamSettingDto { ParentSources = AnotherList() };
 
-            var outcome = AnOwnerHoldingTheList().ParentSourcesOwnedOnceTaken(save);
+            var outcome = AnOwnerHoldingTheList().OnAConnectionWithoutDefaults().ParentSourcesOwnedOnceTaken(save);
 
             Assert.That(outcome?.List?.ToStoredText(), Is.EqualTo(ParentSources.OnlyTheTrackersOwnParent.ToStoredText()));
         }
@@ -47,7 +47,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         {
             var save = new TeamSettingDto { ParentSources = TheListItRead() };
 
-            Assert.That(AnOwnerHoldingTheList().ParentSourcesOwnedOnceTaken(save), Is.Null);
+            Assert.That(AnOwnerHoldingTheList().OnAConnectionWithoutDefaults().ParentSourcesOwnedOnceTaken(save), Is.Null);
         }
 
         [Test]
@@ -63,8 +63,8 @@ namespace Lighthouse.Backend.Tests.API.Helpers
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(owner.ParentSourcesOwnedOnceTaken(save), Is.Null);
-                Assert.That(owner.ParentOverrideFieldAsSent(save), Is.EqualTo(AnotherField));
+                Assert.That(owner.OnAConnectionWithoutDefaults().ParentSourcesOwnedOnceTaken(save), Is.Null);
+                Assert.That(owner.OnAConnectionWithoutDefaults().ParentOverrideFieldAsSent(save), Is.EqualTo(AnotherField));
             }
         }
 
@@ -73,7 +73,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         {
             var save = new TeamSettingDto { ParentSources = AnotherList(), ParentOverrideAdditionalFieldDefinitionId = AnotherField };
 
-            Assert.That(AnOwnerHoldingTheList().ParentOverrideFieldAsSent(save), Is.Null);
+            Assert.That(AnOwnerHoldingTheList().OnAConnectionWithoutDefaults().ParentOverrideFieldAsSent(save), Is.Null);
         }
 
         [Test]
@@ -81,7 +81,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         {
             var save = new TeamSettingDto { ParentOverrideAdditionalFieldDefinitionId = AnotherField };
 
-            Assert.That(AnOwnerHoldingTheList().ParentOverrideFieldAsSent(save), Is.EqualTo(AnotherField));
+            Assert.That(AnOwnerHoldingTheList().OnAConnectionWithoutDefaults().ParentOverrideFieldAsSent(save), Is.EqualTo(AnotherField));
         }
     }
 }

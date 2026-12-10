@@ -19,7 +19,7 @@ namespace Lighthouse.Backend.API.Helpers
 
         private const string NothingWasSaved = "Nothing was saved.";
 
-        public ObjectResult? RefusalOf(ControllerBase controller, SettingsOwnerKind kind, WorkTrackingSystemOptionsOwner? owner, WorkTrackingSystemConnection? ownerConnection, SettingsOwnerDtoBase setting)
+        public ObjectResult? RefusalOf(ControllerBase controller, SettingsOwnerKind kind, UnitOnItsConnection? owner, WorkTrackingSystemConnection? ownerConnection, SettingsOwnerDtoBase setting)
         {
             var sourced = SourcedSettingsSentFor(owner, setting, TheTermsThisInstanceUses());
 
@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.API.Helpers
 
         // What each owner would hold is worked out only once every sent source is known, since reading a
         // setting under a source this version does not know has no answer.
-        private static List<SourcedSetting> SourcedSettingsSentFor(WorkTrackingSystemOptionsOwner? owner, SettingsOwnerDtoBase setting, OwnerTerms terms)
+        private static List<SourcedSetting> SourcedSettingsSentFor(UnitOnItsConnection? owner, SettingsOwnerDtoBase setting, OwnerTerms terms)
         {
             var sourced = new List<SourcedSetting>
             {
@@ -77,7 +77,7 @@ namespace Lighthouse.Backend.API.Helpers
 
             if (setting is PortfolioSettingDto portfolioSetting)
             {
-                var portfolio = owner as Portfolio;
+                var portfolio = owner as PortfolioOnItsConnection;
                 sourced.Add(new("Dependency Field", portfolioSetting.DependencyFieldSource,
                     () => [portfolio?.DependencyFieldOwnedOnceTaken(portfolioSetting.DependencyFieldSource, portfolioSetting.DependencyOverrideAdditionalFieldDefinitionId)]));
                 sourced.Add(new("Size Estimate Field", portfolioSetting.SizeEstimateSource,
@@ -89,7 +89,7 @@ namespace Lighthouse.Backend.API.Helpers
             return sourced;
         }
 
-        private static IEnumerable<int?> ParentFieldsOwnedOnceTaken(WorkTrackingSystemOptionsOwner? owner, SettingsOwnerDtoBase setting)
+        private static IEnumerable<int?> ParentFieldsOwnedOnceTaken(UnitOnItsConnection? owner, SettingsOwnerDtoBase setting)
             => owner?.ParentSourcesOwnedOnceTaken(setting)?.List is { } list
                 ? [.. list.AdditionalFieldIds()]
                 : [owner?.ParentOverrideOwnedOnceTaken(setting.ParentOverrideSource, owner.ParentOverrideFieldAsSent(setting))];

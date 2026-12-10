@@ -153,7 +153,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             public async Task IsRefreshed()
             {
-                portfolio.SyncWithPortfolioSettings(
+                portfolio.OnItsConnection().SyncWithPortfolioSettings(
                     JsonSerializer.Deserialize<PortfolioSettingDto>(settings.ToJsonString(), AsTheRouteReadsIt)!,
                     Mock.Of<IUnitReader>());
 

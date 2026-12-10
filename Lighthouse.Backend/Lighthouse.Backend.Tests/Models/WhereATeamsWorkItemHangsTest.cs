@@ -80,7 +80,7 @@ namespace Lighthouse.Backend.Tests.Models
         /// <summary>Reads each entry of the Team's effective list the way a connector does, then lets the first place with a parent win.</summary>
         private static string WhereTheItemHangs(Team team)
         {
-            var readings = ParentReadings.Of([.. team.TheEffectiveParentSources().Entries.Select(entry => new ParentReadingAt(entry, WhatItHoldsAt(entry)))]);
+            var readings = ParentReadings.Of([.. team.OnItsConnection().TheEffectiveParentSources().Entries.Select(entry => new ParentReadingAt(entry, WhatItHoldsAt(entry)))]);
             var item = new WorkItemBase { ParentReferenceId = string.Empty };
 
             ParentSourceSelector.HangUnder(item, readings, ParentSourceSelector.Choose(readings, new StoredFeatures(new Dictionary<string, DateTime?>()), ParentNarrowing.Narrow));

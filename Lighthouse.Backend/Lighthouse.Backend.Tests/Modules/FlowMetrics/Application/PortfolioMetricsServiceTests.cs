@@ -1173,7 +1173,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             portfolio.OwningEstimationField(null);
 
-            var result = subject.GetFeatureSizeEstimationData(portfolio, TestToday.FrozenNow.UtcDateTime.AddDays(-30), TestToday.FrozenNow.UtcDateTime);
+            var result = subject.GetFeatureSizeEstimationData(portfolio.OnAConnectionWithoutDefaults(), TestToday.FrozenNow.UtcDateTime.AddDays(-30), TestToday.FrozenNow.UtcDateTime);
 
             using (Assert.EnterMultipleScope())
             {
@@ -1188,7 +1188,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             portfolio.OwningEstimationField(42);
             features.Clear();
 
-            var result = subject.GetFeatureSizeEstimationData(portfolio, TestToday.FrozenNow.UtcDateTime.AddDays(-30), TestToday.FrozenNow.UtcDateTime);
+            var result = subject.GetFeatureSizeEstimationData(portfolio.OnAConnectionWithoutDefaults(), TestToday.FrozenNow.UtcDateTime.AddDays(-30), TestToday.FrozenNow.UtcDateTime);
 
             using (Assert.EnterMultipleScope())
             {
@@ -1214,7 +1214,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             // Feature 3 is Doing with an estimate
             features[2].AdditionalFieldValues[fieldId] = "3";
 
-            var result = subject.GetFeatureSizeEstimationData(portfolio, startDate, endDate);
+            var result = subject.GetFeatureSizeEstimationData(portfolio.OnAConnectionWithoutDefaults(), startDate, endDate);
 
             using (Assert.EnterMultipleScope())
             {
@@ -1253,7 +1253,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             // Doing feature with estimate
             features[2].AdditionalFieldValues[fieldId] = "8";
 
-            var result = subject.GetFeatureSizeEstimationData(portfolio, startDate, endDate);
+            var result = subject.GetFeatureSizeEstimationData(portfolio.OnAConnectionWithoutDefaults(), startDate, endDate);
 
             using (Assert.EnterMultipleScope())
             {
@@ -1281,7 +1281,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             features[2].AdditionalFieldValues[fieldId] = "XL";
 
-            var result = subject.GetFeatureSizeEstimationData(portfolio, startDate, endDate);
+            var result = subject.GetFeatureSizeEstimationData(portfolio.OnAConnectionWithoutDefaults(), startDate, endDate);
 
             using (Assert.EnterMultipleScope())
             {
@@ -1319,7 +1319,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             // Feature 3 (Doing): no estimate at all (missing key)
 
-            var result = subject.GetFeatureSizeEstimationData(portfolio, startDate, endDate);
+            var result = subject.GetFeatureSizeEstimationData(portfolio.OnAConnectionWithoutDefaults(), startDate, endDate);
 
             using (Assert.EnterMultipleScope())
             {
@@ -1342,7 +1342,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             features[0].ClosedDate = startDate.AddDays(3);
             features[0].AdditionalFieldValues[fieldId] = "5";
 
-            var result = subject.GetFeatureSizeEstimationData(portfolio, startDate, endDate);
+            var result = subject.GetFeatureSizeEstimationData(portfolio.OnAConnectionWithoutDefaults(), startDate, endDate);
 
             Assert.That(result.EstimationUnit, Is.EqualTo("Story Points"));
         }
@@ -1362,7 +1362,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             features[2].AdditionalFieldValues[fieldId] = "xyz";
 
-            var result = subject.GetFeatureSizeEstimationData(portfolio, startDate, endDate);
+            var result = subject.GetFeatureSizeEstimationData(portfolio.OnAConnectionWithoutDefaults(), startDate, endDate);
 
             using (Assert.EnterMultipleScope())
             {
@@ -1383,7 +1383,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             features[0].ClosedDate = startDate.AddDays(3);
             features[0].AdditionalFieldValues[fieldId] = "3.5";
 
-            var result = subject.GetFeatureSizeEstimationData(portfolio, startDate, endDate);
+            var result = subject.GetFeatureSizeEstimationData(portfolio.OnAConnectionWithoutDefaults(), startDate, endDate);
 
             Assert.That(result.FeatureEstimations[0].EstimationNumericValue, Is.EqualTo(3.5));
         }
@@ -1404,7 +1404,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             features[1].ClosedDate = startDate.AddDays(7);
             features[1].AdditionalFieldValues[fieldId] = "5";
 
-            var result = subject.GetFeatureSizeEstimationData(portfolio, startDate, endDate);
+            var result = subject.GetFeatureSizeEstimationData(portfolio.OnAConnectionWithoutDefaults(), startDate, endDate);
 
             using (Assert.EnterMultipleScope())
             {

@@ -6,6 +6,7 @@ pass 1 accepted by the maintainer, and the upgrade rule for values naming a dele
 **Decider**: Morgan (Solution Architect); D9–D11, D16, D18 and G-R1 (b) are the maintainer's (DISCUSS, 2026-10-16)
 **Relationship to prior ADRs**: follows ADR-167's "nullable columns behind a paired mutator" over an owned type;
 keeps ADR-140's fingerprint on the config aggregate; ADR-242 decides how a changed default reaches the queue.
+**Amendment**: Rule 4 amended 2026-12-10 by Story #6384.
 
 ## Context
 
@@ -72,6 +73,13 @@ Facts from the code at `9d7086d77`:
    (`ParentOverrideAdditionalFieldDefinitionId`, `EstimationUnit`, …) becomes read-only and returns the effective value;
    the stored own value moves to a renamed C# property mapped to the **same column**, so no column changes. The rule
    `(source, own, default) → effective` is one pure function in `Models` — the single resolver. Readers keep their code.
+
+   **Amended 2026-12-10 (Story #6384, maintainer).** The unit alone no longer answers. A unit knows its connection by id
+   only, so the answer comes from the unit together with its connection: `TeamOnItsConnection` and
+   `PortfolioOnItsConnection` (`Models`). The unit keeps its own value and the choice, own or inherited; the pair answers
+   with the effective value, and building a pair from a unit and a connection it is not stored on is refused. The rule
+   `(source, own, default) -> effective` stays one pure function. Connectors still do not know that defaults exist. A
+   reader without the connection does not compile, where before it read "no setting".
 5. **Writes go through two mutators per setting** (locked): *follow* and *own(value)*, the setters private, so the
    compiler names every writer. Following clears the stored own value; for Estimation it clears the whole own bundle.
 6. **Applying an incoming setting** (locked, G-R1 (b)): source present → applied as sent (`Own` with `null` is a

@@ -18,7 +18,7 @@ namespace Lighthouse.Backend.API.Helpers
         /// <summary>The settings every Team and Portfolio can follow a connection default for, taken from a save as sent.</summary>
         // Taken before the save moves the owner to another connection, so what the owner read before the request
         // is judged against the connection it was read from.
-        public static void TakeFollowableSettingsAsSent(this WorkTrackingSystemOptionsOwner owner, SettingsOwnerDtoBase settings)
+        public static void TakeFollowableSettingsAsSent(this UnitOnItsConnection owner, SettingsOwnerDtoBase settings)
         {
             TakeParentSourcesAsSent(owner, settings);
             owner.TakeEstimationAsSent(settings.EstimationSource, settings.EstimationAsSent());
@@ -29,27 +29,27 @@ namespace Lighthouse.Backend.API.Helpers
         /// the save sends no list, follows, edits the old field instead, or sends no source and only echoes the
         /// list the owner already reads.
         /// </summary>
-        public static ParentSourcesOutcome? ParentSourcesOwnedOnceTaken(this WorkTrackingSystemOptionsOwner owner, SettingsOwnerDtoBase settings)
+        public static ParentSourcesOutcome? ParentSourcesOwnedOnceTaken(this UnitOnItsConnection owner, SettingsOwnerDtoBase settings)
             => settings.ParentSources is { } sent && !TheOldFieldIsTheEdit(owner, settings) && TheSaveChoosesToOwn(owner, settings.ParentOverrideSource, sent)
                 ? ParentSourceEntryDto.OutcomeOf(sent)
                 : null;
 
         /// <summary>The old single field this save means; a save that sends a list of its own has already said everything.</summary>
-        public static int? ParentOverrideFieldAsSent(this WorkTrackingSystemOptionsOwner owner, SettingsOwnerDtoBase settings)
+        public static int? ParentOverrideFieldAsSent(this UnitOnItsConnection owner, SettingsOwnerDtoBase settings)
             => settings.ParentSources is null || TheOldFieldIsTheEdit(owner, settings) ? settings.ParentOverrideAdditionalFieldDefinitionId : null;
 
-        private static bool TheOldFieldIsTheEdit(WorkTrackingSystemOptionsOwner owner, SettingsOwnerDtoBase settings)
+        private static bool TheOldFieldIsTheEdit(UnitOnItsConnection owner, SettingsOwnerDtoBase settings)
             => settings.ParentOverrideFieldWasSent()
                 && ParentSourceEntryDto.TheOldFieldIsTheEdit(settings.ParentOverrideAdditionalFieldDefinitionId, settings.ParentSources, owner.TheEffectiveParentSources());
 
-        private static bool TheSaveChoosesToOwn(WorkTrackingSystemOptionsOwner owner, SettingSource? sentSource, List<ParentSourceEntryDto?> sent)
+        private static bool TheSaveChoosesToOwn(UnitOnItsConnection owner, SettingSource? sentSource, List<ParentSourceEntryDto?> sent)
             => IncomingSetting.SourceChosen(sentSource, ParentSourceEntryDto.TextOf(sent), sentIsSet: true, ParentSourceEntryDto.TextOf(owner.TheEffectiveParentSources())) == SettingSource.Own;
 
-        private static void TakeParentSourcesAsSent(WorkTrackingSystemOptionsOwner owner, SettingsOwnerDtoBase settings)
+        private static void TakeParentSourcesAsSent(UnitOnItsConnection owner, SettingsOwnerDtoBase settings)
         {
             if (owner.ParentSourcesOwnedOnceTaken(settings)?.List is { } list)
             {
-                owner.OwnParentSources(list);
+                owner.Unit.OwnParentSources(list);
                 return;
             }
 

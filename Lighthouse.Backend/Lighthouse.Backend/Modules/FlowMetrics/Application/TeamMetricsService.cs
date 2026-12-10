@@ -616,14 +616,15 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 .ToList();
         }
 
-        public EstimationVsCycleTimeResponse GetEstimationVsCycleTimeData(Team team, DateTime startDate, DateTime endDate)
+        public EstimationVsCycleTimeResponse GetEstimationVsCycleTimeData(TeamOnItsConnection teamOnItsConnection, DateTime startDate, DateTime endDate)
         {
+            var team = teamOnItsConnection.Team;
             logger.LogDebug("Getting Estimation vs Cycle Time Data for Team {TeamName} between {StartDate} and {EndDate}", team.Name, startDate.Date, endDate.Date);
 
             return GetFromCacheIfExists(team, $"EstimationVsCycleTime_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
                 var closedItems = GetWorkItemsClosedInDateRange(team, startDate, endDate);
-                return BuildEstimationVsCycleTimeResponse(team, closedItems);
+                return BuildEstimationVsCycleTimeResponse(teamOnItsConnection, closedItems);
             }, logger);
         }
 

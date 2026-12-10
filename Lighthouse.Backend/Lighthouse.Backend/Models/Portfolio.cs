@@ -22,11 +22,7 @@ namespace Lighthouse.Backend.Models
 
         public Team? OwningTeam { get; set; }
 
-        /// <summary>The Additional Field a Feature's owning Team is read from, as this Portfolio answers it.</summary>
-        [NotMapped]
-        public int? FeatureOwnerAdditionalFieldDefinitionId => FeatureOwnerField.ReadWith(FeatureOwnerFieldConnectionDefault);
-
-        [Column(nameof(FeatureOwnerAdditionalFieldDefinitionId))]
+        [Column("FeatureOwnerAdditionalFieldDefinitionId")]
         public int? OwnFeatureOwnerAdditionalFieldDefinitionId { get; private set; }
 
         private SettingSource storedFeatureOwnerFieldSource = SettingSource.ConnectionDefault;
@@ -37,15 +33,7 @@ namespace Lighthouse.Backend.Models
         [NotMapped]
         public bool FollowsFeatureOwnerFieldDefault => FeatureOwnerField.FollowsTheDefault;
 
-        /// <summary>The field the connection's default names, shown whichever source the Portfolio chose.</summary>
-        [NotMapped]
-        public string? FeatureOwnerFieldDefaultName => WorkTrackingSystemConnection?.DisplayNameOfField(FeatureOwnerFieldConnectionDefault);
-
-        /// <summary>The Additional Field the connectors read a Feature's estimated size from, as this Portfolio answers it.</summary>
-        [NotMapped]
-        public int? SizeEstimateAdditionalFieldDefinitionId => SizeEstimateField.ReadWith(SizeEstimateFieldConnectionDefault);
-
-        [Column(nameof(SizeEstimateAdditionalFieldDefinitionId))]
+        [Column("SizeEstimateAdditionalFieldDefinitionId")]
         public int? OwnSizeEstimateAdditionalFieldDefinitionId { get; private set; }
 
         private SettingSource storedSizeEstimateFieldSource = SettingSource.ConnectionDefault;
@@ -56,19 +44,8 @@ namespace Lighthouse.Backend.Models
         [NotMapped]
         public bool FollowsSizeEstimateFieldDefault => SizeEstimateField.FollowsTheDefault;
 
-        /// <summary>The field the connection's default names, shown whichever source the Portfolio chose.</summary>
-        [NotMapped]
-        public string? SizeEstimateFieldDefaultName => WorkTrackingSystemConnection?.DisplayNameOfField(SizeEstimateFieldConnectionDefault);
-
-        /// <summary>
-        /// The Additional Field (or link type) the connectors read a Feature's dependencies from, as this Portfolio
-        /// answers it: its own choice, or the connection's default while it follows. Null means the tracker's own link.
-        /// </summary>
-        [NotMapped]
-        public int? DependencyOverrideAdditionalFieldDefinitionId => DependencyField.ReadWith(DependencyFieldConnectionDefault);
-
         // The column keeps its old name so that renaming what the code reads costs no schema change.
-        [Column(nameof(DependencyOverrideAdditionalFieldDefinitionId))]
+        [Column("DependencyOverrideAdditionalFieldDefinitionId")]
         public int? OwnDependencyOverrideAdditionalFieldDefinitionId { get; private set; }
 
         private SettingSource storedDependencyFieldSource = SettingSource.ConnectionDefault;
@@ -78,10 +55,6 @@ namespace Lighthouse.Backend.Models
 
         [NotMapped]
         public bool FollowsDependencyFieldDefault => DependencyField.FollowsTheDefault;
-
-        /// <summary>The field or link the connection's default names, shown whichever source the Portfolio chose.</summary>
-        [NotMapped]
-        public string? DependencyFieldDefaultName => WorkTrackingSystemConnection?.DisplayNameOfField(DependencyFieldConnectionDefault);
 
         public bool IgnoreDependencies { get; set; }
 
@@ -108,12 +81,6 @@ namespace Lighthouse.Backend.Models
         /// </summary>
         public string? ForecastInputFingerprint { get; set; }
 
-        protected override int? ParentOverrideConnectionDefault => WorkTrackingSystemConnection?.ParentOverrideForPortfolios;
-
-        protected override ParentSources? ParentSourcesConnectionDefault => WorkTrackingSystemConnection?.ParentSourcesForPortfolios;
-
-        protected override EstimationBundle EstimationConnectionDefault => WorkTrackingSystemConnection?.EstimationForPortfolios ?? EstimationBundle.None;
-
         public override bool FollowsConnectionDefault(ConnectionDefaultSetting setting) => setting switch
         {
             ConnectionDefaultSetting.ParentOverrideForPortfolios => FollowsParentOverrideDefault,
@@ -124,19 +91,23 @@ namespace Lighthouse.Backend.Models
             _ => false,
         };
 
+        /// <summary>What this Portfolio reads when its connection holds the given default: its own choice, or the default while it follows.</summary>
+        public int? DependencyFieldWith(int? connectionDefault) => DependencyField.ReadWith(connectionDefault);
+
         public void FollowDependencyFieldDefault() => DependencyField = StoredSetting.FollowingTheDefault;
 
         /// <param name="additionalFieldDefinitionId">Null is a deliberate None: the tracker's own link, whatever the default says.</param>
         public void OwnDependencyField(int? additionalFieldDefinitionId) => DependencyField = StoredSetting.Owning(additionalFieldDefinitionId);
 
         /// <summary>The field this Portfolio would hold as its own once the sent setting is taken; null when it would follow, or choose None.</summary>
-        public int? DependencyFieldOwnedOnceTaken(SettingSource? sentSource, int? sentField)
-            => DependencyField.OwnedOnceTaking(sentSource, sentField, DependencyFieldConnectionDefault);
+        public int? DependencyFieldOwnedOnceTaken(SettingSource? sentSource, int? sentField, int? connectionDefault)
+            => DependencyField.OwnedOnceTaking(sentSource, sentField, connectionDefault);
 
-        public void TakeDependencyFieldAsSent(SettingSource? sentSource, int? sentField)
-            => DependencyField = DependencyField.Taking(sentSource, sentField, DependencyFieldConnectionDefault);
+        public void TakeDependencyFieldAsSent(SettingSource? sentSource, int? sentField, int? connectionDefault)
+            => DependencyField = DependencyField.Taking(sentSource, sentField, connectionDefault);
 
-        private int? DependencyFieldConnectionDefault => WorkTrackingSystemConnection?.DependencyFieldForPortfolios;
+        /// <summary>What this Portfolio reads when its connection holds the given default: its own choice, or the default while it follows.</summary>
+        public int? SizeEstimateFieldWith(int? connectionDefault) => SizeEstimateField.ReadWith(connectionDefault);
 
         public void FollowSizeEstimateFieldDefault() => SizeEstimateField = StoredSetting.FollowingTheDefault;
 
@@ -144,13 +115,14 @@ namespace Lighthouse.Backend.Models
         public void OwnSizeEstimateField(int? additionalFieldDefinitionId) => SizeEstimateField = StoredSetting.Owning(additionalFieldDefinitionId);
 
         /// <summary>The field this Portfolio would hold as its own once the sent setting is taken; null when it would follow, or choose None.</summary>
-        public int? SizeEstimateFieldOwnedOnceTaken(SettingSource? sentSource, int? sentField)
-            => SizeEstimateField.OwnedOnceTaking(sentSource, sentField, SizeEstimateFieldConnectionDefault);
+        public int? SizeEstimateFieldOwnedOnceTaken(SettingSource? sentSource, int? sentField, int? connectionDefault)
+            => SizeEstimateField.OwnedOnceTaking(sentSource, sentField, connectionDefault);
 
-        public void TakeSizeEstimateFieldAsSent(SettingSource? sentSource, int? sentField)
-            => SizeEstimateField = SizeEstimateField.Taking(sentSource, sentField, SizeEstimateFieldConnectionDefault);
+        public void TakeSizeEstimateFieldAsSent(SettingSource? sentSource, int? sentField, int? connectionDefault)
+            => SizeEstimateField = SizeEstimateField.Taking(sentSource, sentField, connectionDefault);
 
-        private int? SizeEstimateFieldConnectionDefault => WorkTrackingSystemConnection?.SizeEstimateFieldForPortfolios;
+        /// <summary>What this Portfolio reads when its connection holds the given default: its own choice, or the default while it follows.</summary>
+        public int? FeatureOwnerFieldWith(int? connectionDefault) => FeatureOwnerField.ReadWith(connectionDefault);
 
         public void FollowFeatureOwnerFieldDefault() => FeatureOwnerField = StoredSetting.FollowingTheDefault;
 
@@ -158,13 +130,11 @@ namespace Lighthouse.Backend.Models
         public void OwnFeatureOwnerField(int? additionalFieldDefinitionId) => FeatureOwnerField = StoredSetting.Owning(additionalFieldDefinitionId);
 
         /// <summary>The field this Portfolio would hold as its own once the sent setting is taken; null when it would follow, or choose None.</summary>
-        public int? FeatureOwnerFieldOwnedOnceTaken(SettingSource? sentSource, int? sentField)
-            => FeatureOwnerField.OwnedOnceTaking(sentSource, sentField, FeatureOwnerFieldConnectionDefault);
+        public int? FeatureOwnerFieldOwnedOnceTaken(SettingSource? sentSource, int? sentField, int? connectionDefault)
+            => FeatureOwnerField.OwnedOnceTaking(sentSource, sentField, connectionDefault);
 
-        public void TakeFeatureOwnerFieldAsSent(SettingSource? sentSource, int? sentField)
-            => FeatureOwnerField = FeatureOwnerField.Taking(sentSource, sentField, FeatureOwnerFieldConnectionDefault);
-
-        private int? FeatureOwnerFieldConnectionDefault => WorkTrackingSystemConnection?.FeatureOwnerFieldForPortfolios;
+        public void TakeFeatureOwnerFieldAsSent(SettingSource? sentSource, int? sentField, int? connectionDefault)
+            => FeatureOwnerField = FeatureOwnerField.Taking(sentSource, sentField, connectionDefault);
 
         [NotMapped]
         private StoredSetting FeatureOwnerField

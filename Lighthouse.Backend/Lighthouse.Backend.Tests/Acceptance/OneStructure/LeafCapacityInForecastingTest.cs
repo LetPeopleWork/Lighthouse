@@ -548,7 +548,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 var view = await scope.ServiceProvider.GetRequiredService<IUnitSettings>().ReadTeamSettings(team, CancellationToken.None);
                 var capacity = await scope.ServiceProvider.GetRequiredService<ILeafCapacityStore>().ForTeam(UnitId.ForTeam(team), CancellationToken.None);
                 var found = (TeamSettingsView.Found)view;
-                return JsonSerializer.Serialize(found.Team.ToTeamSettingDto(capacity, Today), JsonSerializerOptions.Web);
+                return JsonSerializer.Serialize(found.Team.OnItsConnection().ToTeamSettingDto(capacity, Today), JsonSerializerOptions.Web);
             });
         }
 
@@ -563,7 +563,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             using var scope = harness.NewScope();
             var stored = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(team)!;
-            return JsonSerializer.Serialize(new TeamSettingDto(stored, Today), JsonSerializerOptions.Web);
+            return JsonSerializer.Serialize(new TeamSettingDto(stored.OnItsConnection(), Today), JsonSerializerOptions.Web);
         }
 
         private async Task<string> TheForecastingInputsOfTeam(int team)

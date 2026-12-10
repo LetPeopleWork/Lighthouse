@@ -14,7 +14,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         {
             var team = ATeamWithReadiness();
 
-            team.SyncTeamWithTeamSettings(ASave(new ReadinessSettingDto { MinYes = 2 }));
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(ASave(new ReadinessSettingDto { MinYes = 2 }));
 
             var readiness = team.RefinementSettings?.Readiness;
             using (Assert.EnterMultipleScope())
@@ -31,7 +31,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         {
             var team = ATeamWithReadiness();
 
-            team.SyncTeamWithTeamSettings(ASave(null));
+            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(ASave(null));
 
             var readiness = team.RefinementSettings?.Readiness;
             using (Assert.EnterMultipleScope())

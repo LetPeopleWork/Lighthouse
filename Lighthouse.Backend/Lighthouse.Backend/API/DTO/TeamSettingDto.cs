@@ -9,8 +9,9 @@ namespace Lighthouse.Backend.API.DTO
         {
         }
 
-        public TeamSettingDto(Team team, DateOnly today) : base(team)
+        public TeamSettingDto(TeamOnItsConnection teamOnItsConnection, DateOnly today) : base(teamOnItsConnection)
         {
+            var team = teamOnItsConnection.Team;
             ThroughputHistory = team.ThroughputHistory;
             UseFixedDatesForThroughput = team.UseFixedDatesForThroughput;
 
@@ -23,12 +24,7 @@ namespace Lighthouse.Backend.API.DTO
             ForecastFilterRuleSetJson = team.ForecastFilterRuleSetJson;
             ConcurrencyToken = team.ConcurrencyToken;
             Refinement = team.RefinementSettings is null ? null : new RefinementSettingsDto(team.RefinementSettings);
-
-            if (team.WorkTrackingSystemConnection != null)
-            {
-                DataRetrievalSchema = DataRetrievalSchemaDto.ForTeam(
-                    team.WorkTrackingSystemConnection.WorkTrackingSystem);
-            }
+            DataRetrievalSchema = DataRetrievalSchemaDto.ForTeam(teamOnItsConnection.Connection.WorkTrackingSystem);
         }
 
         [JsonRequired]

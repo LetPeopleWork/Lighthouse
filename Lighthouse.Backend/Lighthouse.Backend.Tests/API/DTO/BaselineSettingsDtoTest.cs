@@ -12,7 +12,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var start = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var team = new Team { ProcessBehaviourChartBaselineStartDate = start };
 
-            var dto = new TeamSettingDto(team, TestToday.Ambient);
+            var dto = new TeamSettingDto(team.OnAConnectionWithoutDefaults(), TestToday.Ambient);
 
             Assert.That(dto.ProcessBehaviourChartBaselineStartDate, Is.EqualTo(start));
         }
@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var end = new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Utc);
             var team = new Team { ProcessBehaviourChartBaselineEndDate = end };
 
-            var dto = new TeamSettingDto(team, TestToday.Ambient);
+            var dto = new TeamSettingDto(team.OnAConnectionWithoutDefaults(), TestToday.Ambient);
 
             Assert.That(dto.ProcessBehaviourChartBaselineEndDate, Is.EqualTo(end));
         }
@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var team = new Team();
 
-            var dto = new TeamSettingDto(team, TestToday.Ambient);
+            var dto = new TeamSettingDto(team.OnAConnectionWithoutDefaults(), TestToday.Ambient);
 
             using (Assert.EnterMultipleScope())
             {
@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var start = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var portfolio = new Portfolio { ProcessBehaviourChartBaselineStartDate = start };
 
-            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None);
+            var dto = new PortfolioSettingDto(portfolio.OnAConnectionWithoutDefaults(), Feature.LeafUnitIdsOf([]), UnitNames.None);
 
             Assert.That(dto.ProcessBehaviourChartBaselineStartDate, Is.EqualTo(start));
         }
@@ -59,7 +59,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var end = new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Utc);
             var portfolio = new Portfolio { ProcessBehaviourChartBaselineEndDate = end };
 
-            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None);
+            var dto = new PortfolioSettingDto(portfolio.OnAConnectionWithoutDefaults(), Feature.LeafUnitIdsOf([]), UnitNames.None);
 
             Assert.That(dto.ProcessBehaviourChartBaselineEndDate, Is.EqualTo(end));
         }
@@ -69,7 +69,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var portfolio = new Portfolio();
 
-            var dto = new PortfolioSettingDto(portfolio, Feature.LeafUnitIdsOf([]), UnitNames.None);
+            var dto = new PortfolioSettingDto(portfolio.OnAConnectionWithoutDefaults(), Feature.LeafUnitIdsOf([]), UnitNames.None);
 
             using (Assert.EnterMultipleScope())
             {
