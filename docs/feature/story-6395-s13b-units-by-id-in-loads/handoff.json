@@ -299,6 +299,40 @@
 "expected": "F455",
 "stimulus": "F454",
 "user_result": "F456"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F463",
+"test": "PortfolioRound_WithChangedInputsOverTwoTeams_AsksForAllTeamsOnceAndForecastsEachTeamsWork",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundReadsTheTeamsOnceTest.cs"
+},
+"expected": "F461",
+"stimulus": "F460",
+"user_result": "F462"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F467",
+"test": "ManualForecast_ForOneTeam_NeverAsksForAllTeamsAndStillRunsItsTrials",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundReadsTheTeamsOnceTest.cs"
+},
+"expected": "F465",
+"stimulus": "F464",
+"user_result": "F466"
 }
 ],
 "S4": [
@@ -455,7 +489,7 @@
 "C": 1,
 "D": 12,
 "E": 5,
-"F": 459,
+"F": 467,
 "K": 6,
 "L": 4,
 "P": 5,
@@ -7104,6 +7138,14 @@
 "F458": "2",
 "F459": "The whole-candidate review found that one forecast round reads every Team, each with its connection, two or three times, because the Teams no longer come with the Features' work",
 "F46": "The other S10 navigation rows of D7 (WorkItem.Team, Feature.Portfolios, Delivery.Portfolio and the rest; Team.WorkItems is already gone, removed by S10 feature A) stay for the data-ownership Story (#6384 feature B); Delivery.Features stays for #6785; physical splits and schema changes are out.",
+"F460": "A forecast round runs over a Portfolio with changed inputs, one Feature and two Teams that both have work",
+"F461": "The round asks for all Teams once, and the Feature still gets a forecast for each of the two Teams",
+"F462": "A forecast round no longer re-reads every Team with its connection, options and field definitions two more times, and its forecasts are the same",
+"F463": "A round that asks for all Teams in the planning step, again when it gathers the throughput and again when it simulates, which asks three times; or a round that asks once but loses a Team and forecasts only one of them",
+"F464": "A manual forecast is asked for one Team and a number of remaining items",
+"F465": "All Teams are never asked for, and the forecast still holds its full number of trials",
+"F466": "A manual forecast for a Team opens no read of every Team of the instance, and its answer is the same",
+"F467": "A manual forecast that reads all Teams once or twice to find the Team it was already handed, or one that never reads them but runs no trials",
 "F47": "Maintainer sees the same for Portfolio.Features: its readers leave, then the navigation disappears and leaves the navigations-into-another-context list.",
 "F48": "The maintainer sees FeatureWork.Team and Feature.Teams gone, their includes dropped, NoPendingModelChangesTest green unmodified on both providers, and both off the navigations-into-another-context list, which fails if a navigation returns.",
 "F49": "FeatureWork no longer navigates to Team; loads drop its includes.",

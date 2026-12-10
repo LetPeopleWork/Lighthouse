@@ -541,6 +541,68 @@ The involved Teams are read once before the Features are sized, so work given du
 ###### Obligations
 
 
+##### Covers
+
+P2
+
+```text
+A forecast round runs over a Portfolio with changed inputs, one Feature and two Teams that both have work
+```
+
+```text
+The round asks for all Teams once, and the Feature still gets a forecast for each of the two Teams
+```
+
+```text
+A forecast round no longer re-reads every Team with its connection, options and field definitions two more times, and its forecasts are the same
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastRoundReadsTheTeamsOnceTest\.cs
+
+PortfolioRound\_WithChangedInputsOverTwoTeams\_AsksForAllTeamsOnceAndForecastsEachTeamsWork
+
+```text
+A round that asks for all Teams in the planning step, again when it gathers the throughput and again when it simulates, which asks three times; or a round that asks once but loses a Team and forecasts only one of them
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A manual forecast is asked for one Team and a number of remaining items
+```
+
+```text
+All Teams are never asked for, and the forecast still holds its full number of trials
+```
+
+```text
+A manual forecast for a Team opens no read of every Team of the instance, and its answer is the same
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastRoundReadsTheTeamsOnceTest\.cs
+
+ManualForecast\_ForOneTeam\_NeverAsksForAllTeamsAndStillRunsItsTrials
+
+```text
+A manual forecast that reads all Teams once or twice to find the Team it was already handed, or one that never reads them but runs no trials
+```
+
+###### Obligations
+
+
 ### S4
 
 ##### Covers

@@ -627,6 +627,60 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A forecast round runs over a Portfolio with changed inputs, one Feature and two Teams that both have work
+</code></pre>
+
+<pre><code>The round asks for all Teams once, and the Feature still gets a forecast for each of the two Teams
+</code></pre>
+
+<pre><code>A forecast round no longer re-reads every Team with its connection, options and field definitions two more times, and its forecasts are the same
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundReadsTheTeamsOnceTest.cs</p>
+
+<p>PortfolioRound_WithChangedInputsOverTwoTeams_AsksForAllTeamsOnceAndForecastsEachTeamsWork</p>
+
+<pre><code>A round that asks for all Teams in the planning step, again when it gathers the throughput and again when it simulates, which asks three times; or a round that asks once but loses a Team and forecasts only one of them
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A manual forecast is asked for one Team and a number of remaining items
+</code></pre>
+
+<pre><code>All Teams are never asked for, and the forecast still holds its full number of trials
+</code></pre>
+
+<pre><code>A manual forecast for a Team opens no read of every Team of the instance, and its answer is the same
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundReadsTheTeamsOnceTest.cs</p>
+
+<p>ManualForecast_ForOneTeam_NeverAsksForAllTeamsAndStillRunsItsTrials</p>
+
+<pre><code>A manual forecast that reads all Teams once or twice to find the Team it was already handed, or one that never reads them but runs no trials
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h3>S4</h3>
 
 <h5>Covers</h5>
