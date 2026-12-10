@@ -10,6 +10,7 @@ using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Application.Dependencies;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies;
@@ -76,7 +77,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             Assert.That(
                 items[InheritingTeamsItem].Estimate,
                 Is.EqualTo(new WorkItemEstimateDto(5, "5", "Story Points")),
-                "Expected the item of the Team that inherits its estimation field to show the connection's field and unit, but it showed another estimate. Someone reading the child items must see the estimate the Team's metrics show: take the Team's estimate from the Team read with its connection.");
+                "Expected the item of the Team that inherits its estimation field to show the connection's field and unit, but it showed another estimate. Someone reading the child items must see the estimate the Team's metrics show: take the Team's estimate from the Team and the connection whose id it stores.");
         }
 
         [Test]
@@ -207,7 +208,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
                 new FakeLighthouseClock(TestToday.FrozenNow),
                 new DependencyDecision(new DependencyHonourPolicy(), Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures())),
                 Mock.Of<IItemForecastReader>(),
-                scope.ServiceProvider.GetRequiredService<IUnitReader>());
+                scope.ServiceProvider.GetRequiredService<IUnitReader>(),
+                scope.ServiceProvider.GetRequiredService<IConnectionReader>());
         }
 
         /// <summary>Counts each statement a context sends that reads from the connection table, by its name in the database.</summary>

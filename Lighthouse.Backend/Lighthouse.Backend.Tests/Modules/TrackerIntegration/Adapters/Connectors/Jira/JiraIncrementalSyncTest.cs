@@ -302,7 +302,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject(jira.Handler);
             var team = CreateTeam();
 
-            Assert.That(subject.SupportsIncrementalSync(team.WorkTrackingSystemConnection), Is.False,
+            Assert.That(subject.SupportsIncrementalSync(team.StoredOn), Is.False,
                 "The port member cannot block on a network round trip, so an undiscovered deployment answers "
                 + "'no' - which downloads everything rather than guessing.");
         }
@@ -312,7 +312,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, team, _) = await AJiraThatHasAlreadyBeenTalkedTo(Cloud);
 
-            Assert.That(subject.SupportsIncrementalSync(team.WorkTrackingSystemConnection), Is.True);
+            Assert.That(subject.SupportsIncrementalSync(team.StoredOn), Is.True);
         }
 
         [Test]
@@ -745,7 +745,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, team, _) = await AJiraThatHasAlreadyBeenTalkedTo(DataCenter);
 
-            Assert.That(subject.SupportsIncrementalSync(team.WorkTrackingSystemConnection), Is.True,
+            Assert.That(subject.SupportsIncrementalSync(team.StoredOn), Is.True,
                 "A real instance answered the question the probe was written for: three back-to-back walks over "
                 + "5056 issues returned the same id set every time, so 'stored minus swept' can be trusted here.");
         }
@@ -1435,7 +1435,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 Name = $"Portfolio {team.Id}",
                 DataRetrievalValue = "project = PROJ",
                 WorkTrackingSystemConnectionId = team.WorkTrackingSystemConnectionId,
-                StoredOn = team.WorkTrackingSystemConnection,
+                StoredOn = team.StoredOn,
             };
 
             portfolio.WorkItemTypes.Clear();

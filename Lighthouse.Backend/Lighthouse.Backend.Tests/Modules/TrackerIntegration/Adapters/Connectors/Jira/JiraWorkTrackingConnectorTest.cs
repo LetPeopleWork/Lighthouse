@@ -108,7 +108,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject();
             var team = CreateTeam("project = LGHTHSDMO AND labels = NoProperParentLink AND issuekey in (LGHTHSDMO-1726)");
 
-            team.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
+            team.StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
             {
                 Id = 1,
                 DisplayName = "Parent Link Override",
@@ -128,7 +128,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = CreateSubject();
             var team = CreateTeam("project = LGHTHSDMO AND labels = NoProperParentLink AND issuekey in (LGHTHSDMO-1726)");
-            team.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
+            team.StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
             {
                 Id = 1,
                 DisplayName = "Parent Link Override",
@@ -160,7 +160,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             portfolio.WorkItemTypes.Clear();
             portfolio.WorkItemTypes.Add("Story");
             
-            portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
+            portfolio.StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
             {
                 Id = 1,
                 DisplayName = "Parent Link Override",
@@ -396,7 +396,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             portfolio.WorkItemTypes.Clear();
             portfolio.WorkItemTypes.Add("Story");
 
-            portfolio.WorkTrackingSystemConnection.Options[0].Value = "https://letpeoplework.atlassian.net/";
+            portfolio.StoredOn.Options[0].Value = "https://letpeoplework.atlassian.net/";
 
             var features = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
             var feature = features.Single(f => f.ReferenceId == "PROJ-18");
@@ -823,7 +823,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
         private static AdditionalFieldDefinition PredefinedFlaggedField(Team team)
         {
-            return team.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Single(field => field.IsPredefined);
+            return team.StoredOn.AdditionalFieldDefinitions.Single(field => field.IsPredefined);
         }
 
         private Team CreateTeam(string query)

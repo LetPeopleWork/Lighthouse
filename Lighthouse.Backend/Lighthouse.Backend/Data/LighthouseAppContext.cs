@@ -527,6 +527,19 @@ namespace Lighthouse.Backend.Data
                 .HasForeignKey(wf => wf.TeamId)
                 .OnDelete(DeleteBehavior.SetNull);
 
+            // A unit keeps the id of its connection alone, so the key and its cascade are stated here: no navigation says them.
+            modelBuilder.Entity<Team>()
+                .HasOne<WorkTrackingSystemConnection>()
+                .WithMany()
+                .HasForeignKey(team => team.WorkTrackingSystemConnectionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Portfolio>()
+                .HasOne<WorkTrackingSystemConnection>()
+                .WithMany()
+                .HasForeignKey(portfolio => portfolio.WorkTrackingSystemConnectionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
             modelBuilder.Entity<WorkTrackingSystemConnection>(entity =>
             {
                 entity.HasMany(e => e.Options)

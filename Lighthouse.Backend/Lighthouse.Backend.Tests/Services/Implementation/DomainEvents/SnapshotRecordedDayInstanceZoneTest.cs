@@ -88,7 +88,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
 
             databaseFileName = $"Bug5567_{Path.GetRandomFileName().Replace(".", string.Empty)}.db";
             options = new DbContextOptionsBuilder<LighthouseAppContext>()
-                .UseSqlite($"DataSource={databaseFileName};Pooling=False")
+                .UseSqlite($"DataSource={databaseFileName};Pooling=False").AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance)
                 .Options;
 
             cryptoServiceMock = new Mock<ICryptoService>();

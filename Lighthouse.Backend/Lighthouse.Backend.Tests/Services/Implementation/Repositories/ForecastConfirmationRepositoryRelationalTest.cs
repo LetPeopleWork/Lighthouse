@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using Lighthouse.Backend.Tests.TestHelpers;
 
 namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 {
@@ -48,7 +49,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             connection = new SqliteConnection("DataSource=:memory:");
             connection.Open();
 
-            options = new DbContextOptionsBuilder<LighthouseAppContext>().UseSqlite(connection).Options;
+            options = new DbContextOptionsBuilder<LighthouseAppContext>().UseSqlite(connection).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance).Options;
 
             using var context = AContext();
             context.Database.EnsureCreated();

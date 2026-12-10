@@ -379,7 +379,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             services.AddLogging();
             services.AddSingleton<ICryptoService, FakeCryptoService>();
             services.AddDbContext<LighthouseAppContext>(options =>
-                options.UseSqlite(connectionString, sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")));
+                options.UseSqlite(connectionString, sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
 
             return services.BuildServiceProvider();
         }
@@ -390,7 +390,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             services.AddLogging();
             services.AddSingleton<ICryptoService, FakeCryptoService>();
             services.AddDbContext<LighthouseAppContext>(options =>
-                options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")));
+                options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
 
             return services.BuildServiceProvider();
         }

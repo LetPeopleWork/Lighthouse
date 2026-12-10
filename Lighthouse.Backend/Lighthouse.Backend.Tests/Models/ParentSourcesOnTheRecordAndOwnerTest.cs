@@ -52,7 +52,7 @@ namespace Lighthouse.Backend.Tests.Models
             var owner = JiraConnectorTestSetup.ATeamOnJiraCloud();
             var follower = JiraConnectorTestSetup.ATeamOnJiraCloud();
             var twin = JiraConnectorTestSetup.ATeamOnJiraCloud();
-            var connection = owner.WorkTrackingSystemConnection;
+            var connection = owner.StoredOn;
             connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 11, DisplayName = "Is caused by", Reference = "is caused by" });
             foreach (var team in new[] { follower, twin })
             {

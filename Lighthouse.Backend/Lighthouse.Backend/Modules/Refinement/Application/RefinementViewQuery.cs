@@ -14,25 +14,24 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
         StageRuleMatcher stageRuleMatcher,
         RefinementNeedCalculator needCalculator) : IRefinementViewQuery
     {
-        public RefinementView? ForTeam(int teamId, string? presentedVoterKey)
+        public RefinementView? ForTeam(Team team, WorkTrackingSystemConnection? connection, string? presentedVoterKey)
         {
-            var team = units.FindTeam(teamId);
-            if (team is null)
-            {
-                return null;
-            }
-
             var voterIdentity = voterIdentityResolver.Kind;
             if (!team.HasRefinementStates)
             {
                 return new RefinementView(false, [], Yardstick.None, voterIdentity, needCalculator.For(team, 0).Need);
             }
 
+            if (connection is null)
+            {
+                return null;
+            }
+
             var workItems = refinementList.For(team);
             var logs = LogsOn(team.Id, workItems);
             var readerKey = voterIdentityResolver.ReaderKeyFrom(presentedVoterKey);
             var readiness = team.RefinementSettings?.Readiness ?? new ReadinessSetting();
-            var stages = stageRuleMatcher.MatchFor(team, team.WorkTrackingSystemConnection, workItems);
+            var stages = stageRuleMatcher.MatchFor(team, connection, workItems);
             var rows = workItems
                 .Select(item => RowFor(item, logs.GetValueOrDefault(item.ReferenceId, []), readerKey, readiness, stages))
                 .ToList();

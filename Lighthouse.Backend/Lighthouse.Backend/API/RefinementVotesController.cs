@@ -5,10 +5,12 @@ using Lighthouse.Backend.Configuration;
 using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Models.Refinement;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Refinement.Application;
 using Lighthouse.Backend.Modules.Access.Application;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 
 namespace Lighthouse.Backend.API
 {
@@ -23,6 +25,8 @@ namespace Lighthouse.Backend.API
     [EnableRateLimiting(RateLimitingConfiguration.RefinementContributionPolicy)]
     public class RefinementVotesController(
         ISizingLogCommands sizingLogCommands,
+        IUnitReader units,
+        IConnectionReader connections,
         IRefinementViewQuery refinementViewQuery,
         VoterIdentityResolver voterIdentityResolver,
         ICurrentUserProfileService currentUserProfileService,
@@ -187,7 +191,7 @@ namespace Lighthouse.Backend.API
 
         private ActionResult<RefinementRowDto> RowAsItNowStands(int teamId, string workItemId, string? voterKey, bool madeReady)
         {
-            var row = refinementViewQuery.ForTeam(teamId, voterKey)?.WorkItems
+            var row = refinementViewQuery.ForStoredTeam(units, connections, teamId, voterKey)?.WorkItems
                 .FirstOrDefault(candidate => string.Equals(candidate.WorkItem.ReferenceId, workItemId, StringComparison.Ordinal));
 
             return row is null ? NotFound() : Ok(new VotedRowDto(row, madeReady));

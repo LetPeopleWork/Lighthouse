@@ -31,9 +31,9 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         public async Task ResolveForecastWriteBackForPortfolio_PercentileBeyondTheHorizon_WritesNothingAndKeepsThePercentileThatHasADay()
         {
             var portfolio = CreatePortfolioWithFeatures();
-            portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
+            portfolio.StoredOn.WriteBackMappingDefinitions.Add(
                 CreateMapping(WriteBackValueSource.ForecastPercentile85, WriteBackAppliesTo.Portfolio, "Custom.Forecast85", WriteBackTargetValueType.Date));
-            portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
+            portfolio.StoredOn.WriteBackMappingDefinitions.Add(
                 CreateMapping(WriteBackValueSource.ForecastPercentile50, WriteBackAppliesTo.Portfolio, "Custom.Forecast50", WriteBackTargetValueType.Date));
 
             Hold(portfolio, AFeatureTwoTeamsFinishInSixOfTenRuns());

@@ -167,7 +167,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 var databaseFile = Path.Combine(Path.GetTempPath(), $"lighthouse-lists-{Guid.NewGuid():N}.db");
                 try
                 {
-                    await using var services = BuildProvider(options => options.UseSqlite($"Data Source={databaseFile};Pooling=False", sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")));
+                    await using var services = BuildProvider(options => options.UseSqlite($"Data Source={databaseFile};Pooling=False", sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
                     await MigrateToTheLatestSchema(services);
                     await body(services);
                 }
@@ -184,7 +184,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             postgres ??= await SharedPostgresContainer.StartAsync();
             var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
-            await using var postgresServices = BuildProvider(options => options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")));
+            await using var postgresServices = BuildProvider(options => options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
             await MigrateToTheLatestSchema(postgresServices);
             await body(postgresServices);
         }

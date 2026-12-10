@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.Forecasting;
+using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Cache;
@@ -13,6 +14,7 @@ using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.WorkItems;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Implementation;
@@ -137,7 +139,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
         protected RefinementView? TheRefinementTabOf(int teamId)
         {
             using var scope = harness.NewScope();
-            return scope.ServiceProvider.GetRequiredService<IRefinementViewQuery>().ForTeam(teamId, null);
+            return scope.ServiceProvider.GetRequiredService<IRefinementViewQuery>().ForStoredTeam(scope.ServiceProvider.GetRequiredService<IUnitReader>(), scope.ServiceProvider.GetRequiredService<IConnectionReader>(), teamId, null);
         }
 
         /// <summary>The tab as the coach's browser receives it, before it is written out as JSON.</summary>
@@ -213,7 +215,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
         protected RefinementViewDto TheTabAsSeenBy(string browserKey, int teamId)
         {
             using var scope = harness.NewScope();
-            var view = scope.ServiceProvider.GetRequiredService<IRefinementViewQuery>().ForTeam(teamId, browserKey)
+            var view = scope.ServiceProvider.GetRequiredService<IRefinementViewQuery>().ForStoredTeam(scope.ServiceProvider.GetRequiredService<IUnitReader>(), scope.ServiceProvider.GetRequiredService<IConnectionReader>(), teamId, browserKey)
                 ?? throw new InvalidOperationException($"no Team {teamId} is stored to open the tab of");
             return new RefinementViewDto(view);
         }

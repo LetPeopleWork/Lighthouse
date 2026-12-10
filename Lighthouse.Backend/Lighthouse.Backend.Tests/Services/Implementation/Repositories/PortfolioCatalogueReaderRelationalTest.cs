@@ -28,9 +28,6 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
         private static readonly string[] PlatformThenPayments = ["Platform", "Payments"];
         private static readonly string[] CheckoutThenSearch = ["Checkout", "Search"];
-                private static readonly string[] TheOneOptionKey = ["Url"];
-        private static readonly string[] TheOneFieldName = ["Risk"];
-
         private int platformId;
         private int atlasId;
         private int borealisId;
@@ -40,7 +37,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         {
             connection = new SqliteConnection("DataSource=:memory:");
             connection.Open();
-            options = new DbContextOptionsBuilder<LighthouseAppContext>().UseSqlite(connection).Options;
+            options = new DbContextOptionsBuilder<LighthouseAppContext>().UseSqlite(connection).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance).Options;
 
             using (var context = AContext())
             {
@@ -69,19 +66,6 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 var platform = read.Single(portfolio => portfolio.Name == "Platform");
                 Assert.That(FeaturesOf(platform).Select(feature => feature.Name), Is.EquivalentTo(CheckoutThenSearch));
                 Assert.That(FeaturesOf(platform).SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).Distinct(), Is.EquivalentTo(new[] { atlasId, borealisId }));
-            }
-        }
-
-        [Test]
-        [Category("contract-shape:pure-function")]
-        public void The_connection_and_its_options_come_with_each_Portfolio()
-        {
-            var platform = TheRepository(out _).AllWithoutForecasts().Single(portfolio => portfolio.Name == "Platform");
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(platform.WorkTrackingSystemConnection.Name, Is.EqualTo("Platform Connection"));
-                Assert.That(platform.WorkTrackingSystemConnection.Options.Select(option => option.Key), Is.EqualTo(TheOneOptionKey));
             }
         }
 
@@ -170,44 +154,6 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var one = TheRepository(out _).OneWithoutForecasts(portfolioId);
 
             Assert.That(one!.OwningTeam?.Id, Is.EqualTo(ownerId));
-        }
-
-        [Test]
-        [Category("contract-shape:pure-function")]
-        public async Task The_additional_field_definitions_of_the_connection_come_with_the_Portfolio()
-        {
-            int portfolioId;
-            using (var context = AContext())
-            {
-                var withField = new Portfolio { Name = "With field", StoredOn = AConnection("With field") };
-                withField.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { DisplayName = "Risk", Reference = "customfield_1" });
-                context.Portfolios.Add(withField);
-                await context.SaveChangesAsync();
-                portfolioId = withField.Id;
-            }
-
-            var one = TheRepository(out _).OneWithoutForecasts(portfolioId);
-
-            Assert.That(one!.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Select(field => field.DisplayName), Is.EqualTo(TheOneFieldName));
-        }
-
-        [Test]
-        [Category("contract-shape:pure-function")]
-        public async Task The_write_back_mappings_of_the_connection_are_not_read_because_no_page_served_from_here_shows_them()
-        {
-            int portfolioId;
-            using (var context = AContext())
-            {
-                var withMapping = new Portfolio { Name = "With mapping", StoredOn = AConnection("With mapping") };
-                withMapping.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(new WriteBackMappingDefinition());
-                context.Portfolios.Add(withMapping);
-                await context.SaveChangesAsync();
-                portfolioId = withMapping.Id;
-            }
-
-            var one = TheRepository(out _).OneWithoutForecasts(portfolioId);
-
-            Assert.That(one!.WorkTrackingSystemConnection.WriteBackMappingDefinitions, Is.Empty);
         }
 
         private PortfolioRepository TheRepository(out LighthouseAppContext context)

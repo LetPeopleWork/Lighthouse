@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         {
             database = new SqliteConnection("DataSource=:memory:");
             database.Open();
-            options = new DbContextOptionsBuilder<LighthouseAppContext>().UseSqlite(database).Options;
+            options = new DbContextOptionsBuilder<LighthouseAppContext>().UseSqlite(database).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance).Options;
 
             await using var context = AContext();
             await context.Database.EnsureCreatedAsync();

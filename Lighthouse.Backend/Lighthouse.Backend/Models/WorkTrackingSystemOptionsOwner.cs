@@ -96,8 +96,6 @@ namespace Lighthouse.Backend.Models
 
         public DateTime? ProcessBehaviourChartBaselineEndDate { get; set; }
 
-        public WorkTrackingSystemConnection WorkTrackingSystemConnection { get; set; }
-
         // The columns keep their old names so that renaming what the code reads costs no schema change.
         [Column("EstimationAdditionalFieldDefinitionId")]
         public int? OwnEstimationAdditionalFieldDefinitionId { get; private set; }

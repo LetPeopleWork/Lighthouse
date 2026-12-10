@@ -16,6 +16,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
+using Lighthouse.Backend.Tests.TestHelpers;
 
 namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 {
@@ -86,7 +87,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public void SetUp()
         {
             options = new DbContextOptionsBuilder<LighthouseAppContext>()
-                .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+                .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString()).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance)
                 .Options;
 
             cryptoServiceMock = new Mock<ICryptoService>();

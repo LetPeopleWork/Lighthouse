@@ -41,7 +41,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             try
             {
                 await using var provider = BuildProvider(options =>
-                    options.UseSqlite($"Data Source={databaseFile};Pooling=False", sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")));
+                    options.UseSqlite($"Data Source={databaseFile};Pooling=False", sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
 
                 var parity = await TheListsAgainstThePlainRead(provider);
 
@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             postgres ??= await SharedPostgresContainer.StartAsync();
             var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
             await using var provider = BuildProvider(options =>
-                options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")));
+                options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
 
             var parity = await TheListsAgainstThePlainRead(provider);
 
@@ -76,13 +76,13 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             try
             {
                 await using var sqliteProvider = BuildProvider(options =>
-                    options.UseSqlite($"Data Source={databaseFile};Pooling=False", sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")));
+                    options.UseSqlite($"Data Source={databaseFile};Pooling=False", sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
                 var onSqlite = await TheListsAgainstThePlainRead(sqliteProvider);
 
                 postgres ??= await SharedPostgresContainer.StartAsync();
                 var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
                 await using var postgresProvider = BuildProvider(options =>
-                    options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")));
+                    options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
                 var onPostgres = await TheListsAgainstThePlainRead(postgresProvider);
 
                 Assert.That(onPostgres.OfTheList, Is.EqualTo(onSqlite.OfTheList));

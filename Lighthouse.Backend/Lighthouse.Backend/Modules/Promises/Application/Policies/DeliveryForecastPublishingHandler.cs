@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Modules.Promises.Application;
@@ -21,6 +22,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application.Policies
     /// </summary>
     public class DeliveryForecastPublishingHandler(
         IUnitReader units,
+        IConnectionReader connections,
         IDeliveryRepository deliveryRepository,
         IDeliveryForecastPublishingService publishingService,
         ILogger<DeliveryForecastPublishingHandler> logger) : IDomainEventHandler<PortfolioForecastsUpdated>
@@ -42,12 +44,12 @@ namespace Lighthouse.Backend.Modules.Promises.Application.Policies
 
                 var portfolio = units.FindPortfolio(domainEvent.PortfolioId);
 
-                if (portfolio == null)
+                if (portfolio == null || connections.Find(portfolio.WorkTrackingSystemConnectionId) is not { } connection)
                 {
                     return;
                 }
 
-                await publishingService.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, deliveries);
+                await publishingService.PublishForPortfolio(portfolio, connection, deliveries);
 
                 // What publishing writes to a Delivery is what its source answered - that the Release is
                 // not there, or the sentence it refused with. Somebody editing that Delivery while this

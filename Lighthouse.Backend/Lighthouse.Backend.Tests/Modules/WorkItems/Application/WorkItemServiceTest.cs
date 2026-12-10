@@ -3385,7 +3385,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         private static void AddAdditionalField(Portfolio portfolio, int id, string reference,
             string displayName)
         {
-            portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(
+            portfolio.StoredOn.AdditionalFieldDefinitions.Add(
                 new AdditionalFieldDefinition
                 {
                     DisplayName = displayName,

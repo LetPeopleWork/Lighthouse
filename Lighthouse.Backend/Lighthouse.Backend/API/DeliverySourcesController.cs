@@ -27,7 +27,8 @@ namespace Lighthouse.Backend.API
         IBlackoutPeriodService blackoutPeriodService,
         IBlockedItemService blockedItemService,
         ILighthouseClock clock,
-        IItemForecastReader itemForecasts)
+        IItemForecastReader itemForecasts,
+        IConnectionReader connections)
         : ControllerBase
     {
         [HttpGet]
@@ -36,7 +37,7 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public IActionResult GetDeliverySources(int portfolioId)
         {
-            var portfolio = units.FindPortfolio(portfolioId);
+            var portfolio = units.PortfolioOnItsConnection(connections, portfolioId);
             if (portfolio == null)
             {
                 return NotFound(PortfolioNotFound(portfolioId));
@@ -52,7 +53,7 @@ namespace Lighthouse.Backend.API
                 return Ok(new List<DeliverySourceDto>());
             }
 
-            var sources = provider.AvailableSources(portfolio.WorkTrackingSystemConnection)
+            var sources = provider.AvailableSources(portfolio.Connection)
                 .Select(source => new DeliverySourceDto(source.Key, source.DisplayName))
                 .ToList();
 
@@ -73,7 +74,7 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetOptions(int portfolioId, string sourceKey)
         {
-            var portfolio = units.FindPortfolio(portfolioId);
+            var portfolio = units.PortfolioOnItsConnection(connections, portfolioId);
             if (portfolio == null)
             {
                 return NotFound(PortfolioNotFound(portfolioId));
@@ -85,7 +86,7 @@ namespace Lighthouse.Backend.API
                 return NotFound(SourceNotOffered(portfolioId, sourceKey));
             }
 
-            var options = await provider.GetOptions(portfolio.WorkTrackingSystemConnection, sourceKey);
+            var options = await provider.GetOptions(portfolio.Connection, sourceKey);
 
             return Ok(options
                 .Select(option => new DeliverySourceOptionDto(
@@ -104,7 +105,7 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType(StatusCodes.Status502BadGateway)]
         public async Task<IActionResult> Preview(int portfolioId, string sourceKey, [FromBody] PreviewDeliverySourceRequest request)
         {
-            var portfolio = units.FindPortfolio(portfolioId);
+            var portfolio = units.PortfolioOnItsConnection(connections, portfolioId);
             if (portfolio == null)
             {
                 return NotFound(PortfolioNotFound(portfolioId));
@@ -115,7 +116,7 @@ namespace Lighthouse.Backend.API
                 return NotFound(SourceNotOffered(portfolioId, sourceKey));
             }
 
-            var previews = await deliverySourceResolver.ResolveForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, sourceKey, [request.SourceReference], DeliverySourceSweepPurpose.Preview);
+            var previews = await deliverySourceResolver.ResolveForPortfolio(portfolio.Portfolio, portfolio.Connection, sourceKey, [request.SourceReference], DeliverySourceSweepPurpose.Preview);
             if (!previews.TryGetValue(request.SourceReference, out var preview))
             {
                 return CouldNotBeAsked(request.SourceReference);
@@ -184,10 +185,10 @@ namespace Lighthouse.Backend.API
         private static string SourceNotOffered(int portfolioId, string sourceKey) =>
             $"Portfolio with ID {portfolioId} offers no delivery source called '{sourceKey}'";
 
-        private IDeliverySourceProvider? DeliverySourceProviderFor(Portfolio portfolio)
+        private IDeliverySourceProvider? DeliverySourceProviderFor(PortfolioOnItsConnection portfolio)
         {
             var connector = workTrackingConnectorFactory.GetWorkTrackingConnector(
-                portfolio.WorkTrackingSystemConnection.WorkTrackingSystem);
+                portfolio.Connection.WorkTrackingSystem);
 
             return connector as IDeliverySourceProvider;
         }
@@ -198,10 +199,10 @@ namespace Lighthouse.Backend.API
         /// and ask for something that does not exist and then report the resulting failure as if the
         /// remote were unwell.
         /// </summary>
-        private IDeliverySourceProvider? ProviderOffering(Portfolio portfolio, string sourceKey)
+        private IDeliverySourceProvider? ProviderOffering(PortfolioOnItsConnection portfolio, string sourceKey)
         {
             var provider = DeliverySourceProviderFor(portfolio);
-            var offersIt = provider?.AvailableSources(portfolio.WorkTrackingSystemConnection)
+            var offersIt = provider?.AvailableSources(portfolio.Connection)
                 .Any(source => source.Key == sourceKey) == true;
 
             return offersIt ? provider : null;

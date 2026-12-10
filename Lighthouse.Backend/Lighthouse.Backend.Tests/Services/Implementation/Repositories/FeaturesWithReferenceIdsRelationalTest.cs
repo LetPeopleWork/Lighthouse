@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using Lighthouse.Backend.Tests.TestHelpers;
 
 namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 {
@@ -42,7 +43,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             connection.Open();
             statementsSent = new StatementsSent();
             options = new DbContextOptionsBuilder<LighthouseAppContext>()
-                .UseSqlite(connection, sqlite => sqlite.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery))
+                .UseSqlite(connection, sqlite => sqlite.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance)
                 .AddInterceptors(statementsSent)
                 .Options;
 

@@ -117,8 +117,8 @@ namespace Lighthouse.Backend.Tests.Models
         public void The_default_is_named_by_its_field_and_its_unit(string? unit, string named)
         {
             var team = AFollowingTeam();
-            team.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = StoryPoints, DisplayName = "Story Points", Reference = "customfield_10016" });
-            team.WorkTrackingSystemConnection.EstimationForTeams = new EstimationBundle(StoryPoints, unit, false, []);
+            team.StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = StoryPoints, DisplayName = "Story Points", Reference = "customfield_10016" });
+            team.StoredOn.EstimationForTeams = new EstimationBundle(StoryPoints, unit, false, []);
 
             Assert.That(team.OnItsConnection().EstimationDefaultName, Is.EqualTo(named));
         }
@@ -150,8 +150,8 @@ namespace Lighthouse.Backend.Tests.Models
         public void Clearing_the_default_leaves_a_following_Team_without_an_estimation()
         {
             var team = AFollowingTeam();
-            team.WorkTrackingSystemConnection.EstimationForTeams = EstimationBundle.None;
-            team.WorkTrackingSystemConnection.EstimationForPortfolios = TheDefault;
+            team.StoredOn.EstimationForTeams = EstimationBundle.None;
+            team.StoredOn.EstimationForPortfolios = TheDefault;
 
             using (Assert.EnterMultipleScope())
             {
@@ -216,7 +216,7 @@ namespace Lighthouse.Backend.Tests.Models
         public void A_save_sending_the_estimation_categories_as_null_leaves_a_following_Team_following()
         {
             var team = AFollowingTeam();
-            team.WorkTrackingSystemConnection.EstimationForTeams = new EstimationBundle(StoryPoints, Points, false, []);
+            team.StoredOn.EstimationForTeams = new EstimationBundle(StoryPoints, Points, false, []);
             var save = new TeamSettingDto { EstimationAdditionalFieldDefinitionId = StoryPoints, EstimationUnit = Points, EstimationCategoryValues = null };
 
             team.OnItsConnection().TakeEstimationAsSent(save.EstimationSource, save.EstimationAsSent());

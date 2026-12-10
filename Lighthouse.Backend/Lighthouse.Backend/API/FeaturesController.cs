@@ -5,6 +5,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Modules.Access.Application;
@@ -39,6 +40,7 @@ namespace Lighthouse.Backend.API
         private readonly FeatureDependencyRendering dependencyRendering;
         private readonly IItemForecastReader itemForecasts;
         private readonly IUnitReader unitReader;
+        private readonly IConnectionReader connectionReader;
 
 #pragma warning disable S107 // Every parameter is a distinct port this controller drives; bundling them into a parameter object would only hide the arity, not the coupling.
         public FeaturesController(
@@ -54,10 +56,12 @@ namespace Lighthouse.Backend.API
             ILighthouseClock clock,
             IDependencyDecision dependencyDecision,
             IItemForecastReader itemForecasts,
-            IUnitReader unitReader)
+            IUnitReader unitReader,
+            IConnectionReader connectionReader)
 #pragma warning restore S107
         {
             this.unitReader = unitReader;
+            this.connectionReader = connectionReader;
             this.featureRepository = featureRepository;
             this.workItemRepository = workItemRepository;
             this.blackoutPeriodService = blackoutPeriodService;
@@ -130,22 +134,38 @@ namespace Lighthouse.Backend.API
 
             var children = workItemRepository.ItemsWithParent(feature.ReferenceId).ToList();
 
-            // The unit reader loads a Team together with its connection, so the estimate a Team inherits from the
-            // connection is the one its own metrics show. One read per distinct Team, however many items it has.
-            var teamsOnTheirConnection = children
-                .Where(w => w.Team != null)
-                .Select(w => w.TeamId)
-                .Distinct()
-                .ToDictionary(teamId => teamId, teamId => unitReader.FindTeam(teamId) is { } team ? new TeamOnItsConnection(team, team.WorkTrackingSystemConnection) : null);
+            var teamsOnTheirConnection = TeamsOnTheirConnection(children);
 
             var items = children
                 .Select(w => new WorkItemDto(w, clock, w.Team != null && blockedItemService.IsBlocked(w, w.Team))
                 {
-                    Estimate = w.Team != null && teamsOnTheirConnection[w.TeamId] is { } team ? WorkItemEstimateDto.For(team, w) : null
+                    Estimate = w.Team != null && teamsOnTheirConnection.TryGetValue(w.TeamId, out var team) ? WorkItemEstimateDto.For(team, w) : null
                 })
                 .ToList();
 
             return Ok(items);
+        }
+
+        /// <summary>One read per distinct Team and one per distinct connection, however many items there are.</summary>
+        private Dictionary<int, TeamOnItsConnection> TeamsOnTheirConnection(IEnumerable<WorkItem> items)
+        {
+            var teams = items
+                .Where(item => item.Team != null)
+                .Select(item => item.TeamId)
+                .Distinct()
+                .Select(unitReader.FindTeam)
+                .OfType<Team>()
+                .ToList();
+            var connections = teams
+                .Select(team => team.WorkTrackingSystemConnectionId)
+                .Distinct()
+                .Select(connectionReader.Find)
+                .OfType<WorkTrackingSystemConnection>()
+                .ToDictionary(connection => connection.Id);
+
+            return teams
+                .Where(team => connections.ContainsKey(team.WorkTrackingSystemConnectionId))
+                .ToDictionary(team => team.Id, team => new TeamOnItsConnection(team, connections[team.WorkTrackingSystemConnectionId]));
         }
 
         /// <summary>

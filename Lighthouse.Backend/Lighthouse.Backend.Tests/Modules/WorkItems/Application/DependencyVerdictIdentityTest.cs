@@ -16,6 +16,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies;
 using Lighthouse.Backend.Modules.WorkItems.Application.Dependencies;
+using Lighthouse.Backend.Tests.TestHelpers;
 
 namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 {
@@ -40,7 +41,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         {
             connection = new SqliteConnection("DataSource=:memory:");
             connection.Open();
-            options = new DbContextOptionsBuilder<LighthouseAppContext>().UseSqlite(connection).Options;
+            options = new DbContextOptionsBuilder<LighthouseAppContext>().UseSqlite(connection).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance).Options;
 
             using var context = AContext();
             context.Database.EnsureCreated();

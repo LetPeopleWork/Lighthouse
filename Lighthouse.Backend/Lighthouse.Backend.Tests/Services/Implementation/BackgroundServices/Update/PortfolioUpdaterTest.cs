@@ -143,6 +143,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             SetupServiceProviderMock(teamDataServiceMock.Object);
             SetupServiceProviderMock(Mock.Of<ITrackedWorkItemCount>());
             SetupServiceProviderMock<IUnitReader>(new UnitReader(teamRepoMock.Object, projectRepoMock.Object));
+            SetupServiceProviderMock(TestDoubles.ConnectionsOfTheUnitsRead.Of(teamRepoMock, projectRepoMock));
             SetupServiceProviderMock(appSettingServiceMock.Object);
             SetupServiceProviderMock<IFeatureListReader>(new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id)));
             var portfolioRepositoryMock = new Mock<IPortfolioRepository>();
@@ -326,7 +327,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var subject = CreateSubject();
             subject.TriggerUpdate(project.Id);
 
-            deliveryRuleServiceMock.Verify(x => x.RecomputeRuleBasedDeliveries(project, project.WorkTrackingSystemConnection, expectedDeliveries), Times.Once);
+            deliveryRuleServiceMock.Verify(x => x.RecomputeRuleBasedDeliveries(project, project.ItsConnection(), expectedDeliveries), Times.Once);
         }
 
         [Test]
@@ -342,7 +343,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             CreateSubject().TriggerUpdate(project.Id);
 
             deliverySourceSyncServiceMock.Verify(
-                x => x.ResyncSourceBoundDeliveries(project, project.WorkTrackingSystemConnection, theDeliveriesTheRefreshMayWriteTo), Times.Once);
+                x => x.ResyncSourceBoundDeliveries(project, project.ItsConnection(), theDeliveriesTheRefreshMayWriteTo), Times.Once);
         }
 
         /// <summary>
@@ -432,7 +433,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var subject = CreateSubject();
             subject.TriggerUpdate(project.Id);
 
-            writeBackTriggerServiceMock.Verify(x => x.ResolveFeatureWriteBackForPortfolio(project, project.WorkTrackingSystemConnection, It.Is<IReadOnlyList<Feature>>(held => held.SequenceEqual(FeaturesHeldBy(project)))), Times.Once);
+            writeBackTriggerServiceMock.Verify(x => x.ResolveFeatureWriteBackForPortfolio(project, project.ItsConnection(), It.Is<IReadOnlyList<Feature>>(held => held.SequenceEqual(FeaturesHeldBy(project)))), Times.Once);
         }
 
         [Test]
@@ -544,7 +545,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             // and an operator who meets two phrasings for one failure has two things to learn instead of one.
             var expected = ReasonProbe.Build(
                 CreateUnreadableSecretException(),
-                project.WorkTrackingSystemConnection,
+                project.StoredOn,
                 cryptoServiceMock.Object);
 
             using (Assert.EnterMultipleScope())
@@ -683,7 +684,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
             CreateSubject().TriggerUpdate(project.Id);
 
-            health.Verify(x => x.RecordRefreshSucceededAsync(project.WorkTrackingSystemConnection), Times.Once);
+            health.Verify(x => x.RecordRefreshSucceededAsync(project.ItsConnection()), Times.Once);
         }
 
         [Test]
@@ -1092,7 +1093,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
         private Portfolio SetupPortfolioWhoseCredentialCannotBeRead()
         {
             var project = CreateProject(Now.AddDays(-1));
-            AddUnreadableCredential(project.WorkTrackingSystemConnection);
+            AddUnreadableCredential(project.StoredOn);
             SetupProjects(project);
 
             workItemServiceMock
@@ -1106,7 +1107,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
         {
             var team = CreateTeam();
             team.UpdateTime = Now.AddDays(-1);
-            AddUnreadableCredential(team.WorkTrackingSystemConnection);
+            AddUnreadableCredential(team.StoredOn);
 
             teamRepoMock.Setup(x => x.GetAll()).Returns([team]);
             teamRepoMock.Setup(x => x.GetById(team.Id)).Returns(team);
@@ -1204,7 +1205,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
             team.WorkItemTypes.Add("User Story");
 
-            var workTrackingConnection = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.Jira };
+            var workTrackingConnection = new WorkTrackingSystemConnection { Id = 1, WorkTrackingSystem = WorkTrackingSystems.Jira };
             team.StoredOn = workTrackingConnection;
 
             return team;

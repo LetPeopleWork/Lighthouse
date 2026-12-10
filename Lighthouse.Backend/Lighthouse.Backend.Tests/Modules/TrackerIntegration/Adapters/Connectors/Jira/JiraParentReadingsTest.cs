@@ -180,7 +180,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task An_owner_that_chose_nothing_reads_the_own_parent_alone()
         {
             var team = JiraConnectorTestSetup.ATeamOnJiraCloud();
-            DefineTheAdditionalFields(team.WorkTrackingSystemConnection);
+            DefineTheAdditionalFields(team.StoredOn);
 
             var readings = await TheReadingsOf(team, Parent("PAY-1"));
 
@@ -218,7 +218,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         private static async Task<ParentReadings> TheReadingsATeamGets(ParentSourceEntry[] entries, string furtherFields, params string[] links)
         {
             var team = JiraConnectorTestSetup.ATeamOnJiraCloud();
-            DefineTheAdditionalFields(team.WorkTrackingSystemConnection);
+            DefineTheAdditionalFields(team.StoredOn);
             team.OwnParentSources(ParentSources.Of(entries).List!);
 
             return await TheReadingsOf(team, furtherFields, links);
@@ -241,7 +241,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         private static Team ATeamListing(params ParentSourceEntry[] entries)
         {
             var team = JiraConnectorTestSetup.ATeamOnJiraCloud();
-            DefineTheAdditionalFields(team.WorkTrackingSystemConnection);
+            DefineTheAdditionalFields(team.StoredOn);
             team.OwnParentSources(ParentSources.Of(entries).List!);
 
             return team;
@@ -250,7 +250,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         private static async Task<ParentReadings> TheReadingsAPortfolioGets(ParentSourceEntry[] entries, string furtherFields, params string[] links)
         {
             var portfolio = JiraConnectorTestSetup.APortfolioOnJiraCloud();
-            DefineTheAdditionalFields(portfolio.WorkTrackingSystemConnection);
+            DefineTheAdditionalFields(portfolio.StoredOn);
             portfolio.OwnParentSources(ParentSources.Of(entries).List!);
 
             var connector = JiraConnectorTestSetup.AConnectorOver(AJiraServing(JiraWireFormat.AnIssueCarrying(Item, "Epic", furtherFields, links)));

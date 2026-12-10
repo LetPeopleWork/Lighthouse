@@ -3,7 +3,11 @@ using System.Data.Common;
 using System.Text.RegularExpressions;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Tests.TestDoubles;
@@ -81,11 +85,13 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             collection.AddDbContext<LighthouseAppContext>(options =>
             {
                 options.UseSqlite($"DataSource={DatabasePath};Pooling=False", DatabaseConfigurator.ConfigureSqlite);
-                options.AddInterceptors(NoWaitingForTheDisk.Instance, Writes);
+                options.AddInterceptors(NoWaitingForTheDisk.Instance, Writes, ConnectionsOfUnitsAreStoredFirst.Instance, UnitsReadKnowTheirConnection.Instance);
             });
             collection.AddScoped<TeamRepository>();
             collection.AddScoped<PortfolioRepository>();
             collection.AddScoped<IUnitReader, UnitReader>();
+            collection.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
+            collection.AddScoped<IConnectionReader, ConnectionReader>();
             registerWhatThePortNeeds?.Invoke(collection);
 
             return collection.BuildServiceProvider();

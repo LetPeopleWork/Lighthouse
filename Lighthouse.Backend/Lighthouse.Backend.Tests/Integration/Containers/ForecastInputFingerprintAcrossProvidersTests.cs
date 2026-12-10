@@ -54,7 +54,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             try
             {
                 await using var provider = BuildProvider(options =>
-                    options.UseSqlite($"Data Source={databaseFile};Pooling=False", sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")));
+                    options.UseSqlite($"Data Source={databaseFile};Pooling=False", sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
 
                 await AssertTheSamePortfolioFingerprintsTheSame(provider);
             }
@@ -75,7 +75,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
 
             await using var provider = BuildProvider(options =>
-                options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")));
+                options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
 
             await AssertTheSamePortfolioFingerprintsTheSame(provider);
         }

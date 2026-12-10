@@ -77,7 +77,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Authorization
             var portfolio = new Portfolio
             {
                 Name = "Ocean Explorer",
-                StoredOn = team.WorkTrackingSystemConnection,
+                StoredOn = team.StoredOn,
             };
             context.Teams.Add(team);
             context.Portfolios.Add(portfolio);

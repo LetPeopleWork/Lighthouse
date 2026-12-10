@@ -5,37 +5,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Lighthouse.Backend.Services.Implementation.Repositories
 {
-    public class TeamRepository : RepositoryBase<Team>
+    public class TeamRepository(LighthouseAppContext context, ILogger<TeamRepository> logger)
+        : RepositoryBase<Team>(context, (context) => context.Teams, logger)
     {
-        private readonly ILogger<TeamRepository> logger;
-
-        public TeamRepository(LighthouseAppContext context, ILogger<TeamRepository> logger) : base(context, (context) => context.Teams, logger)
-        {
-            this.logger = logger;
-        }
-
-        public override IEnumerable<Team> GetAll()
-        {
-            // Split queries are configured globally for every relational provider (DatabaseConfigurator), so S8733's Cartesian explosion cannot occur.
-#pragma warning disable S8733
-            return Context.Teams
-                .Include(x => x.WorkTrackingSystemConnection.Options)
-                .Include(x => x.WorkTrackingSystemConnection.AdditionalFieldDefinitions)
-                .Include(x => x.WorkTrackingSystemConnection.WriteBackMappingDefinitions);
-#pragma warning restore S8733
-        }
-
-        public override Team? GetById(int id)
-        {
-            logger.LogDebug("Getting Team by Id. Id {Id}", id);
-            return GetAll()
-                .SingleOrDefault(t => t.Id == id);
-        }
-
         public virtual IReadOnlyList<Team> StoredOnConnection(int connectionId)
             => [.. OnConnection(connectionId)
-                .AsNoTracking()
-                .Include(team => team.WorkTrackingSystemConnection.AdditionalFieldDefinitions)];
+                .AsNoTracking()];
 
         public virtual IReadOnlyList<UnitOwnedFields> OwnedFieldsOnConnection(int connectionId)
             => [.. OnConnection(connectionId)

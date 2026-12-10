@@ -7,6 +7,7 @@ using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -26,7 +27,8 @@ namespace Lighthouse.Backend.API
         IBlockedItemService blockedItemService,
         ILighthouseClock clock,
         IItemForecastReader itemForecasts,
-        IFeatureListReader featureListReader)
+        IFeatureListReader featureListReader,
+        IConnectionReader connections)
         : ControllerBase
     {
         [HttpGet("schema")]
@@ -35,13 +37,13 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public IActionResult GetSchema(int portfolioId)
         {
-            var portfolio = units.FindPortfolio(portfolioId);
+            var portfolio = units.PortfolioOnItsConnection(connections, portfolioId);
             if (portfolio == null)
             {
                 return NotFound($"Portfolio with ID {portfolioId} not found");
             }
 
-            var schema = deliveryRuleService.GetRuleSchema(portfolio.WorkTrackingSystemConnection);
+            var schema = deliveryRuleService.GetRuleSchema(portfolio.Connection);
             return Ok(schema);
         }
 

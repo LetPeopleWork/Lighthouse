@@ -74,6 +74,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             appSettingServiceMock.Setup(x => x.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { Interval = 10, RefreshAfter = 10, StartDelay = 0 });
             SetupServiceProviderMock<IRepository<Team>>(teamRepoMock.Object);
             SetupServiceProviderMock<IUnitReader>(new UnitReader(teamRepoMock.Object, UnitRepositoryDoubles.Portfolios().Object));
+            SetupServiceProviderMock(TestDoubles.ConnectionsOfTheUnitsRead.Of(teamRepoMock));
             SetupServiceProviderMock(teamDataServiceMock.Object);
             SetupServiceProviderMock(Mock.Of<ITrackedWorkItemCount>());
             SetupServiceProviderMock(appSettingServiceMock.Object);
@@ -110,6 +111,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             SetupServiceProviderMock(workItemServiceMock.Object);
             SetupServiceProviderMock<IRepository<Team>>(teamRepoMock.Object);
             SetupServiceProviderMock<IUnitReader>(new UnitReader(teamRepoMock.Object, projectRepoMock.Object));
+            SetupServiceProviderMock(TestDoubles.ConnectionsOfTheUnitsRead.Of(teamRepoMock, projectRepoMock));
             SetupServiceProviderMock(new Mock<ITeamDataService>().Object);
             SetupServiceProviderMock(appSettingServiceMock.Object);
             SetupServiceProviderMock(new Mock<IForecastService>().Object);

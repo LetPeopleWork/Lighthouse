@@ -10,6 +10,7 @@ using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -29,6 +30,7 @@ namespace Lighthouse.Backend.API
         private const string StateMustNotBeEmptyErrorMessage = "State must not be empty.";
         private const string UnsupportedProcessBehaviorMetricTypeErrorMessage = "Unsupported process behavior metric type.";
         private readonly IUnitReader unitReader;
+        private readonly IConnectionReader connectionReader;
         private readonly ITeamMetricsService teamMetricsService;
         private readonly IBlackoutPeriodService blackoutPeriodService;
         private readonly IBlockedItemService blockedItemService;
@@ -44,10 +46,11 @@ namespace Lighthouse.Backend.API
         private readonly ILogger<TeamMetricsController> logger;
 
 #pragma warning disable S107 // The blocked-drill-through endpoint (slice-08) genuinely needs the snapshot repo, work-item repo and blocked-transition repo alongside the existing metrics collaborators; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale (same rationale as OAuthService).
-        public TeamMetricsController(IUnitReader unitReader, ITeamMetricsService teamMetricsService, IBlackoutPeriodService blackoutPeriodService, IBlockedItemService blockedItemService, IBlockedCountSnapshotRepository blockedCountSnapshotRepository, IWorkItemRepository workItemRepository, IWorkItemBlockedTransitionRepository workItemBlockedTransitionRepository, IPercentilesOverTimeSeriesQuery percentilesOverTimeSeriesQuery, IProcessBehaviorSeriesQuery processBehaviorSeriesQuery, IWithinSleInfoQuery withinSleInfoQuery, IWithinSleOverTimeSeriesQuery withinSleOverTimeSeriesQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IItemForecastReader itemForecasts)
+        public TeamMetricsController(IUnitReader unitReader, ITeamMetricsService teamMetricsService, IBlackoutPeriodService blackoutPeriodService, IBlockedItemService blockedItemService, IBlockedCountSnapshotRepository blockedCountSnapshotRepository, IWorkItemRepository workItemRepository, IWorkItemBlockedTransitionRepository workItemBlockedTransitionRepository, IPercentilesOverTimeSeriesQuery percentilesOverTimeSeriesQuery, IProcessBehaviorSeriesQuery processBehaviorSeriesQuery, IWithinSleInfoQuery withinSleInfoQuery, IWithinSleOverTimeSeriesQuery withinSleOverTimeSeriesQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IItemForecastReader itemForecasts, IConnectionReader connectionReader)
 #pragma warning restore S107
         {
             this.unitReader = unitReader;
+            this.connectionReader = connectionReader;
             this.teamMetricsService = teamMetricsService;
             this.blackoutPeriodService = blackoutPeriodService;
             this.blockedItemService = blockedItemService;
@@ -71,11 +74,12 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
+            return this.GetTeamOnItsConnectionAndExecuteAction(unitReader, connectionReader, teamId, (teamOnItsConnection) =>
             {
+                var team = teamOnItsConnection.Team;
                 var data = GetThroughputForView(team, startDate, endDate, view);
                 data.BlackoutDayIndices = GetBlackoutDayIndicesArray(startDate, endDate);
-                return ToRunChartDataDto(data, team);
+                return ToRunChartDataDto(data, teamOnItsConnection);
             });
         }
 
@@ -97,11 +101,12 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
+            return this.GetTeamOnItsConnectionAndExecuteAction(unitReader, connectionReader, teamId, (teamOnItsConnection) =>
             {
+                var team = teamOnItsConnection.Team;
                 var data = teamMetricsService.GetStartedItemsForTeam(team, startDate, endDate);
                 data.BlackoutDayIndices = GetBlackoutDayIndicesArray(startDate, endDate);
-                return ToRunChartDataDto(data, team);
+                return ToRunChartDataDto(data, teamOnItsConnection);
             });
         }
 
@@ -113,21 +118,22 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
+            return this.GetTeamOnItsConnectionAndExecuteAction(unitReader, connectionReader, teamId, (teamOnItsConnection) =>
             {
+                var team = teamOnItsConnection.Team;
                 var data = teamMetricsService.GetWorkInProgressOverTimeForTeam(team, startDate, endDate);
                 data.BlackoutDayIndices = GetBlackoutDayIndicesArray(startDate, endDate);
 
                 // An item still open at the end of the range is aged to that day rather than to today,
                 // the same anchor /wip and the aging chart use. Items that closed inside the range are
                 // also in this chart, on the days they were open, and age does not apply to them.
-                return ToRunChartDataDto(data, team, endDate);
+                return ToRunChartDataDto(data, teamOnItsConnection, endDate);
             });
         }
 
-        private RunChartDataDto<RunChartWorkItemDto> ToRunChartDataDto(RunChartData data, Team team, DateTime? asOf = null)
+        private RunChartDataDto<RunChartWorkItemDto> ToRunChartDataDto(RunChartData data, TeamOnItsConnection teamOnItsConnection, DateTime? asOf = null)
         {
-            var teamOnItsConnection = OnItsConnection(team);
+            var team = teamOnItsConnection.Team;
 
             // The run chart is typed to the base entity, but a blocked rule set belongs to a team and
             // is evaluated against that team's own work items.
@@ -156,9 +162,9 @@ namespace Lighthouse.Backend.API
         [HttpGet("wip")]
         public ActionResult<IEnumerable<WorkItemDto>> GetCurrentWipForTeam(int teamId, [FromQuery] DateTime asOfDate)
         {
-            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
+            return this.GetTeamOnItsConnectionAndExecuteAction(unitReader, connectionReader, teamId, (teamOnItsConnection) =>
             {
-                var teamOnItsConnection = OnItsConnection(team);
+                var team = teamOnItsConnection.Team;
                 var workItems = teamMetricsService.GetWipSnapshotForTeam(team, asOfDate).ToList();
                 var asOfDay = DateOnly.FromDateTime(asOfDate);
 
@@ -313,15 +319,13 @@ namespace Lighthouse.Backend.API
             }
 
             LogDateBoundaries("cycleTimeData", teamId, startDate, endDate);
-            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
+            return this.GetTeamOnItsConnectionAndExecuteAction(unitReader, connectionReader, teamId, (teamOnItsConnection) =>
             {
-                var teamOnItsConnection = OnItsConnection(team);
+                var team = teamOnItsConnection.Team;
                 return teamMetricsService.GetCycleTimeDataForTeam(team, startDate, endDate, IsNamedRequest(definitionId) ? definitionId : null)
                     .Select(entry => new WorkItemDto(entry.WorkItem, clock, blockedItemService.IsBlocked(entry.WorkItem, team), entry.NamedCycleTimes) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, entry.WorkItem) });
             });
         }
-
-        private static TeamOnItsConnection OnItsConnection(Team team) => new(team, team.WorkTrackingSystemConnection);
 
         private static bool IsNamedRequest(int? definitionId) => definitionId is > 0;
 
@@ -554,7 +558,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) => teamMetricsService.GetEstimationVsCycleTimeData(OnItsConnection(team), startDate, endDate));
+            return this.GetTeamOnItsConnectionAndExecuteAction(unitReader, connectionReader, teamId, (team) => teamMetricsService.GetEstimationVsCycleTimeData(team, startDate, endDate));
         }
 
         [HttpGet("blockedCountHistory")]
@@ -665,9 +669,9 @@ namespace Lighthouse.Backend.API
         [HttpGet("blockedItemsAtDate")]
         public ActionResult<IEnumerable<WorkItemDto>> GetBlockedItemsAtDate(int teamId, [FromQuery] DateTime date)
         {
-            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
+            return this.GetTeamOnItsConnectionAndExecuteAction(unitReader, connectionReader, teamId, (teamOnItsConnection) =>
             {
-                var teamOnItsConnection = OnItsConnection(team);
+                var team = teamOnItsConnection.Team;
                 var targetDate = DateOnly.FromDateTime(date.Date);
                 var today = clock.Today;
 

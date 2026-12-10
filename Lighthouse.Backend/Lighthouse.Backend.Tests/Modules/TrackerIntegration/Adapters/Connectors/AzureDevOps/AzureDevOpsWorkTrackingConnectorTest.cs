@@ -58,7 +58,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var team = CreateTeam($"[{AzureDevOpsFieldNames.TeamProject}] = 'CMFTTestTeamProject' AND [{AzureDevOpsFieldNames.Id}] = '{workItemId}'");
             if (parentFieldReference != null)
             {
-                team.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
+                team.StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
                 {
                     Id = 1,
                     DisplayName = "Parent Field",
@@ -88,7 +88,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             if (parentFieldReference != null)
             {
-                portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
+                portfolio.StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
                 {
                     Id = 1,
                     DisplayName = "Parent Field",

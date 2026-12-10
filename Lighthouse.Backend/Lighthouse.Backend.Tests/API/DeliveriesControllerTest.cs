@@ -384,7 +384,8 @@ namespace Lighthouse.Backend.Tests.API
                 clock,
                 deliverySourceResolverMock.Object,
                 forecasts,
-                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id)).AsTrackedRepository());
+                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id)).AsTrackedRepository(),
+                TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock));
         }
 
         [Test]

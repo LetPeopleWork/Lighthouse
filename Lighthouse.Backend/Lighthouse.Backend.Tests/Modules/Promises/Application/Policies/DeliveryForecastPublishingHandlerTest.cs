@@ -46,6 +46,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
 
             subject = new DeliveryForecastPublishingHandler(
                 unitReaderMock.Object,
+                TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock),
                 deliveryRepositoryMock.Object,
                 publishingServiceMock.Object,
                 Mock.Of<ILogger<DeliveryForecastPublishingHandler>>());
@@ -59,7 +60,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
 
             await subject.HandleAsync(new PortfolioForecastsUpdated(ThePortfolio), CancellationToken.None);
 
-            publishingServiceMock.Verify(service => service.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, deliveries), Times.Once);
+            publishingServiceMock.Verify(service => service.PublishForPortfolio(portfolio, portfolio.ItsConnection(), deliveries), Times.Once);
         }
 
         /// <summary>
@@ -178,7 +179,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
 
         private Portfolio GivenAPortfolio()
         {
-            var portfolio = new Portfolio { Id = ThePortfolio, Name = "Zenith" };
+            var portfolio = new Portfolio { Id = ThePortfolio, Name = "Zenith", StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repository => repository.FindPortfolio(ThePortfolio)).Returns(portfolio);
 
             return portfolio;

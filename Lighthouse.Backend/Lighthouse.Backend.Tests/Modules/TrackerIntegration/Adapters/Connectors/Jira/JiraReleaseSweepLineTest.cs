@@ -117,7 +117,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task A_picker_sweep_on_Cloud_counts_the_cloud_id_lookup_in_its_time()
         {
             var jira = new JiraCloudBehindTheGateway();
-            var connection = JiraConnectorTestSetup.ATeamOnJiraCloud().WorkTrackingSystemConnection;
+            var connection = JiraConnectorTestSetup.ATeamOnJiraCloud().StoredOn;
             connection.AuthenticationMethodKey = AuthenticationMethodKeys.JiraScopedToken;
 
             await AConnectorOver(jira).GetOptions(connection, JiraReleaseSourceKey);

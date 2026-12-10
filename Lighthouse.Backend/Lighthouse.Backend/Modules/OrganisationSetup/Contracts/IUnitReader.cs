@@ -9,10 +9,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
     /// </summary>
     public interface IUnitReader
     {
-        /// <summary>The Team with this number, tracked and with its connection, or null when there is none.</summary>
+        /// <summary>The Team with this number, tracked and without its connection, or null when there is none.</summary>
         Team? FindTeam(int teamId);
 
-        /// <summary>The Portfolio with this number, tracked and with its Features and connection, or null when there is none.</summary>
+        /// <summary>The Portfolio with this number, tracked and without its Features or connection, or null when there is none.</summary>
         Portfolio? FindPortfolio(int portfolioId);
 
         IReadOnlyList<Team> AllTeams();
@@ -22,10 +22,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         /// <summary>Whether a unit of this level and number is stored. A level that is neither Team nor Portfolio holds none.</summary>
         bool Exists(UnitId unit);
 
-        /// <summary>The Teams stored on this connection as the database holds them: untracked, with the connection's additional field definitions.</summary>
+        /// <summary>The Teams stored on this connection as the database holds them: untracked.</summary>
         IReadOnlyList<Team> TeamsStoredOnConnection(int connectionId);
 
-        /// <summary>The Portfolios stored on this connection as the database holds them: untracked, with the connection's additional field definitions.</summary>
+        /// <summary>The Portfolios stored on this connection as the database holds them: untracked.</summary>
         IReadOnlyList<Portfolio> PortfoliosStoredOnConnection(int connectionId);
 
         /// <summary>The name and own fields of each Team stored on this connection, in number order, read as a few columns.</summary>

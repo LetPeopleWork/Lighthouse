@@ -24,7 +24,6 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var foundTeam = subject.GetById(team.Id);
 
             Assert.That(foundTeam, Is.EqualTo(team));
-            Assert.That(foundTeam.WorkTrackingSystemConnection, Is.EqualTo(workTrackingSystemConnection));
         }
 
         [Test]

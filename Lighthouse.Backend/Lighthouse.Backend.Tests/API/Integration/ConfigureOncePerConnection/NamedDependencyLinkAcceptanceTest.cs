@@ -339,7 +339,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
         /// <summary>The admin picks the Additional Field the connection registered as the Dependency Field.</summary>
         protected Task PaymentsPlatformsAdminNamesTheRegisteredFieldAsItsDependencyField()
         {
-            var registered = theJiraPortfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions
+            var registered = theJiraPortfolio.StoredOn.AdditionalFieldDefinitions
                 .Single(definition => !definition.IsPredefined).Id;
 
             return TheAdminSavesTheSettingsOf(theJiraPortfolio, settings =>
@@ -432,7 +432,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
             var portfolio = adoPortfolios[adoPortfolio];
             var fieldId = TheParentOverrideFieldId + (10 * (int)setting) + portfolio.Id;
 
-            portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
+            portfolio.StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
             {
                 Id = fieldId,
                 DisplayName = reference,
@@ -488,7 +488,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
         /// <summary>A field or relation type of the tracker, as an entry the Team can list among its parent sources.</summary>
         protected ParentSourceEntry TheTeamsSource(string adoTeam, string reference)
         {
-            var connection = adoTeams[adoTeam].WorkTrackingSystemConnection;
+            var connection = adoTeams[adoTeam].StoredOn;
             var fieldId = TheParentOverrideFieldId + 1000 + (100 * connection.Id) + connection.AdditionalFieldDefinitions.Count;
 
             connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
@@ -508,7 +508,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
         /// <summary>A field of the tracker, as an entry the Portfolio can list among its parent sources.</summary>
         protected ParentSourceEntry ThePortfoliosSource(string adoPortfolio, string reference)
         {
-            var connection = adoPortfolios[adoPortfolio].WorkTrackingSystemConnection;
+            var connection = adoPortfolios[adoPortfolio].StoredOn;
             var fieldId = TheParentOverrideFieldId + 1000 + (100 * connection.Id) + connection.AdditionalFieldDefinitions.Count;
 
             connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
@@ -586,7 +586,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
         {
             var id = TheDependencyFieldId + portfolio.Id;
 
-            portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
+            portfolio.StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
             {
                 Id = id,
                 DisplayName = reference,
@@ -807,7 +807,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
 
             portfolios.Save().GetAwaiter().GetResult();
 
-            foreach (var connectionId in adoPortfolios.Values.Select(portfolio => portfolio.WorkTrackingSystemConnection.Id).Distinct())
+            foreach (var connectionId in adoPortfolios.Values.Select(portfolio => portfolio.StoredOn.Id).Distinct())
             {
                 ConnectionLevelTypes.Map(setupScope.ServiceProvider, connectionId, LevelId.Portfolio, AdoFeatureType);
             }

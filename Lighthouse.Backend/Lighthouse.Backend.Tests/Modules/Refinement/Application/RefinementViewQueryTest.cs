@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         {
             GivenTheTeam(new Team { Id = TeamId });
 
-            var view = subject.ForTeam(TeamId, null);
+            var view = subject.ForTeam(unitReaderMock.Object.FindTeam(TeamId)!, new WorkTrackingSystemConnection(), null);
 
             Assert.That(view?.Yardstick, Is.EqualTo(Yardstick.None));
             teamMetricsServiceMock.Verify(
@@ -118,17 +118,9 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
                 RefinementSettings = new RefinementSettings { States = [new RefinementStateSetting { State = "Backlog" }] },
             });
 
-            var view = subject.ForTeam(TeamId, null);
+            var view = subject.ForTeam(unitReaderMock.Object.FindTeam(TeamId)!, new WorkTrackingSystemConnection(), null);
 
             Assert.That(view?.Yardstick, Is.EqualTo(new Yardstick(YardstickSource.CycleTimeFallback, 12, 85)));
-        }
-
-        [Test]
-        public void AnUnknownTeamHasNoRefinementView()
-        {
-            var view = subject.ForTeam(TeamId, null);
-
-            Assert.That(view, Is.Null);
         }
 
         [Test]
@@ -136,7 +128,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         {
             GivenTheTeam(new Team { Id = TeamId });
 
-            var view = subject.ForTeam(TeamId, null);
+            var view = subject.ForTeam(unitReaderMock.Object.FindTeam(TeamId)!, new WorkTrackingSystemConnection(), null);
 
             using (Assert.EnterMultipleScope())
             {
@@ -154,7 +146,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
                 RefinementSettings = new RefinementSettings { States = [new RefinementStateSetting { State = "Backlog" }] },
             });
 
-            var view = subject.ForTeam(TeamId, null);
+            var view = subject.ForTeam(unitReaderMock.Object.FindTeam(TeamId)!, new WorkTrackingSystemConnection(), null);
 
             Assert.That(view?.RefinementConfigured, Is.True);
         }
@@ -181,7 +173,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
                     VoteOn("GR-1", 2, "self:ana", SizingAnswer.No),
                 ]);
 
-            var view = subject.ForTeam(TeamId, jonasBrowserKey);
+            var view = subject.ForTeam(unitReaderMock.Object.FindTeam(TeamId)!, new WorkTrackingSystemConnection(), jonasBrowserKey);
 
             Assert.That(
                 view?.WorkItems.Select(row => (row.WorkItem.ReferenceId, row.Votes)),
@@ -214,7 +206,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
                 .Setup(log => log.ReadForTeam(TeamId, It.IsAny<IReadOnlyCollection<string>>()))
                 .Returns([VoteOn("GR-1", 1, "self:jonas", SizingAnswer.Yes)]);
 
-            var view = subject.ForTeam(TeamId, null);
+            var view = subject.ForTeam(unitReaderMock.Object.FindTeam(TeamId)!, new WorkTrackingSystemConnection(), null);
 
             using (Assert.EnterMultipleScope())
             {
@@ -304,7 +296,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
                 .Returns(entries);
 
             var voters = subject.LogOf(TeamId, "GR-1", null)!.Voters;
-            var split = subject.ForTeam(TeamId, null)!.WorkItems.Single().Votes.Split;
+            var split = subject.ForTeam(unitReaderMock.Object.FindTeam(TeamId)!, new WorkTrackingSystemConnection(), null)!.WorkItems.Single().Votes.Split;
 
             using (Assert.EnterMultipleScope())
             {

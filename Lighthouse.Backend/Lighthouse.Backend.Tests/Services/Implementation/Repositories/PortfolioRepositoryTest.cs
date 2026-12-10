@@ -299,7 +299,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             connection.Open();
             var sent = new CommandsSentToTheStore();
             var options = new DbContextOptionsBuilder<LighthouseAppContext>()
-                .UseSqlite(connection)
+                .UseSqlite(connection).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance)
                 .AddInterceptors(sent)
                 .Options;
 
@@ -331,7 +331,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             connection.Open();
             var sent = new CommandsSentToTheStore();
             var options = new DbContextOptionsBuilder<LighthouseAppContext>()
-                .UseSqlite(connection)
+                .UseSqlite(connection).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance)
                 .AddInterceptors(sent)
                 .Options;
 
@@ -368,7 +368,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         {
             using var connection = new SqliteConnection("DataSource=:memory:");
             connection.Open();
-            var options = new DbContextOptionsBuilder<LighthouseAppContext>().UseSqlite(connection).Options;
+            var options = new DbContextOptionsBuilder<LighthouseAppContext>().UseSqlite(connection).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance).Options;
 
             using var context = new LighthouseAppContext(options, new Mock<ICryptoService>().Object, Mock.Of<ILogger<LighthouseAppContext>>());
             context.Database.EnsureCreated();

@@ -173,7 +173,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                     new FeaturesHeldByThePortfolios(id => featureRepository.GetAll().Where(feature => feature.Portfolios.Exists(owner => owner.Id == id)))),
                 new UpdateCancellationContext(),
                 clock,
-                defaultSizeGuessStore ?? new SizeGuessFromTheColumns(id => storedPortfolios.GetById(id)));
+                defaultSizeGuessStore ?? new SizeGuessFromTheColumns(id => storedPortfolios.GetById(id)),
+                ConnectionsOfTheUnitsRead.Of());
 
         /// <summary>
         /// Licensed, because these fixtures are about what a refresh stores and none of them is about what

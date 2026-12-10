@@ -14,7 +14,7 @@ namespace Lighthouse.Backend.Models
 
         public void StartOnConnection(WorkTrackingSystemConnection connection)
         {
-            WorkTrackingSystemConnection = connection;
+            WorkTrackingSystemConnectionId = connection.Id;
             InfersDefaultFeatureSize = connection.SizeEstimateFieldForPortfolios.HasValue;
         }
 

@@ -13,8 +13,6 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             "Delivery.Portfolio",
             "Feature.Portfolios",
             "LeafCapacity.Team",
-            "Portfolio.WorkTrackingSystemConnection",
-            "Team.WorkTrackingSystemConnection",
             "WorkItem.Team",
         ];
     }

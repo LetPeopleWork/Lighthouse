@@ -359,7 +359,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         private static string HostOf(Team team)
-            => new Uri(team.WorkTrackingSystemConnection.Options.Single(option => option.Key == JiraWorkTrackingOptionNames.Url).Value).Host;
+            => new Uri(team.StoredOn.Options.Single(option => option.Key == JiraWorkTrackingOptionNames.Url).Value).Host;
 
         private sealed class RoutedByHost(Dictionary<string, JiraInstanceStub> sites) : HttpMessageHandler
         {

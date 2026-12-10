@@ -191,13 +191,13 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             if (database == Database.Sqlite)
             {
-                provider = BuildProvider(statements, options => options.UseSqlite($"Data Source={databaseFile};Pooling=False", sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")));
+                provider = BuildProvider(statements, options => options.UseSqlite($"Data Source={databaseFile};Pooling=False", sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
             }
             else
             {
                 postgres ??= await SharedPostgresContainer.StartAsync();
                 var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
-                provider = BuildProvider(statements, options => options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")));
+                provider = BuildProvider(statements, options => options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
             }
 
             using (var scope = provider.CreateScope())

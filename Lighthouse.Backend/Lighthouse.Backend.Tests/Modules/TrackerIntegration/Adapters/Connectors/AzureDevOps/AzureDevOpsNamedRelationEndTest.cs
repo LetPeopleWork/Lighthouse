@@ -349,7 +349,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var organisation = new Organisation();
             var portfolio = APortfolio();
-            var connection = portfolio.WorkTrackingSystemConnection;
+            var connection = portfolio.StoredOn;
             connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 10, DisplayName = "Parent", Reference = DependsOnForward });
             connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 11, DisplayName = "Size", Reference = DependsOnReverse });
             connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 12, DisplayName = "Owner", Reference = ARealField });
@@ -377,7 +377,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var organisation = new Organisation();
             var portfolio = APortfolio();
-            portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 10, DisplayName = "Parent", Reference = DependsOn });
+            portfolio.StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 10, DisplayName = "Parent", Reference = DependsOn });
             portfolio.OwnParentOverride(10);
 
             var feature = (await organisation.Connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None)).Single(f => f.ReferenceId == $"{TheFeature}");
@@ -393,7 +393,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var organisation = new Organisation();
             var portfolio = APortfolio();
-            portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(
+            portfolio.StoredOn.AdditionalFieldDefinitions.Add(
                 new AdditionalFieldDefinition { Id = 10, DisplayName = "Stale", Reference = NotAnythingAtAll });
 
             await organisation.Connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
@@ -507,7 +507,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 fieldValues: new() { [TheFeature] = new() { [ARemoteParentField] = $"{TheItemItsPredecessorLinkPointsAt}" } },
                 relations: new() { [TheFeature] = [ARelation(DependsOnForward, TheItemItWaitsOn)] });
             var portfolio = APortfolioWhoseDependencyFieldNames(DependsOnForward);
-            portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 10, DisplayName = "Remote", Reference = ARemoteParentField });
+            portfolio.StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 10, DisplayName = "Remote", Reference = ARemoteParentField });
             portfolio.OwnParentSources(ParentSources.Of([ParentSourceEntry.Field(10)]).List!);
 
             var features = await organisation.Connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
@@ -676,7 +676,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var organisation = new Organisation(relations: new() { [TheFeature] = [AParentRelation(TheItemItWaitsOn)] });
             var portfolio = APortfolio();
-            portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 10, DisplayName = "Parent", Reference = DependsOnForward });
+            portfolio.StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 10, DisplayName = "Parent", Reference = DependsOnForward });
             portfolio.OwnParentOverride(10);
 
             var feature = (await organisation.Connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None)).Single(f => f.ReferenceId == $"{TheFeature}");
@@ -698,7 +698,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var organisation = new Organisation(relations: new() { [TheFeature] = [ARelation(DependsOnForward, TheItemItWaitsOn)] });
             var portfolio = APortfolio();
-            portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 10, DisplayName = "Named", Reference = DependsOnForward });
+            portfolio.StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 10, DisplayName = "Named", Reference = DependsOnForward });
             switch (setting)
             {
                 case RefreshFindingSetting.SizeEstimateField:
@@ -732,7 +732,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 fieldsItDefines: [ARemoteParentField],
                 fieldValues: new() { [TheFeature] = new() { [ARemoteParentField] = $"{TheItemItWaitsOn}" } });
             var team = ATeamNamingAsItsParentOverride(ARemoteParentField);
-            team.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 11, DisplayName = "Retired", Reference = "Custom.RetiredLongAgo" });
+            team.StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 11, DisplayName = "Retired", Reference = "Custom.RetiredLongAgo" });
 
             var items = await organisation.Connector.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
@@ -836,7 +836,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         private static Portfolio APortfolioWhoseDependencyFieldNames(string reference, Organisation organisation)
         {
             var portfolio = APortfolioWhoseDependencyFieldNames(reference);
-            portfolio.WorkTrackingSystemConnection.Options.Single(option => option.Key == AzureDevOpsWorkTrackingOptionNames.Url).Value = organisation.Url;
+            portfolio.StoredOn.Options.Single(option => option.Key == AzureDevOpsWorkTrackingOptionNames.Url).Value = organisation.Url;
 
             return portfolio;
         }
@@ -884,7 +884,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         private static Portfolio APortfolioWhoseDependencyFieldNames(string reference)
         {
             var portfolio = APortfolio();
-            portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(
+            portfolio.StoredOn.AdditionalFieldDefinitions.Add(
                 new AdditionalFieldDefinition { Id = TheDependencyFieldId, DisplayName = "Depends On", Reference = reference });
             portfolio.OwnDependencyField(TheDependencyFieldId);
 
@@ -894,7 +894,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         private static Portfolio APortfolioListing(params (int Id, string Name, string Reference)[] sources)
         {
             var portfolio = APortfolio();
-            portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.AddRange(sources
+            portfolio.StoredOn.AdditionalFieldDefinitions.AddRange(sources
                 .Where(source => source.Id != TheRealFieldId)
                 .Select(source => new AdditionalFieldDefinition { Id = source.Id, DisplayName = source.Name, Reference = source.Reference }));
             portfolio.OwnParentSources(ParentSources.Of(sources.Select(source => ParentSourceEntry.Field(source.Id))).List!);

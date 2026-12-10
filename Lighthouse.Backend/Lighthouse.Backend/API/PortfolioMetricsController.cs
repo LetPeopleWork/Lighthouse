@@ -9,6 +9,7 @@ using Lighthouse.Backend.Models.Staleness;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -35,7 +36,8 @@ namespace Lighthouse.Backend.API
         IWithinSleOverTimeSeriesQuery withinSleOverTimeSeriesQuery,
         ILighthouseClock clock,
         ILogger<PortfolioMetricsController> logger,
-        IItemForecastReader itemForecasts)
+        IItemForecastReader itemForecasts,
+        IConnectionReader connectionReader)
         : ControllerBase
 #pragma warning restore S107
     {
@@ -52,11 +54,12 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
+            return this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, (portfolioOnItsConnection) =>
             {
+                var portfolio = portfolioOnItsConnection.Portfolio;
                 var data = portfolioMetricsService.GetThroughputForPortfolio(portfolio, startDate, endDate);
                 data.BlackoutDayIndices = GetBlackoutDayIndicesArray(startDate, endDate);
-                return ToRunChartDataDto(data, portfolio);
+                return ToRunChartDataDto(data, portfolioOnItsConnection);
             });
         }
 
@@ -68,11 +71,12 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
+            return this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, (portfolioOnItsConnection) =>
             {
+                var portfolio = portfolioOnItsConnection.Portfolio;
                 var data = portfolioMetricsService.GetStartedItemsForPortfolio(portfolio, startDate, endDate);
                 data.BlackoutDayIndices = GetBlackoutDayIndicesArray(startDate, endDate);
-                return ToRunChartDataDto(data, portfolio);
+                return ToRunChartDataDto(data, portfolioOnItsConnection);
             });
         }
 
@@ -84,11 +88,12 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
+            return this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, (portfolioOnItsConnection) =>
             {
+                var portfolio = portfolioOnItsConnection.Portfolio;
                 var data = portfolioMetricsService.GetArrivalsForPortfolio(portfolio, startDate, endDate);
                 data.BlackoutDayIndices = GetBlackoutDayIndicesArray(startDate, endDate);
-                return ToRunChartDataDto(data, portfolio);
+                return ToRunChartDataDto(data, portfolioOnItsConnection);
             });
         }
 
@@ -100,21 +105,22 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
+            return this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, (portfolioOnItsConnection) =>
             {
+                var portfolio = portfolioOnItsConnection.Portfolio;
                 var data = portfolioMetricsService.GetFeaturesInProgressOverTimeForPortfolio(portfolio, startDate, endDate);
                 data.BlackoutDayIndices = GetBlackoutDayIndicesArray(startDate, endDate);
 
                 // A Feature still open at the end of the range is aged to that day rather than to today,
                 // the same anchor /wip and the aging chart use. Features that closed inside the range are
                 // also in this chart, on the days they were open, and age does not apply to them.
-                return ToRunChartDataDto(data, portfolio, endDate);
+                return ToRunChartDataDto(data, portfolioOnItsConnection, endDate);
             });
         }
 
-        private RunChartDataDto<PortfolioRunChartWorkItemDto> ToRunChartDataDto(RunChartData data, Portfolio portfolio, DateTime? asOf = null)
+        private RunChartDataDto<PortfolioRunChartWorkItemDto> ToRunChartDataDto(RunChartData data, PortfolioOnItsConnection portfolioOnItsConnection, DateTime? asOf = null)
         {
-            var portfolioOnItsConnection = OnItsConnection(portfolio);
+            var portfolio = portfolioOnItsConnection.Portfolio;
 
             // The run chart is typed to the base entity, but a blocked rule set belongs to a portfolio
             // and is evaluated against that portfolio's own Features.
@@ -127,9 +133,9 @@ namespace Lighthouse.Backend.API
         [HttpGet("wip")]
         public async Task<ActionResult<IEnumerable<FeatureDto>>> GetInProgressFeatures(int portfolioId, [FromQuery] DateTime asOfDate)
         {
-            return await this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, async (portfolio) =>
+            return await this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, async (portfolioOnItsConnection) =>
             {
-                var portfolioOnItsConnection = OnItsConnection(portfolio);
+                var portfolio = portfolioOnItsConnection.Portfolio;
                 var features = portfolioMetricsService.GetInProgressFeaturesForPortfolio(portfolio, asOfDate).ToList();
                 var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
                 var forecastWindowStart = clock.TodayAsUtcMidnight;
@@ -282,9 +288,9 @@ namespace Lighthouse.Backend.API
             }
 
             LogDateBoundaries("cycleTimeData", portfolioId, startDate, endDate);
-            return await this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, async (portfolio) =>
+            return await this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, async (portfolioOnItsConnection) =>
             {
-                var portfolioOnItsConnection = OnItsConnection(portfolio);
+                var portfolio = portfolioOnItsConnection.Portfolio;
                 var data = portfolioMetricsService.GetNamedCycleTimeDataForPortfolio(portfolio, startDate, endDate, IsNamedRequest(definitionId) ? definitionId : null);
                 var features = data.Select(entry => entry.Feature).ToList();
                 var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
@@ -304,9 +310,9 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return await this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, async (portfolio) =>
+            return await this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, async (portfolioOnItsConnection) =>
             {
-                var portfolioOnItsConnection = OnItsConnection(portfolio);
+                var portfolio = portfolioOnItsConnection.Portfolio;
                 var features = portfolioMetricsService.GetAllFeaturesForSizeChart(portfolio, startDate, endDate).ToList();
                 var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
                 var forecastWindowStart = clock.TodayAsUtcMidnight;
@@ -547,7 +553,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) => portfolioMetricsService.GetEstimationVsCycleTimeData(OnItsConnection(portfolio), startDate, endDate));
+            return this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, (portfolio) => portfolioMetricsService.GetEstimationVsCycleTimeData(portfolio, startDate, endDate));
         }
 
         [HttpGet("featureSizeEstimation")]
@@ -558,7 +564,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) => portfolioMetricsService.GetFeatureSizeEstimationData(OnItsConnection(portfolio), startDate, endDate));
+            return this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, (portfolio) => portfolioMetricsService.GetFeatureSizeEstimationData(portfolio, startDate, endDate));
         }
 
         [HttpGet("blockedCountHistory")]
@@ -669,9 +675,9 @@ namespace Lighthouse.Backend.API
         [HttpGet("blockedItemsAtDate")]
         public ActionResult<IEnumerable<WorkItemDto>> GetBlockedItemsAtDate(int portfolioId, [FromQuery] DateTime date)
         {
-            return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
+            return this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, (portfolioOnItsConnection) =>
             {
-                var portfolioOnItsConnection = OnItsConnection(portfolio);
+                var portfolio = portfolioOnItsConnection.Portfolio;
                 var targetDate = DateOnly.FromDateTime(date.Date);
                 var today = clock.Today;
 
@@ -740,8 +746,6 @@ namespace Lighthouse.Backend.API
             logger.LogDebug("Metrics request {Endpoint} for portfolio {PortfolioId}: startDate={StartDate:yyyy-MM-dd} endDate={EndDate:yyyy-MM-dd} (Kind={StartKind}/{EndKind})",
                 endpoint, portfolioId, startDate, endDate, startDate.Kind, endDate.Kind);
         }
-
-        private static PortfolioOnItsConnection OnItsConnection(Portfolio portfolio) => new(portfolio, portfolio.WorkTrackingSystemConnection);
 
         private static bool IsNamedRequest(int? definitionId) => definitionId is > 0;
     }

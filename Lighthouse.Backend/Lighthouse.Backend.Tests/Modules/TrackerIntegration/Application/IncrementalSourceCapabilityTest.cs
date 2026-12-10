@@ -185,8 +185,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
 
         private static (bool Reached, bool Unreached) WhenTheCapabilityIsAskedAboutBothSites(
             Type capability, JiraWorkTrackingConnector jira, Team reachedTeam, Team unreachedTeam)
-            => (WhenTheCapabilityIsAskedAbout(capability, jira, reachedTeam.WorkTrackingSystemConnection),
-                WhenTheCapabilityIsAskedAbout(capability, jira, unreachedTeam.WorkTrackingSystemConnection));
+            => (WhenTheCapabilityIsAskedAbout(capability, jira, reachedTeam.StoredOn),
+                WhenTheCapabilityIsAskedAbout(capability, jira, unreachedTeam.StoredOn));
 
         private static bool WhenTheCapabilityIsAskedAbout(Type capability, IWorkTrackingConnector connector, WorkTrackingSystemConnection connection)
         {

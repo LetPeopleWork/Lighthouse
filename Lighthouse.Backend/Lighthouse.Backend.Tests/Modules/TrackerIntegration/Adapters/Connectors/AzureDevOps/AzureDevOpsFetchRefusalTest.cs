@@ -347,7 +347,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetWorkItemsForTeam_ReadsTheFieldWhoseReferenceNameMatchesWhenAnotherIsDisplayedUnderThatName()
         {
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheOnlyItem);
-            AskFor(TheReferenceTheConfigurationNames, team.WorkTrackingSystemConnection);
+            AskFor(TheReferenceTheConfigurationNames, team.StoredOn);
             ado.FieldsTheOrganisationHolds.AddRange([
                 AField(TheNameTheFieldIsDisplayedUnder, TheReferenceTheConfigurationNames),
                 AField(TheReferenceTheConfigurationNames, "Custom.SomethingElse"),
@@ -365,7 +365,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetWorkItemsForTeam_ReadsTheFieldTheConfigurationNamesByTheNameItIsDisplayedUnder()
         {
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheOnlyItem);
-            AskFor(TheNameTheFieldIsDisplayedUnder, team.WorkTrackingSystemConnection);
+            AskFor(TheNameTheFieldIsDisplayedUnder, team.StoredOn);
             ado.FieldsTheOrganisationHolds.Add(AField(TheNameTheFieldIsDisplayedUnder, TheReferenceTheConfigurationNames));
 
             await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
@@ -380,7 +380,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetWorkItemsForTeam_TellsTheOperatorWhichAdditionalFieldTheOrganisationDoesNotHave()
         {
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheOnlyItem);
-            AskFor(TheReferenceTheConfigurationNames, team.WorkTrackingSystemConnection);
+            AskFor(TheReferenceTheConfigurationNames, team.StoredOn);
             ado.FieldsTheOrganisationHolds.Add(AFieldTheOrganisationDoesHold());
 
             await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
@@ -398,7 +398,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetWorkItemsForTeam_SaysNothingAboutAnAdditionalFieldTheOrganisationDoesHave()
         {
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheOnlyItem);
-            AskFor(TheReferenceTheConfigurationNames, team.WorkTrackingSystemConnection);
+            AskFor(TheReferenceTheConfigurationNames, team.StoredOn);
             ado.FieldsTheOrganisationHolds.Add(AField(TheNameTheFieldIsDisplayedUnder, TheReferenceTheConfigurationNames));
 
             await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
@@ -416,7 +416,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetWorkItemsForTeam_StillReturnsItsWorkItemsWhenAnAdditionalFieldMatchesNothing()
         {
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheOnlyItem);
-            AskFor(TheReferenceTheConfigurationNames, team.WorkTrackingSystemConnection);
+            AskFor(TheReferenceTheConfigurationNames, team.StoredOn);
             ado.FieldsTheOrganisationHolds.Add(AFieldTheOrganisationDoesHold());
 
             var workItems = await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);

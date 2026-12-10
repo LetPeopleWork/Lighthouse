@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 {
                     npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
                     npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres");
-                }));
+                }).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
             }));
             Client = Factory.CreateClient().AsSystemAdmin();
 

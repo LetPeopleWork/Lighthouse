@@ -292,8 +292,10 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
 
         private async Task StageTheWriteBackAndAnnounce(Portfolio portfolio, IServiceProvider serviceProvider)
         {
-            var (connection, updates) = await ResolveTheForecastWriteBack(portfolio, serviceProvider);
-            serviceProvider.GetRequiredService<IWriteBackCollector>().Stage(connection, updates);
+            if (await ResolveTheForecastWriteBack(portfolio, serviceProvider) is { } writeBack)
+            {
+                serviceProvider.GetRequiredService<IWriteBackCollector>().Stage(writeBack.Connection, writeBack.Updates);
+            }
 
             await domainEventDispatcher.PublishAsync(new PortfolioForecastsUpdated(portfolio.Id));
         }
@@ -303,7 +305,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
         /// be read stages nothing rather than failing a round whose forecasts are current: the announcement
         /// still goes out and the inputs are still recorded. A stop is not such a failure and still stops the round.
         /// </summary>
-        private async Task<(WorkTrackingSystemConnection Connection, IReadOnlyList<WriteBackFieldUpdate> Updates)> ResolveTheForecastWriteBack(Portfolio portfolio, IServiceProvider serviceProvider)
+        private async Task<(WorkTrackingSystemConnection Connection, IReadOnlyList<WriteBackFieldUpdate> Updates)?> ResolveTheForecastWriteBack(Portfolio portfolio, IServiceProvider serviceProvider)
         {
             try
             {
@@ -315,24 +317,23 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
             {
                 Logger.LogError(exception, "Forecast write-back could not be resolved for Portfolio {PortfolioId} ({PortfolioName}): {ErrorMessage}",
                     portfolio.Id, portfolio.Name, exception.Message);
-                return (portfolio.WorkTrackingSystemConnection, []);
+                return null;
             }
         }
 
         /// <summary>
         /// Staging dates needs the forecasts as they are stored now, histograms and all, so the write-back asks the forecast port for them here, after
         /// the round saved, and only for a Portfolio whose connection maps a forecast to a field the licence lets
-        /// us write. The mappings are read from the connection itself, which this looks up by the id on the Portfolio: the Portfolio this round carries is read
-        /// without them, so resolving against its own connection would stage nothing. The updates come back
-        /// with that same connection, so a round never replaces a connection that carries its mappings with one that does not.
+        /// us write. The updates come back with the connection they were resolved against. With no such connection
+        /// there is nothing to write back, and nothing is staged.
         /// </summary>
-        private static async Task<(WorkTrackingSystemConnection Connection, IReadOnlyList<WriteBackFieldUpdate> Updates)> ReadAndResolveTheForecastWriteBack(Portfolio portfolio, IServiceProvider serviceProvider)
+        private static async Task<(WorkTrackingSystemConnection Connection, IReadOnlyList<WriteBackFieldUpdate> Updates)?> ReadAndResolveTheForecastWriteBack(Portfolio portfolio, IServiceProvider serviceProvider)
         {
             var connection = serviceProvider.GetRequiredService<IConnectionReader>().Find(portfolio.WorkTrackingSystemConnectionId);
 
             if (connection is null || !MapsAForecast(connection) || !serviceProvider.GetRequiredService<ILicenseService>().CanUsePremiumFeatures())
             {
-                return (portfolio.WorkTrackingSystemConnection, []);
+                return null;
             }
 
             return (connection, await serviceProvider.GetRequiredService<IWriteBackTriggerService>().ResolveForecastWriteBackForPortfolio(portfolio, connection, serviceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfPortfolio(portfolio.Id)));

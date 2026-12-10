@@ -120,9 +120,15 @@ namespace Lighthouse.Backend.API
         public async Task<ActionResult<TeamSettingDto>> UpdateTeam(int teamId, TeamSettingDto teamSetting)
         {
             var canUsePremiumFeatures = licenseService.CanUsePremiumFeatures();
-            if (RefusalOf(teamId, teamSetting, canUsePremiumFeatures) is { } refusal)
+            var storedTeam = unitReader.TeamOnItsConnection(connectionReader, teamId);
+            if (RefusalOf(storedTeam, teamSetting, canUsePremiumFeatures) is { } refusal)
             {
                 return refusal;
+            }
+
+            if (storedTeam is null)
+            {
+                return NotFound();
             }
 
             var cancellationToken = HttpContext?.RequestAborted ?? default;
@@ -136,15 +142,17 @@ namespace Lighthouse.Backend.API
             Team? savedTeam = null;
             var outcome = await unitSettings.SaveTeam(teamId, team =>
             {
-                ApplyRequestedSettings(team, teamSetting, canUsePremiumFeatures);
+                ApplyRequestedSettings(OnTheConnectionItIsStoredOn(team, storedTeam.Connection), teamSetting, canUsePremiumFeatures);
                 savedTeam = team;
             }, cancellationToken);
 
-            return AnswerTo(outcome, savedTeam);
+            return AnswerTo(outcome, savedTeam, storedTeam.Connection);
         }
 
-        private void ApplyRequestedSettings(Team team, TeamSettingDto teamSetting, bool canUsePremiumFeatures)
+        private void ApplyRequestedSettings(TeamOnItsConnection teamOnItsConnection, TeamSettingDto teamSetting, bool canUsePremiumFeatures)
         {
+            var team = teamOnItsConnection.Team;
+
             if (!canUsePremiumFeatures)
             {
                 teamSetting.CycleTimeDefinitions = team.CycleTimeDefinitions
@@ -157,7 +165,7 @@ namespace Lighthouse.Backend.API
                 workItemRepository.RemoveWorkItemsForTeam(team.Id);
             }
 
-            OnTheConnectionItIsStoredOn(team).SyncTeamWithTeamSettings(teamSetting);
+            teamOnItsConnection.SyncTeamWithTeamSettings(teamSetting);
             team.BlockedRuleSetJson = teamSetting.BlockedRuleSetJson;
 
             if (teamSetting.ConcurrencyToken.HasValue)
@@ -166,18 +174,18 @@ namespace Lighthouse.Backend.API
             }
         }
 
-        private ActionResult<TeamSettingDto> AnswerTo(UnitSaveOutcome outcome, Team? savedTeam) => outcome switch
+        private ActionResult<TeamSettingDto> AnswerTo(UnitSaveOutcome outcome, Team? savedTeam, WorkTrackingSystemConnection storedOn) => outcome switch
         {
             UnitSaveOutcome.ItemTypeNotMapped refused => this.ItemTypeNotOnLevel(UnitRefusals.TeamItemTypeNotOnLevel, refused),
-            UnitSaveOutcome.UnitSaved when savedTeam is not null => Ok(new TeamSettingDto(OnTheConnectionItIsStoredOn(savedTeam), clock.Today)),
+            UnitSaveOutcome.UnitSaved when savedTeam is not null => Ok(new TeamSettingDto(OnTheConnectionItIsStoredOn(savedTeam, storedOn), clock.Today)),
             UnitSaveOutcome.ChangedMeanwhile => this.SavedByAnotherMeanwhile(),
             _ => NotFound(),
         };
 
         // A save may move the Team to another connection, which is then the one its settings are answered from.
-        private TeamOnItsConnection OnTheConnectionItIsStoredOn(Team team)
-            => new(team, team.WorkTrackingSystemConnection is { } loaded && loaded.Id == team.WorkTrackingSystemConnectionId
-                ? loaded
+        private TeamOnItsConnection OnTheConnectionItIsStoredOn(Team team, WorkTrackingSystemConnection storedOn)
+            => new(team, storedOn.Id == team.WorkTrackingSystemConnectionId
+                ? storedOn
                 : connectionReader.Find(team.WorkTrackingSystemConnectionId)!);
 
         [HttpGet("settings")]
@@ -187,25 +195,27 @@ namespace Lighthouse.Backend.API
             var cancellationToken = HttpContext?.RequestAborted ?? default;
             var view = await unitSettings.ReadTeamSettings(teamId, cancellationToken);
 
-            if (view is not TeamSettingsView.Found found)
+            if (view is not TeamSettingsView.Found found || connectionReader.Find(found.Team.WorkTrackingSystemConnectionId) is not { } connection)
             {
                 return NotFound();
             }
 
             var capacity = await leafCapacityStore.ForTeam(UnitId.ForTeam(found.Team.Id), cancellationToken);
-            return Ok(SettingsOf(found.Team, capacity));
+            return Ok(SettingsOf(new TeamOnItsConnection(found.Team, connection), capacity));
         }
 
-        private TeamSettingDto SettingsOf(Team team, LeafCapacityView capacity)
+        private TeamSettingDto SettingsOf(TeamOnItsConnection teamOnItsConnection, LeafCapacityView capacity)
         {
-            var teamSettingDto = OnTheConnectionItIsStoredOn(team).ToTeamSettingDto(capacity, clock.Today);
-            teamSettingDto.BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(team, team.WorkTrackingSystemConnection);
-            teamSettingDto.ForecastFilterRuleSetJson = forecastFilterRuleService.GetStoredRuleSetJsonForEditing(team, team.WorkTrackingSystemConnection);
+            var team = teamOnItsConnection.Team;
+            var connection = teamOnItsConnection.Connection;
+            var teamSettingDto = teamOnItsConnection.ToTeamSettingDto(capacity, clock.Today);
+            teamSettingDto.BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(team, connection);
+            teamSettingDto.ForecastFilterRuleSetJson = forecastFilterRuleService.GetStoredRuleSetJsonForEditing(team, connection);
 
             // A stage rule naming a field that went away would come back on the next save and fail its
             // validation, rejecting every later settings save; reading it without that field clears it.
             if (teamSettingDto.Refinement is { } refinement
-                && StageRuleHealing.HealedStageRulesOf(team, team.WorkTrackingSystemConnection, forecastFilterRuleService) is { } stageRules)
+                && StageRuleHealing.HealedStageRulesOf(team, connection, forecastFilterRuleService) is { } stageRules)
             {
                 refinement.StageRules = new StageRulesDto(stageRules);
             }
@@ -217,10 +227,10 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "teamId")]
         public ActionResult<WorkItemRuleSchema> GetForecastFilterSchema(int teamId)
         {
-            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, team => forecastFilterRuleService.GetSchema(team.WorkTrackingSystemConnection));
+            return this.GetTeamOnItsConnectionAndExecuteAction(unitReader, connectionReader, teamId, team => forecastFilterRuleService.GetSchema(team.Connection));
         }
 
-        private ObjectResult? RefusalOf(int teamId, TeamSettingDto teamSetting, bool canUsePremiumFeatures)
+        private ObjectResult? RefusalOf(TeamOnItsConnection? storedTeamOnItsConnection, TeamSettingDto teamSetting, bool canUsePremiumFeatures)
         {
             var baselineValidation = BaselineValidationService.Validate(
                 teamSetting.ProcessBehaviourChartBaselineStartDate,
@@ -232,7 +242,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(baselineValidation.ErrorMessage);
             }
 
-            var storedTeam = unitReader.FindTeam(teamId);
+            var storedTeam = storedTeamOnItsConnection?.Team;
 
             var stateMappingValidation = StateMappingValidator.ValidateSettings(teamSetting, storedTeam);
             if (!stateMappingValidation.IsValid)
@@ -257,13 +267,12 @@ namespace Lighthouse.Backend.API
                 return BadRequest(stalenessError);
             }
 
-            var storedTeamOnItsConnection = storedTeam is null ? null : OnTheConnectionItIsStoredOn(storedTeam);
             if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Team, storedTeamOnItsConnection, storedTeamOnItsConnection?.Connection, teamSetting) is { } settingRefusal)
             {
                 return settingRefusal;
             }
 
-            var ruleSetError = ValidateTeamRuleSets(storedTeam, teamSetting);
+            var ruleSetError = ValidateTeamRuleSets(storedTeamOnItsConnection, teamSetting);
             if (ruleSetError != null)
             {
                 return BadRequest(ruleSetError);
@@ -301,7 +310,7 @@ namespace Lighthouse.Backend.API
             return storedTeam == null || ThroughputHistoryValidator.IsValid(teamSetting, storedTeam.ThroughputHistory);
         }
 
-        private string? ValidateTeamRuleSets(Team? team, TeamSettingDto teamSetting)
+        private string? ValidateTeamRuleSets(TeamOnItsConnection? team, TeamSettingDto teamSetting)
         {
             if (team == null)
             {
@@ -309,11 +318,11 @@ namespace Lighthouse.Backend.API
             }
 
             var filterError = RuleSetValidation.ValidateForecastFilterRuleSet(
-                teamSetting.ForecastFilterRuleSetJson, team.WorkTrackingSystemConnection, forecastFilterRuleService);
+                teamSetting.ForecastFilterRuleSetJson, team.Connection, forecastFilterRuleService);
 
             return filterError
-                ?? RuleSetValidation.ValidateBlockedRuleSet(teamSetting.BlockedRuleSetJson, team, team.WorkTrackingSystemConnection, blockedItemService)
-                ?? RuleSetValidation.ValidateStageRules(teamSetting.Refinement?.StageRules, team.WorkTrackingSystemConnection, forecastFilterRuleService);
+                ?? RuleSetValidation.ValidateBlockedRuleSet(teamSetting.BlockedRuleSetJson, team.Team, team.Connection, blockedItemService)
+                ?? RuleSetValidation.ValidateStageRules(teamSetting.Refinement?.StageRules, team.Connection, forecastFilterRuleService);
         }
     }
 #pragma warning restore S6960

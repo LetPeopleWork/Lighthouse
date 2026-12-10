@@ -133,7 +133,7 @@ runs before #6782 so that the value-object moves stay behaviour-free.
 | `Team.WorkItems` ↔ `WorkItem.Team` | `Models/Team.cs`, `Models/WorkItem.cs`; `LighthouseAppContext.cs:432-434` | `Team.WorkItems` goes; a unit's items are read through a Work Items port keyed by unit id. The item points at its unit, never the reverse | S13 #6395 where it touches loading, otherwise S10 #6384. **Done** for `Team.WorkItems` (S10 A). `WorkItem.Team` becomes an id (the item points at its unit) with Epic #6455 (maintainer, 2026-12-10) |
 | `Portfolio.Features` ↔ `Feature.Portfolios` | `Portfolio.cs:13`; `LighthouseAppContext.cs:312-314` | **Done** (S13 B, 2026-12-10): `Portfolio.Features` is gone; Work Items' `FeaturesOfPortfolio` answers it, keyed by the unit id. The join table and its column names are unchanged. `Feature.Portfolios` stays, so the many-to-many is still mapped from the Feature side | S13 #6395 where it touches loading, otherwise S10 #6384 |
 | `Portfolio.OwningTeam` → Team | `Portfolio.cs:27`; `LighthouseAppContext.cs:513-517` | By id (general rule 1) | Epic #6455, which replaces Team and Portfolio (maintainer, 2026-12-10) |
-| `WorkTrackingSystemOptionsOwner.WorkTrackingSystemConnection` (Team, Portfolio) | `WorkTrackingSystemOptionsOwner.cs:99` | The unit refers to its connection by id | S10 #6384, or earlier if a follow-up touches it |
+| `WorkTrackingSystemOptionsOwner.WorkTrackingSystemConnection` (Team, Portfolio) | `WorkTrackingSystemOptionsOwner.cs:99` | **Done** (S10 C, 2026-12-10): the unit holds its connection by id alone, and a unit on its connection (`TeamOnItsConnection`, `PortfolioOnItsConnection`) carries both where both are needed | S10 #6384 |
 
 ### Tracker integration
 
@@ -296,7 +296,7 @@ It is not adopted, for these reasons:
 - Epic 6455 removes Team and Portfolio. With one unit type, the inheritance has nothing left to share.
 
 The base class therefore empties step by step, and Epic 6455 deletes what is left. The reference from a unit to its
-connection becomes an id, with S10 #6384. Story #6379 closes with no code.
+connection became an id with S10 #6384. Story #6379 closes with no code.
 
 ## Follow-ups
 
@@ -317,7 +317,7 @@ Owned elsewhere:
 
 - **S13 #6395**: the Forecast aggregate; `FeatureWork` holds the unit id; removing `Team.WorkItems` and
   `Portfolio.Features` where it touches loading.
-- **S10 #6384**: the unit's connection by id; removing `Team.WorkItems` and `Portfolio.Features` otherwise; the
+- **S10 #6384**: the unit's connection by id (done); removing `Team.WorkItems` and `Portfolio.Features` otherwise; the
   data-ownership table and rules.
 - **Epic 6349**: the `Connection` aggregate and the per-connection-and-level configuration.
 - **Epic 6455**: one unit root and one item model on a level.

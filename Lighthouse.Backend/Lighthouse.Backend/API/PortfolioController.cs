@@ -111,7 +111,8 @@ namespace Lighthouse.Backend.API
                 return BadRequest(baselineValidation.ErrorMessage);
             }
 
-            var portfolioForValidation = unitReader.FindPortfolio(portfolioId);
+            var storedPortfolio = unitReader.PortfolioOnItsConnection(connectionReader, portfolioId);
+            var portfolioForValidation = storedPortfolio?.Portfolio;
 
             var stateMappingValidation = StateMappingValidator.ValidateSettings(portfolioSetting, portfolioForValidation);
             if (!stateMappingValidation.IsValid)
@@ -129,53 +130,53 @@ namespace Lighthouse.Backend.API
                 return BadRequest($"Blocked staleness threshold must be between {TeamController.MinStalenessThresholdDays} and {TeamController.MaxStalenessThresholdDays} days.");
             }
 
-            if (portfolioForValidation != null)
+            if (storedPortfolio != null)
             {
                 var blockedError = RuleSetValidation.ValidateBlockedRuleSet(
-                    portfolioSetting.BlockedRuleSetJson, portfolioForValidation, portfolioForValidation.WorkTrackingSystemConnection, blockedItemService);
+                    portfolioSetting.BlockedRuleSetJson, storedPortfolio.Portfolio, storedPortfolio.Connection, blockedItemService);
                 if (blockedError != null)
                 {
                     return BadRequest(blockedError);
                 }
             }
 
-            var storedPortfolio = portfolioForValidation is null ? null : OnTheConnectionItIsStoredOn(portfolioForValidation);
             if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Portfolio, storedPortfolio, storedPortfolio?.Connection, portfolioSetting) is { } settingRefusal)
             {
                 return settingRefusal;
             }
 
-            if (portfolioForValidation != null)
+            if (storedPortfolio is null)
             {
-                await KeepOwningTeamTheCallerCannotRead(portfolioForValidation, portfolioSetting);
+                return NotFound();
             }
 
+            await KeepOwningTeamTheCallerCannotRead(storedPortfolio.Portfolio, portfolioSetting);
+
             var sizeGuess = portfolioSetting.ToDefaultSizeGuess();
-            if (portfolioForValidation != null)
-            {
-                await defaultSizeGuessStore.Stage(UnitId.ForPortfolio(portfolioId), sizeGuess, HttpContext?.RequestAborted ?? default);
-            }
+            await defaultSizeGuessStore.Stage(UnitId.ForPortfolio(portfolioId), sizeGuess, HttpContext?.RequestAborted ?? default);
 
             Portfolio? savedPortfolio = null;
             var outcome = await unitSettings.SavePortfolio(portfolioId, portfolio =>
             {
-                ApplyRequestedSettings(portfolio, portfolioSetting);
+                ApplyRequestedSettings(OnTheConnectionItIsStoredOn(portfolio, storedPortfolio.Connection), portfolioSetting);
                 savedPortfolio = portfolio;
             }, HttpContext?.RequestAborted ?? default);
 
-            return AnswerTo(outcome, savedPortfolio, sizeGuess);
+            return AnswerTo(outcome, savedPortfolio, storedPortfolio.Connection, sizeGuess);
         }
 
         private IReadOnlyCollection<int> LeafUnitIdsOf(Portfolio portfolio) => Feature.LeafUnitIdsOf(featureRepository.FeaturesOfPortfolioWithoutTheirPortfolios(portfolio.Id));
 
-        private PortfolioSettingDto SettingDtoOf(Portfolio portfolio, DefaultSizeGuessValues sizeGuess)
+        private PortfolioSettingDto SettingDtoOf(PortfolioOnItsConnection portfolio, DefaultSizeGuessValues sizeGuess)
         {
-            var leafUnitIds = LeafUnitIdsOf(portfolio);
-            return OnTheConnectionItIsStoredOn(portfolio).ToPortfolioSettingDto(sizeGuess, leafUnitIds, unitReader.NamesOf(leafUnitIds.ToArray()));
+            var leafUnitIds = LeafUnitIdsOf(portfolio.Portfolio);
+            return portfolio.ToPortfolioSettingDto(sizeGuess, leafUnitIds, unitReader.NamesOf(leafUnitIds.ToArray()));
         }
 
-        private void ApplyRequestedSettings(Portfolio portfolio, PortfolioSettingDto portfolioSetting)
+        private void ApplyRequestedSettings(PortfolioOnItsConnection portfolioOnItsConnection, PortfolioSettingDto portfolioSetting)
         {
+            var portfolio = portfolioOnItsConnection.Portfolio;
+
             if (portfolio.WorkItemRelatedSettingsChanged(portfolioSetting))
             {
                 // Drop this portfolio's claim on its Features rather than deleting them: another
@@ -187,7 +188,7 @@ namespace Lighthouse.Backend.API
                 }
             }
 
-            OnTheConnectionItIsStoredOn(portfolio).SyncWithPortfolioSettings(portfolioSetting, unitReader);
+            portfolioOnItsConnection.SyncWithPortfolioSettings(portfolioSetting, unitReader);
             portfolio.BlockedRuleSetJson = portfolioSetting.BlockedRuleSetJson;
 
             if (portfolioSetting.ConcurrencyToken.HasValue)
@@ -196,10 +197,10 @@ namespace Lighthouse.Backend.API
             }
         }
 
-        private ActionResult<PortfolioSettingDto> AnswerTo(UnitSaveOutcome outcome, Portfolio? savedPortfolio, DefaultSizeGuessValues sizeGuess) => outcome switch
+        private ActionResult<PortfolioSettingDto> AnswerTo(UnitSaveOutcome outcome, Portfolio? savedPortfolio, WorkTrackingSystemConnection storedOn, DefaultSizeGuessValues sizeGuess) => outcome switch
         {
             UnitSaveOutcome.ItemTypeNotMapped refused => this.ItemTypeNotOnLevel(UnitRefusals.PortfolioItemTypeNotOnLevel, refused),
-            UnitSaveOutcome.UnitSaved when savedPortfolio is not null => Ok(SettingDtoOf(savedPortfolio, sizeGuess)),
+            UnitSaveOutcome.UnitSaved when savedPortfolio is not null => Ok(SettingDtoOf(OnTheConnectionItIsStoredOn(savedPortfolio, storedOn), sizeGuess)),
             UnitSaveOutcome.ChangedMeanwhile => this.SavedByAnotherMeanwhile(),
             _ => NotFound(),
         };
@@ -227,17 +228,18 @@ namespace Lighthouse.Backend.API
         }
 
         // A save may move the Portfolio to another connection, which is then the one its settings are answered from.
-        private PortfolioOnItsConnection OnTheConnectionItIsStoredOn(Portfolio portfolio)
-            => new(portfolio, portfolio.WorkTrackingSystemConnection is { } loaded && loaded.Id == portfolio.WorkTrackingSystemConnectionId
-                ? loaded
+        private PortfolioOnItsConnection OnTheConnectionItIsStoredOn(Portfolio portfolio, WorkTrackingSystemConnection storedOn)
+            => new(portfolio, storedOn.Id == portfolio.WorkTrackingSystemConnectionId
+                ? storedOn
                 : connectionReader.Find(portfolio.WorkTrackingSystemConnectionId)!);
 
         [HttpGet("settings")]
         [RbacGuard(RbacGuardRequirement.PortfolioRead, ScopeIdRouteKey = "portfolioId")]
         public async Task<ActionResult<PortfolioSettingDto>> GetPortfolioSettings(int portfolioId)
         {
-            return await ReadPortfolio(portfolioId, async portfolio =>
+            return await ReadPortfolio(portfolioId, OnItsConnection, async portfolioOnItsConnection =>
             {
+                var portfolio = portfolioOnItsConnection.Portfolio;
                 var leafUnitIds = LeafUnitIdsOf(portfolio);
                 var relatedTeamIds = leafUnitIds.AsEnumerable();
                 if (portfolio.OwningTeam is not null)
@@ -254,8 +256,8 @@ namespace Lighthouse.Backend.API
                     .ToHashSet();
 
                 var sizeGuess = await defaultSizeGuessStore.For(UnitId.ForPortfolio(portfolio.Id), HttpContext?.RequestAborted ?? default);
-                var portfolioSettingDto = OnTheConnectionItIsStoredOn(portfolio).ToPortfolioSettingDto(sizeGuess, leafUnitIds, unitReader.NamesOf(leafUnitIds.ToArray()), readableTeamIdSet);
-                portfolioSettingDto.BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(portfolio, portfolio.WorkTrackingSystemConnection);
+                var portfolioSettingDto = portfolioOnItsConnection.ToPortfolioSettingDto(sizeGuess, leafUnitIds, unitReader.NamesOf(leafUnitIds.ToArray()), readableTeamIdSet);
+                portfolioSettingDto.BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(portfolio, portfolioOnItsConnection.Connection);
                 return portfolioSettingDto;
             });
         }
@@ -273,15 +275,22 @@ namespace Lighthouse.Backend.API
         }
 
         // The Portfolio is read for its names and counts only, so no forecast comes with it.
-        private async Task<ActionResult<TResult>> ReadPortfolio<TResult>(int portfolioId, Func<Portfolio, Task<TResult>> describe)
+        private Task<ActionResult<TResult>> ReadPortfolio<TResult>(int portfolioId, Func<Portfolio, Task<TResult>> describe)
+            => ReadPortfolio(portfolioId, portfolio => portfolio, describe);
+
+        private async Task<ActionResult<TResult>> ReadPortfolio<TRead, TResult>(int portfolioId, Func<Portfolio, TRead?> read, Func<TRead, Task<TResult>> describe)
+            where TRead : class
         {
             var portfolio = portfolioRepository.OneWithoutForecasts(portfolioId);
-            if (portfolio is null)
+            if (portfolio is null || read(portfolio) is not { } found)
             {
                 return NotFound();
             }
 
-            return Ok(await describe(portfolio));
+            return Ok(await describe(found));
         }
+
+        private PortfolioOnItsConnection? OnItsConnection(Portfolio portfolio)
+            => connectionReader.Find(portfolio.WorkTrackingSystemConnectionId) is { } connection ? new PortfolioOnItsConnection(portfolio, connection) : null;
     }
 }

@@ -326,7 +326,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
 
         /// <summary>The default every Team on the Team's connection follows while it has no list of its own.</summary>
         protected void TheConnectionsListForTeamsIs(params ParentSourceEntry[] sources)
-            => theTeam.WorkTrackingSystemConnection.SetParentSourcesDefaultForTeams(AValidList(sources));
+            => theTeam.StoredOn.SetParentSourcesDefaultForTeams(AValidList(sources));
 
         protected void TheOtherTeamFollowsTheConnectionsList() => theOtherTeam.FollowParentOverrideDefault();
 
@@ -352,7 +352,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
         private ParentSourceEntry AnEntryNaming(IWorkItemQueryOwner owner, string reference, bool isACustomField, string? shownAs = null)
         {
             var id = nextFieldOfAParentSourceList++;
-            owner.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
+            ((WorkTrackingSystemOptionsOwner)owner).StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
             {
                 Id = id,
                 DisplayName = shownAs ?? reference,
@@ -527,7 +527,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
 
         private static void TheOverrideNames(IWorkItemQueryOwner owner, int fieldId, string reference)
         {
-            owner.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
+            ((WorkTrackingSystemOptionsOwner)owner).StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
             {
                 Id = fieldId,
                 DisplayName = reference,

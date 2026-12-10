@@ -1398,7 +1398,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
                 domainEventDispatcherMock.Verify(x => x.PublishAsync(It.Is<PortfolioForecastsUpdated>(e => e.PortfolioId == portfolio.Id), It.IsAny<CancellationToken>()), Times.Once);
                 fingerprintStoreMock.Verify(x => x.TrySet(UnitId.ForPortfolio(portfolio.Id), TheRunMark, "fresh", It.IsAny<CancellationToken>()), Times.Once);
                 fingerprintStoreMock.Verify(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()), Times.Never);
-                WriteBackCollectorMock.Verify(x => x.Stage(It.IsAny<WorkTrackingSystemConnection>(), It.Is<IReadOnlyList<WriteBackFieldUpdate>>(updates => updates.Count == 0)), Times.Once);
+                WriteBackCollectorMock.Verify(x => x.Stage(It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<IReadOnlyList<WriteBackFieldUpdate>>()), Times.Never);
             }
         }
 

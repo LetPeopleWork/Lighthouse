@@ -1,6 +1,7 @@
 ﻿using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Platform.UpdateQueue;
@@ -61,6 +62,12 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                 return;
             }
 
+            var connection = serviceProvider.GetRequiredService<IConnectionReader>().Find(team.WorkTrackingSystemConnectionId);
+            if (connection == null)
+            {
+                return;
+            }
+
             var refreshLogService = serviceProvider.GetRequiredService<IRefreshLogService>();
             var stopwatch = Stopwatch.StartNew();
             var success = false;
@@ -81,12 +88,12 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                 }
 
                 var teamDataService = serviceProvider.GetRequiredService<ITeamDataService>();
-                outcome = await teamDataService.UpdateTeamData(new TeamOnItsConnection(team, team.WorkTrackingSystemConnection));
+                outcome = await teamDataService.UpdateTeamData(new TeamOnItsConnection(team, connection));
 
                 var writeBackTriggerService = serviceProvider.GetRequiredService<IWriteBackTriggerService>();
                 serviceProvider.GetRequiredService<IWriteBackCollector>().Stage(
-                    team.WorkTrackingSystemConnection,
-                    writeBackTriggerService.ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection));
+                    connection,
+                    writeBackTriggerService.ResolveWriteBackForTeam(team, connection));
 
                 itemCount = trackedWorkItems.OfTeam(team.Id);
                 success = true;
@@ -102,7 +109,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                 {
                     Reason = BuildUnreadableSecretReason(
                         exception,
-                        team.WorkTrackingSystemConnection,
+                        connection,
                         serviceProvider.GetRequiredService<ICryptoService>()),
                 };
 
@@ -143,7 +150,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
 
                 ReportUpdateSummary(serviceProvider, team.Name, outcome, stopwatch.ElapsedMilliseconds, success);
 
-                await RecordConnectionHealth(team.WorkTrackingSystemConnection, success, cancelled);
+                await RecordConnectionHealth(connection, success, cancelled);
             }
         }
 

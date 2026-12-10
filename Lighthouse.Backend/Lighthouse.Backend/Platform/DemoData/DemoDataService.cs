@@ -168,7 +168,6 @@ namespace Lighthouse.Backend.Platform.DemoData
             foreach (var projectName in notAddedProjects)
             {
                 var project = demoDataFactory.CreateDemoProject(projectName);
-                project.WorkTrackingSystemConnection = workTrackingSystemConnection;
                 project.WorkTrackingSystemConnectionId = workTrackingSystemConnection.Id;
 
                 unitStore.Add(project);
@@ -348,7 +347,6 @@ namespace Lighthouse.Backend.Platform.DemoData
             {
                 var team = demoDataFactory.CreateDemoTeam(teamName);
 
-                team.WorkTrackingSystemConnection = workTrackingSystemConnection;
                 team.WorkTrackingSystemConnectionId = workTrackingSystemConnection.Id;
 
                 unitStore.Add(team);

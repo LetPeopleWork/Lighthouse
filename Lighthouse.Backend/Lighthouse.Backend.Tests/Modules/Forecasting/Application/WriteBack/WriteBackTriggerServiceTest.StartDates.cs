@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         public async Task ResolveForecastWriteBackForPortfolio_StartPercentile_WritesTheDayWorkIsExpectedToBegin()
         {
             var portfolio = CreatePortfolioWithFeatures();
-            portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
+            portfolio.StoredOn.WriteBackMappingDefinitions.Add(
                 CreateMapping(WriteBackValueSource.ForecastedStartPercentile85, WriteBackAppliesTo.Portfolio, "Custom.Start85", WriteBackTargetValueType.Date));
 
             var team = new Team { Id = 1, Name = "Team 1" };
@@ -44,7 +44,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         public async Task ResolveForecastWriteBackForPortfolio_StartAsFormattedText_UsesTheSameDateFormatCompletionDoes()
         {
             var portfolio = CreatePortfolioWithFeatures();
-            portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
+            portfolio.StoredOn.WriteBackMappingDefinitions.Add(
                 CreateMapping(WriteBackValueSource.ForecastedStartPercentile50, WriteBackAppliesTo.Portfolio, "Custom.Start50", WriteBackTargetValueType.FormattedText, "MM/dd/yyyy"));
 
             var team = new Team { Id = 1, Name = "Team 1" };
@@ -68,7 +68,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         public async Task ResolveForecastWriteBackForPortfolio_StartedFeature_WritesTheDayItActuallyBegan()
         {
             var portfolio = CreatePortfolioWithFeatures();
-            portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
+            portfolio.StoredOn.WriteBackMappingDefinitions.Add(
                 CreateMapping(WriteBackValueSource.ForecastedStartPercentile85, WriteBackAppliesTo.Portfolio, "Custom.Start85", WriteBackTargetValueType.Date));
 
             var team = new Team { Id = 1, Name = "Team 1" };
@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             string zoneId, string startedAtUtc, string expectedDay)
         {
             var portfolio = CreatePortfolioWithFeatures();
-            portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
+            portfolio.StoredOn.WriteBackMappingDefinitions.Add(
                 CreateMapping(WriteBackValueSource.ForecastedStartPercentile85, WriteBackAppliesTo.Portfolio, "Custom.Start85", WriteBackTargetValueType.Date));
 
             var team = new Team { Id = 1, Name = "Team 1" };
@@ -128,7 +128,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         public async Task ResolveForecastWriteBackForPortfolio_ClosedFeatureThatNeverRecordedAStart_WritesTheDayItWasCreated()
         {
             var portfolio = CreatePortfolioWithFeatures();
-            portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
+            portfolio.StoredOn.WriteBackMappingDefinitions.Add(
                 CreateMapping(WriteBackValueSource.ForecastedStartPercentile85, WriteBackAppliesTo.Portfolio, "Custom.Start85", WriteBackTargetValueType.Date));
 
             var team = new Team { Id = 1, Name = "Team 1" };
@@ -167,7 +167,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         public async Task ResolveForecastWriteBackForPortfolio_ClosedFeatureThatHasStarted_WritesTheDayItBegan()
         {
             var portfolio = CreatePortfolioWithFeatures();
-            portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
+            portfolio.StoredOn.WriteBackMappingDefinitions.Add(
                 CreateMapping(WriteBackValueSource.ForecastedStartPercentile85, WriteBackAppliesTo.Portfolio, "Custom.Start85", WriteBackTargetValueType.Date));
 
             var team = new Team { Id = 1, Name = "Team 1" };
@@ -205,7 +205,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         public async Task ResolveForecastWriteBackForPortfolio_NothingToSayAboutTheStart_WritesNothingRatherThanToday()
         {
             var portfolio = CreatePortfolioWithFeatures();
-            portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
+            portfolio.StoredOn.WriteBackMappingDefinitions.Add(
                 CreateMapping(WriteBackValueSource.ForecastedStartPercentile85, WriteBackAppliesTo.Portfolio, "Custom.Start85", WriteBackTargetValueType.Date));
 
             var team = new Team { Id = 1, Name = "Team 1" };
@@ -245,10 +245,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         {
             var portfolio = CreatePortfolioWithFeatures();
 
-            portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
+            portfolio.StoredOn.WriteBackMappingDefinitions.Add(
                 CreateMapping(WriteBackValueSource.ForecastedStartPercentile85, WriteBackAppliesTo.Portfolio, "Custom.Broken", WriteBackTargetValueType.FormattedText, "dd 'of MMM"));
 
-            portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
+            portfolio.StoredOn.WriteBackMappingDefinitions.Add(
                 CreateMapping(WriteBackValueSource.ForecastPercentile85, WriteBackAppliesTo.Portfolio, "Custom.Forecast85", WriteBackTargetValueType.Date));
 
             var team = new Team { Id = 1, Name = "Team 1" };

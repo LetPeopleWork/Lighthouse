@@ -398,7 +398,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             => !(request.RequestUri?.Query.Contains("startAt=0", StringComparison.Ordinal) ?? false);
 
         private static WorkTrackingSystemConnection AConnection()
-            => JiraConnectorTestSetup.ATeamOnJiraCloud().WorkTrackingSystemConnection;
+            => JiraConnectorTestSetup.ATeamOnJiraCloud().StoredOn;
 
         private static JiraWorkTrackingConnector AConnectorOver(HttpMessageHandler handler)
             => JiraConnectorTestSetup.AConnectorOver(handler);

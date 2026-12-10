@@ -1097,13 +1097,13 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = JiraConnectorTestSetup.AConnectorOver(jira.Handler);
 
             return await subject.ResolveMany(
-                JiraConnectorTestSetup.ATeamOnJiraCloud().WorkTrackingSystemConnection, JiraReleaseSourceKey, sourceReferences, DeliverySourceSweepPurpose.Refresh);
+                JiraConnectorTestSetup.ATeamOnJiraCloud().StoredOn, JiraReleaseSourceKey, sourceReferences, DeliverySourceSweepPurpose.Refresh);
         }
 
         private static JiraStub AJira() => new();
 
         private static WorkTrackingSystemConnection AJiraCloudConnection()
-            => JiraConnectorTestSetup.ATeamOnJiraCloud().WorkTrackingSystemConnection;
+            => JiraConnectorTestSetup.ATeamOnJiraCloud().StoredOn;
 
         /// <summary>
         /// A connection whose url cannot be turned into one, which is what a typo in the connection form

@@ -44,7 +44,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             try
             {
                 await using var provider = BuildProvider(options =>
-                    options.UseSqlite($"Data Source={databaseFile};Pooling=False", DatabaseConfigurator.ConfigureSqlite));
+                    options.UseSqlite($"Data Source={databaseFile};Pooling=False", DatabaseConfigurator.ConfigureSqlite).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
 
                 var instance = await SeedTwoTeamsWithItemsTransitionsAndFeatures(provider);
 
@@ -65,7 +65,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             postgres ??= await SharedPostgresContainer.StartAsync();
             var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
             await using var provider = BuildProvider(options =>
-                options.UseNpgsql(connectionString, npgsql => npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery).MigrationsAssembly("Lighthouse.Migrations.Postgres")));
+                options.UseNpgsql(connectionString, npgsql => npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery).MigrationsAssembly("Lighthouse.Migrations.Postgres")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
 
             var instance = await SeedTwoTeamsWithItemsTransitionsAndFeatures(provider);
 

@@ -1,6 +1,7 @@
 ﻿using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Platform.UpdateQueue;
@@ -95,6 +96,12 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                 return;
             }
 
+            var connection = serviceProvider.GetRequiredService<IConnectionReader>().Find(project.WorkTrackingSystemConnectionId);
+            if (connection == null)
+            {
+                return;
+            }
+
             var refreshLogService = serviceProvider.GetRequiredService<IRefreshLogService>();
             var stopwatch = Stopwatch.StartNew();
             var success = false;
@@ -118,18 +125,18 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                     var deliveryRepository = serviceProvider.GetRequiredService<IDeliveryRepository>();
                     var deliveryRuleService = serviceProvider.GetRequiredService<IDeliveryRuleService>();
 
-                    outcome = await workItemService.UpdateFeaturesForPortfolio(new PortfolioOnItsConnection(project, project.WorkTrackingSystemConnection));
+                    outcome = await workItemService.UpdateFeaturesForPortfolio(new PortfolioOnItsConnection(project, connection));
                     await domainEventDispatcher.PublishAsync(new PortfolioFeaturesRefreshed(project.Id));
 
                     var deliverySourceSyncService = serviceProvider.GetRequiredService<IDeliverySourceSyncService>();
 
                     var deliveries = deliveryRepository.GetRecordableByPortfolio(project.Id);
-                    deliveryRuleService.RecomputeRuleBasedDeliveries(project, project.WorkTrackingSystemConnection, deliveries);
+                    deliveryRuleService.RecomputeRuleBasedDeliveries(project, connection, deliveries);
 
                     // Both passes decide what a Delivery holds, and both run before the one save, so a
                     // Delivery is written once per refresh however it was chosen. The source pass reads
                     // the Features the fetch above has just brought in, so it cannot move above it.
-                    await deliverySourceSyncService.ResyncSourceBoundDeliveries(project, project.WorkTrackingSystemConnection, deliveries);
+                    await deliverySourceSyncService.ResyncSourceBoundDeliveries(project, connection, deliveries);
 
                     await SaveRecomputedDeliveries(deliveryRepository, project);
 
@@ -140,8 +147,8 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                     var writeBackCollector = serviceProvider.GetRequiredService<IWriteBackCollector>();
 
                     writeBackCollector.Stage(
-                        project.WorkTrackingSystemConnection,
-                        writeBackTriggerService.ResolveFeatureWriteBackForPortfolio(project, project.WorkTrackingSystemConnection, serviceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfPortfolio(project.Id)));
+                        connection,
+                        writeBackTriggerService.ResolveFeatureWriteBackForPortfolio(project, connection, serviceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfPortfolio(project.Id)));
 
                     // Forecasting here as well would run the unseeded simulation a second time for the
                     // same portfolio in one bulk refresh, and the operator would watch the delivery date
@@ -165,7 +172,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                     {
                         Reason = BuildUnreadableSecretReason(
                             exception,
-                            project.WorkTrackingSystemConnection,
+                            connection,
                             serviceProvider.GetRequiredService<ICryptoService>()),
                     };
 
@@ -206,7 +213,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
 
                     ReportUpdateSummary(serviceProvider, project.Name, outcome, stopwatch.ElapsedMilliseconds, success);
 
-                    await RecordConnectionHealth(project.WorkTrackingSystemConnection, success, cancelled);
+                    await RecordConnectionHealth(connection, success, cancelled);
                 }
             }
             finally

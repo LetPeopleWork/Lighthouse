@@ -474,7 +474,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var portfolio = JiraConnectorTestSetup.APortfolioOnJiraCloud();
 
-            portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
+            portfolio.StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
             {
                 Id = 1,
                 DisplayName = TheFieldOfItsOwn,

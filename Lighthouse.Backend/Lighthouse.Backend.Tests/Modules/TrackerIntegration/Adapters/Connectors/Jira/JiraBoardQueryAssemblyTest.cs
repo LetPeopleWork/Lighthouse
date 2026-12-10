@@ -330,7 +330,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var connector = JiraConnectorTestSetup.AConnectorOver(handler);
             var team = JiraConnectorTestSetup.ATeamOnJiraCloud();
 
-            var boardInformation = await connector.GetBoardInformation(team.WorkTrackingSystemConnection, BoardId);
+            var boardInformation = await connector.GetBoardInformation(team.StoredOn, BoardId);
 
             return boardInformation.DataRetrievalValue;
         }
@@ -441,7 +441,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var connector = JiraConnectorTestSetup.AConnectorOver(handler, logger);
             var team = JiraConnectorTestSetup.ATeamOnJiraCloud();
 
-            return await connector.GetBoardInformation(team.WorkTrackingSystemConnection, BoardId);
+            return await connector.GetBoardInformation(team.StoredOn, BoardId);
         }
 
         /// <summary>

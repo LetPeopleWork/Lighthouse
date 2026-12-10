@@ -573,7 +573,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var otherPortfolio = new Portfolio
             {
                 Name = "Other Portfolio",
-                StoredOn = portfolio.WorkTrackingSystemConnection,
+                StoredOn = portfolio.StoredOn,
             };
             feature.IsHeldBy(otherPortfolio);
 

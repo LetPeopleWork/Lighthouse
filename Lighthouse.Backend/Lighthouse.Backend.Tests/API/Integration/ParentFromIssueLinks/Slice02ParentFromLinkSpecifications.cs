@@ -543,7 +543,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
                 return;
             }
 
-            owner.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
+            ((WorkTrackingSystemOptionsOwner)owner).StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
             {
                 Id = TheAdditionalFieldTheOverridePointsAt,
                 DisplayName = whatTheParentOverrideNames,

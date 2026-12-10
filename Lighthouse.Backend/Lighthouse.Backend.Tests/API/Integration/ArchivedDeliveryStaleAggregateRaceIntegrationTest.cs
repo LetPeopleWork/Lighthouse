@@ -129,7 +129,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
             await EnsureOk(Archive(seeded.DeliveryId));
 
-            refresh.RuleService.RecomputeRuleBasedDeliveries(refresh.Portfolio, refresh.Portfolio.WorkTrackingSystemConnection, refresh.Deliveries);
+            refresh.RuleService.RecomputeRuleBasedDeliveries(refresh.Portfolio, refresh.Portfolio.StoredOn, refresh.Deliveries);
 
             await Assert.ThrowsAsync<DbUpdateConcurrencyException>(
                 () => refresh.DeliveryRepository.Save(),
@@ -156,7 +156,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
             await EnsureOk(Archive(seeded.DeliveryId));
 
-            refresh.RuleService.RecomputeRuleBasedDeliveries(refresh.Portfolio, refresh.Portfolio.WorkTrackingSystemConnection, refresh.Deliveries);
+            refresh.RuleService.RecomputeRuleBasedDeliveries(refresh.Portfolio, refresh.Portfolio.StoredOn, refresh.Deliveries);
 
             var saved = await refresh.DeliveryRepository.TrySaveRecomputedDeliveries();
 
@@ -189,7 +189,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             using (var refreshScope = factory.Services.CreateScope())
             {
                 var refresh = RefreshInFlight(refreshScope, seeded.PortfolioId);
-                refresh.RuleService.RecomputeRuleBasedDeliveries(refresh.Portfolio, refresh.Portfolio.WorkTrackingSystemConnection, refresh.Deliveries);
+                refresh.RuleService.RecomputeRuleBasedDeliveries(refresh.Portfolio, refresh.Portfolio.StoredOn, refresh.Deliveries);
                 await refresh.DeliveryRepository.Save();
             }
 

@@ -199,7 +199,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                     }
 
                     options.UseSqlite($"DataSource={path};Pooling=False", DatabaseConfigurator.ConfigureSqlite);
-                    options.AddInterceptors(NoWaitingForTheDisk.Instance);
+                    options.AddInterceptors(NoWaitingForTheDisk.Instance, ConnectionsOfUnitsAreStoredFirst.Instance, UnitsReadKnowTheirConnection.Instance);
                 });
             });
         }

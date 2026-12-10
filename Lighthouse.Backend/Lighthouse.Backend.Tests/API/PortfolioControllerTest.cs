@@ -60,7 +60,7 @@ namespace Lighthouse.Backend.Tests.API
 
             portfolioRepoMock = new Mock<IPortfolioRepository>();
             connectionReaderMock = new Mock<IConnectionReader>();
-            connectionReaderMock.Setup(x => x.Find(It.IsAny<int>())).Returns((int id) => new WorkTrackingSystemConnection { Id = id });
+            connectionReaderMock.Setup(x => x.Find(It.IsAny<int>())).Returns((int id) => TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock, portfolioRepoMock).Find(id) ?? new WorkTrackingSystemConnection { Id = id });
             terminologyServiceMock = new Mock<ITerminologyService>();
             unitReaderMock = new Mock<IUnitReader>();
             unitReaderMock.Setup(x => x.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.None);
@@ -929,7 +929,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var portfolio = new Portfolio { Id = 12, Name = "Portfolio", StoredOn = new WorkTrackingSystemConnection() };
             portfolioRepoMock.Setup(x => x.OneWithoutForecasts(12)).Returns(portfolio);
-            blockedItemServiceMock.Setup(x => x.GetEffectiveRuleSetJson(portfolio, portfolio.WorkTrackingSystemConnection)).Returns("{\"effective\":true}");
+            blockedItemServiceMock.Setup(x => x.GetEffectiveRuleSetJson(portfolio, portfolio.ItsConnection())).Returns("{\"effective\":true}");
 
             var result = await CreateSubject().GetPortfolioSettings(12);
 

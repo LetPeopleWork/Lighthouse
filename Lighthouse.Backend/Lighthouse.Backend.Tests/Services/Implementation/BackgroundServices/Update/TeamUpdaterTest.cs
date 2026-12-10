@@ -88,6 +88,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
             SetupServiceProviderMock(cryptoServiceMock.Object);
             SetupServiceProviderMock<IUnitReader>(new UnitReader(teamRepoMock.Object, UnitRepositoryDoubles.Portfolios().Object));
+            SetupServiceProviderMock(TestDoubles.ConnectionsOfTheUnitsRead.Of(teamRepoMock));
             SetupServiceProviderMock(appSettingServiceMock.Object);
             SetupServiceProviderMock(licenseServiceMock.Object);
             SetupServiceProviderMock(teamDataServiceMock.Object);
@@ -190,7 +191,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
             await subject.StartAsync(CancellationToken.None);
 
-            await WaitUntilVerified(() => writeBackTriggerServiceMock.Verify(x => x.ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection), Times.Once));
+            await WaitUntilVerified(() => writeBackTriggerServiceMock.Verify(x => x.ResolveWriteBackForTeam(team, team.ItsConnection()), Times.Once));
         }
 
         [Test]
@@ -268,7 +269,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
             using (Assert.EnterMultipleScope())
             {
-                health.Verify(x => x.RecordRefreshSucceededAsync(team.WorkTrackingSystemConnection), Times.Once);
+                health.Verify(x => x.RecordRefreshSucceededAsync(team.ItsConnection()), Times.Once);
                 health.Verify(x => x.RecordRefreshFailedAsync(It.IsAny<WorkTrackingSystemConnection>()), Times.Never);
             }
         }
@@ -285,7 +286,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
             using (Assert.EnterMultipleScope())
             {
-                health.Verify(x => x.RecordRefreshFailedAsync(team.WorkTrackingSystemConnection), Times.Once);
+                health.Verify(x => x.RecordRefreshFailedAsync(team.ItsConnection()), Times.Once);
                 health.Verify(x => x.RecordRefreshSucceededAsync(It.IsAny<WorkTrackingSystemConnection>()), Times.Never);
             }
         }
@@ -612,7 +613,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
                 .Setup(x => x.UpdateTeamData(team.OnItsConnection()))
                 .ReturnsAsync(SyncOutcome.FullSync(2) with { Findings = [ARelationTypeAsParentOverride] });
             writeBackTriggerServiceMock
-                .Setup(x => x.ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection))
+                .Setup(x => x.ResolveWriteBackForTeam(team, team.ItsConnection()))
                 .Throws(new InvalidOperationException("the write-back could not be resolved"));
 
             CreateSubject().TriggerUpdate(team.Id);
@@ -707,8 +708,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
         private Team SetupTeamWhoseCredentialCannotBeRead()
         {
             var team = CreateTeam(Now.AddDays(-1));
-            team.WorkTrackingSystemConnection.Name = ConnectionName;
-            team.WorkTrackingSystemConnection.Options.Add(new WorkTrackingSystemConnectionOption
+            team.StoredOn.Name = ConnectionName;
+            team.StoredOn.Options.Add(new WorkTrackingSystemConnectionOption
             {
                 Key = SecretFieldKey,
                 Value = UnreadableValue,

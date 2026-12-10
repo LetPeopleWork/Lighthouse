@@ -154,7 +154,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             new("Name", Cost.Nothing, "A label. It reaches the tracker only as the subject of a log line."),
             new("UpdateTime", Cost.Nothing, "Sync-owned, written by the cycle itself. In the fingerprint it would invalidate on every cycle."),
             new("FetchFingerprint", Cost.Nothing, "The fingerprint cannot hash itself."),
-            new("WorkTrackingSystemConnection", Cost.Nothing, "The navigation property behind WorkTrackingSystemConnectionId; its own members are registered above."),
             new(nameof(WorkTrackingSystemConnection.AuthenticationMethodKey), Cost.Nothing,
                 "CONNECTION-SCOPED credentials. Rotating a token changes who asks, never what is asked - and hashing it would make every credential rotation cost a full re-download of every entity on the connection."),
             new(nameof(WorkTrackingSystemConnection.Options), Cost.Nothing,

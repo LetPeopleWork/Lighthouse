@@ -43,7 +43,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var jira = AJiraHoldingAReleaseWithNoDescription();
 
-            Assert.That(jira.Connector.SupportsDeliveryForecastPublishing(jira.Portfolio.WorkTrackingSystemConnection), Is.True,
+            Assert.That(jira.Connector.SupportsDeliveryForecastPublishing(jira.Portfolio.StoredOn), Is.True,
                 "the permission a Version write needs is held per project, so no answer given for a whole connection could be true of everything it touches.");
         }
 
@@ -421,7 +421,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var jira = AJiraHoldingAReleaseWithNoDescription();
 
             await Assert.ThrowsAsync<ArgumentException>(() => jira.Connector.PublishAsync(
-                jira.Portfolio.WorkTrackingSystemConnection,
+                jira.Portfolio.StoredOn,
                 new DeliveryForecastPublication("jira-relase", TheRelease, TheBlock)));
 
             Assert.That(jira.Writes, Is.Empty);
@@ -430,7 +430,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         private static Task<DeliveryForecastPublishResult> Publish(FakeJira jira, string block)
         {
             return jira.Connector.PublishAsync(
-                jira.Portfolio.WorkTrackingSystemConnection,
+                jira.Portfolio.StoredOn,
                 new DeliveryForecastPublication(JiraReleaseSourceKey, TheRelease, block));
         }
 

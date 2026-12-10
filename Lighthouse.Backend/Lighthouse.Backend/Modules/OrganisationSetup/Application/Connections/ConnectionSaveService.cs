@@ -34,8 +34,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
 
         private ConnectionSaveHandle HandleFor(WorkTrackingSystemConnection connection)
         {
-            var teams = TeamsAsStoredOn(connection.Id);
-            var portfolios = PortfoliosAsStoredOn(connection.Id);
+            var teams = TeamsOn(connection);
+            var portfolios = PortfoliosOn(connection);
             return new ConnectionSaveHandle(connection)
             {
                 DefaultsBeforeSave = ConnectionFieldDefaults.All.ToDictionary(
@@ -278,8 +278,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
 
         private OwnersMoved OwnersTheSaveMoved(ConnectionSaveHandle handle)
         {
-            var teams = TeamsAsStoredOn(handle.ConnectionId);
-            var portfolios = PortfoliosAsStoredOn(handle.ConnectionId);
+            var teams = TeamsOn(handle.Connection);
+            var portfolios = PortfoliosOn(handle.Connection);
             return new(
                 OwnersWhoseFetchMoved.Between(handle.TeamFetchesBeforeSave, WhatEachFetches(teams)),
                 OwnersWhoseFetchMoved.Between(handle.PortfolioFetchesBeforeSave, WhatEachFetches(portfolios)),
@@ -293,13 +293,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
                 ? unitReader.TeamsStoredOnConnection(connectionId)
                 : unitReader.PortfoliosStoredOnConnection(connectionId);
 
-        // Read untracked, with the connection as it is stored: before the save, the edit this request is making
-        // must not show yet, and after it, what counts is what the database now holds.
-        private List<TeamOnItsConnection> TeamsAsStoredOn(int connectionId)
-            => [.. unitReader.TeamsStoredOnConnection(connectionId).Select(team => new TeamOnItsConnection(team, team.WorkTrackingSystemConnection))];
+        // What the units fetch is worked out when the save is opened, before the caller edits the connection, and again
+        // once the edit is stored, so the one connection of this save answers for both.
+        private List<TeamOnItsConnection> TeamsOn(WorkTrackingSystemConnection connection)
+            => [.. unitReader.TeamsStoredOnConnection(connection.Id).Select(team => new TeamOnItsConnection(team, connection))];
 
-        private List<PortfolioOnItsConnection> PortfoliosAsStoredOn(int connectionId)
-            => [.. unitReader.PortfoliosStoredOnConnection(connectionId).Select(portfolio => new PortfolioOnItsConnection(portfolio, portfolio.WorkTrackingSystemConnection))];
+        private List<PortfolioOnItsConnection> PortfoliosOn(WorkTrackingSystemConnection connection)
+            => [.. unitReader.PortfoliosStoredOnConnection(connection.Id).Select(portfolio => new PortfolioOnItsConnection(portfolio, connection))];
 
         private static Dictionary<int, string> WhatEachFetches(IEnumerable<UnitOnItsConnection> owners)
             => owners.ToDictionary(owner => owner.Unit.Id, FetchFingerprint.For);

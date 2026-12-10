@@ -44,7 +44,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, team, _) = AnAzureDevOpsThatHolds(TheOnlyItem);
 
-            Assert.That(subject.SupportsIncrementalSync(team.WorkTrackingSystemConnection), Is.True,
+            Assert.That(subject.SupportsIncrementalSync(team.StoredOn), Is.True,
                 "While this answers no, every Azure DevOps cycle downloads the whole query and re-reads every "
                 + "item's revision history - which is the cost this slice exists to remove.");
         }

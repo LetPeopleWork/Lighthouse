@@ -357,9 +357,12 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private static async Task<string> TheFingerprintNow(LighthouseAppContext context, UpgradedSetting setting, int ownerId)
         {
-            IWorkItemQueryOwner reloaded = TheColumns(setting).Table == "Teams"
-                ? await context.Teams.AsNoTracking().Include(team => team.WorkTrackingSystemConnection).ThenInclude(connection => connection.AdditionalFieldDefinitions).SingleAsync(team => team.Id == ownerId)
-                : await context.Portfolios.AsNoTracking().Include(portfolio => portfolio.WorkTrackingSystemConnection).ThenInclude(connection => connection.AdditionalFieldDefinitions).SingleAsync(portfolio => portfolio.Id == ownerId);
+            WorkTrackingSystemOptionsOwner reloaded = TheColumns(setting).Table == "Teams"
+                ? await context.Teams.AsNoTracking().SingleAsync(team => team.Id == ownerId)
+                : await context.Portfolios.AsNoTracking().SingleAsync(portfolio => portfolio.Id == ownerId);
+            reloaded.StoredOn = await context.WorkTrackingSystemConnections.AsNoTracking()
+                .Include(connection => connection.AdditionalFieldDefinitions)
+                .SingleAsync(connection => connection.Id == reloaded.WorkTrackingSystemConnectionId);
 
             return TheFingerprintOf(reloaded);
         }
@@ -373,7 +376,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             services.AddLogging();
             services.AddSingleton<ICryptoService, FakeCryptoService>();
             services.AddDbContext<LighthouseAppContext>(options =>
-                options.UseSqlite(connectionString, sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")));
+                options.UseSqlite(connectionString, sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
 
             return services.BuildServiceProvider();
         }
@@ -384,7 +387,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             services.AddLogging();
             services.AddSingleton<ICryptoService, FakeCryptoService>();
             services.AddDbContext<LighthouseAppContext>(options =>
-                options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")));
+                options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
 
             return services.BuildServiceProvider();
         }

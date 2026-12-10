@@ -64,7 +64,7 @@ namespace Lighthouse.Backend.Tests.API
             unitReaderMock = new Mock<IUnitReader>();
             unitStoreMock = new Mock<IUnitStore>();
             connectionReaderMock = new Mock<IConnectionReader>();
-            connectionReaderMock.Setup(x => x.Find(It.IsAny<int>())).Returns((int id) => new WorkTrackingSystemConnection { Id = id });
+            connectionReaderMock.Setup(x => x.Find(It.IsAny<int>())).Returns((int id) => TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock).Find(id) ?? new WorkTrackingSystemConnection { Id = id });
             terminologyServiceMock = new Mock<ITerminologyService>();
             portfolioRepositoryMock = new Mock<IPortfolioRepository>();
             portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(It.IsAny<int>())).Returns([]);
@@ -888,7 +888,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
                 Assert.That(ShapeOf(team.RefinementSettings?.StageRules.Ready), Is.EqualTo("or: workitem.tags contains ready | workitem.type equals Bug"));
                 Assert.That(ShapeOf(team.RefinementSettings?.StageRules.BeingRefined), Is.EqualTo("or: workitem.tags contains refining | workitem.type equals Bug"));
-                forecastFilterRuleServiceMock.Verify(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), team.WorkTrackingSystemConnection), Times.Exactly(2));
+                forecastFilterRuleServiceMock.Verify(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), team.ItsConnection()), Times.Exactly(2));
                 VerifyTeamSaved(Times.Once());
             }
         }

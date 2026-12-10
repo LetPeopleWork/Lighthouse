@@ -129,7 +129,8 @@ namespace Lighthouse.Backend.API
                 return BadRequest(ThroughputHistoryValidator.ErrorMessage);
             }
 
-            var stageRuleError = ValidateStageRulesForNewTeam(teamSetting);
+            var connection = connectionReader.Find(teamSetting.WorkTrackingSystemConnectionId);
+            var stageRuleError = ValidateStageRulesForNewTeam(teamSetting, connection);
             if (stageRuleError is not null)
             {
                 return BadRequest(stageRuleError);
@@ -137,11 +138,6 @@ namespace Lighthouse.Backend.API
 
             teamSetting.Id = 0;
             var newTeam = new Team { WorkTrackingSystemConnectionId = teamSetting.WorkTrackingSystemConnectionId };
-            var connection = connectionReader.Find(teamSetting.WorkTrackingSystemConnectionId);
-            if (connection is not null)
-            {
-                newTeam.WorkTrackingSystemConnection = connection;
-            }
 
             // A connection that is not stored holds no default.
             var newTeamOnItsConnection = new TeamOnItsConnection(newTeam, connection ?? new WorkTrackingSystemConnection { Id = newTeam.WorkTrackingSystemConnectionId });
@@ -188,7 +184,7 @@ namespace Lighthouse.Backend.API
 
         // The fields a stage rule may name come from the connection the new Team will use; an unknown
         // connection offers no additional fields.
-        private string? ValidateStageRulesForNewTeam(TeamSettingDto teamSetting)
+        private string? ValidateStageRulesForNewTeam(TeamSettingDto teamSetting, WorkTrackingSystemConnection? connection)
         {
             var stageRules = teamSetting.Refinement?.StageRules;
             if (stageRules is null)
@@ -196,7 +192,6 @@ namespace Lighthouse.Backend.API
                 return null;
             }
 
-            var connection = connectionReader.Find(teamSetting.WorkTrackingSystemConnectionId);
             return RuleSetValidation.ValidateStageRules(stageRules, connection ?? new WorkTrackingSystemConnection(), forecastFilterRuleService);
         }
 
@@ -217,7 +212,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(refinementErrors);
             }
 
-            var team = new Team { WorkTrackingSystemConnection = workTrackingSystem, WorkTrackingSystemConnectionId = teamSettingDto.WorkTrackingSystemConnectionId };
+            var team = new Team { WorkTrackingSystemConnectionId = teamSettingDto.WorkTrackingSystemConnectionId };
             var teamOnItsConnection = new TeamOnItsConnection(team, workTrackingSystem);
             if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Team, teamOnItsConnection, workTrackingSystem, teamSettingDto) is { } settingRefusal)
             {

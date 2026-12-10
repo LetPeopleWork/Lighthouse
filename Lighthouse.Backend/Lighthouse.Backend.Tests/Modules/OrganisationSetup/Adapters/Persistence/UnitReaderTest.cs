@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
         public void RemoveTheTestsDatabase() => harness.Dispose();
 
         [Test]
-        public async Task A_team_and_a_portfolio_that_share_a_number_are_found_apart_with_their_connection_loaded_and_tracked()
+        public async Task A_team_and_a_portfolio_that_share_a_number_are_found_apart_and_tracked()
         {
             var connection = await UnitPorts.AConnection(harness);
             await UnitPorts.Stored(harness, context =>
@@ -65,7 +65,6 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
             {
                 Assert.That(team?.Name, Is.EqualTo("Payments Crew"), $"WHAT: Team {SharedNumber} came back as '{team?.Name}'. WHY: a Team and a Portfolio with the same number are different units. HOW: look a Team up in the Team table only.");
                 Assert.That(portfolio?.Name, Is.EqualTo("Checkout Revamp"), $"WHAT: Portfolio {SharedNumber} came back as '{portfolio?.Name}'. WHY: a Team and a Portfolio with the same number are different units. HOW: look a Portfolio up in the Portfolio table only.");
-                Assert.That(team?.WorkTrackingSystemConnection?.Options, Is.Not.Empty, "WHAT: the Team's connection came without its options. WHY: callers read the connection's settings off the Team they find. HOW: keep the loading the repository gives.");
                 Assert.That(team is null ? EntityState.Detached : context.Entry(team).State, Is.EqualTo(EntityState.Unchanged), "WHAT: the Team found is not tracked. WHY: callers change it and save it. HOW: return the tracked row the repository returns.");
                 Assert.That(portfolio is null ? EntityState.Detached : context.Entry(portfolio).State, Is.EqualTo(EntityState.Unchanged), "WHAT: the Portfolio found is not tracked. WHY: callers change it and save it. HOW: return the tracked row the repository returns.");
             }
@@ -170,7 +169,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
         }
 
         [Test]
-        public async Task The_units_stored_on_a_connection_are_only_that_connections_and_come_untracked_with_its_field_definitions()
+        public async Task The_units_stored_on_a_connection_are_only_that_connections_and_come_untracked()
         {
             var connection = await UnitPorts.AConnection(harness, "Story Points");
             var other = await UnitPorts.AConnection(harness);
@@ -191,7 +190,6 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
                 Assert.That(teams.Select(team => team.Id), Is.EquivalentTo(BillingAndSearchCrewNumbers), "WHAT: the Teams stored on the connection are not exactly Billing Crew and Search Crew. WHY: the connection check compares what is stored on this connection only. HOW: filter by the connection's number.");
                 Assert.That(portfolios.Select(portfolio => portfolio.Id), Is.EquivalentTo(PlatformMoveNumber), "WHAT: the Portfolios stored on the connection are not exactly Platform Move. WHY: the connection check compares what is stored on this connection only. HOW: filter by the connection's number.");
                 Assert.That(teams.Select(team => context.Entry(team).State), Is.All.EqualTo(EntityState.Detached), "WHAT: a Team came back tracked. WHY: the check reads the stored copy and must not save it by accident. HOW: read without tracking.");
-                Assert.That(teams.SelectMany(team => team.WorkTrackingSystemConnection.AdditionalFieldDefinitions).Select(field => field.DisplayName), Is.All.EqualTo("Story Points"), "WHAT: a Team's connection came without its additional fields. WHY: the check compares the fields a unit stored against the connection's. HOW: include the connection's field definitions.");
             }
         }
 

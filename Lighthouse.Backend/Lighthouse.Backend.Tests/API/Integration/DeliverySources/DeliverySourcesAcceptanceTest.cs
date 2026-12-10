@@ -234,7 +234,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DeliverySources
             var team = new Team
             {
                 Name = $"Team {Guid.NewGuid():N}",
-                StoredOn = portfolio.WorkTrackingSystemConnection,
+                StoredOn = portfolio.StoredOn,
                 DoneItemsCutoffDays = 365,
                 DataRetrievalValue = "project = TEST",
                 WorkItemTypes = ["Story"],

@@ -70,7 +70,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             postgres ??= await SharedPostgresContainer.StartAsync();
             var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
             await using var onPostgresDatabase = BuildProvider(options =>
-                options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")));
+                options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
 
             using var lane = new ForecastLane(FourHundredRunsOnFourCores);
             var threadsItRanOn = new List<string?>();
@@ -99,7 +99,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             try
             {
                 await using var provider = BuildProvider(options =>
-                    options.UseSqlite($"Data Source={databaseFile};Pooling=False", sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")));
+                    options.UseSqlite($"Data Source={databaseFile};Pooling=False", sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
 
                 return await WhatTheRoundStores(provider, round => round());
             }

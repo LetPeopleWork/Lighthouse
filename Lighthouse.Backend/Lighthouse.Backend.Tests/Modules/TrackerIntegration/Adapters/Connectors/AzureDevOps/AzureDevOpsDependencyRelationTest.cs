@@ -331,7 +331,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         private static Portfolio APortfolioNamingARelationEndAsItsDependencyField()
         {
             var portfolio = APortfolio();
-            portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
+            portfolio.StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
             {
                 Id = TheRelationEndDefinitionId,
                 DisplayName = "Depends On",

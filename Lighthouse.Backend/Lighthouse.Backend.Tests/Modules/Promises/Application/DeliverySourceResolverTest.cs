@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             GivenTheRemoteAnswers(new DeliverySourceResolution.Resolved(
                 new DeliverySourceSnapshot("Release 1.0", TheReleaseDate, BothItemsAreTagged)));
 
-            var previews = await subject.ResolveForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh);
+            var previews = await subject.ResolveForPortfolio(portfolio, portfolio.StoredOn, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh);
 
             var preview = previews[TheRelease];
             using (Assert.EnterMultipleScope())
@@ -81,7 +81,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             GivenTheRemoteAnswers(new DeliverySourceResolution.Resolved(
                 new DeliverySourceSnapshot("Release 1.0", TheReleaseDate, OnlyTheUntrackedItemIsTagged)));
 
-            var previews = await subject.ResolveForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh);
+            var previews = await subject.ResolveForPortfolio(portfolio, portfolio.StoredOn, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh);
 
             using (Assert.EnterMultipleScope())
             {
@@ -99,11 +99,11 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             GivenTheRemoteAnswers(new DeliverySourceResolution.Resolved(
                 new DeliverySourceSnapshot("Release 1.0", TheReleaseDate, BothItemsAreTagged)));
 
-            await subject.ResolveForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, SourceKey, TheBoundReference, purpose);
+            await subject.ResolveForPortfolio(portfolio, portfolio.StoredOn, SourceKey, TheBoundReference, purpose);
 
             using (Assert.EnterMultipleScope())
             {
-                providerMock.Verify(p => p.ResolveMany(portfolio.WorkTrackingSystemConnection, SourceKey, TheBoundReference, purpose), Times.Once,
+                providerMock.Verify(p => p.ResolveMany(portfolio.ItsConnection(), SourceKey, TheBoundReference, purpose), Times.Once,
                     "the sweep line names the caller that asked, so the purpose has to reach the connector unchanged.");
                 providerMock.Verify(p => p.GetOptions(It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>()), Times.Never,
                     "spelling the membership query a second time here would put a second copy of the remote query language in the codebase.");
@@ -116,7 +116,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var portfolio = GivenAPortfolioTracking(TrackedItem);
             GivenTheRemoteAnswers(new DeliverySourceResolution.NotFound());
 
-            var previews = await subject.ResolveForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh);
+            var previews = await subject.ResolveForPortfolio(portfolio, portfolio.StoredOn, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh);
 
             using (Assert.EnterMultipleScope())
             {
@@ -130,10 +130,10 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var portfolio = GivenAPortfolioTracking(TrackedItem);
             connectorFactoryMock
-                .Setup(f => f.GetWorkTrackingConnector(portfolio.WorkTrackingSystemConnection.WorkTrackingSystem))
+                .Setup(f => f.GetWorkTrackingConnector(portfolio.ItsConnection().WorkTrackingSystem))
                 .Returns(Mock.Of<IWorkTrackingConnector>());
 
-            var previews = await subject.ResolveForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh);
+            var previews = await subject.ResolveForPortfolio(portfolio, portfolio.StoredOn, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh);
 
             Assert.That(previews[TheRelease].Resolution, Is.TypeOf<DeliverySourceResolution.Unavailable>(),
                 "a connector that cannot answer is not the same as a remote that answered 'deleted', and only one of the two may retire a binding.");
@@ -148,7 +148,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 .Setup(p => p.ResolveMany(It.IsAny<WorkTrackingSystemConnection>(), SourceKey, It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()))
                 .ReturnsAsync(new Dictionary<string, DeliverySourceResolution>());
 
-            var previews = await subject.ResolveForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh);
+            var previews = await subject.ResolveForPortfolio(portfolio, portfolio.StoredOn, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh);
 
             Assert.That(previews[TheRelease].Resolution, Is.TypeOf<DeliverySourceResolution.Unavailable>(),
                 "an answer that simply omits a reference says nothing about whether it exists, so it must not read as deleted.");
@@ -181,7 +181,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(
-                    async () => await subject.ResolveForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, SourceKey, null!, DeliverySourceSweepPurpose.Refresh),
+                    async () => await subject.ResolveForPortfolio(portfolio, portfolio.StoredOn, SourceKey, null!, DeliverySourceSweepPurpose.Refresh),
                     Throws.ArgumentNullException.With.Property(nameof(ArgumentNullException.ParamName)).EqualTo("sourceReferences"));
                 providerMock.Verify(
                     p => p.ResolveMany(It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<DeliverySourceSweepPurpose>()),
@@ -209,7 +209,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var portfolio = GivenAPortfolioTracking(TrackedItem);
             GivenAConnectionOffering(theConnectorCanReadSources, theSourcesTheConnectionNames);
 
-            var offered = subject.OffersSource(portfolio.WorkTrackingSystemConnection, theKeyAskedFor);
+            var offered = subject.OffersSource(portfolio.StoredOn, theKeyAskedFor);
 
             using (Assert.EnterMultipleScope())
             {

@@ -10,6 +10,7 @@ using Lighthouse.Backend.Models.DeliverySources;
 using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
@@ -34,7 +35,8 @@ namespace Lighthouse.Backend.API
         ILighthouseClock clock,
         IDeliverySourceResolver deliverySourceResolver,
         IItemForecastReader itemForecasts,
-        IFeatureRepository featureRepository)
+        IFeatureRepository featureRepository,
+        IConnectionReader connections)
 #pragma warning restore S107
         : ControllerBase
     {
@@ -582,13 +584,13 @@ namespace Lighthouse.Backend.API
                 return (null, null);
             }
 
-            if (!deliverySourceResolver.OffersSource(portfolio.WorkTrackingSystemConnection, request.SourceKey!))
+            if (connections.Find(portfolio.WorkTrackingSystemConnectionId) is not { } connection || !deliverySourceResolver.OffersSource(connection, request.SourceKey!))
             {
                 return (NotFound($"Portfolio with ID {portfolio.Id} offers no delivery source called '{request.SourceKey}'"), null);
             }
 
             var previews = await deliverySourceResolver.ResolveForPortfolio(
-                portfolio, portfolio.WorkTrackingSystemConnection, request.SourceKey!, [request.SourceReference!], DeliverySourceSweepPurpose.Save);
+                portfolio, connection, request.SourceKey!, [request.SourceReference!], DeliverySourceSweepPurpose.Save);
 
             if (!previews.TryGetValue(request.SourceReference!, out var preview))
             {

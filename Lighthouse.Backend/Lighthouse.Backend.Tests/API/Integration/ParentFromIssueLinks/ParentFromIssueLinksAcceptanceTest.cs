@@ -111,7 +111,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
         /// </summary>
         protected async Task<ConnectionValidationResult> TheVerdictOnAConnectionAskingFor(params string[] references)
         {
-            var connection = JiraConnectorTestSetup.ATeamOnJiraCloud().WorkTrackingSystemConnection;
+            var connection = JiraConnectorTestSetup.ATeamOnJiraCloud().StoredOn;
 
             foreach (var reference in references)
             {

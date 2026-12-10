@@ -149,7 +149,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
             var portfolio = APortfolio();
             var before = FetchFingerprint.For(portfolio.OnItsConnection());
 
-            portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(
+            portfolio.StoredOn.AdditionalFieldDefinitions.Add(
                 new AdditionalFieldDefinition { Id = 9, DisplayName = "Risk", Reference = "customfield_10009" });
 
             Assert.That(FetchFingerprint.For(portfolio.OnItsConnection()), Is.Not.EqualTo(before));
@@ -178,7 +178,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
             string edit, bool shapesAFetch, Action<WorkTrackingSystemConnection> anOperatorEdit)
         {
             var portfolio = APortfolio();
-            var connection = portfolio.WorkTrackingSystemConnection;
+            var connection = portfolio.StoredOn;
             var shareBefore = FetchFingerprint.ForConnection(connection);
             var wholeBefore = FetchFingerprint.For(portfolio.OnItsConnection());
 
@@ -202,8 +202,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         public void ForConnection_TwoSeparatelyBuiltButIdenticalConnections_AnswerTheSame()
         {
             Assert.That(
-                FetchFingerprint.ForConnection(APortfolio().WorkTrackingSystemConnection),
-                Is.EqualTo(FetchFingerprint.ForConnection(APortfolio().WorkTrackingSystemConnection)));
+                FetchFingerprint.ForConnection(APortfolio().StoredOn),
+                Is.EqualTo(FetchFingerprint.ForConnection(APortfolio().StoredOn)));
         }
 
         [Test]
@@ -221,7 +221,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         [Test]
         public void ForConnection_LeavesTheConnectionAsItFoundIt()
         {
-            var connection = APortfolio(everyCollectionReversed: true).WorkTrackingSystemConnection;
+            var connection = APortfolio(everyCollectionReversed: true).StoredOn;
             var fieldsBefore = connection.AdditionalFieldDefinitions.Select(definition => definition.Id).ToList();
 
             FetchFingerprint.ForConnection(connection);
@@ -356,7 +356,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         {
             var portfolio = APortfolio();
             var team = ATeam();
-            team.StoredOn = portfolio.WorkTrackingSystemConnection;
+            team.StoredOn = portfolio.StoredOn;
 
             return (team, portfolio);
         }
@@ -386,9 +386,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
             yield return Case(nameof(PortfolioOnItsConnection.FeatureOwnerAdditionalFieldDefinitionId), p => p.OwnFeatureOwnerField(null));
             yield return Case(nameof(PortfolioOnItsConnection.SizeEstimateAdditionalFieldDefinitionId), p => p.OwnSizeEstimateField(3));
             yield return Case(nameof(PortfolioOnItsConnection.DependencyOverrideAdditionalFieldDefinitionId), p => p.OwnDependencyField(2));
-            yield return Case(nameof(WorkTrackingSystemConnection.AdditionalFieldDefinitions), p => p.WorkTrackingSystemConnection.AdditionalFieldDefinitions[0].Reference = "customfield_99999");
-            yield return Case(nameof(WorkTrackingSystemConnection.WorkTrackingSystem), p => p.WorkTrackingSystemConnection.WorkTrackingSystem = WorkTrackingSystems.AzureDevOps);
-            yield return Case(nameof(WorkTrackingSystemOptionsOwner.WorkTrackingSystemConnectionId), p => p.WorkTrackingSystemConnectionId = p.WorkTrackingSystemConnection.Id = 8);
+            yield return Case(nameof(WorkTrackingSystemConnection.AdditionalFieldDefinitions), p => p.StoredOn.AdditionalFieldDefinitions[0].Reference = "customfield_99999");
+            yield return Case(nameof(WorkTrackingSystemConnection.WorkTrackingSystem), p => p.StoredOn.WorkTrackingSystem = WorkTrackingSystems.AzureDevOps);
+            yield return Case(nameof(WorkTrackingSystemOptionsOwner.WorkTrackingSystemConnectionId), p => p.WorkTrackingSystemConnectionId = p.StoredOn.Id = 8);
         }
 
         private static IEnumerable<TestCaseData> ARepresentativeOfEveryExcludedGroup()
@@ -396,8 +396,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
             yield return Case(nameof(WorkTrackingSystemOptionsOwner.Name), p => p.Name = "Renamed");
             yield return Case(nameof(WorkTrackingSystemOptionsOwner.UpdateTime), p => p.RefreshUpdateTime(TestToday.FrozenNow.UtcDateTime));
             yield return Case(nameof(WorkTrackingSystemOptionsOwner.FetchFingerprint), p => p.FetchFingerprint = "whatever the last cycle wrote");
-            yield return Case(nameof(WorkTrackingSystemConnection.AuthenticationMethodKey), p => p.WorkTrackingSystemConnection.AuthenticationMethodKey = "RotatedToken");
-            yield return Case(nameof(WorkTrackingSystemConnection.Options), p => p.WorkTrackingSystemConnection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "ApiToken", Value = "rotated" }));
+            yield return Case(nameof(WorkTrackingSystemConnection.AuthenticationMethodKey), p => p.StoredOn.AuthenticationMethodKey = "RotatedToken");
+            yield return Case(nameof(WorkTrackingSystemConnection.Options), p => p.StoredOn.Options.Add(new WorkTrackingSystemConnectionOption { Key = "ApiToken", Value = "rotated" }));
             yield return Case(nameof(WorkTrackingSystemOptionsOwner.StalenessThresholdDays), p => p.StalenessThresholdDays = 14);
             yield return Case(nameof(WorkTrackingSystemOptionsOwner.BlockedRuleSetJson), p => p.BlockedRuleSetJson = "{\"any\":true}");
             yield return Case(nameof(WorkTrackingSystemOptionsOwner.WaitStates), p => p.WaitStates = ["Review"]);

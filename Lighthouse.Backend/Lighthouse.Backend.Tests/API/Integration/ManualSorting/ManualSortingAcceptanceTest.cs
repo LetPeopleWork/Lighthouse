@@ -570,7 +570,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ManualSorting
         protected static LighthouseAppContext BuildIsolatedContext()
         {
             var options = new DbContextOptionsBuilder<LighthouseAppContext>()
-                .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+                .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString()).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance)
                 .Options;
 
             return new LighthouseAppContext(options, Mock.Of<ICryptoService>(), Mock.Of<ILogger<LighthouseAppContext>>());

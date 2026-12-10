@@ -287,7 +287,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var hierarchy = new JiraLinkType("Hierarchy", "is child of", "is parent of");
             var subject = AnInstanceDefining([StockBlocks, Gate, hierarchy], JiraWireFormat.AnEpic(TheFeature, hierarchy.LinkWhoseInwardIssueIs(WhatGatesIt)));
             var portfolio = JiraConnectorTestSetup.APortfolioOnJiraCloud();
-            portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
+            portfolio.StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
             {
                 Id = TheDependencyFieldId + 1,
                 DisplayName = "is child of",
@@ -551,7 +551,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var askedWithNothingNamed = new List<string>();
             var named = APortfolioNamingAsItsDependencyField("depends on");
             var notNamed = JiraConnectorTestSetup.APortfolioOnJiraCloud();
-            notNamed.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
+            notNamed.StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
             {
                 Id = TheDependencyFieldId,
                 DisplayName = "depends on",
@@ -616,7 +616,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var portfolio = JiraConnectorTestSetup.APortfolioOnJiraCloud();
 
-            portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
+            portfolio.StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
             {
                 Id = TheDependencyFieldId,
                 DisplayName = reference,

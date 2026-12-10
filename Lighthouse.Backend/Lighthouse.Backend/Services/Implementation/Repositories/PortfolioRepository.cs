@@ -46,20 +46,6 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 .ToList();
         }
 
-        public override IEnumerable<Portfolio> GetAll()
-        {
-            return GetAllProjectsWithIncludes()
-                .ToList();
-        }
-
-        public override Portfolio? GetById(int id)
-        {
-            logger.LogDebug("Get Project by Id. Id: {Id}", id);
-
-            return GetAllProjectsWithIncludes()
-                .SingleOrDefault(x => x.Id == id);
-        }
-
         public IReadOnlyList<Portfolio> AllWithoutForecasts()
         {
             return PortfoliosWithoutForecasts().ToList();
@@ -84,8 +70,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
 
         public virtual IReadOnlyList<Portfolio> StoredOnConnection(int connectionId)
             => [.. OnConnection(connectionId)
-                .AsNoTracking()
-                .Include(portfolio => portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions)];
+                .AsNoTracking()];
 
         public virtual IReadOnlyList<UnitOwnedFields> OwnedFieldsOnConnection(int connectionId)
             => [.. OnConnection(connectionId)
@@ -116,25 +101,9 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
 
         private IQueryable<Portfolio> PortfoliosWithoutForecasts()
         {
-            // Split queries are configured globally for every relational provider (DatabaseConfigurator), so S8733's Cartesian explosion cannot occur.
-#pragma warning disable S8733
             return Context.Portfolios
                 .AsNoTrackingWithIdentityResolution()
-                .Include(p => p.OwningTeam)
-                .Include(p => p.WorkTrackingSystemConnection.Options)
-                .Include(p => p.WorkTrackingSystemConnection.AdditionalFieldDefinitions);
-#pragma warning restore S8733
-        }
-
-        private IQueryable<Portfolio> GetAllProjectsWithIncludes()
-        {
-            // Split queries are configured globally for every relational provider (DatabaseConfigurator), so S8733's Cartesian explosion cannot occur.
-#pragma warning disable S8733
-            return Context.Portfolios
-                .Include(p => p.WorkTrackingSystemConnection.Options)
-                .Include(p => p.WorkTrackingSystemConnection.AdditionalFieldDefinitions)
-                .Include(p => p.WorkTrackingSystemConnection.WriteBackMappingDefinitions);
-#pragma warning restore S8733
+                .Include(p => p.OwningTeam);
         }
     }
 }

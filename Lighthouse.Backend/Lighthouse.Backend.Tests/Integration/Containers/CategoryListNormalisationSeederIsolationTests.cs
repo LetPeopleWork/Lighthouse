@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 services.AddLogging();
                 services.AddSingleton<ICryptoService, FakeCryptoService>();
                 services.AddDbContext<LighthouseAppContext>(options =>
-                    options.UseSqlite($"Data Source={databaseFile};Pooling=False", sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")));
+                    options.UseSqlite($"Data Source={databaseFile};Pooling=False", sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
                 await using var provider = services.BuildServiceProvider();
 
                 int refusedTeamId;

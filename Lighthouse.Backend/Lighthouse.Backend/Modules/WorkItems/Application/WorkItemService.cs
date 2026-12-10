@@ -39,7 +39,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         IDependencyRefreshReporter dependencyRefreshReporter,
         UpdateCancellationContext cancellationContext,
         ILighthouseClock clock,
-        IDefaultSizeGuessStore defaultSizeGuessStore)
+        IDefaultSizeGuessStore defaultSizeGuessStore,
+        IConnectionReader connectionReader)
         : IWorkItemService
 #pragma warning restore S107
     {
@@ -78,7 +79,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             await RefreshParentFeatures(portfolioOnItsConnection, fetchShape.Changed, featureHalf.Downloaded);
             var outcome = featureHalf.Outcome with { Reason = fetchShape.Reason };
 
-            await UpdateRemainingWorkForPortfolio(portfolio, new Lazy<PortfolioOnItsConnection>(portfolioOnItsConnection));
+            await UpdateRemainingWorkForPortfolio(portfolio, new Lazy<PortfolioOnItsConnection?>(portfolioOnItsConnection));
 
             await dependencyRefreshReporter.ReportOn(portfolio);
 
@@ -111,6 +112,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             // What is left under a feature is the sum of its teams' open work, so a team that just
             // refreshed changes that sum for every portfolio it delivers into. A team reaches a portfolio
             // by working on one of its features and by nothing else.
+            var connectionsRead = new Dictionary<int, WorkTrackingSystemConnection?> { [teamOnItsConnection.Connection.Id] = teamOnItsConnection.Connection };
+
             foreach (var portfolioId in portfolioRepository.GetPortfolioIdsForTeam(team.Id))
             {
                 var portfolio = unitReader.FindPortfolio(portfolioId);
@@ -119,7 +122,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 {
                     await UpdateRemainingWorkForPortfolio(
                         portfolio,
-                        new Lazy<PortfolioOnItsConnection>(() => new PortfolioOnItsConnection(portfolio, portfolio.WorkTrackingSystemConnection)));
+                        new Lazy<PortfolioOnItsConnection?>(() => OnItsConnection(portfolio, connectionsRead)));
                 }
             }
 
@@ -732,7 +735,22 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 : matchingTransitions.Max();
         }
 
-        private async Task UpdateRemainingWorkForPortfolio(Portfolio portfolio, Lazy<PortfolioOnItsConnection> portfolioOnItsConnection)
+        // Most Portfolios need no default size, and those that do often share a connection, so each one is read when it
+        // is first needed and then kept for the rest of the refresh.
+        private PortfolioOnItsConnection? OnItsConnection(Portfolio portfolio, Dictionary<int, WorkTrackingSystemConnection?> connectionsRead)
+        {
+            var connectionId = portfolio.WorkTrackingSystemConnectionId;
+
+            if (!connectionsRead.TryGetValue(connectionId, out var connection))
+            {
+                connection = connectionReader.Find(connectionId);
+                connectionsRead[connectionId] = connection;
+            }
+
+            return connection is null ? null : new PortfolioOnItsConnection(portfolio, connection);
+        }
+
+        private async Task UpdateRemainingWorkForPortfolio(Portfolio portfolio, Lazy<PortfolioOnItsConnection?> portfolioOnItsConnection)
         {
             // Stryker disable once all: entry trace of the remaining-work pass; the pass itself is the statements below, which Stryker mutates on their own.
             logger.LogDebug("Updating Remaining Work for Portfolio {PortfolioName}", portfolio.Name);
@@ -784,7 +802,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             }
         }
 
-        private void ExtrapolateNotBrokenDownFeatures(Portfolio portfolio, Lazy<PortfolioOnItsConnection> portfolioOnItsConnection, PortfolioFeatures held)
+        private void ExtrapolateNotBrokenDownFeatures(Portfolio portfolio, Lazy<PortfolioOnItsConnection?> portfolioOnItsConnection, PortfolioFeatures held)
         {
             var allTeams = new Lazy<IReadOnlyList<Team>>(() => [.. unitReader.AllTeams()]);
 
@@ -804,13 +822,19 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             foreach (var feature in held.ToExtrapolate())
             {
+                // Its connection was deleted while this refresh ran, and the Portfolio goes with it.
+                if (portfolioOnItsConnection.Value is not { } onItsConnection)
+                {
+                    return;
+                }
+
                 // Stryker disable once all: same set — the extrapolation decision it narrates is the assignment below, whose own mutant is killed.
                 logger.LogDebug("Feature {FeatureName} has no Work - Extrapolating", feature.Name);
                 feature.IsUsingDefaultFeatureSize = true;
 
                 var remainingWork = GetExtrapolatedRemainingWork(portfolio, feature);
 
-                AssignExtrapolatedWorkToTeams(portfolioOnItsConnection.Value, feature, remainingWork, held, allTeams);
+                AssignExtrapolatedWorkToTeams(onItsConnection, feature, remainingWork, held, allTeams);
 
                 // Stryker disable once all: same set — the work it reports was assigned by AssignExtrapolatedWorkToTeams above, whose mutants are killed.
                 logger.LogDebug("Added {RemainingWork} Items to Feature {FeatureName}", remainingWork, feature.Name);

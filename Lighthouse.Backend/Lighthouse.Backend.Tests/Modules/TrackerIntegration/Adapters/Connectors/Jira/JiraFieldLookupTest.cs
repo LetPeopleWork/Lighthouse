@@ -227,7 +227,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         [Test]
         public async Task ValidateConnection_MyselfRefused_StillNamesTheCredential()
         {
-            var connection = JiraConnectorTestSetup.ATeamOnJiraCloud().WorkTrackingSystemConnection;
+            var connection = JiraConnectorTestSetup.ATeamOnJiraCloud().StoredOn;
             var connector = JiraConnectorTestSetup.AConnectorOver(AHandlerServing(
                 AFieldListOf(CloudFieldList), new StubAnswer(HttpStatusCode.Unauthorized, "{\"errorMessages\":[]}")));
 
@@ -239,7 +239,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         [Test]
         public async Task ValidateConnection_JiraUnreachable_StillNamesTheUrl()
         {
-            var connection = JiraConnectorTestSetup.ATeamOnJiraCloud().WorkTrackingSystemConnection;
+            var connection = JiraConnectorTestSetup.ATeamOnJiraCloud().StoredOn;
             var connector = JiraConnectorTestSetup.AConnectorOver(AHandlerThatCannotReachJira());
 
             var verdict = await connector.ValidateConnection(connection);
@@ -260,7 +260,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task ValidateConnection_SomethingUnforeseenGoesWrong_SaysWhatItWasAndWritesItDown()
         {
             var logger = new Mock<ILogger<JiraWorkTrackingConnector>>();
-            var connection = JiraConnectorTestSetup.ATeamOnJiraCloud().WorkTrackingSystemConnection;
+            var connection = JiraConnectorTestSetup.ATeamOnJiraCloud().StoredOn;
             connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
             {
                 DisplayName = UnmatchedFieldReference,
@@ -335,7 +335,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         private static async Task<ConnectionValidationResult> TheVerdictOnAConnectionAskingFor(
             string fieldReference, StubAnswer fieldList)
         {
-            var connection = JiraConnectorTestSetup.ATeamOnJiraCloud().WorkTrackingSystemConnection;
+            var connection = JiraConnectorTestSetup.ATeamOnJiraCloud().StoredOn;
             connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
             {
                 DisplayName = fieldReference,

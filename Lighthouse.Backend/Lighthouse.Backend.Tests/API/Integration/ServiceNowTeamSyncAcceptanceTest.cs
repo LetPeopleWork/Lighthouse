@@ -143,7 +143,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(ConnectorFor(team).SupportsTransitionHistory(team.WorkTrackingSystemConnection), Is.False);
+                Assert.That(ConnectorFor(team).SupportsTransitionHistory(team.StoredOn), Is.False);
                 Assert.That(persisted, Is.Not.Null);
                 Assert.That(persisted?.State, Is.EqualTo("Resolved"));
                 Assert.That(persisted?.CurrentStateEnteredAt, Is.Not.Null,
@@ -173,7 +173,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(ConnectorFor(team).SupportsTransitionHistory(team.WorkTrackingSystemConnection), Is.True,
+                Assert.That(ConnectorFor(team).SupportsTransitionHistory(team.StoredOn), Is.True,
                     "AC1. The instance measures state spans, so Lighthouse stops guessing and says so.");
 
                 Assert.That(persisted, Is.Not.Null);
@@ -195,7 +195,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         {
             return ServiceProvider
                 .GetRequiredService<IWorkTrackingConnectorFactory>()
-                .GetWorkTrackingConnector(team.WorkTrackingSystemConnection.WorkTrackingSystem);
+                .GetWorkTrackingConnector(team.StoredOn.WorkTrackingSystem);
         }
 
         private async Task<int> GivenAServiceNowConnection()

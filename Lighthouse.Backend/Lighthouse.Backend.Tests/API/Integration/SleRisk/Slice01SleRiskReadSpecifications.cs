@@ -304,14 +304,14 @@ namespace Lighthouse.Backend.Tests.API.Integration.SleRisk
             var sp = scope.ServiceProvider;
 
             var team = sp.GetRequiredService<IRepository<Team>>().GetById(teamId)!;
-            team.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(new WriteBackMappingDefinition
+            team.StoredOn.WriteBackMappingDefinitions.Add(new WriteBackMappingDefinition
             {
                 ValueSource = WriteBackValueSource.SleRisk,
                 AppliesTo = WriteBackAppliesTo.Team,
                 AdditionalFieldDefinition = new AdditionalFieldDefinition { Reference = "Custom.Risk", DisplayName = "Risk" },
             });
 
-            var plan = sp.GetRequiredService<IWriteBackTriggerService>().ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection);
+            var plan = sp.GetRequiredService<IWriteBackTriggerService>().ResolveWriteBackForTeam(team, team.StoredOn);
             var written = plan
                 .Where(update => update.TargetFieldReference == "Custom.Risk")
                 .ToDictionary(update => update.WorkItemId, update => update.Value);

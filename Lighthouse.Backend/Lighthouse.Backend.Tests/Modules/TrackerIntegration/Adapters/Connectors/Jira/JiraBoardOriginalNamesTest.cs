@@ -389,7 +389,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var connector = JiraConnectorTestSetup.AConnectorOver(instance.Handler());
             var team = JiraConnectorTestSetup.ATeamOnJiraCloud();
 
-            await connector.GetBoardInformation(team.WorkTrackingSystemConnection, BoardId);
+            await connector.GetBoardInformation(team.StoredOn, BoardId);
             var items = await connector.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
@@ -427,7 +427,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var connector = JiraConnectorTestSetup.AConnectorOver(handler, log ?? new RecordingLogger<JiraWorkTrackingConnector>());
             var team = JiraConnectorTestSetup.ATeamOnJiraCloud();
 
-            return await connector.GetBoardInformation(team.WorkTrackingSystemConnection, BoardId);
+            return await connector.GetBoardInformation(team.StoredOn, BoardId);
         }
 
         private static HttpMessageHandler AnInstance(

@@ -50,7 +50,8 @@ namespace Lighthouse.Backend.Tests.API
                 Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IBlockedItemService>(),
                 TestToday.Clock,
                 new ForecastsArrangedForTheFeatures(),
-                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id)));
+                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id)),
+                TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock));
         }
 
         [Test]
@@ -76,7 +77,7 @@ namespace Lighthouse.Backend.Tests.API
             };
             
             unitReaderMock.Setup(r => r.FindPortfolio(1)).Returns(portfolio);
-            deliveryRuleServiceMock.Setup(s => s.GetRuleSchema(portfolio.WorkTrackingSystemConnection)).Returns(schema);
+            deliveryRuleServiceMock.Setup(s => s.GetRuleSchema(portfolio.ItsConnection())).Returns(schema);
 
             var result = subject.GetSchema(1);
 

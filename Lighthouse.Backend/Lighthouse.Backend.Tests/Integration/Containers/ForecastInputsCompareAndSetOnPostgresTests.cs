@@ -86,7 +86,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             services.AddLogging();
             services.AddSingleton<ICryptoService, FakeCryptoService>();
             services.AddDbContext<LighthouseAppContext>(options =>
-                options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")));
+                options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
 
             var provider = services.BuildServiceProvider();
 

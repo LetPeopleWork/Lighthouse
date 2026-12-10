@@ -93,7 +93,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain
 
         private static void Apply(TheSave save, Team team)
         {
-            var connection = team.WorkTrackingSystemConnection;
+            var connection = team.StoredOn;
             switch (save)
             {
                 case TheSave.ChangesTheDefault:

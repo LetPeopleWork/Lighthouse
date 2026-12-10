@@ -36,7 +36,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         private Task<IReadOnlyList<WriteBackFieldUpdate>> ForecastWriteBackOf(WriteBackTriggerService service, Portfolio portfolio)
         {
             forecastsTheReaderIsShown.Show(FeaturesHeldBy(portfolio));
-            return service.ResolveForecastWriteBackForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, FeaturesHeldBy(portfolio));
+            return service.ResolveForecastWriteBackForPortfolio(portfolio, portfolio.StoredOn, FeaturesHeldBy(portfolio));
         }
 
         private const int WorkingDaysToCompletion = 10;

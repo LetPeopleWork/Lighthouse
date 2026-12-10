@@ -2,8 +2,10 @@ using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models.Authorization;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Refinement.Application;
 using Microsoft.AspNetCore.Mvc;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 
 namespace Lighthouse.Backend.API
 {
@@ -11,14 +13,14 @@ namespace Lighthouse.Backend.API
     [Route("api/latest/teams/{teamId:int}/refinement")]
     [ApiController]
     [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "teamId")]
-    public class RefinementController(IRefinementViewQuery refinementViewQuery) : ControllerBase
+    public class RefinementController(IUnitReader units, IConnectionReader connections, IRefinementViewQuery refinementViewQuery) : ControllerBase
     {
         public const string VoterKeyHeader = "X-Lighthouse-Voter-Key";
 
         [HttpGet]
         public ActionResult<RefinementViewDto> GetRefinement(int teamId, [FromHeader(Name = VoterKeyHeader)] string? voterKey)
         {
-            var view = refinementViewQuery.ForTeam(teamId, voterKey);
+            var view = refinementViewQuery.ForStoredTeam(units, connections, teamId, voterKey);
             if (view is null)
             {
                 return NotFound();

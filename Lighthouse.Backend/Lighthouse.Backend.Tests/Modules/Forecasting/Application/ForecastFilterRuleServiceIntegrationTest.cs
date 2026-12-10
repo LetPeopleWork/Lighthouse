@@ -86,7 +86,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var team = CreateTeam();
             var subject = CreateSubject();
 
-            var schema = subject.GetSchema(team.WorkTrackingSystemConnection);
+            var schema = subject.GetSchema(team.StoredOn);
 
             using (Assert.EnterMultipleScope())
             {
@@ -115,7 +115,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 new AdditionalFieldDefinition { Id = 13, DisplayName = "Priority" });
             var subject = CreateSubject();
 
-            var schema = subject.GetSchema(team.WorkTrackingSystemConnection);
+            var schema = subject.GetSchema(team.StoredOn);
 
             using (Assert.EnterMultipleScope())
             {
@@ -244,7 +244,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             });
             var subject = CreateSubject();
 
-            var result = WorkItemRuleSetJson.Deserialize(subject.GetStoredRuleSetJsonForEditing(team, team.WorkTrackingSystemConnection));
+            var result = WorkItemRuleSetJson.Deserialize(subject.GetStoredRuleSetJsonForEditing(team, team.StoredOn));
 
             using (Assert.EnterMultipleScope())
             {
@@ -263,7 +263,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             });
             var subject = CreateSubject();
 
-            Assert.That(subject.GetStoredRuleSetJsonForEditing(team, team.WorkTrackingSystemConnection), Is.Null);
+            Assert.That(subject.GetStoredRuleSetJsonForEditing(team, team.StoredOn), Is.Null);
         }
 
         [Test]
@@ -275,7 +275,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var team = CreateTeam(forecastFilterRuleSetJson: SerializeRuleSet(CreateNonEmptyRuleSet()));
             var subject = CreateSubject();
 
-            var result = WorkItemRuleSetJson.Deserialize(subject.GetStoredRuleSetJsonForEditing(team, team.WorkTrackingSystemConnection));
+            var result = WorkItemRuleSetJson.Deserialize(subject.GetStoredRuleSetJsonForEditing(team, team.StoredOn));
 
             Assert.That(result.Conditions, Has.Count.EqualTo(1));
         }
@@ -311,7 +311,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             };
             var subject = CreateSubject();
 
-            var result = WorkItemRuleSetJson.Deserialize(subject.GetStoredRuleSetJsonForEditing(team, team.WorkTrackingSystemConnection));
+            var result = WorkItemRuleSetJson.Deserialize(subject.GetStoredRuleSetJsonForEditing(team, team.StoredOn));
 
             Assert.That(result.Conditions, Has.Count.EqualTo(1));
         }
@@ -321,7 +321,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         {
             var team = CreateTeamWithAdditionalFields(new AdditionalFieldDefinition { Id = 42, DisplayName = "Impediment" });
 
-            var schema = CreateSubject().GetSchema(team.WorkTrackingSystemConnection);
+            var schema = CreateSubject().GetSchema(team.StoredOn);
 
             var additionalField = schema.Fields.Single(f => f.FieldKey == "additionalField.42");
             Assert.That(additionalField.IsMultiValue, Is.False);

@@ -103,7 +103,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(row?.ReferenceId, Is.EqualTo(reference));
                 Assert.That(row?.VoteCount, Is.EqualTo(2));
                 Assert.That(row?.MyVote, Is.EqualTo(SizingAnswer.YesBut));
-                refinementViewQueryMock.Verify(query => query.ForTeam(TeamId, BrowserKey));
+                refinementViewQueryMock.Verify(query => query.ForTeam(It.Is<Team>(team => team.Id == TeamId), It.IsAny<WorkTrackingSystemConnection?>(), BrowserKey));
             }
         }
 
@@ -351,6 +351,8 @@ namespace Lighthouse.Backend.Tests.API
             var authModeResolver = Mock.Of<IAuthModeResolver>(resolver => resolver.Resolve() == new RuntimeAuthStatus { Mode = authMode });
             return new RefinementVotesController(
                 sizingLogCommandsMock.Object,
+                TestDoubles.UnitsOfTheTeams.Of([new Team { Id = TeamId }]),
+                TestDoubles.ConnectionsOfTheUnitsRead.Of(),
                 refinementViewQueryMock.Object,
                 new VoterIdentityResolver(authModeResolver, Mock.Of<IHttpContextAccessor>()),
                 currentUserProfileServiceMock.Object,
@@ -373,7 +375,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private void GivenTheRows(params RefinementRow[] rows)
             => refinementViewQueryMock
-                .Setup(query => query.ForTeam(TeamId, It.IsAny<string?>()))
+                .Setup(query => query.ForTeam(It.Is<Team>(team => team.Id == TeamId), It.IsAny<WorkTrackingSystemConnection?>(), It.IsAny<string?>()))
                 .Returns(new RefinementView(true, [.. rows], Yardstick.None, VoterIdentityKind.SelfDeclared, NoNeed));
 
         private static RefinementRow Row(string reference, int voteCount, SizingAnswer? myVote = null)

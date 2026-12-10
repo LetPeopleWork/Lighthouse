@@ -162,7 +162,7 @@ namespace Lighthouse.Backend.API
                 return NotFound();
             }
 
-            var portfolio = new Portfolio { WorkTrackingSystemConnection = workTrackingSystem, WorkTrackingSystemConnectionId = portfolioSettingDto.WorkTrackingSystemConnectionId };
+            var portfolio = new Portfolio { WorkTrackingSystemConnectionId = portfolioSettingDto.WorkTrackingSystemConnectionId };
             var portfolioOnItsConnection = new PortfolioOnItsConnection(portfolio, workTrackingSystem);
             if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Portfolio, portfolioOnItsConnection, workTrackingSystem, portfolioSettingDto) is { } settingRefusal)
             {

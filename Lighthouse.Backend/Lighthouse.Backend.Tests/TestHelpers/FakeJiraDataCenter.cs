@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         /// </summary>
         public static WorkTrackingSystemConnection AConnection()
         {
-            var connection = JiraConnectorTestSetup.ATeamOnJiraCloud().WorkTrackingSystemConnection;
+            var connection = JiraConnectorTestSetup.ATeamOnJiraCloud().StoredOn;
             connection.AuthenticationMethodKey = AuthenticationMethodKeys.JiraDataCenter;
             connection.Name = $"Jira Data Center {connection.Id}";
 

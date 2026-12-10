@@ -202,9 +202,9 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject();
             var team = CreateTeam("team-valid-all-optional.csv");
 
-            AdjustWorkTrackingSystemOption(team.WorkTrackingSystemConnection, CsvWorkTrackingOptionNames.CreatedDateHeader, string.Empty);
-            AdjustWorkTrackingSystemOption(team.WorkTrackingSystemConnection, CsvWorkTrackingOptionNames.TagsHeader, string.Empty);
-            AdjustWorkTrackingSystemOption(team.WorkTrackingSystemConnection, CsvWorkTrackingOptionNames.ParentReferenceIdHeader, string.Empty);
+            AdjustWorkTrackingSystemOption(team.StoredOn, CsvWorkTrackingOptionNames.CreatedDateHeader, string.Empty);
+            AdjustWorkTrackingSystemOption(team.StoredOn, CsvWorkTrackingOptionNames.TagsHeader, string.Empty);
+            AdjustWorkTrackingSystemOption(team.StoredOn, CsvWorkTrackingOptionNames.ParentReferenceIdHeader, string.Empty);
 
             var workItems = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
 
@@ -223,8 +223,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = CreateSubject();
             var team = CreateTeam("team-valid-additional-fields.csv");
-            team.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 7, DisplayName = "Story Points", Reference = "Story Points" });
-            team.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 8, DisplayName = "Risk", Reference = "Risk" });
+            team.StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 7, DisplayName = "Story Points", Reference = "Story Points" });
+            team.StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 8, DisplayName = "Risk", Reference = "Risk" });
 
             var workItems = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
 
@@ -345,7 +345,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = CreateSubject();
             var project = CreateProject("project-valid-depends-on.csv");
-            AdjustWorkTrackingSystemOption(project.WorkTrackingSystemConnection, CsvWorkTrackingOptionNames.DependsOnHeader, string.Empty);
+            AdjustWorkTrackingSystemOption(project.StoredOn, CsvWorkTrackingOptionNames.DependsOnHeader, string.Empty);
 
             var features = (await subject.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).ToList();
 
@@ -391,7 +391,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var team = CreateTeam("team-valid-state-since.csv");
             team.StateMappings = [new StateMapping { Name = "Doing", States = ["In Progress"] }];
             team.DoingStates = ["Doing"];
-            AdjustWorkTrackingSystemOption(team.WorkTrackingSystemConnection, CsvWorkTrackingOptionNames.StateEnteredDateHeader, "StateSince");
+            AdjustWorkTrackingSystemOption(team.StoredOn, CsvWorkTrackingOptionNames.StateEnteredDateHeader, "StateSince");
 
             var workItems = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
 
@@ -464,7 +464,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = CreateSubject();
             var team = CreateInterpolatedDemoJourneyTeam();
-            AdjustWorkTrackingSystemOption(team.WorkTrackingSystemConnection, CsvWorkTrackingOptionNames.SynthesizeStateJourneyForDemo, bool.FalseString);
+            AdjustWorkTrackingSystemOption(team.StoredOn, CsvWorkTrackingOptionNames.SynthesizeStateJourneyForDemo, bool.FalseString);
 
             var workItems = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
 
@@ -482,7 +482,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = CreateSubject();
             var team = CreateInterpolatedDemoJourneyTeam();
-            AdjustWorkTrackingSystemOption(team.WorkTrackingSystemConnection, CsvWorkTrackingOptionNames.StateEnteredDateHeader, string.Empty);
+            AdjustWorkTrackingSystemOption(team.StoredOn, CsvWorkTrackingOptionNames.StateEnteredDateHeader, string.Empty);
 
             var workItems = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
 
@@ -497,7 +497,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = CreateSubject();
             var team = CreateInterpolatedDemoJourneyTeam();
-            team.WorkTrackingSystemConnection.Options.RemoveAll(o => o.Key == CsvWorkTrackingOptionNames.SynthesizeStateJourneyForDemo);
+            team.StoredOn.Options.RemoveAll(o => o.Key == CsvWorkTrackingOptionNames.SynthesizeStateJourneyForDemo);
 
             var workItems = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
 
@@ -513,8 +513,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             team.ToDoStates = ["To Do"];
             team.DoingStates = ["In Progress", "Review", "Test"];
             team.DoneStates = ["Done"];
-            AdjustWorkTrackingSystemOption(team.WorkTrackingSystemConnection, CsvWorkTrackingOptionNames.StateEnteredDateHeader, "StateSince");
-            AdjustWorkTrackingSystemOption(team.WorkTrackingSystemConnection, CsvWorkTrackingOptionNames.SynthesizeStateJourneyForDemo, bool.TrueString);
+            AdjustWorkTrackingSystemOption(team.StoredOn, CsvWorkTrackingOptionNames.StateEnteredDateHeader, "StateSince");
+            AdjustWorkTrackingSystemOption(team.StoredOn, CsvWorkTrackingOptionNames.SynthesizeStateJourneyForDemo, bool.TrueString);
 
             return team;
         }
@@ -652,7 +652,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject();
             var team = CreateTeam("team-valid-required-only.csv");
             team.DataRetrievalValue = team.DataRetrievalValue.Replace(",", delimiter);
-            AdjustWorkTrackingSystemOption(team.WorkTrackingSystemConnection, CsvWorkTrackingOptionNames.Delimiter, delimiter);
+            AdjustWorkTrackingSystemOption(team.StoredOn, CsvWorkTrackingOptionNames.Delimiter, delimiter);
 
             var workItems = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
 

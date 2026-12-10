@@ -18,8 +18,6 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
     {
         private const int CutoffOfTheSecondTeam = 45;
 
-        private static readonly string[] OnlyTheOwnerField = ["Owner"];
-
         private static readonly string[] TeamsOnTheAskedConnectionInNumberOrder = ["Billing Crew", "Search Crew"];
 
         private static readonly string[] PortfoliosOnTheAskedConnectionInNumberOrder = ["Mobile App", "Checkout Revamp"];
@@ -51,7 +49,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         }
 
         [Test]
-        public void Teams_stored_on_a_connection_are_only_its_teams_with_its_fields_loaded_and_not_tracked()
+        public void Teams_stored_on_a_connection_are_only_its_teams_and_not_tracked()
         {
             using var context = AFreshContext();
 
@@ -61,12 +59,11 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             {
                 Assert.That(found.Select(team => team.Id), Is.EquivalentTo(seededTeams.Where(team => team.WorkTrackingSystemConnectionId == asked).Select(team => team.Id)));
                 Assert.That(found.Select(team => context.Entry(team).State), Is.All.EqualTo(EntityState.Detached));
-                Assert.That(found.Select(team => team.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Select(field => field.Reference)), Is.All.EqualTo(OnlyTheOwnerField));
             }
         }
 
         [Test]
-        public void Portfolios_stored_on_a_connection_are_only_its_portfolios_with_its_fields_loaded_and_not_tracked()
+        public void Portfolios_stored_on_a_connection_are_only_its_portfolios_and_not_tracked()
         {
             using var context = AFreshContext();
 
@@ -76,7 +73,6 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             {
                 Assert.That(found.Select(portfolio => portfolio.Id), Is.EquivalentTo(seededPortfolios.Where(portfolio => portfolio.WorkTrackingSystemConnectionId == asked).Select(portfolio => portfolio.Id)));
                 Assert.That(found.Select(portfolio => context.Entry(portfolio).State), Is.All.EqualTo(EntityState.Detached));
-                Assert.That(found.Select(portfolio => portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Select(field => field.Reference)), Is.All.EqualTo(OnlyTheOwnerField));
             }
         }
 
@@ -137,7 +133,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         }
 
         [Test]
-        public void Every_unit_is_read_tracked_and_without_its_connection()
+        public void Every_unit_is_read_tracked()
         {
             using var context = AFreshContext();
 
@@ -148,10 +144,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             {
                 Assert.That(teams.Select(team => team.Id), Is.EquivalentTo(seededTeams.Select(team => team.Id)));
                 Assert.That(teams.Select(team => context.Entry(team).State), Is.All.EqualTo(EntityState.Unchanged));
-                Assert.That(teams.Select(team => context.Entry(team).Reference(owner => owner.WorkTrackingSystemConnection).IsLoaded), Is.All.False);
                 Assert.That(portfolios.Select(portfolio => portfolio.Id), Is.EquivalentTo(seededPortfolios.Select(portfolio => portfolio.Id)));
                 Assert.That(portfolios.Select(portfolio => context.Entry(portfolio).State), Is.All.EqualTo(EntityState.Unchanged));
-                Assert.That(portfolios.Select(portfolio => context.Entry(portfolio).Reference(owner => owner.WorkTrackingSystemConnection).IsLoaded), Is.All.False);
             }
         }
 

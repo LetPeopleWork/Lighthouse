@@ -844,7 +844,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
         {
             var field = fieldId is null
                 ? null
-                : handed.WorkTrackingSystemConnection.AdditionalFieldDefinitions.FirstOrDefault(definition => definition.Id == fieldId)?.DisplayName ?? $"<field {fieldId} is not on the connection>";
+                : handed.StoredOn.AdditionalFieldDefinitions.FirstOrDefault(definition => definition.Id == fieldId)?.DisplayName ?? $"<field {fieldId} is not on the connection>";
 
             whatTheTrackerWasAskedToRead[(owner, setting)] = field;
             return field;

@@ -5,9 +5,10 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
 {
     public interface IRefinementViewQuery
     {
+        /// <param name="connection">The connection the Team is stored on. A Team without refinement states needs none.</param>
         /// <param name="presentedVoterKey">The key the reader's browser keeps, used only to mark the reader's own votes.</param>
-        /// <returns>Null when there is no such Team.</returns>
-        RefinementView? ForTeam(int teamId, string? presentedVoterKey);
+        /// <returns>Null when the Team has refinement states and no connection was handed in.</returns>
+        RefinementView? ForTeam(Team team, WorkTrackingSystemConnection? connection, string? presentedVoterKey);
 
         /// <param name="presentedVoterKey">The key the reader's browser keeps, used only to mark the reader's own entries.</param>
         /// <returns>Null when there is no such Team or the Work Item is not in its refinement.</returns>
