@@ -248,6 +248,57 @@
 "expected": "F331",
 "stimulus": "F330",
 "user_result": "F332"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F449",
+"test": "A_refresh_reads_the_Features_and_the_Teams_as_often_for_many_default_sized_Features_as_for_one",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultSizedWorkReadsThePortfolioOnceTest.cs"
+},
+"expected": "F447",
+"stimulus": "F446",
+"user_result": "F448"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F453",
+"test": "A_leftover_item_of_a_default_sized_Feature_goes_to_the_Team_whose_work_shows_up_first_in_the_Portfolio",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultSizedWorkReadsThePortfolioOnceTest.cs"
+},
+"expected": "F451",
+"stimulus": "F450",
+"user_result": "F452"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F457",
+"test": "A_Team_that_got_default_work_earlier_in_the_pass_shares_in_the_next_default_sized_Feature",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultSizedWorkReadsThePortfolioOnceTest.cs"
+},
+"expected": "F455",
+"stimulus": "F454",
+"user_result": "F456"
 }
 ],
 "S4": [
@@ -404,7 +455,7 @@
 "C": 1,
 "D": 12,
 "E": 5,
-"F": 445,
+"F": 457,
 "K": 6,
 "L": 4,
 "P": 5,
@@ -7039,7 +7090,19 @@
 "F443": "A measurement document, no code: no public port or declared locator observes it. It is checked by the whole-candidate review and EXAMINE. A grep would only see that a row exists, not that the number was measured the baseline way.",
 "F444": "1",
 "F445": "The KPI 13 after-run found two defects in how default-sized Features get their work: the refresh reads the Portfolio's whole Feature set and every Team again for each such Feature, and the involved Teams are taken in stored order instead of the order their work first appears in, so leftover items can go to another Team",
+"F446": "A Team refresh gives default size to one Feature, and another refresh gives it to six Features",
+"F447": "Both refreshes read the Portfolio's Features the same number of times and read all Teams the same number of times",
+"F448": "A refresh of a Portfolio with many default-sized Features loads no more than one with a single such Feature",
+"F449": "The reads are hoisted out of the per-Feature loop but each still happens twice per refresh, or the count is compared against a fixed literal that hides growth beyond it",
 "F45": "Team.WorkItems no longer exists at HEAD 2426e5dfc, so no list can end with it; the edges B removes already sit on S10 A's NavigationsIntoAnotherContext list, which B shrinks instead of adding a second rule for the same law",
+"F450": "A refresh sizes a default Feature of 5 items for two Teams stored Atlantic then Pacific, where the work of the Portfolio's other Feature shows up first for Pacific and then Atlantic",
+"F451": "Pacific gets 3 items and Atlantic 2: the leftover item goes to the Team whose work shows up first",
+"F452": "The leftover item of a default-sized Feature lands on the same Team as before the change",
+"F453": "Teams are taken in stored order, or sorted by name or id, instead of first-appearance order",
+"F454": "A refresh sizes a Feature owned by Pacific and then a Feature with no owner, default size 5, Teams stored Atlantic then Pacific",
+"F455": "The Feature without owner gives all 5 items to Pacific and none to Atlantic, because Pacific gained work earlier in the same pass",
+"F456": "Default work given earlier in a refresh still counts for the next Feature",
+"F457": "The involved Teams are read once before the Features are sized, so work given during the pass is ignored",
 "F46": "The other S10 navigation rows of D7 (WorkItem.Team, Feature.Portfolios, Delivery.Portfolio and the rest; Team.WorkItems is already gone, removed by S10 feature A) stay for the data-ownership Story (#6384 feature B); Delivery.Features stays for #6785; physical splits and schema changes are out.",
 "F47": "Maintainer sees the same for Portfolio.Features: its readers leave, then the navigation disappears and leaves the navigations-into-another-context list.",
 "F48": "The maintainer sees FeatureWork.Team and Feature.Teams gone, their includes dropped, NoPendingModelChangesTest green unmodified on both providers, and both off the navigations-into-another-context list, which fails if a navigation returns.",

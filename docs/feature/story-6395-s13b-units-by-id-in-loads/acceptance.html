@@ -546,6 +546,87 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 
 
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A Team refresh gives default size to one Feature, and another refresh gives it to six Features
+</code></pre>
+
+<pre><code>Both refreshes read the Portfolio&#x27;s Features the same number of times and read all Teams the same number of times
+</code></pre>
+
+<pre><code>A refresh of a Portfolio with many default-sized Features loads no more than one with a single such Feature
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultSizedWorkReadsThePortfolioOnceTest.cs</p>
+
+<p>A_refresh_reads_the_Features_and_the_Teams_as_often_for_many_default_sized_Features_as_for_one</p>
+
+<pre><code>The reads are hoisted out of the per-Feature loop but each still happens twice per refresh, or the count is compared against a fixed literal that hides growth beyond it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A refresh sizes a default Feature of 5 items for two Teams stored Atlantic then Pacific, where the work of the Portfolio&#x27;s other Feature shows up first for Pacific and then Atlantic
+</code></pre>
+
+<pre><code>Pacific gets 3 items and Atlantic 2: the leftover item goes to the Team whose work shows up first
+</code></pre>
+
+<pre><code>The leftover item of a default-sized Feature lands on the same Team as before the change
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultSizedWorkReadsThePortfolioOnceTest.cs</p>
+
+<p>A_leftover_item_of_a_default_sized_Feature_goes_to_the_Team_whose_work_shows_up_first_in_the_Portfolio</p>
+
+<pre><code>Teams are taken in stored order, or sorted by name or id, instead of first-appearance order
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A refresh sizes a Feature owned by Pacific and then a Feature with no owner, default size 5, Teams stored Atlantic then Pacific
+</code></pre>
+
+<pre><code>The Feature without owner gives all 5 items to Pacific and none to Atlantic, because Pacific gained work earlier in the same pass
+</code></pre>
+
+<pre><code>Default work given earlier in a refresh still counts for the next Feature
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultSizedWorkReadsThePortfolioOnceTest.cs</p>
+
+<p>A_Team_that_got_default_work_earlier_in_the_pass_shares_in_the_next_default_sized_Feature</p>
+
+<pre><code>The involved Teams are read once before the Features are sized, so work given during the pass is ignored
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h3>S4</h3>
 
 <h5>Covers</h5>

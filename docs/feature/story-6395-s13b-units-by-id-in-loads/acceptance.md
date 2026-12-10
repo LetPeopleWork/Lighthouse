@@ -448,6 +448,99 @@ An exemption that hides non-exempt readers, or no exemption at all
 
 
 
+##### Covers
+
+P2
+
+```text
+A Team refresh gives default size to one Feature, and another refresh gives it to six Features
+```
+
+```text
+Both refreshes read the Portfolio's Features the same number of times and read all Teams the same number of times
+```
+
+```text
+A refresh of a Portfolio with many default-sized Features loads no more than one with a single such Feature
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DefaultSizedWorkReadsThePortfolioOnceTest\.cs
+
+A\_refresh\_reads\_the\_Features\_and\_the\_Teams\_as\_often\_for\_many\_default\_sized\_Features\_as\_for\_one
+
+```text
+The reads are hoisted out of the per-Feature loop but each still happens twice per refresh, or the count is compared against a fixed literal that hides growth beyond it
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A refresh sizes a default Feature of 5 items for two Teams stored Atlantic then Pacific, where the work of the Portfolio's other Feature shows up first for Pacific and then Atlantic
+```
+
+```text
+Pacific gets 3 items and Atlantic 2: the leftover item goes to the Team whose work shows up first
+```
+
+```text
+The leftover item of a default-sized Feature lands on the same Team as before the change
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DefaultSizedWorkReadsThePortfolioOnceTest\.cs
+
+A\_leftover\_item\_of\_a\_default\_sized\_Feature\_goes\_to\_the\_Team\_whose\_work\_shows\_up\_first\_in\_the\_Portfolio
+
+```text
+Teams are taken in stored order, or sorted by name or id, instead of first-appearance order
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A refresh sizes a Feature owned by Pacific and then a Feature with no owner, default size 5, Teams stored Atlantic then Pacific
+```
+
+```text
+The Feature without owner gives all 5 items to Pacific and none to Atlantic, because Pacific gained work earlier in the same pass
+```
+
+```text
+Default work given earlier in a refresh still counts for the next Feature
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DefaultSizedWorkReadsThePortfolioOnceTest\.cs
+
+A\_Team\_that\_got\_default\_work\_earlier\_in\_the\_pass\_shares\_in\_the\_next\_default\_sized\_Feature
+
+```text
+The involved Teams are read once before the Features are sized, so work given during the pass is ignored
+```
+
+###### Obligations
+
+
 ### S4
 
 ##### Covers
