@@ -3,7 +3,7 @@
 One narrow run on the six files the maintainer agreed on 2026-12-08, fast tests only. Gate: 80 % on the backend lines
 the feature changed. The frontend is N/A: the feature changes no frontend file.
 
-Run 2026-12-10 against `d3f2271d4`, config `stryker.6395-b.backend.json`: 108 mutants tested, about 6 minutes.
+Run 2026-12-10 against `38d7b154a`, config `stryker.6395-b.backend.json`: 108 mutants tested, about 6 minutes.
 
 | file | killed, whole file | on changed lines |
 | --- | --- | --- |
@@ -31,5 +31,5 @@ checked by hand, each break restored after its run:
 lines 71 to 131 are older metric reads whose tests the narrow filter leaves out; the survivors in
 `TeamRepository.cs` lines 30 to 46 are log lines and the deletion of a Team's work, which the database cascade also does.
 
-`WorkItemService.cs` (the fix of `7df114464`) was not mutated: it is about 1,400 lines, and the fix has its own three rows, two
+`WorkItemService.cs` (the fix of `7fc9ef579`) was not mutated: it is about 1,400 lines, and the fix has its own three rows, two
 seen failing before it and the third failing against a deliberate break.

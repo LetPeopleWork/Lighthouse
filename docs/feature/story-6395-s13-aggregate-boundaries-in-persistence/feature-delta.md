@@ -434,7 +434,7 @@ Done, each with refactor and an accepted slice review:
 
 - **S1** Feature work names its unit by id; unit names come from one batched read per request.
 - **S2** `FeatureWork.Team`, `Feature.Teams` and `Portfolio.Teams` removed; schema unchanged.
-- **S3** Every reader of `Portfolio.Features` goes through Work Items. Full filtered run at `8d9611dfa`: 17977 passed,
+- **S3** Every reader of `Portfolio.Features` goes through Work Items. Full filtered run at `6b1cd2330`: 17977 passed,
   0 failed; the only later change is a test in `ForecastUpdaterTest`.
 
 Next, in order:

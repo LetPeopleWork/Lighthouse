@@ -121,7 +121,7 @@ forecast round's Portfolio load by id (`WHERE "p"."Id" = @id`, 73 runs in the lo
    are the clear signal, and they fell as planned.
 3. **Overlap: 0 failures in 10: holds.**
 
-## After-run B5 (2026-12-10, `main` at `7df114464`)
+## After-run B5 (2026-12-10, `main` at `7fc9ef579`)
 
 ### Set-up
 
@@ -152,13 +152,13 @@ forecast round's Portfolio load by id (`WHERE "p"."Id" = @id`, 73 runs in the lo
 
 ### What the run found
 
-The first after-run the same morning, on the code before `7df114464`, loaded 22,463 rows per refresh. That is more
+The first after-run the same morning, on the code before `7fc9ef579`, loaded 22,463 rows per refresh. That is more
 than after feature A. The refresh loaded the whole Portfolio's Features again for each Feature that gets its default
-size, 26 loads per refresh. The fix is in `7df114464`, with a test. The value tests and the architecture tests could
+size, 26 loads per refresh. The fix is in `7fc9ef579`, with a test. The value tests and the architecture tests could
 not see it: the values were right and no type was out of place. The numbers above are from after the fix.
 
 The whole-candidate review then found the same kind of cost in the forecast round: it read every Team, each with its
-connection, three times. `cfe39a64d` reads them once. The numbers above are from before that fix.
+connection, three times. `0579964bc` reads them once. The numbers above are from before that fix.
 
 One cost is accepted. A Portfolio refresh reads the Portfolio's Features about five times, plus once per kind of
 Delivery source, where the loaded Portfolio used to carry them. The number does not grow with the number of Features.
