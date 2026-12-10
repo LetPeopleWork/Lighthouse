@@ -68,6 +68,7 @@ A transaction opened on a bare connection without the strategy (stated ceiling o
 
 ###### Obligations
 
+None.
 
 ##### Covers
 
@@ -166,6 +167,7 @@ A seed that numbers from the lowest free place instead of after the highest, if 
 ```
 
 ###### Obligations
+
 
 
 ## Expectations

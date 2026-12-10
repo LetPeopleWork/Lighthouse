@@ -8,8 +8,8 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"T2",
-"L1/F51"
+"T1",
+"T2"
 ],
 "still_passes_if": "F207",
 "test": "OrganisationSetupWritesNoFeatureRow",
@@ -26,9 +26,6 @@
 ],
 "disposition": {
 "kind": "Tested",
-"obligations": [
-"L1/F52"
-],
 "still_passes_if": "F211",
 "test": "EveryTypeThatOpensATransactionOnTheDatabaseContext_AlsoTakesTheRetryStrategy",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WorkItemsWritesTheManualFeatureOrderArchUnitTest.cs"
@@ -45,7 +42,7 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"L2/F55"
+"L1/F51"
 ],
 "still_passes_if": "F215",
 "test": "AMoveWritesOnlyTheFeaturesWhosePlaceChanges",
@@ -63,7 +60,7 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"L2/F56"
+"L1/F52"
 ],
 "still_passes_if": "F219",
 "test": "AWriteRefusedHalfwayThroughAMoveLeavesEveryPlaceAsItWas",
@@ -81,7 +78,8 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"L3/F59"
+"L2/F55",
+"L2/F56"
 ],
 "still_passes_if": "F223",
 "test": "ASeedKeepsAPlaceSomebodyChoseWhileItWorked",
