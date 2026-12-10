@@ -3,8 +3,8 @@
 "B": 1,
 "C": 1,
 "D": 4,
-"F": 175,
-"K": 9,
+"F": 189,
+"K": 10,
 "L": 4,
 "P": 6,
 "S": 5,
@@ -85,7 +85,7 @@
 "constraints": [
 {
 "id": "K1",
-"text": "F33"
+"text": "F176"
 },
 {
 "id": "K2",
@@ -93,7 +93,7 @@
 },
 {
 "id": "K3",
-"text": "F35"
+"text": "F177"
 },
 {
 "id": "K4",
@@ -118,6 +118,10 @@
 {
 "id": "K9",
 "text": "F17"
+},
+{
+"id": "K10",
+"text": "F170"
 }
 ],
 "decisions": [
@@ -5983,6 +5987,66 @@
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~InnerCodeTakesTheConnectionAsAParameterArchUnitTest"
 ]
+},
+"S5": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/FeatureChildItemsShowTheInheritedEstimateTest.cs",
+"public_oracle": {
+"expected": "F180",
+"falsifier": "F181",
+"promises": [
+"P6"
+],
+"stimulus": "F179"
+},
+"records": {
+"decisions": [
+"F182",
+"F183",
+"F184"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs:118",
+"reason": "F187"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F188"
+},
+{
+"analysis": "architectural_tests",
+"reason": "F189"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs:118",
+"reason": "F185",
+"symbol": "GetFeatureWorkItems"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:13",
+"reason": "F186",
+"symbol": "FindTeam"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs",
+"reason": "F178"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~FeatureChildItemsShowTheInheritedEstimateTest"
+]
 }
 }
 },
@@ -6068,6 +6132,20 @@
 "F173": "For slices S1 to S4, nothing the user or a client sees changes: no schema change (the pending-model-changes check stays green and unmodified on both providers), no API route, DTO shape or response change, foreign keys and cascades unchanged, events and snapshot values unchanged, the manual Feature order, the demo data and deleting a Team behave as today. No rule or baseline list is loosened. The one exception is S5, which changes only the estimate shown for a Feature's child items of a Team that inherits its estimation field.",
 "F174": "Maintainer, 2026-12-10 (M2 decision in feature-delta.md)",
 "F175": "M2 is fixed inside this Story as S5, so P5 holds for S1 to S4 and S5 is the one named exception.",
+"F176": "S1 to S4 are behaviour-free: no API route, DTO, response, event, snapshot value, foreign key, cascade or schema change; NoPendingModelChangesTest stays green and unmodified on both providers. No rule or list is loosened; a list line leaves in the slice that stops the write. No stored or validated input changes, so no input bound applies. S5 changes one thing a user sees, the estimate of a Feature's child items whose Team inherits its estimation field; no route, DTO shape or schema change.",
+"F177": "In S1 to S4 reads per round stay as they are: no inner reader gains an IConnectionReader call, and no call sits in a loop over rows, items, Deliveries or Teams. S5 adds one read of each Team that has a child item of the Feature, never one per item.",
+"F178": "GetFeatureWorkItems reads each Team of the items once through its unit reader and takes the estimate from that Team",
+"F179": "On ServicePortHarness (SQLite, no host), call FeaturesController.GetFeatureWorkItems with the real work item repository and unit reader, for a Feature whose items belong to a Team that inherits its estimation field and unit from the connection, a Team with its own field and a Team with none; then again with several items of the inheriting Team, counting the statements that read the connection table",
+"F180": "The inheriting Team's item carries the value and unit written out in the test, as its own metrics show; an item of the Team with its own field carries that Team's; an item of the Team with none carries no estimate. Six items of one Team cause as many connection reads as one item",
+"F181": "RED today: the inheriting Team's item has no estimate (expected the written-out value and unit, but was null). The own-field and no-field rows are green today; the first fails if the connection's default wins over the Team's own choice, the second if an estimate is invented. The read count fails when the Team is found inside the loop over items",
+"F182": "In GetFeatureWorkItems, find each distinct Team of the items that have one, once, with IUnitReader.FindTeam, and hand that Team to WorkItemEstimateDto.For for its items; a Team that is not found, or an item without a Team, gives no estimate. The Team's own metrics read the Team and the estimate the same way, so both show the same. The blocked flag keeps using the item's own Team. No constructor change.",
+"F183": "Not chosen: including the connection in WorkItemRepository.ItemsWithParent. Its other caller, the refresh of remaining work, runs it once per Feature and would carry the connection's columns on every row for nothing, and the include goes when the navigation to the connection goes. Reading once per Team stays right then: the same place hands the Team's connection beside it.",
+"F184": "Reads per request, before and after: 0, then one FindTeam (4 database reads, as on the Team's own page) per distinct Team among the items, whatever the number of items. A Feature usually has few Teams. Teams are not filtered by whether they inherit, to keep one path.",
+"F185": "The one place that answers the child items; it already holds the unit reader",
+"F186": "The read the Team's own metrics use for the same estimate; it loads the connection with the Team",
+"F187": "One read per Team of the items; the estimate also follows the connection's default",
+"F188": "FeaturesController.cs holds one type, so nothing moves.",
+"F189": "No dependency, boundary or ownership changes: the controller already asks the unit reader.",
 "F19": "The maintainer opens the CI result after each slice and sees the ownership baseline list shrink, the behaviour tests unchanged and, for slices that change a load, the read-counting tests green.",
 "F2": "Work Items alone writes the manual Feature order, the demo's blocked history and Feature work; the tests and inner readers no longer depend on a unit holding its connection",
 "F20": "Not supplied",
@@ -6084,9 +6162,7 @@
 "F30": "Each slice goes port or parameter first, then the callers, then the list lines leave, all in the slice. No new event, no schema change, no new ADR: ADR-292 (one owner per table) and ADR-268 (inline lists compared both ways) already decide it.",
 "F31": "No model for the manual order: one database transaction and one fill-only-where-empty check move unchanged to another class, so no new protocol, concurrency or crash window appears. No model for the blocked history, the Team delete, the test helper and the parameters: none shares state across actors or has more than one step. The checks are the IL rules, the relational SQLite rows and the unchanged behaviour tests. No generated property is added, because no law here ranges over a new input domain.",
 "F32": "Carriers: FeatureMovePlacement (Organisation set-up) holds the outcome of a move; the ids in their new sequence are a plain list; blocked spells are plain (id, entered at) pairs. No error type and no per-process state is added.",
-"F33": "Behaviour-free: no API route, DTO, response, event, snapshot value, foreign key, cascade or schema change; NoPendingModelChangesTest stays green and unmodified on both providers. No rule or list is loosened; a list line leaves in the slice that stops the write. No stored or validated input changes, so no input bound applies.",
 "F34": "Tests: one new oracle file per slice, no support file, and no edit of an earlier slice's oracle. New tests start no web host and no container. Every row must fail for a real defect. Commands run under the shared dotnet lock; the live-connector categories never run. code-fact is not used.",
-"F35": "Reads per round stay as they are: no inner reader gains an IConnectionReader call, and no call sits in a loop over rows, items, Deliveries or Teams.",
 "F36": "Every party is in one deployable and changes in the same commit; no wire or stored shape changes",
 "F37": "No wire, stored or config contract changes; the changed members are in-process and every caller is a target of its slice",
 "F38": "IFeatureRankingService, IFeatureRankSeeder, the refresh events, Team deletion, and the IL rules over the compiled backend and test assembly",

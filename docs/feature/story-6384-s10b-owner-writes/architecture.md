@@ -37,7 +37,7 @@ Carriers: FeatureMovePlacement (Organisation set-up) holds the outcome of a move
 #### K1
 
 ```text
-Behaviour-free: no API route, DTO, response, event, snapshot value, foreign key, cascade or schema change; NoPendingModelChangesTest stays green and unmodified on both providers. No rule or list is loosened; a list line leaves in the slice that stops the write. No stored or validated input changes, so no input bound applies.
+S1 to S4 are behaviour-free: no API route, DTO, response, event, snapshot value, foreign key, cascade or schema change; NoPendingModelChangesTest stays green and unmodified on both providers. No rule or list is loosened; a list line leaves in the slice that stops the write. No stored or validated input changes, so no input bound applies. S5 changes one thing a user sees, the estimate of a Feature's child items whose Team inherits its estimation field; no route, DTO shape or schema change.
 ```
 
 #### K2
@@ -49,7 +49,7 @@ Tests: one new oracle file per slice, no support file, and no edit of an earlier
 #### K3
 
 ```text
-Reads per round stay as they are: no inner reader gains an IConnectionReader call, and no call sits in a loop over rows, items, Deliveries or Teams.
+In S1 to S4 reads per round stay as they are: no inner reader gains an IConnectionReader call, and no call sits in a loop over rows, items, Deliveries or Teams. S5 adds one read of each Team that has a child item of the Feature, never one per item.
 ```
 
 #### K4
@@ -86,6 +86,12 @@ Logical ownership only, no physical separation; database foreign keys and cascad
 
 ```text
 Work Items' port for the manual order sits in its Contracts, next to set-up's existing unit-refresh port, and covers both writers; the adapter owns the transaction (re-cut B1).
+```
+
+#### K10
+
+```text
+Maintainer, 2026-12-10: M1 is option a (a unit together with its connection answers an inherited setting), so feature C runs later and S3 and S4 stay in this feature. M2 is fixed inside this Story as S5, without an ADO Bug.
 ```
 
 ### Reuse
@@ -10234,6 +10240,180 @@ None.
 ##### Not applicable
 
 None.
+
+##### Boundaries
+
+None.
+
+##### Observations
+
+None.
+
+##### Equality
+
+None.
+
+##### Constructors
+
+None.
+
+##### Laws
+
+None.
+
+##### Refuted
+
+None.
+
+##### Claims
+
+None.
+
+##### States
+
+None.
+
+##### Models
+
+None.
+
+##### Closure
+
+None.
+
+##### Risks
+
+None.
+
+##### Architectural tests
+
+None.
+
+##### Contract tests
+
+None.
+
+### S5
+
+#### Targets
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/FeaturesController\.cs
+
+Extend
+
+```text
+GetFeatureWorkItems reads each Team of the items once through its unit reader and takes the estimate from that Team
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/FeatureChildItemsShowTheInheritedEstimateTest\.cs
+
+#### Verification
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~FeatureChildItemsShowTheInheritedEstimateTest
+```
+
+#### Supports
+
+None.
+
+None.
+
+None.
+
+#### Public oracle
+
+```text
+On ServicePortHarness (SQLite, no host), call FeaturesController.GetFeatureWorkItems with the real work item repository and unit reader, for a Feature whose items belong to a Team that inherits its estimation field and unit from the connection, a Team with its own field and a Team with none; then again with several items of the inheriting Team, counting the statements that read the connection table
+```
+
+```text
+The inheriting Team's item carries the value and unit written out in the test, as its own metrics show; an item of the Team with its own field carries that Team's; an item of the Team with none carries no estimate. Six items of one Team cause as many connection reads as one item
+```
+
+```text
+RED today: the inheriting Team's item has no estimate (expected the written-out value and unit, but was null). The own-field and no-field rows are green today; the first fails if the connection's default wins over the Team's own choice, the second if an estimate is invented. The read count fails when the Team is found inside the loop over items
+```
+
+##### Promises
+
+P6
+
+#### Prefactoring
+
+None.
+
+#### Records
+
+##### Decisions
+
+```text
+In GetFeatureWorkItems, find each distinct Team of the items that have one, once, with IUnitReader.FindTeam, and hand that Team to WorkItemEstimateDto.For for its items; a Team that is not found, or an item without a Team, gives no estimate. The Team's own metrics read the Team and the estimate the same way, so both show the same. The blocked flag keeps using the item's own Team. No constructor change.
+```
+
+```text
+Not chosen: including the connection in WorkItemRepository.ItemsWithParent. Its other caller, the refresh of remaining work, runs it once per Feature and would carry the connection's columns on every row for nothing, and the include goes when the navigation to the connection goes. Reading once per Team stays right then: the same place hands the Team's connection beside it.
+```
+
+```text
+Reads per request, before and after: 0, then one FindTeam (4 database reads, as on the Team's own page) per distinct Team among the items, whatever the number of items. A Feature usually has few Teams. Teams are not filtered by whether they inherit, to keep one path.
+```
+
+##### Constraints
+
+None.
+
+##### Reuse
+
+GetFeatureWorkItems
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/FeaturesController\.cs\:118
+
+Extend
+
+```text
+The one place that answers the child items; it already holds the unit reader
+```
+
+FindTeam
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Contracts\/IUnitReader\.cs\:13
+
+Reuse
+
+```text
+The read the Team's own metrics use for the same estimate; it loads the connection with the Team
+```
+
+##### Impact
+
+code
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/FeaturesController\.cs\:118
+
+Changed
+
+```text
+One read per Team of the items; the estimate also follows the connection's default
+```
+
+##### Agreement
+
+None.
+
+##### Not applicable
+
+prefactoring
+
+```text
+FeaturesController.cs holds one type, so nothing moves.
+```
+
+architectural_tests
+
+```text
+No dependency, boundary or ownership changes: the controller already asks the unit reader.
+```
 
 ##### Boundaries
 
