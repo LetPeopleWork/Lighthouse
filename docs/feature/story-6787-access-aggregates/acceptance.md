@@ -835,6 +835,560 @@ A listed type reaches the database; the other tests of that class catch that.
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P3
+
+```text
+Read the compiled production code for the home of what a person's rows allow and the home of what a key's rows allow.
+```
+
+```text
+Both small types exist, are on the list of Access Domain types, and everyone who needs an answer reaches the right one.
+```
+
+```text
+The maintainer changes such a rule in one place.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/PermissionRowsHaveOneHomeTest\.cs
+
+What\_the\_rows\_allow\_has\_a\_home\_in\_the\_Access\_Domain\_and\_whoever\_needs\_it\_asks\_there
+
+```text
+A caller reaches the type but keeps a second copy of the rule beside it; the behaviour rows hold what that copy may answer, and review reads the code.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+P4
+
+```text
+A System Admin's key is issued with no limits, one limit, two limits, the System Admin limit, a limit that gives nothing there, and System Admin with a unit number; then each key asks what it reaches and whether it is limited.
+```
+
+```text
+No limits: everything. Otherwise exactly the limits, always told as limited; a limit that gives nothing leaves a key that reaches nothing, never a full one.
+```
+
+```text
+A key made for one Team never acts with its owner's full rights.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/PermissionRowsHaveOneHomeTest\.cs
+
+A\_System\_Admins\_key\_reaches
+
+```text
+A limit that gives nothing is stored corrected to one that gives nothing either; the rows stored as sent are compared per entry in the first slice's check of what a key takes.
+```
+
+###### Obligations
+
+
+
+
+
+
+
+##### Covers
+
+P3
+
+P4
+
+```text
+Someone asks for a key named with spaces only; someone who is not recognised asks for one without a name.
+```
+
+```text
+Both get 400 API key name is required. and no key is stored.
+```
+
+```text
+The person is told to name the key.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/PermissionRowsHaveOneHomeTest\.cs
+
+A\_key\_without\_a\_name
+
+```text
+The key service itself starts refusing names too; no public route reaches it without the name check.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+P4
+
+```text
+Someone who is both Admin and Viewer of a Team or a Portfolio is made its Viewer, holding other rows as well, one of them a role that does not fit that unit.
+```
+
+```text
+Only the Admin row goes; the Viewer row and every other row stay with the time they were given, also another person's.
+```
+
+```text
+A person has the one role they were given and loses nothing else.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/PermissionRowsHaveOneHomeTest\.cs
+
+Being\_made\_a\_Viewer
+
+```text
+Two equal rows on one unit are cleaned up; the database does not let two such rows be stored, so only the type's own test can show it.
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+P4
+
+```text
+Someone who is both Admin and Viewer of a Team or a Portfolio leaves it.
+```
+
+```text
+Both rows go; the same number on the other level, the other unit, the role that does not fit, System Admin and another person's rows stay.
+```
+
+```text
+A person who leaves one unit keeps everything else.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/PermissionRowsHaveOneHomeTest\.cs
+
+Leaving
+
+```text
+Two equal rows on one unit are left half removed; the database does not let them be stored.
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P4
+
+```text
+A person who is not stored is taken off a Team or a Portfolio.
+```
+
+```text
+The answer is success, as before.
+```
+
+```text
+Nothing new is refused.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/PermissionRowsHaveOneHomeTest\.cs
+
+Someone\_nobody\_knows\_can\_be\_taken\_off\_a\_unit
+
+```text
+It costs an extra lookup that changes nothing; the row that counts reads fails for that.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+P4
+
+```text
+Someone who views a Team, someone who holds System Admin in two rows, and someone whose System Admin row carries a unit number are made System Admin.
+```
+
+```text
+The first gets one row with the time now and keeps the other; the other two keep exactly the rows they had.
+```
+
+```text
+Making someone System Admin again changes nothing.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/PermissionRowsHaveOneHomeTest\.cs
+
+Being\_made\_System\_Admin
+
+```text
+The two System Admin rows are told apart nowhere, so writing one again with its old time would pass; no one can tell the difference.
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P4
+
+```text
+Someone with fifty rows is made System Admin, made Admin of a unit, and leaves a unit.
+```
+
+```text
+Two reads for giving a role, one for leaving, as with a single row today.
+```
+
+```text
+Changing a role stays as fast as before.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/PermissionRowsHaveOneHomeTest\.cs
+
+Someone\_with\_many\_rows\_is\_read\_no\_more\_often\_than\_with\_one
+
+```text
+One read takes everyone's rows and picks in memory; the number of reads is the same, so review reads the query.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Ask whether a key with many limits is limited.
+```
+
+```text
+One read.
+```
+
+```text
+Requests made with a key stay as fast as before.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/PermissionRowsHaveOneHomeTest\.cs
+
+A\_key\_with\_many\_rows\_is\_read\_once\_to\_tell\_whether\_it\_is\_limited
+
+```text
+All of the key's rows are fetched in that one read instead of one; a key has few.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Ask whether a key with many limits acts as System Admin.
+```
+
+```text
+The key's rows are read once.
+```
+
+```text
+Requests made with a key stay as fast as before.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/PermissionRowsHaveOneHomeTest\.cs
+
+Asking\_what\_a\_key\_may\_read\_reads\_its\_many\_rows\_once
+
+```text
+Other tables are read more often; this slice changes only the reading of the key's rows.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+P4
+
+```text
+A unit is deleted that is the only limit of one key and one of two limits of another.
+```
+
+```text
+The first key is deleted, the second keeps its other limit, and a key without limits is not touched.
+```
+
+```text
+A key made for a deleted Team stops working instead of reaching everything.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/RbacAdministrationServiceTest\.cs
+
+RemoveUnitAssignmentsAsync\_DeletesAKeyLeftWithNoRow\_AndNarrowsAKeyThatStillNamesAnotherUnit
+
+```text
+Two deletions at once both leave the key; the neighbouring tests of that race fail for it.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A limited key is asked for while its rows cannot be saved.
+```
+
+```text
+The creation fails and neither key nor rows are stored.
+```
+
+```text
+A failed creation leaves no key that reaches everything.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/ApiKeyServiceCreatesAllOrNothingTest\.cs
+
+A\_key\_for\_Team\_3\_whose\_permission\_rows\_cannot\_be\_saved\_is\_not\_created
+
+```text
+The error is worded differently; no one is promised its words.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Someone without a role on a Team is made its Admin or Viewer.
+```
+
+```text
+One row with that role is stored.
+```
+
+```text
+The person gets the role.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/RbacAdministrationServiceTest\.cs
+
+SetTeamMemberRoleAsync\_WhenValidRoleAndNoExistingPermission\_AddsPermission
+
+```text
+Other rows change; the rows of this slice's own file fail for that.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A Viewer of a Portfolio is made its Admin.
+```
+
+```text
+The Admin row replaces the Viewer row, and another person's row stays.
+```
+
+```text
+The person holds the new role only.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/RbacAdministrationServiceTest\.cs
+
+SetPortfolioMemberRoleAsync\_WhenChangingViewerToPortfolioAdmin\_RemovesViewer
+
+```text
+The row's time is wrong; the clock's test of grants fails for that.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+System Admin is taken from someone who holds it in one or two rows while another person is System Admin.
+```
+
+```text
+None of their System Admin rows is left and their Team role stays.
+```
+
+```text
+The person is no System Admin any more and keeps their Team.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/SystemAdminAndGroupRulePoliciesTest\.cs
+
+Taking\_System\_Admin\_from\_a\_person
+
+```text
+A System Admin row carrying a unit number is left behind; it grants nothing.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Read what the listed Access Domain types reach.
+```
+
+```text
+Only Models and the base library.
+```
+
+```text
+The rules can be tested without a database.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/AccessModuleBoundariesArchUnitTest\.cs
+
+TheAccessDomain\_ReachesOnlyTheSharedKernelAndTheBaseLibrary
+
+```text
+A new Domain type is not on the list; the check that the list matches the compiled code fails for that.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Compare the list of Access types with the compiled code.
+```
+
+```text
+They are the same, so no new type is left unchecked.
+```
+
+```text
+Every rule's type is held to the boundary.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/AccessAndLicensingMembershipArchUnitTest\.cs
+
+TheAccessTypesInTheCompiledCode\_AreExactlyTheTypesListed
+
+```text
+A type sits on the wrong layer's list; the layer rule fails for that.
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

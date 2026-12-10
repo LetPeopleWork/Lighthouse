@@ -463,6 +463,296 @@
 "stimulus": "F425",
 "user_result": "F427"
 }
+],
+"S3": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F432",
+"test": "What_the_rows_allow_has_a_home_in_the_Access_Domain_and_whoever_needs_it_asks_there",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/PermissionRowsHaveOneHomeTest.cs"
+},
+"expected": "F430",
+"stimulus": "F429",
+"user_result": "F431"
+},
+{
+"covers": [
+"P3",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F271",
+"L7/F272",
+"L7/F273",
+"L8/F275",
+"L8/F276",
+"L8/F277"
+],
+"still_passes_if": "F436",
+"test": "A_System_Admins_key_reaches",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/PermissionRowsHaveOneHomeTest.cs"
+},
+"expected": "F434",
+"stimulus": "F433",
+"user_result": "F435"
+},
+{
+"covers": [
+"P3",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F440",
+"test": "A_key_without_a_name",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/PermissionRowsHaveOneHomeTest.cs"
+},
+"expected": "F438",
+"stimulus": "F437",
+"user_result": "F439"
+},
+{
+"covers": [
+"P3",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9/F280",
+"L9/F281"
+],
+"still_passes_if": "F444",
+"test": "Being_made_a_Viewer",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/PermissionRowsHaveOneHomeTest.cs"
+},
+"expected": "F442",
+"stimulus": "F441",
+"user_result": "F443"
+},
+{
+"covers": [
+"P3",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9/F281",
+"L9/F282"
+],
+"still_passes_if": "F448",
+"test": "Leaving",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/PermissionRowsHaveOneHomeTest.cs"
+},
+"expected": "F446",
+"stimulus": "F445",
+"user_result": "F447"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F452",
+"test": "Someone_nobody_knows_can_be_taken_off_a_unit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/PermissionRowsHaveOneHomeTest.cs"
+},
+"expected": "F450",
+"stimulus": "F449",
+"user_result": "F451"
+},
+{
+"covers": [
+"P3",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L10/F284",
+"L10/F285"
+],
+"still_passes_if": "F456",
+"test": "Being_made_System_Admin",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/PermissionRowsHaveOneHomeTest.cs"
+},
+"expected": "F454",
+"stimulus": "F453",
+"user_result": "F455"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F460",
+"test": "Someone_with_many_rows_is_read_no_more_often_than_with_one",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/PermissionRowsHaveOneHomeTest.cs"
+},
+"expected": "F458",
+"stimulus": "F457",
+"user_result": "F459"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F464",
+"test": "A_key_with_many_rows_is_read_once_to_tell_whether_it_is_limited",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/PermissionRowsHaveOneHomeTest.cs"
+},
+"expected": "F462",
+"stimulus": "F461",
+"user_result": "F463"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F467",
+"test": "Asking_what_a_key_may_read_reads_its_many_rows_once",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/PermissionRowsHaveOneHomeTest.cs"
+},
+"expected": "F466",
+"stimulus": "F465",
+"user_result": "F463"
+},
+{
+"covers": [
+"P3",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F278"
+],
+"still_passes_if": "F471",
+"test": "RemoveUnitAssignmentsAsync_DeletesAKeyLeftWithNoRow_AndNarrowsAKeyThatStillNamesAnotherUnit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/RbacAdministrationServiceTest.cs"
+},
+"expected": "F469",
+"stimulus": "F468",
+"user_result": "F470"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F276"
+],
+"still_passes_if": "F475",
+"test": "A_key_for_Team_3_whose_permission_rows_cannot_be_saved_is_not_created",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceCreatesAllOrNothingTest.cs"
+},
+"expected": "F473",
+"stimulus": "F472",
+"user_result": "F474"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9/F280"
+],
+"still_passes_if": "F479",
+"test": "SetTeamMemberRoleAsync_WhenValidRoleAndNoExistingPermission_AddsPermission",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/RbacAdministrationServiceTest.cs"
+},
+"expected": "F477",
+"stimulus": "F476",
+"user_result": "F478"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9/F280"
+],
+"still_passes_if": "F483",
+"test": "SetPortfolioMemberRoleAsync_WhenChangingViewerToPortfolioAdmin_RemovesViewer",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/RbacAdministrationServiceTest.cs"
+},
+"expected": "F481",
+"stimulus": "F480",
+"user_result": "F482"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L10/F286"
+],
+"still_passes_if": "F487",
+"test": "Taking_System_Admin_from_a_person",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/SystemAdminAndGroupRulePoliciesTest.cs"
+},
+"expected": "F485",
+"stimulus": "F484",
+"user_result": "F486"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F491",
+"test": "TheAccessDomain_ReachesOnlyTheSharedKernelAndTheBaseLibrary",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F489",
+"stimulus": "F488",
+"user_result": "F490"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F495",
+"test": "TheAccessTypesInTheCompiledCode_AreExactlyTheTypesListed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembershipArchUnitTest.cs"
+},
+"expected": "F493",
+"stimulus": "F492",
+"user_result": "F494"
+}
 ]
 },
 "counters": {
@@ -470,7 +760,7 @@
 "C": 3,
 "D": 7,
 "E": 10,
-"F": 428,
+"F": 495,
 "K": 6,
 "L": 10,
 "P": 4,
@@ -2302,13 +2592,80 @@
 "F426": "It holds exactly the listed types.",
 "F427": "None: which types the Domain holds is not seen by a user.",
 "F428": "A listed type reaches the database; the other tests of that class catch that.",
+"F429": "Read the compiled production code for the home of what a person's rows allow and the home of what a key's rows allow.",
 "F43": "Producer and consumers of every touched port ship in one deployable and change in one commit; the answers that clients read keep their shape, status and text.",
+"F430": "Both small types exist, are on the list of Access Domain types, and everyone who needs an answer reaches the right one.",
+"F431": "The maintainer changes such a rule in one place.",
+"F432": "A caller reaches the type but keeps a second copy of the rule beside it; the behaviour rows hold what that copy may answer, and review reads the code.",
+"F433": "A System Admin's key is issued with no limits, one limit, two limits, the System Admin limit, a limit that gives nothing there, and System Admin with a unit number; then each key asks what it reaches and whether it is limited.",
+"F434": "No limits: everything. Otherwise exactly the limits, always told as limited; a limit that gives nothing leaves a key that reaches nothing, never a full one.",
+"F435": "A key made for one Team never acts with its owner's full rights.",
+"F436": "A limit that gives nothing is stored corrected to one that gives nothing either; the rows stored as sent are compared per entry in the first slice's check of what a key takes.",
+"F437": "Someone asks for a key named with spaces only; someone who is not recognised asks for one without a name.",
+"F438": "Both get 400 API key name is required. and no key is stored.",
+"F439": "The person is told to name the key.",
 "F44": "IRbacAdministrationService and the API key controller action CreateApiKey, built in process with no host",
+"F440": "The key service itself starts refusing names too; no public route reaches it without the name check.",
+"F441": "Someone who is both Admin and Viewer of a Team or a Portfolio is made its Viewer, holding other rows as well, one of them a role that does not fit that unit.",
+"F442": "Only the Admin row goes; the Viewer row and every other row stay with the time they were given, also another person's.",
+"F443": "A person has the one role they were given and loses nothing else.",
+"F444": "Two equal rows on one unit are cleaned up; the database does not let two such rows be stored, so only the type's own test can show it.",
+"F445": "Someone who is both Admin and Viewer of a Team or a Portfolio leaves it.",
+"F446": "Both rows go; the same number on the other level, the other unit, the role that does not fit, System Admin and another person's rows stay.",
+"F447": "A person who leaves one unit keeps everything else.",
+"F448": "Two equal rows on one unit are left half removed; the database does not let them be stored.",
+"F449": "A person who is not stored is taken off a Team or a Portfolio.",
 "F45": "LighthouseAppContext (UserPermissions, RbacGroupMappings, ApiKeyPermissions)",
+"F450": "The answer is success, as before.",
+"F451": "Nothing new is refused.",
+"F452": "It costs an extra lookup that changes nothing; the row that counts reads fails for that.",
+"F453": "Someone who views a Team, someone who holds System Admin in two rows, and someone whose System Admin row carries a unit number are made System Admin.",
+"F454": "The first gets one row with the time now and keeps the other; the other two keep exactly the rows they had.",
+"F455": "Making someone System Admin again changes nothing.",
+"F456": "The two System Admin rows are told apart nowhere, so writing one again with its old time would pass; no one can tell the difference.",
+"F457": "Someone with fifty rows is made System Admin, made Admin of a unit, and leaves a unit.",
+"F458": "Two reads for giving a role, one for leaving, as with a single row today.",
+"F459": "Changing a role stays as fast as before.",
 "F46": "IApiKeyPermissionStore and IApiKeyRepository",
+"F460": "One read takes everyone's rows and picks in memory; the number of reads is the same, so review reads the query.",
+"F461": "Ask whether a key with many limits is limited.",
+"F462": "One read.",
+"F463": "Requests made with a key stay as fast as before.",
+"F464": "All of the key's rows are fetched in that one read instead of one; a key has few.",
+"F465": "Ask whether a key with many limits acts as System Admin.",
+"F466": "The key's rows are read once.",
+"F467": "Other tables are read more often; this slice changes only the reading of the key's rows.",
+"F468": "A unit is deleted that is the only limit of one key and one of two limits of another.",
+"F469": "The first key is deleted, the second keeps its other limit, and a key without limits is not touched.",
 "F47": "API to Access Application to Access Domain to Models; the Domain reaches nothing else",
+"F470": "A key made for a deleted Team stops working instead of reaching everything.",
+"F471": "Two deletions at once both leave the key; the neighbouring tests of that race fail for it.",
+"F472": "A limited key is asked for while its rows cannot be saved.",
+"F473": "The creation fails and neither key nor rows are stored.",
+"F474": "A failed creation leaves no key that reaches everything.",
+"F475": "The error is worded differently; no one is promised its words.",
+"F476": "Someone without a role on a Team is made its Admin or Viewer.",
+"F477": "One row with that role is stored.",
+"F478": "The person gets the role.",
+"F479": "Other rows change; the rows of this slice's own file fail for that.",
 "F48": "A stored row that breaks a rule (for example a System Admin row with a unit number, or Admin on all on a Team): it loads, lists, grants nothing and can be removed.",
+"F480": "A Viewer of a Portfolio is made its Admin.",
+"F481": "The Admin row replaces the Viewer row, and another person's row stays.",
+"F482": "The person holds the new role only.",
+"F483": "The row's time is wrong; the clock's test of grants fails for that.",
+"F484": "System Admin is taken from someone who holds it in one or two rows while another person is System Admin.",
+"F485": "None of their System Admin rows is left and their Team role stays.",
+"F486": "The person is no System Admin any more and keeps their Team.",
+"F487": "A System Admin row carrying a unit number is left behind; it grants nothing.",
+"F488": "Read what the listed Access Domain types reach.",
+"F489": "Only Models and the base library.",
 "F49": "No System Admin left after two removals or demotions at the same moment: ignored on purpose, no token on the admins' rows.",
+"F490": "The rules can be tested without a database.",
+"F491": "A new Domain type is not on the list; the check that the list matches the compiled code fails for that.",
+"F492": "Compare the list of Access types with the compiled code.",
+"F493": "They are the same, so no new type is left unchecked.",
+"F494": "Every rule's type is held to the boundary.",
+"F495": "A type sits on the wrong layer's list; the layer rule fails for that.",
 "F5": "The maintainer and the CI build can rely on what one user's or one API key's rows allow living in one small type each, without a database (UserWithPermissions, ApiKeyWithPermissions), tested alone: give or take System Admin, set the one role on a unit, leave a unit, and an unnamed key refused. A key with no rows still carries its owner's full access, and a limited key never ends with no rows.",
 "F50": "The Access rule types",
 "F51": "Not applicable: every rule is a synchronous answer from values handed in, so nothing has to happen eventually.",
