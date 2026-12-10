@@ -333,7 +333,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             {
                 Name = "Test Team",
                 ForecastFilterRuleSetJson = forecastFilterRuleSetJson,
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn" }
+                StoredOn = new WorkTrackingSystemConnection { Name = "Conn" }
             };
         }
 
@@ -347,7 +347,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             return new Team
             {
                 Name = "Test Team",
-                WorkTrackingSystemConnection = connection
+                StoredOn = connection
             };
         }
 

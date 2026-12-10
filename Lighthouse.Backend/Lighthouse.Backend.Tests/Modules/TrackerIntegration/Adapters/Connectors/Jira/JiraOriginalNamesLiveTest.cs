@@ -187,7 +187,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             {
                 Name = "Original names",
                 DataRetrievalValue = query,
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 WorkTrackingSystemConnectionId = connection.Id,
             };
 

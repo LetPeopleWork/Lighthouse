@@ -267,7 +267,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
             var team = new Team
             {
                 Name = name,
-                WorkTrackingSystemConnection = TheTracker(context),
+                StoredOn = TheTracker(context),
                 DataRetrievalValue = "project = NORTHWIND",
                 WorkItemTypes = ["Story"],
                 ToDoStates = ["New"],
@@ -301,7 +301,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
             var portfolio = new Portfolio
             {
                 Name = name,
-                WorkTrackingSystemConnection = TheTracker(context),
+                StoredOn = TheTracker(context),
                 DataRetrievalValue = "project = NORTHWIND AND type = Epic",
                 WorkItemTypes = ["Epic"],
                 ToDoStates = ["New"],

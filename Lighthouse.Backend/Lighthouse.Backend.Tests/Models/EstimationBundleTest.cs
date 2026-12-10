@@ -141,7 +141,7 @@ namespace Lighthouse.Backend.Tests.Models
             var connection = new WorkTrackingSystemConnection { Name = "Jira DC – Payments", WorkTrackingSystem = WorkTrackingSystems.Jira };
             connection.EstimationForTeams = new EstimationBundle(TShirtSize, Sizes, false, []);
             connection.EstimationForPortfolios = TheDefault;
-            var portfolio = new Portfolio { Name = "Card Issuing", WorkTrackingSystemConnection = connection };
+            var portfolio = new Portfolio { Name = "Card Issuing", StoredOn = connection };
 
             Assert.That(portfolio.EffectiveEstimation, Is.EqualTo(TheDefault));
         }
@@ -170,7 +170,7 @@ namespace Lighthouse.Backend.Tests.Models
             connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = TShirtSize, DisplayName = "T-Shirt Size", Reference = "customfield_10017" });
             connection.EstimationForTeams = new EstimationBundle(TShirtSize, Sizes, false, []);
             connection.EstimationForPortfolios = new EstimationBundle(StoryPoints, Points, false, []);
-            var portfolio = new Portfolio { Name = "Card Issuing", WorkTrackingSystemConnection = connection };
+            var portfolio = new Portfolio { Name = "Card Issuing", StoredOn = connection };
 
             using (Assert.EnterMultipleScope())
             {
@@ -185,7 +185,7 @@ namespace Lighthouse.Backend.Tests.Models
             var connection = new WorkTrackingSystemConnection { Name = "Jira DC – Payments", WorkTrackingSystem = WorkTrackingSystems.Jira };
             connection.EstimationForTeams = new EstimationBundle(TShirtSize, Sizes, false, []);
             var owned = new EstimationBundle(StoryPoints, Points, false, []);
-            var portfolio = new Portfolio { Name = "Merchant Onboarding", WorkTrackingSystemConnection = connection };
+            var portfolio = new Portfolio { Name = "Merchant Onboarding", StoredOn = connection };
             portfolio.OwnEstimation(owned);
 
             using (Assert.EnterMultipleScope())
@@ -255,7 +255,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var connection = new WorkTrackingSystemConnection { Name = "Jira DC – Payments", WorkTrackingSystem = WorkTrackingSystems.Jira };
             connection.EstimationForTeams = TheDefault;
-            return new Team { Name = "Fraud Signals", WorkTrackingSystemConnection = connection };
+            return new Team { Name = "Fraud Signals", StoredOn = connection };
         }
     }
 }

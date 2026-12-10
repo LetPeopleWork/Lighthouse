@@ -243,7 +243,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
             var team = new Team
             {
                 Name = name,
-                WorkTrackingSystemConnection = sp.GetRequiredService<IRepository<WorkTrackingSystemConnection>>().GetById(connectionId)!,
+                StoredOn = sp.GetRequiredService<IRepository<WorkTrackingSystemConnection>>().GetById(connectionId)!,
                 DoneItemsCutoffDays = 365,
                 DataRetrievalValue = "project = TEST",
                 WorkItemTypes = ["Story"],
@@ -273,7 +273,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
             var portfolio = new Portfolio
             {
                 Name = name,
-                WorkTrackingSystemConnection = sp.GetRequiredService<IRepository<WorkTrackingSystemConnection>>().GetById(connectionId)!,
+                StoredOn = sp.GetRequiredService<IRepository<WorkTrackingSystemConnection>>().GetById(connectionId)!,
                 InfersDefaultFeatureSize = true,
                 DoneItemsCutoffDays = 365,
                 DataRetrievalValue = "project = TEST",

@@ -117,7 +117,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             {
                 Name = name,
                 NeedsItemTypes = readsNoItemTypes,
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = $"{name} tracker", WorkTrackingSystem = WorkTrackingSystems.Csv },
+                StoredOn = new WorkTrackingSystemConnection { Name = $"{name} tracker", WorkTrackingSystem = WorkTrackingSystems.Csv },
             };
             dbContext.Teams.Add(team);
             dbContext.SaveChanges();

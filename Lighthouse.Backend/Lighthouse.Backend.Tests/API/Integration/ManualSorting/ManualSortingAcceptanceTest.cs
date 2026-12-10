@@ -166,7 +166,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ManualSorting
             var portfolio = new Portfolio
             {
                 Name = name,
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Name = $"Connection {Guid.NewGuid():N}",
                     WorkTrackingSystem = WorkTrackingSystems.Jira,
@@ -200,7 +200,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ManualSorting
             var team = new Team
             {
                 Name = $"Team {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Name = $"Connection {Guid.NewGuid():N}",
                     WorkTrackingSystem = WorkTrackingSystems.Jira,

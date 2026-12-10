@@ -784,7 +784,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
             if (kind == OwnerKind.Team)
             {
-                var team = new Team { Name = $"Team {Guid.NewGuid():N}", WorkTrackingSystemConnection = connection, StateMappings = stored };
+                var team = new Team { Name = $"Team {Guid.NewGuid():N}", StoredOn = connection, StateMappings = stored };
                 ApplyLists(team, toDo, doing, cycleTime);
                 var repository = scope.ServiceProvider.GetRequiredService<IRepository<Team>>();
                 repository.Add(team);
@@ -793,7 +793,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             }
             else
             {
-                var portfolio = new Portfolio { Name = $"Portfolio {Guid.NewGuid():N}", WorkTrackingSystemConnection = connection, StateMappings = stored };
+                var portfolio = new Portfolio { Name = $"Portfolio {Guid.NewGuid():N}", StoredOn = connection, StateMappings = stored };
                 ApplyLists(portfolio, toDo, doing, cycleTime);
                 var repository = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
                 repository.Add(portfolio);

@@ -206,7 +206,7 @@ namespace Lighthouse.Backend.Tests.Repository
             {
                 Name = "Test Portfolio",
                 DataRetrievalValue = "test query",
-                WorkTrackingSystemConnection = workTrackingSystemConnection
+                StoredOn = workTrackingSystemConnection
             };
         }
 

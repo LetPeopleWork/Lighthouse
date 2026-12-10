@@ -922,7 +922,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
             var team = new Team
             {
                 Name = name,
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DoneItemsCutoffDays = 365,
                 DataRetrievalValue = $"project = {name.Replace(' ', '_')}",
                 WorkItemTypes = ["Story"],
@@ -953,7 +953,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
             var portfolio = new Portfolio
             {
                 Name = name,
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DoneItemsCutoffDays = 365,
                 DataRetrievalValue = $"project = {name.Replace(' ', '_')}",
                 WorkItemTypes = ["Epic"],

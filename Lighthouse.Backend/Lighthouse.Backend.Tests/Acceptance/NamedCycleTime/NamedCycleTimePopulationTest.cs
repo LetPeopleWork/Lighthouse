@@ -163,7 +163,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.NamedCycleTime
                     var team = new Team
                     {
                         Name = "Team Release Train",
-                        WorkTrackingSystemConnection = connection,
+                        StoredOn = connection,
                         DataRetrievalValue = "project = RELEASE",
                         WorkItemTypes = ["User Story"],
                         ToDoStates = ["New"],
@@ -182,7 +182,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.NamedCycleTime
                 var portfolio = new Portfolio
                 {
                     Name = "Portfolio Release Train",
-                    WorkTrackingSystemConnection = connection,
+                    StoredOn = connection,
                     DataRetrievalValue = "project = RELEASE",
                     ToDoStates = ["New"],
                     DoingStates = [Analysis, InProgress, ReadyForRelease, InProduction],

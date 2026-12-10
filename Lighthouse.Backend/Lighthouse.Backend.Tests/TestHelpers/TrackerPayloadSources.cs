@@ -154,7 +154,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                     Name = "TestProject",
                     DataRetrievalValue = "[System.TeamProject] = 'TestProject'",
                     WorkTrackingSystemConnectionId = 1,
-                    WorkTrackingSystemConnection = connection,
+                    StoredOn = connection,
                 };
 
                 ItsTypeAndStates(portfolio, "Feature", "Active");
@@ -226,7 +226,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 var portfolio = new Portfolio
                 {
                     Name = "Demo Portfolio",
-                    WorkTrackingSystemConnection = connection,
+                    StoredOn = connection,
                     StateMappings = [new StateMapping { Name = "In Progress", States = ["Active"] }],
                 };
 

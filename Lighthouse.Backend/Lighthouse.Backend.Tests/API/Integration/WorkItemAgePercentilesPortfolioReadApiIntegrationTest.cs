@@ -274,7 +274,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var portfolio = new Portfolio
             {
                 Name = $"Portfolio {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DoingStates = [Building],
             };
 

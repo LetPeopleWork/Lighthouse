@@ -732,7 +732,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConnectionFieldChange
             var team = new Team
             {
                 Name = name,
-                WorkTrackingSystemConnection = services.GetRequiredService<IRepository<WorkTrackingSystemConnection>>().GetById(connectionIds[connection])!,
+                StoredOn = services.GetRequiredService<IRepository<WorkTrackingSystemConnection>>().GetById(connectionIds[connection])!,
                 DoneItemsCutoffDays = 365,
                 DataRetrievalValue = $"project = {name.Replace(' ', '_')}",
                 WorkItemTypes = ["Story"],
@@ -756,7 +756,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConnectionFieldChange
             var portfolio = new Portfolio
             {
                 Name = name,
-                WorkTrackingSystemConnection = services.GetRequiredService<IRepository<WorkTrackingSystemConnection>>().GetById(connectionIds[connection])!,
+                StoredOn = services.GetRequiredService<IRepository<WorkTrackingSystemConnection>>().GetById(connectionIds[connection])!,
                 DoneItemsCutoffDays = 365,
                 DataRetrievalValue = $"project = {name.Replace(' ', '_')}",
                 WorkItemTypes = ["Epic"],

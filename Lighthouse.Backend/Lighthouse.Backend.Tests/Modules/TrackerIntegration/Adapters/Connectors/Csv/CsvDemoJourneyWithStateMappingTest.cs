@@ -63,7 +63,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 DoingStates = ["In Progress", "Code Review", "Testing"],
                 DoneStates = ["Done"],
                 WorkItemTypes = ["User Story", "bug", "Task"],
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
             };
             team.StateMappings.Add(new StateMapping { Name = "Review", States = ["Code Review", "Testing"] });
             return team;

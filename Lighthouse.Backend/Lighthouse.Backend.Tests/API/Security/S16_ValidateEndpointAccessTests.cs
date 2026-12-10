@@ -283,12 +283,12 @@ namespace Lighthouse.Backend.Tests.API.Security
 
             for (var number = 1; number <= MoreTeamsThanTheFreeLimit; number++)
             {
-                teams.Add(new Team { Name = $"Team {number}", WorkTrackingSystemConnection = connection });
+                teams.Add(new Team { Name = $"Team {number}", StoredOn = connection });
             }
 
             for (var number = 1; number <= MorePortfoliosThanTheFreeLimit; number++)
             {
-                portfolios.Add(new Portfolio { Name = $"Portfolio {number}", WorkTrackingSystemConnection = connection });
+                portfolios.Add(new Portfolio { Name = $"Portfolio {number}", StoredOn = connection });
             }
 
             await teams.Save();

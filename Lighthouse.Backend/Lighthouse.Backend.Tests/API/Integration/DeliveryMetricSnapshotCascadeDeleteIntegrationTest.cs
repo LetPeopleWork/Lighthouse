@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var team = new Team
             {
                 Name = "Test Team",
-                WorkTrackingSystemConnection = workTrackingSystemConnection,
+                StoredOn = workTrackingSystemConnection,
             };
 
             var teamRepository = ServiceProvider.GetRequiredService<IRepository<Team>>();
@@ -81,7 +81,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var portfolio = new Portfolio
             {
                 Name = "Test Portfolio",
-                WorkTrackingSystemConnection = workTrackingSystemConnection,
+                StoredOn = workTrackingSystemConnection,
             };
 
             var portfolioRepository = ServiceProvider.GetRequiredService<IRepository<Portfolio>>();

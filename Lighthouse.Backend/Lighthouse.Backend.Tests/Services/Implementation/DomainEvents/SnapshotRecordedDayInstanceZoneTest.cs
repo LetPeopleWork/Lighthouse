@@ -409,12 +409,12 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
                 WorkTrackingSystem = WorkTrackingSystems.Jira,
             };
 
-            var seededTeam = new Team { Name = "Test Team", WorkTrackingSystemConnection = connection };
+            var seededTeam = new Team { Name = "Test Team", StoredOn = connection };
             var teamRepository = serviceScope.ServiceProvider.GetRequiredService<IRepository<Team>>();
             teamRepository.Add(seededTeam);
             await teamRepository.Save();
 
-            var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = connection };
+            var portfolio = new Portfolio { Name = "Test Portfolio", StoredOn = connection };
             var portfolioRepository = serviceScope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
             portfolioRepository.Add(portfolio);
             await portfolioRepository.Save();
@@ -447,7 +447,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
             {
                 Id = TeamId,
                 Name = "Test Team",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Name = "Connection",
                     WorkTrackingSystem = WorkTrackingSystems.Jira,

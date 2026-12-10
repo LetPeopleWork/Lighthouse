@@ -179,7 +179,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 Name = "Parent Link Direction Dogfood",
                 DataRetrievalValue = query,
                 DoneItemsCutoffDays = 0,
-                WorkTrackingSystemConnection = AConnectionToTheDemoInstance(),
+                StoredOn = AConnectionToTheDemoInstance(),
             };
 
             team.WorkItemTypes.Clear();

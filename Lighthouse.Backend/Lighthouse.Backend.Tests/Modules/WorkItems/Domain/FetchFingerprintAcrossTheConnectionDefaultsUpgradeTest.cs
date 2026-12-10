@@ -90,7 +90,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
                 DoneStates = ["Done"],
                 StateMappings = [],
                 WorkTrackingSystemConnectionId = 21,
-                WorkTrackingSystemConnection = AConnection(),
+                StoredOn = AConnection(),
             }, parentOverride);
 
         private static Portfolio APortfolio(bool namesItsOwnFields)
@@ -112,7 +112,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
                 DoneStates = ["Done"],
                 StateMappings = [],
                 WorkTrackingSystemConnectionId = 21,
-                WorkTrackingSystemConnection = AConnection(),
+                StoredOn = AConnection(),
             }, namesItsOwnFields ? CausedBy : null);
     }
 }

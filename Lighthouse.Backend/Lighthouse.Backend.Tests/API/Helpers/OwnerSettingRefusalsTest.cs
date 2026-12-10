@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         private static Team ATeam() => new()
         {
             WorkTrackingSystemConnectionId = TheConnection,
-            WorkTrackingSystemConnection = AConnection(TheConnection, (AFieldOfTheConnection, "Epic Link"), (AnotherFieldOfTheConnection, "Program")),
+            StoredOn = AConnection(TheConnection, (AFieldOfTheConnection, "Epic Link"), (AnotherFieldOfTheConnection, "Program")),
         };
 
         private static TeamSettingDto ASaveOf(params ParentSourceEntryDto?[] list) => new()
@@ -119,7 +119,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         [Test]
         public void A_portfolios_refusal_carries_its_own_code_and_noun()
         {
-            var portfolio = new Portfolio { WorkTrackingSystemConnectionId = TheConnection, WorkTrackingSystemConnection = AConnection(TheConnection) };
+            var portfolio = new Portfolio { WorkTrackingSystemConnectionId = TheConnection, StoredOn = AConnection(TheConnection) };
             var save = new PortfolioSettingDto { WorkTrackingSystemConnectionId = TheConnection, ParentSources = [], ParentOverrideSource = SettingSource.Own };
 
             var problem = RefusalOf(save, portfolio, SettingsOwnerKind.Portfolio);
@@ -173,7 +173,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         private static WorkTrackingSystemOptionsOwner AnOwnerOf(SettingsOwnerKind kind)
             => kind == SettingsOwnerKind.Team
                 ? ATeam()
-                : new Portfolio { WorkTrackingSystemConnectionId = TheConnection, WorkTrackingSystemConnection = AConnection(TheConnection, (AFieldOfTheConnection, "Epic Link")) };
+                : new Portfolio { WorkTrackingSystemConnectionId = TheConnection, StoredOn = AConnection(TheConnection, (AFieldOfTheConnection, "Epic Link")) };
 
         private static SettingsOwnerDtoBase AnEstimationSaveFor(SettingsOwnerKind kind, SettingSource? source, int? field = null)
         {

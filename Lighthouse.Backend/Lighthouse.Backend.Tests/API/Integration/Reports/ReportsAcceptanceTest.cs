@@ -222,7 +222,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             var team = new Team
             {
                 Name = name,
-                WorkTrackingSystemConnection = AConnection(),
+                StoredOn = AConnection(),
                 DataRetrievalValue = "project = LIGHTSPEED",
                 WorkItemTypes = ["User Story", "Bug"],
                 ToDoStates = ["Backlog"],
@@ -245,7 +245,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             var portfolio = new Portfolio
             {
                 Name = name,
-                WorkTrackingSystemConnection = AConnection(),
+                StoredOn = AConnection(),
                 ToDoStates = ["Funnel"],
                 DoingStates = ["Implementing"],
                 DoneStates = ["Done"],

@@ -1085,7 +1085,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var connection = new WorkTrackingSystemConnection { Id = 1, Name = "Jira" };
             connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 5, DisplayName = "Caused by", Reference = "customfield_10500" });
-            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 1, WorkTrackingSystemConnection = connection });
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 1, StoredOn = connection });
             var dto = AValidTeamSave();
             dto.ParentOverrideSource = SettingSource.Own;
             dto.ParentOverrideAdditionalFieldDefinitionId = 9;
@@ -1110,7 +1110,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             GivenThisInstanceCalls("Squad", "Squads", "Program", "Programs");
             var connection = new WorkTrackingSystemConnection { Id = 1, Name = "Jira" };
-            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 1, WorkTrackingSystemConnection = connection });
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 1, StoredOn = connection });
             var dto = AValidTeamSave();
             dto.ParentOverrideSource = SettingSource.Own;
             dto.ParentOverrideAdditionalFieldDefinitionId = 9;
@@ -1193,7 +1193,7 @@ namespace Lighthouse.Backend.Tests.API
             var target = new WorkTrackingSystemConnection { Id = 2, Name = "Jira Treasury" };
             target.AdditionalFieldDefinitions.Add(field);
             connectionReaderMock.Setup(x => x.Find(2)).Returns(target);
-            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 1, WorkTrackingSystemConnection = current });
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 1, StoredOn = current });
 
             var dto = AValidTeamSave();
             dto.WorkTrackingSystemConnectionId = 2;

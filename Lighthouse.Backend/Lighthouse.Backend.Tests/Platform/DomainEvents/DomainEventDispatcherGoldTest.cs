@@ -50,7 +50,7 @@ namespace Lighthouse.Backend.Tests.Platform.DomainEvents
             var portfolio = new Portfolio
             {
                 Name = "Gold Release",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira },
+                StoredOn = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira },
             };
             portfolioRepository.Add(portfolio);
             await portfolioRepository.Save();

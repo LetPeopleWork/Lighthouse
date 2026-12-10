@@ -459,7 +459,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 Name = "TestProject",
                 DataRetrievalValue = TheFilterTheProjectIsFetchedBy,
                 WorkTrackingSystemConnectionId = 1,
-                WorkTrackingSystemConnection = AConnectionDefiningTheParentField(),
+                StoredOn = AConnectionDefiningTheParentField(),
             };
 
             TheTypeAndStatesItFetches(portfolio, "Feature");
@@ -475,7 +475,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 Name = "TestTeam",
                 DataRetrievalValue = TheFilterTheProjectIsFetchedBy,
                 WorkTrackingSystemConnectionId = 1,
-                WorkTrackingSystemConnection = AConnectionDefiningTheParentField(),
+                StoredOn = AConnectionDefiningTheParentField(),
             };
             team.OwnParentSources(ParentSources.Of([ParentSourceEntry.Field(1)]).List!);
 

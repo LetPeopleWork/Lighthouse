@@ -71,13 +71,13 @@ namespace Lighthouse.Backend.Tests.Contracts.Authorization
             var team = new Team
             {
                 Name = "Team Zenith",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira },
+                StoredOn = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira },
                 DataRetrievalValue = "project = LIGHTHOUSE",
             };
             var portfolio = new Portfolio
             {
                 Name = "Ocean Explorer",
-                WorkTrackingSystemConnection = team.WorkTrackingSystemConnection,
+                StoredOn = team.WorkTrackingSystemConnection,
             };
             context.Teams.Add(team);
             context.Portfolios.Add(portfolio);

@@ -114,7 +114,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.SleRisk
             var team = new Team
             {
                 Name = $"Team {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Name = $"Connection {Guid.NewGuid():N}",
                     WorkTrackingSystem = WorkTrackingSystems.AzureDevOps,

@@ -123,7 +123,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         {
             var demoFactory = new DemoDataFactory(GetWorkTrackingSystemFactory(), new FakeLighthouseClock(DateTimeOffset.UtcNow));
             var team = demoFactory.CreateDemoTeam(teamName);
-            team.WorkTrackingSystemConnection = demoFactory.CreateDemoWorkTrackingSystemConnection();
+            team.StoredOn = demoFactory.CreateDemoWorkTrackingSystemConnection();
 
             var teamRepository = new TeamRepository(DatabaseContext, Mock.Of<ILogger<TeamRepository>>());
             teamRepository.Add(team);
@@ -146,7 +146,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         private async Task<Team> GivenPersistedDemoTeam(DemoDataFactory demoFactory, WorkTrackingSystemConnection connection, string teamName)
         {
             var team = demoFactory.CreateDemoTeam(teamName);
-            team.WorkTrackingSystemConnection = connection;
+            team.StoredOn = connection;
             team.WorkTrackingSystemConnectionId = connection.Id;
 
             var teamRepository = new TeamRepository(DatabaseContext, Mock.Of<ILogger<TeamRepository>>());
@@ -159,7 +159,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         private async Task<Portfolio> GivenPersistedDemoPortfolio(DemoDataFactory demoFactory, WorkTrackingSystemConnection connection, string portfolioName)
         {
             var portfolio = demoFactory.CreateDemoProject(portfolioName);
-            portfolio.WorkTrackingSystemConnection = connection;
+            portfolio.StoredOn = connection;
             portfolio.WorkTrackingSystemConnectionId = connection.Id;
 
             var portfolioRepository = new PortfolioRepository(DatabaseContext, Mock.Of<ILogger<PortfolioRepository>>());

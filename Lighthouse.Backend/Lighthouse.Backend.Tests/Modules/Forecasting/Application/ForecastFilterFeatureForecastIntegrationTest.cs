@@ -252,7 +252,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 Id = teamId,
                 Name = $"Team-{teamId}",
                 ThroughputHistory = 30,
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = $"Conn-{teamId}" },
+                StoredOn = new WorkTrackingSystemConnection { Name = $"Conn-{teamId}" },
             };
         }
 

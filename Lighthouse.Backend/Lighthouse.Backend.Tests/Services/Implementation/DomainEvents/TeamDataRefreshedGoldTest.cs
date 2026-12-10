@@ -47,7 +47,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
             var team = new Team
             {
                 Name = "Gold Team",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira },
+                StoredOn = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira },
             };
 
             teamRepository.Add(team);
@@ -73,7 +73,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
             var portfolio = new Portfolio
             {
                 Name = portfolioName,
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = connectionName, WorkTrackingSystem = WorkTrackingSystems.Jira },
+                StoredOn = new WorkTrackingSystemConnection { Name = connectionName, WorkTrackingSystem = WorkTrackingSystems.Jira },
             };
 
             var feature = new Feature { Name = $"{portfolioName} Feature", Order = "1" };

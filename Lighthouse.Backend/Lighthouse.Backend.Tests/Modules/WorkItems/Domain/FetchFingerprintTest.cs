@@ -166,7 +166,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
             var portfolio = APortfolio();
             var withTheConnectionLoaded = FetchFingerprint.For(portfolio);
 
-            portfolio.WorkTrackingSystemConnection = null!;
+            portfolio.StoredOn = null!;
 
             using (Assert.EnterMultipleScope())
             {
@@ -376,7 +376,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         {
             var portfolio = APortfolio();
             var team = ATeam();
-            team.WorkTrackingSystemConnection = portfolio.WorkTrackingSystemConnection;
+            team.StoredOn = portfolio.WorkTrackingSystemConnection;
 
             return (team, portfolio);
         }
@@ -439,7 +439,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
                 DataRetrievalValue = "project = LH AND type = Story",
                 WorkItemTypes = ["User Story", "Bug"],
                 WorkTrackingSystemConnectionId = 7,
-                WorkTrackingSystemConnection = AConnection(),
+                StoredOn = AConnection(),
             };
 
         private static Portfolio APortfolio(bool everyCollectionReversed = false)
@@ -468,7 +468,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
                 ],
                 DoneItemsCutoffDays = 365,
                 WorkTrackingSystemConnectionId = 7,
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
             }.OwningParentOverride(1).OwningSizeEstimateField(2).OwningFeatureOwnerField(1);
         }
 

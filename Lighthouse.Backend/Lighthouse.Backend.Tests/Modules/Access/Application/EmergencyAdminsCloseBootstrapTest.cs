@@ -224,7 +224,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
                 var team = new Team
                 {
                     Name = "Team Zenith",
-                    WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Team Zenith connection", WorkTrackingSystem = WorkTrackingSystems.Jira },
+                    StoredOn = new WorkTrackingSystemConnection { Name = "Team Zenith connection", WorkTrackingSystem = WorkTrackingSystems.Jira },
                     DataRetrievalValue = "project = ZENITH",
                 };
                 context.Teams.Add(team);

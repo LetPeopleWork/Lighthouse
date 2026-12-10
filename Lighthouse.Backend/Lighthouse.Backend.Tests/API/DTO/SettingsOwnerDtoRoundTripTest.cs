@@ -191,7 +191,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = id, DisplayName = name, Reference = $"customfield_{id}" });
             }
 
-            var portfolio = new Portfolio { Name = "Card Issuing", WorkTrackingSystemConnection = connection, WorkTrackingSystemConnectionId = 1 };
+            var portfolio = new Portfolio { Name = "Card Issuing", StoredOn = connection, WorkTrackingSystemConnectionId = 1 };
             if (owning)
             {
                 portfolio.OwnDependencyField(TheOwnDependencyField);
@@ -236,7 +236,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = id, DisplayName = name, Reference = $"customfield_{id}" });
             }
 
-            var portfolio = new Portfolio { Name = "Card Issuing", WorkTrackingSystemConnection = connection, WorkTrackingSystemConnectionId = 1 };
+            var portfolio = new Portfolio { Name = "Card Issuing", StoredOn = connection, WorkTrackingSystemConnectionId = 1 };
             if (owning)
             {
                 portfolio.OwnParentOverride(TheOwnParentField);

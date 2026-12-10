@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             {
                 Id = 1,
                 Name = "Team",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.AzureDevOps },
+                StoredOn = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.AzureDevOps },
                 UpdateTime = Now.AddDays(-1),
             };
             var teamRepoMock = UnitRepositoryDoubles.Teams();
@@ -90,7 +90,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             {
                 Id = 2,
                 Name = "Release 1",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.Jira },
+                StoredOn = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.Jira },
                 UpdateTime = Now,
             };
             portfolio.WorkItemTypes.Add("Feature");

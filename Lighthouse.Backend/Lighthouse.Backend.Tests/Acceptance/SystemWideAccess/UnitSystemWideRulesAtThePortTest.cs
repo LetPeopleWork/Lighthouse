@@ -243,8 +243,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
             {
                 using var scopeOfWork = harness.NewScope();
                 var context = scopeOfWork.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                var team = new Team { Name = "Team Zenith", WorkTrackingSystemConnection = AConnection("Team Zenith"), DataRetrievalValue = "project = ZENITH" };
-                var portfolio = new Portfolio { Name = "Ocean Explorer", WorkTrackingSystemConnection = AConnection("Ocean Explorer") };
+                var team = new Team { Name = "Team Zenith", StoredOn = AConnection("Team Zenith"), DataRetrievalValue = "project = ZENITH" };
+                var portfolio = new Portfolio { Name = "Ocean Explorer", StoredOn = AConnection("Ocean Explorer") };
                 context.Teams.Add(team);
                 context.Portfolios.Add(portfolio);
                 context.SaveChanges();

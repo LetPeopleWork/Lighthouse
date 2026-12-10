@@ -154,7 +154,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var team = new Team
             {
                 Name = $"Team {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 StateMappings =
                 [
                     new StateMapping { Name = mappedToDo, States = [rawStates[0]] },

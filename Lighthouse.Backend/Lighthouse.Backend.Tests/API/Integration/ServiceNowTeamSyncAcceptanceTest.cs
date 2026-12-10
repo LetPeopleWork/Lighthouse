@@ -223,7 +223,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 ToDoStates = ["New"],
                 DoingStates = ["In Progress"],
                 DoneStates = ["Resolved", "Closed"],
-                WorkTrackingSystemConnection = AServiceNowConnection(),
+                StoredOn = AServiceNowConnection(),
             };
 
             teamRepository.Add(team);

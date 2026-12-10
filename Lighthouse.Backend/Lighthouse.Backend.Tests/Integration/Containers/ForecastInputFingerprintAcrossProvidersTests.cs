@@ -100,9 +100,9 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             await context.Database.MigrateAsync();
 
-            var payments = new Team { Name = "Payments", FeatureWIP = 2, WorkTrackingSystemConnection = AConnection("Payments") };
-            var ledger = new Team { Name = "Ledger", FeatureWIP = 1, WorkTrackingSystemConnection = AConnection("Ledger") };
-            var elsewhere = new Team { Name = "Elsewhere", FeatureWIP = 1, WorkTrackingSystemConnection = AConnection("Elsewhere") };
+            var payments = new Team { Name = "Payments", FeatureWIP = 2, StoredOn = AConnection("Payments") };
+            var ledger = new Team { Name = "Ledger", FeatureWIP = 1, StoredOn = AConnection("Ledger") };
+            var elsewhere = new Team { Name = "Elsewhere", FeatureWIP = 1, StoredOn = AConnection("Elsewhere") };
             context.Teams.AddRange(payments, ledger, elsewhere);
             await context.SaveChangesAsync();
 
@@ -111,7 +111,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var settlement = AFeature("PAY-93", "3", (ledger, 5));
             var unrelated = AFeature("OPS-12", "1", (elsewhere, 4));
 
-            var portfolio = new Portfolio { Name = "Payments Platform", WorkTrackingSystemConnection = AConnection("Payments Platform") };
+            var portfolio = new Portfolio { Name = "Payments Platform", StoredOn = AConnection("Payments Platform") };
             cardVault.IsHeldBy(portfolio);
             refunds.IsHeldBy(portfolio);
             settlement.IsHeldBy(portfolio);

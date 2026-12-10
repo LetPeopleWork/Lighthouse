@@ -260,7 +260,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 Name = "TestTeam",
                 DataRetrievalValue = TheTeamsFilter,
                 WorkTrackingSystemConnectionId = 1,
-                WorkTrackingSystemConnection = AConnection(),
+                StoredOn = AConnection(),
             };
 
             team.WorkItemTypes.Clear();
@@ -284,7 +284,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 Name = "TestProject",
                 DataRetrievalValue = TheTeamsFilter,
                 WorkTrackingSystemConnectionId = 1,
-                WorkTrackingSystemConnection = AConnection(),
+                StoredOn = AConnection(),
             };
 
             portfolio.WorkItemTypes.Clear();

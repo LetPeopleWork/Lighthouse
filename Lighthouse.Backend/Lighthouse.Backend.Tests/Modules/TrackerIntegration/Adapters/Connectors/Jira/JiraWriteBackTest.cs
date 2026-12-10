@@ -532,7 +532,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             portfolio.ToDoStates.Add("To Do");
 
             var connectionWithField = CloneConnectionWithAdditionalField(connection, additionalFieldDef);
-            portfolio.WorkTrackingSystemConnection = connectionWithField;
+            portfolio.StoredOn = connectionWithField;
 
             // Jira Cloud's JQL search index is eventually consistent and lags a field write by up to
             // seconds. Poll the read-back until the just-written value appears rather than asserting on a
@@ -585,7 +585,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             team.ToDoStates.Add("To Do");
 
             var connectionWithField = CloneConnectionWithAdditionalField(connection, additionalFieldDef);
-            team.WorkTrackingSystemConnection = connectionWithField;
+            team.StoredOn = connectionWithField;
 
             // JQL search is eventually consistent, so a single immediate read can miss the write:
             // poll the read-back instead.

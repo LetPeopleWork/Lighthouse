@@ -113,7 +113,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.SleRisk
             var portfolio = new Portfolio
             {
                 Name = $"Portfolio {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Name = $"Connection {Guid.NewGuid():N}",
                     WorkTrackingSystem = WorkTrackingSystems.AzureDevOps,

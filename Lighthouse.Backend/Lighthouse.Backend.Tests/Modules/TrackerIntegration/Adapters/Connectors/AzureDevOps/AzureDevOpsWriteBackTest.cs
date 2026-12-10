@@ -542,7 +542,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             portfolio.WorkItemTypes.Clear();
             portfolio.WorkItemTypes.Add("Feature");
 
-            portfolio.WorkTrackingSystemConnection = connection;
+            portfolio.StoredOn = connection;
             connection.AdditionalFieldDefinitions.Clear();
             connection.AdditionalFieldDefinitions.Add(additionalFieldDef);
 
@@ -572,7 +572,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 DataRetrievalValue = $"[{AzureDevOpsFieldNames.TeamProject}] = 'CMFTTestTeamProject' AND [{AzureDevOpsFieldNames.Id}] = '{workItemId}'"
             };
 
-            team.WorkTrackingSystemConnection = connection;
+            team.StoredOn = connection;
             connection.AdditionalFieldDefinitions.Clear();
             connection.AdditionalFieldDefinitions.Add(additionalFieldDef);
 

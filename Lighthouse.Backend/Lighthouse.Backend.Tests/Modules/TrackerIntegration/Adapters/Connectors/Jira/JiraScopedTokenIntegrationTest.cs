@@ -117,7 +117,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             team.ToDoStates.Clear();
             team.ToDoStates.Add("To Do");
 
-            team.WorkTrackingSystemConnection = CreateWorkTrackingSystemConnection();
+            team.StoredOn = CreateWorkTrackingSystemConnection();
 
             return team;
         }
@@ -142,7 +142,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             portfolio.ToDoStates.Clear();
             portfolio.ToDoStates.Add("To Do");
 
-            portfolio.WorkTrackingSystemConnection = CreateWorkTrackingSystemConnection();
+            portfolio.StoredOn = CreateWorkTrackingSystemConnection();
 
             return portfolio;
         }

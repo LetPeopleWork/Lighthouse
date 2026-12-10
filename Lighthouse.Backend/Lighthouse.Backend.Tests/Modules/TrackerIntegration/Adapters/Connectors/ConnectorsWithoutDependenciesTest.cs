@@ -39,7 +39,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var portfolio = new Portfolio
             {
                 Name = "A Portfolio from a spreadsheet",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DataRetrievalValue = File.ReadAllText("Modules/TrackerIntegration/Adapters/Connectors/Csv/project-valid-required-only.csv"),
             };
 

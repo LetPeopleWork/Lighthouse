@@ -399,7 +399,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         private static Portfolio APortfolioFollowingTheDefault() => new()
         {
             WorkTrackingSystemConnectionId = 1,
-            WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Id = 1, ParentOverrideForPortfolios = TheConnectionsDefault, DependencyFieldForPortfolios = TheConnectionsDefault, SizeEstimateFieldForPortfolios = TheConnectionsDefault, FeatureOwnerFieldForPortfolios = TheConnectionsDefault },
+            StoredOn = new WorkTrackingSystemConnection { Id = 1, ParentOverrideForPortfolios = TheConnectionsDefault, DependencyFieldForPortfolios = TheConnectionsDefault, SizeEstimateFieldForPortfolios = TheConnectionsDefault, FeatureOwnerFieldForPortfolios = TheConnectionsDefault },
         };
 
         private static Portfolio APortfolioOwning(int field)

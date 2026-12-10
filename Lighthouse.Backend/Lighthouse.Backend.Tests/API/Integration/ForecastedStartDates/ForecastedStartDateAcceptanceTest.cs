@@ -136,7 +136,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
             {
                 Name = name,
                 FeatureWIP = featureWip,
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
             };
 
             var teams = ServiceProvider.GetRequiredService<IRepository<Team>>();
@@ -187,7 +187,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
             var portfolio = new Portfolio
             {
                 Name = "Portfolio",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
             };
 
             foreach (var held in features)

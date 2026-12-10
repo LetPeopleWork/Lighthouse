@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Tests.Contracts
             var team = new Team
             {
                 Name = "Ocean Explorer",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Name = "Ocean Explorer tracker",
                     WorkTrackingSystem = WorkTrackingSystems.AzureDevOps,

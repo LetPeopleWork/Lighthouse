@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Tests.Models
             var theDefault = ListOf(ParentSourceEntry.Field(A), OwnParent);
             var connection = new WorkTrackingSystemConnection();
             connection.SetParentSourcesDefaultForTeams(theDefault);
-            var team = new Team { WorkTrackingSystemConnection = connection };
+            var team = new Team { StoredOn = connection };
             team.FollowParentOverrideDefault();
             typeof(WorkTrackingSystemOptionsOwner).GetProperty(nameof(team.ParentSources))!
                 .SetValue(team, ListOf(ParentSourceEntry.Field(B), OwnParent));
@@ -74,13 +74,13 @@ namespace Lighthouse.Backend.Tests.Models
             connection.SetParentSourcesDefaultForTeams(theDefaultForTeams);
             connection.SetParentSourcesDefaultForPortfolios(theDefaultForPortfolios);
 
-            var owning = new Team { WorkTrackingSystemConnection = connection };
+            var owning = new Team { StoredOn = connection };
             owning.OwnParentSources(ownList);
-            var gaveItsListUp = new Team { WorkTrackingSystemConnection = connection };
+            var gaveItsListUp = new Team { StoredOn = connection };
             gaveItsListUp.OwnParentSources(ownList);
             gaveItsListUp.FollowParentOverrideDefault();
-            var followingPortfolio = new Portfolio { WorkTrackingSystemConnection = connection };
-            var withoutADefault = new Team { WorkTrackingSystemConnection = new WorkTrackingSystemConnection() };
+            var followingPortfolio = new Portfolio { StoredOn = connection };
+            var withoutADefault = new Team { StoredOn = new WorkTrackingSystemConnection() };
 
             using (Assert.EnterMultipleScope())
             {

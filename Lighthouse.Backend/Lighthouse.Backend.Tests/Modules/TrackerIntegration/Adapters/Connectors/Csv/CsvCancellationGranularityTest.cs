@@ -165,7 +165,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 Id = 1,
                 Name = "TestTeam",
                 DataRetrievalValue = string.Empty,
-                WorkTrackingSystemConnection = ACsvConnection(),
+                StoredOn = ACsvConnection(),
             };
 
             team.WorkItemTypes.Clear();
@@ -182,7 +182,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 Id = 1,
                 Name = "TestPortfolio",
                 DataRetrievalValue = string.Empty,
-                WorkTrackingSystemConnection = ACsvConnection(),
+                StoredOn = ACsvConnection(),
             };
 
             portfolio.WorkItemTypes.Clear();

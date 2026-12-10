@@ -400,7 +400,7 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Id = 1,
                 Name = "CSV",
-                WorkTrackingSystemConnection = csvWorkTrackingConnection
+                StoredOn = csvWorkTrackingConnection
             };
 
             var newTeamSettings = new TeamSettingDto
@@ -438,8 +438,8 @@ namespace Lighthouse.Backend.Tests.API
             var jiraConnection = new WorkTrackingSystemConnection { Id = 2, WorkTrackingSystem = WorkTrackingSystems.Jira };
             connectionReaderMock.Setup(x => x.All()).Returns([csvConnection, jiraConnection]);
 
-            var csvTeam = new Team { Id = 1, Name = "CSV", WorkTrackingSystemConnection = csvConnection };
-            var jiraTeam = new Team { Id = 2, Name = "Jira", WorkTrackingSystemConnection = jiraConnection };
+            var csvTeam = new Team { Id = 1, Name = "CSV", StoredOn = csvConnection };
+            var jiraTeam = new Team { Id = 2, Name = "Jira", StoredOn = jiraConnection };
             var newTeamSettings = new TeamSettingDto { Name = "New Team", ThroughputHistory = 30, WorkTrackingSystemConnectionId = 1 };
 
             var response = await CreateSubject([jiraTeam, csvTeam]).CreateTeam(newTeamSettings);

@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             {
                 Name = "Lighthouse Demo",
                 DataRetrievalValue = TheDemoEpics,
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
             };
 
             portfolio.WorkItemTypes.Clear();

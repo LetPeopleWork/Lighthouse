@@ -107,7 +107,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
                 Id = 1,
                 Name = TeamName,
                 ThroughputHistory = 7,
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.AzureDevOps },
+                StoredOn = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.AzureDevOps },
                 UpdateTime = Now,
             };
 

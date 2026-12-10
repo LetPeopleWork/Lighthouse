@@ -159,8 +159,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             int ownerId;
             using (var context = AContext())
             {
-                var idleOwner = new Team { Name = "Idle owner", WorkTrackingSystemConnection = AConnection("Idle owner") };
-                var owned = new Portfolio { Name = "Owned", WorkTrackingSystemConnection = AConnection("Owned"), OwningTeam = idleOwner };
+                var idleOwner = new Team { Name = "Idle owner", StoredOn = AConnection("Idle owner") };
+                var owned = new Portfolio { Name = "Owned", StoredOn = AConnection("Owned"), OwningTeam = idleOwner };
                 context.Portfolios.Add(owned);
                 await context.SaveChangesAsync();
                 portfolioId = owned.Id;
@@ -179,7 +179,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             int portfolioId;
             using (var context = AContext())
             {
-                var withField = new Portfolio { Name = "With field", WorkTrackingSystemConnection = AConnection("With field") };
+                var withField = new Portfolio { Name = "With field", StoredOn = AConnection("With field") };
                 withField.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { DisplayName = "Risk", Reference = "customfield_1" });
                 context.Portfolios.Add(withField);
                 await context.SaveChangesAsync();
@@ -198,7 +198,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             int portfolioId;
             using (var context = AContext())
             {
-                var withMapping = new Portfolio { Name = "With mapping", WorkTrackingSystemConnection = AConnection("With mapping") };
+                var withMapping = new Portfolio { Name = "With mapping", StoredOn = AConnection("With mapping") };
                 withMapping.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(new WriteBackMappingDefinition());
                 context.Portfolios.Add(withMapping);
                 await context.SaveChangesAsync();
@@ -226,12 +226,12 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         private async Task SeedTwoPortfoliosWithForecasts()
         {
             using var context = AContext();
-            var atlas = new Team { Name = "Atlas", WorkTrackingSystemConnection = AConnection("Atlas") };
-            var borealis = new Team { Name = "Borealis", WorkTrackingSystemConnection = AConnection("Borealis") };
+            var atlas = new Team { Name = "Atlas", StoredOn = AConnection("Atlas") };
+            var borealis = new Team { Name = "Borealis", StoredOn = AConnection("Borealis") };
             context.Teams.AddRange(atlas, borealis);
             await context.SaveChangesAsync();
-            var platform = new Portfolio { Name = "Platform", WorkTrackingSystemConnection = AConnection("Platform") };
-            var payments = new Portfolio { Name = "Payments", WorkTrackingSystemConnection = AConnection("Payments") };
+            var platform = new Portfolio { Name = "Platform", StoredOn = AConnection("Platform") };
+            var payments = new Portfolio { Name = "Payments", StoredOn = AConnection("Payments") };
 
             var checkout = new Feature { Name = "Checkout", ReferenceId = "CHECKOUT-1", Order = "1" };
             checkout.FeatureWork.Add(new FeatureWork(atlas, 3, 3, checkout));

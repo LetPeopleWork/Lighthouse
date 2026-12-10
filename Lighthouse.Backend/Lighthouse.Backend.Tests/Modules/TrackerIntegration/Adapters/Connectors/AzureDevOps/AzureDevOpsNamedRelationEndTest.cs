@@ -859,7 +859,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 Name = "TestTeam",
                 DataRetrievalValue = "[System.TeamProject] = 'TestProject'",
                 WorkTrackingSystemConnectionId = 1,
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
             };
             team.WorkItemTypes.Clear();
             team.WorkItemTypes.Add("Feature");
@@ -913,7 +913,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 Name = "TestProject",
                 DataRetrievalValue = "[System.TeamProject] = 'TestProject'",
                 WorkTrackingSystemConnectionId = 1,
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
             };
 
             portfolio.WorkItemTypes.Clear();

@@ -222,7 +222,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
                 TargetValueType = WriteBackTargetValueType.Date,
             });
 
-            var team = new Team { Name = "Test Team", WorkTrackingSystemConnection = connection };
+            var team = new Team { Name = "Test Team", StoredOn = connection };
             var feature = new Feature(team, 5)
             {
                 Name = "Feature",
@@ -232,7 +232,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             };
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([forecast]);
 
-            var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = connection };
+            var portfolio = new Portfolio { Name = "Test Portfolio", StoredOn = connection };
             Hold(portfolio, feature);
 
             return portfolio;

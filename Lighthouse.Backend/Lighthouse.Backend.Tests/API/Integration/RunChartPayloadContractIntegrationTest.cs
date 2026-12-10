@@ -515,7 +515,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var team = new Team
             {
                 Name = $"Team {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DoneItemsCutoffDays = 0,
                 BlockedRuleSetJson = BlockedRuleSetMatching("workitem.tags"),
             };
@@ -576,7 +576,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var portfolio = new Portfolio
             {
                 Name = $"Portfolio {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 BlockedRuleSetJson = BlockedRuleSetMatching("feature.tags"),
             };
 

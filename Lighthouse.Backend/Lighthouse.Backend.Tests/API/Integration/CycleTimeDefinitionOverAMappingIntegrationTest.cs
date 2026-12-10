@@ -304,14 +304,14 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
             if (kind == OwnerKind.Team)
             {
-                var team = new Team { Name = $"Team {Guid.NewGuid():N}", WorkTrackingSystemConnection = connection, DoneItemsCutoffDays = 0 };
+                var team = new Team { Name = $"Team {Guid.NewGuid():N}", StoredOn = connection, DoneItemsCutoffDays = 0 };
                 ownerId = SaveOwner(services.GetRequiredService<IRepository<Team>>(), team, mappings);
                 SeedTeamItem(services, team, history);
                 client.AsTeamAdmin(ownerId);
             }
             else
             {
-                var portfolio = new Portfolio { Name = $"Portfolio {Guid.NewGuid():N}", WorkTrackingSystemConnection = connection };
+                var portfolio = new Portfolio { Name = $"Portfolio {Guid.NewGuid():N}", StoredOn = connection };
                 ownerId = SaveOwner(services.GetRequiredService<IRepository<Portfolio>>(), portfolio, mappings);
                 SeedPortfolioFeature(services, portfolio, history);
                 client.AsPortfolioAdmin(ownerId);

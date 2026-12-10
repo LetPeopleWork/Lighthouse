@@ -73,7 +73,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             var team = new Team
             {
                 Name = name,
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Name = $"Connection {Guid.NewGuid():N}",
                     WorkTrackingSystem = WorkTrackingSystems.Jira,
@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             var portfolio = new Portfolio
             {
                 Name = name,
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Name = $"Connection {Guid.NewGuid():N}",
                     WorkTrackingSystem = WorkTrackingSystems.Jira,

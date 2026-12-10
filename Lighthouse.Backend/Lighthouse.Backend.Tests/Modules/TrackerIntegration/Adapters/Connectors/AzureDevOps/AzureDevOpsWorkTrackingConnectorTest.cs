@@ -802,7 +802,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 new WorkTrackingSystemConnectionOption { Key = AzureDevOpsWorkTrackingOptionNames.PersonalAccessToken, Value = "dsakjflasdkjflasdkfjlaskdjflskdjfa", IsSecret = true },
                 ]);
 
-            team.WorkTrackingSystemConnection = connectionSetting;
+            team.StoredOn = connectionSetting;
 
             var result = await subject.ValidateTeamSettings(team);
 
@@ -841,7 +841,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 new WorkTrackingSystemConnectionOption { Key = AzureDevOpsWorkTrackingOptionNames.PersonalAccessToken, Value = "dsakjflasdkjflasdkfjlaskdjflskdjfa", IsSecret = true },
                 ]);
 
-            portfolio.WorkTrackingSystemConnection = connectionSetting;
+            portfolio.StoredOn = connectionSetting;
 
             var result = await subject.ValidatePortfolioSettings(portfolio);
 
@@ -959,7 +959,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             };
 
             var workTrackingSystemConnection = CreateWorkTrackingSystemConnection();
-            team.WorkTrackingSystemConnection = workTrackingSystemConnection;
+            team.StoredOn = workTrackingSystemConnection;
 
             return team;
         }
@@ -982,7 +982,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             var workTrackingSystemConnection = CreateWorkTrackingSystemConnection();
             workTrackingSystemConnection.AdditionalFieldDefinitions.AddRange(additionalFieldDefs);
-            portfolio.WorkTrackingSystemConnection = workTrackingSystemConnection;
+            portfolio.StoredOn = workTrackingSystemConnection;
 
             return portfolio;
         }

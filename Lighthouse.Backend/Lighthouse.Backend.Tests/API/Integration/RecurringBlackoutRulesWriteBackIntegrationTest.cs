@@ -230,7 +230,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 TargetValueType = WriteBackTargetValueType.Date,
             });
 
-            var team = new Team { Name = "Test Team", WorkTrackingSystemConnection = connection };
+            var team = new Team { Name = "Test Team", StoredOn = connection };
             var feature = new Feature(team, 5)
             {
                 Name = "Feature",
@@ -240,7 +240,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             };
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([DeterministicForecast(workingDays)]);
 
-            var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = connection };
+            var portfolio = new Portfolio { Name = "Test Portfolio", StoredOn = connection };
             Hold(portfolio, feature);
 
             return portfolio;

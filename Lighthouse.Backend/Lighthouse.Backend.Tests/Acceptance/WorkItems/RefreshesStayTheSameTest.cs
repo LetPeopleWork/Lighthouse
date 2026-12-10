@@ -224,7 +224,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             {
                 Name = TeamName,
                 DataRetrievalValue = upload,
-                WorkTrackingSystemConnection = ACsvConnection(),
+                StoredOn = ACsvConnection(),
                 WorkItemTypes = ["User Story", "Bug"],
                 ToDoStates = ["To Do"],
                 DoingStates = ["In Progress", BlockedState],
@@ -246,7 +246,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             {
                 Name = PortfolioName,
                 DataRetrievalValue = upload,
-                WorkTrackingSystemConnection = ACsvConnection(),
+                StoredOn = ACsvConnection(),
                 WorkItemTypes = ["Feature"],
                 ToDoStates = ["To Do"],
                 DoingStates = ["In Progress", BlockedState],

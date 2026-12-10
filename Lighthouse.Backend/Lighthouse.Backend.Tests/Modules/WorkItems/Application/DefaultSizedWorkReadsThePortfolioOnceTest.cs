@@ -92,7 +92,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             public Refresh()
             {
                 portfolio.WorkItemTypes.Add("Feature");
-                portfolio.WorkTrackingSystemConnection = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.Jira };
+                portfolio.StoredOn = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.Jira };
                 WithTeamsStoredAs("Atlantic", "Pacific");
             }
 
@@ -103,7 +103,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 {
                     var team = new Team { Name = name, Id = ids++ };
                     team.WorkItemTypes.Add("User Story");
-                    team.WorkTrackingSystemConnection = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.Jira };
+                    team.StoredOn = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.Jira };
                     teams.Add(team);
                 }
 

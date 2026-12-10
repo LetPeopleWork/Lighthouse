@@ -320,7 +320,7 @@ namespace Lighthouse.Backend.Tests.Factories
             var subject = CreateSubject();
 
             var portfolio = subject.CreateDemoProject(portfolioName);
-            portfolio.WorkTrackingSystemConnection = subject.CreateDemoWorkTrackingSystemConnection();
+            portfolio.StoredOn = subject.CreateDemoWorkTrackingSystemConnection();
 
             var connector = new CsvWorkTrackingConnector(Mock.Of<ILogger<CsvWorkTrackingConnector>>());
             var features = await connector.GetFeaturesForPortfolio(portfolio, CancellationToken.None);

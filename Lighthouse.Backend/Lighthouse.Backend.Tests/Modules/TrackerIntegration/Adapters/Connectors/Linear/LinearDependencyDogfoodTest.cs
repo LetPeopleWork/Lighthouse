@@ -106,7 +106,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var portfolio = new Portfolio
             {
                 Name = "Demo Portfolio",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
             };
 
             portfolio.WorkItemTypes.Clear();

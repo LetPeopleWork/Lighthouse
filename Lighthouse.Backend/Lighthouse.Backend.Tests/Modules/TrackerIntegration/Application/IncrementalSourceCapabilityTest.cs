@@ -317,7 +317,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
 
         private static Team GivenATeamWhoseQueryHoldsOneWorkItem(Mock<IWorkTrackingConnector> connector)
         {
-            var team = new Team { Id = 51, Name = "A Team on a tracker that cannot sweep", WorkTrackingSystemConnection = ACsvConnection() };
+            var team = new Team { Id = 51, Name = "A Team on a tracker that cannot sweep", StoredOn = ACsvConnection() };
             team.WorkItemTypes.Add("User Story");
 
             connector
@@ -329,7 +329,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
 
         private static Portfolio GivenAPortfolioWhoseQueryHoldsOneFeature(Mock<IWorkTrackingConnector> connector, string? parentReferenceId)
         {
-            var portfolio = new Portfolio { Id = 52, Name = "A Portfolio on a tracker that cannot sweep", WorkTrackingSystemConnection = ACsvConnection() };
+            var portfolio = new Portfolio { Id = 52, Name = "A Portfolio on a tracker that cannot sweep", StoredOn = ACsvConnection() };
             portfolio.WorkItemTypes.Add("Feature");
 
             var features = connector.As<IFeatureSource>();

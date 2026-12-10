@@ -158,7 +158,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             var team = new Team
             {
                 Name = $"Team {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DoneItemsCutoffDays = 0,
                 BlockedRuleSetJson = blockedStates is { Count: > 0 } ? BlockedByStatesRuleSetJson(blockedStates) : null,
                 // Align work-item-related settings with BuildTeamSettings so a later settings-save PUT is

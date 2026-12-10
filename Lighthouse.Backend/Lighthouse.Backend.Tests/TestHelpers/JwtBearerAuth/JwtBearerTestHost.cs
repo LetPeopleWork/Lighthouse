@@ -118,7 +118,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers.JwtBearerAuth
             var team = new Team
             {
                 Name = name,
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Name = "Connection",
                     WorkTrackingSystem = WorkTrackingSystems.Jira,

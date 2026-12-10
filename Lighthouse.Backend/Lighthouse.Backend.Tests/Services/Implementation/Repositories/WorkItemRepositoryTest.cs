@@ -17,7 +17,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             var workTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
             workTrackingSystemConnection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "key", Value = "value" });
-            var team = new Team { Name = "Name", WorkTrackingSystemConnection = workTrackingSystemConnection };
+            var team = new Team { Name = "Name", StoredOn = workTrackingSystemConnection };
 
             var workItemBase = new WorkItemBase { ClosedDate = DateTime.UtcNow, StartedDate = DateTime.UtcNow, Name = "Item", Order = "12", ReferenceId = "1337", State = "Done", StateCategory = StateCategories.Done, Type = "Bug", Url = "https://letpeople.work/1886" };
             var workItem = new WorkItem(workItemBase, team);
@@ -138,7 +138,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         {
             var connection = new WorkTrackingSystemConnection { Name = name, WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
             connection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "key", Value = "value" });
-            return new Team { Name = name, WorkTrackingSystemConnection = connection };
+            return new Team { Name = name, StoredOn = connection };
         }
 
         private static WorkItemBase AnItem(string referenceId, string parentReferenceId, string state = "Done")

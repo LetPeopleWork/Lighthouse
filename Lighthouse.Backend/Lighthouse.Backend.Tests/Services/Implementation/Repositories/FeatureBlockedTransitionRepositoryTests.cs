@@ -203,7 +203,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var portfolio = new Portfolio
             {
                 Name = $"Portfolio {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
             };
 
             var portfolioRepository = new PortfolioRepository(DatabaseContext, Mock.Of<ILogger<PortfolioRepository>>());

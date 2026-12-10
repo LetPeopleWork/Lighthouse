@@ -208,12 +208,12 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             await context.Database.MigrateAsync();
 
-            var atlas = new Team { Name = "Atlas", WorkTrackingSystemConnection = AConnection("Atlas") };
-            var borealis = new Team { Name = "Borealis", WorkTrackingSystemConnection = AConnection("Borealis") };
+            var atlas = new Team { Name = "Atlas", StoredOn = AConnection("Atlas") };
+            var borealis = new Team { Name = "Borealis", StoredOn = AConnection("Borealis") };
             context.Teams.AddRange(atlas, borealis);
             await context.SaveChangesAsync();
-            var platform = new Portfolio { Name = "Platform", WorkTrackingSystemConnection = AConnection("Platform") };
-            var payments = new Portfolio { Name = "Payments", WorkTrackingSystemConnection = AConnection("Payments") };
+            var platform = new Portfolio { Name = "Platform", StoredOn = AConnection("Platform") };
+            var payments = new Portfolio { Name = "Payments", StoredOn = AConnection("Payments") };
 
             var items = new List<WorkItem>();
             foreach (var round in new[] { 1, 2 })

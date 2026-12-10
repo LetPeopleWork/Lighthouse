@@ -213,7 +213,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var team = new Team
             {
                 Name = $"Team {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DoneItemsCutoffDays = 180,
                 ToDoStates = ["Backlog"],
                 DoingStates = [.. shape.Doing],
@@ -223,7 +223,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var portfolio = new Portfolio
             {
                 Name = $"Portfolio {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 ToDoStates = ["Backlog"],
                 DoingStates = [.. shape.Doing],
                 DoneStates = ["Done"],
@@ -247,7 +247,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var team = new Team
             {
                 Name = $"Team {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = $"Connection {Guid.NewGuid():N}", WorkTrackingSystem = WorkTrackingSystems.Jira },
+                StoredOn = new WorkTrackingSystemConnection { Name = $"Connection {Guid.NewGuid():N}", WorkTrackingSystem = WorkTrackingSystems.Jira },
                 DoneItemsCutoffDays = 180,
                 ToDoStates = ["Backlog"],
                 DoingStates = ["Analysis", "Review", "Waiting"],

@@ -172,7 +172,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             var portfolio = new Portfolio
             {
                 Name = $"Portfolio {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DoneItemsCutoffDays = 365,
                 BlockedRuleSetJson = blockedOnState ? BlockedByFeatureStateRuleSetJson(blockedState) : null,
                 DataRetrievalValue = "project = TEST",
@@ -205,7 +205,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             var team = new Team
             {
                 Name = $"Team {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DoneItemsCutoffDays = 0,
                 DataRetrievalValue = "project = TEST",
                 WorkItemTypes = ["Story", "Bug"],

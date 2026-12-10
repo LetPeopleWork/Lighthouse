@@ -657,7 +657,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var portfolio = new Portfolio
             {
                 Name = $"Portfolio {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 ToDoStates = [Backlog],
                 DoingStates = [Implementation],
                 DoneStates = [Done],
@@ -798,7 +798,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var team = new Team
             {
                 Name = $"Team {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DoneItemsCutoffDays = 0,
                 ToDoStates = [Backlog],
                 DoingStates = [Implementation],

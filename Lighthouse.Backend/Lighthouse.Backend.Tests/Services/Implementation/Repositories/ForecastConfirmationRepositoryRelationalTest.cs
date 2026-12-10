@@ -478,7 +478,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         private async Task<int> APortfolio(string name)
         {
             using var context = AContext();
-            var portfolio = new Portfolio { Name = name, WorkTrackingSystemConnection = AConnection(name) };
+            var portfolio = new Portfolio { Name = name, StoredOn = AConnection(name) };
             context.Portfolios.Add(portfolio);
             await context.SaveChangesAsync();
 
@@ -488,7 +488,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         private async Task<(int CardVault, int Refunds)> TwoForecastFeatures()
         {
             using var context = AContext();
-            var team = new Team { Name = "FSS", WorkTrackingSystemConnection = AConnection("FSS") };
+            var team = new Team { Name = "FSS", StoredOn = AConnection("FSS") };
             context.Teams.Add(team);
             await context.SaveChangesAsync();
 

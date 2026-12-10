@@ -75,7 +75,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var team = new Team
             {
                 Name = $"Team {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DataRetrievalValue = csvContent,
                 ToDoStates = ["To Do"],
                 DoingStates = ["In Progress"],

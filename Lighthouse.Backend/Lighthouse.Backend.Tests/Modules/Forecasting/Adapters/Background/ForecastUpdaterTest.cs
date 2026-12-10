@@ -1495,7 +1495,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
                 Name = "Project",
                 Id = idCounter++,
                 UpdateTime = lastUpdatedTime,
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Id = TheConnectionId },
+                StoredOn = new WorkTrackingSystemConnection { Id = TheConnectionId },
             };
             foreach (var held in features)
             {

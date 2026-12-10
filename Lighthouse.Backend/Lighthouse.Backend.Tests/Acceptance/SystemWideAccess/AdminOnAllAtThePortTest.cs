@@ -312,7 +312,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
             ThePeopleAreKnown(context);
             var zenith = ATeam("Team Zenith");
             var apollo = ATeam("Team Apollo");
-            var oceanExplorer = new Portfolio { Name = "Ocean Explorer", WorkTrackingSystemConnection = AConnection("Ocean Explorer") };
+            var oceanExplorer = new Portfolio { Name = "Ocean Explorer", StoredOn = AConnection("Ocean Explorer") };
             context.Teams.AddRange(zenith, apollo);
             context.Portfolios.Add(oceanExplorer);
             context.SaveChanges();
@@ -577,7 +577,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
         }
 
         private static Team ATeam(string name)
-            => new() { Name = name, WorkTrackingSystemConnection = AConnection(name), DataRetrievalValue = "project = LIGHTHOUSE" };
+            => new() { Name = name, StoredOn = AConnection(name), DataRetrievalValue = "project = LIGHTHOUSE" };
 
         private static WorkTrackingSystemConnection AConnection(string name)
             => new() { Name = $"{name} connection", WorkTrackingSystem = WorkTrackingSystems.Jira };

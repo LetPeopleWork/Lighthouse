@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Tests.Models
             connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 11, DisplayName = "Is caused by", Reference = "is caused by" });
             foreach (var team in new[] { follower, twin })
             {
-                team.WorkTrackingSystemConnection = connection;
+                team.StoredOn = connection;
                 team.WorkTrackingSystemConnectionId = connection.Id;
             }
 

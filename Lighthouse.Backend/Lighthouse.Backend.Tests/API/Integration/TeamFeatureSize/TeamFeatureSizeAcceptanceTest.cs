@@ -394,7 +394,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.TeamFeatureSize
             var team = new Team
             {
                 Name = name,
-                WorkTrackingSystemConnection = ANewConnection(),
+                StoredOn = ANewConnection(),
                 WorkItemTypes = ["User Story"],
                 ToDoStates = ["New"],
                 DoingStates = [InProgress],
@@ -417,7 +417,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.TeamFeatureSize
             var portfolio = new Portfolio
             {
                 Name = name,
-                WorkTrackingSystemConnection = ANewConnection(),
+                StoredOn = ANewConnection(),
                 ToDoStates = [ToDo],
                 DoingStates = [InProgress],
                 DoneStates = [Done],

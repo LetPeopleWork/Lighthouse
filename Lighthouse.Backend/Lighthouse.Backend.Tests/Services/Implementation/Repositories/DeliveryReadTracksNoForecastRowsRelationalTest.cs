@@ -32,11 +32,11 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
 
             var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira, AuthenticationMethodKey = "pat" };
-            var alpha = new Team { Name = "Team Alpha", WorkTrackingSystemConnection = connection };
-            var beta = new Team { Name = "Team Beta", WorkTrackingSystemConnection = connection };
+            var alpha = new Team { Name = "Team Alpha", StoredOn = connection };
+            var beta = new Team { Name = "Team Beta", StoredOn = connection };
             context.Teams.AddRange(alpha, beta);
             await context.SaveChangesAsync();
-            var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = connection };
+            var portfolio = new Portfolio { Name = "Test Portfolio", StoredOn = connection };
             var checkout = new Feature([(alpha, 3, 3)]) { Name = "Checkout", ReferenceId = "11", Order = "11" };
             var reporting = new Feature([(beta, 3, 3)]) { Name = "Reporting", ReferenceId = "12", Order = "12" };
             checkout.Portfolios.Add(portfolio);

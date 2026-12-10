@@ -921,7 +921,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             var team = new Team
             {
                 Name = "Test Team",
-                WorkTrackingSystemConnection = workTrackingSystemConnection,
+                StoredOn = workTrackingSystemConnection,
             };
 
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
@@ -931,7 +931,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             var portfolio = new Portfolio
             {
                 Name = "Test Portfolio",
-                WorkTrackingSystemConnection = workTrackingSystemConnection,
+                StoredOn = workTrackingSystemConnection,
             };
 
             context.Portfolios.Add(portfolio);

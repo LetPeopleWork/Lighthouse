@@ -181,7 +181,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
             var atlas = new Team
             {
                 Name = "Atlas",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DataRetrievalValue = "project = NORTHWIND",
                 WorkItemTypes = ["Story"],
                 ToDoStates = ["New"],
@@ -193,7 +193,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
             var platform = new Portfolio
             {
                 Name = "Northwind Platform",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DataRetrievalValue = "project = NORTHWIND AND type = Epic",
                 WorkItemTypes = ["Epic"],
                 ToDoStates = ["New"],

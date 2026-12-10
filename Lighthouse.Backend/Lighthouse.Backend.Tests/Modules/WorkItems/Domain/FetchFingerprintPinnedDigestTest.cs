@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         public void A_Portfolio_read_without_its_connection_keeps_the_fingerprint_it_has_already_stored()
         {
             var portfolio = APortfolio();
-            portfolio.WorkTrackingSystemConnection = null!;
+            portfolio.StoredOn = null!;
 
             Assert.That(FetchFingerprint.For(portfolio), Is.EqualTo(ThePortfolioWithoutItsConnectionsStoredFingerprint));
         }
@@ -74,7 +74,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
                 DoneStates = ["Done"],
                 StateMappings = [new StateMapping { Name = "In Progress", States = ["In Progress", "In Review"] }],
                 WorkTrackingSystemConnectionId = 7,
-                WorkTrackingSystemConnection = AConnection(),
+                StoredOn = AConnection(),
             }.OwningParentOverride(1);
 
         private static Portfolio APortfolio()
@@ -90,7 +90,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
                 DoneStates = ["Done"],
                 StateMappings = [],
                 WorkTrackingSystemConnectionId = 7,
-                WorkTrackingSystemConnection = AConnection(),
+                StoredOn = AConnection(),
             }.OwningParentOverride(null).OwningDependencyField(null).OwningSizeEstimateField(1).OwningFeatureOwnerField(1);
     }
 }

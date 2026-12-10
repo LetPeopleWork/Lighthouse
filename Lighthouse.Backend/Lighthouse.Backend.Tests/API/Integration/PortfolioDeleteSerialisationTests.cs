@@ -237,7 +237,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var team = new Team
             {
                 Name = $"Team {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = workTrackingSystemConnection,
+                StoredOn = workTrackingSystemConnection,
             };
 
             var teamRepository = sp.GetRequiredService<IRepository<Team>>();
@@ -247,7 +247,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var portfolio = new Portfolio
             {
                 Name = portfolioName,
-                WorkTrackingSystemConnection = workTrackingSystemConnection,
+                StoredOn = workTrackingSystemConnection,
             };
             Feature[] heldFeatures = [
                 new Feature(team, 5) { Name = "Feature A", Order = "1" },

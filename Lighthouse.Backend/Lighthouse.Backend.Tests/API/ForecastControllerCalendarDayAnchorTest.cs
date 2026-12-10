@@ -225,7 +225,7 @@ namespace Lighthouse.Backend.Tests.API
                 Name = $"Connection {Guid.NewGuid():N}",
                 WorkTrackingSystem = WorkTrackingSystems.Jira,
             };
-            var team = new Team { Name = $"Team {Guid.NewGuid():N}", WorkTrackingSystemConnection = connection };
+            var team = new Team { Name = $"Team {Guid.NewGuid():N}", StoredOn = connection };
             teamRepository.Add(team);
             teamRepository.Save().GetAwaiter().GetResult();
 

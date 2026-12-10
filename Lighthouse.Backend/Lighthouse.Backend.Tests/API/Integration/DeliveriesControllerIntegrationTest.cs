@@ -536,7 +536,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var team = new Team
             {
                 Name = "Test Team",
-                WorkTrackingSystemConnection =  workTrackingSystemConnection
+                StoredOn =  workTrackingSystemConnection
             };
             
             var teamRepository = ServiceProvider.GetService<IRepository<Team>>();
@@ -547,7 +547,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var portfolio = new Portfolio
             {
                 Name = "Test Portfolio",
-                WorkTrackingSystemConnection =  workTrackingSystemConnection,
+                StoredOn =  workTrackingSystemConnection,
             };
             
             Feature[] heldFeatures = [new Feature(team, 12){ Name = "Feature", Order = "12" }];
@@ -573,7 +573,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var otherPortfolio = new Portfolio
             {
                 Name = "Other Portfolio",
-                WorkTrackingSystemConnection = portfolio.WorkTrackingSystemConnection,
+                StoredOn = portfolio.WorkTrackingSystemConnection,
             };
             feature.IsHeldBy(otherPortfolio);
 

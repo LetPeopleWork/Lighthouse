@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                     var portfolio = new Portfolio
                     {
                         Name = "Portfolio",
-                        WorkTrackingSystemConnection = connection,
+                        StoredOn = connection,
                         DoingStates = ["Analysis", "Review", "Waiting"],
                         StateMappings = [new StateMapping { Name = "Review", States = ["Code Review", "Testing"] }],
                     };
@@ -114,7 +114,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             => new()
             {
                 Name = name,
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DoneItemsCutoffDays = 180,
                 DoingStates = ["Analysis", "Review", "Waiting"],
                 StateMappings = [new StateMapping { Name = "Review", States = ["Code Review", "Testing"] }],

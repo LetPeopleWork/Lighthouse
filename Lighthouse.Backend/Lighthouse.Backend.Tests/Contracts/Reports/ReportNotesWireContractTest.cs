@@ -189,14 +189,14 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
             ReportOwner owner;
             if (ownerKind == "team")
             {
-                var team = new Team { Name = "Lightspeed", WorkTrackingSystemConnection = connection, DataRetrievalValue = "project = LIGHTSPEED" };
+                var team = new Team { Name = "Lightspeed", StoredOn = connection, DataRetrievalValue = "project = LIGHTSPEED" };
                 context.Teams.Add(team);
                 context.SaveChanges();
                 owner = ReportOwner.Team(team.Id);
             }
             else
             {
-                var portfolio = new Portfolio { Name = "Apollo", WorkTrackingSystemConnection = connection, DataRetrievalValue = "project = APOLLO" };
+                var portfolio = new Portfolio { Name = "Apollo", StoredOn = connection, DataRetrievalValue = "project = APOLLO" };
                 context.Portfolios.Add(portfolio);
                 context.SaveChanges();
                 owner = ReportOwner.Portfolio(portfolio.Id);

@@ -118,11 +118,11 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         private async Task SeedTwoPortfoliosSharingATeam()
         {
             using var context = AContext();
-            var team = new Team { Name = "Atlas", WorkTrackingSystemConnection = AConnection("Atlas") };
+            var team = new Team { Name = "Atlas", StoredOn = AConnection("Atlas") };
             context.Teams.Add(team);
             await context.SaveChangesAsync();
-            var platform = new Portfolio { Name = "Platform", WorkTrackingSystemConnection = AConnection("Platform") };
-            var payments = new Portfolio { Name = "Payments", WorkTrackingSystemConnection = AConnection("Payments") };
+            var platform = new Portfolio { Name = "Platform", StoredOn = AConnection("Platform") };
+            var payments = new Portfolio { Name = "Payments", StoredOn = AConnection("Payments") };
 
             var checkout = new Feature([new FeatureDependencyReference(0, "SEARCH-1", DependencySource.TrackerLink)])
             {

@@ -136,7 +136,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.PercentilesOverTime
             var team = new Team
             {
                 Name = $"Team {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DoneItemsCutoffDays = 0,
                 DataRetrievalValue = "project = TEST",
                 WorkItemTypes = ["Story", "Bug"],
@@ -168,7 +168,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.PercentilesOverTime
             var portfolio = new Portfolio
             {
                 Name = $"Portfolio {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DoneItemsCutoffDays = 365,
                 DataRetrievalValue = "project = TEST",
                 WorkItemTypes = ["Epic"],

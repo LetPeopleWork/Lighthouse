@@ -94,7 +94,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers.McpInboundAuth
             var team = new Team
             {
                 Name = name,
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Name = "Connection",
                     WorkTrackingSystem = WorkTrackingSystems.Jira,

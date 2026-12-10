@@ -371,7 +371,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var provider = scope.ServiceProvider;
 
             var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
-            var team = new Team { Name = "Team Alpha", WorkTrackingSystemConnection = connection };
+            var team = new Team { Name = "Team Alpha", StoredOn = connection };
 
             var teamRepository = provider.GetRequiredService<IRepository<Team>>();
             teamRepository.Add(team);
@@ -383,7 +383,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             simulation.SimulationResults[20] = 1000;
             WhenForecast[] featureCompletion = [new WhenForecast(simulation, DateTime.UtcNow) { HasSufficientData = true, TeamId = team.Id }];
 
-            var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = connection };
+            var portfolio = new Portfolio { Name = "Test Portfolio", StoredOn = connection };
             feature.IsHeldBy(portfolio);
             provider.GetRequiredService<LighthouseAppContext>().Features.AddRange(feature);
 

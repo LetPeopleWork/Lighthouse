@@ -193,7 +193,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var team = new Team
             {
                 Name = "Payments",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DoneItemsCutoffDays = 365,
                 DataRetrievalValue = "project = TEST",
                 WorkItemTypes = ["Story"],
@@ -205,7 +205,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             context.Teams.Add(team);
             await context.SaveChangesAsync();
 
-            var portfolio = new Portfolio { Name = "Platform Modernisation", WorkTrackingSystemConnection = connection };
+            var portfolio = new Portfolio { Name = "Platform Modernisation", StoredOn = connection };
             Feature[] heldFeatures = [new Feature(team, 5) { Name = "Billing Migration", ReferenceId = "PAY-1", Order = "10" }];
             foreach (var held in heldFeatures)
             {

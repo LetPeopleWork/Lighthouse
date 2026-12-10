@@ -1709,7 +1709,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetBlockedCountHistory_TeamExists_ReturnsSnapshots()
         {
-            var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
+            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             var snapshots = new List<BlockedCountSnapshot>
             {
@@ -1763,7 +1763,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetBlockedCountHistory_SameStartAndEndDate_ReturnsOk()
         {
-            var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
+            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             var sameDate = new DateTime(2026, 7, 1);
             blockedCountSnapshotRepositoryMock
@@ -1779,7 +1779,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetBlockedCountHistory_NoSnapshots_ReturnsEmptyArray()
         {
-            var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
+            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             blockedCountSnapshotRepositoryMock
                 .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
@@ -1799,7 +1799,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetBlockedCountHistory_MissingDaysBetweenSnapshots_CarriesForwardLastKnownCount()
         {
             // Bug 5522: Fri=3, Mon=5 recorded; Sat/Sun (Lighthouse offline) must carry Friday's count.
-            var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
+            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             var snapshots = new List<BlockedCountSnapshot>
             {
@@ -1835,7 +1835,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             // Bug 5522: the day before the window is the seed boundary — the last snapshot at or before
             // start-1 (here 2026-07-01) carries forward into the gap at the start of the range.
-            var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
+            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             var inRangeSnapshots = new List<BlockedCountSnapshot>
             {
@@ -1873,7 +1873,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             // Bug 5522: never fabricate values ahead of the first-ever snapshot — days preceding all
             // records emit nothing (honest forward-only empty-state semantics preserved).
-            var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
+            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             var snapshots = new List<BlockedCountSnapshot>
             {
@@ -1904,7 +1904,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetBlockedCountHistory_SnapshotOnStartDay_CarriesForwardThroughEndDayInclusive()
         {
             // Bug 5522 off-by-one pin: a snapshot exactly on start carries forward THROUGH end inclusive.
-            var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
+            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             var snapshots = new List<BlockedCountSnapshot>
             {
@@ -1935,7 +1935,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             // Bug 5522 off-by-one pin: a snapshot exactly on end is included; without a pre-start seed
             // nothing is fabricated backwards, so the series holds that single day.
-            var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
+            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             var snapshots = new List<BlockedCountSnapshot>
             {
@@ -1962,7 +1962,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetBlockedItemsAtDate_ReconstructedCountDivergesFromSnapshot_LogsCaptureGapWarning()
         {
-            var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
+            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var pastDate = TestToday.AmbientAsUtcMidnight.AddDays(-30);
@@ -2004,7 +2004,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetBlockedItemsAtDate_LatestDate_ReturnsLiveBlockedEligibleItemsFilteredByIsBlocked()
         {
-            var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
+            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var liveBlocked = new WorkItem { Id = 10, ReferenceId = "LIVE-10", TeamId = 1 };
@@ -2031,7 +2031,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetBlockedItemsAtDate_PastDate_ReturnsIntervalReconstructedItems()
         {
-            var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
+            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var pastDate = TestToday.AmbientAsUtcMidnight.AddDays(-30);
@@ -2057,7 +2057,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetBlockedItemsAtDate_ReconstructedCountMatchesSnapshot_DoesNotWarn()
         {
-            var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
+            var team = new Team { Id = 1, Name = "Test", StoredOn = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var pastDate = TestToday.AmbientAsUtcMidnight.AddDays(-30);

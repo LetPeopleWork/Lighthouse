@@ -150,7 +150,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var portfolio = new Portfolio
             {
                 Name = $"Portfolio {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 StateMappings = [new StateMapping { Name = mappedState, States = [rawState] }],
             };
             portfolio.WorkItemTypes.Add("Feature");

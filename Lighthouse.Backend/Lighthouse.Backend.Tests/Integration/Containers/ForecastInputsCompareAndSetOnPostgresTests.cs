@@ -104,7 +104,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var portfolio = new Portfolio
             {
                 Name = "Payments Platform",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Payments Platform Connection", WorkTrackingSystem = WorkTrackingSystems.Jira, AuthenticationMethodKey = "pat" },
+                StoredOn = new WorkTrackingSystemConnection { Name = "Payments Platform Connection", WorkTrackingSystem = WorkTrackingSystems.Jira, AuthenticationMethodKey = "pat" },
             };
             context.Portfolios.Add(portfolio);
             await context.SaveChangesAsync();

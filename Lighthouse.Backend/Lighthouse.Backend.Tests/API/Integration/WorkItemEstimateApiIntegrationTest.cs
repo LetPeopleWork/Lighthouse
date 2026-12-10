@@ -426,14 +426,14 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var estimatedTeam = new Team
             {
                 Name = "Team Zenith",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DoneItemsCutoffDays = 0,
                 BlockedRuleSetJson = BlockedRuleSetMatching("workitem.tags"),
             }.OwningEstimationUnit(StoryPoints);
             var plainTeam = new Team
             {
                 Name = "Team Pulsar",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DoneItemsCutoffDays = 0,
             };
 
@@ -464,13 +464,13 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var estimatedPortfolio = new Portfolio
             {
                 Name = "Ocean Explorer",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 BlockedRuleSetJson = BlockedRuleSetMatching("feature.tags"),
             }.OwningEstimation(new EstimationBundle(fieldId, null, true, ["S", "M", "L"]));
             var plainPortfolio = new Portfolio
             {
                 Name = "Orion",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
             };
 
             var portfolioRepository = serviceProvider.GetRequiredService<IRepository<Portfolio>>();

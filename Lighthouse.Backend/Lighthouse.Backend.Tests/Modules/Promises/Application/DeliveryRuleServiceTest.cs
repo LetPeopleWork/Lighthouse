@@ -627,7 +627,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             return new Portfolio
             {
                 Name = "Test Portfolio",
-                WorkTrackingSystemConnection = connection
+                StoredOn = connection
             };
         }
 
@@ -641,7 +641,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             return new Portfolio
             {
                 Name = "Test Portfolio",
-                WorkTrackingSystemConnection = connection
+                StoredOn = connection
             };
         }
 

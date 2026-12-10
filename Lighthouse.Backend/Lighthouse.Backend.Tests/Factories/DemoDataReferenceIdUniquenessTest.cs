@@ -20,7 +20,7 @@ namespace Lighthouse.Backend.Tests.Factories
         {
             var subject = CreateSubject();
             var team = subject.CreateDemoTeam(teamName);
-            team.WorkTrackingSystemConnection = subject.CreateDemoWorkTrackingSystemConnection();
+            team.StoredOn = subject.CreateDemoWorkTrackingSystemConnection();
 
             var items = await CreateConnector().GetWorkItemsForTeam(team, CancellationToken.None);
 
@@ -32,7 +32,7 @@ namespace Lighthouse.Backend.Tests.Factories
         {
             var subject = CreateSubject();
             var portfolio = subject.CreateDemoProject(portfolioName);
-            portfolio.WorkTrackingSystemConnection = subject.CreateDemoWorkTrackingSystemConnection();
+            portfolio.StoredOn = subject.CreateDemoWorkTrackingSystemConnection();
 
             var features = await CreateConnector().GetFeaturesForPortfolio(portfolio, CancellationToken.None);
 

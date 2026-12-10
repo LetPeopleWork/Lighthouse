@@ -316,7 +316,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             {
                 Name = "Demo Team",
                 DataRetrievalValue = "Demo",
-                WorkTrackingSystemConnection = ALinearConnection(storedApiKey),
+                StoredOn = ALinearConnection(storedApiKey),
             };
 
             team.WorkItemTypes.Clear();
@@ -335,7 +335,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var portfolio = new Portfolio
             {
                 Name = "Demo Portfolio",
-                WorkTrackingSystemConnection = ALinearConnection(),
+                StoredOn = ALinearConnection(),
             };
 
             portfolio.WorkItemTypes.Clear();

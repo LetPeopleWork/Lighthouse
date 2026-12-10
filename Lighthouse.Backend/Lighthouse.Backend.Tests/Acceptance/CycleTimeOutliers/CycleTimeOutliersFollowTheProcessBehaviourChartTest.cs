@@ -149,7 +149,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.CycleTimeOutliers
             var team = new Team
             {
                 Name = "Ocean Explorer",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Name = "Ocean Explorer tracker",
                     WorkTrackingSystem = WorkTrackingSystems.AzureDevOps,

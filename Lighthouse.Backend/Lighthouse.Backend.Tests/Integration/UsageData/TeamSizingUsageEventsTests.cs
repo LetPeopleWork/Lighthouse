@@ -249,7 +249,7 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
             var team = new Team
             {
                 Name = "Team Gravity",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Name = "Gravity's tracker",
                     WorkTrackingSystem = WorkTrackingSystems.Jira,

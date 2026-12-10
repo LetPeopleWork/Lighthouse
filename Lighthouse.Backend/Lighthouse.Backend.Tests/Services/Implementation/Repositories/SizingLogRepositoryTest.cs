@@ -23,8 +23,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         public void SeedTeams()
         {
             var connection = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.Jira, Name = "Connection" };
-            var team = new Team { Name = "Gravity", WorkTrackingSystemConnection = connection };
-            var otherTeam = new Team { Name = "Ocean", WorkTrackingSystemConnection = connection };
+            var team = new Team { Name = "Gravity", StoredOn = connection };
+            var otherTeam = new Team { Name = "Ocean", StoredOn = connection };
             DatabaseContext.Teams.AddRange(team, otherTeam);
             DatabaseContext.SaveChanges();
 

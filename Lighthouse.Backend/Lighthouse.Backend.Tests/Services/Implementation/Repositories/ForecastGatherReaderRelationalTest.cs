@@ -173,13 +173,13 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         private async Task Seed()
         {
             using var context = AContext();
-            var atlas = new Team { Name = "Atlas", WorkTrackingSystemConnection = AConnection("Atlas") };
-            var borealis = new Team { Name = "Borealis", WorkTrackingSystemConnection = AConnection("Borealis") };
+            var atlas = new Team { Name = "Atlas", StoredOn = AConnection("Atlas") };
+            var borealis = new Team { Name = "Borealis", StoredOn = AConnection("Borealis") };
             context.Teams.AddRange(atlas, borealis);
             await context.SaveChangesAsync();
-            var platform = new Portfolio { Name = "Platform", WorkTrackingSystemConnection = AConnection("Platform") };
-            var payments = new Portfolio { Name = "Payments", WorkTrackingSystemConnection = AConnection("Payments") };
-            var lonely = new Portfolio { Name = "Lonely", WorkTrackingSystemConnection = AConnection("Lonely") };
+            var platform = new Portfolio { Name = "Platform", StoredOn = AConnection("Platform") };
+            var payments = new Portfolio { Name = "Payments", StoredOn = AConnection("Payments") };
+            var lonely = new Portfolio { Name = "Lonely", StoredOn = AConnection("Lonely") };
 
             var checkout = new Feature([new FeatureDependencyReference(0, "SEARCH-1", DependencySource.TrackerLink)])
             {

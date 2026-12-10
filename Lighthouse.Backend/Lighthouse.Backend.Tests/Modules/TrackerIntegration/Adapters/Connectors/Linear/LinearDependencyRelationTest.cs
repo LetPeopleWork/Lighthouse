@@ -213,7 +213,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var portfolio = new Portfolio
             {
                 Name = "Demo Portfolio",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 StateMappings =
                 [
                     new StateMapping { Name = "In Progress", States = ["Active"] },

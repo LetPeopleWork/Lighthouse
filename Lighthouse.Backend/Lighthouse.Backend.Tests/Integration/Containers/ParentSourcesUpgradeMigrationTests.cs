@@ -139,15 +139,15 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var field = connection.AdditionalFieldDefinitions[0].Id;
             connection.ParentOverrideForTeams = field;
 
-            var teamOwningAField = new Team { Name = "Owns a field", WorkTrackingSystemConnection = connection, DoneItemsCutoffDays = 180 };
+            var teamOwningAField = new Team { Name = "Owns a field", StoredOn = connection, DoneItemsCutoffDays = 180 };
             teamOwningAField.OwnParentOverride(field);
-            var teamOwningNone = new Team { Name = "Owns none", WorkTrackingSystemConnection = connection, DoneItemsCutoffDays = 180 };
+            var teamOwningNone = new Team { Name = "Owns none", StoredOn = connection, DoneItemsCutoffDays = 180 };
             teamOwningNone.OwnParentOverride(null);
-            var teamFollowing = new Team { Name = "Follows", WorkTrackingSystemConnection = connection, DoneItemsCutoffDays = 180 };
+            var teamFollowing = new Team { Name = "Follows", StoredOn = connection, DoneItemsCutoffDays = 180 };
             teamFollowing.FollowParentOverrideDefault();
-            var portfolioOwningAField = new Portfolio { Name = "Owns a field", WorkTrackingSystemConnection = connection };
+            var portfolioOwningAField = new Portfolio { Name = "Owns a field", StoredOn = connection };
             portfolioOwningAField.OwnParentOverride(field);
-            var portfolioFollowing = new Portfolio { Name = "Follows", WorkTrackingSystemConnection = connection };
+            var portfolioFollowing = new Portfolio { Name = "Follows", StoredOn = connection };
             portfolioFollowing.FollowParentOverrideDefault();
 
             context.AddRange(teamOwningAField, teamOwningNone, teamFollowing, portfolioOwningAField, portfolioFollowing);

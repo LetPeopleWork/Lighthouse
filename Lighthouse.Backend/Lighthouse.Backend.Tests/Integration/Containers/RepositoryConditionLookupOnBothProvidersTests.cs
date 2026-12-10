@@ -231,7 +231,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         private static async Task<WorkItemsWithBlockedTransitions> SeedBlockedTransitions(LighthouseAppContext context)
         {
             var enteredAt = new DateTime(2026, 11, 20, 9, 0, 0, DateTimeKind.Utc);
-            var dispatch = new Team { Name = "Dispatch", WorkTrackingSystemConnection = AConnection("Dispatch") };
+            var dispatch = new Team { Name = "Dispatch", StoredOn = AConnection("Dispatch") };
             var workItems = Enumerable.Range(1, 5)
                 .Select(number => new WorkItem { ReferenceId = $"DISPATCH-{number}", Name = $"Dispatch item {number}", Order = number.ToString(), Team = dispatch })
                 .ToList();
@@ -252,13 +252,13 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private static void SeedFeatures(LighthouseAppContext context)
         {
-            var atlas = new Team { Name = "Atlas", WorkTrackingSystemConnection = AConnection("Atlas") };
-            var borealis = new Team { Name = "Borealis", WorkTrackingSystemConnection = AConnection("Borealis") };
+            var atlas = new Team { Name = "Atlas", StoredOn = AConnection("Atlas") };
+            var borealis = new Team { Name = "Borealis", StoredOn = AConnection("Borealis") };
             context.Teams.AddRange(atlas, borealis);
             context.SaveChanges();
 
-            var platform = new Portfolio { Name = "Platform", WorkTrackingSystemConnection = AConnection("Platform") };
-            var payments = new Portfolio { Name = "Payments", WorkTrackingSystemConnection = AConnection("Payments") };
+            var platform = new Portfolio { Name = "Platform", StoredOn = AConnection("Platform") };
+            var payments = new Portfolio { Name = "Payments", StoredOn = AConnection("Payments") };
 
             var checkout = new Feature { Name = "Checkout", ReferenceId = "CHECKOUT-1", Order = "1" };
             checkout.FeatureWork.Add(new FeatureWork(atlas, 3, 3, checkout));

@@ -139,7 +139,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             var team = new Team
             {
                 Name = name,
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Name = $"Connection {Guid.NewGuid():N}",
                     WorkTrackingSystem = WorkTrackingSystems.Jira,

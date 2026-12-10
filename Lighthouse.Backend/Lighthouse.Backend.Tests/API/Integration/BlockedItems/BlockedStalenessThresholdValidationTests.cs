@@ -232,13 +232,13 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             var team = new Team
             {
                 Name = $"Team {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
             };
 
             var portfolio = new Portfolio
             {
                 Name = $"Portfolio {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
             };
 
             var teamRepository = sp.GetRequiredService<IRepository<Team>>();

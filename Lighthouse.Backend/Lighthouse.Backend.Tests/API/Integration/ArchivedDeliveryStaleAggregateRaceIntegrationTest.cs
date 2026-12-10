@@ -390,7 +390,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var provider = scope.ServiceProvider;
 
             var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
-            var team = new Team { Name = "Team Alpha", WorkTrackingSystemConnection = connection };
+            var team = new Team { Name = "Team Alpha", StoredOn = connection };
 
             var teamRepository = provider.GetRequiredService<IRepository<Team>>();
             teamRepository.Add(team);
@@ -399,7 +399,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var checkout = new Feature([(team, 3, 10)]) { Name = "Checkout", Order = "11", Type = MatchedType };
             var payments = new Feature([(team, 4, 12)]) { Name = "Payments", Order = "12", Type = MatchedType };
 
-            var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = connection };
+            var portfolio = new Portfolio { Name = "Test Portfolio", StoredOn = connection };
             checkout.IsHeldBy(portfolio);
             payments.IsHeldBy(portfolio);
             provider.GetRequiredService<LighthouseAppContext>().Features.AddRange(checkout, payments);

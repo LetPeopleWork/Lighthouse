@@ -170,7 +170,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         {
             var workTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
 
-            var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = workTrackingSystemConnection };
+            var portfolio = new Portfolio { Name = "Test Portfolio", StoredOn = workTrackingSystemConnection };
             var portfolioRepository = ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
             portfolioRepository.Add(portfolio);
             await portfolioRepository.Save();

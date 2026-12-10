@@ -275,7 +275,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
             foreach (var forecast in forecasts)
             {
-                var team = new Team { Name = $"Delivery Team {Guid.NewGuid():N}", WorkTrackingSystemConnection = connection };
+                var team = new Team { Name = $"Delivery Team {Guid.NewGuid():N}", StoredOn = connection };
                 teamRepository.Add(team);
                 await teamRepository.Save();
 
@@ -287,7 +287,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 features.Add(feature);
             }
 
-            var portfolio = new Portfolio { Name = $"Test Portfolio {Guid.NewGuid():N}", WorkTrackingSystemConnection = connection };
+            var portfolio = new Portfolio { Name = $"Test Portfolio {Guid.NewGuid():N}", StoredOn = connection };
             foreach (var held in features)
             {
                 held.IsHeldBy(portfolio);

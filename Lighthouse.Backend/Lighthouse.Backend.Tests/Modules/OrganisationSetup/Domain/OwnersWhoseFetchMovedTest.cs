@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain
             var connection = new WorkTrackingSystemConnection { Id = 12, Name = "Jira DC – Payments", ParentOverrideForTeams = CausedBy };
             connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = CausedBy, DisplayName = "Caused by", Reference = "customfield_10500" });
             connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = ParentLink, DisplayName = "Parent Link", Reference = "customfield_10014" });
-            var team = new Team { Id = TheTeam, Name = "Fraud Signals", WorkTrackingSystemConnectionId = connection.Id, WorkTrackingSystemConnection = connection };
+            var team = new Team { Id = TheTeam, Name = "Fraud Signals", WorkTrackingSystemConnectionId = connection.Id, StoredOn = connection };
             if (parentOverride == ItsParentOverride.Own)
             {
                 team.OwningParentOverride(CausedBy);

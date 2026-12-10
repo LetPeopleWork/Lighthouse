@@ -483,7 +483,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             {
                 Id = 1,
                 Name = "Team No Connection",
-                WorkTrackingSystemConnection = null!,
+                StoredOn = null!,
             };
 
             var subject = CreateSubject();
@@ -498,7 +498,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             {
                 Id = 1,
                 Name = "Portfolio No Connection",
-                WorkTrackingSystemConnection = null!,
+                StoredOn = null!,
             };
 
             var subject = CreateSubject();
@@ -513,7 +513,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             {
                 Id = 1,
                 Name = "Portfolio No Connection",
-                WorkTrackingSystemConnection = null!,
+                StoredOn = null!,
             };
 
             var subject = CreateSubject();
@@ -970,7 +970,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             {
                 Id = 1,
                 Name = "Test Team",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Id = 10,
                     Name = "Test Connection",
@@ -985,7 +985,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             {
                 Id = 1,
                 Name = "Test Portfolio",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Id = 20,
                     Name = "Test Connection",

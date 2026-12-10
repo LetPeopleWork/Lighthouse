@@ -254,7 +254,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         {
             // A portfolio's rules name feature fields; validating them against the work item field
             // list would reject every rule a portfolio can express.
-            var portfolio = new Portfolio { WorkTrackingSystemConnection = new WorkTrackingSystemConnection() };
+            var portfolio = new Portfolio { StoredOn = new WorkTrackingSystemConnection() };
             var ruleSet = new WorkItemRuleSet
             {
                 Conditions = [new WorkItemRuleCondition { FieldKey = "feature.state", Operator = "equals", Value = "On Hold" }],
@@ -266,7 +266,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         [Test]
         public void ValidateRuleSet_TeamRule_IsCheckedAgainstTheWorkItemFields()
         {
-            var team = new Team { WorkTrackingSystemConnection = new WorkTrackingSystemConnection() };
+            var team = new Team { StoredOn = new WorkTrackingSystemConnection() };
             var ruleSet = new WorkItemRuleSet
             {
                 Conditions = [new WorkItemRuleCondition { FieldKey = "feature.state", Operator = "equals", Value = "On Hold" }],
@@ -286,7 +286,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             return new Team
             {
                 BlockedRuleSetJson = blockedRuleSetJson,
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
             };
         }
 

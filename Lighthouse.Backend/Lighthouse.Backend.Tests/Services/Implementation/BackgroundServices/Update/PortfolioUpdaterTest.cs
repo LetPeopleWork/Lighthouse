@@ -1205,7 +1205,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             team.WorkItemTypes.Add("User Story");
 
             var workTrackingConnection = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.Jira };
-            team.WorkTrackingSystemConnection = workTrackingConnection;
+            team.StoredOn = workTrackingConnection;
 
             return team;
         }
@@ -1232,7 +1232,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             portfolio.WorkItemTypes.Add("Feature");
 
             var workTrackingConnection = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.Jira };
-            portfolio.WorkTrackingSystemConnection = workTrackingConnection;
+            portfolio.StoredOn = workTrackingConnection;
 
             portfolio.UpdateTime = lastUpdateTime;
 

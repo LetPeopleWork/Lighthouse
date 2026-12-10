@@ -43,9 +43,9 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             await context.Database.EnsureCreatedAsync();
 
             var connection = new WorkTrackingSystemConnection { Name = "Jira", WorkTrackingSystem = WorkTrackingSystems.Jira };
-            var team = new Team { Name = "Payments", WorkTrackingSystemConnection = connection };
-            var otherTeam = new Team { Name = "Checkout", WorkTrackingSystemConnection = connection };
-            var portfolio = new Portfolio { Name = "Launch", WorkTrackingSystemConnection = connection };
+            var team = new Team { Name = "Payments", StoredOn = connection };
+            var otherTeam = new Team { Name = "Checkout", StoredOn = connection };
+            var portfolio = new Portfolio { Name = "Launch", StoredOn = connection };
             context.AddRange(team, otherTeam, portfolio);
             await context.SaveChangesAsync();
 

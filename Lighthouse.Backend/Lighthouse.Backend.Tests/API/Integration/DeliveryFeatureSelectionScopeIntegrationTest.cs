@@ -283,7 +283,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var provider = scope.ServiceProvider;
 
             var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
-            var team = new Team { Name = "Team Alpha", WorkTrackingSystemConnection = connection };
+            var team = new Team { Name = "Team Alpha", StoredOn = connection };
 
             var teamRepository = provider.GetRequiredService<IRepository<Team>>();
             teamRepository.Add(team);
@@ -293,12 +293,12 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var foreignFeature = ForecastableFeature(team, "Payroll", "FTR-2");
             var sharedFeature = ForecastableFeature(team, "Single Sign-On", "FTR-3");
 
-            var ownPortfolio = new Portfolio { Name = "Own Portfolio", WorkTrackingSystemConnection = connection };
+            var ownPortfolio = new Portfolio { Name = "Own Portfolio", StoredOn = connection };
             ownFeature.IsHeldBy(ownPortfolio);
             sharedFeature.IsHeldBy(ownPortfolio);
             provider.GetRequiredService<LighthouseAppContext>().Features.AddRange(ownFeature, sharedFeature);
 
-            var otherPortfolio = new Portfolio { Name = "Other Portfolio", WorkTrackingSystemConnection = connection };
+            var otherPortfolio = new Portfolio { Name = "Other Portfolio", StoredOn = connection };
             foreignFeature.IsHeldBy(otherPortfolio);
             sharedFeature.IsHeldBy(otherPortfolio);
             provider.GetRequiredService<LighthouseAppContext>().Features.AddRange(foreignFeature, sharedFeature);

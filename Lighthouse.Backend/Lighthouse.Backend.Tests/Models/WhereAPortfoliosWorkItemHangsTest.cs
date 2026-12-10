@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Tests.Models
         }
 
         private static Portfolio APortfolioOnAConnectionWhoseDefaultsName(int? teams, int? portfolios)
-            => new() { WorkTrackingSystemConnection = new WorkTrackingSystemConnection { ParentOverrideForTeams = teams, ParentOverrideForPortfolios = portfolios } };
+            => new() { StoredOn = new WorkTrackingSystemConnection { ParentOverrideForTeams = teams, ParentOverrideForPortfolios = portfolios } };
 
         /// <summary>Reads each entry of the Portfolio's effective list the way a connector does, then lets the first place with a parent win.</summary>
         private static string WhereTheItemHangs(Portfolio portfolio)

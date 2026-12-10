@@ -570,7 +570,7 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Id = PortfolioId,
                 Name = "Lighthouse",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Name = "Connection",
                     WorkTrackingSystem = system,

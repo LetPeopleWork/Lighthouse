@@ -16,7 +16,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var workTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
             workTrackingSystemConnection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "key", Value = "value" });
 
-            var team = new Team { Name = "Name", WorkTrackingSystemConnection = workTrackingSystemConnection };
+            var team = new Team { Name = "Name", StoredOn = workTrackingSystemConnection };
 
             subject.Add(team);
             await subject.Save();
@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var team = new Team
             {
                 Name = "Filtered Team",
-                WorkTrackingSystemConnection = workTrackingSystemConnection,
+                StoredOn = workTrackingSystemConnection,
                 ForecastFilterRuleSetJson = serializedRuleSet,
             };
 
@@ -61,7 +61,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var team = new Team
             {
                 Name = "Unfiltered Team",
-                WorkTrackingSystemConnection = workTrackingSystemConnection,
+                StoredOn = workTrackingSystemConnection,
                 ForecastFilterRuleSetJson = null,
             };
 
@@ -82,14 +82,14 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var subject = CreateSubject();
             var workTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
 
-            var team = new Team { Name = "Team To Delete", WorkTrackingSystemConnection = workTrackingSystemConnection };
+            var team = new Team { Name = "Team To Delete", StoredOn = workTrackingSystemConnection };
             subject.Add(team);
             await subject.Save();
 
             var portfolio = new Portfolio
             {
                 Name = "Portfolio",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "PortfolioConnection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps }
+                StoredOn = new WorkTrackingSystemConnection { Name = "PortfolioConnection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps }
             };
             Feature[] heldFeatures = [new Feature(team, 12) { Name = "Feature", Order = "12" }];
             foreach (var held in heldFeatures)

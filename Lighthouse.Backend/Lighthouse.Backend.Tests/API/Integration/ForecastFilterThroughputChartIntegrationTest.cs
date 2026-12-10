@@ -433,7 +433,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var team = new Team
             {
                 Name = $"Team {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 ForecastFilterRuleSetJson = ruleSet,
                 ProcessBehaviourChartBaselineStartDate = baselineStart,
                 ProcessBehaviourChartBaselineEndDate = baselineEnd,
@@ -477,7 +477,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var team = new Team
             {
                 Name = $"DenseTeam {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 ForecastFilterRuleSetJson = ruleSet,
                 ProcessBehaviourChartBaselineStartDate = denseBaselineStart,
                 ProcessBehaviourChartBaselineEndDate = denseBaselineEnd,

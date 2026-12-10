@@ -61,7 +61,7 @@ namespace Lighthouse.Backend.Tests.Models
         public void A_Team_that_followed_the_default_hangs_its_item_under_the_trackers_own_parent_once_the_default_is_cleared()
         {
             var connection = new WorkTrackingSystemConnection { ParentOverrideForTeams = TheConnectionsDefault };
-            var team = new Team { WorkTrackingSystemConnection = connection };
+            var team = new Team { StoredOn = connection };
             team.FollowParentOverrideDefault();
             var whileTheDefaultIsSet = WhereTheItemHangs(team);
 
@@ -75,7 +75,7 @@ namespace Lighthouse.Backend.Tests.Models
         }
 
         private static Team ATeamOnAConnectionWhoseDefaultNames(int? defaultField)
-            => new() { WorkTrackingSystemConnection = new WorkTrackingSystemConnection { ParentOverrideForTeams = defaultField } };
+            => new() { StoredOn = new WorkTrackingSystemConnection { ParentOverrideForTeams = defaultField } };
 
         /// <summary>Reads each entry of the Team's effective list the way a connector does, then lets the first place with a parent win.</summary>
         private static string WhereTheItemHangs(Team team)

@@ -324,7 +324,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             {
                 Name = "Test Team",
                 DataRetrievalValue = "LighthouseDemo",
-                WorkTrackingSystemConnection = connection
+                StoredOn = connection
             };
 
             team.WorkItemTypes.Clear();
@@ -352,7 +352,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             {
                 Name = "Integration Test Project",
                 DataRetrievalValue = string.Empty,
-                WorkTrackingSystemConnection = connection
+                StoredOn = connection
             };
 
             project.WorkItemTypes.Clear();

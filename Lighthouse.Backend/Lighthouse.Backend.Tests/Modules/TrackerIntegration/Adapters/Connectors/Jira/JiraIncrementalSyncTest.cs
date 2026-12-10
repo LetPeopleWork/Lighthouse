@@ -1435,7 +1435,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 Name = $"Portfolio {team.Id}",
                 DataRetrievalValue = "project = PROJ",
                 WorkTrackingSystemConnectionId = team.WorkTrackingSystemConnectionId,
-                WorkTrackingSystemConnection = team.WorkTrackingSystemConnection,
+                StoredOn = team.WorkTrackingSystemConnection,
             };
 
             portfolio.WorkItemTypes.Clear();

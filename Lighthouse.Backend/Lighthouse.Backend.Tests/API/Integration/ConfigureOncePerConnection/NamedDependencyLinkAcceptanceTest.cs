@@ -408,7 +408,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
                 Name = name,
                 DataRetrievalValue = TheAdoPortfoliosQuery,
                 WorkTrackingSystemConnectionId = connection.Id,
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
             };
 
             portfolio.WorkItemTypes.Clear();
@@ -475,7 +475,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
                 Name = name,
                 DataRetrievalValue = TheAdoPortfoliosQuery,
                 WorkTrackingSystemConnectionId = connection.Id,
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 WorkItemTypes = [AdoFeatureType],
                 ToDoStates = ["New"],
                 DoingStates = ["Active"],

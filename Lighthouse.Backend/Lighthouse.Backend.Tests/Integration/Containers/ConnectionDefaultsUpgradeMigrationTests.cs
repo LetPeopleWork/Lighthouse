@@ -242,12 +242,12 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         {
             if (setting is UpgradedSetting.TeamsParentOverrideField or UpgradedSetting.TeamsEstimation)
             {
-                var team = new Team { Name = name, WorkTrackingSystemConnection = connection, DoneItemsCutoffDays = 180 };
+                var team = new Team { Name = name, StoredOn = connection, DoneItemsCutoffDays = 180 };
                 SetTheValue(team, setting, value);
                 return team;
             }
 
-            var portfolio = new Portfolio { Name = name, WorkTrackingSystemConnection = connection };
+            var portfolio = new Portfolio { Name = name, StoredOn = connection };
             SetTheValue(portfolio, setting, value);
             return portfolio;
         }

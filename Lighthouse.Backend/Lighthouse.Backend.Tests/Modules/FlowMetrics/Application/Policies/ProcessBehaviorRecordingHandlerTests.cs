@@ -142,7 +142,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
                 Id = id,
                 Name = $"Test Team {id}",
                 ThroughputHistory = TeamThroughputHistoryDays,
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Name = "Connection",
                     WorkTrackingSystem = WorkTrackingSystems.Jira,
@@ -156,7 +156,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             {
                 Id = id,
                 Name = $"Test Portfolio {id}",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Name = "Connection",
                     WorkTrackingSystem = WorkTrackingSystems.Jira,

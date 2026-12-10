@@ -112,9 +112,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         public void An_owner_with_no_connection_still_has_a_fingerprint_and_it_is_stable()
         {
             var first = ATeamOn(WorkTrackingSystems.Jira);
-            first.WorkTrackingSystemConnection = null!;
+            first.StoredOn = null!;
             var second = ATeamOn(WorkTrackingSystems.Jira);
-            second.WorkTrackingSystemConnection = null!;
+            second.StoredOn = null!;
 
             var fingerprint = FetchFingerprint.For(first);
 
@@ -136,7 +136,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
                 DoingStates = ["In Progress"],
                 DoneStates = ["Done"],
                 WorkTrackingSystemConnectionId = 7,
-                WorkTrackingSystemConnection = AConnectionTo(tracker),
+                StoredOn = AConnectionTo(tracker),
             };
 
         private static Portfolio APortfolioOn(WorkTrackingSystems tracker)
@@ -150,7 +150,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
                 DoingStates = ["Implementing"],
                 DoneStates = ["Done"],
                 WorkTrackingSystemConnectionId = 7,
-                WorkTrackingSystemConnection = AConnectionTo(tracker),
+                StoredOn = AConnectionTo(tracker),
             };
 
         private static WorkTrackingSystemConnection AConnectionTo(WorkTrackingSystems tracker)

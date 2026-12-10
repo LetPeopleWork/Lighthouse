@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         [Test]
         public async Task TeamWithoutProjects_DeleteWorksAsync()
         {
-            var team = new Team { Name = "MyTeam", WorkTrackingSystemConnection = workTrackingSystemConnection };
+            var team = new Team { Name = "MyTeam", StoredOn = workTrackingSystemConnection };
 
             var teamRepository = ServiceProvider.GetService<IRepository<Team>>();
 
@@ -41,13 +41,13 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         [Test]
         public async Task TeamInProject_DeleteProjectThenCleanUp_DeletesFeaturesAndProjectAsync()
         {
-            var team = new Team { Name = "MyTeam", WorkTrackingSystemConnection = workTrackingSystemConnection };
+            var team = new Team { Name = "MyTeam", StoredOn = workTrackingSystemConnection };
 
             var teamRepository = ServiceProvider.GetService<IRepository<Team>>();
             teamRepository.Add(team);
             await teamRepository.Save();
 
-            var project = new Portfolio { Name = "MyProject", WorkTrackingSystemConnection = workTrackingSystemConnection };
+            var project = new Portfolio { Name = "MyProject", StoredOn = workTrackingSystemConnection };
 
             var projectRepository = ServiceProvider.GetService<IRepository<Portfolio>>();
             projectRepository.Add(project);            
@@ -85,13 +85,13 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         [Test]
         public async Task TeamInProject_DeleteProjectWithMilestonesThenCleanUp_DeletesFeaturesAndProjectAsync()
         {
-            var team = new Team { Name = "MyTeam", WorkTrackingSystemConnection = workTrackingSystemConnection };
+            var team = new Team { Name = "MyTeam", StoredOn = workTrackingSystemConnection };
 
             var teamRepository = ServiceProvider.GetService<IRepository<Team>>();
             teamRepository.Add(team);
             await teamRepository.Save();
 
-            var project = new Portfolio { Name = "MyProject", WorkTrackingSystemConnection = workTrackingSystemConnection, };
+            var project = new Portfolio { Name = "MyProject", StoredOn = workTrackingSystemConnection, };
 
 
             var projectRepository = ServiceProvider.GetService<IRepository<Portfolio>>();
@@ -133,15 +133,15 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         [Test]
         public async Task TeamsInProject_DeleteTeam_DeletesRemainingWorkOfTeamAsync()
         {
-            var team1 = new Team { Name = "MyTeam1", WorkTrackingSystemConnection = workTrackingSystemConnection };
-            var team2 = new Team { Name = "MyTeam2", WorkTrackingSystemConnection = workTrackingSystemConnection };
+            var team1 = new Team { Name = "MyTeam1", StoredOn = workTrackingSystemConnection };
+            var team2 = new Team { Name = "MyTeam2", StoredOn = workTrackingSystemConnection };
 
             var teamRepository = ServiceProvider.GetService<IRepository<Team>>();
             teamRepository.Add(team1);
             teamRepository.Add(team2);
             await teamRepository.Save();
 
-            var project = new Portfolio { Name = "MyProject", WorkTrackingSystemConnection = workTrackingSystemConnection };
+            var project = new Portfolio { Name = "MyProject", StoredOn = workTrackingSystemConnection };
 
             var projectRepository = ServiceProvider.GetService<IRepository<Portfolio>>();
             projectRepository.Add(project);
@@ -180,13 +180,13 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         [Test]
         public async Task TeamInProject_WithExistingForecasts_DeleteTeam_SucceedsAsync()
         {
-            var team = new Team { Name = "MyTeam", WorkTrackingSystemConnection = workTrackingSystemConnection };
+            var team = new Team { Name = "MyTeam", StoredOn = workTrackingSystemConnection };
 
             var teamRepository = ServiceProvider.GetService<IRepository<Team>>();
             teamRepository.Add(team);
             await teamRepository.Save();
 
-            var portfolio = new Portfolio { Name = "MyProject", WorkTrackingSystemConnection = workTrackingSystemConnection };
+            var portfolio = new Portfolio { Name = "MyProject", StoredOn = workTrackingSystemConnection };
             var projectRepository = ServiceProvider.GetService<IRepository<Portfolio>>();
             projectRepository.Add(portfolio);
             await projectRepository.Save();
@@ -234,13 +234,13 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             const int theDayThatTeamWouldHaveStarted = 2;
             const int theDayTheFeatureStarts = 9;
 
-            var team = new Team { Name = "MyTeam", WorkTrackingSystemConnection = workTrackingSystemConnection };
+            var team = new Team { Name = "MyTeam", StoredOn = workTrackingSystemConnection };
 
             var teamRepository = ServiceProvider.GetService<IRepository<Team>>();
             teamRepository.Add(team);
             await teamRepository.Save();
 
-            var portfolio = new Portfolio { Name = "MyProject", WorkTrackingSystemConnection = workTrackingSystemConnection };
+            var portfolio = new Portfolio { Name = "MyProject", StoredOn = workTrackingSystemConnection };
             var projectRepository = ServiceProvider.GetService<IRepository<Portfolio>>();
             projectRepository.Add(portfolio);
             await projectRepository.Save();

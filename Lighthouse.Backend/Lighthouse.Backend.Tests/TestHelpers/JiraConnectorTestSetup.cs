@@ -106,7 +106,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 Name = $"Portfolio {connection.Id}",
                 DataRetrievalValue = "project = PROJ",
                 WorkTrackingSystemConnectionId = connection.Id,
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
             };
 
             portfolio.WorkItemTypes.Clear();
@@ -133,7 +133,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 DataRetrievalValue = "project = PROJ",
                 DoneItemsCutoffDays = doneItemsCutoffDays,
                 WorkTrackingSystemConnectionId = connection.Id,
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
             };
 
             team.WorkItemTypes.Clear();

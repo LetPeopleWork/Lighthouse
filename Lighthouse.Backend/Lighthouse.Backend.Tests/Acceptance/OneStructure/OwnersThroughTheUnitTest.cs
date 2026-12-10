@@ -239,8 +239,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             using var scope = harness.NewScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             var connection = new WorkTrackingSystemConnection { Name = "letpeoplework.atlassian.net", WorkTrackingSystem = WorkTrackingSystems.Jira };
-            context.Teams.Add(new Team { Id = number, Name = "Payments Crew", WorkTrackingSystemConnection = connection, DataRetrievalValue = "project = PAY" });
-            context.Portfolios.Add(new Portfolio { Id = number, Name = "Checkout Revamp", WorkTrackingSystemConnection = connection, DataRetrievalValue = "project = PAY" });
+            context.Teams.Add(new Team { Id = number, Name = "Payments Crew", StoredOn = connection, DataRetrievalValue = "project = PAY" });
+            context.Portfolios.Add(new Portfolio { Id = number, Name = "Checkout Revamp", StoredOn = connection, DataRetrievalValue = "project = PAY" });
             context.Set<BlockedCountSnapshot>().Add(new BlockedCountSnapshot { OwnerId = number, OwnerType = OwnerType.Portfolio, RecordedAt = firstDay, BlockedCount = CheckoutRevampBlocked });
             context.Set<BlockedCountSnapshot>().Add(new BlockedCountSnapshot { OwnerId = number, OwnerType = OwnerType.Team, RecordedAt = firstDay.AddDays(30), BlockedCount = PaymentsCrewBlocked });
             context.SaveChanges();

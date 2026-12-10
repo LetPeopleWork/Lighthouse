@@ -190,7 +190,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             var workTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
             var project = new Portfolio { Name = "Project" };
-            project.WorkTrackingSystemConnection = workTrackingSystemConnection;
+            project.StoredOn = workTrackingSystemConnection;
             feature.Portfolios.Add(project);
 
             return feature;

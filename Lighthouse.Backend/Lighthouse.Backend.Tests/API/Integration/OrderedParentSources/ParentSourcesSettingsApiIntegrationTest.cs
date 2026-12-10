@@ -489,7 +489,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.OrderedParentSources
             var portfolio = new Portfolio
             {
                 Name = $"Portfolio {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = sp.GetRequiredService<IRepository<WorkTrackingSystemConnection>>().GetById(connectionId)!,
+                StoredOn = sp.GetRequiredService<IRepository<WorkTrackingSystemConnection>>().GetById(connectionId)!,
             };
             portfolio.OwnParentSources(ParentSources.Of(entries).List!);
 
@@ -517,7 +517,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.OrderedParentSources
                 connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { DisplayName = $"Field {number}", Reference = $"customfield_1050{number}" });
             }
 
-            var team = new Team { Name = $"Team {Guid.NewGuid():N}", WorkTrackingSystemConnection = connection };
+            var team = new Team { Name = $"Team {Guid.NewGuid():N}", StoredOn = connection };
 
             var teamRepository = sp.GetRequiredService<IRepository<Team>>();
             teamRepository.Add(team);

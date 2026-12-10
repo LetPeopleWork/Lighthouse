@@ -86,7 +86,7 @@ namespace Lighthouse.Backend.Tests.Contracts
             var portfolio = new Portfolio
             {
                 Name = "Ocean Explorer roadmap",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Name = "Ocean Explorer roadmap tracker",
                     WorkTrackingSystem = WorkTrackingSystems.AzureDevOps,
@@ -147,7 +147,7 @@ namespace Lighthouse.Backend.Tests.Contracts
             var team = new Team
             {
                 Name = "Ocean Explorer",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Name = "Ocean Explorer tracker",
                     WorkTrackingSystem = WorkTrackingSystems.AzureDevOps,

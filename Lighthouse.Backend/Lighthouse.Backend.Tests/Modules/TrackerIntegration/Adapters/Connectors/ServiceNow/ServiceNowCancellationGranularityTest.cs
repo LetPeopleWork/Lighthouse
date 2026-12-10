@@ -106,7 +106,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             {
                 Name = "Demo Team",
                 DataRetrievalValue = "active=true",
-                WorkTrackingSystemConnection = AServiceNowConnection(),
+                StoredOn = AServiceNowConnection(),
             };
 
             team.WorkItemTypes.Clear();

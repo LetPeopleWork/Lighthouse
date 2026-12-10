@@ -125,7 +125,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             teamRepo.Add(new Team
             {
                 Name = "Baseline Team",
-                WorkTrackingSystemConnection = workTrackingSystemConnection
+                StoredOn = workTrackingSystemConnection
             });
             await teamRepo.Save();
 
@@ -134,7 +134,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 var portfolio = new Portfolio
                 {
                     Name = $"Project {i + 1}",
-                    WorkTrackingSystemConnection = workTrackingSystemConnection
+                    StoredOn = workTrackingSystemConnection
                 };
                 portfolioRepo.Add(portfolio);
             }

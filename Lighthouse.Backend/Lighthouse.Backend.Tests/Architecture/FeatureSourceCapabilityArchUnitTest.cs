@@ -173,7 +173,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             {
                 Id = 3,
                 Name = "Service desk improvements",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Id = 4, Name = "A ServiceNow connection", WorkTrackingSystem = WorkTrackingSystems.ServiceNow },
+                StoredOn = new WorkTrackingSystemConnection { Id = 4, Name = "A ServiceNow connection", WorkTrackingSystem = WorkTrackingSystems.ServiceNow },
                 UpdateTime = lastRefresh,
             };
 

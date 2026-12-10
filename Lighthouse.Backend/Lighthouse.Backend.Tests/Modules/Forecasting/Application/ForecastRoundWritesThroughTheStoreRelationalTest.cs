@@ -157,10 +157,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             using var scope = harness.NewScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
 
-            var team = new Team { Name = "Atlas", WorkTrackingSystemConnection = AConnection("Atlas") };
+            var team = new Team { Name = "Atlas", StoredOn = AConnection("Atlas") };
             context.Teams.Add(team);
             await context.SaveChangesAsync();
-            var portfolio = new Portfolio { Name = "Payments", WorkTrackingSystemConnection = AConnection("Payments") };
+            var portfolio = new Portfolio { Name = "Payments", StoredOn = AConnection("Payments") };
 
             var checkout = AFeature("Checkout", "CHECKOUT-1", "1", team, remaining: 4);
             var refunds = AFeature("Refunds", "REFUNDS-1", "2", team, remaining: 6);

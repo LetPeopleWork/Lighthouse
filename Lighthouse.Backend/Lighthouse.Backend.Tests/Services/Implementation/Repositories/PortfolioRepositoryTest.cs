@@ -32,9 +32,9 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             workTrackingSystemConnection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "Key", Value = "Value" });
 
 
-            var project = new Portfolio { Name = "Name", WorkTrackingSystemConnection = workTrackingSystemConnection };
+            var project = new Portfolio { Name = "Name", StoredOn = workTrackingSystemConnection };
 
-            var team = new Team { Name = "Team1", WorkTrackingSystemConnection = workTrackingSystemConnection };
+            var team = new Team { Name = "Team1", StoredOn = workTrackingSystemConnection };
 
             DatabaseContext.Teams.Add(team);
             await DatabaseContext.SaveChangesAsync();
@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             workTrackingSystemConnection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "Key", Value = "Value" });
 
-            var project = new Portfolio { Name = "Name", WorkTrackingSystemConnection = workTrackingSystemConnection };
+            var project = new Portfolio { Name = "Name", StoredOn = workTrackingSystemConnection };
             var feature = new Feature { Name = "MyFeature", Order = "12" };
 
             feature.IsHeldBy(project);
@@ -115,7 +115,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             workTrackingSystemConnection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "Key", Value = "Value" });
 
-            var project = new Portfolio { Name = "Name", WorkTrackingSystemConnection = workTrackingSystemConnection };
+            var project = new Portfolio { Name = "Name", StoredOn = workTrackingSystemConnection };
 
             project.OverrideRealChildCountStates.Add("New");
             project.OverrideRealChildCountStates.Add("AnalysisInProgress");
@@ -140,11 +140,11 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var subject = CreateSubject();
 
             var connection = CreateConnection();
-            var team = new Team { Name = "Team1", WorkTrackingSystemConnection = connection };
+            var team = new Team { Name = "Team1", StoredOn = connection };
             DatabaseContext.Teams.Add(team);
             await DatabaseContext.SaveChangesAsync();
 
-            var portfolio = new Portfolio { Name = "Portfolio", WorkTrackingSystemConnection = connection };
+            var portfolio = new Portfolio { Name = "Portfolio", StoredOn = connection };
             var feature = new Feature { Name = "Feature", Order = "12" };
             feature.FeatureWork.Add(new FeatureWork(team, 12, 37, feature));
             feature.IsHeldBy(portfolio);
@@ -167,11 +167,11 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var subject = CreateSubject();
 
             var connection = CreateConnection();
-            var team = new Team { Name = "Team1", WorkTrackingSystemConnection = connection };
+            var team = new Team { Name = "Team1", StoredOn = connection };
             DatabaseContext.Teams.Add(team);
             await DatabaseContext.SaveChangesAsync();
 
-            var portfolio = new Portfolio { Name = "Portfolio", WorkTrackingSystemConnection = connection };
+            var portfolio = new Portfolio { Name = "Portfolio", StoredOn = connection };
 
             foreach (var featureName in new[] { "First", "Second" })
             {
@@ -195,12 +195,12 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var subject = CreateSubject();
 
             var connection = CreateConnection();
-            var team = new Team { Name = "Team1", WorkTrackingSystemConnection = connection };
-            var otherTeam = new Team { Name = "Team2", WorkTrackingSystemConnection = connection };
+            var team = new Team { Name = "Team1", StoredOn = connection };
+            var otherTeam = new Team { Name = "Team2", StoredOn = connection };
             DatabaseContext.Teams.AddRange(team, otherTeam);
             await DatabaseContext.SaveChangesAsync();
 
-            var portfolio = new Portfolio { Name = "Portfolio", WorkTrackingSystemConnection = connection };
+            var portfolio = new Portfolio { Name = "Portfolio", StoredOn = connection };
             var feature = new Feature { Name = "Feature", Order = "12" };
             feature.FeatureWork.Add(new FeatureWork(team, 5, 10, feature));
             feature.FeatureWork.Add(new FeatureWork(otherTeam, 7, 10, feature));
@@ -221,12 +221,12 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var subject = CreateSubject();
 
             var connection = CreateConnection();
-            var team = new Team { Name = "Team1", WorkTrackingSystemConnection = connection };
-            var otherTeam = new Team { Name = "Team2", WorkTrackingSystemConnection = connection };
+            var team = new Team { Name = "Team1", StoredOn = connection };
+            var otherTeam = new Team { Name = "Team2", StoredOn = connection };
             DatabaseContext.Teams.AddRange(team, otherTeam);
             await DatabaseContext.SaveChangesAsync();
 
-            var portfolio = new Portfolio { Name = "Portfolio", WorkTrackingSystemConnection = connection };
+            var portfolio = new Portfolio { Name = "Portfolio", StoredOn = connection };
             var feature = new Feature { Name = "Feature", Order = "12" };
             feature.FeatureWork.Add(new FeatureWork(otherTeam, 12, 37, feature));
             feature.IsHeldBy(portfolio);
@@ -246,10 +246,10 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var subject = CreateSubject();
 
             var connection = CreateConnection();
-            var payments = new Team { Name = "Payments", WorkTrackingSystemConnection = connection };
-            var ledger = new Team { Name = "Ledger", WorkTrackingSystemConnection = connection };
-            var onboarding = new Team { Name = "Onboarding", WorkTrackingSystemConnection = connection };
-            var elsewhere = new Team { Name = "Elsewhere", WorkTrackingSystemConnection = connection };
+            var payments = new Team { Name = "Payments", StoredOn = connection };
+            var ledger = new Team { Name = "Ledger", StoredOn = connection };
+            var onboarding = new Team { Name = "Onboarding", StoredOn = connection };
+            var elsewhere = new Team { Name = "Elsewhere", StoredOn = connection };
             DatabaseContext.Teams.AddRange(payments, ledger, onboarding, elsewhere);
             await DatabaseContext.SaveChangesAsync();
 
@@ -270,7 +270,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
         private Portfolio APortfolioWorkedOnBy(string name, WorkTrackingSystemConnection connection, params Team[] teams)
         {
-            var portfolio = new Portfolio { Name = name, WorkTrackingSystemConnection = connection };
+            var portfolio = new Portfolio { Name = name, StoredOn = connection };
 
             foreach (var team in teams)
             {
@@ -305,11 +305,11 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             using var context = new LighthouseAppContext(options, new Mock<ICryptoService>().Object, Mock.Of<ILogger<LighthouseAppContext>>());
             context.Database.EnsureCreated();
-            var wanted = new Portfolio { Name = "Wanted", WorkTrackingSystemConnection = CreateConnection() };
+            var wanted = new Portfolio { Name = "Wanted", StoredOn = CreateConnection() };
             var held1 = new Feature { Name = "Held", Order = "1" };
             held1.IsHeldBy(wanted);
             context.Features.Add(held1);
-            context.Portfolios.AddRange(wanted, new Portfolio { Name = "Other", WorkTrackingSystemConnection = CreateConnection() });
+            context.Portfolios.AddRange(wanted, new Portfolio { Name = "Other", StoredOn = CreateConnection() });
             context.SaveChanges();
             context.ChangeTracker.Clear();
             sent.Clear();
@@ -337,14 +337,14 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             using var context = new LighthouseAppContext(options, new Mock<ICryptoService>().Object, Mock.Of<ILogger<LighthouseAppContext>>());
             context.Database.EnsureCreated();
-            var wanted = new Portfolio { Name = "Wanted", WorkTrackingSystemConnection = CreateConnection() };
+            var wanted = new Portfolio { Name = "Wanted", StoredOn = CreateConnection() };
             var held2 = new Feature { Name = "One", Order = "1" };
             held2.IsHeldBy(wanted);
             context.Features.Add(held2);
             var held3 = new Feature { Name = "Two", Order = "2" };
             held3.IsHeldBy(wanted);
             context.Features.Add(held3);
-            var other = new Portfolio { Name = "Other", WorkTrackingSystemConnection = CreateConnection() };
+            var other = new Portfolio { Name = "Other", StoredOn = CreateConnection() };
             var held4 = new Feature { Name = "Three", Order = "3" };
             held4.IsHeldBy(other);
             context.Features.Add(held4);
@@ -373,8 +373,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             using var context = new LighthouseAppContext(options, new Mock<ICryptoService>().Object, Mock.Of<ILogger<LighthouseAppContext>>());
             context.Database.EnsureCreated();
             var shared = new Feature { Name = "Shared", Order = "1" };
-            var first = new Portfolio { Name = "First", WorkTrackingSystemConnection = CreateConnection() };
-            var second = new Portfolio { Name = "Second", WorkTrackingSystemConnection = CreateConnection() };
+            var first = new Portfolio { Name = "First", StoredOn = CreateConnection() };
+            var second = new Portfolio { Name = "Second", StoredOn = CreateConnection() };
             context.Portfolios.AddRange(first, second);
             context.SaveChanges();
             shared.IsHeldBy(first);

@@ -277,11 +277,11 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
             using var scope = harness.NewScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
 
-            var team1 = new Team { Name = "Atlas", WorkTrackingSystemConnection = AConnection("Atlas") };
-            var team2 = new Team { Name = "Borealis", WorkTrackingSystemConnection = AConnection("Borealis") };
+            var team1 = new Team { Name = "Atlas", StoredOn = AConnection("Atlas") };
+            var team2 = new Team { Name = "Borealis", StoredOn = AConnection("Borealis") };
             context.Teams.AddRange(team1, team2);
             await context.SaveChangesAsync();
-            var portfolio = new Portfolio { Name = "Payments", WorkTrackingSystemConnection = AConnection("Payments") };
+            var portfolio = new Portfolio { Name = "Payments", StoredOn = AConnection("Payments") };
 
             var checkout = AnItem("Checkout", "CHECKOUT-1", "1", (team1, 3), (team2, 2));
             var search = AnItem("Search", "SEARCH-1", "2", (team1, 1));

@@ -201,7 +201,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DeliverySources
             var portfolio = new Portfolio
             {
                 Name = $"Portfolio {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DoneItemsCutoffDays = 365,
                 DataRetrievalValue = "project = TEST",
                 WorkItemTypes = ["Epic"],
@@ -234,7 +234,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DeliverySources
             var team = new Team
             {
                 Name = $"Team {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = portfolio.WorkTrackingSystemConnection,
+                StoredOn = portfolio.WorkTrackingSystemConnection,
                 DoneItemsCutoffDays = 365,
                 DataRetrievalValue = "project = TEST",
                 WorkItemTypes = ["Story"],

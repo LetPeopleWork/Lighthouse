@@ -533,7 +533,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             {
                 Id = 1,
                 Name = "Zenith",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Id = 7,
                     Name = "Connection",

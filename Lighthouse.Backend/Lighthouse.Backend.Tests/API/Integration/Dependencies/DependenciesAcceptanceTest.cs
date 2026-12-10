@@ -204,7 +204,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Dependencies
             var portfolio = new Portfolio
             {
                 Name = name,
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Name = $"Connection {Guid.NewGuid():N}",
                     WorkTrackingSystem = WorkTrackingSystems.AzureDevOps,
@@ -283,7 +283,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Dependencies
             var team = new Team
             {
                 Name = $"Team {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Name = $"Connection {Guid.NewGuid():N}",
                     WorkTrackingSystem = WorkTrackingSystems.AzureDevOps,

@@ -127,7 +127,7 @@ namespace Lighthouse.Backend.Tests.Models
             var theDefault = ListOf(ParentSourceEntry.Field(C), OwnParent);
             var connection = new WorkTrackingSystemConnection();
             connection.SetParentSourcesDefaultForTeams(theDefault);
-            var team = new Team { WorkTrackingSystemConnection = connection };
+            var team = new Team { StoredOn = connection };
             team.OwnParentSources(ARicherListStartingWith(A));
 
             way.Follow(team);
@@ -147,8 +147,8 @@ namespace Lighthouse.Backend.Tests.Models
         public void A_single_default_saved_through_the_Teams_registry_row_moves_the_Teams_followers_effective_list()
         {
             var connection = new WorkTrackingSystemConnection();
-            var followingTeam = new Team { WorkTrackingSystemConnection = connection };
-            var followingPortfolio = new Portfolio { WorkTrackingSystemConnection = connection };
+            var followingTeam = new Team { StoredOn = connection };
+            var followingPortfolio = new Portfolio { StoredOn = connection };
 
             TheRegistryRow(ConnectionDefaultSetting.ParentOverrideForTeams).PointAt(connection, A);
 
@@ -163,8 +163,8 @@ namespace Lighthouse.Backend.Tests.Models
         public void A_single_default_saved_through_the_Portfolios_registry_row_moves_the_Portfolio_followers_effective_list()
         {
             var connection = new WorkTrackingSystemConnection();
-            var followingTeam = new Team { WorkTrackingSystemConnection = connection };
-            var followingPortfolio = new Portfolio { WorkTrackingSystemConnection = connection };
+            var followingTeam = new Team { StoredOn = connection };
+            var followingPortfolio = new Portfolio { StoredOn = connection };
 
             TheRegistryRow(ConnectionDefaultSetting.ParentOverrideForPortfolios).PointAt(connection, A);
 
@@ -179,8 +179,8 @@ namespace Lighthouse.Backend.Tests.Models
         public void A_single_default_set_on_the_old_connection_member_moves_the_followers_effective_list()
         {
             var connection = new WorkTrackingSystemConnection();
-            var followingTeam = new Team { WorkTrackingSystemConnection = connection };
-            var followingPortfolio = new Portfolio { WorkTrackingSystemConnection = connection };
+            var followingTeam = new Team { StoredOn = connection };
+            var followingPortfolio = new Portfolio { StoredOn = connection };
 
             connection.ParentOverrideForTeams = A;
             connection.ParentOverrideForPortfolios = C;

@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var team = new Team
             {
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { ParentOverrideForTeams = connectionDefault },
+                StoredOn = new WorkTrackingSystemConnection { ParentOverrideForTeams = connectionDefault },
             };
 
             team.OwnParentOverride(ownValueBeforeTheSourceWasSet);
@@ -59,7 +59,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var portfolio = new Portfolio
             {
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     ParentOverrideForTeams = TheTeamsDefault,
                     ParentOverrideForPortfolios = portfoliosDefault,
@@ -80,7 +80,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var team = new Team
             {
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { ParentOverrideForPortfolios = TheConnectionsDefault },
+                StoredOn = new WorkTrackingSystemConnection { ParentOverrideForPortfolios = TheConnectionsDefault },
             };
 
             team.FollowParentOverrideDefault();
@@ -93,7 +93,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var portfolio = new Portfolio
             {
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { ParentOverrideForPortfolios = TheConnectionsDefault },
+                StoredOn = new WorkTrackingSystemConnection { ParentOverrideForPortfolios = TheConnectionsDefault },
             };
 
             Assert.That(portfolio.ParentOverrideAdditionalFieldDefinitionId, Is.EqualTo(TheConnectionsDefault));
@@ -112,7 +112,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var portfolio = new Portfolio
             {
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     ParentOverrideForPortfolios = ThePortfoliosParentOverrideDefault,
                     DependencyFieldForPortfolios = dependencyDefault,
@@ -133,7 +133,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var portfolio = new Portfolio
             {
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { DependencyFieldForPortfolios = TheConnectionsDefault },
+                StoredOn = new WorkTrackingSystemConnection { DependencyFieldForPortfolios = TheConnectionsDefault },
             };
 
             Assert.That(portfolio.DependencyOverrideAdditionalFieldDefinitionId, Is.EqualTo(TheConnectionsDefault));
@@ -152,7 +152,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var portfolio = new Portfolio
             {
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     ParentOverrideForPortfolios = ThePortfoliosParentOverrideDefault,
                     DependencyFieldForPortfolios = ThePortfoliosParentOverrideDefault,
@@ -174,7 +174,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var portfolio = new Portfolio
             {
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { SizeEstimateFieldForPortfolios = TheConnectionsDefault },
+                StoredOn = new WorkTrackingSystemConnection { SizeEstimateFieldForPortfolios = TheConnectionsDefault },
             };
 
             Assert.That(portfolio.SizeEstimateAdditionalFieldDefinitionId, Is.EqualTo(TheConnectionsDefault));
@@ -193,7 +193,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var portfolio = new Portfolio
             {
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     ParentOverrideForPortfolios = ThePortfoliosParentOverrideDefault,
                     DependencyFieldForPortfolios = ThePortfoliosParentOverrideDefault,
@@ -216,7 +216,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var portfolio = new Portfolio
             {
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { FeatureOwnerFieldForPortfolios = TheConnectionsDefault },
+                StoredOn = new WorkTrackingSystemConnection { FeatureOwnerFieldForPortfolios = TheConnectionsDefault },
             };
 
             Assert.That(portfolio.FeatureOwnerAdditionalFieldDefinitionId, Is.EqualTo(TheConnectionsDefault));
@@ -227,7 +227,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var portfolio = new Portfolio
             {
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { ParentOverrideForTeams = TheConnectionsDefault },
+                StoredOn = new WorkTrackingSystemConnection { ParentOverrideForTeams = TheConnectionsDefault },
             };
 
             portfolio.FollowParentOverrideDefault();

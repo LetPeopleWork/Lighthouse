@@ -188,7 +188,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
             }
             else
             {
-                teamRepositoryMock.AnswersUnitReadsFrom(() => new List<Team> { new() { Id = 2, WorkTrackingSystemConnectionId = OwnedConnectionId, WorkTrackingSystemConnection = connection } });
+                teamRepositoryMock.AnswersUnitReadsFrom(() => new List<Team> { new() { Id = 2, WorkTrackingSystemConnectionId = OwnedConnectionId, StoredOn = connection } });
                 portfolioRepositoryMock.AnswersUnitReadsFrom(() => new List<Portfolio>());
                 domainEventDispatcherMock.Setup(x => x.PublishAsync(It.IsAny<ConnectionFetchShapeChanged>(), It.IsAny<CancellationToken>()))
                     .ThrowsAsync(failure);
@@ -495,13 +495,13 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
             connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = CausedById, DisplayName = "Caused by", Reference = "customfield_10500" });
             connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = ParentLinkId, DisplayName = "Parent Link", Reference = "customfield_10014" });
             connection.ParentOverrideForTeams = CausedById;
-            var team = new Team { Id = 2, Name = "Alpha", WorkTrackingSystemConnectionId = OwnedConnectionId, WorkTrackingSystemConnection = connection };
+            var team = new Team { Id = 2, Name = "Alpha", WorkTrackingSystemConnectionId = OwnedConnectionId, StoredOn = connection };
             if (parentOverride == TheTeamsParentOverride.Own)
             {
                 team.OwningParentOverride(CausedById);
             }
 
-            var portfolio = new Portfolio { Id = 7, Name = "Card Issuing", WorkTrackingSystemConnectionId = OwnedConnectionId, WorkTrackingSystemConnection = connection };
+            var portfolio = new Portfolio { Id = 7, Name = "Card Issuing", WorkTrackingSystemConnectionId = OwnedConnectionId, StoredOn = connection };
             teamRepositoryMock.AnswersUnitReadsFrom(() => new List<Team> { team });
             portfolioRepositoryMock.AnswersUnitReadsFrom(() => new List<Portfolio> { portfolio });
             var published = new List<ConnectionFetchShapeChanged>();
@@ -555,7 +555,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         {
             var log = new RecordingLogger<ConnectionSaveService>();
             var subject = CreateSubjectForAConnectionWithNamedTeams(log);
-            var portfolio = new Portfolio { Id = 7, Name = "Card Issuing", WorkTrackingSystemConnectionId = OwnedConnectionId, WorkTrackingSystemConnection = connectionReaderMock.Object.Find(OwnedConnectionId)! };
+            var portfolio = new Portfolio { Id = 7, Name = "Card Issuing", WorkTrackingSystemConnectionId = OwnedConnectionId, StoredOn = connectionReaderMock.Object.Find(OwnedConnectionId)! };
             portfolioRepositoryMock.AnswersUnitReadsFrom(() => new List<Portfolio> { portfolio });
             var handle = await OpenTheOwnedConnection(subject);
             handle.Connection.ParentOverrideForTeams = CausedById;
@@ -888,7 +888,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
 
             foreach (var owner in teams.Cast<WorkTrackingSystemOptionsOwner>().Concat(portfolios))
             {
-                owner.WorkTrackingSystemConnection = owner.WorkTrackingSystemConnectionId == OwnedConnectionId ? connection : elsewhere;
+                owner.StoredOn = owner.WorkTrackingSystemConnectionId == OwnedConnectionId ? connection : elsewhere;
             }
 
             teamRepositoryMock.AnswersUnitReadsFrom(() => teams);
@@ -933,7 +933,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
             ];
             foreach (var team in teams.Where(owner => owner.WorkTrackingSystemConnectionId == OwnedConnectionId))
             {
-                team.WorkTrackingSystemConnection = connection;
+                team.StoredOn = connection;
             }
 
             teamRepositoryMock.AnswersUnitReadsFrom(() => teams);
@@ -955,13 +955,13 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
 
             var teams = new List<Team>
             {
-                new() { Id = 2, WorkTrackingSystemConnectionId = OwnedConnectionId, WorkTrackingSystemConnection = connection },
-                new() { Id = 3, WorkTrackingSystemConnectionId = OtherConnectionId, WorkTrackingSystemConnection = elsewhere },
+                new() { Id = 2, WorkTrackingSystemConnectionId = OwnedConnectionId, StoredOn = connection },
+                new() { Id = 3, WorkTrackingSystemConnectionId = OtherConnectionId, StoredOn = elsewhere },
             };
             var portfolios = new List<Portfolio>
             {
-                new() { Id = 7, WorkTrackingSystemConnectionId = OwnedConnectionId, WorkTrackingSystemConnection = connection },
-                new() { Id = 8, WorkTrackingSystemConnectionId = OtherConnectionId, WorkTrackingSystemConnection = elsewhere },
+                new() { Id = 7, WorkTrackingSystemConnectionId = OwnedConnectionId, StoredOn = connection },
+                new() { Id = 8, WorkTrackingSystemConnectionId = OtherConnectionId, StoredOn = elsewhere },
             };
             teamRepositoryMock.AnswersUnitReadsFrom(() => teams);
             portfolioRepositoryMock.AnswersUnitReadsFrom(() => portfolios);
@@ -983,8 +983,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         {
             var connection = GivenTheOwnedConnection();
             connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = CausedById, DisplayName = "Caused by", Reference = "customfield_10500" });
-            var follower = new Portfolio { Id = 7, Name = "Card Issuing", WorkTrackingSystemConnectionId = OwnedConnectionId, WorkTrackingSystemConnection = connection };
-            var owner = new Portfolio { Id = 8, Name = "Merchant Onboarding", WorkTrackingSystemConnectionId = OwnedConnectionId, WorkTrackingSystemConnection = connection };
+            var follower = new Portfolio { Id = 7, Name = "Card Issuing", WorkTrackingSystemConnectionId = OwnedConnectionId, StoredOn = connection };
+            var owner = new Portfolio { Id = 8, Name = "Merchant Onboarding", WorkTrackingSystemConnectionId = OwnedConnectionId, StoredOn = connection };
             switch (which)
             {
                 case APortfoliosFieldDefault.Dependency:
@@ -1043,11 +1043,11 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
             var log = new RecordingLogger<ConnectionSaveService>();
             var subject = CreateSubjectForAConnectionWithNamedTeams(log);
             var connection = connectionReaderMock.Object.Find(OwnedConnectionId)!;
-            var owningPortfolio = new Portfolio { Id = 8, Name = "Merchant Onboarding", WorkTrackingSystemConnectionId = OwnedConnectionId, WorkTrackingSystemConnection = connection };
+            var owningPortfolio = new Portfolio { Id = 8, Name = "Merchant Onboarding", WorkTrackingSystemConnectionId = OwnedConnectionId, StoredOn = connection };
             owningPortfolio.OwnParentOverride(ParentLinkId);
             var portfolios = new List<Portfolio>
             {
-                new() { Id = 7, Name = "Card Issuing", WorkTrackingSystemConnectionId = OwnedConnectionId, WorkTrackingSystemConnection = connection },
+                new() { Id = 7, Name = "Card Issuing", WorkTrackingSystemConnectionId = OwnedConnectionId, StoredOn = connection },
                 owningPortfolio,
             };
             portfolioRepositoryMock.AnswersUnitReadsFrom(() => portfolios);

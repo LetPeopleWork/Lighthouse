@@ -216,7 +216,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             {
                 var team = new Team { Name = name, Id = ids++ };
                 team.WorkItemTypes.Add("User Story");
-                team.WorkTrackingSystemConnection = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.Jira };
+                team.StoredOn = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.Jira };
                 return team;
             }
 
@@ -224,7 +224,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             {
                 var ocean = new Portfolio { Id = 100, Name = "Ocean" };
                 ocean.WorkItemTypes.Add("Feature");
-                ocean.WorkTrackingSystemConnection = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.Jira };
+                ocean.StoredOn = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.Jira };
                 ocean.UpdateTime = DateTime.UtcNow;
                 return ocean;
             }

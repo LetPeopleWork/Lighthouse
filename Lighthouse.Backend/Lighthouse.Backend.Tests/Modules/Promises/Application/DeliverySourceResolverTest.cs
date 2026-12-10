@@ -263,7 +263,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             {
                 Id = 1,
                 Name = "Lighthouse",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Name = "Connection",
                     WorkTrackingSystem = WorkTrackingSystems.Jira,

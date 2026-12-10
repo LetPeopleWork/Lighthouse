@@ -31,7 +31,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var team = new Team
             {
                 DataRetrievalValue = LoadCsvFile(csvFileName),
-                WorkTrackingSystemConnection = CreateCsvWorkTrackingConnection(),
+                StoredOn = CreateCsvWorkTrackingConnection(),
                 WorkItemTypes = ["Story"],
                 ToDoStates = ["New"],
                 DoingStates = ["Active"],
@@ -50,7 +50,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var team = new Team
             {
                 DataRetrievalValue = LoadCsvFile("team-valid-all-optional.csv"),
-                WorkTrackingSystemConnection = CreateCsvWorkTrackingConnection(),
+                StoredOn = CreateCsvWorkTrackingConnection(),
                 WorkItemTypes = [],
                 ToDoStates = ["New"],
                 DoingStates = ["Active"],
@@ -76,7 +76,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var team = new Team
             {
                 DataRetrievalValue = LoadCsvFile("team-valid-all-optional.csv"),
-                WorkTrackingSystemConnection = CreateCsvWorkTrackingConnection(),
+                StoredOn = CreateCsvWorkTrackingConnection(),
                 WorkItemTypes = ["Story"],
                 ToDoStates = toDoStates.ToList(),
                 DoingStates = doingStates.ToList(),
@@ -268,7 +268,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var project = new Portfolio
             {
                 DataRetrievalValue = LoadCsvFile(csvFileName),
-                WorkTrackingSystemConnection = CreateCsvWorkTrackingConnection(),
+                StoredOn = CreateCsvWorkTrackingConnection(),
             };
 
             var result = await subject.ValidatePortfolioSettings(project);
@@ -692,7 +692,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 DoingStates = ["In Progress"],
                 DoneStates = ["done"],
                 WorkItemTypes = ["User Story", "bug", "Task"],
-                WorkTrackingSystemConnection = CreateCsvWorkTrackingConnection(),
+                StoredOn = CreateCsvWorkTrackingConnection(),
             };
 
             return team;
@@ -708,7 +708,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 DoingStates = ["In Progress"],
                 DoneStates = ["Done"],
                 WorkItemTypes = ["Feature", "Epic"],
-                WorkTrackingSystemConnection = CreateCsvWorkTrackingConnection(),
+                StoredOn = CreateCsvWorkTrackingConnection(),
             };
 
             return project;

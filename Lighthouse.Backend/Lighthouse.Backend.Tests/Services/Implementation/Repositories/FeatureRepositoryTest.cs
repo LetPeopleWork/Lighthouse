@@ -114,7 +114,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         {
             var writer = CreateSubject();
             var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
-            var portfolio = new Portfolio { Name = "Atlas", WorkTrackingSystemConnection = connection };
+            var portfolio = new Portfolio { Name = "Atlas", StoredOn = connection };
             var feature = AFeature("F-held", "1", "Feature");
             feature.Portfolios.Add(portfolio);
             writer.Add(feature);
@@ -161,7 +161,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         {
             var writer = CreateSubject();
             var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
-            var portfolio = new Portfolio { Name = "Atlas", WorkTrackingSystemConnection = connection };
+            var portfolio = new Portfolio { Name = "Atlas", StoredOn = connection };
             var feature = AFeature("F-held", "1", "Feature");
             feature.Portfolios.Add(portfolio);
             writer.Add(feature);
@@ -200,8 +200,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         public async Task EveryFeatureOfPortfolio_ReadsOnlyThatPortfoliosFeatures_InForecastOrder_WithTheirPortfolios()
         {
             var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
-            var atlas = new Portfolio { Name = "Atlas", WorkTrackingSystemConnection = connection };
-            var borealis = new Portfolio { Name = "Borealis", WorkTrackingSystemConnection = connection };
+            var atlas = new Portfolio { Name = "Atlas", StoredOn = connection };
+            var borealis = new Portfolio { Name = "Borealis", StoredOn = connection };
             var seeded = new[]
             {
                 (Reference: "F-3", Order: "3", Owner: atlas),
@@ -233,8 +233,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         public async Task EveryFeatureOfPortfolio_AFeatureOfTwoPortfolios_IsReadForEachOfThem()
         {
             var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
-            var atlas = new Portfolio { Name = "Atlas", WorkTrackingSystemConnection = connection };
-            var borealis = new Portfolio { Name = "Borealis", WorkTrackingSystemConnection = connection };
+            var atlas = new Portfolio { Name = "Atlas", StoredOn = connection };
+            var borealis = new Portfolio { Name = "Borealis", StoredOn = connection };
             var shared = AFeature("F-shared", "1", "Feature");
             shared.Portfolios.Add(atlas);
             shared.Portfolios.Add(borealis);
@@ -341,9 +341,9 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
             var portfolios = new[]
             {
-                new Portfolio { Name = "Atlas", WorkTrackingSystemConnection = connection },
-                new Portfolio { Name = "Borealis", WorkTrackingSystemConnection = connection },
-                new Portfolio { Name = "Quiet", WorkTrackingSystemConnection = connection },
+                new Portfolio { Name = "Atlas", StoredOn = connection },
+                new Portfolio { Name = "Borealis", StoredOn = connection },
+                new Portfolio { Name = "Quiet", StoredOn = connection },
             };
             var random = new Random(6378);
             var seeded = Enumerable.Range(1, 12)
@@ -380,8 +380,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         public async Task EarliestClosedDateOfPortfolio_AFeatureOfTwoPortfolios_CountsForEachOfThem()
         {
             var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
-            var atlas = new Portfolio { Name = "Atlas", WorkTrackingSystemConnection = connection };
-            var borealis = new Portfolio { Name = "Borealis", WorkTrackingSystemConnection = connection };
+            var atlas = new Portfolio { Name = "Atlas", StoredOn = connection };
+            var borealis = new Portfolio { Name = "Borealis", StoredOn = connection };
             var shared = AFeature("F-shared", "1", "Feature");
             shared.ClosedDate = new DateTime(2026, 3, 5, 8, 0, 0, DateTimeKind.Utc);
             shared.Portfolios.Add(atlas);

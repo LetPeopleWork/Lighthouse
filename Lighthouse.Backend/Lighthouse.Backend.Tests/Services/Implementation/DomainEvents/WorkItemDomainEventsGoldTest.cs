@@ -107,7 +107,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
             var team = new Team
             {
                 Name = $"Team {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 StateMappings = [new StateMapping { Name = mappedState, States = [rawState] }],
             };
             team.WorkItemTypes.Add("Story");

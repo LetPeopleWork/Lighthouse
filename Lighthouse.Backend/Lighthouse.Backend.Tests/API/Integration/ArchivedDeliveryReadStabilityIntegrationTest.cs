@@ -210,13 +210,13 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var provider = scope.ServiceProvider;
 
             var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
-            var team = new Team { Name = "Team Alpha", WorkTrackingSystemConnection = connection };
+            var team = new Team { Name = "Team Alpha", StoredOn = connection };
 
             var teamRepository = provider.GetRequiredService<IRepository<Team>>();
             teamRepository.Add(team);
             await teamRepository.Save();
 
-            var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = connection };
+            var portfolio = new Portfolio { Name = "Test Portfolio", StoredOn = connection };
             Feature[] heldFeatures = [
                 ForecastableFeature(team, RemovedFeatureName, "FTR-1"),
                 ForecastableFeature(team, RenamedFeatureName, "FTR-2"),

@@ -102,7 +102,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             return new Team
             {
                 Name = "Service Desk",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection
+                StoredOn = new WorkTrackingSystemConnection
                 {
                     Name = "Acme ServiceNow",
                     WorkTrackingSystem = WorkTrackingSystems.ServiceNow,

@@ -215,7 +215,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             {
                 Name = "Metrics Team",
                 DataRetrievalValue = upload,
-                WorkTrackingSystemConnection = ACsvConnection(),
+                StoredOn = ACsvConnection(),
                 WorkItemTypes = ["User Story", "Bug"],
                 ToDoStates = ["To Do"],
                 DoingStates = ["In Progress"],

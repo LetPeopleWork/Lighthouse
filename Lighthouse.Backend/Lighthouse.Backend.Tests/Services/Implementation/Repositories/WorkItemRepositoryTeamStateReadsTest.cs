@@ -75,7 +75,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         {
             var connection = new WorkTrackingSystemConnection { Name = name, WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
             connection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "key", Value = "value" });
-            return new Team { Name = name, WorkTrackingSystemConnection = connection };
+            return new Team { Name = name, StoredOn = connection };
         }
 
         private static WorkItemBase AnItem(string referenceId, StateCategories category)

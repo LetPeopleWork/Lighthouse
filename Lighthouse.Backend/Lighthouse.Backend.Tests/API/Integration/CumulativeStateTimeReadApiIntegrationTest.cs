@@ -1022,7 +1022,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var team = new Team
             {
                 Name = $"Team {Guid.NewGuid():N}",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DoneItemsCutoffDays = 0,
                 ToDoStates = ["To Do"],
                 DoingStates = [.. WorkflowDoingStates],

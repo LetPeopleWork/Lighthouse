@@ -586,7 +586,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 ToDoStates = ["New"],
                 DoingStates = ["In Progress"],
                 DoneStates = ["Resolved", "Closed"],
-                WorkTrackingSystemConnection = AConnection(),
+                StoredOn = AConnection(),
             };
         }
 

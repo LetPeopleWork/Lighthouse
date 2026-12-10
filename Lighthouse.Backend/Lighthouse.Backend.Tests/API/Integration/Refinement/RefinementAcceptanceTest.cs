@@ -193,7 +193,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             var team = new Team
             {
                 Name = name,
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DataRetrievalValue = "project = GRAVITY",
                 WorkItemTypes = ["User Story", "Bug"],
                 ToDoStates = toDoStates,

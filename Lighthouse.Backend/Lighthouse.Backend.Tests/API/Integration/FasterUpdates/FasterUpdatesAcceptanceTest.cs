@@ -276,7 +276,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             var portfolio = new Portfolio
             {
                 Name = name,
-                WorkTrackingSystemConnection = sp.GetRequiredService<IRepository<WorkTrackingSystemConnection>>().GetById(connectionId)!,
+                StoredOn = sp.GetRequiredService<IRepository<WorkTrackingSystemConnection>>().GetById(connectionId)!,
                 InfersDefaultFeatureSize = true,
                 DoneItemsCutoffDays = 365,
                 DataRetrievalValue = "project = TEST",
@@ -304,7 +304,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             var team = new Team
             {
                 Name = name,
-                WorkTrackingSystemConnection = sp.GetRequiredService<IRepository<WorkTrackingSystemConnection>>().GetById(connectionId)!,
+                StoredOn = sp.GetRequiredService<IRepository<WorkTrackingSystemConnection>>().GetById(connectionId)!,
                 DoneItemsCutoffDays = 365,
                 DataRetrievalValue = "project = TEST",
                 WorkItemTypes = ["Story"],

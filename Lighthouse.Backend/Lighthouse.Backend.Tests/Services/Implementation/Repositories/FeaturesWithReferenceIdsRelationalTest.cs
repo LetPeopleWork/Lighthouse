@@ -138,10 +138,10 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         private async Task SeedThreeFeatures()
         {
             using var context = AContext();
-            var team = new Team { Name = "Atlas", WorkTrackingSystemConnection = AConnection("Atlas") };
+            var team = new Team { Name = "Atlas", StoredOn = AConnection("Atlas") };
             context.Teams.Add(team);
             await context.SaveChangesAsync();
-            var platform = new Portfolio { Name = "Platform", WorkTrackingSystemConnection = AConnection("Platform") };
+            var platform = new Portfolio { Name = "Platform", StoredOn = AConnection("Platform") };
 
             var features = new[] { ("CHECKOUT-1", "Checkout"), ("SEARCH-1", "Search"), ("LEGACY-1", "Legacy") }
                 .Select(held => new Feature(team, 2) { Name = held.Item2, ReferenceId = held.Item1, Order = held.Item1 })

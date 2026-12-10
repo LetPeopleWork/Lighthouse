@@ -411,7 +411,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             {
                 Name = "Demo Team",
                 DataRetrievalValue = TeamName,
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 StateMappings =
                 [
                     new StateMapping { Name = "To Do", States = ["New"] },
@@ -447,7 +447,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var portfolio = new Portfolio
             {
                 Name = "Demo Portfolio",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 StateMappings =
                 [
                     new StateMapping { Name = "To Do", States = ["New"] },

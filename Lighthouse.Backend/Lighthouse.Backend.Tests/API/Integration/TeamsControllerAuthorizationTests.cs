@@ -120,7 +120,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
             for (int i = 0; i < numberOfTeams; i++) // Exceeds limit of 3
             {
-                var team = new Team { Name = $"Team {i + 1}", WorkTrackingSystemConnection = workTrackingSystemConnection };
+                var team = new Team { Name = $"Team {i + 1}", StoredOn = workTrackingSystemConnection };
                 teamRepository.Add(team);
             }
 

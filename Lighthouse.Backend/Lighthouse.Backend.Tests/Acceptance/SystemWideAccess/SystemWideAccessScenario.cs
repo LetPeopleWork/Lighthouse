@@ -248,7 +248,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.SystemWideAccess
             var teams = Enumerable.Range(1, howMany).Select(number => new Team
             {
                 Name = $"Team {number}",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = $"Connection {number}", WorkTrackingSystem = WorkTrackingSystems.Jira },
+                StoredOn = new WorkTrackingSystemConnection { Name = $"Connection {number}", WorkTrackingSystem = WorkTrackingSystems.Jira },
                 DataRetrievalValue = "project = LIGHTHOUSE",
             }).ToList();
             context.Teams.AddRange(teams);

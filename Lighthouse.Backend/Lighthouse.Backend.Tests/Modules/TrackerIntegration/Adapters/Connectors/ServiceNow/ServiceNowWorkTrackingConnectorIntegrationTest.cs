@@ -601,7 +601,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 ["In Progress", "On Hold", "Assess", "Authorize", "Scheduled", "Implement", "Review"],
                 ["Resolved", "Closed", "Canceled"]);
 
-            team.WorkTrackingSystemConnection = CreateConnection(username);
+            team.StoredOn = CreateConnection(username);
 
             return team;
         }
@@ -640,7 +640,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 ToDoStates = toDoStates,
                 DoingStates = doingStates,
                 DoneStates = doneStates,
-                WorkTrackingSystemConnection = CreateConnection(AdminUser),
+                StoredOn = CreateConnection(AdminUser),
             };
         }
 

@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
 
         private static Team ANewTeam() => new()
         {
-            WorkTrackingSystemConnection = new WorkTrackingSystemConnection { ParentOverrideForTeams = TheConnectionsDefault },
+            StoredOn = new WorkTrackingSystemConnection { ParentOverrideForTeams = TheConnectionsDefault },
         };
 
         private static TeamSettingDto SettingsNaming(int field) => new()

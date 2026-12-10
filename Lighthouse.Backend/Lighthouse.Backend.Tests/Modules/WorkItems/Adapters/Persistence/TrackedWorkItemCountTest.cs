@@ -53,7 +53,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Persistence
             var team = new Team
             {
                 Name = name,
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = $"{name} tracker", WorkTrackingSystem = WorkTrackingSystems.Csv },
+                StoredOn = new WorkTrackingSystemConnection { Name = $"{name} tracker", WorkTrackingSystem = WorkTrackingSystems.Csv },
             };
             context.Teams.Add(team);
             context.SaveChanges();

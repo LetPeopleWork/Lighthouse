@@ -160,15 +160,15 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
 
             var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
-            var owningTeam = new Team { Name = "Owning Team", WorkTrackingSystemConnection = connection };
-            var otherTeam = new Team { Name = "Other Team", WorkTrackingSystemConnection = connection };
+            var owningTeam = new Team { Name = "Owning Team", StoredOn = connection };
+            var otherTeam = new Team { Name = "Other Team", StoredOn = connection };
             dbContext.Teams.AddRange(owningTeam, otherTeam);
             dbContext.SaveChanges();
 
             var portfolio = new Portfolio
             {
                 Name = "Portfolio",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 OwningTeam = owningTeam,
             };
 

@@ -92,7 +92,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WithinSle
                     var team = new Team
                     {
                         Name = "Team Orca",
-                        WorkTrackingSystemConnection = connection,
+                        StoredOn = connection,
                         DataRetrievalValue = "project = ORCA",
                         WorkItemTypes = ["User Story"],
                         ToDoStates = ["New"],
@@ -112,7 +112,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WithinSle
                 var portfolio = new Portfolio
                 {
                     Name = "Portfolio Orca",
-                    WorkTrackingSystemConnection = connection,
+                    StoredOn = connection,
                     DataRetrievalValue = "project = ORCA",
                     ToDoStates = ["New"],
                     DoingStates = ["In Progress"],

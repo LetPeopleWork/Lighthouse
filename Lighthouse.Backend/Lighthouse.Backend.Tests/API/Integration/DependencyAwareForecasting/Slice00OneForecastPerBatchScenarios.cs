@@ -301,7 +301,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
             var portfolio = new Portfolio
             {
                 Name = "Payments Modernisation",
-                WorkTrackingSystemConnection = NewConnection(),
+                StoredOn = NewConnection(),
                 DoneItemsCutoffDays = 365,
                 DataRetrievalValue = "project = TEST",
                 WorkItemTypes = ["Epic"],
@@ -329,7 +329,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
                 var team = new Team
                 {
                     Name = $"Team {i}",
-                    WorkTrackingSystemConnection = NewConnection(),
+                    StoredOn = NewConnection(),
                     DoneItemsCutoffDays = 365,
                     DataRetrievalValue = "project = TEST",
                     WorkItemTypes = ["Story"],
@@ -394,7 +394,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
             var portfolio = new Portfolio
             {
                 Name = "Payments Modernisation",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DoneItemsCutoffDays = 365,
                 DataRetrievalValue = "project = TEST",
                 WorkItemTypes = ["Epic"],
@@ -410,7 +410,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
             var team = new Team
             {
                 Name = "Payments Team",
-                WorkTrackingSystemConnection = connection,
+                StoredOn = connection,
                 DoneItemsCutoffDays = 365,
                 DataRetrievalValue = "project = TEST",
                 WorkItemTypes = ["Story"],

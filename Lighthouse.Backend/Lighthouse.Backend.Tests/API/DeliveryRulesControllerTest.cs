@@ -156,7 +156,7 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Id = 1,
                 Name = "Test Portfolio",
-                WorkTrackingSystemConnection = new WorkTrackingSystemConnection()
+                StoredOn = new WorkTrackingSystemConnection()
             };
         }
 
