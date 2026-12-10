@@ -42,6 +42,9 @@
 		<PackageReference Include="Microsoft.AspNetCore.DataProtection.StackExchangeRedis" Version="11.0.0" />
 		<PackageReference Include="Microsoft.AspNetCore.SignalR.StackExchangeRedis" Version="11.0.0" />
 		<PackageReference Include="Microsoft.AspNetCore.SpaServices.Extensions" Version="11.0.0" />
+		<!-- Microsoft.IdentityModel.Tokens still asks for 10.0.2, which has a known denial-of-service vulnerability.
+		     Remove this line once it asks for a patched version itself. -->
+		<PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
 		<!-- Microsoft.TeamFoundationServer.Client floors this at 6.0.1 while Microsoft.Data.SqlClient needs 8.0.0 or later; a direct reference settles the conflict. -->
 		<PackageReference Include="System.Configuration.ConfigurationManager" Version="11.0.0" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.0" />
