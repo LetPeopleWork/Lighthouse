@@ -1,9 +1,221 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F308",
+"test": "The_rule_of_which_role_fits_which_scope_has_a_home_of_its_own_in_the_Access_Domain",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs"
+},
+"expected": "F306",
+"stimulus": "F305",
+"user_result": "F307"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F312",
+"test": "Whoever_gives_out_a_role_asks_the_one_home",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs"
+},
+"expected": "F310",
+"stimulus": "F309",
+"user_result": "F311"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F316",
+"test": "A_role_in_a_scope_it_does_not_fit_cannot_be_built",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs"
+},
+"expected": "F314",
+"stimulus": "F313",
+"user_result": "F315"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F99",
+"L1/F100",
+"L1/F101"
+],
+"still_passes_if": "F320",
+"test": "An_API_key_on_this_scope_takes_exactly_these_entries_and_stores_them_as_sent",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs"
+},
+"expected": "F318",
+"stimulus": "F317",
+"user_result": "F319"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F100"
+],
+"still_passes_if": "F324",
+"test": "The_first_API_key_entry_that_cannot_be_given_decides_the_answer",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs"
+},
+"expected": "F322",
+"stimulus": "F321",
+"user_result": "F323"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F101"
+],
+"still_passes_if": "F328",
+"test": "A_Team_Admin_is_not_given_a_System_Admin_key_by_naming_their_own_Team",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs"
+},
+"expected": "F326",
+"stimulus": "F325",
+"user_result": "F327"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F105"
+],
+"still_passes_if": "F332",
+"test": "A_group_rule_on_this_scope_changes_to_exactly_these_roles",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs"
+},
+"expected": "F330",
+"stimulus": "F329",
+"user_result": "F331"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F104"
+],
+"still_passes_if": "F336",
+"test": "A_group_rule_whose_role_does_not_fit_is_refused_with_the_text_for_group_rules",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs"
+},
+"expected": "F334",
+"stimulus": "F333",
+"user_result": "F335"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F107",
+"L3/F108"
+],
+"still_passes_if": "F340",
+"test": "A_member_of_a_unit_is_made_its_admin_or_a_Viewer_of_it_and_nothing_else",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs"
+},
+"expected": "F338",
+"stimulus": "F337",
+"user_result": "F339"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F107",
+"L3/F108"
+],
+"still_passes_if": "F344",
+"test": "A_role_no_member_can_hold_is_refused_before_the_person_is_looked_up",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs"
+},
+"expected": "F342",
+"stimulus": "F341",
+"user_result": "F343"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F348",
+"test": "EveryAccessType_LivesInItsLayer_AndNoneIsLeftInTheOldServicesNamespaces",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F346",
+"stimulus": "F345",
+"user_result": "F347"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F352",
+"test": "TheAccessDomain_ReachesOnlyTheSharedKernelAndTheBaseLibrary",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F350",
+"stimulus": "F349",
+"user_result": "F351"
+}
+]
+},
 "counters": {
 "B": 3,
 "C": 3,
 "D": 7,
-"F": 304,
+"F": 352,
 "K": 6,
 "L": 10,
 "P": 4,
@@ -1614,11 +1826,59 @@
 "F302": "UserWithPermissions and ApiKeyWithPermissions are on the Access Domain list and in the compiled Access Domain; RbacAdministrationService reaches both, and ApiKeyService and ApiKeyController reach ApiKeyWithPermissions. Today they are missing, so this fails and names them.",
 "F303": "The Access Domain holds exactly the listed types and reaches only Models and the base library; the edges into EF Core only shrink.",
 "F304": "RoleInScope is on the Access Domain list and in the compiled Access Domain, and RbacAdministrationService and ApiKeyController both reach it. Today the type is missing, so this fails and names it. That neither caller answers differently from it is shown by the literal key and member rows, not by the compiled code.",
+"F305": "Read the compiled production code and the list of Access Domain types.",
+"F306": "The role-in-scope type is in the Access Domain and on its list.",
+"F307": "The maintainer finds the rule of which role fits which scope in one small type.",
+"F308": "The type is there but answers wrongly; the literal rows per caller catch that.",
+"F309": "Read in the compiled code what the giver of member roles and group rules, and the giver of API keys, reach.",
 "F31": "Layer Application: RbacAdministrationService and ApiKeyService read the rows, ask the Domain type, then write; the only operations are read, ask, write. A refusal comes back before any write as the same RbacOperationResult, code and text as today. No type is registered in AccessModule and no interface is added: each is built with new by its caller.",
+"F310": "Both reach the one type.",
+"F311": "The maintainer changes the rule once and every caller follows.",
+"F312": "A caller reaches the type but also keeps an own check that answers the same; the review of the edit sees that, and the literal rows catch a check that answers differently.",
+"F313": "Look for any way to build the type other than its questions.",
+"F314": "None: its constructors are private, it has no setters and no default value.",
+"F315": "Code holding a role with its scope can rely on the two fitting.",
+"F316": "A question of the type hands one out for a pair that does not fit; the literal rows per caller catch that.",
+"F317": "As System Admin, ask for an API key with one entry, for every role including an unknown one, with and without a number, on the organisation, a Team, a Portfolio, all units and an unknown scope.",
+"F318": "Stored, as sent: System Admin on the organisation with and without number 5, Team Admin and Viewer on Team 5, Portfolio Admin and Viewer on Portfolio 5. Everything else, Viewer and Admin on all on all units among it, is 400 with the text 'API key scope entry is invalid.' and stores no key.",
+"F319": "No key on all units can be made, and a numbered System Admin key stays the dead key it is.",
 "F32": "Layer Adapter: the controllers keep their mapping of results to statuses. Only ApiKeyController changes, because it decides role and scope and the key name itself today. No EF mapping, navigation, migration, model snapshot or registration changes.",
+"F320": "A key written straight to the database on all units is still listed; reading ignores it, which other tests pin.",
+"F321": "As admin of Team 5 only, ask for a key with two entries: not theirs to give then one that does not fit, the same two in the other order, and one of theirs then one that does not fit.",
+"F322": "403 'Cannot issue API key with broader scope than your own permissions.', then 400 'API key scope entry is invalid.' twice; no key is stored.",
+"F323": "The caller is told about the first entry that stops the key.",
+"F324": "The order within one single entry that neither fits nor is theirs is right by the second row only.",
+"F325": "As admin of Team 5 only, ask for a System Admin key that carries number 5.",
+"F326": "403 'Cannot issue API key with broader scope than your own permissions.'",
+"F327": "A Team Admin cannot get a System Admin key by naming their own Team.",
+"F328": "The other entries are asked the wrong right; the existing key controller tests pin each of those.",
+"F329": "Change a stored group rule on the organisation, a Team, a Portfolio and all units to every role including an unknown one.",
 "F33": "Carriers: a decision is an RbacOperationResult (Models.Authorization) from the policies, a RoleInScope or nothing from the role question, and a PermissionRowChange (rows to add, rows to remove) from UserWithPermissions. Effects stay on LighthouseAppContext in RbacAdministrationService and ApiKeyService. Errors are RbacOperationErrorCodes, with no new code. There is no per-process state.",
+"F330": "Organisation: System Admin. Team: Team Admin, Viewer. Portfolio: Portfolio Admin, Viewer. All units: Viewer, Admin on all. Any other role is refused as invalid scope for role with 'Role is invalid for the provided scope.' and the rule keeps its role.",
+"F331": "A System Admin cannot turn a rule into one that does not fit where it applies.",
+"F332": "The duplicate check is asked before the role check; no row changes a rule to both a duplicate and an unfit role, since no unfit rule is stored.",
+"F333": "Add a group rule for every role, scope and number that does not fit, unknown ones included.",
+"F334": "Each is refused as invalid scope for role with 'Role is invalid for the provided scope.'",
+"F335": "The System Admin reads why the rule was refused.",
+"F336": "A rule that fits is refused; the existing table over every role, scope and unit catches that.",
+"F337": "Make a new person a member of Team 5 and of Portfolio 5 with every role including an unknown one.",
+"F338": "Team: Team Admin and Viewer are stored on that Team, the rest is refused with 'Role is invalid for team scope.'. Portfolio: Portfolio Admin and Viewer are stored on that Portfolio, the rest, Admin on all included, is refused with 'Role is invalid for portfolio scope.'. A refusal stores nothing.",
+"F339": "Nobody becomes a member with a role that reaches beyond the unit.",
 "F34": "Rejected: an EF collection on UserProfile or ApiKey (a key whose rows were not loaded would read as a full key), splitting RbacAdministrationService (its interface is pinned member by member), a System Administrators aggregate, a domain event, an interface per policy. Cost accepted: the caller must hand in the rows it read.",
+"F340": "An earlier role of the same person is not replaced; existing tests pin the replacing.",
+"F341": "Make a person who is not stored a member with a role no member can hold.",
+"F342": "The refusal about the role, not the one about the person.",
+"F343": "The answer is the same as today, and nothing is read for it.",
+"F344": "The person is read first but the role is still refused first; the answer is the same.",
+"F345": "Read in the compiled code which types each Access layer holds, against the lists.",
+"F346": "The Access Domain holds exactly the listed types, today and after.",
+"F347": "The new type sits in the Access Domain and nothing else slips in.",
+"F348": "A listed type gives wrong answers; the literal rows per caller catch that.",
+"F349": "Read in the compiled code what the Access Domain types reach.",
 "F35": "Checkers: no model for role in scope, the policies and the row changes: no shared state, protocol or crash window is claimed; every one is a finite table or a count, enumerated in full by NUnit. No model for two simultaneous removals: the maintainer decided to ignore that case, so no claim is made about it. Agda and TLA+ cover no claim here.",
+"F350": "Only Models and the base library, today and after.",
+"F351": "The rule can be tested alone, with no database.",
+"F352": "A type used only in a catch clause or a named attribute argument is not seen.",
 "F36": "No property-based test: role in scope and the key entry are closed finite tables, enumerated exhaustively; the counts are covered at their boundary of 0, 1 and 2.",
 "F37": "Existing RBAC tests stay unmodified in every slice. Every route, status, message, table and column stays, with two visible differences only: removing the user who is the last stored System Admin is refused with 400, and a person with two System Admin rows can be demoted.",
 "F38": "Reading access (EffectiveAccess) and listing rows stay on the raw rows and are not edited. Rows that already break a rule still load, list, grant nothing and can be removed; RoleInScope is built only when something is written.",

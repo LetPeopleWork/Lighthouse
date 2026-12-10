@@ -156,7 +156,335 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
-<p>None.</p>
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read the compiled production code and the list of Access Domain types.
+</code></pre>
+
+<pre><code>The role-in-scope type is in the Access Domain and on its list.
+</code></pre>
+
+<pre><code>The maintainer finds the rule of which role fits which scope in one small type.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs</p>
+
+<p>The_rule_of_which_role_fits_which_scope_has_a_home_of_its_own_in_the_Access_Domain</p>
+
+<pre><code>The type is there but answers wrongly; the literal rows per caller catch that.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read in the compiled code what the giver of member roles and group rules, and the giver of API keys, reach.
+</code></pre>
+
+<pre><code>Both reach the one type.
+</code></pre>
+
+<pre><code>The maintainer changes the rule once and every caller follows.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs</p>
+
+<p>Whoever_gives_out_a_role_asks_the_one_home</p>
+
+<pre><code>A caller reaches the type but also keeps an own check that answers the same; the review of the edit sees that, and the literal rows catch a check that answers differently.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Look for any way to build the type other than its questions.
+</code></pre>
+
+<pre><code>None: its constructors are private, it has no setters and no default value.
+</code></pre>
+
+<pre><code>Code holding a role with its scope can rely on the two fitting.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs</p>
+
+<p>A_role_in_a_scope_it_does_not_fit_cannot_be_built</p>
+
+<pre><code>A question of the type hands one out for a pair that does not fit; the literal rows per caller catch that.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>As System Admin, ask for an API key with one entry, for every role including an unknown one, with and without a number, on the organisation, a Team, a Portfolio, all units and an unknown scope.
+</code></pre>
+
+<pre><code>Stored, as sent: System Admin on the organisation with and without number 5, Team Admin and Viewer on Team 5, Portfolio Admin and Viewer on Portfolio 5. Everything else, Viewer and Admin on all on all units among it, is 400 with the text &#x27;API key scope entry is invalid.&#x27; and stores no key.
+</code></pre>
+
+<pre><code>No key on all units can be made, and a numbered System Admin key stays the dead key it is.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs</p>
+
+<p>An_API_key_on_this_scope_takes_exactly_these_entries_and_stores_them_as_sent</p>
+
+<pre><code>A key written straight to the database on all units is still listed; reading ignores it, which other tests pin.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>As admin of Team 5 only, ask for a key with two entries: not theirs to give then one that does not fit, the same two in the other order, and one of theirs then one that does not fit.
+</code></pre>
+
+<pre><code>403 &#x27;Cannot issue API key with broader scope than your own permissions.&#x27;, then 400 &#x27;API key scope entry is invalid.&#x27; twice; no key is stored.
+</code></pre>
+
+<pre><code>The caller is told about the first entry that stops the key.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs</p>
+
+<p>The_first_API_key_entry_that_cannot_be_given_decides_the_answer</p>
+
+<pre><code>The order within one single entry that neither fits nor is theirs is right by the second row only.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>As admin of Team 5 only, ask for a System Admin key that carries number 5.
+</code></pre>
+
+<pre><code>403 &#x27;Cannot issue API key with broader scope than your own permissions.&#x27;
+</code></pre>
+
+<pre><code>A Team Admin cannot get a System Admin key by naming their own Team.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs</p>
+
+<p>A_Team_Admin_is_not_given_a_System_Admin_key_by_naming_their_own_Team</p>
+
+<pre><code>The other entries are asked the wrong right; the existing key controller tests pin each of those.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Change a stored group rule on the organisation, a Team, a Portfolio and all units to every role including an unknown one.
+</code></pre>
+
+<pre><code>Organisation: System Admin. Team: Team Admin, Viewer. Portfolio: Portfolio Admin, Viewer. All units: Viewer, Admin on all. Any other role is refused as invalid scope for role with &#x27;Role is invalid for the provided scope.&#x27; and the rule keeps its role.
+</code></pre>
+
+<pre><code>A System Admin cannot turn a rule into one that does not fit where it applies.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs</p>
+
+<p>A_group_rule_on_this_scope_changes_to_exactly_these_roles</p>
+
+<pre><code>The duplicate check is asked before the role check; no row changes a rule to both a duplicate and an unfit role, since no unfit rule is stored.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Add a group rule for every role, scope and number that does not fit, unknown ones included.
+</code></pre>
+
+<pre><code>Each is refused as invalid scope for role with &#x27;Role is invalid for the provided scope.&#x27;
+</code></pre>
+
+<pre><code>The System Admin reads why the rule was refused.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs</p>
+
+<p>A_group_rule_whose_role_does_not_fit_is_refused_with_the_text_for_group_rules</p>
+
+<pre><code>A rule that fits is refused; the existing table over every role, scope and unit catches that.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Make a new person a member of Team 5 and of Portfolio 5 with every role including an unknown one.
+</code></pre>
+
+<pre><code>Team: Team Admin and Viewer are stored on that Team, the rest is refused with &#x27;Role is invalid for team scope.&#x27;. Portfolio: Portfolio Admin and Viewer are stored on that Portfolio, the rest, Admin on all included, is refused with &#x27;Role is invalid for portfolio scope.&#x27;. A refusal stores nothing.
+</code></pre>
+
+<pre><code>Nobody becomes a member with a role that reaches beyond the unit.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs</p>
+
+<p>A_member_of_a_unit_is_made_its_admin_or_a_Viewer_of_it_and_nothing_else</p>
+
+<pre><code>An earlier role of the same person is not replaced; existing tests pin the replacing.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Make a person who is not stored a member with a role no member can hold.
+</code></pre>
+
+<pre><code>The refusal about the role, not the one about the person.
+</code></pre>
+
+<pre><code>The answer is the same as today, and nothing is read for it.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs</p>
+
+<p>A_role_no_member_can_hold_is_refused_before_the_person_is_looked_up</p>
+
+<pre><code>The person is read first but the role is still refused first; the answer is the same.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read in the compiled code which types each Access layer holds, against the lists.
+</code></pre>
+
+<pre><code>The Access Domain holds exactly the listed types, today and after.
+</code></pre>
+
+<pre><code>The new type sits in the Access Domain and nothing else slips in.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>EveryAccessType_LivesInItsLayer_AndNoneIsLeftInTheOldServicesNamespaces</p>
+
+<pre><code>A listed type gives wrong answers; the literal rows per caller catch that.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read in the compiled code what the Access Domain types reach.
+</code></pre>
+
+<pre><code>Only Models and the base library, today and after.
+</code></pre>
+
+<pre><code>The rule can be tested alone, with no database.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>TheAccessDomain_ReachesOnlyTheSharedKernelAndTheBaseLibrary</p>
+
+<pre><code>A type used only in a catch clause or a named attribute argument is not seen.
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 
