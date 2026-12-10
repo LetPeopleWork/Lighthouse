@@ -1076,4 +1076,104 @@ None.
 
 ## Examination
 
+### E1
+
+unmet
+
+#### Observations
+
+```text
+Probe architecture-rules Write (120 tests, 0 failed). Passed by name: OrganisationSetupWritesNoFeatureRow, FlowMetricsWritesNoBlockedSpell, TheTeamRepositoryWritesNoFeatureWork, AMoveWritesOnlyTheFeaturesWhosePlaceChanges, AWriteRefusedHalfwayThroughAMoveLeavesEveryPlaceAsItWas, AMoveOfAFeatureThatDoesNotExistIsRefusedAndChangesNothing, DeletingATeamLeavesNoFeatureWorkOfThatTeamAndKeepsAnotherTeamsWorkOnTheSameFeature, EveryWriteOfAnotherContextsTableByAnotherContext_IsOnTheCrossContextList_AndEveryListedWriterStillWrites. Fragment matched only tests with Write in the name; no seeder-keeps-concurrent-place or retry-strategy row seen in this capture.
+```
+
+```text
+Probe architecture-rules Connection: 112/112 passed, incl NoInnerServiceAsksTheConnectionReaderItself, TheInnerServicesNamedByTheRuleStillExist, ATypeThatReadsTheConnectionOfAUnitIsNamed (7 made-up offender forms), AnEdgeNamedAtDesign_IsInTheCompiledCode, No_set_up_service_reads_or_writes_a_connection_through_a_repository. Probe backend-tests FeaturesController: 33/33 passed incl GetFeatureWorkItems_FeatureExists_ReturnsChildWorkItems (not seen to assert an inherited estimate). Probe backend-tests FeatureRank: 16/16 passed incl SeedMissingRanks_WhenThisInstanceAlreadyOwnsTheOrder_StillPlacesInTheOrderTheTrackerGave. Probe ef-model-unchanged: Sqlite and Postgres both print 'No changes have been made to the model since the last migration.', exit 0.
+```
+
+```text
+Probe architecture-rules UnitOnAConnection matched zero tests (no totals line); the S3 helper rule was not run, and no full-suite before/after result comparison is available. Not observed: seeder fills only empty ranks or keeps a place chosen concurrently, the Postgres retry strategy rule, test assertion strength.
+```
+
+observation_gap
+
+#### Waiver
+
 None.
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Probe architecture-rules Write (120 tests, 0 failed). Passed by name: OrganisationSetupWritesNoFeatureRow, FlowMetricsWritesNoBlockedSpell, TheTeamRepositoryWritesNoFeatureWork, AMoveWritesOnlyTheFeaturesWhosePlaceChanges, AWriteRefusedHalfwayThroughAMoveLeavesEveryPlaceAsItWas, AMoveOfAFeatureThatDoesNotExistIsRefusedAndChangesNothing, DeletingATeamLeavesNoFeatureWorkOfThatTeamAndKeepsAnotherTeamsWorkOnTheSameFeature, EveryWriteOfAnotherContextsTableByAnotherContext_IsOnTheCrossContextList_AndEveryListedWriterStillWrites. Fragment matched only tests with Write in the name; no seeder-keeps-concurrent-place or retry-strategy row seen in this capture.
+```
+
+```text
+Probe architecture-rules Connection: 112/112 passed, incl NoInnerServiceAsksTheConnectionReaderItself, TheInnerServicesNamedByTheRuleStillExist, ATypeThatReadsTheConnectionOfAUnitIsNamed (7 made-up offender forms), AnEdgeNamedAtDesign_IsInTheCompiledCode, No_set_up_service_reads_or_writes_a_connection_through_a_repository. Probe backend-tests FeaturesController: 33/33 passed incl GetFeatureWorkItems_FeatureExists_ReturnsChildWorkItems (not seen to assert an inherited estimate). Probe backend-tests FeatureRank: 16/16 passed incl SeedMissingRanks_WhenThisInstanceAlreadyOwnsTheOrder_StillPlacesInTheOrderTheTrackerGave. Probe ef-model-unchanged: Sqlite and Postgres both print 'No changes have been made to the model since the last migration.', exit 0.
+```
+
+### E3
+
+unmet
+
+#### Observations
+
+```text
+Probe architecture-rules UnitOnAConnection matched zero tests (no totals line); the S3 helper rule was not run, and no full-suite before/after result comparison is available. Not observed: seeder fills only empty ranks or keeps a place chosen concurrently, the Postgres retry strategy rule, test assertion strength.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E4
+
+met
+
+#### Observations
+
+```text
+Probe architecture-rules Connection: 112/112 passed, incl NoInnerServiceAsksTheConnectionReaderItself, TheInnerServicesNamedByTheRuleStillExist, ATypeThatReadsTheConnectionOfAUnitIsNamed (7 made-up offender forms), AnEdgeNamedAtDesign_IsInTheCompiledCode, No_set_up_service_reads_or_writes_a_connection_through_a_repository. Probe backend-tests FeaturesController: 33/33 passed incl GetFeatureWorkItems_FeatureExists_ReturnsChildWorkItems (not seen to assert an inherited estimate). Probe backend-tests FeatureRank: 16/16 passed incl SeedMissingRanks_WhenThisInstanceAlreadyOwnsTheOrder_StillPlacesInTheOrderTheTrackerGave. Probe ef-model-unchanged: Sqlite and Postgres both print 'No changes have been made to the model since the last migration.', exit 0.
+```
+
+```text
+Probe backend-tests InheritedEstimat: 4/4 passed: ShowTheConnectionsEstimateOnAnItemOfATeamThatInheritsIt, ShowTheTeamsOwnEstimateOnAnItemOfATeamWithItsOwnField, ShowNoEstimateOnAnItemOfATeamWithNoEstimationField, ReadTheConnectionOnceForSixItemsOfOneTeamAsForOne. FeatureWorkItems: 3/3 passed. Not captured: equality with the Team's own metrics figure beyond the test's written-out value.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+Probe architecture-rules Write (120 tests, 0 failed). Passed by name: OrganisationSetupWritesNoFeatureRow, FlowMetricsWritesNoBlockedSpell, TheTeamRepositoryWritesNoFeatureWork, AMoveWritesOnlyTheFeaturesWhosePlaceChanges, AWriteRefusedHalfwayThroughAMoveLeavesEveryPlaceAsItWas, AMoveOfAFeatureThatDoesNotExistIsRefusedAndChangesNothing, DeletingATeamLeavesNoFeatureWorkOfThatTeamAndKeepsAnotherTeamsWorkOnTheSameFeature, EveryWriteOfAnotherContextsTableByAnotherContext_IsOnTheCrossContextList_AndEveryListedWriterStillWrites. Fragment matched only tests with Write in the name; no seeder-keeps-concurrent-place or retry-strategy row seen in this capture.
+```
+
+```text
+Probe architecture-rules Connection: 112/112 passed, incl NoInnerServiceAsksTheConnectionReaderItself, TheInnerServicesNamedByTheRuleStillExist, ATypeThatReadsTheConnectionOfAUnitIsNamed (7 made-up offender forms), AnEdgeNamedAtDesign_IsInTheCompiledCode, No_set_up_service_reads_or_writes_a_connection_through_a_repository. Probe backend-tests FeaturesController: 33/33 passed incl GetFeatureWorkItems_FeatureExists_ReturnsChildWorkItems (not seen to assert an inherited estimate). Probe backend-tests FeatureRank: 16/16 passed incl SeedMissingRanks_WhenThisInstanceAlreadyOwnsTheOrder_StillPlacesInTheOrderTheTrackerGave. Probe ef-model-unchanged: Sqlite and Postgres both print 'No changes have been made to the model since the last migration.', exit 0.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+Probe backend-tests InheritedEstimat: 4/4 passed: ShowTheConnectionsEstimateOnAnItemOfATeamThatInheritsIt, ShowTheTeamsOwnEstimateOnAnItemOfATeamWithItsOwnField, ShowNoEstimateOnAnItemOfATeamWithNoEstimationField, ReadTheConnectionOnceForSixItemsOfOneTeamAsForOne. FeatureWorkItems: 3/3 passed. Not captured: equality with the Team's own metrics figure beyond the test's written-out value.
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+Probe backend-tests InheritedEstimat: 4/4 passed: ShowTheConnectionsEstimateOnAnItemOfATeamThatInheritsIt, ShowTheTeamsOwnEstimateOnAnItemOfATeamWithItsOwnField, ShowNoEstimateOnAnItemOfATeamWithNoEstimationField, ReadTheConnectionOnceForSixItemsOfOneTeamAsForOne. FeatureWorkItems: 3/3 passed. Not captured: equality with the Team's own metrics figure beyond the test's written-out value.
+```
