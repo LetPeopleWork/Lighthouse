@@ -142,8 +142,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
         /// half-walked query would delete whatever the missing pages held - a rejected page throws instead,
         /// and the caller falls back to the whole query.
         /// </summary>
-        public Task<IReadOnlyList<RemoteRecordStamp>> SweepWorkItemsForTeam(Team team, CancellationToken cancellationToken)
-            => SweepIdentities(team, [PrepareQuery(team)], $"Team {team.Name}", cancellationToken);
+        public Task<IReadOnlyList<RemoteRecordStamp>> SweepWorkItemsForTeam(TeamOnItsConnection team, CancellationToken cancellationToken)
+            => SweepIdentities(team, [PrepareQuery(team.Team)], $"Team {team.Team.Name}", cancellationToken);
 
         /// <summary>
         /// The one sweep every caller goes through: walk each query in full, keep identity and the change stamp,
@@ -154,9 +154,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
         /// so the transport has to be settled before the first request goes out.
         /// </summary>
         private async Task<IReadOnlyList<RemoteRecordStamp>> SweepIdentities(
-            IWorkItemQueryOwner owner, IEnumerable<string> sweepQueries, string sweptDescription, CancellationToken cancellationToken)
+            UnitOnItsConnection owner, IEnumerable<string> sweepQueries, string sweptDescription, CancellationToken cancellationToken)
         {
-            var connection = owner.WorkTrackingSystemConnection;
+            var connection = owner.Connection;
             var transport = SearchTransportOf(connection);
 
             if (transport is JiraDeployment.Unknown)
@@ -268,13 +268,13 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
             }
         }
 
-        public async Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(Team team, CancellationToken cancellationToken)
+        public async Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(TeamOnItsConnection team, CancellationToken cancellationToken)
         {
             var workItems = new List<WorkItem>();
 
-            logger.LogDebug("Updating Work Items for Team {TeamName}", team.Name);
+            logger.LogDebug("Updating Work Items for Team {TeamName}", team.Team.Name);
 
-            var query = PrepareQuery(team);
+            var query = PrepareQuery(team.Team);
             var issues = await GetIssuesByQuery(team, query, cancellationToken);
 
             workItems.AddRange(await CreateWorkItemsFromIssues(team, issues));
@@ -287,14 +287,14 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
         /// The team's own filter is deliberately not re-applied - the sweep already decided what belongs to
         /// the query, and a second cutoff evaluation could drop an item the sweep just reported as changed.
         /// </summary>
-        public async Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(Team team, IReadOnlyCollection<string> referenceIds, CancellationToken cancellationToken)
+        public async Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(TeamOnItsConnection team, IReadOnlyCollection<string> referenceIds, CancellationToken cancellationToken)
         {
             if (referenceIds.Count == 0)
             {
                 return [];
             }
 
-            logger.LogDebug("Updating {Count} Work Item(s) by reference id for Team {TeamName}", referenceIds.Count, team.Name);
+            logger.LogDebug("Updating {Count} Work Item(s) by reference id for Team {TeamName}", referenceIds.Count, team.Team.Name);
 
             var issues = new List<Issue>();
 
@@ -311,15 +311,15 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
             return await CreateWorkItemsFromIssues(team, issues);
         }
 
-        private async Task<List<WorkItem>> CreateWorkItemsFromIssues(Team team, IEnumerable<Issue> issues)
+        private async Task<List<WorkItem>> CreateWorkItemsFromIssues(TeamOnItsConnection team, IEnumerable<Issue> issues)
         {
             // The Jira flag flows into a work item ONLY through the predefined additional field.
             // GetWorkItemsForTeam does not pass through the controller, so the predefined field must be
             // registered on the connection here — after GetIssuesByQuery has resolved the flagged field key
             // (SetStoredFieldKeys) — so PopulateAdditionalFieldValues picks it up with the resolved Reference.
-            EnsurePredefinedAdditionalFieldsRegistered(team.WorkTrackingSystemConnection);
+            EnsurePredefinedAdditionalFieldsRegistered(team.Connection);
 
-            var resolution = await ResolveTheAdditionalFieldReferences(team.WorkTrackingSystemConnection, LinkTypesMayAnswer.WhatAnAdministratorTyped);
+            var resolution = await ResolveTheAdditionalFieldReferences(team.Connection, LinkTypesMayAnswer.WhatAnAdministratorTyped);
 
             var ownParentFieldName = TheFieldBehindTheListedOwnParent(team, JiraFieldNames.EpicLinkFieldName);
 
@@ -329,7 +329,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
             {
                 var workItem = CreateWorkItemFromJiraIssue(issue, team, resolution.References, ownParentFieldName, ParentNarrowing.Narrow);
 
-                workItems.Add(new WorkItem(workItem, team)
+                workItems.Add(new WorkItem(workItem, team.Team)
                 {
                     RefreshFindings = WhatReadingTheParentSourcesFound(team, workItem.ParentReadings, resolution.LinkTypes),
                 });
@@ -338,11 +338,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
             return workItems;
         }
 
-        public async Task<List<Feature>> GetFeaturesForPortfolio(Portfolio portfolio, CancellationToken cancellationToken)
+        public async Task<List<Feature>> GetFeaturesForPortfolio(PortfolioOnItsConnection portfolio, CancellationToken cancellationToken)
         {
-            logger.LogInformation("Getting Features of Type {WorkItemTypes} and Query '{Query}'", string.Join(", ", portfolio.WorkItemTypes), portfolio.DataRetrievalValue);
+            logger.LogInformation("Getting Features of Type {WorkItemTypes} and Query '{Query}'", string.Join(", ", portfolio.Portfolio.WorkItemTypes), portfolio.Portfolio.DataRetrievalValue);
 
-            var query = PrepareQuery(portfolio);
+            var query = PrepareQuery(portfolio.Portfolio);
             var issues = await GetIssuesByQuery(portfolio, query, cancellationToken);
             var (features, theDependencyField) = await ReadFeaturesFromIssues(portfolio, issues);
 
@@ -356,14 +356,14 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
         /// The portfolio's own filter is deliberately not re-applied - the sweep already decided what belongs to
         /// the query, and a second cutoff evaluation could drop a Feature the sweep just reported as changed.
         /// </summary>
-        public async Task<List<Feature>> GetFeaturesForPortfolio(Portfolio portfolio, IReadOnlyCollection<string> referenceIds, CancellationToken cancellationToken)
+        public async Task<List<Feature>> GetFeaturesForPortfolio(PortfolioOnItsConnection portfolio, IReadOnlyCollection<string> referenceIds, CancellationToken cancellationToken)
         {
             if (referenceIds.Count == 0)
             {
                 return [];
             }
 
-            logger.LogDebug("Updating {Count} Feature(s) by reference id for Portfolio {PortfolioName}", referenceIds.Count, portfolio.Name);
+            logger.LogDebug("Updating {Count} Feature(s) by reference id for Portfolio {PortfolioName}", referenceIds.Count, portfolio.Portfolio.Name);
 
             var issues = new List<Issue>();
 
@@ -382,13 +382,13 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
         /// The sweep half of the two-phase fetch: the very query <see cref="GetFeaturesForPortfolio(Portfolio)"/>
         /// issues, narrowed to identity plus the change stamp.
         /// </summary>
-        public Task<IReadOnlyList<RemoteRecordStamp>> SweepFeaturesForPortfolio(Portfolio portfolio, CancellationToken cancellationToken)
-            => SweepIdentities(portfolio, [PrepareQuery(portfolio)], $"Portfolio {portfolio.Name}", cancellationToken);
+        public Task<IReadOnlyList<RemoteRecordStamp>> SweepFeaturesForPortfolio(PortfolioOnItsConnection portfolio, CancellationToken cancellationToken)
+            => SweepIdentities(portfolio, [PrepareQuery(portfolio.Portfolio)], $"Portfolio {portfolio.Portfolio.Name}", cancellationToken);
 
-        public async Task<List<Feature>> GetParentFeaturesDetails(Portfolio portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken)
+        public async Task<List<Feature>> GetParentFeaturesDetails(PortfolioOnItsConnection portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken)
         {
             var keys = parentFeatureIds.ToList();
-            logger.LogInformation("Getting Parent Features Details for Project {ProjectName} with Feature IDs {FeatureIds}", portfolio.Name, string.Join(", ", keys));
+            logger.LogInformation("Getting Parent Features Details for Project {ProjectName} with Feature IDs {FeatureIds}", portfolio.Portfolio.Name, string.Join(", ", keys));
 
             var issues = new List<Issue>();
 
@@ -408,11 +408,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
         /// Phase 1 for the parent Features: the very keys <see cref="GetParentFeaturesDetails"/> asks for,
         /// chunked the same way, narrowed to identity plus the change stamp.
         /// </summary>
-        public Task<IReadOnlyList<RemoteRecordStamp>> SweepParentFeatures(Portfolio portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken)
+        public Task<IReadOnlyList<RemoteRecordStamp>> SweepParentFeatures(PortfolioOnItsConnection portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken)
             => SweepIdentities(
                 portfolio,
                 parentFeatureIds.Chunk(ReferenceIdsPerQuery).Select(PrepareIssueKeyQuery),
-                $"the parent Features of Portfolio {portfolio.Name}",
+                $"the parent Features of Portfolio {portfolio.Portfolio.Name}",
                 cancellationToken);
 
         public async Task<ConnectionValidationResult> ValidateConnection(WorkTrackingSystemConnection connection)
@@ -1250,13 +1250,13 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
                 JiraReadException.AdditionalFieldsFieldName);
         }
 
-        public async Task<ConnectionValidationResult> ValidateTeamSettings(Team team)
+        public async Task<ConnectionValidationResult> ValidateTeamSettings(TeamOnItsConnection team)
         {
             try
             {
-                logger.LogInformation("Validating Team Settings for Team {TeamName} and Query {Query}", team.Name, team.DataRetrievalValue);
+                logger.LogInformation("Validating Team Settings for Team {TeamName} and Query {Query}", team.Team.Name, team.Team.DataRetrievalValue);
 
-                var workItemsQuery = PrepareQuery(team);
+                var workItemsQuery = PrepareQuery(team.Team);
                 var issues = await GetIssuesByQuery(team, workItemsQuery, CancellationToken.None, 10);
                 var totalItems = issues.Count();
 
@@ -1283,7 +1283,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
             }
             catch (Exception exception)
             {
-                logger.LogInformation(exception, "Error during Validation of Team Settings for Team {TeamName}", team.Name);
+                logger.LogInformation(exception, "Error during Validation of Team Settings for Team {TeamName}", team.Team.Name);
                 return ConnectionValidationResult.Failure(
                     "validation_failed",
                     "Team validation failed due to an unexpected error.",
@@ -1291,13 +1291,13 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
             }
         }
 
-        public async Task<ConnectionValidationResult> ValidatePortfolioSettings(Portfolio portfolio)
+        public async Task<ConnectionValidationResult> ValidatePortfolioSettings(PortfolioOnItsConnection portfolio)
         {
             try
             {
-                logger.LogInformation("Validating Project Settings for Project {ProjectName} and Query {Query}", portfolio.Name, portfolio.DataRetrievalValue);
+                logger.LogInformation("Validating Project Settings for Project {ProjectName} and Query {Query}", portfolio.Portfolio.Name, portfolio.Portfolio.DataRetrievalValue);
 
-                var query = PrepareQuery(portfolio);
+                var query = PrepareQuery(portfolio.Portfolio);
                 var issues = await GetIssuesByQuery(portfolio, query, CancellationToken.None, 10);
                 var totalFeatures = issues.Count();
 
@@ -1324,7 +1324,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
             }
             catch (Exception exception)
             {
-                logger.LogInformation(exception, "Error during Validation of Project Settings for Project {ProjectName}", portfolio.Name);
+                logger.LogInformation(exception, "Error during Validation of Project Settings for Project {ProjectName}", portfolio.Portfolio.Name);
                 return ConnectionValidationResult.Failure(
                     "validation_failed",
                     "Portfolio validation failed due to an unexpected error.",
@@ -1345,14 +1345,14 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
                 rejection.Message,
                 "DataRetrievalValue");
 
-        private async Task<List<Feature>> CreateFeaturesFromIssues(Portfolio portfolio, IEnumerable<Issue> issues)
+        private async Task<List<Feature>> CreateFeaturesFromIssues(PortfolioOnItsConnection portfolio, IEnumerable<Issue> issues)
             => (await ReadFeaturesFromIssues(portfolio, issues)).Features;
 
-        private async Task<(List<Feature> Features, ResolvedReference TheDependencyField)> ReadFeaturesFromIssues(Portfolio portfolio, IEnumerable<Issue> issues)
+        private async Task<(List<Feature> Features, ResolvedReference TheDependencyField)> ReadFeaturesFromIssues(PortfolioOnItsConnection portfolio, IEnumerable<Issue> issues)
         {
             var features = new List<Feature>();
 
-            var resolution = await ResolveTheAdditionalFieldReferences(portfolio.WorkTrackingSystemConnection, LinkTypesMayAnswer.WhatAnAdministratorTyped);
+            var resolution = await ResolveTheAdditionalFieldReferences(portfolio.Connection, LinkTypesMayAnswer.WhatAnAdministratorTyped);
             var customFieldReferences = resolution.References;
             var ownParentFieldName = TheFieldBehindTheListedOwnParent(portfolio, JiraFieldNames.ParentLinkFieldName);
 
@@ -1391,11 +1391,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
         /// it would only freeze its Features and forecasts.
         /// </summary>
         private void StopUnlessTheDependencyFieldCouldBeLookedUp(
-            Portfolio portfolio, ResolvedReference theDependencyField, IssueLinkTypeListing linkTypes)
+            PortfolioOnItsConnection portfolio, ResolvedReference theDependencyField, IssueLinkTypeListing linkTypes)
         {
             var named = TheDefinitionNamed(portfolio, portfolio.DependencyOverrideAdditionalFieldDefinitionId);
 
-            if (portfolio.IgnoreDependencies
+            if (portfolio.Portfolio.IgnoreDependencies
                 || named is null
                 || named.IsPredefined
                 || !theDependencyField.ResolvedToNothing
@@ -1408,13 +1408,13 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
                 "The refresh of Portfolio {PortfolioName} was stopped: its Dependency Field names '{Reference}', which is not a field, "
                 + "and Jira answered the issue link type list with {Answer}, so whether it names a link type could not be told. "
                 + "Its stored dependencies were left as they were.",
-                portfolio.Name,
+                portfolio.Portfolio.Name,
                 named.Reference,
                 answer);
 
             throw new JiraReadException(ConnectionValidationResult.Failure(
                 "issue_link_types_unreadable",
-                $"The Dependency Field of {portfolio.Name} names '{named.Reference}', which is not a field, and Jira answered "
+                $"The Dependency Field of {portfolio.Portfolio.Name} names '{named.Reference}', which is not a field, and Jira answered "
                 + $"its issue link type list with {answer}, so the refresh was stopped. Nothing Lighthouse already holds was changed.",
                 $"GET {JiraRestRoutes.IssueLinkType} answered {answer}.",
                 JiraReadException.AdditionalFieldsFieldName));
@@ -1425,7 +1425,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
         /// dependencies. Naming the types that share it tells the administrator which phrase to type instead.
         /// </summary>
         private void WarnWhenTheDependencyFieldNamesAPhraseSeveralLinkTypesShare(
-            Portfolio portfolio, ResolvedReference theDependencyField, IssueLinkTypeListing linkTypes)
+            PortfolioOnItsConnection portfolio, ResolvedReference theDependencyField, IssueLinkTypeListing linkTypes)
         {
             var named = TheDefinitionNamed(portfolio, portfolio.DependencyOverrideAdditionalFieldDefinitionId);
 
@@ -1436,7 +1436,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
 
             var sharingTypes = linkTypes.Types.FindAll(linkType => linkType.AnswersTo(named.Reference));
 
-            if (sharingTypes.Count < 2 || !portfoliosToldTheirDependencyFieldIsShared.TryAdd(portfolio.Id, true))
+            if (sharingTypes.Count < 2 || !portfoliosToldTheirDependencyFieldIsShared.TryAdd(portfolio.Portfolio.Id, true))
             {
                 return;
             }
@@ -1444,7 +1444,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
             logger.LogWarning(
                 "Portfolio {PortfolioName}: its Dependency Field names '{Reference}', which more than one Jira link type uses ({LinkTypes}). "
                 + "Name a phrase only one of them uses.",
-                portfolio.Name,
+                portfolio.Portfolio.Name,
                 named.Reference,
                 string.Join(", ", sharingTypes.Select(linkType => linkType.Name)));
         }
@@ -1462,14 +1462,14 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
             };
 
         /// <summary>A finding about the Dependency Field, naming what an administrator typed into it.</summary>
-        private static RefreshFinding ADependencyFieldFinding(Portfolio portfolio, RefreshFindingKind kind, IReadOnlyList<string> seen)
+        private static RefreshFinding ADependencyFieldFinding(PortfolioOnItsConnection portfolio, RefreshFindingKind kind, IReadOnlyList<string> seen)
         {
             var named = TheDefinitionNamed(portfolio, portfolio.DependencyOverrideAdditionalFieldDefinitionId)?.Reference ?? string.Empty;
 
             return new RefreshFinding(kind, RefreshFindingSetting.DependencyField, named, seen);
         }
 
-        private static string GetOwningTeam(Portfolio portfolio, WorkItemBase workItem)
+        private static string GetOwningTeam(PortfolioOnItsConnection portfolio, WorkItemBase workItem)
         {
             var owningTeam = workItem.GetAdditionalFieldValue(portfolio.FeatureOwnerAdditionalFieldDefinitionId) ?? string.Empty;
 
@@ -1485,7 +1485,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
         /// directions, so it reads nothing at all.
         /// </summary>
         private static List<FeatureDependencyReference> TheIssuesItWaitsOn(
-            Portfolio portfolio, WorkItemBase workItem, Issue issue, ResolvedReference theDependencyField)
+            PortfolioOnItsConnection portfolio, WorkItemBase workItem, Issue issue, ResolvedReference theDependencyField)
         {
             List<string>? fromTheNamedLinkType = theDependencyField switch
             {
@@ -1503,7 +1503,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
         /// outside, exactly like a Portfolio with no dependencies. Saying so, with the two phrases the
         /// administrator can choose between, is what turns that silence into something they can fix.
         /// </summary>
-        private static List<RefreshFinding> WhatReadingTheDependencyFieldFound(Portfolio portfolio, ResolvedReference theDependencyField)
+        private static List<RefreshFinding> WhatReadingTheDependencyFieldFound(PortfolioOnItsConnection portfolio, ResolvedReference theDependencyField)
         {
             if (!theDependencyField.NamesALinkTypeWhoseWaitingEndIsUnclear)
             {
@@ -1532,7 +1532,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
         /// whole query runs, not on the cycle that first read past it.
         /// </summary>
         private void ReportLinksThatMeantNothingHere(
-            Portfolio portfolio, IEnumerable<Issue> issues, List<Feature> features, ResolvedReference theDependencyField)
+            PortfolioOnItsConnection portfolio, IEnumerable<Issue> issues, List<Feature> features, ResolvedReference theDependencyField)
         {
             // A Portfolio reading a field of its own has deliberately stopped reading links, so telling it
             // its links are named wrong describes a decision it made on purpose, in the words of a mistake.
@@ -1577,7 +1577,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
             logger.LogWarning(
                 "Portfolio {PortfolioName} has Features linked to others, but none of those links is called '{ExpectedLinkName}', "
                 + "which is the one Lighthouse reads as waiting. The link names it did see are: {NamesSeen}",
-                portfolio.Name,
+                portfolio.Portfolio.Name,
                 IssueExtensions.BlockedByLinkName,
                 string.Join(", ", namesSeen));
         }
@@ -1588,7 +1588,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .Order(StringComparer.Ordinal)];
 
-        private static int GetEstimatedSize(Portfolio portfolio, WorkItemBase workItem)
+        private static int GetEstimatedSize(PortfolioOnItsConnection portfolio, WorkItemBase workItem)
         {
             var estimatedSizeRawValue = workItem.GetAdditionalFieldValue(portfolio.SizeEstimateAdditionalFieldDefinitionId);
 
@@ -1882,14 +1882,14 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
         }
 
         private static WorkItemBase CreateWorkItemFromJiraIssue(
-            Issue issue, IWorkItemQueryOwner workItemQueryOwner, Dictionary<string, ResolvedReference> customFieldReferences, string ownParentFieldName, ParentNarrowing narrowing)
+            Issue issue, UnitOnItsConnection workItemQueryOwner, Dictionary<string, ResolvedReference> customFieldReferences, string ownParentFieldName, ParentNarrowing narrowing)
         {
             var state = issue.State
                 ?? throw new InvalidOperationException($"Issue {issue.Key} reached the work item factory without a state.");
 
-            var url = $"{SiteAddressOf(workItemQueryOwner.WorkTrackingSystemConnection)}/browse/{issue.Key}";
+            var url = $"{SiteAddressOf(workItemQueryOwner.Connection)}/browse/{issue.Key}";
 
-            var additionalFieldDefs = workItemQueryOwner.WorkTrackingSystemConnection.AdditionalFieldDefinitions;
+            var additionalFieldDefs = workItemQueryOwner.Connection.AdditionalFieldDefinitions;
 
             var workItem = new WorkItemBase
             {
@@ -1901,11 +1901,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
                 StartedDate = issue.StartedDate,
                 Order = issue.Rank,
                 Type = issue.IssueType,
-                State = workItemQueryOwner.MapRawStateToMappedName(state),
+                State = workItemQueryOwner.Unit.MapRawStateToMappedName(state),
                 Url = url,
                 Tags = issue.Labels,
-                StateCategory = workItemQueryOwner.MapStateToStateCategory(state),
-                SyncedTransitions = WorkItemStateTransitionMapper.MapToMappedStates(issue.StateTransitions, workItemQueryOwner),
+                StateCategory = workItemQueryOwner.Unit.MapStateToStateCategory(state),
+                SyncedTransitions = WorkItemStateTransitionMapper.MapToMappedStates(issue.StateTransitions, workItemQueryOwner.Unit),
                 TransitionsAreItsWholeHistory = issue.HasItsWholeHistory,
             };
 
@@ -1920,7 +1920,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
 
         private static ParentReadings WhatEachParentSourceReads(
             Issue issue,
-            IWorkItemQueryOwner workItemQueryOwner,
+            UnitOnItsConnection workItemQueryOwner,
             Dictionary<string, ResolvedReference> customFieldReferences,
             string ownParentFieldName)
         {
@@ -1955,7 +1955,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
         /// there.
         /// </summary>
         private static List<RefreshFinding> WhatReadingTheParentSourcesFound(
-            IWorkItemQueryOwner workItemQueryOwner, ParentReadings readings, IssueLinkTypeListing linkTypes)
+            UnitOnItsConnection workItemQueryOwner, ParentReadings readings, IssueLinkTypeListing linkTypes)
         {
             if (WhatTheLinkTypeListAnswered(linkTypes) is not null)
             {
@@ -1972,7 +1972,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
                     .Select(entry => new RefreshFinding(
                         RefreshFindingKind.ParentSourceMatchedNothing,
                         RefreshFindingSetting.ParentOverrideField,
-                        AdditionalFieldDefinition.NameShownIn(workItemQueryOwner.WorkTrackingSystemConnection, entry.Source.AdditionalFieldDefinitionId),
+                        AdditionalFieldDefinition.NameShownIn(workItemQueryOwner.Connection, entry.Source.AdditionalFieldDefinitionId),
                         [],
                         entry.HadANextSource)),
             ];
@@ -2006,7 +2006,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
         /// already handed.
         /// </summary>
         private static ResolvedReference WhatTheNamedAdditionalFieldResolvedTo(
-            IWorkItemQueryOwner workItemQueryOwner, int? namedDefinitionId, Dictionary<string, ResolvedReference> customFieldReferences)
+            UnitOnItsConnection workItemQueryOwner, int? namedDefinitionId, Dictionary<string, ResolvedReference> customFieldReferences)
         {
             var named = TheDefinitionNamed(workItemQueryOwner, namedDefinitionId);
 
@@ -2015,8 +2015,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
                 : ResolvedReference.Nothing;
         }
 
-        private static AdditionalFieldDefinition? TheDefinitionNamed(IWorkItemQueryOwner workItemQueryOwner, int? namedDefinitionId)
-            => workItemQueryOwner.WorkTrackingSystemConnection.AdditionalFieldDefinitions
+        private static AdditionalFieldDefinition? TheDefinitionNamed(UnitOnItsConnection workItemQueryOwner, int? namedDefinitionId)
+            => workItemQueryOwner.Connection.AdditionalFieldDefinitions
                 .Find(definition => definition.Id == namedDefinitionId);
 
         /// <summary>
@@ -2024,9 +2024,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
         /// tracker's own parent. A Team and a Portfolio keep their parents in different fields. A list without
         /// the own parent never reads that parent, so the field is not looked up.
         /// </summary>
-        private static string TheFieldBehindTheListedOwnParent(IWorkItemQueryOwner owner, string parentFieldName)
+        private static string TheFieldBehindTheListedOwnParent(UnitOnItsConnection owner, string parentFieldName)
             => ParentSourceSelector.ReadsTheTrackersOwnParent(owner.TheEffectiveParentSources())
-                ? FieldNames[owner.WorkTrackingSystemConnectionId][parentFieldName]
+                ? FieldNames[owner.Connection.Id][parentFieldName]
                 : string.Empty;
 
         private static void PopulateAdditionalFieldValues(Issue issue, WorkItemBase workItem, List<AdditionalFieldDefinition> additionalFieldDefs, Dictionary<string, ResolvedReference> customFields)
@@ -2408,17 +2408,17 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
             public bool ResolvedToNothing => FieldId.Length == 0 && LinkTypeName.Length == 0;
         }
 
-        private async Task<IEnumerable<Issue>> GetIssuesByQuery(IWorkItemQueryOwner workItemQueryOwner, string jqlQuery, CancellationToken cancellationToken, int? maxResultsOverride = null)
+        private async Task<IEnumerable<Issue>> GetIssuesByQuery(UnitOnItsConnection workItemQueryOwner, string jqlQuery, CancellationToken cancellationToken, int? maxResultsOverride = null)
         {
             logger.LogDebug("Getting Issues by JQL Query: '{Query}'", jqlQuery);
-            var client = await GetJiraRestClientAsync(workItemQueryOwner.WorkTrackingSystemConnection);
+            var client = await GetJiraRestClientAsync(workItemQueryOwner.Connection);
 
-            var deployment = await GetDeploymentType(client, workItemQueryOwner.WorkTrackingSystemConnection);
+            var deployment = await GetDeploymentType(client, workItemQueryOwner.Connection);
 
-            await SetStoredFieldKeys(client, workItemQueryOwner.WorkTrackingSystemConnectionId);
+            await SetStoredFieldKeys(client, workItemQueryOwner.Connection.Id);
 
             var readFor = ReadForOwnerOf(workItemQueryOwner, maxResultsOverride);
-            var connectionId = workItemQueryOwner.WorkTrackingSystemConnection.Id;
+            var connectionId = workItemQueryOwner.Connection.Id;
 
             // A list Jira refuses has to stop the refresh before the first page of issues is asked for.
             await OriginalNamesOf(client, deployment, connectionId, readFor, cancellationToken);
@@ -2543,14 +2543,14 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
                     ? id.GetString()
                     : null;
 
-        private static JiraReadException.ReadFor ReadForOwnerOf(IWorkItemQueryOwner owner, int? maxResultsOverride)
+        private static JiraReadException.ReadFor ReadForOwnerOf(UnitOnItsConnection owner, int? maxResultsOverride)
         {
             if (maxResultsOverride.HasValue)
             {
                 return JiraReadException.ReadFor.Validation;
             }
 
-            return owner is Portfolio ? JiraReadException.ReadFor.PortfolioRefresh : JiraReadException.ReadFor.TeamRefresh;
+            return owner is PortfolioOnItsConnection ? JiraReadException.ReadFor.PortfolioRefresh : JiraReadException.ReadFor.TeamRefresh;
         }
 
         /// <summary>
@@ -2733,11 +2733,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
             return MergeChangelogIntoIssueJson(jsonIssue, reading.Entries, reported);
         }
 
-        private async Task<IEnumerable<Issue>> GetIssuesByQueryFromDataCenter(HttpClient client, IWorkItemQueryOwner owner, string jqlQuery, int? maxResultsOverride, Func<IReadOnlyList<JsonElement>, Task<JiraOriginalNames>> namesCovering, CancellationToken cancellationToken)
+        private async Task<IEnumerable<Issue>> GetIssuesByQueryFromDataCenter(HttpClient client, UnitOnItsConnection owner, string jqlQuery, int? maxResultsOverride, Func<IReadOnlyList<JsonElement>, Task<JiraOriginalNames>> namesCovering, CancellationToken cancellationToken)
         {
             var issues = new List<Issue>();
             var startAt = 0;
-            var maxResults = maxResultsOverride ?? ResolveIssuesPerRequest(owner.WorkTrackingSystemConnection);
+            var maxResults = maxResultsOverride ?? ResolveIssuesPerRequest(owner.Connection);
             var isLast = false;
 
             while (!isLast)
@@ -2773,7 +2773,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
                 startAt += maxResults;
                 isLast = maxResultsOverride.HasValue || totalResultsActual < startAt;
 
-                var rankFieldName = FieldNames[owner.WorkTrackingSystemConnectionId][JiraFieldNames.RankName];
+                var rankFieldName = FieldNames[owner.Connection.Id][JiraFieldNames.RankName];
 
                 var page = jsonResponse.RootElement.GetProperty(JiraFieldNames.IssuesFieldName).EnumerateArray().ToList();
                 var originalNames = await namesCovering(page);
@@ -2783,7 +2783,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
                     var issueToProcess = await WithItsWholeHistory(
                         jsonIssue, issueKey => GetWholeChangelogFromDataCenter(client, issueKey, cancellationToken));
 
-                    issues.Add(issueFactory.CreateIssueFromJson(issueToProcess, owner, originalNames, rankFieldName));
+                    issues.Add(issueFactory.CreateIssueFromJson(issueToProcess, owner.Unit, originalNames, rankFieldName));
                 }
             }
 
@@ -2796,16 +2796,16 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
         /// could only ever replace the sentence naming what was wrong with a notice about an endpoint the
         /// operator never chose to call.
         /// </summary>
-        private async Task<IEnumerable<Issue>> GetIssuesByQueryFromCloud(HttpClient client, IWorkItemQueryOwner owner, string jqlQuery, int? maxResultsOverride, Func<IReadOnlyList<JsonElement>, Task<JiraOriginalNames>> namesCovering, CancellationToken cancellationToken)
+        private async Task<IEnumerable<Issue>> GetIssuesByQueryFromCloud(HttpClient client, UnitOnItsConnection owner, string jqlQuery, int? maxResultsOverride, Func<IReadOnlyList<JsonElement>, Task<JiraOriginalNames>> namesCovering, CancellationToken cancellationToken)
         {
             var issues = new List<Issue>();
-            var rankFieldName = FieldNames[owner.WorkTrackingSystemConnectionId][JiraFieldNames.RankName];
+            var rankFieldName = FieldNames[owner.Connection.Id][JiraFieldNames.RankName];
 
             var request = new CloudSearchRequest(
                 jqlQuery,
                 AllFields,
                 ExpandChangelog: true,
-                maxResultsOverride ?? ResolveIssuesPerRequest(owner.WorkTrackingSystemConnection),
+                maxResultsOverride ?? ResolveIssuesPerRequest(owner.Connection),
                 SinglePage: maxResultsOverride.HasValue);
 
             var originalNames = JiraOriginalNames.AsReported;
@@ -2813,7 +2813,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
             var rejection = await WalkCloudSearchPages(
                 client,
                 request,
-                async jsonIssue => issues.Add(await CreateIssueWithCompleteChangelog(client, jsonIssue, owner, rankFieldName, originalNames, cancellationToken)),
+                async jsonIssue => issues.Add(await CreateIssueWithCompleteChangelog(client, jsonIssue, owner.Unit, rankFieldName, originalNames, cancellationToken)),
                 cancellationToken,
                 async page => originalNames = await namesCovering(page));
 

@@ -111,9 +111,9 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
             connectorMock.Setup(c => c.SupportsTransitionHistory(It.IsAny<WorkTrackingSystemConnection>())).Returns(false);
             connectorMock.As<IIncrementalSource>().Setup(c => c.SupportsIncrementalSync(It.IsAny<WorkTrackingSystemConnection>())).Returns(false);
             connectorMock.Setup(c => c.GetPredefinedAdditionalFields(It.IsAny<WorkTrackingSystemConnection>())).Returns([]);
-            connectorMock.Setup(c => c.GetWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
-            connectorMock.As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
-            connectorMock.As<IFeatureSource>().Setup(c => c.GetParentFeaturesDetails(It.IsAny<Portfolio>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+            connectorMock.Setup(c => c.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+            connectorMock.As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+            connectorMock.As<IFeatureSource>().Setup(c => c.GetParentFeaturesDetails(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
             connectorMock.As<IWriteBackTarget>()
                 .Setup(c => c.WriteFieldsToWorkItems(It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<IReadOnlyList<WriteBackFieldUpdate>>()))
                 .Returns((WorkTrackingSystemConnection _, IReadOnlyList<WriteBackFieldUpdate> updates) => RecordWrite(trackerForThisTest, updates));
@@ -124,8 +124,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
                 .Returns(connectorMock.Object);
 
             var workItemServiceMock = new Mock<IWorkItemService>();
-            workItemServiceMock.Setup(s => s.UpdateFeaturesForPortfolio(It.IsAny<Portfolio>())).ReturnsAsync(SyncOutcome.None);
-            workItemServiceMock.Setup(s => s.UpdateWorkItemsForTeam(It.IsAny<Team>())).ReturnsAsync(SyncOutcome.None);
+            workItemServiceMock.Setup(s => s.UpdateFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>())).ReturnsAsync(SyncOutcome.None);
+            workItemServiceMock.Setup(s => s.UpdateWorkItemsForTeam(It.IsAny<TeamOnItsConnection>())).ReturnsAsync(SyncOutcome.None);
 
             factory = rootFactory.WithWebHostBuilder(builder =>
             {

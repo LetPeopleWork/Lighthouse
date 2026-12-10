@@ -25,7 +25,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var subject = CreateSubject(team);
 
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             var blockedItemService = new BlockedItemService(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider());
             var inProgressItems = LoadInProgressItems(team);
@@ -54,8 +54,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var portfolio = await GivenPersistedDemoPortfolio(demoFactory, connection, "Project Apollo");
 
             var workItemService = CreateSubject(team);
-            await workItemService.UpdateWorkItemsForTeam(team);
-            await workItemService.UpdateFeaturesForPortfolio(portfolio);
+            await workItemService.UpdateWorkItemsForTeam(team.OnItsConnection());
+            await workItemService.UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
 
             var windowStart = DateTime.UtcNow.Date.AddDays(-90);
             var windowEnd = DateTime.UtcNow.Date;

@@ -353,20 +353,20 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             public IReadOnlyList<AdditionalFieldDefinition> GetPredefinedAdditionalFields(WorkTrackingSystemConnection connection) => [];
 
-            public Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(Team team, CancellationToken cancellationToken)
-                => Task.FromResult(records.Answer(team, trackerHasTypes).Select(record => new WorkItem(record, team)));
+            public Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(TeamOnItsConnection team, CancellationToken cancellationToken)
+                => Task.FromResult(records.Answer(team.Team, trackerHasTypes).Select(record => new WorkItem(record, team.Team)));
 
-            public Task<List<Feature>> GetFeaturesForPortfolio(Portfolio portfolio, CancellationToken cancellationToken)
-                => Task.FromResult(records.Answer(portfolio, trackerHasTypes).Select(record => new Feature(record)).ToList());
+            public Task<List<Feature>> GetFeaturesForPortfolio(PortfolioOnItsConnection portfolio, CancellationToken cancellationToken)
+                => Task.FromResult(records.Answer(portfolio.Portfolio, trackerHasTypes).Select(record => new Feature(record)).ToList());
 
-            public Task<List<Feature>> GetParentFeaturesDetails(Portfolio portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken)
+            public Task<List<Feature>> GetParentFeaturesDetails(PortfolioOnItsConnection portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken)
                 => Task.FromResult(new List<Feature>());
 
             public Task<ConnectionValidationResult> ValidateConnection(WorkTrackingSystemConnection connection) => Task.FromResult(ConnectionValidationResult.Success());
 
-            public Task<ConnectionValidationResult> ValidateTeamSettings(Team team) => Task.FromResult(ConnectionValidationResult.Success());
+            public Task<ConnectionValidationResult> ValidateTeamSettings(TeamOnItsConnection team) => Task.FromResult(ConnectionValidationResult.Success());
 
-            public Task<ConnectionValidationResult> ValidatePortfolioSettings(Portfolio portfolio) => Task.FromResult(ConnectionValidationResult.Success());
+            public Task<ConnectionValidationResult> ValidatePortfolioSettings(PortfolioOnItsConnection portfolio) => Task.FromResult(ConnectionValidationResult.Success());
         }
     }
 }

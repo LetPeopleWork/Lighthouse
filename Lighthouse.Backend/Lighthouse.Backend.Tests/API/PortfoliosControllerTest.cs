@@ -295,7 +295,7 @@ namespace Lighthouse.Backend.Tests.API
             var workTrackingConnectorServiceMock = new Mock<IWorkTrackingConnector>();
             connectionReaderMock.Setup(x => x.Find(1886)).Returns(workTrackingSystemConnection);
             workTrackingConnectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(workTrackingSystemConnection.WorkTrackingSystem)).Returns(workTrackingConnectorServiceMock.Object);
-            workTrackingConnectorServiceMock.Setup(x => x.ValidatePortfolioSettings(It.IsAny<Portfolio>())).ReturnsAsync(expectedResult);
+            workTrackingConnectorServiceMock.Setup(x => x.ValidatePortfolioSettings(It.IsAny<PortfolioOnItsConnection>())).ReturnsAsync(expectedResult);
 
             var subject = CreateSubject();
 
@@ -324,7 +324,7 @@ namespace Lighthouse.Backend.Tests.API
             var workTrackingConnectorServiceMock = new Mock<IWorkTrackingConnector>();
             connectionReaderMock.Setup(x => x.Find(1886)).Returns(workTrackingSystemConnection);
             workTrackingConnectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(workTrackingSystemConnection.WorkTrackingSystem)).Returns(workTrackingConnectorServiceMock.Object);
-            workTrackingConnectorServiceMock.Setup(x => x.ValidatePortfolioSettings(It.IsAny<Portfolio>())).ReturnsAsync(expectedResult);
+            workTrackingConnectorServiceMock.Setup(x => x.ValidatePortfolioSettings(It.IsAny<PortfolioOnItsConnection>())).ReturnsAsync(expectedResult);
 
             var subject = CreateSubject();
 
@@ -361,8 +361,8 @@ namespace Lighthouse.Backend.Tests.API
             connectionReaderMock.Setup(x => x.Find(1886)).Returns(workTrackingSystemConnection);
             workTrackingConnectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(workTrackingSystemConnection.WorkTrackingSystem)).Returns(connectorMock.Object);
             connectorMock
-                .Setup(x => x.ValidatePortfolioSettings(It.IsAny<Portfolio>()))
-                .Callback((Portfolio portfolio) => validated = portfolio)
+                .Setup(x => x.ValidatePortfolioSettings(It.IsAny<PortfolioOnItsConnection>()))
+                .Callback((PortfolioOnItsConnection portfolio) => validated = portfolio.Portfolio)
                 .ReturnsAsync(ConnectionValidationResult.Success());
 
             await CreateSubject().ValidatePortfolioSettings(portfolioSettingDto);
@@ -392,7 +392,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(response.Result.TheProblem()?.Extensions["code"], Is.EqualTo("portfolio-setting-source-unknown"));
             }
 
-            workTrackingConnectorServiceMock.Verify(x => x.ValidatePortfolioSettings(It.IsAny<Portfolio>()), Times.Never);
+            workTrackingConnectorServiceMock.Verify(x => x.ValidatePortfolioSettings(It.IsAny<PortfolioOnItsConnection>()), Times.Never);
         }
 
         [Test]

@@ -54,7 +54,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(
-                    async () => await subject.GetWorkItemsForTeam(team, alreadyCancelled.Token),
+                    async () => await subject.GetWorkItemsForTeam(team.OnItsConnection(), alreadyCancelled.Token),
                     Throws.InstanceOf<OperationCanceledException>());
 
                 Assert.That(ado.EveryRequestMade, Is.Empty,
@@ -74,7 +74,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(
-                    async () => await subject.GetWorkItemsForTeam(team, stopAfterTheThirdBatch.Token),
+                    async () => await subject.GetWorkItemsForTeam(team.OnItsConnection(), stopAfterTheThirdBatch.Token),
                     Throws.InstanceOf<OperationCanceledException>());
 
                 Assert.That(ado.PayloadReads, Has.Count.EqualTo(3),
@@ -95,7 +95,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(
-                    async () => await subject.SweepWorkItemsForTeam(team, alreadyCancelled.Token),
+                    async () => await subject.SweepWorkItemsForTeam(team.OnItsConnection(), alreadyCancelled.Token),
                     Throws.InstanceOf<OperationCanceledException>());
 
                 Assert.That(ado.EveryRequestMade, Is.Empty,
@@ -115,7 +115,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(
-                    async () => await subject.SweepWorkItemsForTeam(team, stopAfterTheThirdBatch.Token),
+                    async () => await subject.SweepWorkItemsForTeam(team.OnItsConnection(), stopAfterTheThirdBatch.Token),
                     Throws.InstanceOf<OperationCanceledException>());
 
                 Assert.That(ado.PayloadReads, Has.Count.EqualTo(3),
@@ -147,7 +147,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(
-                    async () => await subject.GetWorkItemsForTeam(team, stopOnceHistoryIsBeingRead.Token),
+                    async () => await subject.GetWorkItemsForTeam(team.OnItsConnection(), stopOnceHistoryIsBeingRead.Token),
                     Throws.InstanceOf<OperationCanceledException>());
 
                 Assert.That(

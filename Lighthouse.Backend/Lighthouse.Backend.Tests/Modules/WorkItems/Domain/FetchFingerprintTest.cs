@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         [Test]
         public void For_ATeam_ReturnsAFingerprint()
         {
-            var fingerprint = FetchFingerprint.For(ATeam());
+            var fingerprint = FetchFingerprint.For(ATeam().OnItsConnection());
 
             Assert.That(fingerprint, Is.Not.Empty);
         }
@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         [Test]
         public void For_APortfolio_ReturnsAFingerprint()
         {
-            var fingerprint = FetchFingerprint.For(APortfolio());
+            var fingerprint = FetchFingerprint.For(APortfolio().OnItsConnection());
 
             Assert.That(fingerprint, Is.Not.Empty);
         }
@@ -41,8 +41,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(FetchFingerprint.For(verbose), Has.Length.EqualTo(FetchFingerprint.For(terse).Length));
-                Assert.That(FetchFingerprint.For(verbose), Has.Length.LessThanOrEqualTo(64));
+                Assert.That(FetchFingerprint.For(verbose.OnItsConnection()), Has.Length.EqualTo(FetchFingerprint.For(terse.OnItsConnection()).Length));
+                Assert.That(FetchFingerprint.For(verbose.OnItsConnection()), Has.Length.LessThanOrEqualTo(64));
             }
         }
 
@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
             var onePortfolio = APortfolio();
             var anIdenticalPortfolio = APortfolio();
 
-            Assert.That(FetchFingerprint.For(onePortfolio), Is.EqualTo(FetchFingerprint.For(anIdenticalPortfolio)));
+            Assert.That(FetchFingerprint.For(onePortfolio.OnItsConnection()), Is.EqualTo(FetchFingerprint.For(anIdenticalPortfolio.OnItsConnection())));
         }
 
         /// <summary>
@@ -67,19 +67,19 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         public void For_EveryCollectionReversed_ProducesTheSameFingerprint()
         {
             Assert.That(
-                FetchFingerprint.For(APortfolio(everyCollectionReversed: true)),
-                Is.EqualTo(FetchFingerprint.For(APortfolio())));
+                FetchFingerprint.For(APortfolio(everyCollectionReversed: true).OnItsConnection()),
+                Is.EqualTo(FetchFingerprint.For(APortfolio().OnItsConnection())));
         }
 
         [TestCaseSource(nameof(EveryRegisteredProperty))]
         public void For_ARegisteredPropertyChanges_ProducesADifferentFingerprint(string property, Action<Portfolio> anOperatorEdit)
         {
             var portfolio = APortfolio();
-            var before = FetchFingerprint.For(portfolio);
+            var before = FetchFingerprint.For(portfolio.OnItsConnection());
 
             anOperatorEdit(portfolio);
 
-            Assert.That(FetchFingerprint.For(portfolio), Is.Not.EqualTo(before), $"{property} shapes a fetch but the fingerprint did not move.");
+            Assert.That(FetchFingerprint.For(portfolio.OnItsConnection()), Is.Not.EqualTo(before), $"{property} shapes a fetch but the fingerprint did not move.");
         }
 
         /// <summary>
@@ -98,11 +98,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         public void For_AnExcludedPropertyChanges_ProducesTheSameFingerprint(string property, Action<Portfolio> anOperatorEdit)
         {
             var portfolio = APortfolio();
-            var before = FetchFingerprint.For(portfolio);
+            var before = FetchFingerprint.For(portfolio.OnItsConnection());
 
             anOperatorEdit(portfolio);
 
-            Assert.That(FetchFingerprint.For(portfolio), Is.EqualTo(before), $"{property} costs nothing remote, so hashing it makes every cycle full for free.");
+            Assert.That(FetchFingerprint.For(portfolio.OnItsConnection()), Is.EqualTo(before), $"{property} costs nothing remote, so hashing it makes every cycle full for free.");
         }
 
         /// <summary>
@@ -116,13 +116,13 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         public void For_APortfolioSettingItsDependenciesAside_ProducesTheSameFingerprint()
         {
             var portfolio = APortfolio();
-            var before = FetchFingerprint.For(portfolio);
+            var before = FetchFingerprint.For(portfolio.OnItsConnection());
 
             portfolio.IgnoreDependencies = true;
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(FetchFingerprint.For(portfolio), Is.EqualTo(before));
+                Assert.That(FetchFingerprint.For(portfolio.OnItsConnection()), Is.EqualTo(before));
                 Assert.That(FetchFingerprint.RegisteredProperties, Does.Not.Contain(nameof(Portfolio.IgnoreDependencies)));
             }
         }
@@ -131,12 +131,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         public void For_ATeamOnlyExcludedPropertyChanges_ProducesTheSameFingerprint()
         {
             var team = ATeam();
-            var before = FetchFingerprint.For(team);
+            var before = FetchFingerprint.For(team.OnItsConnection());
 
             team.FeatureWIP = 42;
             team.ForecastFilterRuleSetJson = "{}";
 
-            Assert.That(FetchFingerprint.For(team), Is.EqualTo(before));
+            Assert.That(FetchFingerprint.For(team.OnItsConnection()), Is.EqualTo(before));
         }
 
         /// <summary>
@@ -147,32 +147,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         public void For_AFieldDefinitionAddedToTheConnection_ProducesADifferentFingerprintWithoutTouchingTheOwner()
         {
             var portfolio = APortfolio();
-            var before = FetchFingerprint.For(portfolio);
+            var before = FetchFingerprint.For(portfolio.OnItsConnection());
 
             portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(
                 new AdditionalFieldDefinition { Id = 9, DisplayName = "Risk", Reference = "customfield_10009" });
 
-            Assert.That(FetchFingerprint.For(portfolio), Is.Not.EqualTo(before));
-        }
-
-        /// <summary>
-        /// An owner whose connection was never loaded still has to hash. The connection is a navigation
-        /// property, so any query that does not include it hands back null - and throwing there would take
-        /// the whole update cycle down instead of costing one full fetch.
-        /// </summary>
-        [Test]
-        public void For_AnOwnerWhoseConnectionWasNotLoaded_StillProducesAFingerprintAndADifferentOne()
-        {
-            var portfolio = APortfolio();
-            var withTheConnectionLoaded = FetchFingerprint.For(portfolio);
-
-            portfolio.StoredOn = null!;
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(FetchFingerprint.For(portfolio), Is.Not.Empty);
-                Assert.That(FetchFingerprint.For(portfolio), Is.Not.EqualTo(withTheConnectionLoaded));
-            }
+            Assert.That(FetchFingerprint.For(portfolio.OnItsConnection()), Is.Not.EqualTo(before));
         }
 
         /// <summary>No repository, no clock, no service graph to stand up.</summary>
@@ -200,12 +180,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
             var portfolio = APortfolio();
             var connection = portfolio.WorkTrackingSystemConnection;
             var shareBefore = FetchFingerprint.ForConnection(connection);
-            var wholeBefore = FetchFingerprint.For(portfolio);
+            var wholeBefore = FetchFingerprint.For(portfolio.OnItsConnection());
 
             anOperatorEdit(connection);
 
             var shareMoved = FetchFingerprint.ForConnection(connection) != shareBefore;
-            var wholeMoved = FetchFingerprint.For(portfolio) != wholeBefore;
+            var wholeMoved = FetchFingerprint.For(portfolio.OnItsConnection()) != wholeBefore;
 
             using (Assert.EnterMultipleScope())
             {
@@ -258,7 +238,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         public void For_AStateMovedFromTheDoingToTheDoneColumn_ProducesADifferentFingerprintThoughTheUnionOfStatesIsUnchanged()
         {
             var portfolio = APortfolio();
-            var before = FetchFingerprint.For(portfolio);
+            var before = FetchFingerprint.For(portfolio.OnItsConnection());
             var everyStateBefore = portfolio.AllStates.ToList();
 
             portfolio.DoingStates = ["Active"];
@@ -267,7 +247,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(portfolio.AllStates, Is.EquivalentTo(everyStateBefore), "The edit must only move a state between columns, or it proves nothing about the columns.");
-                Assert.That(FetchFingerprint.For(portfolio), Is.Not.EqualTo(before), "A state moved to another column changes what every stored record in it means, but the fingerprint did not move.");
+                Assert.That(FetchFingerprint.For(portfolio.OnItsConnection()), Is.Not.EqualTo(before), "A state moved to another column changes what every stored record in it means, but the fingerprint did not move.");
             }
         }
 
@@ -275,22 +255,22 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         public void For_ATeamSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(string setting, Action<Team> anOperatorEdit)
         {
             var team = ATeam();
-            var before = FetchFingerprint.For(team);
+            var before = FetchFingerprint.For(team.OnItsConnection());
 
             anOperatorEdit(team);
 
-            Assert.That(FetchFingerprint.For(team), Is.EqualTo(before), $"{setting} costs nothing remote, so hashing it makes every refresh a full download for nothing.");
+            Assert.That(FetchFingerprint.For(team.OnItsConnection()), Is.EqualTo(before), $"{setting} costs nothing remote, so hashing it makes every refresh a full download for nothing.");
         }
 
         [TestCaseSource(nameof(EveryPortfolioSettingThatChangesNothingAboutWhatIsFetched))]
         public void For_APortfolioSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(string setting, Action<Portfolio> anOperatorEdit)
         {
             var portfolio = APortfolio();
-            var before = FetchFingerprint.For(portfolio);
+            var before = FetchFingerprint.For(portfolio.OnItsConnection());
 
             anOperatorEdit(portfolio);
 
-            Assert.That(FetchFingerprint.For(portfolio), Is.EqualTo(before), $"{setting} costs nothing remote, so hashing it makes every refresh a full download for nothing.");
+            Assert.That(FetchFingerprint.For(portfolio.OnItsConnection()), Is.EqualTo(before), $"{setting} costs nothing remote, so hashing it makes every refresh a full download for nothing.");
         }
 
         /// <summary>
@@ -301,12 +281,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         public void For_ATeamQueryEdit_LeavesThePortfolioOnTheSameConnectionWithTheSameFingerprint()
         {
             var (team, portfolio) = ATeamAndAPortfolioOnOneConnection();
-            var teamBefore = FetchFingerprint.For(team);
-            var portfolioBefore = FetchFingerprint.For(portfolio);
+            var teamBefore = FetchFingerprint.For(team.OnItsConnection());
+            var portfolioBefore = FetchFingerprint.For(portfolio.OnItsConnection());
 
             team.DataRetrievalValue = "project = LH AND type = Task";
-            var teamAfter = FetchFingerprint.For(team);
-            var portfolioAfter = FetchFingerprint.For(portfolio);
+            var teamAfter = FetchFingerprint.For(team.OnItsConnection());
+            var portfolioAfter = FetchFingerprint.For(portfolio.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -319,12 +299,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         public void For_APortfolioQueryEdit_LeavesTheTeamOnTheSameConnectionWithTheSameFingerprint()
         {
             var (team, portfolio) = ATeamAndAPortfolioOnOneConnection();
-            var portfolioBefore = FetchFingerprint.For(portfolio);
-            var teamBefore = FetchFingerprint.For(team);
+            var portfolioBefore = FetchFingerprint.For(portfolio.OnItsConnection());
+            var teamBefore = FetchFingerprint.For(team.OnItsConnection());
 
             portfolio.DataRetrievalValue = "project = LH AND type = Initiative";
-            var portfolioAfter = FetchFingerprint.For(portfolio);
-            var teamAfter = FetchFingerprint.For(team);
+            var portfolioAfter = FetchFingerprint.For(portfolio.OnItsConnection());
+            var teamAfter = FetchFingerprint.For(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -408,7 +388,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
             yield return Case(nameof(Portfolio.DependencyOverrideAdditionalFieldDefinitionId), p => p.OwnDependencyField(2));
             yield return Case(nameof(WorkTrackingSystemConnection.AdditionalFieldDefinitions), p => p.WorkTrackingSystemConnection.AdditionalFieldDefinitions[0].Reference = "customfield_99999");
             yield return Case(nameof(WorkTrackingSystemConnection.WorkTrackingSystem), p => p.WorkTrackingSystemConnection.WorkTrackingSystem = WorkTrackingSystems.AzureDevOps);
-            yield return Case(nameof(WorkTrackingSystemOptionsOwner.WorkTrackingSystemConnectionId), p => p.WorkTrackingSystemConnectionId = 8);
+            yield return Case(nameof(WorkTrackingSystemOptionsOwner.WorkTrackingSystemConnectionId), p => p.WorkTrackingSystemConnectionId = p.WorkTrackingSystemConnection.Id = 8);
         }
 
         private static IEnumerable<TestCaseData> ARepresentativeOfEveryExcludedGroup()

@@ -438,7 +438,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var instance = AnInstanceWith(TheIncidentBoard());
 
-            await CreateSubject(instance).ValidateTeamSettings(ATeamThatTypedItsOwnQuery());
+            await CreateSubject(instance).ValidateTeamSettings(ATeamThatTypedItsOwnQuery().OnItsConnection());
 
             Assert.That(TheBoardListReadOf(instance), Is.Empty,
                 "The board picker is a wizard the administrator opens, not a step in saving a team.");

@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = ServiceProvider.GetService<CsvWorkTrackingConnector>()
                 ?? throw new InvalidOperationException("Could not resolve the CSV connector");
 
-            var features = await subject.GetFeaturesForPortfolio(APortfolioReadFromCsv(), CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(APortfolioReadFromCsv().OnItsConnection(), CancellationToken.None);
 
             Assert.That(features.TrueForAll(feature => feature.DependsOnReferences.Count == 0), Is.True);
         }

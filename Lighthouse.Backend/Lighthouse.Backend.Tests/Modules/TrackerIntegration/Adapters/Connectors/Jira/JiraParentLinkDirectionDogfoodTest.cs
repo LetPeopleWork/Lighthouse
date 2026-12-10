@@ -152,7 +152,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             team.OwnParentOverride(1);
 
-            var workItems = await CreateSubject().GetWorkItemsForTeam(team, CancellationToken.None);
+            var workItems = await CreateSubject().GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             return [.. workItems];
         }

@@ -174,7 +174,7 @@ namespace Lighthouse.Backend.API
 
             var workItemService = workTrackingConnectorFactory.GetWorkTrackingConnector(portfolio.WorkTrackingSystemConnection.WorkTrackingSystem);
 
-            var validationResult = await workItemService.ValidatePortfolioSettings(portfolio);
+            var validationResult = await workItemService.ValidatePortfolioSettings(new PortfolioOnItsConnection(portfolio, workTrackingSystem));
             if (!validationResult.IsValid)
             {
                 return BadRequest(validationResult);

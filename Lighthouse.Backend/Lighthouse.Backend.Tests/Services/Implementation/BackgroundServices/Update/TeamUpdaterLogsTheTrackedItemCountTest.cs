@@ -215,10 +215,10 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
         /// </summary>
         private sealed class ADataUpdateThatHoldsPartOfTheTeamsWorkItems(LighthouseAppContext dbContext) : ITeamDataService
         {
-            public async Task<SyncOutcome> UpdateTeamData(Team team)
+            public async Task<SyncOutcome> UpdateTeamData(TeamOnItsConnection team)
             {
-                var held = await dbContext.WorkItems.Where(item => item.TeamId == team.Id).OrderBy(item => item.Id).Take(3).ToListAsync();
-                dbContext.WorkItems.Add(AWorkItemOf(team.Id, "NEW-1"));
+                var held = await dbContext.WorkItems.Where(item => item.TeamId == team.Team.Id).OrderBy(item => item.Id).Take(3).ToListAsync();
+                dbContext.WorkItems.Add(AWorkItemOf(team.Team.Id, "NEW-1"));
                 dbContext.WorkItems.Remove(held[0]);
                 await dbContext.SaveChangesAsync();
 

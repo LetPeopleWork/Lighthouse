@@ -52,7 +52,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var subject = CreateSubject(portfolio, incoming);
 
-            await subject.UpdateFeaturesForPortfolio(portfolio);
+            await subject.UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
 
             var featureRepository = new FeatureRepository(DatabaseContext, FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>());
             var transitionRepository = new FeatureStateTransitionRepository(DatabaseContext, Mock.Of<ILogger<FeatureStateTransitionRepository>>());
@@ -83,11 +83,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var firstIncoming = GivenIncomingFeature(portfolio, "F-200", rawTransitions);
             var firstSubject = CreateSubject(portfolio, firstIncoming);
-            await firstSubject.UpdateFeaturesForPortfolio(portfolio);
+            await firstSubject.UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
 
             var secondIncoming = GivenIncomingFeature(portfolio, "F-200", rawTransitions);
             var secondSubject = CreateSubject(portfolio, secondIncoming);
-            await secondSubject.UpdateFeaturesForPortfolio(portfolio);
+            await secondSubject.UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
 
             var featureRepository = new FeatureRepository(DatabaseContext, FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>());
             var transitionRepository = new FeatureStateTransitionRepository(DatabaseContext, Mock.Of<ILogger<FeatureStateTransitionRepository>>());
@@ -111,7 +111,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var subject = CreateSubject(portfolio, incoming);
 
-            await subject.UpdateFeaturesForPortfolio(portfolio);
+            await subject.UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
 
             var featureRepository = new FeatureRepository(DatabaseContext, FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>());
             var transitionRepository = new FeatureStateTransitionRepository(DatabaseContext, Mock.Of<ILogger<FeatureStateTransitionRepository>>());
@@ -165,8 +165,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         private WorkItemService CreateSubject(Portfolio portfolio, params Feature[] incomingFeatures)
         {
             var connectorMock = new Mock<IWorkTrackingConnector>();
-            connectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio, CancellationToken.None)).ReturnsAsync(incomingFeatures.ToList());
-            connectorMock.As<IFeatureSource>().Setup(x => x.GetParentFeaturesDetails(portfolio, It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+            connectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None)).ReturnsAsync(incomingFeatures.ToList());
+            connectorMock.As<IFeatureSource>().Setup(x => x.GetParentFeaturesDetails(portfolio.OnItsConnection(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
             return new WorkItemServiceTestBuilder()
                 .WithConnector(connectorMock.Object)

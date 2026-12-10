@@ -159,7 +159,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = CreateSubject(RespondingWith(HttpStatusCode.OK, ProbeResponseWithOneRecord));
 
-            var result = await subject.ValidatePortfolioSettings(new Portfolio());
+            var result = await subject.ValidatePortfolioSettings(new Portfolio { StoredOn = new WorkTrackingSystemConnection() }.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {

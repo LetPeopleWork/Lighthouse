@@ -30,7 +30,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
         /// differently once a field is named - what to fetch, and what is worth reporting about links
         /// nobody consulted - so that those answers cannot drift apart from what is actually read.
         /// </summary>
-        public static bool ReadsTheTrackersOwnLink(Portfolio portfolio)
+        public static bool ReadsTheTrackersOwnLink(PortfolioOnItsConnection portfolio)
             => !portfolio.DependencyOverrideAdditionalFieldDefinitionId.HasValue;
 
         /// <summary>
@@ -39,7 +39,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
         /// here.
         /// </summary>
         public static List<FeatureDependencyReference> TheDependenciesOf(
-            Portfolio portfolio, WorkItemBase workItem, IReadOnlyList<string> fromTheTrackersOwnLink)
+            PortfolioOnItsConnection portfolio, WorkItemBase workItem, IReadOnlyList<string> fromTheTrackersOwnLink)
             => TheDependenciesOf(portfolio, workItem, fromTheTrackersOwnLink, fromALinkTypeThePortfolioNamed: null);
 
         /// <summary>
@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
         /// drew in the tracker, so it is recorded as one.
         /// </summary>
         public static List<FeatureDependencyReference> TheDependenciesOf(
-            Portfolio portfolio,
+            PortfolioOnItsConnection portfolio,
             WorkItemBase workItem,
             IReadOnlyList<string> fromTheTrackersOwnLink,
             IReadOnlyList<string>? fromALinkTypeThePortfolioNamed)

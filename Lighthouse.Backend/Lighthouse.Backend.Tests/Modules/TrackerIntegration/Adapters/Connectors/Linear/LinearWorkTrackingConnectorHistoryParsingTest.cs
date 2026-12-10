@@ -32,7 +32,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject(handler);
             var team = CreateTeam();
 
-            var workItems = (await subject.GetWorkItemsForTeam(team, CancellationToken.None)).ToList();
+            var workItems = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
 
             var issue = workItems.Single(w => w.ReferenceId == "lig-1");
             var transition = issue.SyncedTransitions.Single();
@@ -54,7 +54,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject(handler);
             var portfolio = CreatePortfolio();
 
-            var features = await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
             var feature = features.Single(f => f.ReferenceId == "project-1");
             var transition = feature.SyncedTransitions.Single();
@@ -78,7 +78,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject(handler);
             var team = CreateTeam();
 
-            var workItems = (await subject.GetWorkItemsForTeam(team, CancellationToken.None)).ToList();
+            var workItems = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
 
             var issue = workItems.Single(w => w.ReferenceId == "lig-1");
             var transition = issue.SyncedTransitions.Single();
@@ -99,7 +99,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject(handler);
             var portfolio = CreatePortfolio();
 
-            var features = await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
             var feature = features.Single(f => f.ReferenceId == "project-1");
 
@@ -114,7 +114,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject(handler);
             var portfolio = CreatePortfolio();
 
-            var features = await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
             var feature = features.Single(f => f.ReferenceId == "project-1");
 
@@ -129,7 +129,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject(handler);
             var portfolio = CreatePortfolio();
 
-            var features = await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
             var feature = features.Single(f => f.ReferenceId == "project-1");
             var transition = feature.SyncedTransitions.Single();
@@ -157,7 +157,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject(handler);
             var portfolio = CreatePortfolio();
 
-            var features = (await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None)).ToList();
+            var features = (await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None)).ToList();
 
             var feature = features.Single(f => f.ReferenceId == "project-1");
 
@@ -184,7 +184,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             var subject = CreateSubject(handler);
 
-            await subject.GetWorkItemsForTeam(CreateTeam(), CancellationToken.None);
+            await subject.GetWorkItemsForTeam(CreateTeam().OnItsConnection(), CancellationToken.None);
 
             var issueQuery = requestBodies.Single(b => b.Contains("issues", StringComparison.Ordinal));
 
@@ -212,7 +212,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject(handler);
             var team = CreateTeam();
 
-            var workItems = (await subject.GetWorkItemsForTeam(team, CancellationToken.None)).ToList();
+            var workItems = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
 
             var issue = workItems.Single(w => w.ReferenceId == "lig-1");
 

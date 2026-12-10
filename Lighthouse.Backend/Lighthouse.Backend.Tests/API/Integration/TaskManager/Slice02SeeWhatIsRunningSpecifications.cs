@@ -92,7 +92,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
             theTrackerWasAsked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
             ConnectorMock
-                .Setup(c => c.GetWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>()))
+                .Setup(c => c.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>()))
                 .Returns(async () =>
                 {
                     theTrackerWasAsked.TrySetResult();
@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
                 });
 
             ConnectorMock
-                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
                 .Returns(async () =>
                 {
                     await theTrackerMayAnswer.Task;

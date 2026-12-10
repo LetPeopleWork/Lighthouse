@@ -236,21 +236,21 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Serv
         // AC1. The query the flow coach wrote is the query that gets asked, and a team that has not
         // written one reads nothing rather than everything: asking the Table API with no query at
         // all returns the whole table, which is how a team ends up reporting the whole instance.
-        public async Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(Team team, CancellationToken cancellationToken)
+        public async Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(TeamOnItsConnection team, CancellationToken cancellationToken)
         {
-            var teamsOwnQuery = team.DataRetrievalValue;
+            var teamsOwnQuery = team.Team.DataRetrievalValue;
 
             if (string.IsNullOrWhiteSpace(teamsOwnQuery))
             {
                 logger.LogWarning(
                     "Team {TeamName} has no ServiceNow query, so no work was read. Asking the table without one would return every record in it.",
-                    team.Name);
+                    team.Team.Name);
 
                 return [];
             }
 
-            var connection = team.WorkTrackingSystemConnection;
-            var scope = ServiceNowReadScope.For(team.WorkItemTypes);
+            var connection = team.Connection;
+            var scope = ServiceNowReadScope.For(team.Team.WorkItemTypes);
 
             // ADR-123 decision 4: the missing-query rule above, on the kind-of-work dimension.
             // Unfiltered, the same team read 579 records of 13 kinds where it wanted 159 of 2.
@@ -258,7 +258,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Serv
             {
                 logger.LogWarning(
                     "Team {TeamName} has not said which kinds of work are its own, so no work was read from the ServiceNow table {Table}. Asking that table without naming them would return every kind in it.",
-                    team.Name, ServiceNowReadScope.RootTable);
+                    team.Team.Name, ServiceNowReadScope.RootTable);
 
                 return [];
             }
@@ -272,16 +272,16 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Serv
                 .Select(record => new MappedRecord(
                     ServiceNowWorkItemMapper.ReadRecordId(record),
                     ServiceNowWorkItemMapper.ReadRecordClass(record),
-                    ServiceNowWorkItemMapper.MapRecord(record, team, scope, instanceUrl)))
+                    ServiceNowWorkItemMapper.MapRecord(record, team.Team, scope, instanceUrl)))
                 .ToList();
 
-            var history = await ReadHistory(connection, scope, mapped, team, cancellationToken);
+            var history = await ReadHistory(connection, scope, mapped, team.Team, cancellationToken);
 
             // Linear's precedent: a team only sees work in the states it has mapped. An unmapped
             // label is work the flow coach never told Lighthouse how to interpret.
             return mapped
                 .Where(entry => entry.Item.StateCategory != StateCategories.Unknown)
-                .Select(entry => AsWorkItem(entry, history, team))
+                .Select(entry => AsWorkItem(entry, history, team.Team))
                 .ToList();
         }
 
@@ -736,18 +736,18 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Serv
         }
 
         // Two pre-flight rules the instance is never asked about, then everything that needs it.
-        public async Task<ConnectionValidationResult> ValidateTeamSettings(Team team)
+        public async Task<ConnectionValidationResult> ValidateTeamSettings(TeamOnItsConnection team)
         {
-            var teamsOwnQuery = team.DataRetrievalValue;
+            var teamsOwnQuery = team.Team.DataRetrievalValue;
 
             if (string.IsNullOrWhiteSpace(teamsOwnQuery))
             {
                 return ServiceNowTeamQueryVerdict.FromMissingQuery();
             }
 
-            var connection = team.WorkTrackingSystemConnection;
+            var connection = team.Connection;
             var instanceUrl = GetOptionValue(connection, ServiceNowWorkTrackingOptionNames.InstanceUrl);
-            var scope = ServiceNowReadScope.For(team.WorkItemTypes);
+            var scope = ServiceNowReadScope.For(team.Team.WorkItemTypes);
 
             if (scope.NamesNoKindsOfWork)
             {
@@ -920,7 +920,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Serv
         }
 
         // SPIKE Q5: no rollup exists to forecast over, so this refusal is settled rather than pending.
-        public Task<ConnectionValidationResult> ValidatePortfolioSettings(Portfolio portfolio)
+        public Task<ConnectionValidationResult> ValidatePortfolioSettings(PortfolioOnItsConnection portfolio)
         {
             return Task.FromResult(ConnectionValidationResult.Failure(
                 "portfolio_not_supported",

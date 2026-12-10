@@ -73,10 +73,10 @@ namespace Lighthouse.Backend.Tests.API.Security
 
             connector = new Mock<IWorkTrackingConnector>();
             connector
-                .Setup(c => c.ValidateTeamSettings(It.IsAny<Team>()))
+                .Setup(c => c.ValidateTeamSettings(It.IsAny<TeamOnItsConnection>()))
                 .ReturnsAsync(new ConnectionValidationResult { IsValid = true, Code = TrackersAnswerOnTheTeam });
             connector
-                .Setup(c => c.ValidatePortfolioSettings(It.IsAny<Portfolio>()))
+                .Setup(c => c.ValidatePortfolioSettings(It.IsAny<PortfolioOnItsConnection>()))
                 .ReturnsAsync(new ConnectionValidationResult { IsValid = true, Code = TrackersAnswerOnThePortfolio });
 
             connectorFactory = new Mock<IWorkTrackingConnectorFactory>();
@@ -121,7 +121,7 @@ namespace Lighthouse.Backend.Tests.API.Security
             using var response = await TheCallerValidates(ValidateTeamRoute, TeamSettings(), grant);
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
-            connector.Verify(c => c.ValidateTeamSettings(It.IsAny<Team>()), Times.Never);
+            connector.Verify(c => c.ValidateTeamSettings(It.IsAny<TeamOnItsConnection>()), Times.Never);
         }
 
         [TestCase(NoGrant)]
@@ -132,7 +132,7 @@ namespace Lighthouse.Backend.Tests.API.Security
             using var response = await TheCallerValidates(ValidatePortfolioRoute, PortfolioSettings(), grant);
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
-            connector.Verify(c => c.ValidatePortfolioSettings(It.IsAny<Portfolio>()), Times.Never);
+            connector.Verify(c => c.ValidatePortfolioSettings(It.IsAny<PortfolioOnItsConnection>()), Times.Never);
         }
 
         [Test]
@@ -214,8 +214,8 @@ namespace Lighthouse.Backend.Tests.API.Security
                 Assert.That(await portfolioResponse.Content.ReadAsStringAsync(), Does.Contain("Free users"));
             }
 
-            connector.Verify(c => c.ValidateTeamSettings(It.IsAny<Team>()), Times.Never);
-            connector.Verify(c => c.ValidatePortfolioSettings(It.IsAny<Portfolio>()), Times.Never);
+            connector.Verify(c => c.ValidateTeamSettings(It.IsAny<TeamOnItsConnection>()), Times.Never);
+            connector.Verify(c => c.ValidatePortfolioSettings(It.IsAny<PortfolioOnItsConnection>()), Times.Never);
         }
 
         private WebApplicationFactory<Program> WithTheDoubles(WebApplicationFactory<Program> host)

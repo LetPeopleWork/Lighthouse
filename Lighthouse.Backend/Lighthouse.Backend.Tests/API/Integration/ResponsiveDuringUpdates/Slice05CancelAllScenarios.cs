@@ -88,8 +88,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ResponsiveDuringUpdates
             whatWasHeldWasLetGo = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
             ConnectorMock
-                .Setup(c => c.GetWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>()))
-                .Returns(async (Team _, CancellationToken stopping) =>
+                .Setup(c => c.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>()))
+                .Returns(async (TeamOnItsConnection _, CancellationToken stopping) =>
                 {
                     for (var page = 0; page < PagesTheTrackerCouldGiveForever && !theTrackerMayAnswer.Task.IsCompleted; page++)
                     {

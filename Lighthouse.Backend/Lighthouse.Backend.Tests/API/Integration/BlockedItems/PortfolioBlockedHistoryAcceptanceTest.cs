@@ -93,10 +93,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
 
             ConnectorMock = new Mock<IWorkTrackingConnector>();
             ConnectorMock
-                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() => []);
             ConnectorMock
-                .As<IFeatureSource>().Setup(c => c.GetParentFeaturesDetails(It.IsAny<Portfolio>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(c => c.GetParentFeaturesDetails(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() => []);
 
             RootFactory.Clock.Reset();
@@ -423,7 +423,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
         protected async Task DrivePortfolioRefresh(int portfolioId, List<Feature> connectorFeatures)
         {
             ConnectorMock
-                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() => connectorFeatures.Select(f => new Feature(f)).ToList());
 
             using var scope = Factory.Services.CreateScope();
@@ -438,7 +438,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
                 ?? throw new InvalidOperationException($"Portfolio {portfolioId} not found");
 
             var workItemService = sp.GetRequiredService<IWorkItemService>();
-            await workItemService.UpdateFeaturesForPortfolio(portfolio);
+            await workItemService.UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
         }
 
         protected async Task DispatchPortfolioFeaturesRefreshed(int portfolioId)

@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = ALinearThat(WillNotAnswer());
 
-            Assert.That(async () => await subject.GetWorkItemsForTeam(ATeamOnLinear(), CancellationToken.None),
+            Assert.That(async () => await subject.GetWorkItemsForTeam(ATeamOnLinear().OnItsConnection(), CancellationToken.None),
                 Throws.Exception,
                 "A workspace that cannot be reached is not a workspace with no issues. Answering with no "
                 + "records hands removal an empty query, which deletes every Work Item the team has.");
@@ -57,7 +57,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = ALinearThat(WillNotAnswer());
 
-            Assert.That(async () => await subject.GetFeaturesForPortfolio(APortfolioOnLinear(), CancellationToken.None),
+            Assert.That(async () => await subject.GetFeaturesForPortfolio(APortfolioOnLinear().OnItsConnection(), CancellationToken.None),
                 Throws.Exception,
                 "On the portfolio half an empty answer strips every Feature's portfolio claim, and the "
                 + "orphaned-Feature cleanup then deletes outright whatever no portfolio still claims.");
@@ -68,7 +68,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = ALinearThat(AnsweringWith(NoProjects()));
 
-            var features = await subject.GetFeaturesForPortfolio(APortfolioOnLinear(), CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(APortfolioOnLinear().OnItsConnection(), CancellationToken.None);
 
             Assert.That(features, Is.Empty,
                 "The distinction is the whole point. A portfolio whose workspace really holds no projects has "
@@ -80,7 +80,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = ALinearThat(WillNotAnswer());
 
-            var result = await subject.ValidateTeamSettings(ATeamOnLinear());
+            var result = await subject.ValidateTeamSettings(ATeamOnLinear().OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -97,7 +97,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = ALinearThat(WillNotAnswer());
 
-            var result = await subject.ValidatePortfolioSettings(APortfolioOnLinear());
+            var result = await subject.ValidatePortfolioSettings(APortfolioOnLinear().OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -118,7 +118,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = ALinearWhoseCryptoHoldsOnlyTheActiveKey(AHandlerRecordingInto(requestsSentToLinear));
 
             await Assert.ThrowsAsync<UnreadableSecretException>(
-                () => subject.GetWorkItemsForTeam(ATeamOnLinear(ACredentialTheInstanceCannotRead()), CancellationToken.None));
+                () => subject.GetWorkItemsForTeam(ATeamOnLinear(ACredentialTheInstanceCannotRead()).OnItsConnection(), CancellationToken.None));
 
             Assert.That(requestsSentToLinear, Is.Empty,
                 "No request may reach Linear at all, because every one the client makes would carry the key it could not read.");
@@ -129,7 +129,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = ALinearThat(AnsweringWith(TwoIssuesAndTwoProjects()));
 
-            var workItems = await subject.GetWorkItemsForTeam(ATeamOnLinearWithNoStatesMapped(), CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(ATeamOnLinearWithNoStatesMapped().OnItsConnection(), CancellationToken.None);
 
             Assert.That(workItems.Select(w => w.ReferenceId), Is.EquivalentTo(BothIssues),
                 "A team that has mapped no states has said nothing about which issues it wants, which is not "
@@ -142,7 +142,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = ALinearThat(AnsweringWith(TwoIssuesAndTwoProjects()));
 
-            var workItems = await subject.GetWorkItemsForTeam(ATeamOnLinear(), CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(ATeamOnLinear().OnItsConnection(), CancellationToken.None);
 
             Assert.That(workItems.Select(w => w.ReferenceId), Is.EquivalentTo(OnlyTheInProgressIssue),
                 "Letting an unmapped state list through must not let a mapped one through too. The backlog "
@@ -154,7 +154,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = ALinearThat(AnsweringWith(TwoIssuesAndTwoProjects()));
 
-            var features = await subject.GetFeaturesForPortfolio(APortfolioOnLinearWithNoStatesMapped(), CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(APortfolioOnLinearWithNoStatesMapped().OnItsConnection(), CancellationToken.None);
 
             Assert.That(features.Select(f => f.ReferenceId), Is.EquivalentTo(BothProjects),
                 "The portfolio half already reads an unmapped state list as 'no opinion'. Both halves share "

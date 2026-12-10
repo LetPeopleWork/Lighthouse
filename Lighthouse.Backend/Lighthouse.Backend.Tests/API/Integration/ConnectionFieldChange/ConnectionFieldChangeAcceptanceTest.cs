@@ -588,30 +588,30 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConnectionFieldChange
             connector.Setup(c => c.GetPredefinedAdditionalFields(It.IsAny<WorkTrackingSystemConnection>())).Returns([]);
 
             connector
-                .Setup(c => c.GetWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>()))
-                .Returns<Team, CancellationToken>(async (team, _) => await TheWorkItemOf(team));
+                .Setup(c => c.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>()))
+                .Returns<TeamOnItsConnection, CancellationToken>(async (team, _) => await TheWorkItemOf(team.Team));
             connector
-                .As<IIncrementalSource>().Setup(c => c.GetWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
-                .Returns<Team, IReadOnlyCollection<string>, CancellationToken>(async (team, wanted, _) => [.. (await TheWorkItemOf(team)).Where(item => wanted.Contains(item.ReferenceId))]);
+                .As<IIncrementalSource>().Setup(c => c.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
+                .Returns<TeamOnItsConnection, IReadOnlyCollection<string>, CancellationToken>(async (team, wanted, _) => [.. (await TheWorkItemOf(team.Team)).Where(item => wanted.Contains(item.ReferenceId))]);
             connector
-                .As<IIncrementalSource>().Setup(c => c.SweepWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>()))
-                .Returns<Team, CancellationToken>(async (team, _) => await StampsFor(team));
+                .As<IIncrementalSource>().Setup(c => c.SweepWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>()))
+                .Returns<TeamOnItsConnection, CancellationToken>(async (team, _) => await StampsFor(team.Team));
 
             connector
-                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()))
-                .Returns<Portfolio, CancellationToken>(async (portfolio, _) => await TheFeatureOf(portfolio));
+                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
+                .Returns<PortfolioOnItsConnection, CancellationToken>(async (portfolio, _) => await TheFeatureOf(portfolio.Portfolio));
             connector
-                .As<IIncrementalSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
-                .Returns<Portfolio, IReadOnlyCollection<string>, CancellationToken>(async (portfolio, wanted, _) => [.. (await TheFeatureOf(portfolio)).Where(feature => wanted.Contains(feature.ReferenceId))]);
+                .As<IIncrementalSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
+                .Returns<PortfolioOnItsConnection, IReadOnlyCollection<string>, CancellationToken>(async (portfolio, wanted, _) => [.. (await TheFeatureOf(portfolio.Portfolio)).Where(feature => wanted.Contains(feature.ReferenceId))]);
             connector
-                .As<IIncrementalSource>().Setup(c => c.SweepFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()))
-                .Returns<Portfolio, CancellationToken>(async (portfolio, _) => await StampsFor(portfolio));
+                .As<IIncrementalSource>().Setup(c => c.SweepFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
+                .Returns<PortfolioOnItsConnection, CancellationToken>(async (portfolio, _) => await StampsFor(portfolio.Portfolio));
             connector
-                .As<IFeatureSource>().Setup(c => c.GetParentFeaturesDetails(It.IsAny<Portfolio>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .Returns<Portfolio, IEnumerable<string>, CancellationToken>(async (_, _, _) => await NoParentFeatures());
+                .As<IFeatureSource>().Setup(c => c.GetParentFeaturesDetails(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+                .Returns<PortfolioOnItsConnection, IEnumerable<string>, CancellationToken>(async (_, _, _) => await NoParentFeatures());
             connector
-                .As<IIncrementalSource>().Setup(c => c.SweepParentFeatures(It.IsAny<Portfolio>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .Returns<Portfolio, IEnumerable<string>, CancellationToken>(async (_, _, _) => await NoParentStamps());
+                .As<IIncrementalSource>().Setup(c => c.SweepParentFeatures(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+                .Returns<PortfolioOnItsConnection, IEnumerable<string>, CancellationToken>(async (_, _, _) => await NoParentStamps());
             connector.As<IWriteBackTarget>()
                 .Setup(c => c.WriteFieldsToWorkItems(It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<IReadOnlyList<WriteBackFieldUpdate>>()))
                 .ReturnsAsync(new WriteBackResult());

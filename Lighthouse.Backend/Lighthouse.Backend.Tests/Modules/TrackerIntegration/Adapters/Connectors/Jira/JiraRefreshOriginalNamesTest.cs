@@ -258,7 +258,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var keys = Enumerable.Range(1, 450).Select(number => $"PAY-{number}").ToList();
 
             await JiraConnectorTestSetup.AConnectorOver(instance.Handler())
-                .GetWorkItemsForTeam(ATeam(), keys, CancellationToken.None);
+                .GetWorkItemsForTeam(ATeam().OnItsConnection(), keys, CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -279,7 +279,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var issueTypeReadsBefore = instance.ReadsOf(JiraWireFormat.IssueTypeListEndpoint);
 
             var stamps = await JiraConnectorTestSetup.AConnectorOver(instance.Handler())
-                .SweepWorkItemsForTeam(team, CancellationToken.None);
+                .SweepWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -298,11 +298,11 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var team = ATeam();
 
             await Assert.ThrowsAsync<JiraReadException>(
-                () => connector.GetWorkItemsForTeam(team, CancellationToken.None));
+                () => connector.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None));
 
             instance.StatusList = (HttpStatusCode.OK, JiraWireFormat.TheStatusListOf(JiraWireFormat.AnEnglishStatuses));
 
-            var items = await connector.GetWorkItemsForTeam(team, CancellationToken.None);
+            var items = await connector.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -347,8 +347,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                     [HostOf(teamOnB)] = siteB,
                 }));
 
-            await connector.GetWorkItemsForTeam(teamOnA, CancellationToken.None);
-            var itemOnB = (await connector.GetWorkItemsForTeam(teamOnB, CancellationToken.None)).Single();
+            await connector.GetWorkItemsForTeam(teamOnA.OnItsConnection(), CancellationToken.None);
+            var itemOnB = (await connector.GetWorkItemsForTeam(teamOnB.OnItsConnection(), CancellationToken.None)).Single();
 
             using (Assert.EnterMultipleScope())
             {
@@ -383,6 +383,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         private static Team ATeam() => JiraConnectorTestSetup.ATeamOnJiraCloud();
 
         private static Task<IEnumerable<WorkItem>> Refreshing(JiraInstanceStub instance, Team? team = null)
-            => JiraConnectorTestSetup.AConnectorOver(instance.Handler()).GetWorkItemsForTeam(team ?? ATeam(), CancellationToken.None);
+            => JiraConnectorTestSetup.AConnectorOver(instance.Handler()).GetWorkItemsForTeam((team ?? ATeam()).OnItsConnection(), CancellationToken.None);
     }
 }

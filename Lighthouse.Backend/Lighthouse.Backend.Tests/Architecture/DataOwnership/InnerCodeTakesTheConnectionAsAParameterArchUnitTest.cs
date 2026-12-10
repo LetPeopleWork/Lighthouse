@@ -8,8 +8,8 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
 {
     /// <summary>
     /// Inner code (the Application and Domain of a module, and the API helpers) is handed a unit's tracker connection and does not
-    /// walk from the unit to it. Only the listed types read the connection of a Team or a Portfolio (also through the interface they share): two are not part of this move,
-    /// and two are the entry points that load the unit and hand its connection down. The list is compared both ways, so a new reader
+    /// walk from the unit to it. Only the listed types read the connection of a Team or a Portfolio (also through the interface they share): each of them loads
+    /// the unit itself and hands its connection down. The list is compared both ways, so a new reader
     /// is named and a listed type that stops reading is named too. Nine inner services must also never ask the connection reader
     /// themselves, which is what would read the connection once per row or per item. Both rules read the compiled code once: a read
     /// in a lambda, an async method or a nested type counts for the type that wrote it, and the same-named member of write-back
@@ -38,7 +38,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
 
         private static readonly string[] TheTypesThatMayReadTheConnectionOfAUnit =
         [
-            "Lighthouse.Backend.Modules.WorkItems.Domain.FetchFingerprint",
+            "Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.ConnectionSaveService",
             "Lighthouse.Backend.Modules.WorkItems.Application.WorkItemService",
             "Lighthouse.Backend.Modules.Refinement.Application.RefinementViewQuery",
             "Lighthouse.Backend.Modules.Promises.Application.Policies.DeliveryForecastPublishingHandler",

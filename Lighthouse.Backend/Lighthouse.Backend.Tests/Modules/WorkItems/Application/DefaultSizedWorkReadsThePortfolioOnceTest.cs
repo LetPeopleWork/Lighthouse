@@ -161,7 +161,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 teamRepository.Setup(repository => repository.GetAll()).Returns(() => teams);
                 var connector = new Mock<IWorkTrackingConnector>();
                 connector.As<IFeatureSource>()
-                    .Setup(source => source.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                    .Setup(source => source.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                     .ReturnsAsync(features);
                 var featureRepository = new Mock<IFeatureRepository>();
                 featureRepository.HoldsWhatTheRefreshAdds();
@@ -174,7 +174,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     .WithDefaultSizeGuessStore(new SizeGuessFromTheColumns(_ => portfolio))
                     .Build();
 
-                await service.UpdateFeaturesForPortfolio(portfolio);
+                await service.UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
 
                 return new Reads(
                     featureRepository.Invocations.Count(call => call.Method.Name == nameof(IFeatureRepository.EveryFeatureOfPortfolio)),

@@ -67,7 +67,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         {
             public static DependenciesFromRelations NotRead() => new(false, null, null);
 
-            public static DependenciesFromRelations For(Portfolio portfolio, AdditionalFieldResolution resolution)
+            public static DependenciesFromRelations For(PortfolioOnItsConnection portfolio, AdditionalFieldResolution resolution)
             {
                 var dependencyField = portfolio.DependencyOverrideAdditionalFieldDefinitionId;
                 var namedRelationEnd = resolution.TheRelationEndNamedBy(dependencyField);
@@ -100,8 +100,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         /// answers for fewer records than the query returned would delete the difference - it refuses instead,
         /// and the caller falls back to the whole query.
         /// </summary>
-        public Task<IReadOnlyList<RemoteRecordStamp>> SweepWorkItemsForTeam(Team team, CancellationToken cancellationToken)
-            => SweepIdentities(team, TheQueryATeamIsFetchedBy(team), $"Team {team.Name}", cancellationToken);
+        public Task<IReadOnlyList<RemoteRecordStamp>> SweepWorkItemsForTeam(TeamOnItsConnection team, CancellationToken cancellationToken)
+            => SweepIdentities(team, TheQueryATeamIsFetchedBy(team.Team), $"Team {team.Team.Name}", cancellationToken);
 
         public IReadOnlyList<AdditionalFieldDefinition> GetPredefinedAdditionalFields(WorkTrackingSystemConnection connection) => [];
 
@@ -113,11 +113,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
 
         private static SemaphoreSlim GetLimiter(string url) => OrgLimiters.GetOrAdd(new Uri(url).Host, _ => new SemaphoreSlim(6));
 
-        public async Task<IEnumerable<LighthouseWorkItem>> GetWorkItemsForTeam(Team team, CancellationToken cancellationToken)
+        public async Task<IEnumerable<LighthouseWorkItem>> GetWorkItemsForTeam(TeamOnItsConnection team, CancellationToken cancellationToken)
         {
-            logger.LogDebug("Updating Work Items for Team {TeamName}", team.Name);
+            logger.LogDebug("Updating Work Items for Team {TeamName}", team.Team.Name);
 
-            var (adoWorkItems, additionalFieldResolution) = await FetchAdoWorkItemsByQuery(team, TheQueryATeamIsFetchedBy(team), cancellationToken);
+            var (adoWorkItems, additionalFieldResolution) = await FetchAdoWorkItemsByQuery(team, TheQueryATeamIsFetchedBy(team.Team), cancellationToken);
 
             return await TheTeamsWorkItemsFrom(team, adoWorkItems, additionalFieldResolution, cancellationToken);
         }
@@ -125,7 +125,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         /// <summary>
         /// Phase two for a team: the records the sweep reported as moved, and no others.
         /// </summary>
-        public async Task<IEnumerable<LighthouseWorkItem>> GetWorkItemsForTeam(Team team, IReadOnlyCollection<string> referenceIds, CancellationToken cancellationToken)
+        public async Task<IEnumerable<LighthouseWorkItem>> GetWorkItemsForTeam(TeamOnItsConnection team, IReadOnlyCollection<string> referenceIds, CancellationToken cancellationToken)
         {
             var (adoWorkItems, additionalFieldResolution) = await FetchAdoWorkItemsById(team, referenceIds, cancellationToken);
 
@@ -133,7 +133,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         }
 
         private async Task<IEnumerable<LighthouseWorkItem>> TheTeamsWorkItemsFrom(
-            Team team, IEnumerable<AdoWorkItem> adoWorkItems, AdditionalFieldResolution additionalFieldResolution, CancellationToken cancellationToken)
+            TeamOnItsConnection team, IEnumerable<AdoWorkItem> adoWorkItems, AdditionalFieldResolution additionalFieldResolution, CancellationToken cancellationToken)
         {
             var relationsTask = GetRelationsOfWorkItems(adoWorkItems, team, DependenciesFromRelations.NotRead(), cancellationToken);
             var workItems = await ConvertAdoWorkItemToLighthouseWorkItemBase(adoWorkItems, team, additionalFieldResolution.Fields, cancellationToken);
@@ -147,14 +147,14 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
                 workItem.RefreshFindings = settingFindings;
             }
 
-            return workItems.Select(workItem => new LighthouseWorkItem(workItem, team));
+            return workItems.Select(workItem => new LighthouseWorkItem(workItem, team.Team));
         }
 
-        public async Task<List<Feature>> GetFeaturesForPortfolio(Portfolio portfolio, CancellationToken cancellationToken)
+        public async Task<List<Feature>> GetFeaturesForPortfolio(PortfolioOnItsConnection portfolio, CancellationToken cancellationToken)
         {
-            logger.LogInformation("Getting Features of Type {WorkItemTypes} and Query '{Query}'", string.Join(", ", portfolio.WorkItemTypes), portfolio.DataRetrievalValue);
+            logger.LogInformation("Getting Features of Type {WorkItemTypes} and Query '{Query}'", string.Join(", ", portfolio.Portfolio.WorkItemTypes), portfolio.Portfolio.DataRetrievalValue);
 
-            var features = await GetFeaturesForPortfolioByQuery(portfolio, TheQueryAPortfolioIsFetchedBy(portfolio), cancellationToken);
+            var features = await GetFeaturesForPortfolioByQuery(portfolio, TheQueryAPortfolioIsFetchedBy(portfolio.Portfolio), cancellationToken);
 
             logger.LogInformation("Found Features with IDs {FeatureIds}", string.Join(", ", features.Select(f => f.ReferenceId)));
 
@@ -164,19 +164,19 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         /// <summary>
         /// Phase two for a portfolio: the Features the sweep reported as moved, and no others.
         /// </summary>
-        public async Task<List<Feature>> GetFeaturesForPortfolio(Portfolio portfolio, IReadOnlyCollection<string> referenceIds, CancellationToken cancellationToken)
+        public async Task<List<Feature>> GetFeaturesForPortfolio(PortfolioOnItsConnection portfolio, IReadOnlyCollection<string> referenceIds, CancellationToken cancellationToken)
         {
             var (adoWorkItems, additionalFieldResolution) = await FetchAdoWorkItemsById(portfolio, referenceIds, cancellationToken);
 
             return await ThePortfoliosFeaturesFrom(portfolio, adoWorkItems, additionalFieldResolution, cancellationToken);
         }
 
-        public Task<IReadOnlyList<RemoteRecordStamp>> SweepFeaturesForPortfolio(Portfolio portfolio, CancellationToken cancellationToken)
-            => SweepIdentities(portfolio, TheQueryAPortfolioIsFetchedBy(portfolio), $"Portfolio {portfolio.Name}", cancellationToken);
+        public Task<IReadOnlyList<RemoteRecordStamp>> SweepFeaturesForPortfolio(PortfolioOnItsConnection portfolio, CancellationToken cancellationToken)
+            => SweepIdentities(portfolio, TheQueryAPortfolioIsFetchedBy(portfolio.Portfolio), $"Portfolio {portfolio.Portfolio.Name}", cancellationToken);
 
-        public async Task<List<Feature>> GetParentFeaturesDetails(Portfolio portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken)
+        public async Task<List<Feature>> GetParentFeaturesDetails(PortfolioOnItsConnection portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken)
         {
-            logger.LogInformation("Getting Parent Features with IDs {ParentFeatureIds} for Project {ProjectName}", string.Join(", ", parentFeatureIds), portfolio.Name);
+            logger.LogInformation("Getting Parent Features with IDs {ParentFeatureIds} for Project {ProjectName}", string.Join(", ", parentFeatureIds), portfolio.Portfolio.Name);
 
             var features = await GetFeaturesForPortfolioByQuery(portfolio, TheQueryParentFeaturesAreFetchedBy(parentFeatureIds), cancellationToken);
 
@@ -184,8 +184,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
             return features;
         }
 
-        public Task<IReadOnlyList<RemoteRecordStamp>> SweepParentFeatures(Portfolio portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken)
-            => SweepIdentities(portfolio, TheQueryParentFeaturesAreFetchedBy(parentFeatureIds), $"Parent Features of Portfolio {portfolio.Name}", cancellationToken);
+        public Task<IReadOnlyList<RemoteRecordStamp>> SweepParentFeatures(PortfolioOnItsConnection portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken)
+            => SweepIdentities(portfolio, TheQueryParentFeaturesAreFetchedBy(parentFeatureIds), $"Parent Features of Portfolio {portfolio.Portfolio.Name}", cancellationToken);
 
         /// <summary>
         /// The one sweep every caller goes through. A WIQL answers with ids alone, so the stamps cost a second
@@ -193,9 +193,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         /// because every expansion there is would download what the sweep exists to skip.
         /// </summary>
         private async Task<IReadOnlyList<RemoteRecordStamp>> SweepIdentities(
-            IWorkItemQueryOwner owner, string sweepQuery, string sweptDescription, CancellationToken cancellationToken)
+            UnitOnItsConnection owner, string sweepQuery, string sweptDescription, CancellationToken cancellationToken)
         {
-            var witClient = await GetWorkItemTrackingHttpClientAsync(owner.WorkTrackingSystemConnection);
+            var witClient = await GetWorkItemTrackingHttpClientAsync(owner.Connection);
             var url = witClient.BaseAddress!.ToString();
 
             // Not GetWorkItemReferencesByQuery, which answers with references alone: the sweep needs to keep
@@ -307,14 +307,14 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
             }
         }
 
-        public async Task<ConnectionValidationResult> ValidateTeamSettings(Team team)
+        public async Task<ConnectionValidationResult> ValidateTeamSettings(TeamOnItsConnection team)
         {
             try
             {
-                logger.LogInformation("Validating Team Settings for Team {TeamName} and Query {Query}", team.Name, team.DataRetrievalValue);
+                logger.LogInformation("Validating Team Settings for Team {TeamName} and Query {Query}", team.Team.Name, team.Team.DataRetrievalValue);
 
-                var query = PrepareQuery(team.WorkItemTypes, team.AllStates, team.DataRetrievalValue, team.DoneItemsCutoffDays);
-                var witClient = await GetWorkItemTrackingHttpClientAsync(team.WorkTrackingSystemConnection);
+                var query = PrepareQuery(team.Team.WorkItemTypes, team.Team.AllStates, team.Team.DataRetrievalValue, team.Team.DoneItemsCutoffDays);
+                var witClient = await GetWorkItemTrackingHttpClientAsync(team.Connection);
                 var workItems = await GetWorkItemReferencesByQuery(witClient, query, CancellationToken.None);
 
                 var workItemCount = workItems.Count();
@@ -338,7 +338,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
             }
             catch (Exception exception)
             {
-                logger.LogInformation(exception, "Error during Validation of Team Settings for Team {TeamName}", team.Name);
+                logger.LogInformation(exception, "Error during Validation of Team Settings for Team {TeamName}", team.Team.Name);
                 return ConnectionValidationResult.Failure(
                     "validation_failed",
                     "Team validation failed due to an unexpected error.",
@@ -346,13 +346,13 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
             }
         }
 
-        public async Task<ConnectionValidationResult> ValidatePortfolioSettings(Portfolio portfolio)
+        public async Task<ConnectionValidationResult> ValidatePortfolioSettings(PortfolioOnItsConnection portfolio)
         {
             try
             {
-                logger.LogInformation("Validating Project Settings for Project {ProjectName} and Query {Query}", portfolio.Name, portfolio.DataRetrievalValue);
+                logger.LogInformation("Validating Project Settings for Project {ProjectName} and Query {Query}", portfolio.Portfolio.Name, portfolio.Portfolio.DataRetrievalValue);
 
-                var query = PrepareQuery(portfolio.WorkItemTypes, portfolio.AllStates, portfolio.DataRetrievalValue, portfolio.DoneItemsCutoffDays);
+                var query = PrepareQuery(portfolio.Portfolio.WorkItemTypes, portfolio.Portfolio.AllStates, portfolio.Portfolio.DataRetrievalValue, portfolio.Portfolio.DoneItemsCutoffDays);
 
                 var (workItems, _) = await FetchAdoWorkItemsByQuery(portfolio, query, CancellationToken.None);
                 var workItemCount = workItems.Count();
@@ -376,7 +376,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
             }
             catch (Exception exception)
             {
-                logger.LogInformation(exception, "Error during Validation of Project Settings for Project {ProjectName}", portfolio.Name);
+                logger.LogInformation(exception, "Error during Validation of Project Settings for Project {ProjectName}", portfolio.Portfolio.Name);
                 return ConnectionValidationResult.Failure(
                     "validation_failed",
                     "Portfolio validation failed due to an unexpected error.",
@@ -679,7 +679,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
             return allProjects;
         }
 
-        private async Task<List<Feature>> GetFeaturesForPortfolioByQuery(Portfolio portfolio, string query, CancellationToken cancellationToken)
+        private async Task<List<Feature>> GetFeaturesForPortfolioByQuery(PortfolioOnItsConnection portfolio, string query, CancellationToken cancellationToken)
         {
             var (adoWorkItems, additionalFieldResolution) = await FetchAdoWorkItemsByQuery(portfolio, query, cancellationToken);
 
@@ -687,7 +687,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         }
 
         private async Task<List<Feature>> ThePortfoliosFeaturesFrom(
-            Portfolio portfolio, IEnumerable<AdoWorkItem> adoWorkItems, AdditionalFieldResolution additionalFieldResolution, CancellationToken cancellationToken)
+            PortfolioOnItsConnection portfolio, IEnumerable<AdoWorkItem> adoWorkItems, AdditionalFieldResolution additionalFieldResolution, CancellationToken cancellationToken)
         {
             var dependencies = DependenciesFromRelations.For(portfolio, additionalFieldResolution);
             var relationsTask = GetRelationsOfWorkItems(adoWorkItems, portfolio, dependencies, cancellationToken);
@@ -722,7 +722,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
             => relations.RelationTypesSeen.Count > 0 && relations.DependencyReferences.Values.All(references => references.Count == 0);
 
         private static IEnumerable<RefreshFinding> WhatReadingTheDependencyFieldFound(
-            Portfolio portfolio, DependenciesFromRelations dependencies, RelationsOfWorkItems relations)
+            PortfolioOnItsConnection portfolio, DependenciesFromRelations dependencies, RelationsOfWorkItems relations)
         {
             if (dependencies.WhyNothingIsRead is { } whyNothingIsRead)
             {
@@ -734,11 +734,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
             }
         }
 
-        private static RefreshFinding ADependencyFieldFinding(Portfolio portfolio, RefreshFindingKind kind, List<string> seen)
+        private static RefreshFinding ADependencyFieldFinding(PortfolioOnItsConnection portfolio, RefreshFindingKind kind, List<string> seen)
             => new(kind, RefreshFindingSetting.DependencyField, TheReferenceNamedBy(portfolio, portfolio.DependencyOverrideAdditionalFieldDefinitionId), seen);
 
-        private static string TheReferenceNamedBy(WorkTrackingSystemOptionsOwner owner, int? definitionId)
-            => owner.WorkTrackingSystemConnection.AdditionalFieldDefinitions
+        private static string TheReferenceNamedBy(UnitOnItsConnection owner, int? definitionId)
+            => owner.Connection.AdditionalFieldDefinitions
                 .Find(definition => definition.Id == definitionId)?.Reference ?? string.Empty;
 
         /// <summary>
@@ -748,11 +748,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         /// refresh leaves those as they were until the listing can be read again. A Portfolio that ignores
         /// dependencies has none to lose, so it refreshes as usual.
         /// </summary>
-        private void StopUnlessTheDependencyFieldCouldBeLookedUp(Portfolio portfolio, AdditionalFieldResolution resolution)
+        private void StopUnlessTheDependencyFieldCouldBeLookedUp(PortfolioOnItsConnection portfolio, AdditionalFieldResolution resolution)
         {
             var dependencyField = portfolio.DependencyOverrideAdditionalFieldDefinitionId;
 
-            if (portfolio.IgnoreDependencies || !resolution.CouldNotTellWhatItNames(dependencyField))
+            if (portfolio.Portfolio.IgnoreDependencies || !resolution.CouldNotTellWhatItNames(dependencyField))
             {
                 return;
             }
@@ -763,12 +763,12 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
                 "The refresh of Portfolio {PortfolioName} was stopped: its Dependency Field names '{Reference}', which is not a field, "
                 + "and Azure DevOps would not list its relation types, so whether it names a relation type could not be told. "
                 + "Its stored dependencies were left as they were.",
-                portfolio.Name,
+                portfolio.Portfolio.Name,
                 reference);
 
             throw new AzureDevOpsReadException(ConnectionValidationResult.Failure(
                 "relation_types_unreadable",
-                $"The Dependency Field of {portfolio.Name} names '{reference}', which is not a field, and the relation types could not be listed, "
+                $"The Dependency Field of {portfolio.Portfolio.Name} names '{reference}', which is not a field, and the relation types could not be listed, "
                 + "so the refresh was stopped. Nothing Lighthouse already holds was changed.",
                 "Give the Personal Access Token permission to read work items, or check whether a proxy in front of Azure DevOps is turning that request down.",
                 AzureDevOpsReadException.AdditionalFieldsFieldName));
@@ -780,7 +780,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         /// believable, so every record carries the finding and the refresh says it once.
         /// </summary>
         private static List<RefreshFinding> WhatReadingThePortfoliosSettingsFound(
-            Portfolio portfolio, AdditionalFieldResolution resolution, DependenciesFromRelations dependencies, RelationsOfWorkItems relations)
+            PortfolioOnItsConnection portfolio, AdditionalFieldResolution resolution, DependenciesFromRelations dependencies, RelationsOfWorkItems relations)
             =>
             [
                 .. WhatReadingTheSettingsEveryOwnerHasFound(portfolio, resolution),
@@ -789,7 +789,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
                 .. WhatReadingTheDependencyFieldFound(portfolio, dependencies, relations),
             ];
 
-        private static List<RefreshFinding> WhatReadingTheSettingsEveryOwnerHasFound(WorkTrackingSystemOptionsOwner owner, AdditionalFieldResolution resolution)
+        private static List<RefreshFinding> WhatReadingTheSettingsEveryOwnerHasFound(UnitOnItsConnection owner, AdditionalFieldResolution resolution)
             =>
             [
                 .. WhatReadingTheParentSourcesFound(owner, resolution),
@@ -803,7 +803,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         /// When the relation types could not be listed, a name no field carries may still be one, so saying it
         /// matched nothing would be untrue and nothing is said.
         /// </summary>
-        private static IEnumerable<RefreshFinding> WhatReadingTheParentSourcesFound(WorkTrackingSystemOptionsOwner owner, AdditionalFieldResolution resolution)
+        private static IEnumerable<RefreshFinding> WhatReadingTheParentSourcesFound(UnitOnItsConnection owner, AdditionalFieldResolution resolution)
         {
             var entries = owner.TheEffectiveParentSources().Entries;
 
@@ -825,13 +825,13 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
                 else if (!resolution.ReadsAField(definitionId) && !resolution.CouldNotTellWhatItNames(definitionId))
                 {
                     yield return new RefreshFinding(
-                        RefreshFindingKind.ParentSourceMatchedNothing, RefreshFindingSetting.ParentOverrideField, AdditionalFieldDefinition.NameShownIn(owner.WorkTrackingSystemConnection, definitionId), [], hadANextSource);
+                        RefreshFindingKind.ParentSourceMatchedNothing, RefreshFindingSetting.ParentOverrideField, AdditionalFieldDefinition.NameShownIn(owner.Connection, definitionId), [], hadANextSource);
                 }
             }
         }
 
         private static IEnumerable<RefreshFinding> ARelationTypeNamedIn(
-            WorkTrackingSystemOptionsOwner owner, AdditionalFieldResolution resolution, int? definitionId, RefreshFindingKind kind, RefreshFindingSetting setting)
+            UnitOnItsConnection owner, AdditionalFieldResolution resolution, int? definitionId, RefreshFindingKind kind, RefreshFindingSetting setting)
         {
             if (!resolution.NamesARelationType(definitionId))
             {
@@ -952,7 +952,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         /// for the same reason Validate keeps it there.
         /// </summary>
         private async Task<AdditionalFieldResolution> ResolveTheAdditionalFields(
-            WorkItemTrackingHttpClient witClient, WorkTrackingSystemOptionsOwner owner, CancellationToken cancellationToken)
+            WorkItemTrackingHttpClient witClient, UnitOnItsConnection owner, CancellationToken cancellationToken)
         {
             var availableFields = await TheFieldsTheOrganisationDefines(witClient, cancellationToken);
             var namedByASetting = TheDefinitionsItsSettingsName(owner);
@@ -960,7 +960,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
             var resolution = AdditionalFieldResolution.None();
             RelationTypeListing? relationTypes = null;
 
-            foreach (var additionalFieldDefinition in owner.WorkTrackingSystemConnection.AdditionalFieldDefinitions)
+            foreach (var additionalFieldDefinition in owner.Connection.AdditionalFieldDefinitions)
             {
                 var fieldReference = TheReferenceOfTheFieldNamed(additionalFieldDefinition.Reference, availableFields);
                 resolution.Fields.Add(additionalFieldDefinition.Id, fieldReference);
@@ -977,7 +977,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
                     logger.LogWarning(
                         "{AdditionalField} is not a field in this Azure DevOps organisation, so no value is read for it on {Owner}",
                         additionalFieldDefinition.Reference,
-                        owner.Name);
+                        owner.Unit.Name);
                     continue;
                 }
 
@@ -1000,10 +1000,10 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         }
 
         // The settings whose findings are judged above, and the only ones whose reference decides what is read.
-        private static HashSet<int> TheDefinitionsItsSettingsName(WorkTrackingSystemOptionsOwner owner)
+        private static HashSet<int> TheDefinitionsItsSettingsName(UnitOnItsConnection owner)
         {
             int?[] parentSources = [.. owner.TheEffectiveParentSources().AdditionalFieldIds()];
-            int?[] named = owner is Portfolio portfolio
+            int?[] named = owner is PortfolioOnItsConnection portfolio
                 ?
                 [
                     .. parentSources,
@@ -1053,9 +1053,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         /// has - and their blocked spells, which no tracker can rebuild, do not come back with them.
         /// </summary>
         private async Task<(IEnumerable<AdoWorkItem>, AdditionalFieldResolution)> FetchAdoWorkItemsByQuery(
-            WorkTrackingSystemOptionsOwner workItemQueryOwner, string query, CancellationToken cancellationToken)
+            UnitOnItsConnection workItemQueryOwner, string query, CancellationToken cancellationToken)
         {
-            var witClient = await GetWorkItemTrackingHttpClientAsync(workItemQueryOwner.WorkTrackingSystemConnection);
+            var witClient = await GetWorkItemTrackingHttpClientAsync(workItemQueryOwner.Connection);
             var workItemReferences = await GetWorkItemReferencesByQuery(witClient, query, cancellationToken);
 
             return await ThePayloadsAndFieldsFor(workItemQueryOwner, witClient, workItemReferences.Select(reference => reference.Id).ToList(), cancellationToken);
@@ -1070,9 +1070,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         /// the ones that survive the cycle.
         /// </summary>
         private async Task<(IEnumerable<AdoWorkItem>, AdditionalFieldResolution)> FetchAdoWorkItemsById(
-            WorkTrackingSystemOptionsOwner workItemQueryOwner, IReadOnlyCollection<string> referenceIds, CancellationToken cancellationToken)
+            UnitOnItsConnection workItemQueryOwner, IReadOnlyCollection<string> referenceIds, CancellationToken cancellationToken)
         {
-            var witClient = await GetWorkItemTrackingHttpClientAsync(workItemQueryOwner.WorkTrackingSystemConnection);
+            var witClient = await GetWorkItemTrackingHttpClientAsync(workItemQueryOwner.Connection);
 
             return await ThePayloadsAndFieldsFor(workItemQueryOwner, witClient, WorkItemIdsIn(referenceIds), cancellationToken);
         }
@@ -1084,7 +1084,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         /// for nothing at all, because a keyed read of no keys is still a remote round trip.
         /// </summary>
         private async Task<(IEnumerable<AdoWorkItem>, AdditionalFieldResolution)> ThePayloadsAndFieldsFor(
-            WorkTrackingSystemOptionsOwner workItemQueryOwner, WorkItemTrackingHttpClient witClient, List<int> workItemIds, CancellationToken cancellationToken)
+            UnitOnItsConnection workItemQueryOwner, WorkItemTrackingHttpClient witClient, List<int> workItemIds, CancellationToken cancellationToken)
         {
             if (workItemIds.Count == 0)
             {
@@ -1093,7 +1093,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
 
             var additionalFieldResolution = await ResolveTheAdditionalFields(witClient, workItemQueryOwner, cancellationToken);
 
-            if (workItemQueryOwner is Portfolio portfolio)
+            if (workItemQueryOwner is PortfolioOnItsConnection portfolio)
             {
                 StopUnlessTheDependencyFieldCouldBeLookedUp(portfolio, additionalFieldResolution);
             }
@@ -1174,7 +1174,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         }
 
         private async Task<IEnumerable<WorkItemBase>> ConvertAdoWorkItemToLighthouseWorkItemBase(
-            IEnumerable<AdoWorkItem> adoWorkItems, IWorkItemQueryOwner workItemQueryOwner, Dictionary<int, string> fieldReferences, CancellationToken cancellationToken)
+            IEnumerable<AdoWorkItem> adoWorkItems, UnitOnItsConnection workItemQueryOwner, Dictionary<int, string> fieldReferences, CancellationToken cancellationToken)
         {
             using var throttler = new SemaphoreSlim(8);
             var tasks = adoWorkItems.Select(async wi =>
@@ -1204,7 +1204,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         }
 
         private async Task<IEnumerable<AdoWorkItem>> GetAdoWorkItemsById(
-            IEnumerable<int> workItemIds, WorkTrackingSystemOptionsOwner workItemQueryOwner, IEnumerable<string> additionalFields, CancellationToken cancellationToken)
+            IEnumerable<int> workItemIds, UnitOnItsConnection workItemQueryOwner, IEnumerable<string> additionalFields, CancellationToken cancellationToken)
         {
             if (!workItemIds.Any())
             {
@@ -1213,7 +1213,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
 
             logger.LogDebug("Getting Work Item with IDs {ItemIds}", string.Join(",", workItemIds));
 
-            var witClient = await GetWorkItemTrackingHttpClientAsync(workItemQueryOwner.WorkTrackingSystemConnection);
+            var witClient = await GetWorkItemTrackingHttpClientAsync(workItemQueryOwner.Connection);
 
             var fields = new List<string>
             {
@@ -1248,16 +1248,16 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         }
 
         private async Task<WorkItemBase> ConvertAdoWorkItemToLighthouseWorkItem(
-            AdoWorkItem workItem, IWorkItemQueryOwner workItemQueryOwner, Dictionary<int, string> additionalFieldDefinitions, CancellationToken cancellationToken)
+            AdoWorkItem workItem, UnitOnItsConnection workItemQueryOwner, Dictionary<int, string> additionalFieldDefinitions, CancellationToken cancellationToken)
         {
             var state = workItem.ExtractStateFromWorkItem();
-            var stateCategory = workItemQueryOwner.MapStateToStateCategory(state);
+            var stateCategory = workItemQueryOwner.Unit.MapStateToStateCategory(state);
 
             var revisions = await RevisionsOfWorkItem(workItemQueryOwner, workItem.Id, cancellationToken);
 
-            var (startedDate, closedDate) = StartedAndClosedDateFrom(revisions, workItemQueryOwner, stateCategory);
+            var (startedDate, closedDate) = StartedAndClosedDateFrom(revisions, workItemQueryOwner.Unit, stateCategory);
 
-            var syncedTransitions = SyncedTransitionsFrom(revisions, workItemQueryOwner);
+            var syncedTransitions = SyncedTransitionsFrom(revisions, workItemQueryOwner.Unit);
 
             var additionalFields = new Dictionary<int, string?>();
             foreach (var additionalField in additionalFieldDefinitions)
@@ -1270,7 +1270,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
                 ReferenceId = $"{workItem.Id}",
                 Name = workItem.ExtractTitleFromWorkItem(),
                 Type = workItem.ExtractTypeFromWorkItem(),
-                State = workItemQueryOwner.MapRawStateToMappedName(state),
+                State = workItemQueryOwner.Unit.MapRawStateToMappedName(state),
                 StateCategory = stateCategory,
                 Url = workItem.ExtractUrlFromWorkItem(),
                 Order = workItem.ExtractStackRankFromWorkItem(),
@@ -1292,14 +1292,14 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         /// every refresh.
         /// </summary>
         private async Task<List<AdoWorkItem>> RevisionsOfWorkItem(
-            IWorkItemQueryOwner workItemQueryOwner, int? workItemId, CancellationToken cancellationToken)
+            UnitOnItsConnection workItemQueryOwner, int? workItemId, CancellationToken cancellationToken)
         {
             if (!workItemId.HasValue)
             {
                 return [];
             }
 
-            var witClient = await GetWorkItemTrackingHttpClientAsync(workItemQueryOwner.WorkTrackingSystemConnection);
+            var witClient = await GetWorkItemTrackingHttpClientAsync(workItemQueryOwner.Connection);
 
             return await ExecuteWithThrottle(
                 witClient.BaseAddress!.ToString(),
@@ -1308,11 +1308,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         }
 
         private static IReadOnlyList<WorkItemStateTransition> SyncedTransitionsFrom(
-            List<AdoWorkItem> revisions, IWorkItemQueryOwner workItemQueryOwner)
+            List<AdoWorkItem> revisions, WorkTrackingSystemOptionsOwner workItemQueryOwner)
             => WorkItemStateTransitionMapper.MapToMappedStates(StateTransitionsIn(revisions), workItemQueryOwner);
 
         private static (DateTime? StartedDate, DateTime? ClosedDate) StartedAndClosedDateFrom(
-            List<AdoWorkItem> revisions, IWorkItemQueryOwner workItemQueryOwner, StateCategories stateCategory)
+            List<AdoWorkItem> revisions, WorkTrackingSystemOptionsOwner workItemQueryOwner, StateCategories stateCategory)
         {
             var rawToDoStates = workItemQueryOwner.NormalisedStatesFor(workItemQueryOwner.ToDoStates);
             var rawDoingStates = workItemQueryOwner.NormalisedStatesFor(workItemQueryOwner.DoingStates);
@@ -1434,7 +1434,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
 
         private async Task<RelationsOfWorkItems> GetRelationsOfWorkItems(
             IEnumerable<AdoWorkItem> adoWorkItems,
-            WorkTrackingSystemOptionsOwner workTrackingSystemOptionOwner,
+            UnitOnItsConnection workTrackingSystemOptionOwner,
             DependenciesFromRelations dependencies,
             CancellationToken cancellationToken)
         {
@@ -1461,7 +1461,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         }
 
         private async Task<RelationsOfWorkItems> ReadRelationsFromTracker(
-            WorkTrackingSystemOptionsOwner workTrackingSystemOptionOwner, List<int> itemIds, string? namedRelationEnd, CancellationToken cancellationToken)
+            UnitOnItsConnection workTrackingSystemOptionOwner, List<int> itemIds, string? namedRelationEnd, CancellationToken cancellationToken)
         {
             logger.LogDebug("Reading the parent link and the dependency links off the relations of {ItemCount} Work Items", itemIds.Count);
 
@@ -1471,7 +1471,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
                 relations.ParentReferences.Add($"{id}", string.Empty);
             }
 
-            var witClient = await GetWorkItemTrackingHttpClientAsync(workTrackingSystemOptionOwner.WorkTrackingSystemConnection);
+            var witClient = await GetWorkItemTrackingHttpClientAsync(workTrackingSystemOptionOwner.Connection);
             var workItemsWithRelations = await GetWorkItemsInChunks(itemIds, witClient, WorkItemExpand.Relations, NoFieldsBesideTheRelations, cancellationToken);
 
             foreach (var adoWorkItem in workItemsWithRelations)
@@ -1503,7 +1503,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         /// what a Portfolio reading a field of its own gets instead, is not this tracker's decision to make.
         /// </summary>
         private static List<FeatureDependencyReference> TheDependenciesOf(
-            Portfolio portfolio, WorkItemBase workItem, RelationsOfWorkItems relations, string? namedRelationEnd)
+            PortfolioOnItsConnection portfolio, WorkItemBase workItem, RelationsOfWorkItems relations, string? namedRelationEnd)
         {
             if (!relations.DependencyReferences.TryGetValue(workItem.ReferenceId, out var references))
             {
@@ -1515,14 +1515,14 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
                 : DependencySourceSelector.TheDependenciesOf(portfolio, workItem, [], references);
         }
 
-        private static string GetOwningTeam(Portfolio portfolio, WorkItemBase workItem)
+        private static string GetOwningTeam(PortfolioOnItsConnection portfolio, WorkItemBase workItem)
         {
             var owningTeam = workItem.GetAdditionalFieldValue(portfolio.FeatureOwnerAdditionalFieldDefinitionId) ?? string.Empty;
 
             return owningTeam;
         }
 
-        private static int GetEstimatedSize(Portfolio portfolio, WorkItemBase workItem)
+        private static int GetEstimatedSize(PortfolioOnItsConnection portfolio, WorkItemBase workItem)
         {
             var estimatedSize = 0;
             var estimatedSizeRawValue = workItem.GetAdditionalFieldValue(portfolio.SizeEstimateAdditionalFieldDefinitionId);
@@ -1557,7 +1557,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         }
 
         private static void HangUnderItsParent(
-            IWorkItemQueryOwner owner, WorkItemBase workItem, AdditionalFieldResolution resolution, Dictionary<string, string> parentReferences)
+            UnitOnItsConnection owner, WorkItemBase workItem, AdditionalFieldResolution resolution, Dictionary<string, string> parentReferences)
         {
             workItem.ParentReadings = WhatEachParentSourceReads(owner, workItem, resolution, parentReferences);
 
@@ -1566,7 +1566,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         }
 
         private static ParentReadings WhatEachParentSourceReads(
-            IWorkItemQueryOwner owner, WorkItemBase workItem, AdditionalFieldResolution resolution, Dictionary<string, string> parentReferences)
+            UnitOnItsConnection owner, WorkItemBase workItem, AdditionalFieldResolution resolution, Dictionary<string, string> parentReferences)
         {
             ParentReading WhatItReads(ParentSourceEntry entry)
             {

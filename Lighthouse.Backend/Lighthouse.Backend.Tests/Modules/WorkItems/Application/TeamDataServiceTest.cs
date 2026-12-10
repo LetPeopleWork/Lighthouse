@@ -31,9 +31,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var subject = CreateSubject();
 
-            await subject.UpdateTeamData(team);
+            await subject.UpdateTeamData(team.OnItsConnection());
 
-            workItemServiceMock.Verify(x => x.UpdateWorkItemsForTeam(team), Times.Once);
+            workItemServiceMock.Verify(x => x.UpdateWorkItemsForTeam(team.OnItsConnection()), Times.Once);
         }
 
         [Test]
@@ -43,7 +43,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var subject = CreateSubject();
 
-            await subject.UpdateTeamData(team);
+            await subject.UpdateTeamData(team.OnItsConnection());
 
             domainEventDispatcherMock.Verify(
                 x => x.PublishAsync(It.Is<TeamDataRefreshed>(e => e.TeamId == team.Id), It.IsAny<CancellationToken>()),

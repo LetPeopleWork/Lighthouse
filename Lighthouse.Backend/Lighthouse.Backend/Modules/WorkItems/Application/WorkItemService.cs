@@ -61,8 +61,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             return new SyncOutcome(SyncMode.Delta, 0, 0) { Reason = "needs item types" };
         }
 
-        public async Task<SyncOutcome> UpdateFeaturesForPortfolio(Portfolio portfolio)
+        public async Task<SyncOutcome> UpdateFeaturesForPortfolio(PortfolioOnItsConnection portfolioOnItsConnection)
         {
+            var portfolio = portfolioOnItsConnection.Portfolio;
+
             if (portfolio.NeedsItemTypes)
             {
                 return KeptBecauseItNeedsItemTypes(portfolio);
@@ -70,13 +72,13 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             logger.LogInformation("Updating Features for Portfolio {PortfolioName}", portfolio.Name);
 
-            var fetchShape = FetchShape.Of(portfolio);
+            var fetchShape = FetchShape.Of(portfolioOnItsConnection);
 
-            var featureHalf = await RefreshFeatures(portfolio, fetchShape.Changed);
-            await RefreshParentFeatures(portfolio, fetchShape.Changed, featureHalf.Downloaded);
+            var featureHalf = await RefreshFeatures(portfolioOnItsConnection, fetchShape.Changed);
+            await RefreshParentFeatures(portfolioOnItsConnection, fetchShape.Changed, featureHalf.Downloaded);
             var outcome = featureHalf.Outcome with { Reason = fetchShape.Reason };
 
-            await UpdateRemainingWorkForPortfolio(portfolio);
+            await UpdateRemainingWorkForPortfolio(portfolio, new Lazy<PortfolioOnItsConnection>(portfolioOnItsConnection));
 
             await dependencyRefreshReporter.ReportOn(portfolio);
 
@@ -91,8 +93,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             return outcome;
         }
 
-        public async Task<SyncOutcome> UpdateWorkItemsForTeam(Team team)
+        public async Task<SyncOutcome> UpdateWorkItemsForTeam(TeamOnItsConnection teamOnItsConnection)
         {
+            var team = teamOnItsConnection.Team;
+
             if (team.NeedsItemTypes)
             {
                 return KeptBecauseItNeedsItemTypes(team);
@@ -100,9 +104,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             logger.LogInformation("Updating Work Items for Team {TeamName}", team.Name);
 
-            var fetchShape = FetchShape.Of(team);
+            var fetchShape = FetchShape.Of(teamOnItsConnection);
 
-            var outcome = (await RefreshWorkItems(team, fetchShape.Changed)) with { Reason = fetchShape.Reason };
+            var outcome = (await RefreshWorkItems(teamOnItsConnection, fetchShape.Changed)) with { Reason = fetchShape.Reason };
 
             // What is left under a feature is the sum of its teams' open work, so a team that just
             // refreshed changes that sum for every portfolio it delivers into. A team reaches a portfolio
@@ -113,7 +117,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
                 if (portfolio != null)
                 {
-                    await UpdateRemainingWorkForPortfolio(portfolio);
+                    await UpdateRemainingWorkForPortfolio(
+                        portfolio,
+                        new Lazy<PortfolioOnItsConnection>(() => new PortfolioOnItsConnection(portfolio, portfolio.WorkTrackingSystemConnection)));
                 }
             }
 
@@ -143,25 +149,25 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             /// Nothing recorded reads as changed, which is what gives an instance upgrading into this
             /// release one full cycle.
             /// </summary>
-            public static FetchShape Of(WorkTrackingSystemOptionsOwner queryOwner)
+            public static FetchShape Of(UnitOnItsConnection queryOwner)
             {
                 var fingerprint = FetchFingerprint.For(queryOwner);
-                var changed = queryOwner.FetchFingerprint != fingerprint;
-                var reason = changed && queryOwner.FetchFingerprint != null ? SyncOutcome.ConfigurationChanged : null;
+                var changed = queryOwner.Unit.FetchFingerprint != fingerprint;
+                var reason = changed && queryOwner.Unit.FetchFingerprint != null ? SyncOutcome.ConfigurationChanged : null;
 
                 return new FetchShape(fingerprint, changed, reason);
             }
         }
 
-        private async Task<SyncOutcome> RefreshWorkItems(Team team, bool fetchShapeChanged)
+        private async Task<SyncOutcome> RefreshWorkItems(TeamOnItsConnection team, bool fetchShapeChanged)
         {
             // Stryker disable once all: one of three copies of an announcement the operator only ever sees once; the scenario counts it by level, not by wording.
-            logger.LogDebug("Updating Work Items for Team {TeamName}", team.Name);
+            logger.LogDebug("Updating Work Items for Team {TeamName}", team.Team.Name);
 
             var syncTime = clock.Now.UtcDateTime;
-            var connector = workTrackingConnectorFactory.GetWorkTrackingConnector(team.WorkTrackingSystemConnection.WorkTrackingSystem);
+            var connector = workTrackingConnectorFactory.GetWorkTrackingConnector(team.Connection.WorkTrackingSystem);
 
-            List<WorkItem> storedWorkItems = [.. workItemRepository.ItemsOfTeam(team.Id)];
+            List<WorkItem> storedWorkItems = [.. workItemRepository.ItemsOfTeam(team.Team.Id)];
 
             var fetch = await ResolveRemoteFetch(connector, team, storedWorkItems, fetchShapeChanged);
 
@@ -174,10 +180,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             foreach (var syncedItem in itemsWithTransitions)
             {
                 var newTransitions = SyncStateTransitions(syncedItem);
-                events.AddRange(CollectDomainEvents(team, syncedItem, newTransitions));
+                events.AddRange(CollectDomainEvents(team.Team, syncedItem, newTransitions));
             }
 
-            events.AddRange(CollectStalenessEvents(team, EverythingTheTeamStillHas(storedWorkItems, itemsWithTransitions, itemsRemovedThisCycle)));
+            events.AddRange(CollectStalenessEvents(team.Team, EverythingTheTeamStillHas(storedWorkItems, itemsWithTransitions, itemsRemovedThisCycle)));
 
             await stateTransitionRepository.Save();
             await workItemRepository.Save();
@@ -193,7 +199,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         /// connector that cannot enumerate its query reliably says so before any request is sent, and a scan
         /// that fails or is refused downloads the whole query, exactly as if no scan had been tried.
         /// </summary>
-        private async Task<RemoteFetch> ResolveRemoteFetch(IWorkTrackingConnector connector, Team team, List<WorkItem> storedWorkItems, bool fetchShapeChanged)
+        private async Task<RemoteFetch> ResolveRemoteFetch(IWorkTrackingConnector connector, TeamOnItsConnection team, List<WorkItem> storedWorkItems, bool fetchShapeChanged)
         {
             var scan = await ScanRemoteIdentities(connector, team);
 
@@ -207,8 +213,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 ? await FetchOnlyWhatMoved(source, team, storedWorkItems, scan.Stamps)
                 : await FetchEverything(connector, team);
 
-            var placements = PlaceWhatTheLinksLeftOpen(team, ParentPlacementReport.Team(team.Name), ParentNarrowing.Narrow, fetch.WorkItems);
-            var findings = ReportWhatTheSettingsLeftUnread($"Team {team.Name}", fetch.Outcome, fetch.WorkItems, _ => true);
+            var placements = PlaceWhatTheLinksLeftOpen(team, ParentPlacementReport.Team(team.Team.Name), ParentNarrowing.Narrow, fetch.WorkItems);
+            var findings = ReportWhatTheSettingsLeftUnread($"Team {team.Team.Name}", fetch.Outcome, fetch.WorkItems, _ => true);
 
             return fetch with { Outcome = CountingThePlacements(fetch.Outcome, placements) with { Findings = findings } };
         }
@@ -229,7 +235,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         /// counted, because a parent picked among them on the administrator's behalf, or not picked at all, is
         /// something they are asked to check; a lone link has nothing to pick.
         /// </summary>
-        private (int Placed, int NotPlaced) PlaceWhatTheLinksLeftOpen<TRecord>(IWorkItemQueryOwner owner, string ownerInTheLog, ParentNarrowing narrowing, List<TRecord> downloaded)
+        private (int Placed, int NotPlaced) PlaceWhatTheLinksLeftOpen<TRecord>(UnitOnItsConnection owner, string ownerInTheLog, ParentNarrowing narrowing, List<TRecord> downloaded)
             where TRecord : WorkItemBase
         {
             var provisional = downloaded
@@ -256,7 +262,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             return (placed, settled.Placements.Count - placed);
         }
 
-        private void WriteWhereTheParentsCameFrom(IWorkItemQueryOwner owner, string ownerInTheLog, IReadOnlyList<ParentChoice> choices, int sentToPlacement)
+        private void WriteWhereTheParentsCameFrom(UnitOnItsConnection owner, string ownerInTheLog, IReadOnlyList<ParentChoice> choices, int sentToPlacement)
         {
             var list = owner.TheEffectiveParentSources();
 
@@ -304,7 +310,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         /// Downloaded payloads only. SyncWorkItem, WithSyncDeltaTransition and SyncStateTransitions all
         /// write, so an item whose remote stamp did not move must never reach this loop.
         /// </summary>
-        private List<SyncedItem> SyncDownloadedItems(IWorkTrackingConnector connector, Team team, List<WorkItem> storedWorkItems, List<WorkItem> downloaded, DateTime syncTime)
+        private List<SyncedItem> SyncDownloadedItems(IWorkTrackingConnector connector, TeamOnItsConnection team, List<WorkItem> storedWorkItems, List<WorkItem> downloaded, DateTime syncTime)
         {
             var itemsWithTransitions = new List<SyncedItem>();
 
@@ -312,10 +318,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             {
                 var existingItem = storedWorkItems.SingleOrDefault(wi => wi.ReferenceId == item.ReferenceId);
                 var priorState = existingItem?.State;
-                var wasBlocked = WasBlocked(team, existingItem);
+                var wasBlocked = WasBlocked(team.Team, existingItem);
                 var persistedItem = SyncWorkItem(item, existingItem);
 
-                var syncedTransitions = WithSyncDeltaTransition(connector, team.WorkTrackingSystemConnection, persistedItem, item.SyncedTransitions, priorState, syncTime);
+                var syncedTransitions = WithSyncDeltaTransition(connector, team.Connection, persistedItem, item.SyncedTransitions, priorState, syncTime);
                 itemsWithTransitions.Add(new SyncedItem(persistedItem, syncedTransitions, item.TransitionsAreItsWholeHistory, wasBlocked));
             }
 
@@ -355,9 +361,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         }
 
         /// <summary>The scan: the same query, asking only for identity plus the remote change stamp.</summary>
-        private async Task<IdentityScan> ScanRemoteIdentities(IWorkTrackingConnector connector, Team team)
+        private async Task<IdentityScan> ScanRemoteIdentities(IWorkTrackingConnector connector, TeamOnItsConnection team)
         {
-            if (connector is not IIncrementalSource source || !source.SupportsIncrementalSync(team.WorkTrackingSystemConnection))
+            if (connector is not IIncrementalSource source || !source.SupportsIncrementalSync(team.Connection))
             {
                 return IdentityScan.NotScannable;
             }
@@ -384,16 +390,16 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 logger.LogWarning(
                     exception,
                     "Identity scan failed for Team {TeamName} - downloading the whole query instead.",
-                    team.Name);
+                    team.Team.Name);
 
                 return new IdentityScan(source, Succeeded: false, Stamps: []);
             }
         }
 
-        private async Task<RemoteFetch> FetchEverything(IWorkTrackingConnector connector, Team team)
+        private async Task<RemoteFetch> FetchEverything(IWorkTrackingConnector connector, TeamOnItsConnection team)
         {
             var recordsFromTracker = (await connector.GetWorkItemsForTeam(team, Stopping)).ToList();
-            var actualWorkItems = DeduplicateByReferenceId(recordsFromTracker, team.Name, workItem => workItem.ReferenceId);
+            var actualWorkItems = DeduplicateByReferenceId(recordsFromTracker, team.Team.Name, workItem => workItem.ReferenceId);
 
             return new RemoteFetch(
                 actualWorkItems,
@@ -402,16 +408,16 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         }
 
         /// <summary>The download: full payloads for the records whose stamp moved, and for nothing else.</summary>
-        private async Task<RemoteFetch> FetchOnlyWhatMoved(IIncrementalSource source, Team team, List<WorkItem> storedWorkItems, List<RemoteRecordStamp> sweptRecords)
+        private async Task<RemoteFetch> FetchOnlyWhatMoved(IIncrementalSource source, TeamOnItsConnection team, List<WorkItem> storedWorkItems, List<RemoteRecordStamp> sweptRecords)
         {
-            var sweptOnce = DeduplicateByReferenceId(sweptRecords, team.Name, record => record.ReferenceId);
+            var sweptOnce = DeduplicateByReferenceId(sweptRecords, team.Team.Name, record => record.ReferenceId);
             var movedReferenceIds = sweptOnce
                 .FindAll(record => HasMoved(record, storedWorkItems))
                 .ConvertAll(record => record.ReferenceId);
 
             List<WorkItem> downloaded = movedReferenceIds.Count == 0
                 ? []
-                : DeduplicateByReferenceId((await source.GetWorkItemsForTeam(team, movedReferenceIds, Stopping)).ToList(), team.Name, workItem => workItem.ReferenceId);
+                : DeduplicateByReferenceId((await source.GetWorkItemsForTeam(team, movedReferenceIds, Stopping)).ToList(), team.Team.Name, workItem => workItem.ReferenceId);
 
             return new RemoteFetch(
                 downloaded,
@@ -726,7 +732,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 : matchingTransitions.Max();
         }
 
-        private async Task UpdateRemainingWorkForPortfolio(Portfolio portfolio)
+        private async Task UpdateRemainingWorkForPortfolio(Portfolio portfolio, Lazy<PortfolioOnItsConnection> portfolioOnItsConnection)
         {
             // Stryker disable once all: entry trace of the remaining-work pass; the pass itself is the statements below, which Stryker mutates on their own.
             logger.LogDebug("Updating Remaining Work for Portfolio {PortfolioName}", portfolio.Name);
@@ -737,7 +743,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             RefreshRemainingWork(held);
 
-            ExtrapolateNotBrokenDownFeatures(portfolio, held);
+            ExtrapolateNotBrokenDownFeatures(portfolio, portfolioOnItsConnection, held);
 
             await featureRepository.Save();
 
@@ -778,7 +784,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             }
         }
 
-        private void ExtrapolateNotBrokenDownFeatures(Portfolio portfolio, PortfolioFeatures held)
+        private void ExtrapolateNotBrokenDownFeatures(Portfolio portfolio, Lazy<PortfolioOnItsConnection> portfolioOnItsConnection, PortfolioFeatures held)
         {
             var allTeams = new Lazy<IReadOnlyList<Team>>(() => [.. unitReader.AllTeams()]);
 
@@ -804,14 +810,14 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
                 var remainingWork = GetExtrapolatedRemainingWork(portfolio, feature);
 
-                AssignExtrapolatedWorkToTeams(portfolio, feature, remainingWork, held, allTeams);
+                AssignExtrapolatedWorkToTeams(portfolioOnItsConnection.Value, feature, remainingWork, held, allTeams);
 
                 // Stryker disable once all: same set — the work it reports was assigned by AssignExtrapolatedWorkToTeams above, whose mutants are killed.
                 logger.LogDebug("Added {RemainingWork} Items to Feature {FeatureName}", remainingWork, feature.Name);
             }
         }
 
-        private void AssignExtrapolatedWorkToTeams(Portfolio portfolio, Feature feature, int remainingWork, PortfolioFeatures held, Lazy<IReadOnlyList<Team>> allTeams)
+        private void AssignExtrapolatedWorkToTeams(PortfolioOnItsConnection portfolio, Feature feature, int remainingWork, PortfolioFeatures held, Lazy<IReadOnlyList<Team>> allTeams)
         {
             if (remainingWork <= 0)
             {
@@ -827,11 +833,11 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 ? involvedTeams
                 : allTeams.Value.ToList();
 
-            if (portfolio.OwningTeam != null)
+            if (portfolio.Portfolio.OwningTeam != null)
             {
                 // Stryker disable once all: trace of the owning-team branch; the null guard it sits under is mutated on its own and killed.
-                logger.LogDebug("Owning Team for Portfolio is {TeamName} - using this for Default Work Assignment", portfolio.OwningTeam.Name);
-                owningTeams = [portfolio.OwningTeam];
+                logger.LogDebug("Owning Team for Portfolio is {TeamName} - using this for Default Work Assignment", portfolio.Portfolio.OwningTeam.Name);
+                owningTeams = [portfolio.Portfolio.OwningTeam];
             }
 
             var featureOwnerValue =
@@ -855,7 +861,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             var numberOfTeams = owningTeams.Count;
             if (numberOfTeams == 0)
             {
-                logger.LogWarning("No teams available for extrapolation of feature {FeatureName} in portfolio {PortfolioName}", feature.Name, portfolio.Name);
+                logger.LogWarning("No teams available for extrapolation of feature {FeatureName} in portfolio {PortfolioName}", feature.Name, portfolio.Portfolio.Name);
                 return;
             }
 
@@ -941,9 +947,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             return buckets;
         }
 
-        private async Task<(SyncOutcome Outcome, HashSet<string> Downloaded)> RefreshFeatures(Portfolio portfolio, bool fetchShapeChanged)
+        private async Task<(SyncOutcome Outcome, HashSet<string> Downloaded)> RefreshFeatures(PortfolioOnItsConnection portfolio, bool fetchShapeChanged)
         {
-            var connector = GetWorkItemServiceForWorkTrackingSystem(portfolio.WorkTrackingSystemConnection.WorkTrackingSystem);
+            var connector = GetWorkItemServiceForWorkTrackingSystem(portfolio.Connection.WorkTrackingSystem);
 
             var downloadedFeatures = new List<Feature>();
             var featuresWithTransitions = new List<FeatureWithTransitions>();
@@ -952,7 +958,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             // Read BEFORE UpdateFeatures below clears the collection: what the portfolio already stores is
             // the resolver's input, and an empty or unstamped set is what keeps an upgraded instance on the
             // full path for one cycle.
-            var held = HeldBy(portfolio);
+            var held = HeldBy(portfolio.Portfolio);
             var storedFeatures = held.All.ToList();
 
             var fetch = await ResolveRemoteFeatureFetch(connector, portfolio, storedFeatures, fetchShapeChanged);
@@ -964,7 +970,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 // before the rising/falling edge can be observed.
                 var existingFeature = featureRepository.FeatureWithReferenceId(feature.ReferenceId);
                 var wasObservedBeforeSync = existingFeature != null;
-                var wasBlockedBeforeSync = existingFeature != null && blockedItemService.IsBlocked(existingFeature, portfolio);
+                var wasBlockedBeforeSync = existingFeature != null && blockedItemService.IsBlocked(existingFeature, portfolio.Portfolio);
 
                 var featureFromDatabase = AddOrUpdateFeature(feature, existingFeature);
 
@@ -995,7 +1001,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             foreach (var syncedFeature in syncedFeatures)
             {
-                events.AddRange(CollectFeatureBlockedEvents(portfolio, syncedFeature));
+                events.AddRange(CollectFeatureBlockedEvents(portfolio.Portfolio, syncedFeature));
             }
 
             await featureStateTransitionRepository.Save();
@@ -1003,7 +1009,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             await PublishDomainEvents(events);
 
-            await SweepDepartedFeatureSpells(portfolio, featuresTheQueryStillReturns);
+            await SweepDepartedFeatureSpells(portfolio.Portfolio, featuresTheQueryStillReturns);
 
             return (fetch.Outcome, fetch.Features.Select(feature => feature.ReferenceId).ToHashSet(StringComparer.Ordinal));
         }
@@ -1016,10 +1022,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         /// </summary>
         private sealed record RemoteFeatureFetch(List<Feature> Features, List<string> StillOnTheTracker, SyncOutcome Outcome);
 
-        private async Task<RemoteFeatureFetch> FetchEveryFeature(IWorkTrackingConnector connector, Portfolio portfolio, CancellationToken stopping)
+        private async Task<RemoteFeatureFetch> FetchEveryFeature(IWorkTrackingConnector connector, PortfolioOnItsConnection portfolio, CancellationToken stopping)
         {
             var recordsFromTracker = (await FeatureSourceFor(connector, portfolio).GetFeaturesForPortfolio(portfolio, stopping)).ToList();
-            var actualFeatures = DeduplicateByReferenceId(recordsFromTracker, portfolio.Name, feature => feature.ReferenceId);
+            var actualFeatures = DeduplicateByReferenceId(recordsFromTracker, portfolio.Portfolio.Name, feature => feature.ReferenceId);
 
             return new RemoteFeatureFetch(
                 actualFeatures,
@@ -1033,7 +1039,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         /// shapes. It scans unconditionally for the same reason the team path does: a scan that fails or is
         /// refused downloads every Feature.
         /// </summary>
-        private async Task<RemoteFeatureFetch> ResolveRemoteFeatureFetch(IWorkTrackingConnector connector, Portfolio portfolio, List<Feature> storedFeatures, bool fetchShapeChanged)
+        private async Task<RemoteFeatureFetch> ResolveRemoteFeatureFetch(IWorkTrackingConnector connector, PortfolioOnItsConnection portfolio, List<Feature> storedFeatures, bool fetchShapeChanged)
         {
             var scan = await ScanRemoteFeatureIdentities(connector, portfolio);
 
@@ -1047,8 +1053,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 ? await FetchOnlyTheFeaturesThatMoved(source, portfolio, storedFeatures, scan.Stamps)
                 : await FetchEveryFeature(connector, portfolio, Stopping);
 
-            var placements = PlaceWhatTheLinksLeftOpen(portfolio, ParentPlacementReport.Portfolio(portfolio.Name), ParentNarrowing.DoNotNarrow, fetch.Features);
-            var findings = ReportWhatTheSettingsLeftUnread($"Portfolio {portfolio.Name}", fetch.Outcome, fetch.Features, setting => TheSettingIsRead(portfolio, setting));
+            var placements = PlaceWhatTheLinksLeftOpen(portfolio, ParentPlacementReport.Portfolio(portfolio.Portfolio.Name), ParentNarrowing.DoNotNarrow, fetch.Features);
+            var findings = ReportWhatTheSettingsLeftUnread($"Portfolio {portfolio.Portfolio.Name}", fetch.Outcome, fetch.Features, setting => TheSettingIsRead(portfolio.Portfolio, setting));
 
             return fetch with { Outcome = CountingThePlacements(fetch.Outcome, placements) with { Findings = findings } };
         }
@@ -1183,9 +1189,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 : string.Concat(setting.ToString().Select((letter, at) => at > 0 && char.IsUpper(letter) ? $" {letter}" : $"{letter}"));
 
         /// <summary>The scan for the portfolio: the same Feature query, asking only for identity plus the remote change stamp.</summary>
-        private async Task<IdentityScan> ScanRemoteFeatureIdentities(IWorkTrackingConnector connector, Portfolio portfolio)
+        private async Task<IdentityScan> ScanRemoteFeatureIdentities(IWorkTrackingConnector connector, PortfolioOnItsConnection portfolio)
         {
-            if (connector is not IIncrementalSource source || !source.SupportsIncrementalSync(portfolio.WorkTrackingSystemConnection))
+            if (connector is not IIncrementalSource source || !source.SupportsIncrementalSync(portfolio.Connection))
             {
                 return IdentityScan.NotScannable;
             }
@@ -1212,7 +1218,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 logger.LogWarning(
                     exception,
                     "Identity scan failed for Portfolio {PortfolioName} - downloading the whole query instead.",
-                    portfolio.Name);
+                    portfolio.Portfolio.Name);
 
                 return new IdentityScan(source, Succeeded: false, Stamps: []);
             }
@@ -1223,16 +1229,16 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         /// for nothing else. A cycle in which nothing moved asks for nothing - a keyed query for an empty
         /// key set is still a remote round trip.
         /// </summary>
-        private async Task<RemoteFeatureFetch> FetchOnlyTheFeaturesThatMoved(IIncrementalSource source, Portfolio portfolio, List<Feature> storedFeatures, List<RemoteRecordStamp> sweptRecords)
+        private async Task<RemoteFeatureFetch> FetchOnlyTheFeaturesThatMoved(IIncrementalSource source, PortfolioOnItsConnection portfolio, List<Feature> storedFeatures, List<RemoteRecordStamp> sweptRecords)
         {
-            var sweptOnce = DeduplicateByReferenceId(sweptRecords, portfolio.Name, record => record.ReferenceId);
+            var sweptOnce = DeduplicateByReferenceId(sweptRecords, portfolio.Portfolio.Name, record => record.ReferenceId);
             var movedReferenceIds = sweptOnce
                 .FindAll(record => HasMoved(record, storedFeatures))
                 .ConvertAll(record => record.ReferenceId);
 
             List<Feature> downloaded = movedReferenceIds.Count == 0
                 ? []
-                : DeduplicateByReferenceId((await source.GetFeaturesForPortfolio(portfolio, movedReferenceIds, Stopping)).ToList(), portfolio.Name, feature => feature.ReferenceId);
+                : DeduplicateByReferenceId((await source.GetFeaturesForPortfolio(portfolio, movedReferenceIds, Stopping)).ToList(), portfolio.Portfolio.Name, feature => feature.ReferenceId);
 
             return new RemoteFeatureFetch(
                 downloaded,
@@ -1388,10 +1394,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         /// place it a second time, against the Features this refresh has just stored, and could save another
         /// parent over the one the Portfolio's counted line names.
         /// </summary>
-        private async Task RefreshParentFeatures(Portfolio project, bool fetchShapeChanged, HashSet<string> downloadedByTheFeatureHalf)
+        private async Task RefreshParentFeatures(PortfolioOnItsConnection project, bool fetchShapeChanged, HashSet<string> downloadedByTheFeatureHalf)
         {
-            var workItemService = GetWorkItemServiceForWorkTrackingSystem(project.WorkTrackingSystemConnection.WorkTrackingSystem);
-            var parentFeatureIds = HeldBy(project).All
+            var workItemService = GetWorkItemServiceForWorkTrackingSystem(project.Connection.WorkTrackingSystem);
+            var parentFeatureIds = HeldBy(project.Portfolio).All
                 .Where(f => !string.IsNullOrEmpty(f.ParentReferenceId))
                 .Select(f => f.ParentReferenceId)
                 .Distinct()
@@ -1400,7 +1406,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             if (parentFeatureIds.Count == 0)
             {
-                logger.LogDebug("No Parent Features found for Project {ProjectName}", project.Name);
+                logger.LogDebug("No Parent Features found for Project {ProjectName}", project.Portfolio.Name);
                 return;
             }
 
@@ -1427,7 +1433,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         /// counts the Portfolio's own Features. A parent the tracker sends twice is placed and stored once.
         /// The fetch shape is the PORTFOLIO's own answer, passed down rather than compared a second time.
         /// </summary>
-        private async Task<List<Feature>> ResolveRemoteParentFeatureFetch(IWorkTrackingConnector connector, Portfolio portfolio, List<string> parentFeatureIds, bool fetchShapeChanged)
+        private async Task<List<Feature>> ResolveRemoteParentFeatureFetch(IWorkTrackingConnector connector, PortfolioOnItsConnection portfolio, List<string> parentFeatureIds, bool fetchShapeChanged)
         {
             var storedParentFeatures = TheStoredParentFeatures(parentFeatureIds);
             var scan = await ScanRemoteParentFeatureIdentities(connector, portfolio, parentFeatureIds);
@@ -1440,9 +1446,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             var parentFeatures = mode == SyncMode.Delta
                 ? await FetchOnlyTheParentFeaturesThatMoved(connector, portfolio, parentFeatureIds, storedParentFeatures, scan.Stamps)
-                : DeduplicateByReferenceId(await FeatureSourceFor(connector, portfolio).GetParentFeaturesDetails(portfolio, parentFeatureIds, Stopping), portfolio.Name, feature => feature.ReferenceId);
+                : DeduplicateByReferenceId(await FeatureSourceFor(connector, portfolio).GetParentFeaturesDetails(portfolio, parentFeatureIds, Stopping), portfolio.Portfolio.Name, feature => feature.ReferenceId);
 
-            _ = PlaceWhatTheLinksLeftOpen(portfolio, ParentPlacementReport.ParentsOfThePortfoliosFeatures(portfolio.Name), ParentNarrowing.DoNotNarrow, parentFeatures);
+            _ = PlaceWhatTheLinksLeftOpen(portfolio, ParentPlacementReport.ParentsOfThePortfoliosFeatures(portfolio.Portfolio.Name), ParentNarrowing.DoNotNarrow, parentFeatures);
 
             return parentFeatures;
         }
@@ -1465,9 +1471,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         }
 
         /// <summary>The scan for the parent half: the same keyed query, asking only for identity plus the remote change stamp.</summary>
-        private async Task<IdentityScan> ScanRemoteParentFeatureIdentities(IWorkTrackingConnector connector, Portfolio portfolio, List<string> parentFeatureIds)
+        private async Task<IdentityScan> ScanRemoteParentFeatureIdentities(IWorkTrackingConnector connector, PortfolioOnItsConnection portfolio, List<string> parentFeatureIds)
         {
-            if (connector is not IIncrementalSource source || !source.SupportsIncrementalSync(portfolio.WorkTrackingSystemConnection))
+            if (connector is not IIncrementalSource source || !source.SupportsIncrementalSync(portfolio.Connection))
             {
                 return IdentityScan.NotScannable;
             }
@@ -1493,7 +1499,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 logger.LogWarning(
                     exception,
                     "Parent Feature identity scan failed for Portfolio {PortfolioName} - downloading every parent instead.",
-                    portfolio.Name);
+                    portfolio.Portfolio.Name);
 
                 return new IdentityScan(source, Succeeded: false, Stamps: []);
             }
@@ -1504,16 +1510,16 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         /// parent moved asks for nothing at all - a keyed query for an empty key set is still a remote
         /// round trip.
         /// </summary>
-        private async Task<List<Feature>> FetchOnlyTheParentFeaturesThatMoved(IWorkTrackingConnector connector, Portfolio portfolio, List<string> parentFeatureIds, List<Feature> storedParentFeatures, List<RemoteRecordStamp> sweptRecords)
+        private async Task<List<Feature>> FetchOnlyTheParentFeaturesThatMoved(IWorkTrackingConnector connector, PortfolioOnItsConnection portfolio, List<string> parentFeatureIds, List<Feature> storedParentFeatures, List<RemoteRecordStamp> sweptRecords)
         {
-            var sweptOnce = DeduplicateByReferenceId(sweptRecords, portfolio.Name, record => record.ReferenceId);
+            var sweptOnce = DeduplicateByReferenceId(sweptRecords, portfolio.Portfolio.Name, record => record.ReferenceId);
 
             var keysToDownload = parentFeatureIds.FindAll(
                 parentFeatureId => TheSweepDidNotVouchForThisParent(parentFeatureId, sweptOnce, storedParentFeatures));
 
             return keysToDownload.Count == 0
                 ? []
-                : DeduplicateByReferenceId(await FeatureSourceFor(connector, portfolio).GetParentFeaturesDetails(portfolio, keysToDownload, Stopping), portfolio.Name, feature => feature.ReferenceId);
+                : DeduplicateByReferenceId(await FeatureSourceFor(connector, portfolio).GetParentFeaturesDetails(portfolio, keysToDownload, Stopping), portfolio.Portfolio.Name, feature => feature.ReferenceId);
         }
 
         // A parent stays stored for as long as a Feature in a portfolio names it, whatever the sweep
@@ -1531,10 +1537,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         }
 
         // A tracker with no records a Portfolio could roll up over fails the refresh here, before anything is written.
-        private static IFeatureSource FeatureSourceFor(IWorkTrackingConnector connector, Portfolio portfolio)
+        private static IFeatureSource FeatureSourceFor(IWorkTrackingConnector connector, PortfolioOnItsConnection portfolio)
         {
             return connector as IFeatureSource
-                ?? throw new NotSupportedException($"Reading Features is not supported for {portfolio.WorkTrackingSystemConnection.WorkTrackingSystem}.");
+                ?? throw new NotSupportedException($"Reading Features is not supported for {portfolio.Connection.WorkTrackingSystem}.");
         }
     }
 }

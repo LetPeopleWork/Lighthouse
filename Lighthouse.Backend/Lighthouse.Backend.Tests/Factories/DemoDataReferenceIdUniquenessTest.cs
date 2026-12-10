@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.Tests.Factories
             var team = subject.CreateDemoTeam(teamName);
             team.StoredOn = subject.CreateDemoWorkTrackingSystemConnection();
 
-            var items = await CreateConnector().GetWorkItemsForTeam(team, CancellationToken.None);
+            var items = await CreateConnector().GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             AssertUnique(teamName, items.Select(item => item.ReferenceId));
         }
@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Tests.Factories
             var portfolio = subject.CreateDemoProject(portfolioName);
             portfolio.StoredOn = subject.CreateDemoWorkTrackingSystemConnection();
 
-            var features = await CreateConnector().GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var features = await CreateConnector().GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
             AssertUnique(portfolioName, features.Select(feature => feature.ReferenceId));
         }

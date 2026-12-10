@@ -142,11 +142,11 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
             var tracker = new WhatTheTrackerHolds();
             Tracker = tracker;
             ConnectorMock
-                .Setup(connector => connector.GetWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((Team team, CancellationToken _) => tracker.WorkItemsOf(team));
+                .Setup(connector => connector.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((TeamOnItsConnection team, CancellationToken _) => tracker.WorkItemsOf(team.Team));
             ConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((Portfolio portfolio, CancellationToken _) => tracker.FeaturesOf(portfolio));
+                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((PortfolioOnItsConnection portfolio, CancellationToken _) => tracker.FeaturesOf(portfolio.Portfolio));
 
             connectionId = 0;
             PaymentsPlatformId = 0;
@@ -265,17 +265,17 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
         {
             ConnectorMock.As<IIncrementalSource>().Setup(connector => connector.SupportsIncrementalSync(It.IsAny<WorkTrackingSystemConnection>())).Returns(true);
             ConnectorMock
-                .As<IIncrementalSource>().Setup(connector => connector.SweepWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((Team team, CancellationToken _) => Tracker.StampsOfTheItemsOf(team));
+                .As<IIncrementalSource>().Setup(connector => connector.SweepWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((TeamOnItsConnection team, CancellationToken _) => Tracker.StampsOfTheItemsOf(team.Team));
             ConnectorMock
-                .As<IIncrementalSource>().Setup(connector => connector.GetWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((Team team, IReadOnlyCollection<string> referenceIds, CancellationToken _) => Tracker.WorkItemsOf(team).Where(item => referenceIds.Contains(item.ReferenceId)));
+                .As<IIncrementalSource>().Setup(connector => connector.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((TeamOnItsConnection team, IReadOnlyCollection<string> referenceIds, CancellationToken _) => Tracker.WorkItemsOf(team.Team).Where(item => referenceIds.Contains(item.ReferenceId)));
             ConnectorMock
-                .As<IIncrementalSource>().Setup(connector => connector.SweepFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((Portfolio portfolio, CancellationToken _) => Tracker.StampsOfTheFeaturesOf(portfolio));
+                .As<IIncrementalSource>().Setup(connector => connector.SweepFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((PortfolioOnItsConnection portfolio, CancellationToken _) => Tracker.StampsOfTheFeaturesOf(portfolio.Portfolio));
             ConnectorMock
-                .As<IIncrementalSource>().Setup(connector => connector.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((Portfolio portfolio, IReadOnlyCollection<string> referenceIds, CancellationToken _) => [.. Tracker.FeaturesOf(portfolio).Where(feature => referenceIds.Contains(feature.ReferenceId))]);
+                .As<IIncrementalSource>().Setup(connector => connector.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((PortfolioOnItsConnection portfolio, IReadOnlyCollection<string> referenceIds, CancellationToken _) => [.. Tracker.FeaturesOf(portfolio.Portfolio).Where(feature => referenceIds.Contains(feature.ReferenceId))]);
         }
 
         protected int GivenTheQ4ReleaseIsTrackedOnPaymentsPlatform()

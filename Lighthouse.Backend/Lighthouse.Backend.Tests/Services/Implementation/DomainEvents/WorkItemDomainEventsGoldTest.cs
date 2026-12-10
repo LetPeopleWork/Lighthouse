@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
             var incoming = GivenIncomingItemEnteringState(team, "5025", enteredCurrentState);
 
             var subject = CreateSubject(team, incoming);
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             var persistedItem = ReloadWorkItem("5025");
             using (Assert.EnterMultipleScope())
@@ -61,7 +61,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
             var incoming = GivenIncomingItemEnteringState(team, "6036", enteredCurrentState);
 
             var subject = CreateSubject(team, incoming);
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             var transitionRepository = new WorkItemStateTransitionRepository(DatabaseContext, Mock.Of<ILogger<WorkItemStateTransitionRepository>>());
             var persistedItem = ReloadWorkItem("6036");
@@ -128,7 +128,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
         private WorkItemService CreateSubject(Team team, params WorkItem[] incomingItems)
         {
             var connectorMock = new Mock<IWorkTrackingConnector>();
-            connectorMock.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None)).ReturnsAsync(incomingItems.ToList());
+            connectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync(incomingItems.ToList());
 
             return new WorkItemServiceTestBuilder()
                 .WithConnector(connectorMock.Object)

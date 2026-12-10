@@ -226,7 +226,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
 
             var connector = JiraConnectorTestSetup.AConnectorOver(AJiraAnsweringForThatInstance(), whatTheRefreshWroteToTheLog.Object);
 
-            return [.. await connector.GetWorkItemsForTeam(theTeamEveryRefreshFetches, CancellationToken.None)];
+            return [.. await connector.GetWorkItemsForTeam(theTeamEveryRefreshFetches.OnItsConnection(), CancellationToken.None)];
         }
 
         /// <summary>
@@ -252,7 +252,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
         {
             var connector = JiraConnectorTestSetup.AConnectorOver(AJiraAnsweringForThatInstance(), whatTheRefreshWroteToTheLog.Object);
 
-            return await connector.GetFeaturesForPortfolio(APortfolioCarryingTheOverride(), CancellationToken.None);
+            return await connector.GetFeaturesForPortfolio(APortfolioCarryingTheOverride().OnItsConnection(), CancellationToken.None);
         }
 
         /// <summary>
@@ -265,8 +265,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
             var portfolio = APortfolioCarryingTheOverride();
             var connector = JiraConnectorTestSetup.AConnectorOver(AJiraAnsweringForThatInstance(), whatTheRefreshWroteToTheLog.Object);
 
-            await connector.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
-            await connector.GetParentFeaturesDetails(portfolio, [TheLevelAboveTheFeature], CancellationToken.None);
+            await connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
+            await connector.GetParentFeaturesDetails(portfolio.OnItsConnection(), [TheLevelAboveTheFeature], CancellationToken.None);
         }
 
         private Portfolio APortfolioCarryingTheOverride()
@@ -425,8 +425,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
         /// </summary>
         private async Task TheTeamAndThePortfolioAreRefreshed()
         {
-            await TheUpdateAsOneRefreshRunsIt().UpdateWorkItemsForTeam(TheTeamDeliveringTheWork());
-            await TheUpdateAsOneRefreshRunsIt().UpdateFeaturesForPortfolio(ThePortfolioBeingSized());
+            await TheUpdateAsOneRefreshRunsIt().UpdateWorkItemsForTeam(TheTeamDeliveringTheWork().OnItsConnection());
+            await TheUpdateAsOneRefreshRunsIt().UpdateFeaturesForPortfolio(ThePortfolioBeingSized().OnItsConnection());
         }
 
         /// <summary>

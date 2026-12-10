@@ -127,10 +127,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.Dependencies
 
             ConnectorMock = new Mock<IWorkTrackingConnector>();
             ConnectorMock
-                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() => []);
             ConnectorMock
-                .As<IFeatureSource>().Setup(c => c.GetParentFeaturesDetails(It.IsAny<Portfolio>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(c => c.GetParentFeaturesDetails(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() => []);
 
             // A Monte Carlo run over seeded throughput would make every scenario here time against a
@@ -312,7 +312,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Dependencies
             var payload = await TheTracker.Map(rowsFromTheTracker);
 
             ConnectorMock
-                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() => payload);
 
             using var scope = Factory.Services.CreateScope();
@@ -325,7 +325,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Dependencies
             // refresh had to say has to start listening here.
             CapturedLogs.Clear();
 
-            await sp.GetRequiredService<IWorkItemService>().UpdateFeaturesForPortfolio(portfolio);
+            await sp.GetRequiredService<IWorkItemService>().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
         }
 
         protected IDependencyReconciler TheReconcilerTheHostResolves()

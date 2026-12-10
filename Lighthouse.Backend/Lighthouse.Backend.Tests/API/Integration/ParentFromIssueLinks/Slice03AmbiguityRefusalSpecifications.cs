@@ -217,7 +217,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
             var connector = JiraConnectorTestSetup.AConnectorOver(
                 AJiraAnsweringForThatInstance(), whatTheRefreshWroteToTheLog.Object);
 
-            return [.. await connector.GetWorkItemsForTeam(team, CancellationToken.None)];
+            return [.. await connector.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)];
         }
 
         /// <summary>

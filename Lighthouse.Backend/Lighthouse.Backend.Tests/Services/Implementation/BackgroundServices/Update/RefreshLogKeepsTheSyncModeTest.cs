@@ -69,7 +69,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             teamRepoMock.Setup(x => x.GetAll()).Returns([team]);
             teamRepoMock.Setup(x => x.GetById(team.Id)).Returns(team);
             var teamDataServiceMock = new Mock<ITeamDataService>();
-            teamDataServiceMock.Setup(x => x.UpdateTeamData(It.IsAny<Team>())).ReturnsAsync(SyncOutcome.DeltaSync(3, 0));
+            teamDataServiceMock.Setup(x => x.UpdateTeamData(It.IsAny<TeamOnItsConnection>())).ReturnsAsync(SyncOutcome.DeltaSync(3, 0));
             var appSettingServiceMock = new Mock<IAppSettingService>();
             appSettingServiceMock.Setup(x => x.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { Interval = 10, RefreshAfter = 10, StartDelay = 0 });
             SetupServiceProviderMock<IRepository<Team>>(teamRepoMock.Object);
@@ -98,7 +98,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             projectRepoMock.Setup(x => x.GetAll()).Returns([portfolio]);
             projectRepoMock.Setup(x => x.GetById(portfolio.Id)).Returns(portfolio);
             var workItemServiceMock = new Mock<IWorkItemService>();
-            workItemServiceMock.Setup(x => x.UpdateFeaturesForPortfolio(It.IsAny<Portfolio>())).ReturnsAsync(SyncOutcome.DeltaSync(3, 0));
+            workItemServiceMock.Setup(x => x.UpdateFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>())).ReturnsAsync(SyncOutcome.DeltaSync(3, 0));
             var teamRepoMock = UnitRepositoryDoubles.Teams();
             teamRepoMock.Setup(x => x.GetAll()).Returns([]);
             var dispatcherMock = new Mock<IDomainEventDispatcher>();

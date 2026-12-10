@@ -76,25 +76,25 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain
         /// than by widening <see cref="IWorkItemQueryOwner"/> - a team would carry them as dead surface,
         /// and a second entry point would let the registry above stop meaning one function.
         /// </remarks>
-        public static string For(IWorkItemQueryOwner queryOwner)
+        public static string For(UnitOnItsConnection queryOwner)
         {
-            var portfolio = queryOwner as Portfolio;
+            var portfolio = queryOwner as PortfolioOnItsConnection;
 
             string[] whatIsAskedForAndHowTheAnswerIsRead =
             [
-                queryOwner.DataRetrievalValue,
-                Unordered(queryOwner.WorkItemTypes, BetweenItems),
-                Render(queryOwner.DoneItemsCutoffDays),
-                Unordered(queryOwner.ToDoStates, BetweenItems),
-                Unordered(queryOwner.DoingStates, BetweenItems),
-                Unordered(queryOwner.DoneStates, BetweenItems),
-                Render(queryOwner.StateMappings),
+                queryOwner.Unit.DataRetrievalValue,
+                Unordered(queryOwner.Unit.WorkItemTypes, BetweenItems),
+                Render(queryOwner.Unit.DoneItemsCutoffDays),
+                Unordered(queryOwner.Unit.ToDoStates, BetweenItems),
+                Unordered(queryOwner.Unit.DoingStates, BetweenItems),
+                Unordered(queryOwner.Unit.DoneStates, BetweenItems),
+                Render(queryOwner.Unit.StateMappings),
                 RenderParentSources(queryOwner.TheEffectiveParentSources()),
                 Render(portfolio?.FeatureOwnerAdditionalFieldDefinitionId),
                 Render(portfolio?.SizeEstimateAdditionalFieldDefinitionId),
                 Render(portfolio?.DependencyOverrideAdditionalFieldDefinitionId),
-                ForConnection(queryOwner.WorkTrackingSystemConnection),
-                Render(queryOwner.WorkTrackingSystemConnectionId),
+                ForConnection(queryOwner.Connection),
+                Render(queryOwner.Connection.Id),
             ];
 
             return Digest(string.Join(BetweenProperties, whatIsAskedForAndHowTheAnswerIsRead));

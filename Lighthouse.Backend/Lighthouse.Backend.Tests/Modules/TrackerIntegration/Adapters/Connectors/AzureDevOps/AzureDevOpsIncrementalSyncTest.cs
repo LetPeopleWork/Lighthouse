@@ -54,7 +54,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, team, _) = AnAzureDevOpsThatHolds(TheOnlyItem);
 
-            var workItem = (await subject.GetWorkItemsForTeam(team, CancellationToken.None)).Single();
+            var workItem = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).Single();
 
             using (Assert.EnterMultipleScope())
             {
@@ -72,7 +72,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheOnlyItem);
 
-            await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             Assert.That(ado.FieldsOfTheItemRead, Does.Contain(AzureDevOpsFieldNames.ChangedDate),
                 "A payload read that never names the stamp gets no stamp back, however carefully the mapping "
@@ -84,7 +84,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, portfolio, _) = AnAzureDevOpsPortfolioThatHolds(TheOnlyItem);
 
-            var feature = (await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None)).Single();
+            var feature = (await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None)).Single();
 
             Assert.That(feature.LastChangedRemote, Is.EqualTo(WhenTheTrackerSaysItLastChanged),
                 "The portfolio half stores its own stamps; a Feature without one keeps the portfolio on full "
@@ -96,11 +96,11 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheOnlyItem);
 
-            await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
             var whatTheDownloadAsked = ado.WiqlQueries[^1];
             ado.WiqlQueries.Clear();
 
-            await subject.SweepWorkItemsForTeam(team, CancellationToken.None);
+            await subject.SweepWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             Assert.That(ado.WiqlQueries, Has.One.EqualTo(whatTheDownloadAsked),
                 "Removal is 'stored minus swept'. Any drift between the two queries deletes whatever they "
@@ -112,7 +112,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheOnlyItem);
 
-            await subject.SweepWorkItemsForTeam(team, CancellationToken.None);
+            await subject.SweepWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             Assert.That(ado.PayloadReads, Has.Count.EqualTo(1),
                 "One read per batch of ids is the whole sweep. A second read is the payload, the relations or the "
@@ -136,7 +136,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheItemThatMoved, TheItemThatDidNot);
 
-            await subject.SweepWorkItemsForTeam(team, CancellationToken.None);
+            await subject.SweepWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             Assert.That(ado.RevisionReads, Is.Empty,
                 "One revision read per item per cycle is the dominant cost on Azure DevOps. A sweep that pays "
@@ -148,8 +148,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, team, _) = AnAzureDevOpsThatHolds(TheOnlyItem);
 
-            var whatTheDownloadStores = (await subject.GetWorkItemsForTeam(team, CancellationToken.None)).Single().LastChangedRemote;
-            var whatTheSweepReports = (await subject.SweepWorkItemsForTeam(team, CancellationToken.None)).Single();
+            var whatTheDownloadStores = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).Single().LastChangedRemote;
+            var whatTheSweepReports = (await subject.SweepWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).Single();
 
             using (Assert.EnterMultipleScope())
             {
@@ -167,7 +167,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheOnlyItem);
             ado.ChangedDate = null;
 
-            var swept = await subject.SweepWorkItemsForTeam(team, CancellationToken.None);
+            var swept = await subject.SweepWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -185,7 +185,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheItemThatMoved, TheItemThatDidNot);
             ado.AnswerPayloadReadsWithNothing = true;
 
-            Assert.That(async () => await subject.SweepWorkItemsForTeam(team, CancellationToken.None),
+            Assert.That(async () => await subject.SweepWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None),
                 Throws.TypeOf<InvalidOperationException>(),
                 "A sweep that answers for fewer ids than the query returned puts every unanswered id in "
                 + "'stored minus swept'. Refusing outright costs one full download; answering costs the items.");
@@ -197,7 +197,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheItemThatMoved, TheItemThatDidNot);
             ado.RejectTheQuery = true;
 
-            Assert.That(async () => await subject.SweepWorkItemsForTeam(team, CancellationToken.None),
+            Assert.That(async () => await subject.SweepWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None),
                 Throws.Exception,
                 "An empty sweep does not mean 'the query failed', it means 'the query matches nothing' - and "
                 + "removal is 'stored minus swept', so answering a rejected query with an empty sweep deletes "
@@ -210,7 +210,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheItemThatMoved, TheItemThatDidNot);
             ado.AnswerTheQueryWithoutAResultSet = true;
 
-            Assert.That(async () => await subject.SweepWorkItemsForTeam(team, CancellationToken.None),
+            Assert.That(async () => await subject.SweepWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None),
                 Throws.TypeOf<InvalidOperationException>(),
                 "No result set is not the same answer as an empty one. Treating it as 'nothing matched' hands "
                 + "removal an empty sweep, which deletes every record the team has.");
@@ -221,7 +221,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheItemThatMoved);
 
-            var workItems = await subject.GetWorkItemsForTeam(team, [], CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(team.OnItsConnection(), [], CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -238,7 +238,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, team, ado) = AnAzureDevOpsThatHolds([.. Enumerable.Range(1, 201)]);
 
-            await subject.SweepWorkItemsForTeam(team, CancellationToken.None);
+            await subject.SweepWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -254,11 +254,11 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, portfolio, ado) = AnAzureDevOpsPortfolioThatHolds(TheOnlyItem);
 
-            await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
             var whatTheDownloadAsked = ado.WiqlQueries[^1];
             ado.WiqlQueries.Clear();
 
-            await subject.SweepFeaturesForPortfolio(portfolio, CancellationToken.None);
+            await subject.SweepFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
             Assert.That(ado.WiqlQueries, Has.One.EqualTo(whatTheDownloadAsked),
                 "The portfolio half is a second implementation of the same contract, and the orphaned-Feature "
@@ -271,11 +271,11 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, portfolio, ado) = AnAzureDevOpsPortfolioThatHolds(TheItemThatMoved, 3);
             var parentIds = TheTwoIdsAskedFor.Select(id => $"{id}").ToList();
 
-            await subject.GetParentFeaturesDetails(portfolio, parentIds, CancellationToken.None);
+            await subject.GetParentFeaturesDetails(portfolio.OnItsConnection(), parentIds, CancellationToken.None);
             var whatTheDetailFetchAsked = ado.WiqlQueries[^1];
             ado.WiqlQueries.Clear();
 
-            await subject.SweepParentFeatures(portfolio, parentIds, CancellationToken.None);
+            await subject.SweepParentFeatures(portfolio.OnItsConnection(), parentIds, CancellationToken.None);
 
             Assert.That(ado.WiqlQueries, Has.One.EqualTo(whatTheDetailFetchAsked),
                 "A stored parent key the sweep does not answer for is downloaded rather than removed, so a "
@@ -287,7 +287,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheItemThatMoved, TheItemThatDidNot, 3);
 
-            var workItems = await subject.GetWorkItemsForTeam(team, TheTwoIdsAskedFor.Select(id => $"{id}").ToList(), CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(team.OnItsConnection(), TheTwoIdsAskedFor.Select(id => $"{id}").ToList(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -305,7 +305,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheItemThatMoved);
             team.DoneItemsCutoffDays = 1;
 
-            await subject.GetWorkItemsForTeam(team, [$"{TheItemThatMoved}"], CancellationToken.None);
+            await subject.GetWorkItemsForTeam(team.OnItsConnection(), [$"{TheItemThatMoved}"], CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -322,7 +322,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheItemThatMoved, TheItemThatDidNot);
 
-            await subject.GetWorkItemsForTeam(team, [$"{TheItemThatMoved}"], CancellationToken.None);
+            await subject.GetWorkItemsForTeam(team.OnItsConnection(), [$"{TheItemThatMoved}"], CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -341,7 +341,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, team, _) = AnAzureDevOpsThatHolds(TheItemThatMoved);
 
-            var workItem = (await subject.GetWorkItemsForTeam(team, [$"{TheItemThatMoved}"], CancellationToken.None)).Single();
+            var workItem = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), [$"{TheItemThatMoved}"], CancellationToken.None)).Single();
 
             Assert.That(workItem.SyncedTransitions, Is.Not.Empty,
                 "A phase two that skips the revision read is fast and silently wrong: time-in-state, aging pace "
@@ -353,7 +353,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, portfolio, ado) = AnAzureDevOpsPortfolioThatHolds(TheItemThatMoved, TheItemThatDidNot, 3);
 
-            var features = await subject.GetFeaturesForPortfolio(portfolio, TheTwoIdsAskedFor.Select(id => $"{id}").ToList(), CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), TheTwoIdsAskedFor.Select(id => $"{id}").ToList(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -378,7 +378,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             team.DoingStates.Clear();
             team.DoneStates.Clear();
 
-            await subject.ValidateTeamSettings(team);
+            await subject.ValidateTeamSettings(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -395,7 +395,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheOnlyItem);
             team.WorkItemTypes.Clear();
 
-            await subject.ValidateTeamSettings(team);
+            await subject.ValidateTeamSettings(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -423,7 +423,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             NarrowOnNothing(team);
             team.DataRetrievalValue = queryOfItsOwn;
 
-            var verdict = await subject.ValidateTeamSettings(team);
+            var verdict = await subject.ValidateTeamSettings(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -451,7 +451,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, team, _) = AnAzureDevOpsThatHolds(TheOnlyItem);
             NarrowOnNothing(team);
 
-            Assert.That(async () => await subject.GetWorkItemsForTeam(team, CancellationToken.None),
+            Assert.That(async () => await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None),
                 Throws.InstanceOf<AzureDevOpsReadException>());
         }
 
@@ -470,7 +470,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             NarrowOnNothing(team);
             team.DataRetrievalValue = TheTeamsFilter;
 
-            var verdict = await subject.ValidateTeamSettings(team);
+            var verdict = await subject.ValidateTeamSettings(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -488,7 +488,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             NarrowOnNothing(team);
             team.WorkItemTypes.Add("User Story");
 
-            var verdict = await subject.ValidateTeamSettings(team);
+            var verdict = await subject.ValidateTeamSettings(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -505,7 +505,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             NarrowOnNothing(team);
             team.DoingStates.Add("Active");
 
-            var verdict = await subject.ValidateTeamSettings(team);
+            var verdict = await subject.ValidateTeamSettings(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -528,7 +528,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, team, _) = AnAzureDevOpsThatHolds(TheOnlyItem);
             NarrowOnNothing(team);
 
-            var verdict = await subject.ValidateTeamSettings(team);
+            var verdict = await subject.ValidateTeamSettings(team.OnItsConnection());
 
             Assert.That(verdict.Message, Does.Contain(phrase));
         }
@@ -544,7 +544,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, team, _) = AnAzureDevOpsThatHolds(TheOnlyItem);
             NarrowOnNothing(team);
 
-            var verdict = await subject.ValidateTeamSettings(team);
+            var verdict = await subject.ValidateTeamSettings(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -567,7 +567,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheOnlyItem);
             team.DataRetrievalValue = string.Empty;
 
-            await subject.ValidateTeamSettings(team);
+            await subject.ValidateTeamSettings(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -596,7 +596,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheOnlyItem);
             team.DoneItemsCutoffDays = 0;
 
-            await subject.ValidateTeamSettings(team);
+            await subject.ValidateTeamSettings(team.OnItsConnection());
 
             Assert.That(ado.WiqlQueries, Has.One.EqualTo(
                 $"SELECT [{AzureDevOpsFieldNames.Id}], [{AzureDevOpsFieldNames.State}], [{AzureDevOpsFieldNames.Title}], "

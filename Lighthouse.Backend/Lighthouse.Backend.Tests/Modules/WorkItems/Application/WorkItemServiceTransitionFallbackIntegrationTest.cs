@@ -41,13 +41,13 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var connector = ConnectorWithoutHistory();
             var subject = CreateSubject(team, connector);
 
-            connector.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None))
+            connector.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None))
                 .ReturnsAsync([IncomingItem(team, referenceId: "CSV-1", rawState: "New", category: StateCategories.ToDo, syncedTransitions: [])]);
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
-            connector.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None))
+            connector.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None))
                 .ReturnsAsync([IncomingItem(team, referenceId: "CSV-1", rawState: "Active", category: StateCategories.Doing, syncedTransitions: [])]);
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             var persistedItem = LoadWorkItem("CSV-1");
             var persistedTransitions = LoadTransitions();
@@ -71,10 +71,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var connector = ConnectorWithoutHistory();
             var subject = CreateSubject(team, connector);
 
-            connector.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None))
+            connector.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None))
                 .ReturnsAsync([IncomingItem(team, referenceId: "CSV-2", rawState: "Active", category: StateCategories.Doing, syncedTransitions: [])]);
-            await subject.UpdateWorkItemsForTeam(team);
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             var persistedTransitions = LoadTransitions();
 
@@ -98,9 +98,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var incoming = IncomingItem(team, referenceId: "LIN-1", rawState: "Active", category: StateCategories.Doing,
                 syncedTransitions: WorkItemStateTransitionMapper.MapToMappedStates(rawTransitions, team));
-            connector.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None)).ReturnsAsync([incoming]);
+            connector.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync([incoming]);
 
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             var persistedItem = LoadWorkItem("LIN-1");
             var persistedTransitions = LoadTransitions();

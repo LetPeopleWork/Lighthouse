@@ -103,10 +103,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
 
             var connectorMock = new Mock<IWorkTrackingConnector>();
             connectorMock
-                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() => []);
             connectorMock
-                .As<IFeatureSource>().Setup(c => c.GetParentFeaturesDetails(It.IsAny<Portfolio>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(c => c.GetParentFeaturesDetails(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() => []);
 
             var connectorFactoryMock = new Mock<IWorkTrackingConnectorFactory>();

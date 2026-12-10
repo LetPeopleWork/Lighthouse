@@ -31,19 +31,19 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
 
         [Test]
         public void A_Team_that_names_its_own_Parent_Override_Field_keeps_its_fingerprint()
-            => Assert.That(FetchFingerprint.For(ATeam(parentOverride: CausedBy)), Is.EqualTo(TheOwningTeamsStoredFingerprint));
+            => Assert.That(FetchFingerprint.For(ATeam(parentOverride: CausedBy).OnItsConnection()), Is.EqualTo(TheOwningTeamsStoredFingerprint));
 
         [Test]
         public void A_Team_that_names_no_Parent_Override_Field_keeps_its_fingerprint()
-            => Assert.That(FetchFingerprint.For(ATeam(parentOverride: null)), Is.EqualTo(TheTeamNamingNothingsStoredFingerprint));
+            => Assert.That(FetchFingerprint.For(ATeam(parentOverride: null).OnItsConnection()), Is.EqualTo(TheTeamNamingNothingsStoredFingerprint));
 
         [Test]
         public void A_Portfolio_that_names_its_own_fields_keeps_its_fingerprint()
-            => Assert.That(FetchFingerprint.For(APortfolio(namesItsOwnFields: true)), Is.EqualTo(TheOwningPortfoliosStoredFingerprint));
+            => Assert.That(FetchFingerprint.For(APortfolio(namesItsOwnFields: true).OnItsConnection()), Is.EqualTo(TheOwningPortfoliosStoredFingerprint));
 
         [Test]
         public void A_Portfolio_that_names_no_field_keeps_its_fingerprint()
-            => Assert.That(FetchFingerprint.For(APortfolio(namesItsOwnFields: false)), Is.EqualTo(ThePortfolioNamingNothingsStoredFingerprint));
+            => Assert.That(FetchFingerprint.For(APortfolio(namesItsOwnFields: false).OnItsConnection()), Is.EqualTo(ThePortfolioNamingNothingsStoredFingerprint));
 
         private const int CausedBy = 11;
 

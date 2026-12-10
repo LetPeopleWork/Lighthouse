@@ -131,7 +131,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var team = ATeamCovering([MetricsTable], "active=true", NoRolesUser);
 
-            var result = await CreateSubject().ValidateTeamSettings(team);
+            var result = await CreateSubject().ValidateTeamSettings(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -166,7 +166,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var team = ATeamReadingIncidents("active=true");
 
-            var workItems = (await CreateSubject().GetWorkItemsForTeam(team, CancellationToken.None)).ToList();
+            var workItems = (await CreateSubject().GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
 
             using (Assert.EnterMultipleScope())
             {
@@ -206,7 +206,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var team = ATeamReadingEveryChange("numberSTARTSWITHCHG");
 
-            var workItems = (await CreateSubject().GetWorkItemsForTeam(team, CancellationToken.None)).ToList();
+            var workItems = (await CreateSubject().GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
 
             using (Assert.EnterMultipleScope())
             {
@@ -234,9 +234,9 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = CreateSubject();
 
-            var incidents = await subject.GetWorkItemsForTeam(ATeamCovering(["incident"], "active=true", AdminUser), CancellationToken.None);
-            var changes = await subject.GetWorkItemsForTeam(ATeamCovering([ChangeTable], "active=true", AdminUser), CancellationToken.None);
-            var both = (await subject.GetWorkItemsForTeam(ATeamCovering(["incident", ChangeTable], "active=true", AdminUser), CancellationToken.None)).ToList();
+            var incidents = await subject.GetWorkItemsForTeam(ATeamCovering(["incident"], "active=true", AdminUser).OnItsConnection(), CancellationToken.None);
+            var changes = await subject.GetWorkItemsForTeam(ATeamCovering([ChangeTable], "active=true", AdminUser).OnItsConnection(), CancellationToken.None);
+            var both = (await subject.GetWorkItemsForTeam(ATeamCovering(["incident", ChangeTable], "active=true", AdminUser).OnItsConnection(), CancellationToken.None)).ToList();
 
             using (Assert.EnterMultipleScope())
             {
@@ -259,7 +259,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var team = ATeamReadingIncidents("state=6");
 
-            var workItems = (await CreateSubject().GetWorkItemsForTeam(team, CancellationToken.None)).ToList();
+            var workItems = (await CreateSubject().GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
 
             using (Assert.EnterMultipleScope())
             {
@@ -290,7 +290,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         [Test]
         public async Task AQueryThatSelectsOneTeamsWork_ValidatesSuccessfully()
         {
-            var result = await CreateSubject().ValidateTeamSettings(ATeamReadingIncidents("active=true"));
+            var result = await CreateSubject().ValidateTeamSettings(ATeamReadingIncidents("active=true").OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -308,7 +308,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         [Test]
         public async Task AQueryNamingAFieldTheTableDoesNotHave_IsCaughtRatherThanSilentlyWidened()
         {
-            var result = await CreateSubject().ValidateTeamSettings(ATeamReadingIncidents("not_a_real_field=whatever"));
+            var result = await CreateSubject().ValidateTeamSettings(ATeamReadingIncidents("not_a_real_field=whatever").OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -329,7 +329,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var team = ATeamCovering(["not_a_real_class"], "active=true", AdminUser);
 
-            var result = await CreateSubject().ValidateTeamSettings(team);
+            var result = await CreateSubject().ValidateTeamSettings(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -353,9 +353,9 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject();
 
             var readable = await subject.ValidateTeamSettings(
-                ATeamCovering(["incident"], "active=true", RestrictedUser));
+                ATeamCovering(["incident"], "active=true", RestrictedUser).OnItsConnection());
             var hidden = await subject.ValidateTeamSettings(
-                ATeamCovering(["incident", "problem"], "active=true", RestrictedUser));
+                ATeamCovering(["incident", "problem"], "active=true", RestrictedUser).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -381,10 +381,10 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject();
 
             var realWork = await subject.ValidateTeamSettings(
-                ATeamCovering([ChangeTable], "active=true", AdminUser));
+                ATeamCovering([ChangeTable], "active=true", AdminUser).OnItsConnection());
 
             var result = await subject.ValidateTeamSettings(
-                ATeamCovering(["incident", NotWorkTable], "active=true", AdminUser));
+                ATeamCovering(["incident", NotWorkTable], "active=true", AdminUser).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -406,7 +406,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var team = ATeamCovering(["incident", EmptyKindOfWorkTable], "active=true", AdminUser);
 
-            var result = await CreateSubject().ValidateTeamSettings(team);
+            var result = await CreateSubject().ValidateTeamSettings(team.OnItsConnection());
 
             Assert.That(result.IsValid, Is.True,
                 $"'{EmptyKindOfWorkTable}' is a task descendant this instance has no records of. If it has since gained some, pick another empty descendant rather than weakening the assertion.");
@@ -423,7 +423,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var team = ATeamCovering(["incident"], "active=true", AdminUser);
 
-            var workItems = (await CreateSubject().GetWorkItemsForTeam(team, CancellationToken.None)).ToList();
+            var workItems = (await CreateSubject().GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
 
             using (Assert.EnterMultipleScope())
             {

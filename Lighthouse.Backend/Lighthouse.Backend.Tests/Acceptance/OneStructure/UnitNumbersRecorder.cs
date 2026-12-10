@@ -161,14 +161,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             {
                 using var scope = harness.NewScope();
                 var team = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(teamId)!;
-                await scope.ServiceProvider.GetRequiredService<ITeamDataService>().UpdateTeamData(team);
+                await scope.ServiceProvider.GetRequiredService<ITeamDataService>().UpdateTeamData(team.OnItsConnection());
             }
 
             foreach (var portfolioId in Ids<Portfolio>(harness))
             {
                 using var scope = harness.NewScope();
                 var portfolios = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
-                await scope.ServiceProvider.GetRequiredService<IWorkItemService>().UpdateFeaturesForPortfolio(portfolios.GetById(portfolioId)!);
+                await scope.ServiceProvider.GetRequiredService<IWorkItemService>().UpdateFeaturesForPortfolio(portfolios.GetById(portfolioId)!.OnItsConnection());
                 await portfolios.Save();
             }
         }

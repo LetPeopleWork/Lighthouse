@@ -295,16 +295,16 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
 
         // Read untracked, with the connection as it is stored: before the save, the edit this request is making
         // must not show yet, and after it, what counts is what the database now holds.
-        private IReadOnlyList<Team> TeamsAsStoredOn(int connectionId) => unitReader.TeamsStoredOnConnection(connectionId);
+        private List<TeamOnItsConnection> TeamsAsStoredOn(int connectionId)
+            => [.. unitReader.TeamsStoredOnConnection(connectionId).Select(team => new TeamOnItsConnection(team, team.WorkTrackingSystemConnection))];
 
-        private IReadOnlyList<Portfolio> PortfoliosAsStoredOn(int connectionId) => unitReader.PortfoliosStoredOnConnection(connectionId);
+        private List<PortfolioOnItsConnection> PortfoliosAsStoredOn(int connectionId)
+            => [.. unitReader.PortfoliosStoredOnConnection(connectionId).Select(portfolio => new PortfolioOnItsConnection(portfolio, portfolio.WorkTrackingSystemConnection))];
 
-        private static Dictionary<int, string> WhatEachFetches<TOwner>(IReadOnlyList<TOwner> owners)
-            where TOwner : WorkTrackingSystemOptionsOwner
-            => owners.ToDictionary(owner => owner.Id, owner => FetchFingerprint.For(owner));
+        private static Dictionary<int, string> WhatEachFetches(IEnumerable<UnitOnItsConnection> owners)
+            => owners.ToDictionary(owner => owner.Unit.Id, FetchFingerprint.For);
 
-        private static Dictionary<int, string> WhatEachReadsItsParentFrom<TOwner>(IReadOnlyList<TOwner> owners)
-            where TOwner : WorkTrackingSystemOptionsOwner
-            => owners.ToDictionary(owner => owner.Id, owner => FetchFingerprint.RenderParentSources(owner.TheEffectiveParentSources()));
+        private static Dictionary<int, string> WhatEachReadsItsParentFrom(IEnumerable<UnitOnItsConnection> owners)
+            => owners.ToDictionary(owner => owner.Unit.Id, owner => FetchFingerprint.RenderParentSources(owner.TheEffectiveParentSources()));
     }
 }

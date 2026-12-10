@@ -523,7 +523,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var handler = AHandlerWhereSearch(OnDataCenter, _ => throw new HttpRequestException("No such host is known."));
             var connector = JiraConnectorTestSetup.AConnectorOver(handler);
 
-            var result = await connector.ValidateTeamSettings(JiraConnectorTestSetup.ATeamOnJiraCloud());
+            var result = await connector.ValidateTeamSettings(JiraConnectorTestSetup.ATeamOnJiraCloud().OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -538,7 +538,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var handler = ASearchThatAnswers(OnDataCenter, HttpStatusCode.BadRequest, RejectedQueryBody);
             var connector = JiraConnectorTestSetup.AConnectorOver(handler);
 
-            var result = await connector.ValidatePortfolioSettings(JiraConnectorTestSetup.APortfolioOnJiraCloud());
+            var result = await connector.ValidatePortfolioSettings(JiraConnectorTestSetup.APortfolioOnJiraCloud().OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -714,7 +714,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var requestedUrls = new List<string>();
             var connector = JiraConnectorTestSetup.AConnectorOver(ACloudSearchThatRefuses(requestedUrls));
 
-            await connector.ValidateTeamSettings(JiraConnectorTestSetup.ATeamOnJiraCloud());
+            await connector.ValidateTeamSettings(JiraConnectorTestSetup.ATeamOnJiraCloud().OnItsConnection());
 
             Assert.That(UrlsReaching(requestedUrls, LegacySearchPath), Is.Empty);
         }
@@ -724,7 +724,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var connector = JiraConnectorTestSetup.AConnectorOver(ACloudSearchThatRefuses([]));
 
-            var result = await connector.ValidateTeamSettings(JiraConnectorTestSetup.ATeamOnJiraCloud());
+            var result = await connector.ValidateTeamSettings(JiraConnectorTestSetup.ATeamOnJiraCloud().OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -748,7 +748,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 requestedUrls);
             var connector = JiraConnectorTestSetup.AConnectorOver(handler);
 
-            var result = await connector.ValidateTeamSettings(JiraConnectorTestSetup.ATeamOnJiraCloud());
+            var result = await connector.ValidateTeamSettings(JiraConnectorTestSetup.ATeamOnJiraCloud().OnItsConnection());
 
             var searches = UrlsReaching(requestedUrls, LegacySearchPath);
 
@@ -850,7 +850,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var handler = AHandlerWhereSearch(OnCloud, _ => Respond(HttpStatusCode.OK, OnePageHoldingOneIssue), requestedUrls);
             var connector = JiraConnectorTestSetup.AConnectorOver(handler);
 
-            var verdict = await connector.ValidateTeamSettings(team);
+            var verdict = await connector.ValidateTeamSettings(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -880,7 +880,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var handler = AHandlerWhereSearch(OnCloud, _ => Respond(HttpStatusCode.OK, OnePageHoldingNothing));
             var connector = JiraConnectorTestSetup.AConnectorOver(handler);
 
-            Assert.That(async () => await connector.GetWorkItemsForTeam(team, CancellationToken.None),
+            Assert.That(async () => await connector.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None),
                 Throws.InstanceOf<JiraReadException>());
         }
 
@@ -1012,7 +1012,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 []);
             var connector = JiraConnectorTestSetup.AConnectorOver(handler);
 
-            var verdict = await connector.ValidateTeamSettings(team);
+            var verdict = await connector.ValidateTeamSettings(team.OnItsConnection());
 
             return (verdict, cloudQueries.Count == 0 ? string.Empty : cloudQueries[0]);
         }
@@ -1062,7 +1062,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 });
             var connector = JiraConnectorTestSetup.AConnectorOver(handler);
 
-            var verdict = await connector.ValidateTeamSettings(team);
+            var verdict = await connector.ValidateTeamSettings(team.OnItsConnection());
 
             return (verdict, queriesSent.Count == 0 ? string.Empty : queriesSent[0]);
         }
@@ -1094,7 +1094,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var handler = ASearchThatAnswers(deploymentType, searchStatus, searchBody);
             var connector = JiraConnectorTestSetup.AConnectorOver(handler, logger);
 
-            return await connector.ValidateTeamSettings(JiraConnectorTestSetup.ATeamOnJiraCloud());
+            return await connector.ValidateTeamSettings(JiraConnectorTestSetup.ATeamOnJiraCloud().OnItsConnection());
         }
 
         private static HttpMessageHandler ASearchThatAnswers(string deploymentType, HttpStatusCode searchStatus, string searchBody)

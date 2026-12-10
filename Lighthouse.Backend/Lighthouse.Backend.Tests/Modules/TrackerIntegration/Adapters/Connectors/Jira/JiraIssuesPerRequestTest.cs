@@ -65,7 +65,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject(handler);
             var team = CreateTeam(issuesPerRequestOption);
 
-            await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             return pageSizeAskedFor;
         }

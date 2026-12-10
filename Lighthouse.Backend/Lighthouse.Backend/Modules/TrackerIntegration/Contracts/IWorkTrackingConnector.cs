@@ -14,12 +14,12 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Contracts
 
         IReadOnlyList<AdditionalFieldDefinition> GetPredefinedAdditionalFields(WorkTrackingSystemConnection connection);
 
-        Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(Team team, CancellationToken cancellationToken);
+        Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(TeamOnItsConnection team, CancellationToken cancellationToken);
 
         Task<ConnectionValidationResult> ValidateConnection(WorkTrackingSystemConnection connection);
 
-        Task<ConnectionValidationResult> ValidateTeamSettings(Team team);
+        Task<ConnectionValidationResult> ValidateTeamSettings(TeamOnItsConnection team);
 
-        Task<ConnectionValidationResult> ValidatePortfolioSettings(Portfolio portfolio);
+        Task<ConnectionValidationResult> ValidatePortfolioSettings(PortfolioOnItsConnection portfolio);
     }
 }

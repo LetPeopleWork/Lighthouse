@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             team.ResetUpdateTime();
 
-            var matchingItems = await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            var matchingItems = await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             Assert.That(matchingItems.Count(), Is.EqualTo(2));
         }
@@ -65,7 +65,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             
             team.DoneItemsCutoffDays =  cutOffDays;
 
-            var actualItems = await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            var actualItems = await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             Assert.That(actualItems.ToList(), Has.Count.EqualTo(expectedItems));
         }
@@ -83,7 +83,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var startDate = new DateTime(2022, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             team.DoneItemsCutoffDays =  (DateTime.UtcNow - startDate).Days;
 
-            var closedItems = await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            var closedItems = await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             Assert.That(closedItems.Count(), Is.EqualTo(18));
         }
@@ -96,7 +96,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject();
             var team = CreateTeam($"project = PROJ AND issueKey = {issueKey}");
 
-            var workItems = await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
             var workItem = workItems.Single(wi => wi.ReferenceId == issueKey);
 
             Assert.That(workItem.ParentReferenceId, Is.EqualTo(expectedParentReference));
@@ -117,7 +117,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             team.OwnParentOverride(1);
 
-            var workItems = await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
             var workItem = workItems.Single(wi => wi.ReferenceId == "LGHTHSDMO-1726");
 
             Assert.That(workItem.ParentReferenceId, Is.EqualTo("LGHTHSDMO-1724"));
@@ -136,11 +136,11 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             });
 
             team.OwnParentSources(ParentSources.Of([ParentSourceEntry.Field(1), ParentSourceEntry.TrackerParent]).List!);
-            var withTheLinkListed = (await subject.GetWorkItemsForTeam(team, CancellationToken.None))
+            var withTheLinkListed = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None))
                 .Single(wi => wi.ReferenceId == "LGHTHSDMO-1726");
 
             team.OwnParentSources(ParentSources.Of([ParentSourceEntry.TrackerParent]).List!);
-            var withOnlyTheOwnParentListed = (await subject.GetWorkItemsForTeam(team, CancellationToken.None))
+            var withOnlyTheOwnParentListed = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None))
                 .Single(wi => wi.ReferenceId == "LGHTHSDMO-1726");
 
             using (Assert.EnterMultipleScope())
@@ -169,7 +169,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             portfolio.OwnParentOverride(1);
 
-            var workItems = await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var workItems = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
             var workItem = workItems.Single(wi => wi.ReferenceId == "LGHTHSDMO-1726");
 
             Assert.That(workItem.ParentReferenceId, Is.EqualTo("LGHTHSDMO-1724"));
@@ -186,7 +186,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             team.DoingStates.Clear();
             team.DoingStates.Add("QA&Testing");
 
-            var workItems = await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             Assert.That(workItems.ToList(), Has.Count.EqualTo(1));
         }
@@ -197,7 +197,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject();
             var team = CreateTeam($"project = PROJ AND key = PROJ-23");
 
-            var workItems = await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
             var workItem = workItems.Single(wi => wi.ReferenceId == "PROJ-23");
 
             using (Assert.EnterMultipleScope())
@@ -218,7 +218,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject();
             var team = CreateTeam($"project = PROJ AND key = PROJ-23");
 
-            var workItems = await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
             var workItem = workItems.Single(wi => wi.ReferenceId == "PROJ-23");
             var flaggedField = PredefinedFlaggedField(team);
 
@@ -237,7 +237,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject();
             var team = CreateTeam($"project = PROJ AND key = PROJ-18");
 
-            var workItems = await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
             var workItem = workItems.Single(wi => wi.ReferenceId == "PROJ-18");
             var flaggedField = PredefinedFlaggedField(team);
 
@@ -256,7 +256,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject();
             var team = CreateTeam($"project = PROJ AND key = PROJ-23");
 
-            var workItems = await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
             var workItem = workItems.Single(wi => wi.ReferenceId == "PROJ-23");
             var flaggedField = PredefinedFlaggedField(team);
 
@@ -278,7 +278,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             portfolio.WorkItemTypes.Clear();
             portfolio.WorkItemTypes.Add("Story");
 
-            var itemsByTag = await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var itemsByTag = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
             Assert.That(itemsByTag, Is.Empty);
         }
@@ -295,7 +295,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var startDate = new DateTime(2022, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             portfolio.DoneItemsCutoffDays =  (DateTime.UtcNow - startDate).Days;
             
-            var itemsByTag = await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var itemsByTag = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
             Assert.That(itemsByTag, Has.Count.EqualTo(4));
         }
@@ -310,7 +310,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             portfolio.WorkItemTypes.Clear();
             portfolio.WorkItemTypes.Add("Story");
 
-            var itemsByTag = await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var itemsByTag = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
             Assert.That(itemsByTag, Has.Count.EqualTo(2));
         }
@@ -324,7 +324,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             portfolio.WorkItemTypes.Clear();
             portfolio.WorkItemTypes.Add("Bug");
 
-            var itemsByTag = await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var itemsByTag = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
             Assert.That(itemsByTag, Is.Empty);
         }
@@ -341,7 +341,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var startDate = new DateTime(2022, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             portfolio.DoneItemsCutoffDays =  (DateTime.UtcNow - startDate).Days;
 
-            var actualItems = await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var actualItems = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
             Assert.That(actualItems, Has.Count.EqualTo(1));
         }   
@@ -360,7 +360,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             
             portfolio.DoneItemsCutoffDays =  cutOffDays;
 
-            var actualItems = await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var actualItems = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
             Assert.That(actualItems, Has.Count.EqualTo(expectedItems));
         }
@@ -374,7 +374,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             portfolio.WorkItemTypes.Clear();
             portfolio.WorkItemTypes.Add("Story");
 
-            var features = await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
             var feature = features.Single(f => f.ReferenceId == "PROJ-18");
 
             using (Assert.EnterMultipleScope())
@@ -398,7 +398,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             portfolio.WorkTrackingSystemConnection.Options[0].Value = "https://letpeoplework.atlassian.net/";
 
-            var features = await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
             var feature = features.Single(f => f.ReferenceId == "PROJ-18");
 
             Assert.That(feature.Url, Is.EqualTo("https://letpeoplework.atlassian.net/browse/PROJ-18"));
@@ -410,7 +410,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject();
             var portfolio = CreatePortfolio($"project = PROJ AND issueKey = PROJ-21");
 
-            var features = await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
             var feature = features.Single(f => f.ReferenceId == "PROJ-21");
 
             using (Assert.EnterMultipleScope())
@@ -430,7 +430,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             portfolio.DoingStates.Remove("In Progress");
             portfolio.DoneStates.Add("In Progress");
 
-            var features = await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
             var feature = features.Single(f => f.ReferenceId == "PROJ-21");
 
             using (Assert.EnterMultipleScope())
@@ -452,7 +452,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var startDate = new DateTime(2022, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             portfolio.DoneItemsCutoffDays =  (DateTime.UtcNow - startDate).Days;
 
-            var features = await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
             var feature = features.Single(f => f.ReferenceId == "PROJ-21");
 
             using (Assert.EnterMultipleScope())
@@ -479,7 +479,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var portfolio = CreatePortfolioWithAdditionalFields($"project = LGHTHSDMO AND issuekey = {issueKey}", additionalFieldDefs);
             portfolio.OwnSizeEstimateField(1);
 
-            var features = await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
             var feature = features.Single(f => f.ReferenceId == issueKey);
 
             Assert.That(feature.EstimatedSize, Is.EqualTo(expectedEstimatedSize));
@@ -507,7 +507,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var portfolio = CreatePortfolioWithAdditionalFields($"project = LGHTHSDMO AND issuekey = {issueKey}", additionalFieldDefs);
             portfolio.OwnFeatureOwnerField(2);
 
-            var features = await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
             var feature = features.Single(f => f.ReferenceId == issueKey);
 
             IResolveConstraint constraint = isExactValue
@@ -523,7 +523,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject();
             var portfolio = CreatePortfolio($"project = PROJ AND key = PROJ-7");
 
-            var features = await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
             var feature = features.Single(f => f.ReferenceId == "PROJ-7");
 
             using (Assert.EnterMultipleScope())
@@ -539,7 +539,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject();
             var portfolio = CreatePortfolio($"project = LGHTHSDMO");
 
-            var parentItems = await subject.GetParentFeaturesDetails(portfolio, ["LGHTHSDMO-2377"], CancellationToken.None);
+            var parentItems = await subject.GetParentFeaturesDetails(portfolio.OnItsConnection(), ["LGHTHSDMO-2377"], CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -743,7 +743,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             var subject = CreateSubject();
 
-            var result = await subject.ValidateTeamSettings(team);
+            var result = await subject.ValidateTeamSettings(team.OnItsConnection());
 
             Assert.That(result.IsValid, Is.EqualTo(expectedValue));
         }
@@ -768,7 +768,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             team.StoredOn = connectionSetting;
 
-            var result = await subject.ValidateTeamSettings(team);
+            var result = await subject.ValidateTeamSettings(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -787,7 +787,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             var subject = CreateSubject();
 
-            var result = await subject.ValidatePortfolioSettings(portfolio);
+            var result = await subject.ValidatePortfolioSettings(portfolio.OnItsConnection());
 
             Assert.That(result.IsValid, Is.EqualTo(expectedValue));
         }
@@ -812,7 +812,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             portfolio.StoredOn = connectionSetting;
 
-            var result = await subject.ValidatePortfolioSettings(portfolio);
+            var result = await subject.ValidatePortfolioSettings(portfolio.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -935,7 +935,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = JiraConnectorTestSetup.AConnectorOver(AJiraCloudRecording(searches), new FakeTimeProvider(TheRefreshInstant));
             var team = JiraConnectorTestSetup.ATeamOnJiraCloud(doneItemsCutoffDays: historyInDays);
 
-            await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             Assert.That(searches, Has.Some.Contains($"resolved >= '{expectedCutoffDay}'"));
         }

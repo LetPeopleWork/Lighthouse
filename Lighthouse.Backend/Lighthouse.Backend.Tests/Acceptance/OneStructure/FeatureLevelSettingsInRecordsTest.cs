@@ -541,12 +541,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             using (var scope = harness.NewScope())
             {
                 var stored = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetAll().Single(candidate => candidate.Name == team);
-                await scope.ServiceProvider.GetRequiredService<ITeamDataService>().UpdateTeamData(stored);
+                await scope.ServiceProvider.GetRequiredService<ITeamDataService>().UpdateTeamData(stored.OnItsConnection());
             }
 
             using var fetching = harness.NewScope();
             var portfolios = fetching.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
-            await fetching.ServiceProvider.GetRequiredService<IWorkItemService>().UpdateFeaturesForPortfolio(portfolios.GetAll().Single(candidate => candidate.Name == portfolio));
+            await fetching.ServiceProvider.GetRequiredService<IWorkItemService>().UpdateFeaturesForPortfolio(portfolios.GetAll().Single(candidate => candidate.Name == portfolio).OnItsConnection());
             await portfolios.Save();
         }
 

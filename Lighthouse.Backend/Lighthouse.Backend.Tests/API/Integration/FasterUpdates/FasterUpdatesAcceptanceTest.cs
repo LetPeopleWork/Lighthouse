@@ -175,21 +175,21 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             ConnectorMock = new Mock<IWorkTrackingConnector>();
             ConnectorMock.Setup(c => c.SupportsTransitionHistory(It.IsAny<WorkTrackingSystemConnection>())).Returns(false);
             ConnectorMock.Setup(c => c.GetPredefinedAdditionalFields(It.IsAny<WorkTrackingSystemConnection>())).Returns([]);
-            ConnectorMock.Setup(c => c.GetWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+            ConnectorMock.Setup(c => c.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
             // A connector that cannot scan is the default, so nothing about the full download
             // changes shape. A scenario that wants the two-phase path says so explicitly.
             ConnectorMock.As<IIncrementalSource>().Setup(c => c.SupportsIncrementalSync(It.IsAny<WorkTrackingSystemConnection>())).Returns(false);
-            ConnectorMock.As<IIncrementalSource>().Setup(c => c.SweepWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
-            ConnectorMock.As<IIncrementalSource>().Setup(c => c.GetWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
-            ConnectorMock.As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
-            ConnectorMock.As<IFeatureSource>().Setup(c => c.GetParentFeaturesDetails(It.IsAny<Portfolio>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+            ConnectorMock.As<IIncrementalSource>().Setup(c => c.SweepWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+            ConnectorMock.As<IIncrementalSource>().Setup(c => c.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+            ConnectorMock.As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+            ConnectorMock.As<IFeatureSource>().Setup(c => c.GetParentFeaturesDetails(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
             // The portfolio half of the same default. A portfolio whose scenario says
             // nothing about the two-phase path behaves as it always did.
-            ConnectorMock.As<IIncrementalSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
-            ConnectorMock.As<IIncrementalSource>().Setup(c => c.SweepFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
-            ConnectorMock.As<IIncrementalSource>().Setup(c => c.SweepParentFeatures(It.IsAny<Portfolio>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+            ConnectorMock.As<IIncrementalSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+            ConnectorMock.As<IIncrementalSource>().Setup(c => c.SweepFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+            ConnectorMock.As<IIncrementalSource>().Setup(c => c.SweepParentFeatures(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
             ConnectorMock.As<IWriteBackTarget>()
                 .Setup(c => c.WriteFieldsToWorkItems(It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<IReadOnlyList<WriteBackFieldUpdate>>()))
                 .ReturnsAsync(new WriteBackResult());
@@ -330,8 +330,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         protected void TheTrackerReturnsWorkItems(int count)
         {
             ConnectorMock
-                .Setup(c => c.GetWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((Team team, CancellationToken _) => [.. Enumerable.Range(1, count).Select(index => new WorkItem(new WorkItemBase
+                .Setup(c => c.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((TeamOnItsConnection team, CancellationToken _) => [.. Enumerable.Range(1, count).Select(index => new WorkItem(new WorkItemBase
                 {
                     ReferenceId = $"ITEM-{index}",
                     Name = $"Work Item {index}",
@@ -341,13 +341,13 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
                     Order = index.ToString(),
                     ParentReferenceId = string.Empty,
                     StartedDate = DateTime.UtcNow.AddDays(-index),
-                }, team))]);
+                }, team.Team))]);
         }
 
         protected void TheTrackerReturnsFeatures(int count)
         {
             ConnectorMock
-                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([.. Enumerable.Range(1, count).Select(index => new Feature(new WorkItemBase
                 {
                     ReferenceId = $"FEAT-{index}",
@@ -362,8 +362,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
 
         protected void TheTrackerIsUnreachable(Exception failure)
         {
-            ConnectorMock.Setup(c => c.GetWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>())).ThrowsAsync(failure);
-            ConnectorMock.As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>())).ThrowsAsync(failure);
+            ConnectorMock.Setup(c => c.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>())).ThrowsAsync(failure);
+            ConnectorMock.As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>())).ThrowsAsync(failure);
         }
 
         // --- Driving port: the scheduled refresh ---
@@ -532,15 +532,15 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             remoteRecords.AddRange(records);
 
             ConnectorMock
-                .Setup(c => c.GetWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((Team team, CancellationToken _) =>
+                .Setup(c => c.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((TeamOnItsConnection team, CancellationToken _) =>
                 {
                     FullDownloadsIssued++;
-                    return AsWorkItems(remoteRecords, team);
+                    return AsWorkItems(remoteRecords, team.Team);
                 });
 
             ConnectorMock
-                .As<IIncrementalSource>().Setup(c => c.SweepWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>()))
+                .As<IIncrementalSource>().Setup(c => c.SweepWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() =>
                 {
                     ScansIssued++;
@@ -548,11 +548,11 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
                 });
 
             ConnectorMock
-                .As<IIncrementalSource>().Setup(c => c.GetWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((Team team, IReadOnlyCollection<string> referenceIds, CancellationToken _) =>
+                .As<IIncrementalSource>().Setup(c => c.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((TeamOnItsConnection team, IReadOnlyCollection<string> referenceIds, CancellationToken _) =>
                 {
                     PayloadDownloads.Add([.. referenceIds]);
-                    return AsWorkItems(remoteRecords.Where(record => referenceIds.Contains(record.ReferenceId)), team);
+                    return AsWorkItems(remoteRecords.Where(record => referenceIds.Contains(record.ReferenceId)), team.Team);
                 });
         }
 
@@ -560,7 +560,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             => ConnectorMock.As<IIncrementalSource>().Setup(c => c.SupportsIncrementalSync(It.IsAny<WorkTrackingSystemConnection>())).Returns(true);
 
         protected void TheScanFails(Exception failure)
-            => ConnectorMock.As<IIncrementalSource>().Setup(c => c.SweepWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>())).ThrowsAsync(failure);
+            => ConnectorMock.As<IIncrementalSource>().Setup(c => c.SweepWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>())).ThrowsAsync(failure);
 
         protected void OnTheTrackerTheIssueChanges(string referenceId, DateTime changedAt, string? state = null)
         {
@@ -601,7 +601,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             remoteFeatures.AddRange(records);
 
             ConnectorMock
-                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() =>
                 {
                     FullFeatureDownloadsIssued++;
@@ -609,7 +609,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
                 });
 
             ConnectorMock
-                .As<IIncrementalSource>().Setup(c => c.SweepFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()))
+                .As<IIncrementalSource>().Setup(c => c.SweepFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() =>
                 {
                     FeatureScansIssued++;
@@ -617,8 +617,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
                 });
 
             ConnectorMock
-                .As<IIncrementalSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((Portfolio _, IReadOnlyCollection<string> referenceIds, CancellationToken _) =>
+                .As<IIncrementalSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((PortfolioOnItsConnection _, IReadOnlyCollection<string> referenceIds, CancellationToken _) =>
                 {
                     FeaturePayloadDownloads.Add([.. referenceIds]);
                     return AsFeatures(remoteFeatures.Where(record => referenceIds.Contains(record.ReferenceId)));
@@ -636,8 +636,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             remoteParentFeatures.AddRange(records);
 
             ConnectorMock
-                .As<IFeatureSource>().Setup(c => c.GetParentFeaturesDetails(It.IsAny<Portfolio>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((Portfolio _, IEnumerable<string> parentFeatureIds, CancellationToken _) =>
+                .As<IFeatureSource>().Setup(c => c.GetParentFeaturesDetails(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((PortfolioOnItsConnection _, IEnumerable<string> parentFeatureIds, CancellationToken _) =>
                 {
                     var requested = parentFeatureIds.ToList();
                     ParentFeatureDownloads.Add(requested);
@@ -645,8 +645,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
                 });
 
             ConnectorMock
-                .As<IIncrementalSource>().Setup(c => c.SweepParentFeatures(It.IsAny<Portfolio>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((Portfolio _, IEnumerable<string> parentFeatureIds, CancellationToken _) =>
+                .As<IIncrementalSource>().Setup(c => c.SweepParentFeatures(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((PortfolioOnItsConnection _, IEnumerable<string> parentFeatureIds, CancellationToken _) =>
                 {
                     var requested = parentFeatureIds.ToList();
                     ParentFeatureScans.Add(requested);
@@ -657,7 +657,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         }
 
         protected void TheFeatureScanFails(Exception failure)
-            => ConnectorMock.As<IIncrementalSource>().Setup(c => c.SweepFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>())).ThrowsAsync(failure);
+            => ConnectorMock.As<IIncrementalSource>().Setup(c => c.SweepFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>())).ThrowsAsync(failure);
 
         protected void OnTheTrackerTheFeatureChanges(string referenceId, DateTime changedAt, string? state = null)
         {
@@ -673,7 +673,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
 
         protected void TheParentFeatureScanFails(Exception failure)
             => ConnectorMock
-                .As<IIncrementalSource>().Setup(c => c.SweepParentFeatures(It.IsAny<Portfolio>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+                .As<IIncrementalSource>().Setup(c => c.SweepParentFeatures(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
                 .ThrowsAsync(failure);
 
         /// <summary>

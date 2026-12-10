@@ -319,7 +319,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             using var scope = harness.NewScope();
             var team = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(teamId)!;
 
-            return await scope.ServiceProvider.GetRequiredService<ITeamDataService>().UpdateTeamData(team);
+            return await scope.ServiceProvider.GetRequiredService<ITeamDataService>().UpdateTeamData(team.OnItsConnection());
         }
 
         private async Task<SyncOutcome> WhenThePortfolioIsRefreshed(int portfolioId)
@@ -330,7 +330,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             var portfolioRepository = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
             var portfolio = portfolioRepository.GetById(portfolioId)!;
 
-            var outcome = await scope.ServiceProvider.GetRequiredService<IWorkItemService>().UpdateFeaturesForPortfolio(portfolio);
+            var outcome = await scope.ServiceProvider.GetRequiredService<IWorkItemService>().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
             await portfolioRepository.Save();
 
             return outcome;

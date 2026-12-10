@@ -759,29 +759,29 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
             connector.Setup(c => c.GetPredefinedAdditionalFields(It.IsAny<WorkTrackingSystemConnection>())).Returns([]);
 
             connector
-                .Setup(c => c.GetWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>()))
-                .Returns<Team, CancellationToken>((team, _) => Task.FromResult<IEnumerable<WorkItem>>(TheWorkItemOf(team)));
+                .Setup(c => c.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>()))
+                .Returns<TeamOnItsConnection, CancellationToken>((team, _) => Task.FromResult<IEnumerable<WorkItem>>(TheWorkItemOf(team.Team)));
             connector
-                .As<IIncrementalSource>().Setup(c => c.GetWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
-                .Returns<Team, IReadOnlyCollection<string>, CancellationToken>((team, wanted, _) => Task.FromResult<IEnumerable<WorkItem>>([.. TheWorkItemOf(team).Where(item => wanted.Contains(item.ReferenceId))]));
+                .As<IIncrementalSource>().Setup(c => c.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
+                .Returns<TeamOnItsConnection, IReadOnlyCollection<string>, CancellationToken>((team, wanted, _) => Task.FromResult<IEnumerable<WorkItem>>([.. TheWorkItemOf(team.Team).Where(item => wanted.Contains(item.ReferenceId))]));
             connector
-                .As<IIncrementalSource>().Setup(c => c.SweepWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>()))
-                .Returns<Team, CancellationToken>((team, _) => Task.FromResult<IReadOnlyList<RemoteRecordStamp>>([new RemoteRecordStamp(TheItemOf(team.Name), TheItemLastChangedAt)]));
+                .As<IIncrementalSource>().Setup(c => c.SweepWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>()))
+                .Returns<TeamOnItsConnection, CancellationToken>((team, _) => Task.FromResult<IReadOnlyList<RemoteRecordStamp>>([new RemoteRecordStamp(TheItemOf(team.Team.Name), TheItemLastChangedAt)]));
 
             connector
-                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()))
-                .Returns<Portfolio, CancellationToken>((portfolio, _) => Task.FromResult(TheFeatureOf(portfolio)));
+                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
+                .Returns<PortfolioOnItsConnection, CancellationToken>((portfolio, _) => Task.FromResult(TheFeatureOf(portfolio.Portfolio)));
             connector
-                .As<IIncrementalSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
-                .Returns<Portfolio, IReadOnlyCollection<string>, CancellationToken>((portfolio, wanted, _) => Task.FromResult<List<Feature>>([.. TheFeatureOf(portfolio).Where(feature => wanted.Contains(feature.ReferenceId))]));
+                .As<IIncrementalSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
+                .Returns<PortfolioOnItsConnection, IReadOnlyCollection<string>, CancellationToken>((portfolio, wanted, _) => Task.FromResult<List<Feature>>([.. TheFeatureOf(portfolio.Portfolio).Where(feature => wanted.Contains(feature.ReferenceId))]));
             connector
-                .As<IIncrementalSource>().Setup(c => c.SweepFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()))
-                .Returns<Portfolio, CancellationToken>((portfolio, _) => Task.FromResult<IReadOnlyList<RemoteRecordStamp>>([new RemoteRecordStamp(TheItemOf(portfolio.Name), TheItemLastChangedAt)]));
+                .As<IIncrementalSource>().Setup(c => c.SweepFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
+                .Returns<PortfolioOnItsConnection, CancellationToken>((portfolio, _) => Task.FromResult<IReadOnlyList<RemoteRecordStamp>>([new RemoteRecordStamp(TheItemOf(portfolio.Portfolio.Name), TheItemLastChangedAt)]));
             connector
-                .As<IFeatureSource>().Setup(c => c.GetParentFeaturesDetails(It.IsAny<Portfolio>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(c => c.GetParentFeaturesDetails(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new List<Feature>());
             connector
-                .As<IIncrementalSource>().Setup(c => c.SweepParentFeatures(It.IsAny<Portfolio>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+                .As<IIncrementalSource>().Setup(c => c.SweepParentFeatures(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new List<RemoteRecordStamp>().AsReadOnly());
 
             return connector;

@@ -122,7 +122,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             featureStateTransitionRepositoryMock.Setup(x => x.TransitionsOfFeatures(It.IsAny<IReadOnlyCollection<int>>()))
                 .Returns(new List<FeatureStateTransition>());
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>())).Returns(Task.FromResult(new List<Feature>()));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>())).Returns(Task.FromResult(new List<Feature>()));
 
             workItems = [];
             teams = [];
@@ -149,9 +149,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         {
             var theRefreshInstant = new DateTimeOffset(2025, 3, 14, 9, 30, 0, TimeSpan.Zero);
             var portfolio = CreatePortfolio();
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>())).ReturnsAsync([]);
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
-            await CreateSubject(new FakeLighthouseClock(theRefreshInstant)).UpdateFeaturesForPortfolio(Known(portfolio));
+            await CreateSubject(new FakeLighthouseClock(theRefreshInstant)).UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             Assert.That(portfolio.UpdateTime, Is.EqualTo(theRefreshInstant.UtcDateTime));
         }
@@ -166,10 +166,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             SetupWorkForFeature(feature, 1, 0, team);
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project));
+            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -191,10 +191,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             Hold(project, existingFeature);
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature>()));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature>()));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project));
+            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
             Assert.That(FeaturesHeldBy(project), Is.Empty);
         }
@@ -216,10 +216,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             SetupWorkForFeature(feature1, 10, remainingWork, team);
             SetupWorkForFeature(feature2, 15, 12, team);
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project));
+            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -252,10 +252,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var feature = new Feature(team, remainingWork) { ReferenceId = "12", State = "Done", StateCategory = StateCategories.Done };
             SetupWorkForFeature(feature, totalWork, remainingWork, team);
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project));
+            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -283,12 +283,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var features = new List<Feature>() { feature1, feature2 };
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
 
             featureRepositoryMock.Setup(x => x.FeatureWithReferenceId(It.IsAny<string>())).Returns((string referenceId) => features.SingleOrDefault(feature => feature.ReferenceId == referenceId));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project));
+            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -311,10 +311,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var feature1 = new Feature(team, 0) { ReferenceId = "42" };
             var feature2 = new Feature(team, 2) { ReferenceId = "12" };
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project));
+            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -338,10 +338,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var feature1 = new Feature { ReferenceId = "42" };
             var feature2 = new Feature { ReferenceId = "12" };
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(portfolio));
+            await subject.UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -380,7 +380,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var feature1 = new Feature(team, 0) { ReferenceId = "42" };
             var feature2 = new Feature(team, 2) { ReferenceId = "12" };
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
 
             var features = new List<Feature>();
 
@@ -401,7 +401,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .Returns(features);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project));
+            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -424,7 +424,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             project.PercentileHistoryInDays = percentileHistoryInDays;
 
             var feature = new Feature(team, 0) { ReferenceId = "42" };
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
 
             var sampledWindows = new List<TimeSpan>();
             projectMetricsServiceMock.Setup(x => x.GetCycleTimeDataForPortfolio(project, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
@@ -432,7 +432,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .Returns(new List<Feature>());
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project));
+            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
             Assert.That(sampledWindows, Has.Count.EqualTo(1));
             Assert.That(sampledWindows[0], Is.EqualTo(TimeSpan.FromDays(Portfolio.DefaultPercentileHistoryInDays)).Within(TimeSpan.FromSeconds(5)));
@@ -452,14 +452,14 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             project.PercentileHistoryInDays = historyInDays;
 
             var feature = new Feature(team, 0) { ReferenceId = "42" };
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
 
             var sampledWindows = new List<(DateTime Start, DateTime End)>();
             projectMetricsServiceMock.Setup(x => x.GetCycleTimeDataForPortfolio(project, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Callback<Portfolio, DateTime, DateTime>((_, startDate, endDate) => sampledWindows.Add((startDate, endDate)))
                 .Returns(new List<Feature>());
 
-            await CreateSubject(new FakeLighthouseClock(theRefreshInstant)).UpdateFeaturesForPortfolio(Known(project));
+            await CreateSubject(new FakeLighthouseClock(theRefreshInstant)).UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
             Assert.That(sampledWindows, Is.EqualTo(new[]
             {
@@ -482,12 +482,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var feature1 = new Feature(team, 0) { ReferenceId = "42" };
             var feature2 = new Feature(team, 2) { ReferenceId = "12" };
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
             projectMetricsServiceMock.Setup(x => x.GetCycleTimeDataForPortfolio(project, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns(new List<Feature>());
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project));
+            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -509,10 +509,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var feature1 = new Feature(team, 0) { ReferenceId = "42", EstimatedSize = 0 };
             var feature2 = new Feature(team, 2) { ReferenceId = "12" };
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project));
+            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
             Assert.That(FeaturesHeldBy(project), Has.Count.EqualTo(2));
             Assert.That(FeaturesHeldBy(project)[0].FeatureWork.Sum(x => x.RemainingWorkItems), Is.EqualTo(12));
@@ -530,10 +530,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var feature1 = new Feature(team, 0) { ReferenceId = "42", EstimatedSize = 7 };
             var feature2 = new Feature(team, 2) { ReferenceId = "12" };
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project));
+            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
             Assert.That(FeaturesHeldBy(project), Has.Count.EqualTo(2));
             Assert.That(FeaturesHeldBy(project)[0].FeatureWork.Sum(x => x.RemainingWorkItems), Is.EqualTo(7));
@@ -550,12 +550,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var feature1 = new Feature(team, 0) { ReferenceId = "42" };
             var feature2 = new Feature(team, 2) { ReferenceId = "12" };
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
 
             SetupWorkForFeature(feature1, 7, 0, team);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project));
+            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
             Assert.That(FeaturesHeldBy(project), Has.Count.EqualTo(2));
             Assert.That(FeaturesHeldBy(project)[0].FeatureWork.Sum(x => x.RemainingWorkItems), Is.Zero);
@@ -574,12 +574,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var feature1 = new Feature([(team1, 0, 12), (team2, 0, 10)]) { ReferenceId = "17" };
             var feature2 = new Feature([(team1, 2, 13), (team2, 2, 3)]) { ReferenceId = "19" };
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
             SetupWorkForFeature(feature1, 0, 0);
             SetupWorkForFeature(feature2, 12, 12);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project));
+            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -602,11 +602,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var remainingWorkItems = 12;
             var feature = new Feature(team, remainingWorkItems) { ReferenceId = "42" };
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
             SetupWorkForFeature(feature, 12, remainingWorkItems, team);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project));
+            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
             var actualFeature = FeaturesHeldBy(project).Single();
             Assert.That(actualFeature.GetRemainingWorkForTeam(team), Is.EqualTo(remainingWorkItems));
@@ -621,12 +621,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var project = CreatePortfolio();
 
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>())).Returns(Task.FromResult(new List<Feature>()));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>())).Returns(Task.FromResult(new List<Feature>()));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project));
+            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
-            workTrackingConnectorMock.As<IFeatureSource>().Verify(x => x.GetFeaturesForPortfolio(project, CancellationToken.None), Times.Exactly(1));
+            workTrackingConnectorMock.As<IFeatureSource>().Verify(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None), Times.Exactly(1));
         }
 
         [Test]
@@ -642,13 +642,13 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var feature1 = new Feature(team1, remainingWorkItemsFeature1) { ReferenceId = "1" };
             var feature2 = new Feature(team2, remainingWorkItemsFeature1) { ReferenceId = "2" };
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
 
             SetupWorkForFeature(feature1, 12, remainingWorkItemsFeature1, team1);
             SetupWorkForFeature(feature2, 12, remainingWorkItemsFeature2, team2);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project));
+            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
             var actualFeature1 = FeaturesHeldBy(project)[0];
             Assert.That(actualFeature1.GetRemainingWorkForTeam(team1), Is.EqualTo(remainingWorkItemsFeature1));
@@ -668,13 +668,13 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var remainingWorkItemsTeam2 = 7;
             var feature = new Feature(team1, remainingWorkItemsTeam1) { ReferenceId = "1" };
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
 
             SetupWorkForFeature(feature, 12, remainingWorkItemsTeam1, team1);
             SetupWorkForFeature(feature, 12, remainingWorkItemsTeam2, team2);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project));
+            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
             var actualFeature = FeaturesHeldBy(project).Single();
             using (Assert.EnterMultipleScope())
@@ -696,11 +696,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var testTeams = new List<(Team team, int remainingItems, int totalItems)> { (team1, 0, 0), (team2, 0, 0) };
             var feature = new Feature(testTeams) { ReferenceId = "42" };
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
             SetupWorkForFeature(feature, 0, 0);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project));
+            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -726,11 +726,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var testTeams = new List<(Team team, int remainingItems, int totalItems)> { (team1, 0, 0), (team2, 0, 0) };
             var feature = new Feature(testTeams) { ReferenceId = "42" };
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
             SetupWorkForFeature(feature, 0, 0);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project));
+            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -768,11 +768,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 }
             };
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
             SetupWorkForFeature(feature, 0, 0);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(portfolio));
+            await subject.UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -808,11 +808,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 }
             };
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
             SetupWorkForFeature(feature, 0, 0);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(portfolio));
+            await subject.UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -851,10 +851,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             };
             SetupWorkForFeature(feature, 0, 0);
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(portfolio));
+            await subject.UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -896,10 +896,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             };
             SetupWorkForFeature(feature, 0, 0);
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(portfolio));
+            await subject.UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -941,10 +941,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             };
             SetupWorkForFeature(feature, 0, 0);
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(portfolio));
+            await subject.UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -983,10 +983,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             };
             SetupWorkForFeature(feature, 0, 0);
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(portfolio));
+            await subject.UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -1013,12 +1013,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             SetupWorkForFeature(feature, 1, 0, team);
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetParentFeaturesDetails(project, new[] { feature.ParentReferenceId }, CancellationToken.None)).ReturnsAsync(
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetParentFeaturesDetails(project.OnItsConnection(), new[] { feature.ParentReferenceId }, CancellationToken.None)).ReturnsAsync(
                 [parentFeature]);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project));
+            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
             featureRepositoryMock.Verify(x => x.Add(parentFeature));
             Assert.That(parentFeature.IsParentFeature, Is.True);
@@ -1036,12 +1036,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             SetupWorkForFeature(feature, 1, 0, team);
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetParentFeaturesDetails(project, new[] { feature.ParentReferenceId }, CancellationToken.None)).ReturnsAsync(
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetParentFeaturesDetails(project.OnItsConnection(), new[] { feature.ParentReferenceId }, CancellationToken.None)).ReturnsAsync(
                 [parentFeature]);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project));
+            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
             Assert.That(parentFeature.IsParentFeature, Is.True);
         }
@@ -1054,13 +1054,13 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             AddWorkItemForTeam(team);
             AddWorkItemForTeam(team);
 
-            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None)).ReturnsAsync(workItems.ToList());
+            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync(workItems.ToList());
 
             workItems.Clear();
 
             var subject = CreateSubject();
 
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             workItemRepositoryMock.Verify(x => x.Add(It.IsAny<WorkItem>()), Times.Exactly(2));
             workItemRepositoryMock.Verify(x => x.Update(It.IsAny<WorkItem>()), Times.Never);
@@ -1076,11 +1076,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             AddWorkItemForTeam(team);
             AddWorkItemForTeam(team);
 
-            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None)).ReturnsAsync(workItems);
+            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync(workItems);
 
             var subject = CreateSubject();
 
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             workItemRepositoryMock.Verify(x => x.Update(It.IsAny<WorkItem>()), Times.Exactly(2));
             workItemRepositoryMock.Verify(x => x.Add(It.IsAny<WorkItem>()), Times.Never);
@@ -1096,11 +1096,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             AddWorkItemForTeam(team);
             AddWorkItemForTeam(team);
 
-            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None)).ReturnsAsync([]);
+            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync([]);
 
             var subject = CreateSubject();
 
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             workItemRepositoryMock.Verify(x => x.Remove(It.IsAny<int>()), Times.Exactly(2));
             workItemRepositoryMock.Verify(x => x.Add(It.IsAny<WorkItem>()), Times.Never);
@@ -1116,12 +1116,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             AddWorkItemForTeam(team);
             AddWorkItemForTeam(team);
 
-            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None))
+            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None))
                 .ThrowsAsync(new InvalidOperationException("The tracker could not be asked."));
 
             var subject = CreateSubject();
 
-            Assert.That(async () => await subject.UpdateWorkItemsForTeam(team),
+            Assert.That(async () => await subject.UpdateWorkItemsForTeam(team.OnItsConnection()),
                 Throws.Exception,
                 "A cycle that could not read the tracker has to fail rather than complete. One team's update "
                 + "is skipped and retried; the alternative is a cycle that reports success having emptied it.");
@@ -1146,13 +1146,13 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             AddWorkItemForTeam(team);
             var held = workItems.Select(item => (item.ReferenceId, item.State, item.Type, item.StateCategory)).ToList();
 
-            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None))
+            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None))
                 .ThrowsAsync(JiraReadException.StatusListRefused(
                     JiraReadException.ReadFor.TeamRefresh, System.Net.HttpStatusCode.ServiceUnavailable, "{}"));
 
             var subject = CreateSubject();
 
-            await Assert.ThatAsync(() => subject.UpdateWorkItemsForTeam(team), Throws.InstanceOf<JiraReadException>());
+            await Assert.ThatAsync(() => subject.UpdateWorkItemsForTeam(team.OnItsConnection()), Throws.InstanceOf<JiraReadException>());
 
             using (Assert.EnterMultipleScope())
             {
@@ -1183,7 +1183,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var whenTheRecordThatMovedChanged = whenEveryStoredRecordLastChanged.AddDays(30);
 
             var team = CreateTeam();
-            team.FetchFingerprint = FetchFingerprint.For(team);
+            team.FetchFingerprint = FetchFingerprint.For(team.OnItsConnection());
 
             AddStampedWorkItemForTeam(team, theRecordThatMoved, whenEveryStoredRecordLastChanged);
             AddStampedWorkItemForTeam(team, theRecordThatSatStill, whenEveryStoredRecordLastChanged);
@@ -1191,13 +1191,13 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             TheTrackerCanBeScanned();
 
             workTrackingConnectorMock
-                .As<IIncrementalSource>().Setup(connector => connector.SweepWorkItemsForTeam(team, It.IsAny<CancellationToken>()))
+                .As<IIncrementalSource>().Setup(connector => connector.SweepWorkItemsForTeam(team.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([
                     new RemoteRecordStamp(theRecordThatMoved, whenTheRecordThatMovedChanged),
                     new RemoteRecordStamp(theRecordThatSatStill, whenEveryStoredRecordLastChanged)]);
 
             workTrackingConnectorMock
-                .As<IIncrementalSource>().Setup(connector => connector.GetWorkItemsForTeam(team, It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
+                .As<IIncrementalSource>().Setup(connector => connector.GetWorkItemsForTeam(team.OnItsConnection(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([ADownloadThatNobodyCouldPlace(theRecordThatMoved, whenTheRecordThatMovedChanged)]);
 
             featureRepositoryMock
@@ -1206,7 +1206,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var subject = CreateSubject();
 
-            var outcome = await subject.UpdateWorkItemsForTeam(team);
+            var outcome = await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -1231,13 +1231,13 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             team.OwnParentOverride(TheFieldThatNamesTheLinkType);
 
             workTrackingConnectorMock
-                .Setup(connector => connector.GetWorkItemsForTeam(team, It.IsAny<CancellationToken>()))
+                .Setup(connector => connector.GetWorkItemsForTeam(team.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(ADownloadOfEveryKindOfRecord(TheFirstReadingDay));
             TheStoredFeaturesAre(TheStoredFeature);
 
             var subject = CreateSubject();
 
-            var outcome = await subject.UpdateWorkItemsForTeam(team);
+            var outcome = await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -1261,7 +1261,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var team = CreateTeam();
             team.OwnParentOverride(TheFieldThatNamesTheLinkType);
-            team.FetchFingerprint = FetchFingerprint.For(team);
+            team.FetchFingerprint = FetchFingerprint.For(team.OnItsConnection());
 
             foreach (var referenceId in EveryKindOfRecord)
             {
@@ -1273,19 +1273,19 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             TheTrackerCanBeScanned();
 
             workTrackingConnectorMock
-                .As<IIncrementalSource>().Setup(connector => connector.SweepWorkItemsForTeam(team, It.IsAny<CancellationToken>()))
+                .As<IIncrementalSource>().Setup(connector => connector.SweepWorkItemsForTeam(team.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([
                     .. EveryKindOfRecord.Select(referenceId => new RemoteRecordStamp(referenceId, TheFirstReadingDay)),
                     new RemoteRecordStamp(TheRecordThatSatStill, whenEveryStoredRecordLastChanged)]);
 
             workTrackingConnectorMock
-                .As<IIncrementalSource>().Setup(connector => connector.GetWorkItemsForTeam(team, It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
+                .As<IIncrementalSource>().Setup(connector => connector.GetWorkItemsForTeam(team.OnItsConnection(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(ADownloadOfEveryKindOfRecord(TheFirstReadingDay));
             TheStoredFeaturesAre(TheStoredFeature);
 
             var subject = CreateSubject();
 
-            var outcome = await subject.UpdateWorkItemsForTeam(team);
+            var outcome = await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -1310,25 +1310,25 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var whenEveryStoredRecordLastChanged = TheFirstReadingDay.AddDays(-30);
 
             var team = CreateTeam();
-            team.FetchFingerprint = FetchFingerprint.For(team);
+            team.FetchFingerprint = FetchFingerprint.For(team.OnItsConnection());
             AddStampedWorkItemForTeam(team, TheRecordThatSatStill, whenEveryStoredRecordLastChanged);
 
             TheTrackerCannotBeScannedOnThisConnection();
 
             var incrementalSource = workTrackingConnectorMock.As<IIncrementalSource>();
             incrementalSource
-                .Setup(connector => connector.SweepWorkItemsForTeam(team, It.IsAny<CancellationToken>()))
+                .Setup(connector => connector.SweepWorkItemsForTeam(team.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new RemoteRecordStamp(TheRecordThatSatStill, whenEveryStoredRecordLastChanged)]);
             workTrackingConnectorMock
-                .Setup(connector => connector.GetWorkItemsForTeam(team, It.IsAny<CancellationToken>()))
+                .Setup(connector => connector.GetWorkItemsForTeam(team.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([ARecordWithNoLinks(TheRecordThatSatStill, whenEveryStoredRecordLastChanged)]);
 
-            var outcome = await CreateSubject().UpdateWorkItemsForTeam(team);
+            var outcome = await CreateSubject().UpdateWorkItemsForTeam(team.OnItsConnection());
 
             Assert.That(outcome.Mode, Is.EqualTo(SyncMode.Full));
-            incrementalSource.Verify(connector => connector.SweepWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>()), Times.Never);
-            incrementalSource.Verify(connector => connector.GetWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()), Times.Never);
-            workTrackingConnectorMock.Verify(connector => connector.GetWorkItemsForTeam(team, It.IsAny<CancellationToken>()), Times.Once);
+            incrementalSource.Verify(connector => connector.SweepWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>()), Times.Never);
+            incrementalSource.Verify(connector => connector.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()), Times.Never);
+            workTrackingConnectorMock.Verify(connector => connector.GetWorkItemsForTeam(team.OnItsConnection(), It.IsAny<CancellationToken>()), Times.Once);
         }
 
         /// <summary>
@@ -1344,7 +1344,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 ADownload(TheRecordWithALinkToAFeature, TheStoredFeature, OneStoredFeature, TheStoredFeature, TheFirstReadingDay)]);
             TheStoredFeaturesAre(TheStoredFeature);
 
-            var outcome = await CreateSubject().UpdateWorkItemsForTeam(team);
+            var outcome = await CreateSubject().UpdateWorkItemsForTeam(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -1375,7 +1375,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             TheTeamDownloads(team, [download]);
             TheStoredFeaturesAre(TheStoredFeature);
 
-            await CreateSubject().UpdateWorkItemsForTeam(team);
+            await CreateSubject().UpdateWorkItemsForTeam(team.OnItsConnection());
 
             var stored = workItems.Single(workItem => workItem.ReferenceId == TheRecordWithOneLink);
             using (Assert.EnterMultipleScope())
@@ -1402,7 +1402,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             TheTeamDownloads(team, [download]);
             TheStoredFeaturesAre(TheStoredFeature);
 
-            await CreateSubject().UpdateWorkItemsForTeam(team);
+            await CreateSubject().UpdateWorkItemsForTeam(team.OnItsConnection());
 
             Assert.That(WhatTheStoredRecordShows(TheRecordWithOneLink), Is.EqualTo((string.Empty, (string?)string.Empty)));
         }
@@ -1423,7 +1423,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 ADownload(TheRecordUnderAFeatureAndAnIncident, TheTrackersOwnParent, AStoredFeatureAndAnIncident, string.Empty, TheFirstReadingDay)]);
             TheStoredFeaturesAre(TheStoredFeature);
 
-            await CreateSubject().UpdateWorkItemsForTeam(team);
+            await CreateSubject().UpdateWorkItemsForTeam(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -1443,7 +1443,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var team = ATeamReadingLinksThenItsOwnParent();
             TheTeamDownloads(team, TheRecordsThatNeedNoStoredFeatures());
 
-            var outcome = await CreateSubject().UpdateWorkItemsForTeam(team);
+            var outcome = await CreateSubject().UpdateWorkItemsForTeam(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -1466,7 +1466,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             TheTeamDownloads(team, ADownloadOfEveryKindOfRecord(TheFirstReadingDay));
             TheStoredFeaturesAre(TheStoredFeature);
 
-            await CreateSubject().UpdateWorkItemsForTeam(team);
+            await CreateSubject().UpdateWorkItemsForTeam(team.OnItsConnection());
 
             featureRepositoryMock.Verify(repository => repository.GetStoredFeatureCreatedDates(), Times.Once);
             featureRepositoryMock.Verify(repository => repository.Add(It.IsAny<Feature>()), Times.Never);
@@ -1491,7 +1491,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             TheTeamDownloads(team, [download]);
             TheStoredFeaturesAre(TheStoredFeature);
 
-            var outcome = await CreateSubject().UpdateWorkItemsForTeam(team);
+            var outcome = await CreateSubject().UpdateWorkItemsForTeam(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -1515,7 +1515,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             TheTeamDownloads(team, [.. ADownloadOfEveryKindOfRecord(TheFirstReadingDay), theRecordNothingYieldsFor]);
             TheStoredFeaturesAre(TheStoredFeature);
 
-            await CreateSubject().UpdateWorkItemsForTeam(team);
+            await CreateSubject().UpdateWorkItemsForTeam(team.OnItsConnection());
 
             Assert.That(TheParentSourceLines(), Is.EqualTo(new[]
             {
@@ -1530,7 +1530,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             team.Name = "Payments";
             TheTeamDownloads(team, [ADownload(TheRecordWithNoLink, TheTrackersOwnParent, [], string.Empty, TheFirstReadingDay)]);
 
-            await CreateSubject().UpdateWorkItemsForTeam(team);
+            await CreateSubject().UpdateWorkItemsForTeam(team.OnItsConnection());
 
             Assert.That(TheParentSourceLines(), Is.EqualTo(new[]
             {
@@ -1546,7 +1546,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 ADownload(TheRecordWithNoLink, TheTrackersOwnParent, [], string.Empty, TheFirstReadingDay),
                 ARecordWithNoReadings("ITEM-90")]);
 
-            await CreateSubject().UpdateWorkItemsForTeam(team);
+            await CreateSubject().UpdateWorkItemsForTeam(team.OnItsConnection());
 
             Assert.That(TheParentSourceLines().Single(), Does.Contain("; 1 record resolved by position"));
         }
@@ -1557,7 +1557,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var team = CreateTeam();
             TheTeamDownloads(team, [ARecordWithNoReadings("ITEM-90")]);
 
-            await CreateSubject().UpdateWorkItemsForTeam(team);
+            await CreateSubject().UpdateWorkItemsForTeam(team.OnItsConnection());
 
             Assert.That(TheParentSourceLines(), Is.Empty,
                 "Linear and CSV hand over no readings, so a line about them would describe a list nobody read.");
@@ -1576,7 +1576,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
         private void TheTeamDownloads(Team team, List<WorkItem> download)
             => workTrackingConnectorMock
-                .Setup(connector => connector.GetWorkItemsForTeam(team, It.IsAny<CancellationToken>()))
+                .Setup(connector => connector.GetWorkItemsForTeam(team.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(download);
 
         private static List<WorkItem> TheRecordsThatNeedNoStoredFeatures()
@@ -1705,7 +1705,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var stored = TheFeaturesTheRefreshStores();
 
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(ADownloadOfEveryKindOfFeature(TheFirstReadingDay));
             TheStoredFeaturesAre(TheStoredFeature);
 
@@ -1713,7 +1713,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var subject = CreateSubject();
 
-            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio));
+            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -1738,7 +1738,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var portfolio = CreatePortfolio();
             portfolio.OwnParentOverride(TheFieldThatNamesTheLinkType);
-            portfolio.FetchFingerprint = FetchFingerprint.For(portfolio);
+            portfolio.FetchFingerprint = FetchFingerprint.For(portfolio.OnItsConnection());
             Feature[] heldFeatures = [
                 .. EveryKindOfFeature.Select(referenceId => AStampedFeature(referenceId, whenEveryStoredRecordLastChanged)),
                 AStampedFeature(TheFeatureThatSatStill, whenEveryStoredRecordLastChanged)];
@@ -1751,13 +1751,13 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             TheTrackerCanBeScanned();
 
             workTrackingConnectorMock
-                .As<IIncrementalSource>().Setup(connector => connector.SweepFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .As<IIncrementalSource>().Setup(connector => connector.SweepFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([
                     .. EveryKindOfFeature.Select(referenceId => new RemoteRecordStamp(referenceId, TheFirstReadingDay)),
                     new RemoteRecordStamp(TheFeatureThatSatStill, whenEveryStoredRecordLastChanged)]);
 
             workTrackingConnectorMock
-                .As<IIncrementalSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
+                .As<IIncrementalSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(ADownloadOfEveryKindOfFeature(TheFirstReadingDay));
             TheStoredFeaturesAre(TheStoredFeature);
 
@@ -1765,7 +1765,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var subject = CreateSubject();
 
-            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio));
+            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -1790,7 +1790,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var whenEveryStoredRecordLastChanged = TheFirstReadingDay.AddDays(-30);
 
             var portfolio = CreatePortfolio();
-            portfolio.FetchFingerprint = FetchFingerprint.For(portfolio);
+            portfolio.FetchFingerprint = FetchFingerprint.For(portfolio.OnItsConnection());
             Feature[] heldFeatures = [AStampedFeature(TheFeatureThatSatStill, whenEveryStoredRecordLastChanged)];
             foreach (var held in heldFeatures)
             {
@@ -1801,21 +1801,21 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var incrementalSource = workTrackingConnectorMock.As<IIncrementalSource>();
             incrementalSource
-                .Setup(connector => connector.SweepFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .Setup(connector => connector.SweepFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new RemoteRecordStamp(TheFeatureThatSatStill, whenEveryStoredRecordLastChanged)]);
             var featureSource = workTrackingConnectorMock.As<IFeatureSource>();
             featureSource
-                .Setup(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([AStampedFeature(TheFeatureThatSatStill, whenEveryStoredRecordLastChanged)]);
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            var outcome = await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
+            var outcome = await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             Assert.That(outcome.Mode, Is.EqualTo(SyncMode.Full));
-            incrementalSource.Verify(connector => connector.SweepFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()), Times.Never);
-            incrementalSource.Verify(connector => connector.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()), Times.Never);
-            featureSource.Verify(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()), Times.Once);
+            incrementalSource.Verify(connector => connector.SweepFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()), Times.Never);
+            incrementalSource.Verify(connector => connector.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()), Times.Never);
+            featureSource.Verify(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()), Times.Once);
         }
 
         /// <summary>
@@ -1829,7 +1829,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             portfolio.OwnParentOverride(TheFieldThatNamesTheLinkType);
 
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([
                     ADownloadedFeature(TheFeatureWithOneLink, TheLoneLink, OneIncident, TheLoneLink, TheFirstReadingDay),
                     ADownloadedFeature(TheFeatureWithNoLink, TheTrackersOwnParent, [], string.Empty, TheFirstReadingDay)]);
@@ -1838,7 +1838,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var subject = CreateSubject();
 
-            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio));
+            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -1862,7 +1862,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var stored = TheFeaturesTheRefreshStores();
 
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([
                     ADownloadedFeature(TheFeatureUnderTwoIncidents, TheTrackersOwnParent, TwoIssuesNobodyHoldsAsAFeature, string.Empty, TheFirstReadingDay),
                     ADownloadedFeature(TheFeatureUnderTwoIncidents, TheTrackersOwnParent, TwoIssuesNobodyHoldsAsAFeature, string.Empty, TheFirstReadingDay)]);
@@ -1872,7 +1872,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var subject = CreateSubject();
 
-            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio));
+            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -1904,14 +1904,14 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             string[] bothPhrases = [inward, outward];
 
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([.. EveryKindOfFeature.Select(referenceId => AFeatureWhoseDependencyFieldPointsBothWays(referenceId, named, bothPhrases, TheFirstReadingDay))]);
 
             NothingAboveTheFeaturesIsDownloaded();
 
             var subject = CreateSubject();
 
-            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio));
+            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
             var theFinding = outcome.Findings.Count > 0 ? outcome.Findings[0] : null;
             var linesNamingIt = whatTheServiceWrote.Warnings.Where(line => line.Contains($"'{named}'", StringComparison.Ordinal)).ToList();
 
@@ -1938,12 +1938,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var portfolio = CreatePortfolio();
 
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([AFeatureWhoseDependencyFieldPointsBothWays("FTR-1", "Dependency", BothDependencyPhrases, TheFirstReadingDay)]);
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             Assert.That(whatTheServiceWrote.Warnings, Has.One.EqualTo(
                 $"Portfolio {portfolio.Name}: its Dependency Field names 'Dependency', which points both ways. "
@@ -1960,7 +1960,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var portfolio = CreatePortfolio();
 
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([.. EveryKindOfFeature.Select(referenceId => new Feature
                 {
                     ReferenceId = referenceId,
@@ -1970,7 +1970,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            var outcome = await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
+            var outcome = await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -1985,7 +1985,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var portfolio = CreatePortfolio();
 
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new Feature
                 {
                     ReferenceId = "FTR-1",
@@ -1995,7 +1995,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             Assert.That(whatTheServiceWrote.Warnings, Has.One.EqualTo(
                 $"Portfolio {portfolio.Name}: its Dependency Field names 'depends on', and no Feature carries that link. "
@@ -2008,7 +2008,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var portfolio = CreatePortfolio();
 
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new Feature
                 {
                     ReferenceId = "FTR-1",
@@ -2018,7 +2018,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             Assert.That(whatTheServiceWrote.Warnings, Has.One.EqualTo(
                 $"Portfolio {portfolio.Name}: its Dependency Field names 'System.LinkTypes.Related', which has no direction. "
@@ -2031,7 +2031,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var portfolio = CreatePortfolio();
 
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new Feature
                 {
                     ReferenceId = "FTR-1",
@@ -2041,7 +2041,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             Assert.That(whatTheServiceWrote.Warnings, Has.One.EqualTo(
                 $"Portfolio {portfolio.Name}: its Dependency Field names 'Contoso.DependsOn' without its end. "
@@ -2058,7 +2058,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var portfolio = CreatePortfolio();
 
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new Feature
                 {
                     ReferenceId = "FTR-1",
@@ -2068,7 +2068,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             Assert.That(whatTheServiceWrote.Warnings.Where(line => line.Contains("'depends on'", StringComparison.Ordinal)), Has.Exactly(1).Items);
         }
@@ -2083,7 +2083,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var portfolio = CreatePortfolio();
 
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new Feature
                 {
                     ReferenceId = "FTR-1",
@@ -2093,7 +2093,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             Assert.That(whatTheServiceWrote.Warnings, Has.One.EqualTo(
                 $"Portfolio {portfolio.Name}: its Parent sources list names 'Contoso.DependsOn', which the refresh could not read as configured. "
@@ -2106,7 +2106,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var portfolio = CreatePortfolio();
 
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new Feature
                 {
                     ReferenceId = "FTR-1",
@@ -2116,7 +2116,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             Assert.That(whatTheServiceWrote.Warnings, Has.One.EqualTo(
                 $"Portfolio {portfolio.Name}: its Parent sources list names 'Contoso.DependsOn-Forward', an Azure DevOps relation type, "
@@ -2130,7 +2130,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var portfolio = CreatePortfolio();
 
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new Feature
                 {
                     ReferenceId = "FTR-1",
@@ -2140,7 +2140,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             Assert.That(
                 whatTheServiceWrote.Warnings.Where(written => written.StartsWith($"Portfolio {portfolio.Name}:", StringComparison.Ordinal)),
@@ -2155,7 +2155,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var portfolio = CreatePortfolio();
 
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new Feature
                 {
                     ReferenceId = "FTR-1",
@@ -2165,7 +2165,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             Assert.That(whatTheServiceWrote.Warnings.Where(line => line.Contains("'Contoso.DependsOn'", StringComparison.Ordinal)), Has.Exactly(1).Items,
                 "A finding with a sentence of its own is not followed by the catch-all line as well.");
@@ -2178,13 +2178,13 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var finding = new RefreshFinding(RefreshFindingKind.RelationTypeCannotBeReadHere, RefreshFindingSetting.ParentOverrideField, "Contoso.DependsOn-Forward", []);
 
             workTrackingConnectorMock
-                .Setup(connector => connector.GetWorkItemsForTeam(team, It.IsAny<CancellationToken>()))
+                .Setup(connector => connector.GetWorkItemsForTeam(team.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([
                     new WorkItem { ReferenceId = "ITEM-1", Team = team, TeamId = team.Id, RefreshFindings = [finding] },
                     new WorkItem { ReferenceId = "ITEM-2", Team = team, TeamId = team.Id, RefreshFindings = [finding] },
                 ]);
 
-            var outcome = await CreateSubject().UpdateWorkItemsForTeam(team);
+            var outcome = await CreateSubject().UpdateWorkItemsForTeam(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -2207,7 +2207,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             portfolio.IgnoreDependencies = true;
 
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new Feature
                 {
                     ReferenceId = "FTR-1",
@@ -2217,7 +2217,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            var outcome = await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
+            var outcome = await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -2238,7 +2238,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var inTheParentOverrideField = new RefreshFinding(RefreshFindingKind.NamedLinkPointsBothWays, RefreshFindingSetting.ParentOverrideField, "Dependency", BothDependencyPhrases);
 
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([.. EveryKindOfFeature.Select(referenceId => new Feature
                 {
                     ReferenceId = referenceId,
@@ -2248,7 +2248,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            var outcome = await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
+            var outcome = await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             Assert.That(outcome.Findings.Select(finding => finding.Setting),
                 Is.EquivalentTo(new List<RefreshFindingSetting> { RefreshFindingSetting.DependencyField, RefreshFindingSetting.ParentOverrideField }));
@@ -2264,7 +2264,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var whenEveryStoredRecordLastChanged = TheFirstReadingDay.AddDays(-30);
 
             var portfolio = CreatePortfolio();
-            portfolio.FetchFingerprint = FetchFingerprint.For(portfolio);
+            portfolio.FetchFingerprint = FetchFingerprint.For(portfolio.OnItsConnection());
             Feature[] heldFeatures = [.. EveryKindOfFeature.Select(referenceId => AStampedFeature(referenceId, whenEveryStoredRecordLastChanged))];
             foreach (var held in heldFeatures)
             {
@@ -2274,18 +2274,18 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             TheTrackerCanBeScanned();
 
             workTrackingConnectorMock
-                .As<IIncrementalSource>().Setup(connector => connector.SweepFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .As<IIncrementalSource>().Setup(connector => connector.SweepFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([.. EveryKindOfFeature.Select(referenceId => new RemoteRecordStamp(referenceId, TheFirstReadingDay))]);
 
             workTrackingConnectorMock
-                .As<IIncrementalSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
+                .As<IIncrementalSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([.. EveryKindOfFeature.Select(referenceId => AFeatureWhoseDependencyFieldPointsBothWays(referenceId, "Dependency", BothDependencyPhrases, TheFirstReadingDay))]);
 
             NothingAboveTheFeaturesIsDownloaded();
 
             var subject = CreateSubject();
 
-            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio));
+            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -2332,10 +2332,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         private void NothingAboveTheFeaturesIsDownloaded()
         {
             workTrackingConnectorMock
-                .As<IIncrementalSource>().Setup(connector => connector.SweepParentFeatures(It.IsAny<Portfolio>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+                .As<IIncrementalSource>().Setup(connector => connector.SweepParentFeatures(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([]);
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetParentFeaturesDetails(It.IsAny<Portfolio>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(connector => connector.GetParentFeaturesDetails(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([]);
         }
 
@@ -2382,16 +2382,16 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var stored = TheFeaturesTheRefreshStores();
 
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([AFeatureUnderTheIssueAbove(TheFirstReadingDay)]);
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetParentFeaturesDetails(portfolio, It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(connector => connector.GetParentFeaturesDetails(portfolio.OnItsConnection(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([TheIssueAboveAsDownloaded(), TheIssueAboveAsDownloaded()]);
             TheStoredFeaturesAre(TheStoredFeature);
 
             var subject = CreateSubject();
 
-            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio));
+            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             var storedIssuesAbove = stored.FindAll(feature => feature.ReferenceId == TheIssueAbove);
             using (Assert.EnterMultipleScope())
@@ -2419,7 +2419,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var portfolio = CreatePortfolio();
             portfolio.OwnParentOverride(TheFieldThatNamesTheLinkType);
-            portfolio.FetchFingerprint = FetchFingerprint.For(portfolio);
+            portfolio.FetchFingerprint = FetchFingerprint.For(portfolio.OnItsConnection());
             var theStoredFeature = AFeatureUnderTheIssueAbove(whenEveryStoredRecordLastChanged);
             Hold(portfolio, theStoredFeature);
             var theStoredIssueAbove = AStampedFeature(TheIssueAbove, whenEveryStoredRecordLastChanged);
@@ -2432,19 +2432,19 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             TheTrackerCanBeScanned();
 
             workTrackingConnectorMock
-                .As<IIncrementalSource>().Setup(connector => connector.SweepFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .As<IIncrementalSource>().Setup(connector => connector.SweepFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new RemoteRecordStamp(TheFeatureWithOneLink, whenEveryStoredRecordLastChanged)]);
             workTrackingConnectorMock
-                .As<IIncrementalSource>().Setup(connector => connector.SweepParentFeatures(portfolio, It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+                .As<IIncrementalSource>().Setup(connector => connector.SweepParentFeatures(portfolio.OnItsConnection(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new RemoteRecordStamp(TheIssueAbove, TheFirstReadingDay)]);
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetParentFeaturesDetails(portfolio, It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(connector => connector.GetParentFeaturesDetails(portfolio.OnItsConnection(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([TheIssueAboveAsDownloaded()]);
             TheStoredFeaturesAre(TheStoredFeature);
 
             var subject = CreateSubject();
 
-            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio));
+            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -2467,7 +2467,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var portfolio = CreatePortfolio();
             portfolio.OwnParentOverride(TheFieldThatNamesTheLinkType);
-            portfolio.FetchFingerprint = FetchFingerprint.For(portfolio);
+            portfolio.FetchFingerprint = FetchFingerprint.For(portfolio.OnItsConnection());
             var theStoredFeature = AFeatureUnderTheIssueAbove(whenEveryStoredRecordLastChanged);
             Hold(portfolio, theStoredFeature);
             var theStoredIssueAbove = AStampedFeature(TheIssueAbove, whenEveryStoredRecordLastChanged);
@@ -2481,23 +2481,23 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var incrementalSource = workTrackingConnectorMock.As<IIncrementalSource>();
             incrementalSource
-                .Setup(connector => connector.SweepParentFeatures(portfolio, It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+                .Setup(connector => connector.SweepParentFeatures(portfolio.OnItsConnection(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new RemoteRecordStamp(TheIssueAbove, whenEveryStoredRecordLastChanged)]);
             var featureSource = workTrackingConnectorMock.As<IFeatureSource>();
             featureSource
-                .Setup(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([AFeatureUnderTheIssueAbove(whenEveryStoredRecordLastChanged)]);
             featureSource
-                .Setup(connector => connector.GetParentFeaturesDetails(portfolio, It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+                .Setup(connector => connector.GetParentFeaturesDetails(portfolio.OnItsConnection(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([TheIssueAboveAsDownloaded()]);
             TheStoredFeaturesAre(TheStoredFeature);
 
-            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             Assert.That(theStoredIssueAbove.LastChangedRemote, Is.EqualTo(TheFirstReadingDay),
                 "The issue above was downloaded in full, so the stored one carries the downloaded stamp.");
-            incrementalSource.Verify(connector => connector.SweepParentFeatures(It.IsAny<Portfolio>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()), Times.Never);
-            featureSource.Verify(connector => connector.GetParentFeaturesDetails(portfolio, new[] { TheIssueAbove }, It.IsAny<CancellationToken>()), Times.Once);
+            incrementalSource.Verify(connector => connector.SweepParentFeatures(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()), Times.Never);
+            featureSource.Verify(connector => connector.GetParentFeaturesDetails(portfolio.OnItsConnection(), new[] { TheIssueAbove }, It.IsAny<CancellationToken>()), Times.Once);
         }
 
         /// <summary>
@@ -2521,15 +2521,15 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .Returns(new StoredFeatures(new Dictionary<string, DateTime?> { ["INC-5610"] = TheFirstReadingDay.AddYears(-1) }));
 
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([TheIssueAboveAsDownloaded(), AFeatureUnderTheIssueAbove(TheFirstReadingDay)]);
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetParentFeaturesDetails(portfolio, It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((Portfolio _, IEnumerable<string> keys, CancellationToken _) => keys.Contains(TheIssueAbove) ? [TheIssueAboveAsDownloaded()] : []);
+                .As<IFeatureSource>().Setup(connector => connector.GetParentFeaturesDetails(portfolio.OnItsConnection(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((PortfolioOnItsConnection _, IEnumerable<string> keys, CancellationToken _) => keys.Contains(TheIssueAbove) ? [TheIssueAboveAsDownloaded()] : []);
 
             var subject = CreateSubject();
 
-            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio));
+            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             var theIssueAbove = stored.Single(feature => feature.ReferenceId == TheIssueAbove);
             using (Assert.EnterMultipleScope())
@@ -2574,14 +2574,14 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 Hold(portfolio, held);
             }
 
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio, CancellationToken.None))
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None))
                 .ThrowsAsync(new InvalidOperationException("The tracker could not be asked."));
 
             var subject = CreateSubject();
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(async () => await subject.UpdateFeaturesForPortfolio(Known(portfolio)), Throws.Exception);
+                Assert.That(async () => await subject.UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection()), Throws.Exception);
 
                 Assert.That(FeaturesHeldBy(portfolio), Has.Count.EqualTo(1),
                     "Membership is rebuilt from what the query still returns, so a fetch that threw would strip "
@@ -2596,10 +2596,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var duplicates = CreateSameItemReturnedTwice(team, "Doing", new DateTime(2026, 7, 20, 8, 0, 0, DateTimeKind.Utc));
             AssignIdentitiesOnSave();
 
-            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None)).ReturnsAsync(duplicates);
+            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync(duplicates);
 
             var subject = CreateSubject();
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             var persisted = workItems.Where(wi => wi.ReferenceId == duplicates[0].ReferenceId).ToList();
             using (Assert.EnterMultipleScope())
@@ -2616,11 +2616,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var duplicates = CreateSameItemReturnedTwice(team, "Doing", new DateTime(2026, 7, 20, 8, 0, 0, DateTimeKind.Utc));
             AssignIdentitiesOnSave();
 
-            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None)).ReturnsAsync(duplicates);
+            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync(duplicates);
 
             var subject = CreateSubject();
-            await subject.UpdateWorkItemsForTeam(team);
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             var persisted = workItems.Where(wi => wi.ReferenceId == duplicates[0].ReferenceId).ToList();
             Assert.That(persisted, Has.Count.EqualTo(1));
@@ -2639,10 +2639,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 ("Doing", "Review", new DateTime(2026, 5, 22, 10, 0, 0, DateTimeKind.Utc)),
                 ("Review", "Doing", latestDoing));
 
-            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None)).ReturnsAsync([incoming]);
+            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync([incoming]);
 
             var subject = CreateSubject();
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             var persistedAfterFirstSync = workItems.Single(wi => wi.ReferenceId == incoming.ReferenceId);
             using (Assert.EnterMultipleScope())
@@ -2651,7 +2651,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 Assert.That(storedTransitions, Has.Count.EqualTo(3));
             }
 
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -2668,10 +2668,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var incoming = CreateWorkItemWithTransitions(team, "Doing",
                 ("To Do", "Review", new DateTime(2026, 5, 21, 9, 0, 0, DateTimeKind.Utc)));
 
-            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None)).ReturnsAsync([incoming]);
+            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync([incoming]);
 
             var subject = CreateSubject();
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             var persisted = workItems.Single(wi => wi.ReferenceId == incoming.ReferenceId);
             Assert.That(persisted.CurrentStateEnteredAt, Is.Null);
@@ -2692,11 +2692,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             SetupWorkForFeature(feature, 11, 11, team);
 
             workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None))
+                .As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None))
                 .Returns(Task.FromResult(new List<Feature> { feature }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project));
+            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -2719,10 +2719,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var incoming = CreateIncomingFor(existing, "Doing", StateCategories.Doing);
 
-            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None)).ReturnsAsync([incoming]);
+            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync([incoming]);
 
             var subject = CreateSubject();
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             domainEventDispatcherMock.Verify(
                 x => x.PublishAsync(
@@ -2742,10 +2742,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var incoming = CreateIncomingFor(existing, "Doing", StateCategories.Doing);
 
-            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None)).ReturnsAsync([incoming]);
+            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync([incoming]);
 
             var subject = CreateSubject();
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             domainEventDispatcherMock.Verify(
                 x => x.PublishAsync(It.IsAny<WorkItemTransitioned>(), It.IsAny<CancellationToken>()),
@@ -2762,11 +2762,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var incoming = CreateWorkItemWithTransitions(team, "Doing", ("To Do", "Doing", enteredDoing));
             incoming.StateCategory = StateCategories.Doing;
 
-            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None)).ReturnsAsync([incoming]);
+            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync([incoming]);
 
             var subject = CreateSubject();
-            await subject.UpdateWorkItemsForTeam(team);
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             domainEventDispatcherMock.Verify(
                 x => x.PublishAsync(
@@ -2788,10 +2788,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var incoming = CreateWorkItemWithTransitions(team, "Blocked", ("Doing", "Blocked", enteredBlocked));
             incoming.StateCategory = StateCategories.Doing;
 
-            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None)).ReturnsAsync([incoming]);
+            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync([incoming]);
 
             var subject = CreateSubject();
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             domainEventDispatcherMock.Verify(
                 x => x.PublishAsync(
@@ -2812,18 +2812,18 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             existing.StateCategory = StateCategories.Doing;
             workItems.Add(existing);
 
-            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None)).ReturnsAsync([existing]);
+            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync([existing]);
 
             var subject = CreateSubject();
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             var movedToReview = CreateIncomingFor(existing, "Review", StateCategories.Doing, ("Doing", "Review", DateTime.UtcNow.AddDays(-1)));
-            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None)).ReturnsAsync([movedToReview]);
-            await subject.UpdateWorkItemsForTeam(team);
+            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync([movedToReview]);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             var reenteredDoingStale = CreateIncomingFor(existing, "Doing", StateCategories.Doing, ("Review", "Doing", DateTime.UtcNow.AddDays(-20)));
-            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None)).ReturnsAsync([reenteredDoingStale]);
-            await subject.UpdateWorkItemsForTeam(team);
+            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync([reenteredDoingStale]);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             domainEventDispatcherMock.Verify(
                 x => x.PublishAsync(
@@ -2844,11 +2844,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             workItems.Add(existing);
 
             var blocked = CreateIncomingFor(existing, "Blocked", StateCategories.Doing);
-            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None)).ReturnsAsync([blocked]);
+            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync([blocked]);
 
             var subject = CreateSubject();
-            await subject.UpdateWorkItemsForTeam(team);
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             domainEventDispatcherMock.Verify(
                 x => x.PublishAsync(
@@ -2869,10 +2869,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             workItems.Add(existing);
 
             var incoming = CreateIncomingFor(existing, "Doing", StateCategories.Doing);
-            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None)).ReturnsAsync([incoming]);
+            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync([incoming]);
 
             var subject = CreateSubject();
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             domainEventDispatcherMock.Verify(
                 x => x.PublishAsync(It.IsAny<WorkItemBlocked>(), It.IsAny<CancellationToken>()),
@@ -2891,10 +2891,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             workItems.Add(existing);
 
             var unblocked = CreateIncomingFor(existing, "Doing", StateCategories.Doing);
-            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None)).ReturnsAsync([unblocked]);
+            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync([unblocked]);
 
             var subject = CreateSubject();
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             domainEventDispatcherMock.Verify(
                 x => x.PublishAsync(
@@ -3036,9 +3036,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 SyncedTransitions = [new WorkItemStateTransition { FromState = "To Do", ToState = "In Progress", TransitionedAt = TheCorrectedTime }],
                 TransitionsAreItsWholeHistory = true,
             };
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>())).ReturnsAsync([incoming]);
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>())).ReturnsAsync([incoming]);
 
-            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -3122,9 +3122,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 SyncedTransitions = [.. read.Select(t => new WorkItemStateTransition { FromState = t.FromState, ToState = t.ToState, TransitionedAt = t.At })],
                 TransitionsAreItsWholeHistory = transitionsAreItsWholeHistory,
             };
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>())).ReturnsAsync([incoming]);
+            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>())).ReturnsAsync([incoming]);
 
-            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             return storedFeatureTransitions;
         }
@@ -3174,9 +3174,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var incoming = CreateIncomingFor(stored, "Doing", StateCategories.Doing);
 
             workTrackingConnectorMock.Setup(x => x.SupportsTransitionHistory(It.IsAny<WorkTrackingSystemConnection>())).Returns(false);
-            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team, It.IsAny<CancellationToken>())).ReturnsAsync([incoming]);
+            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), It.IsAny<CancellationToken>())).ReturnsAsync([incoming]);
 
-            await CreateSubject(new FakeLighthouseClock(theRefreshInstant)).UpdateWorkItemsForTeam(team);
+            await CreateSubject(new FakeLighthouseClock(theRefreshInstant)).UpdateWorkItemsForTeam(team.OnItsConnection());
 
             Assert.That(
                 TransitionsStoredFor(stored).Select(t => (t.FromState, t.ToState, t.TransitionedAt)),
@@ -3186,9 +3186,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         private async Task RefreshTheTeamWith(Team team, WorkItem incoming)
         {
             workTrackingConnectorMock.Setup(x => x.SupportsTransitionHistory(It.IsAny<WorkTrackingSystemConnection>())).Returns(true);
-            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team, It.IsAny<CancellationToken>())).ReturnsAsync([incoming]);
+            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), It.IsAny<CancellationToken>())).ReturnsAsync([incoming]);
 
-            await CreateSubject().UpdateWorkItemsForTeam(team);
+            await CreateSubject().UpdateWorkItemsForTeam(team.OnItsConnection());
         }
 
         private static WorkItem CreateIncomingFor(WorkItem existing, string newState, StateCategories stateCategory, params (string fromState, string toState, DateTime transitionedAt)[] transitions)

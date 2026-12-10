@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var team = await GivenATeamReadingItsOwnServiceNowQuery();
             var connector = ConnectorFor(team);
 
-            var workItems = (await connector.GetWorkItemsForTeam(team, CancellationToken.None)).ToList();
+            var workItems = (await connector.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
             var finishedItem = workItems.SingleOrDefault(item => item.ReferenceId == "INC0000001");
 
             using (Assert.EnterMultipleScope())
@@ -134,10 +134,10 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var workItemService = ServiceProvider.GetRequiredService<IWorkItemService>();
 
             instance.StateOfTheFirstRecord = ("In Progress", "2");
-            await workItemService.UpdateWorkItemsForTeam(team);
+            await workItemService.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             instance.StateOfTheFirstRecord = ("Resolved", "6");
-            await workItemService.UpdateWorkItemsForTeam(team);
+            await workItemService.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             var persisted = DatabaseContext.WorkItems.FirstOrDefault(item => item.ReferenceId == "INC0000001");
 
@@ -167,7 +167,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var workItemService = ServiceProvider.GetRequiredService<IWorkItemService>();
 
             instance.StateOfTheFirstRecord = ("In Progress", "2");
-            await workItemService.UpdateWorkItemsForTeam(team);
+            await workItemService.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             var persisted = DatabaseContext.WorkItems.FirstOrDefault(item => item.ReferenceId == "INC0000001");
 

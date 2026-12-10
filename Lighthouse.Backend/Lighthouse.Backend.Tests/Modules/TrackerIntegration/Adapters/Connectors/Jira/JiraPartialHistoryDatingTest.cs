@@ -123,7 +123,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var connector = JiraConnectorTestSetup.AConnectorOver(tracker);
 
             Assert.That(
-                async () => await connector.GetWorkItemsForTeam(ATeam(), CancellationToken.None),
+                async () => await connector.GetWorkItemsForTeam(ATeam().OnItsConnection(), CancellationToken.None),
                 Throws.InstanceOf<HttpRequestException>(),
                 "Jira refused to hand over the item's whole history. The read of the team's items must fail "
                 + "rather than quietly date the item from the partial answer, which would store a wrong start. "
@@ -169,7 +169,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var connector = JiraConnectorTestSetup.AConnectorOver(tracker);
 
-            var items = await connector.GetWorkItemsForTeam(ATeam(), CancellationToken.None);
+            var items = await connector.GetWorkItemsForTeam(ATeam().OnItsConnection(), CancellationToken.None);
 
             return items.Single();
         }

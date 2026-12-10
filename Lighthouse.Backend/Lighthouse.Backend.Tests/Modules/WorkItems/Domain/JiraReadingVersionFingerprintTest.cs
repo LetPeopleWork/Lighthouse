@@ -47,31 +47,31 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         [Test]
         public void A_Jira_Team_stored_before_the_upgrade_no_longer_matches_so_it_is_refreshed_in_full_once()
         {
-            Assert.That(FetchFingerprint.For(ATeamOn(WorkTrackingSystems.Jira)), Is.Not.EqualTo(AJiraTeamsFingerprintBeforeTheUpgrade));
+            Assert.That(FetchFingerprint.For(ATeamOn(WorkTrackingSystems.Jira).OnItsConnection()), Is.Not.EqualTo(AJiraTeamsFingerprintBeforeTheUpgrade));
         }
 
         [Test]
         public void A_Jira_Portfolio_stored_before_the_upgrade_no_longer_matches_so_it_is_refreshed_in_full_once()
         {
-            Assert.That(FetchFingerprint.For(APortfolioOn(WorkTrackingSystems.Jira)), Is.Not.EqualTo(AJiraPortfoliosFingerprintBeforeTheUpgrade));
+            Assert.That(FetchFingerprint.For(APortfolioOn(WorkTrackingSystems.Jira).OnItsConnection()), Is.Not.EqualTo(AJiraPortfoliosFingerprintBeforeTheUpgrade));
         }
 
         [Test]
         public void A_Jira_Team_carries_exactly_the_fingerprint_the_reading_version_gives_it()
         {
-            Assert.That(FetchFingerprint.For(ATeamOn(WorkTrackingSystems.Jira)), Is.EqualTo(AJiraTeamsFingerprintWithTheReadingVersion));
+            Assert.That(FetchFingerprint.For(ATeamOn(WorkTrackingSystems.Jira).OnItsConnection()), Is.EqualTo(AJiraTeamsFingerprintWithTheReadingVersion));
         }
 
         [Test]
         public void A_Jira_Portfolio_carries_exactly_the_fingerprint_the_reading_version_gives_it()
         {
-            Assert.That(FetchFingerprint.For(APortfolioOn(WorkTrackingSystems.Jira)), Is.EqualTo(AJiraPortfoliosFingerprintWithTheReadingVersion));
+            Assert.That(FetchFingerprint.For(APortfolioOn(WorkTrackingSystems.Jira).OnItsConnection()), Is.EqualTo(AJiraPortfoliosFingerprintWithTheReadingVersion));
         }
 
         [Test]
         public void An_Azure_DevOps_Team_with_an_override_no_longer_matches_what_it_stored_so_it_is_refreshed_in_full_once()
         {
-            var fingerprint = FetchFingerprint.For(ATeamOn(WorkTrackingSystems.AzureDevOps).OwningParentOverride(11));
+            var fingerprint = FetchFingerprint.For(ATeamOn(WorkTrackingSystems.AzureDevOps).OwningParentOverride(11).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -90,39 +90,22 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         [TestCaseSource(nameof(EveryTrackerButJira))]
         public void A_Team_on_any_other_tracker_keeps_its_stored_fingerprint_byte_for_byte(WorkTrackingSystems tracker)
         {
-            Assert.That(FetchFingerprint.For(ATeamOn(tracker)), Is.EqualTo(TheDigestsBeforeTheUpgrade[tracker].Team));
+            Assert.That(FetchFingerprint.For(ATeamOn(tracker).OnItsConnection()), Is.EqualTo(TheDigestsBeforeTheUpgrade[tracker].Team));
         }
 
         [TestCaseSource(nameof(EveryTrackerButJira))]
         public void A_Portfolio_on_any_other_tracker_keeps_its_stored_fingerprint_byte_for_byte(WorkTrackingSystems tracker)
         {
-            Assert.That(FetchFingerprint.For(APortfolioOn(tracker)), Is.EqualTo(TheDigestsBeforeTheUpgrade[tracker].Portfolio));
+            Assert.That(FetchFingerprint.For(APortfolioOn(tracker).OnItsConnection()), Is.EqualTo(TheDigestsBeforeTheUpgrade[tracker].Portfolio));
         }
 
         [Test]
         public void A_Jira_Teams_fingerprint_is_the_same_on_every_call()
         {
-            var first = FetchFingerprint.For(ATeamOn(WorkTrackingSystems.Jira));
-            var second = FetchFingerprint.For(ATeamOn(WorkTrackingSystems.Jira));
+            var first = FetchFingerprint.For(ATeamOn(WorkTrackingSystems.Jira).OnItsConnection());
+            var second = FetchFingerprint.For(ATeamOn(WorkTrackingSystems.Jira).OnItsConnection());
 
             Assert.That(second, Is.EqualTo(first));
-        }
-
-        [Test]
-        public void An_owner_with_no_connection_still_has_a_fingerprint_and_it_is_stable()
-        {
-            var first = ATeamOn(WorkTrackingSystems.Jira);
-            first.StoredOn = null!;
-            var second = ATeamOn(WorkTrackingSystems.Jira);
-            second.StoredOn = null!;
-
-            var fingerprint = FetchFingerprint.For(first);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(fingerprint, Is.Not.Empty);
-                Assert.That(FetchFingerprint.For(second), Is.EqualTo(fingerprint));
-            }
         }
 
         private static Team ATeamOn(WorkTrackingSystems tracker)

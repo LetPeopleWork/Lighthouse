@@ -28,7 +28,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 ("Code Review", new DateTime(2026, 8, 5, 12, 0, 0, DateTimeKind.Unspecified)),
             ];
 
-            var workItem = (await subject.GetWorkItemsForTeam(team, CancellationToken.None)).Single();
+            var workItem = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).Single();
 
             using (Assert.EnterMultipleScope())
             {

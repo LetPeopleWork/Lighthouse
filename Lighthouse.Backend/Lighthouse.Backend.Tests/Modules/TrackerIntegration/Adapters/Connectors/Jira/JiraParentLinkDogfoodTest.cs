@@ -163,7 +163,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = CreateSubject();
 
-            var workItems = await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             return workItems.ToDictionary(workItem => workItem.ReferenceId, workItem => workItem.ParentReferenceId);
         }

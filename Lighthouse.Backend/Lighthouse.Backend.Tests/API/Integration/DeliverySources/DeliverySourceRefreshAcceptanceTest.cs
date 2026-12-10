@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DeliverySources
         {
             var featureFetch = new Mock<IWorkItemService>();
             featureFetch
-                .Setup(fetch => fetch.UpdateFeaturesForPortfolio(It.IsAny<Portfolio>()))
+                .Setup(fetch => fetch.UpdateFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>()))
                 .ReturnsAsync(SyncOutcome.None);
 
             services.RemoveAll<IWorkItemService>();

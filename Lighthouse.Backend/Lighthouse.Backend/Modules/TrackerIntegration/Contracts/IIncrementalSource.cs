@@ -19,20 +19,20 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Contracts
         /// The same query the full download issues, asking only for identity plus the remote change stamp. It
         /// enumerates the WHOLE result set: the records stored but not swept are the ones that left the query.
         /// </summary>
-        Task<IReadOnlyList<RemoteRecordStamp>> SweepWorkItemsForTeam(Team team, CancellationToken cancellationToken);
+        Task<IReadOnlyList<RemoteRecordStamp>> SweepWorkItemsForTeam(TeamOnItsConnection team, CancellationToken cancellationToken);
 
         /// <summary>Full payloads (fields, changelog, transitions) for the named work items only.</summary>
-        Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(Team team, IReadOnlyCollection<string> referenceIds, CancellationToken cancellationToken);
+        Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(TeamOnItsConnection team, IReadOnlyCollection<string> referenceIds, CancellationToken cancellationToken);
 
         /// <summary>
-        /// The same query <see cref="IFeatureSource.GetFeaturesForPortfolio(Portfolio, CancellationToken)"/> issues,
+        /// The same query <see cref="IFeatureSource.GetFeaturesForPortfolio(PortfolioOnItsConnection, CancellationToken)"/> issues,
         /// asking only for identity plus the remote change stamp. It enumerates the WHOLE result set, for the same
         /// reason as the Team sweep.
         /// </summary>
-        Task<IReadOnlyList<RemoteRecordStamp>> SweepFeaturesForPortfolio(Portfolio portfolio, CancellationToken cancellationToken);
+        Task<IReadOnlyList<RemoteRecordStamp>> SweepFeaturesForPortfolio(PortfolioOnItsConnection portfolio, CancellationToken cancellationToken);
 
         /// <summary>Full payloads (fields, changelog, transitions) for the named Features only.</summary>
-        Task<List<Feature>> GetFeaturesForPortfolio(Portfolio portfolio, IReadOnlyCollection<string> referenceIds, CancellationToken cancellationToken);
+        Task<List<Feature>> GetFeaturesForPortfolio(PortfolioOnItsConnection portfolio, IReadOnlyCollection<string> referenceIds, CancellationToken cancellationToken);
 
         /// <summary>
         /// The parent read is already a keyed query, so its sweep is that same keyed query asking only for identity
@@ -42,6 +42,6 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Contracts
         /// <paramref name="parentFeatureIds"/> is derived from what is STORED, never from what this cycle fetched:
         /// deriving it from the fetched set shrinks it with every partial download, and parents drop out silently.
         /// </summary>
-        Task<IReadOnlyList<RemoteRecordStamp>> SweepParentFeatures(Portfolio portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken);
+        Task<IReadOnlyList<RemoteRecordStamp>> SweepParentFeatures(PortfolioOnItsConnection portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken);
     }
 }

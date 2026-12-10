@@ -168,7 +168,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = CreateSubject(HandlerReturning(projectsResponse, recordQuery));
 
-            return await subject.GetFeaturesForPortfolio(CreatePortfolio(), CancellationToken.None);
+            return await subject.GetFeaturesForPortfolio(CreatePortfolio().OnItsConnection(), CancellationToken.None);
         }
 
         private static string ProjectsWithOneDependency()

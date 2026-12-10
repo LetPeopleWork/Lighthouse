@@ -4,6 +4,6 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 {
     public interface ITeamDataService
     {
-        Task<SyncOutcome> UpdateTeamData(Team team);
+        Task<SyncOutcome> UpdateTeamData(TeamOnItsConnection team);
     }
 }

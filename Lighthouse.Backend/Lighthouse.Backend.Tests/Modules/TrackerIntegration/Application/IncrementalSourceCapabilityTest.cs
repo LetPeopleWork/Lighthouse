@@ -44,21 +44,21 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
         private static readonly MemberShape[] TheSweepingMembers =
         [
             new(ProbeMember, typeof(bool), [typeof(WorkTrackingSystemConnection)]),
-            new("SweepWorkItemsForTeam", typeof(Task<IReadOnlyList<RemoteRecordStamp>>), [typeof(Team), typeof(CancellationToken)]),
-            new("GetWorkItemsForTeam", typeof(Task<IEnumerable<WorkItem>>), [typeof(Team), typeof(IReadOnlyCollection<string>), typeof(CancellationToken)]),
-            new("SweepFeaturesForPortfolio", typeof(Task<IReadOnlyList<RemoteRecordStamp>>), [typeof(Portfolio), typeof(CancellationToken)]),
-            new("GetFeaturesForPortfolio", typeof(Task<List<Feature>>), [typeof(Portfolio), typeof(IReadOnlyCollection<string>), typeof(CancellationToken)]),
-            new("SweepParentFeatures", typeof(Task<IReadOnlyList<RemoteRecordStamp>>), [typeof(Portfolio), typeof(IEnumerable<string>), typeof(CancellationToken)]),
+            new("SweepWorkItemsForTeam", typeof(Task<IReadOnlyList<RemoteRecordStamp>>), [typeof(TeamOnItsConnection), typeof(CancellationToken)]),
+            new("GetWorkItemsForTeam", typeof(Task<IEnumerable<WorkItem>>), [typeof(TeamOnItsConnection), typeof(IReadOnlyCollection<string>), typeof(CancellationToken)]),
+            new("SweepFeaturesForPortfolio", typeof(Task<IReadOnlyList<RemoteRecordStamp>>), [typeof(PortfolioOnItsConnection), typeof(CancellationToken)]),
+            new("GetFeaturesForPortfolio", typeof(Task<List<Feature>>), [typeof(PortfolioOnItsConnection), typeof(IReadOnlyCollection<string>), typeof(CancellationToken)]),
+            new("SweepParentFeatures", typeof(Task<IReadOnlyList<RemoteRecordStamp>>), [typeof(PortfolioOnItsConnection), typeof(IEnumerable<string>), typeof(CancellationToken)]),
         ];
 
         private static readonly MemberShape[] WhatEveryConnectorServes =
         [
             new("SupportsTransitionHistory", typeof(bool), [typeof(WorkTrackingSystemConnection)]),
             new("GetPredefinedAdditionalFields", typeof(IReadOnlyList<AdditionalFieldDefinition>), [typeof(WorkTrackingSystemConnection)]),
-            new("GetWorkItemsForTeam", typeof(Task<IEnumerable<WorkItem>>), [typeof(Team), typeof(CancellationToken)]),
+            new("GetWorkItemsForTeam", typeof(Task<IEnumerable<WorkItem>>), [typeof(TeamOnItsConnection), typeof(CancellationToken)]),
             new("ValidateConnection", typeof(Task<ConnectionValidationResult>), [typeof(WorkTrackingSystemConnection)]),
-            new("ValidateTeamSettings", typeof(Task<ConnectionValidationResult>), [typeof(Team)]),
-            new("ValidatePortfolioSettings", typeof(Task<ConnectionValidationResult>), [typeof(Portfolio)]),
+            new("ValidateTeamSettings", typeof(Task<ConnectionValidationResult>), [typeof(TeamOnItsConnection)]),
+            new("ValidatePortfolioSettings", typeof(Task<ConnectionValidationResult>), [typeof(PortfolioOnItsConnection)]),
         ];
 
         [Test]
@@ -167,7 +167,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
 
             // Lighthouse learns which deployment answers at a site only by asking it, and a first full
             // download is what asks.
-            await jira.GetWorkItemsForTeam(team, CancellationToken.None);
+            await jira.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             return team;
         }
@@ -321,7 +321,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
             team.WorkItemTypes.Add("User Story");
 
             connector
-                .Setup(source => source.GetWorkItemsForTeam(team, It.IsAny<CancellationToken>()))
+                .Setup(source => source.GetWorkItemsForTeam(team.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new WorkItem { ReferenceId = "ITEM-1", Name = "The only item", Type = "User Story", Team = team }]);
 
             return team;
@@ -334,10 +334,10 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
 
             var features = connector.As<IFeatureSource>();
             features
-                .Setup(source => source.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .Setup(source => source.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([new Feature(new WorkItemBase { ReferenceId = "FEATURE-1", Name = "The only Feature", Type = "Feature" }) { ParentReferenceId = parentReferenceId ?? string.Empty }]);
             features
-                .Setup(source => source.GetParentFeaturesDetails(portfolio, It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+                .Setup(source => source.GetParentFeaturesDetails(portfolio.OnItsConnection(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([]);
 
             return portfolio;
@@ -347,13 +347,13 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
             => new() { Id = 53, Name = "A CSV connection", WorkTrackingSystem = WorkTrackingSystems.Csv };
 
         private static Task<SyncOutcome> WhenTheTeamIsRefreshed(Mock<IWorkTrackingConnector> connector, Team team)
-            => new WorkItemServiceTestBuilder().WithConnector(connector.Object).Build().UpdateWorkItemsForTeam(team);
+            => new WorkItemServiceTestBuilder().WithConnector(connector.Object).Build().UpdateWorkItemsForTeam(team.OnItsConnection());
 
         private static Task<SyncOutcome> WhenThePortfolioIsRefreshed(Mock<IWorkTrackingConnector> connector, Portfolio portfolio)
         {
             var features = new Mock<IFeatureRepository>();
             features.HoldsWhatTheRefreshAdds();
-            return new WorkItemServiceTestBuilder().WithConnector(connector.Object).WithFeatureRepository(features.Object).Build().UpdateFeaturesForPortfolio(portfolio);
+            return new WorkItemServiceTestBuilder().WithConnector(connector.Object).WithFeatureRepository(features.Object).Build().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
         }
 
         private static void ThenTheWholeQueryWasDownloadedOnceAndNothingWasSwept(Mock<IWorkTrackingConnector> connector, FullDownload download)
@@ -385,13 +385,13 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
         }
 
         private static readonly FullDownload TeamDownload = new(
-            new("GetWorkItemsForTeam", typeof(Task<IEnumerable<WorkItem>>), [typeof(Team), typeof(CancellationToken)]), "the Team's work items");
+            new("GetWorkItemsForTeam", typeof(Task<IEnumerable<WorkItem>>), [typeof(TeamOnItsConnection), typeof(CancellationToken)]), "the Team's work items");
 
         private static readonly FullDownload PortfolioDownload = new(
-            new("GetFeaturesForPortfolio", typeof(Task<List<Feature>>), [typeof(Portfolio), typeof(CancellationToken)]), "the Portfolio's Features");
+            new("GetFeaturesForPortfolio", typeof(Task<List<Feature>>), [typeof(PortfolioOnItsConnection), typeof(CancellationToken)]), "the Portfolio's Features");
 
         private static readonly FullDownload ParentDownload = new(
-            new("GetParentFeaturesDetails", typeof(Task<List<Feature>>), [typeof(Portfolio), typeof(IEnumerable<string>), typeof(CancellationToken)]), "the parent Features");
+            new("GetParentFeaturesDetails", typeof(Task<List<Feature>>), [typeof(PortfolioOnItsConnection), typeof(IEnumerable<string>), typeof(CancellationToken)]), "the parent Features");
 
         private sealed record FullDownload(MemberShape Member, string What);
 

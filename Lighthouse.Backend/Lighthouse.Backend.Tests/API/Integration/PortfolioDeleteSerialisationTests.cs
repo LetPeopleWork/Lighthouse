@@ -334,9 +334,9 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 }
             }
 
-            public async Task<SyncOutcome> UpdateFeaturesForPortfolio(Portfolio portfolio)
+            public async Task<SyncOutcome> UpdateFeaturesForPortfolio(PortfolioOnItsConnection portfolioOnItsConnection)
             {
-                if (gates.TryGetValue(portfolio.Id, out var gate))
+                if (gates.TryGetValue(portfolioOnItsConnection.Portfolio.Id, out var gate))
                 {
                     await gate.Task;
                 }
@@ -344,7 +344,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 return SyncOutcome.None;
             }
 
-            public Task<SyncOutcome> UpdateWorkItemsForTeam(Team team)
+            public Task<SyncOutcome> UpdateWorkItemsForTeam(TeamOnItsConnection teamOnItsConnection)
             {
                 return Task.FromResult(SyncOutcome.None);
             }

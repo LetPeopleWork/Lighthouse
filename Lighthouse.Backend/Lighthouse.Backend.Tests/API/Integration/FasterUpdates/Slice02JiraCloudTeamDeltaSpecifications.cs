@@ -142,7 +142,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             var repository = scope.ServiceProvider.GetRequiredService<IRepository<Team>>();
 
             var stored = repository.GetById(team.Id)!;
-            stored.FetchFingerprint = FetchFingerprint.For(stored);
+            stored.FetchFingerprint = FetchFingerprint.For(stored.OnItsConnection());
 
             repository.Update(stored);
             repository.Save().GetAwaiter().GetResult();

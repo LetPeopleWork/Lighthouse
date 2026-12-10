@@ -47,7 +47,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(
-                    async () => await subject.GetWorkItemsForTeam(ATeamWithAnUpload(), alreadyCancelled.Token),
+                    async () => await subject.GetWorkItemsForTeam(ATeamWithAnUpload().OnItsConnection(), alreadyCancelled.Token),
                     Throws.InstanceOf<OperationCanceledException>());
 
                 Assert.That(subject.Uploads, Is.Empty,
@@ -67,7 +67,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(
-                    async () => await subject.GetFeaturesForPortfolio(APortfolioWithAnUpload(), alreadyCancelled.Token),
+                    async () => await subject.GetFeaturesForPortfolio(APortfolioWithAnUpload().OnItsConnection(), alreadyCancelled.Token),
                     Throws.InstanceOf<OperationCanceledException>());
 
                 Assert.That(subject.Uploads, Is.Empty,
@@ -84,7 +84,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             subject.OnBite = () => StopOnceParsingIsUnderWay(subject, stopPartWayIn);
 
             Assert.That(
-                async () => await subject.GetWorkItemsForTeam(ATeamWithAnUpload(), stopPartWayIn.Token),
+                async () => await subject.GetWorkItemsForTeam(ATeamWithAnUpload().OnItsConnection(), stopPartWayIn.Token),
                 Throws.InstanceOf<OperationCanceledException>(),
                 "Throwing is the whole point. Removal is stored minus fetched, so answering with the rows it "
                 + "managed to parse would delete every record on the rows it never reached.");
@@ -100,7 +100,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             subject.OnBite = () => StopOnceParsingIsUnderWay(subject, stopPartWayIn);
 
             Assert.That(
-                async () => await subject.GetFeaturesForPortfolio(APortfolioWithAnUpload(), stopPartWayIn.Token),
+                async () => await subject.GetFeaturesForPortfolio(APortfolioWithAnUpload().OnItsConnection(), stopPartWayIn.Token),
                 Throws.InstanceOf<OperationCanceledException>());
 
             AssertItStoppedMidUpload(subject);
@@ -115,7 +115,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             await alreadyCancelled.CancelAsync();
 
             Assert.That(
-                async () => await subject.GetParentFeaturesDetails(APortfolioWithAnUpload(), ["EPIC-001"], alreadyCancelled.Token),
+                async () => await subject.GetParentFeaturesDetails(APortfolioWithAnUpload().OnItsConnection(), ["EPIC-001"], alreadyCancelled.Token),
                 Throws.InstanceOf<OperationCanceledException>(),
                 "A CSV upload has no parent features to fetch, so this answers with none - and answering "
                 + "normally lets a cancelled refresh walk on to its next step, which is what the operator "

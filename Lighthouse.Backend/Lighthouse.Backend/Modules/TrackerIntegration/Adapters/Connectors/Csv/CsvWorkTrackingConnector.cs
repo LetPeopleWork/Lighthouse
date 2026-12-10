@@ -23,14 +23,14 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv
 
         public IReadOnlyList<AdditionalFieldDefinition> GetPredefinedAdditionalFields(WorkTrackingSystemConnection connection) => [];
 
-        public Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(Team team, CancellationToken cancellationToken)
+        public Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(TeamOnItsConnection team, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
             var workItems = new List<WorkItem>();
 
             using var csv = ReadCsv(team);
-            var knownStates = KnownStatesOf(team);
+            var knownStates = KnownStatesOf(team.Team);
 
             while (csv.Read())
             {
@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv
                     continue;
                 }
 
-                var workItem = new WorkItem(workItemBase, team);
+                var workItem = new WorkItem(workItemBase, team.Team);
 
                 workItems.Add(workItem);
             }
@@ -53,14 +53,14 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv
             return Task.FromResult(workItems.AsEnumerable());
         }
 
-        public Task<List<Feature>> GetFeaturesForPortfolio(Portfolio portfolio, CancellationToken cancellationToken)
+        public Task<List<Feature>> GetFeaturesForPortfolio(PortfolioOnItsConnection portfolio, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
             var features = new List<Feature>();
 
             using var csv = ReadCsv(portfolio);
-            var knownStates = KnownStatesOf(portfolio);
+            var knownStates = KnownStatesOf(portfolio.Portfolio);
 
             while (csv.Read())
             {
@@ -72,8 +72,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv
                 {
                     var feature = new Feature(workItemBase, TheDependenciesOf(csv, portfolio));
 
-                    var owningTeam = FieldIn(csv, GetOptionByKey(portfolio.WorkTrackingSystemConnection, CsvWorkTrackingOptionNames.OwningTeamHeader))?.Trim() ?? string.Empty;
-                    var estimatedSizeString = FieldIn(csv, GetOptionByKey(portfolio.WorkTrackingSystemConnection, CsvWorkTrackingOptionNames.EstimatedSizeHeader))?.Trim();
+                    var owningTeam = FieldIn(csv, GetOptionByKey(portfolio.Connection, CsvWorkTrackingOptionNames.OwningTeamHeader))?.Trim() ?? string.Empty;
+                    var estimatedSizeString = FieldIn(csv, GetOptionByKey(portfolio.Connection, CsvWorkTrackingOptionNames.EstimatedSizeHeader))?.Trim();
                     var estimatedSize = 0;
 
                     if (!string.IsNullOrEmpty(estimatedSizeString) && int.TryParse(estimatedSizeString, out var parsedEstimatedSize))
@@ -96,7 +96,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv
         /// to stop when told to. Answering normally lets the refresh walk on to its next step, which is the
         /// one thing a cancelled refresh must not do.
         /// </summary>
-        public Task<List<Feature>> GetParentFeaturesDetails(Portfolio portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken)
+        public Task<List<Feature>> GetParentFeaturesDetails(PortfolioOnItsConnection portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -117,19 +117,19 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv
             return Task.FromResult(ConnectionValidationResult.Success());
         }
 
-        public Task<ConnectionValidationResult> ValidateTeamSettings(Team team)
+        public Task<ConnectionValidationResult> ValidateTeamSettings(TeamOnItsConnection team)
         {
             return ValidateQueryOwnerForCsv(team);
         }
 
-        public Task<ConnectionValidationResult> ValidatePortfolioSettings(Portfolio portfolio)
+        public Task<ConnectionValidationResult> ValidatePortfolioSettings(PortfolioOnItsConnection portfolio)
         {
             return ValidateQueryOwnerForCsv(portfolio);
         }
 
-        private Task<ConnectionValidationResult> ValidateQueryOwnerForCsv(IWorkItemQueryOwner owner)
+        private Task<ConnectionValidationResult> ValidateQueryOwnerForCsv(UnitOnItsConnection owner)
         {
-            var csvContent = owner.DataRetrievalValue;
+            var csvContent = owner.Unit.DataRetrievalValue;
 
             if (string.IsNullOrEmpty(csvContent))
             {
@@ -140,7 +140,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv
                     "DataRetrievalValue"));
             }
 
-            if (owner.WorkItemTypes.Count == 0)
+            if (owner.Unit.WorkItemTypes.Count == 0)
             {
                 return Task.FromResult(ConnectionValidationResult.Failure(
                     "missing_work_item_types",
@@ -148,7 +148,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv
                     fieldName: "WorkItemTypes"));
             }
 
-            if (owner.ToDoStates.Count == 0 || owner.DoingStates.Count == 0 || owner.DoneStates.Count == 0)
+            if (owner.Unit.ToDoStates.Count == 0 || owner.Unit.DoingStates.Count == 0 || owner.Unit.DoneStates.Count == 0)
             {
                 return Task.FromResult(ConnectionValidationResult.Failure(
                     "missing_states",
@@ -172,7 +172,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv
             }
             catch (Exception ex)
             {
-                logger.LogInformation(ex, "Could not read CSV for {Name} - Validation failed", owner.Name);
+                logger.LogInformation(ex, "Could not read CSV for {Name} - Validation failed", owner.Unit.Name);
                 return Task.FromResult(ConnectionValidationResult.Failure(
                     "validation_failed",
                     "CSV validation failed due to an unexpected parsing error.",
@@ -185,32 +185,32 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv
         private static HashSet<string> KnownStatesOf(IWorkItemQueryOwner owner)
             => owner.AllStates.Where(state => !string.IsNullOrEmpty(state)).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        private static WorkItemBase? CreateWorkItemBaseForRow(CsvReader csv, IWorkItemQueryOwner owner, HashSet<string> knownStates)
+        private static WorkItemBase? CreateWorkItemBaseForRow(CsvReader csv, UnitOnItsConnection owner, HashSet<string> knownStates)
         {
-            var referenceId = FieldIn(csv, GetOptionByKey(owner.WorkTrackingSystemConnection, CsvWorkTrackingOptionNames.IdHeader)).Trim();
-            var name = FieldIn(csv, GetOptionByKey(owner.WorkTrackingSystemConnection, CsvWorkTrackingOptionNames.NameHeader)).Trim();
-            var state = FieldIn(csv, GetOptionByKey(owner.WorkTrackingSystemConnection, CsvWorkTrackingOptionNames.StateHeader)).Trim();
-            var type = FieldIn(csv, GetOptionByKey(owner.WorkTrackingSystemConnection, CsvWorkTrackingOptionNames.TypeHeader)).Trim();
-            var parentReferenceId = FieldIn(csv, GetOptionByKey(owner.WorkTrackingSystemConnection, CsvWorkTrackingOptionNames.ParentReferenceIdHeader))?.Trim() ?? string.Empty;
-            var url = FieldIn(csv, GetOptionByKey(owner.WorkTrackingSystemConnection, CsvWorkTrackingOptionNames.UrlHeader))?.Trim() ?? string.Empty;
+            var referenceId = FieldIn(csv, GetOptionByKey(owner.Connection, CsvWorkTrackingOptionNames.IdHeader)).Trim();
+            var name = FieldIn(csv, GetOptionByKey(owner.Connection, CsvWorkTrackingOptionNames.NameHeader)).Trim();
+            var state = FieldIn(csv, GetOptionByKey(owner.Connection, CsvWorkTrackingOptionNames.StateHeader)).Trim();
+            var type = FieldIn(csv, GetOptionByKey(owner.Connection, CsvWorkTrackingOptionNames.TypeHeader)).Trim();
+            var parentReferenceId = FieldIn(csv, GetOptionByKey(owner.Connection, CsvWorkTrackingOptionNames.ParentReferenceIdHeader))?.Trim() ?? string.Empty;
+            var url = FieldIn(csv, GetOptionByKey(owner.Connection, CsvWorkTrackingOptionNames.UrlHeader))?.Trim() ?? string.Empty;
 
-            var startedDate = ParseDateTime(csv, owner.WorkTrackingSystemConnection, CsvWorkTrackingOptionNames.StartedDateHeader);
-            var closedDate = ParseDateTime(csv, owner.WorkTrackingSystemConnection, CsvWorkTrackingOptionNames.ClosedDateHeader);
-            var createdDate = ParseDateTime(csv, owner.WorkTrackingSystemConnection, CsvWorkTrackingOptionNames.CreatedDateHeader);
+            var startedDate = ParseDateTime(csv, owner.Connection, CsvWorkTrackingOptionNames.StartedDateHeader);
+            var closedDate = ParseDateTime(csv, owner.Connection, CsvWorkTrackingOptionNames.ClosedDateHeader);
+            var createdDate = ParseDateTime(csv, owner.Connection, CsvWorkTrackingOptionNames.CreatedDateHeader);
 
-            var tagSeperator = GetTagSeparator(owner.WorkTrackingSystemConnection);
-            var tags = FieldIn(csv, GetOptionByKey(owner.WorkTrackingSystemConnection, CsvWorkTrackingOptionNames.TagsHeader))?.Split(tagSeperator).Select(x => x.Trim()) ?? [];
+            var tagSeperator = GetTagSeparator(owner.Connection);
+            var tags = FieldIn(csv, GetOptionByKey(owner.Connection, CsvWorkTrackingOptionNames.TagsHeader))?.Split(tagSeperator).Select(x => x.Trim()) ?? [];
 
-            var stateCategory = owner.MapStateToStateCategory(state);
+            var stateCategory = owner.Unit.MapStateToStateCategory(state);
 
             var order = $"{orderCounter++}";
 
-            if (!knownStates.Contains(state) || !owner.WorkItemTypes.IsItemInList(type))
+            if (!knownStates.Contains(state) || !owner.Unit.WorkItemTypes.IsItemInList(type))
             {
                 return null;
             }
 
-            var mappedState = owner.MapRawStateToMappedName(state);
+            var mappedState = owner.Unit.MapRawStateToMappedName(state);
 
             var workItemBase = new WorkItemBase
             {
@@ -227,7 +227,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv
                 Url = url,
                 Order = order,
                 SyncedTransitions = BuildStateEnteredTransitions(csv, owner, mappedState, stateCategory, startedDate, closedDate),
-                AdditionalFieldValues = AdditionalFieldValuesOf(csv, owner.WorkTrackingSystemConnection),
+                AdditionalFieldValues = AdditionalFieldValuesOf(csv, owner.Connection),
             };
 
             return workItemBase;
@@ -251,21 +251,21 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv
         }
 
         private static IReadOnlyList<WorkItemStateTransition> BuildStateEnteredTransitions(
-            CsvReader csv, IWorkItemQueryOwner owner, string mappedState, StateCategories stateCategory, DateTime? startedDate, DateTime? closedDate)
+            CsvReader csv, UnitOnItsConnection owner, string mappedState, StateCategories stateCategory, DateTime? startedDate, DateTime? closedDate)
         {
-            var stateEnteredDateColumn = GetStateEnteredDateColumn(owner.WorkTrackingSystemConnection);
+            var stateEnteredDateColumn = GetStateEnteredDateColumn(owner.Connection);
 
             if (string.IsNullOrWhiteSpace(stateEnteredDateColumn))
             {
                 return [];
             }
 
-            if (ShouldSynthesizeStateJourney(owner.WorkTrackingSystemConnection) && stateCategory == StateCategories.Done && startedDate.HasValue && closedDate.HasValue)
+            if (ShouldSynthesizeStateJourney(owner.Connection) && stateCategory == StateCategories.Done && startedDate.HasValue && closedDate.HasValue)
             {
-                return BuildInterpolatedDoneJourney(owner, startedDate.Value, closedDate.Value);
+                return BuildInterpolatedDoneJourney(owner.Unit, startedDate.Value, closedDate.Value);
             }
 
-            return BuildCurrentStateEnteredTransition(csv, owner.WorkTrackingSystemConnection, stateEnteredDateColumn, mappedState, stateCategory);
+            return BuildCurrentStateEnteredTransition(csv, owner.Connection, stateEnteredDateColumn, mappedState, stateCategory);
         }
 
         private static readonly Dictionary<string, int> DemoStateJourneyWeights =
@@ -282,7 +282,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv
             DemoStateJourneyWeights.TryGetValue(state, out var weight) ? weight : 1;
 
         private static IReadOnlyList<WorkItemStateTransition> BuildInterpolatedDoneJourney(
-            IWorkItemQueryOwner owner, DateTime startedDate, DateTime closedDate)
+            WorkTrackingSystemOptionsOwner owner, DateTime startedDate, DateTime closedDate)
         {
             var doingStates = owner.DisplayStatesFor(StateCategories.Doing);
 
@@ -332,7 +332,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv
             return bool.TryParse(optionValue, out var synthesize) && synthesize;
         }
 
-        private static string MappedDoneState(IWorkItemQueryOwner owner)
+        private static string MappedDoneState(WorkTrackingSystemOptionsOwner owner)
         {
             return owner.MapRawStateToMappedName(owner.DoneStates[0]);
         }
@@ -400,9 +400,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv
         private static string? FieldIn(CsvReader csv, string column)
             => csv.TryGetFieldIndex(column, out var index) && index < csv.FieldCount ? csv.GetString(index) : null;
 
-        private bool IsValidCsv(IWorkItemQueryOwner owner)
+        private bool IsValidCsv(UnitOnItsConnection owner)
         {
-            var csvContent = owner.DataRetrievalValue;
+            var csvContent = owner.Unit.DataRetrievalValue;
             if (string.IsNullOrEmpty(csvContent))
             {
                 return false;
@@ -411,7 +411,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv
             using var reader = new StringReader(csvContent);
             var headerRow = reader.ReadLine();
 
-            var delimiter = GetDelimiter(owner.WorkTrackingSystemConnection);
+            var delimiter = GetDelimiter(owner.Connection);
 
             if (!headerRow.Contains(delimiter))
             {
@@ -421,7 +421,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv
             using var csv = ReadCsv(owner);
             var header = csv.Headers;
 
-            var requiredColumns = GetRequiredColumns(owner.WorkTrackingSystemConnection);
+            var requiredColumns = GetRequiredColumns(owner.Connection);
             var missing = requiredColumns.Except(header, StringComparer.OrdinalIgnoreCase).ToArray();
 
             return missing.Length == 0;
@@ -434,9 +434,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv
         /// </summary>
         internal virtual TextReader ContentOf(IWorkItemQueryOwner owner) => new StringReader(owner.DataRetrievalValue);
 
-        private CsvReader ReadCsv(IWorkItemQueryOwner owner)
+        private CsvReader ReadCsv(UnitOnItsConnection owner)
         {
-            var csv = OpenReader(ContentOf(owner), GetDelimiter(owner.WorkTrackingSystemConnection));
+            var csv = OpenReader(ContentOf(owner.Unit), GetDelimiter(owner.Connection));
 
             csv.ReadHeader();
 
@@ -508,9 +508,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv
         /// nothing rather than throwing - so an older upload keeps working and simply waits on nothing. Nothing here has been saved yet, so every reference names Feature nought
         /// until the reconciler keys it to the row the Feature lands on.
         /// </summary>
-        private static List<FeatureDependencyReference> TheDependenciesOf(CsvReader csv, Portfolio portfolio)
+        private static List<FeatureDependencyReference> TheDependenciesOf(CsvReader csv, PortfolioOnItsConnection portfolio)
         {
-            var column = GetDependsOnColumn(portfolio.WorkTrackingSystemConnection);
+            var column = GetDependsOnColumn(portfolio.Connection);
 
             if (string.IsNullOrWhiteSpace(column))
             {

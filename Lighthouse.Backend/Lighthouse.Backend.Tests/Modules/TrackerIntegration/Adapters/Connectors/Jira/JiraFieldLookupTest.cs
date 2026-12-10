@@ -294,7 +294,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var requestedUrls = new List<string>();
             var connector = AConnectorRefusedTheFieldListWith(HttpStatusCode.BadGateway, requestedUrls);
 
-            var verdict = await connector.ValidateTeamSettings(JiraConnectorTestSetup.ATeamOnJiraCloud());
+            var verdict = await connector.ValidateTeamSettings(JiraConnectorTestSetup.ATeamOnJiraCloud().OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -309,7 +309,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var requestedUrls = new List<string>();
             var connector = AConnectorRefusedTheFieldListWith(HttpStatusCode.BadGateway, requestedUrls);
 
-            var verdict = await connector.ValidatePortfolioSettings(JiraConnectorTestSetup.APortfolioOnJiraCloud());
+            var verdict = await connector.ValidatePortfolioSettings(JiraConnectorTestSetup.APortfolioOnJiraCloud().OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -324,7 +324,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var team = JiraConnectorTestSetup.ATeamOnJiraCloud();
             var connector = JiraConnectorTestSetup.AConnectorOver(AHandlerServing(AFieldListOf(DataCenterFieldList)));
 
-            var workItems = await connector.GetWorkItemsForTeam(team, CancellationToken.None);
+            var workItems = await connector.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             Assert.That(workItems.Select(workItem => workItem.ReferenceId), Is.EquivalentTo(TheIssueOnThePage));
         }

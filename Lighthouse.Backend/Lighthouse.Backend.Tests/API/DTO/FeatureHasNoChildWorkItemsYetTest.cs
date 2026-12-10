@@ -79,7 +79,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
 
             var connector = new Mock<IWorkTrackingConnector>();
             connector.As<IFeatureSource>()
-                .Setup(source => source.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                .Setup(source => source.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([feature]);
             var teamRepository = new Mock<IRepository<Team>>();
             teamRepository.Setup(repository => repository.GetAll()).Returns(teams);
@@ -92,7 +92,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 .WithTeamRepository(teamRepository.Object)
                 .Build();
 
-            await service.UpdateFeaturesForPortfolio(portfolio);
+            await service.UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
 
             var refreshed = featureRepository.TheFeaturesAddedFor(portfolio.Id).Single();
             using (Assert.EnterMultipleScope())

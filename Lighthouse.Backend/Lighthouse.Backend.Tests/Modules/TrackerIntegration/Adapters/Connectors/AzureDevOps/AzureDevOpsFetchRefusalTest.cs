@@ -53,7 +53,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheOnlyItem);
             ado.RejectTheQuery = true;
 
-            Assert.That(async () => await subject.GetWorkItemsForTeam(team, CancellationToken.None),
+            Assert.That(async () => await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None),
                 Throws.TypeOf<VssServiceException>(),
                 "An expired token or a timeout is not the tracker saying the query matches nothing. Answering "
                 + "with no records hands removal an empty query, which deletes every Work Item the team has.");
@@ -65,7 +65,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheOnlyItem);
             ado.RejectTheFieldLookup = true;
 
-            Assert.That(async () => await subject.GetWorkItemsForTeam(team, CancellationToken.None),
+            Assert.That(async () => await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None),
                 Throws.TypeOf<AzureDevOpsReadException>(),
                 "The field lookup runs after the query already succeeded and before any payload is read, so "
                 + "its failure is invisible to anything watching the query - and empties the team just the same.");
@@ -77,7 +77,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheOnlyItem);
             ado.AnswerTheQueryWithoutAResultSet = true;
 
-            Assert.That(async () => await subject.GetWorkItemsForTeam(team, CancellationToken.None),
+            Assert.That(async () => await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None),
                 Throws.TypeOf<InvalidOperationException>(),
                 "No result set is not the same answer as an empty one, and the difference between them is "
                 + "every record the team has.");
@@ -89,7 +89,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheOnlyItem);
             ado.RejectPayloadReads = true;
 
-            Assert.That(async () => await subject.GetWorkItemsForTeam(team, CancellationToken.None),
+            Assert.That(async () => await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None),
                 Throws.TypeOf<VssServiceException>(),
                 "Azure DevOps fails a whole batch over one id deleted since the query ran. Reading that as an "
                 + "empty query deletes the other one hundred and ninety-nine records in the batch too.");
@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheOnlyItem);
             ado.RejectTheFieldLookup = true;
 
-            Assert.That(async () => await subject.GetWorkItemsForTeam(team, [$"{TheOnlyItem}"], CancellationToken.None),
+            Assert.That(async () => await subject.GetWorkItemsForTeam(team.OnItsConnection(), [$"{TheOnlyItem}"], CancellationToken.None),
                 Throws.TypeOf<AzureDevOpsReadException>(),
                 "The keyed fetch is where the cheap refresh sends its traffic. A failure it answers with no "
                 + "records reports the moved items as gone.");
@@ -120,7 +120,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             ado.RejectTheFieldLookup = true;
 
             var refusal = await Assert.ThrowsAsync<AzureDevOpsReadException>(
-                async () => await subject.GetWorkItemsForTeam(team, [$"{TheOnlyItem}"], CancellationToken.None));
+                async () => await subject.GetWorkItemsForTeam(team.OnItsConnection(), [$"{TheOnlyItem}"], CancellationToken.None));
 
             using (Assert.EnterMultipleScope())
             {
@@ -136,7 +136,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, portfolio, ado) = AnAzureDevOpsPortfolioThatHolds(TheOnlyItem);
             ado.RejectTheQuery = true;
 
-            Assert.That(async () => await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None),
+            Assert.That(async () => await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None),
                 Throws.TypeOf<VssServiceException>(),
                 "On the portfolio half an empty answer strips every Feature's portfolio claim, and the "
                 + "orphaned-Feature cleanup then deletes outright whatever no portfolio still claims.");
@@ -148,7 +148,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, portfolio, ado) = AnAzureDevOpsPortfolioThatHolds(TheOnlyItem);
             ado.RejectTheQuery = true;
 
-            Assert.That(async () => await subject.GetParentFeaturesDetails(portfolio, [$"{TheOnlyItem}"], CancellationToken.None),
+            Assert.That(async () => await subject.GetParentFeaturesDetails(portfolio.OnItsConnection(), [$"{TheOnlyItem}"], CancellationToken.None),
                 Throws.TypeOf<VssServiceException>(),
                 "Parent Features are fetched by the same swallowing path, and a parent that comes back empty "
                 + "is one every child Feature stops being able to name.");
@@ -159,7 +159,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, team, _) = AnAzureDevOpsThatHolds();
 
-            var workItems = await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             Assert.That(workItems, Is.Empty,
                 "The distinction is the whole point. A team whose query really matches nothing has to keep "
@@ -172,7 +172,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheOnlyItem);
             ado.RejectTheQuery = true;
 
-            var result = await subject.ValidateTeamSettings(team);
+            var result = await subject.ValidateTeamSettings(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -189,7 +189,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, portfolio, ado) = AnAzureDevOpsPortfolioThatHolds(TheOnlyItem);
             ado.RejectTheQuery = true;
 
-            var result = await subject.ValidatePortfolioSettings(portfolio);
+            var result = await subject.ValidatePortfolioSettings(portfolio.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -332,7 +332,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, portfolio, ado) = AnAzureDevOpsPortfolioThatHolds(TheOnlyItem);
             ado.RejectTheFieldLookup = true;
 
-            var result = await subject.ValidatePortfolioSettings(portfolio);
+            var result = await subject.ValidatePortfolioSettings(portfolio.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -353,7 +353,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 AField(TheReferenceTheConfigurationNames, "Custom.SomethingElse"),
             ]);
 
-            await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             Assert.That(ado.FieldsOfTheItemRead, Does.Contain(TheReferenceTheConfigurationNames),
                 "A field created through the REST API may be displayed under a name that is another field's "
@@ -368,7 +368,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             AskFor(TheNameTheFieldIsDisplayedUnder, team.WorkTrackingSystemConnection);
             ado.FieldsTheOrganisationHolds.Add(AField(TheNameTheFieldIsDisplayedUnder, TheReferenceTheConfigurationNames));
 
-            await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             Assert.That(ado.FieldsOfTheItemRead, Does.Contain(TheReferenceTheConfigurationNames),
                 "Azure DevOps shows a field under its display name and identifies it by its reference name, so "
@@ -383,7 +383,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             AskFor(TheReferenceTheConfigurationNames, team.WorkTrackingSystemConnection);
             ado.FieldsTheOrganisationHolds.Add(AFieldTheOrganisationDoesHold());
 
-            await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             Assert.That(ado.Log.Warnings, Has.Some.Contains(TheReferenceTheConfigurationNames),
                 TheWarningIsWorthKeepingBecause);
@@ -401,7 +401,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             AskFor(TheReferenceTheConfigurationNames, team.WorkTrackingSystemConnection);
             ado.FieldsTheOrganisationHolds.Add(AField(TheNameTheFieldIsDisplayedUnder, TheReferenceTheConfigurationNames));
 
-            await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             Assert.That(ado.Log.Warnings, Has.None.Contains(TheReferenceTheConfigurationNames),
                 "The organisation defines this field and the configuration asks for it by its reference, so "
@@ -419,7 +419,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             AskFor(TheReferenceTheConfigurationNames, team.WorkTrackingSystemConnection);
             ado.FieldsTheOrganisationHolds.Add(AFieldTheOrganisationDoesHold());
 
-            var workItems = await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             Assert.That(workItems.Select(workItem => workItem.ReferenceId), Does.Contain($"{TheOnlyItem}"),
                 "A stale field reference in a saved configuration is an ordinary mistake. Refusing the refresh "

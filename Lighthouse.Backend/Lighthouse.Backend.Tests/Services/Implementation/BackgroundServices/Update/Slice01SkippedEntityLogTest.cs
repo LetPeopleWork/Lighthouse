@@ -52,7 +52,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             appSettingServiceMock = new Mock<IAppSettingService>();
             licenseServiceMock = new Mock<ILicenseService>();
             teamDataServiceMock = new Mock<ITeamDataService>();
-            teamDataServiceMock.Setup(x => x.UpdateTeamData(It.IsAny<Team>())).ReturnsAsync(SyncOutcome.None);
+            teamDataServiceMock.Setup(x => x.UpdateTeamData(It.IsAny<TeamOnItsConnection>())).ReturnsAsync(SyncOutcome.None);
             writeBackTriggerServiceMock = new Mock<IWriteBackTriggerService>();
             refreshLogServiceMock = new Mock<IRefreshLogService>();
             loggerMock = new Mock<ILogger<TeamUpdater>>();
@@ -150,7 +150,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
         // --- Then ---
 
         private void ThenTheTeamWasNotRefreshed()
-            => teamDataServiceMock.Verify(x => x.UpdateTeamData(It.IsAny<Team>()), Times.Never);
+            => teamDataServiceMock.Verify(x => x.UpdateTeamData(It.IsAny<TeamOnItsConnection>()), Times.Never);
 
         private void ThenNothingAboutThatTeamReachedTheOperator()
         {

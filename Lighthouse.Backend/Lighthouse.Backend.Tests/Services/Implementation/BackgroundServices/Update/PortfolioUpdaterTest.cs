@@ -103,7 +103,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             forecastServiceMock = new Mock<IForecastService>();
             workItemServiceMock = new Mock<IWorkItemService>();
             workItemServiceMock
-                .Setup(x => x.UpdateFeaturesForPortfolio(It.IsAny<Portfolio>()))
+                .Setup(x => x.UpdateFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>()))
                 .ReturnsAsync(SyncOutcome.None);
             domainEventDispatcherMock = new Mock<IDomainEventDispatcher>();
             domainEventDispatcherMock
@@ -171,7 +171,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var subject = CreateSubject();
             subject.TriggerUpdate(project.Id);
 
-            workItemServiceMock.Verify(x => x.UpdateFeaturesForPortfolio(project));
+            workItemServiceMock.Verify(x => x.UpdateFeaturesForPortfolio(project.OnItsConnection()));
         }
 
         [Test]
@@ -294,7 +294,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
             await subject.StartAsync(CancellationToken.None);
 
-            workItemServiceMock.Verify(x => x.UpdateFeaturesForPortfolio(project), Times.Never);
+            workItemServiceMock.Verify(x => x.UpdateFeaturesForPortfolio(project.OnItsConnection()), Times.Never);
         }
 
         [Test]
@@ -310,7 +310,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
             await subject.StartAsync(CancellationToken.None);
 
-            await WaitUntilVerified(() => workItemServiceMock.Verify(x => x.UpdateFeaturesForPortfolio(project), Times.Once));
+            await WaitUntilVerified(() => workItemServiceMock.Verify(x => x.UpdateFeaturesForPortfolio(project.OnItsConnection()), Times.Once));
         }
 
         [Test]
@@ -367,7 +367,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
             var whatHappenedInWhatOrder = new List<string>();
             workItemServiceMock
-                .Setup(x => x.UpdateFeaturesForPortfolio(It.IsAny<Portfolio>()))
+                .Setup(x => x.UpdateFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>()))
                 .Callback(() => whatHappenedInWhatOrder.Add("fetched"))
                 .ReturnsAsync(SyncOutcome.None);
             deliverySourceSyncServiceMock
@@ -456,7 +456,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             SetupProjects(project);
 
             workItemServiceMock
-                .Setup(s => s.UpdateFeaturesForPortfolio(It.IsAny<Portfolio>()))
+                .Setup(s => s.UpdateFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>()))
                 .ThrowsAsync(new InvalidOperationException("boom"));
 
             var subject = CreateSubject();
@@ -493,7 +493,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             SetupProjects(project);
 
             workItemServiceMock
-                .Setup(x => x.UpdateFeaturesForPortfolio(project))
+                .Setup(x => x.UpdateFeaturesForPortfolio(project.OnItsConnection()))
                 .ThrowsAsync(new OperationCanceledException());
 
             CreateSubject().TriggerUpdate(project.Id);
@@ -597,7 +597,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
                 .Select(i => i.Arguments[2]?.ToString());
             using (Assert.EnterMultipleScope())
             {
-                workItemServiceMock.Verify(x => x.UpdateFeaturesForPortfolio(It.IsAny<Portfolio>()), Times.Never);
+                workItemServiceMock.Verify(x => x.UpdateFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>()), Times.Never);
                 Assert.That(recordedRefresh, Is.Null);
                 Assert.That(errors, Is.EqualTo(new[] { $"Skipped Refreshing project {project.Id} because the no Premium License was found and there are already 2 projects" }));
             }
@@ -635,7 +635,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var project = CreateProject(Now.AddDays(-1));
             AddFeatures(project, 101);
             SetupProjects(project);
-            workItemServiceMock.Setup(x => x.UpdateFeaturesForPortfolio(project)).ThrowsAsync(CreateRefusal());
+            workItemServiceMock.Setup(x => x.UpdateFeaturesForPortfolio(project.OnItsConnection())).ThrowsAsync(CreateRefusal());
 
             CreateSubject().TriggerUpdate(project.Id);
 
@@ -757,7 +757,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
                 RefreshFindingKind.NamedLinkPointsBothWays, RefreshFindingSetting.DependencyField, "Dependency", BothDependencyPhrases);
 
             workItemServiceMock
-                .Setup(x => x.UpdateFeaturesForPortfolio(project))
+                .Setup(x => x.UpdateFeaturesForPortfolio(project.OnItsConnection()))
                 .ReturnsAsync(SyncOutcome.FullSync(2) with { Findings = [finding] });
 
             CreateSubject().TriggerUpdate(project.Id);
@@ -773,7 +773,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             SetupProjects(project);
 
             workItemServiceMock
-                .Setup(x => x.UpdateFeaturesForPortfolio(project))
+                .Setup(x => x.UpdateFeaturesForPortfolio(project.OnItsConnection()))
                 .ReturnsAsync(SyncOutcome.DeltaSync(10, 2));
 
             CreateSubject().TriggerUpdate(project.Id);
@@ -792,7 +792,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
                 RefreshFindingKind.NamedLinkPointsBothWays, RefreshFindingSetting.DependencyField, "Dependency", BothDependencyPhrases);
 
             workItemServiceMock
-                .Setup(x => x.UpdateFeaturesForPortfolio(project))
+                .Setup(x => x.UpdateFeaturesForPortfolio(project.OnItsConnection()))
                 .ReturnsAsync(SyncOutcome.FullSync(2) with { Findings = [finding] });
             deliverySourceSyncServiceMock
                 .Setup(x => x.ResyncSourceBoundDeliveries(It.IsAny<Portfolio>(), It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<RecordableDeliveries>()))
@@ -816,7 +816,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             SetupProjects(project);
 
             workItemServiceMock
-                .Setup(x => x.UpdateFeaturesForPortfolio(project))
+                .Setup(x => x.UpdateFeaturesForPortfolio(project.OnItsConnection()))
                 .ReturnsAsync(SyncOutcome.FullSync(2));
 
             CreateSubject().TriggerUpdate(project.Id);
@@ -951,7 +951,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             team.UpdateTime = Now.AddDays(-1);
             teamRepoMock.Setup(x => x.GetAll()).Returns([team]);
             teamRepoMock.Setup(x => x.GetById(team.Id)).Returns(team);
-            teamDataServiceMock.Setup(x => x.UpdateTeamData(team)).ThrowsAsync(CreateReadFailure());
+            teamDataServiceMock.Setup(x => x.UpdateTeamData(team.OnItsConnection())).ThrowsAsync(CreateReadFailure());
 
             CreateSubject().TriggerUpdate(project.Id);
             CreateTeamSubject().TriggerUpdate(team.Id);
@@ -965,7 +965,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var project = CreateProject(Now.AddDays(-1));
             SetupProjects(project);
             workItemServiceMock
-                .Setup(x => x.UpdateFeaturesForPortfolio(project))
+                .Setup(x => x.UpdateFeaturesForPortfolio(project.OnItsConnection()))
                 .ThrowsAsync(JiraReadException.IssueTypeListRefused(
                     JiraReadException.ReadFor.PortfolioRefresh,
                     System.Net.HttpStatusCode.Forbidden, "{}"));
@@ -988,7 +988,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var project = CreateProject(Now.AddDays(-1));
             SetupProjects(project);
             workItemServiceMock
-                .Setup(x => x.UpdateFeaturesForPortfolio(project))
+                .Setup(x => x.UpdateFeaturesForPortfolio(project.OnItsConnection()))
                 .ThrowsAsync(JiraReadException.StatusListRefused(JiraReadException.ReadFor.PortfolioRefresh, System.Net.HttpStatusCode.ServiceUnavailable, "{}"));
 
             CreateSubject().TriggerUpdate(project.Id);
@@ -1010,7 +1010,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var project = CreateProject(Now.AddDays(-1));
             SetupProjects(project);
             workItemServiceMock
-                .Setup(x => x.UpdateFeaturesForPortfolio(project))
+                .Setup(x => x.UpdateFeaturesForPortfolio(project.OnItsConnection()))
                 .ThrowsAsync(statusId
                     ? JiraReadException.StatusIdNotInList(JiraReadException.ReadFor.PortfolioRefresh, "777")
                     : JiraReadException.IssueTypeIdNotInList(JiraReadException.ReadFor.PortfolioRefresh, "99999"));
@@ -1030,7 +1030,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             SetupProjects(project);
 
             workItemServiceMock
-                .Setup(x => x.UpdateFeaturesForPortfolio(project))
+                .Setup(x => x.UpdateFeaturesForPortfolio(project.OnItsConnection()))
                 .ThrowsAsync(CreateReadFailure());
 
             return project;
@@ -1063,7 +1063,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             SetupProjects(project);
 
             workItemServiceMock
-                .Setup(x => x.UpdateFeaturesForPortfolio(project))
+                .Setup(x => x.UpdateFeaturesForPortfolio(project.OnItsConnection()))
                 .ThrowsAsync(refusal);
 
             return project;
@@ -1078,7 +1078,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             teamRepoMock.Setup(x => x.GetById(team.Id)).Returns(team);
 
             teamDataServiceMock
-                .Setup(x => x.UpdateTeamData(team))
+                .Setup(x => x.UpdateTeamData(team.OnItsConnection()))
                 .ThrowsAsync(CreateRefusal());
 
             return team;
@@ -1096,7 +1096,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             SetupProjects(project);
 
             workItemServiceMock
-                .Setup(x => x.UpdateFeaturesForPortfolio(project))
+                .Setup(x => x.UpdateFeaturesForPortfolio(project.OnItsConnection()))
                 .ThrowsAsync(CreateUnreadableSecretException());
 
             return project;
@@ -1112,7 +1112,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             teamRepoMock.Setup(x => x.GetById(team.Id)).Returns(team);
 
             teamDataServiceMock
-                .Setup(x => x.UpdateTeamData(team))
+                .Setup(x => x.UpdateTeamData(team.OnItsConnection()))
                 .ThrowsAsync(CreateUnreadableSecretException());
 
             return team;

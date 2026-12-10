@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var team = ADemoTeamWithAReviewGroup();
 
-            var workItems = (await CreateSubject().GetWorkItemsForTeam(team, CancellationToken.None)).ToList();
+            var workItems = (await CreateSubject().GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
 
             var transitions = workItems.Single(w => w.ReferenceId == "DONE-1").SyncedTransitions;
             using (Assert.EnterMultipleScope())
@@ -36,7 +36,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var team = ADemoTeamWithAReviewGroup();
             team.DoingStates = ["Code Review", "Testing", "In Progress"];
 
-            var workItems = (await CreateSubject().GetWorkItemsForTeam(team, CancellationToken.None)).ToList();
+            var workItems = (await CreateSubject().GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
 
             var transitions = workItems.Single(w => w.ReferenceId == "DONE-1").SyncedTransitions;
             using (Assert.EnterMultipleScope())

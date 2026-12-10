@@ -42,19 +42,19 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
         /// returned, so answering a failed fetch with no records deletes every Work Item the team has - and
         /// their blocked spells, which no tracker can rebuild, do not come back with them.
         /// </summary>
-        public async Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(Team team, CancellationToken cancellationToken)
+        public async Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(TeamOnItsConnection team, CancellationToken cancellationToken)
         {
-            logger.LogInformation("Getting Work Items for Team {TeamName}", team.Name);
+            logger.LogInformation("Getting Work Items for Team {TeamName}", team.Team.Name);
 
-            var teamName = team.DataRetrievalValue;
+            var teamName = team.Team.DataRetrievalValue;
 
             if (string.IsNullOrEmpty(teamName))
             {
-                logger.LogWarning("Team {TeamName} has no Linear team identity configured", team.Name);
+                logger.LogWarning("Team {TeamName} has no Linear team identity configured", team.Team.Name);
                 return [];
             }
 
-            var teamId = await ResolveTeamIdByName(team.WorkTrackingSystemConnection, teamName, cancellationToken);
+            var teamId = await ResolveTeamIdByName(team.Connection, teamName, cancellationToken);
 
             if (string.IsNullOrEmpty(teamId))
             {
@@ -63,12 +63,12 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
             }
 
             var workItems = new List<WorkItem>();
-            var allTeamIssues = await GetAllIssuesForTeam(team.WorkTrackingSystemConnection, teamId, cancellationToken);
-            var issues = FilterIssuesForStates(team, allTeamIssues);
+            var allTeamIssues = await GetAllIssuesForTeam(team.Connection, teamId, cancellationToken);
+            var issues = FilterIssuesForStates(team.Team, allTeamIssues);
 
             if (issues.Count == 0)
             {
-                logger.LogInformation("No issues found for team {TeamName}", team.Name);
+                logger.LogInformation("No issues found for team {TeamName}", team.Team.Name);
                 return workItems;
             }
 
@@ -78,8 +78,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
             foreach (var issue in issues)
             {
                 var projectId = ResolveProjectIdForIssue(issue, allTeamIssues);
-                var workItemBase = CreateWorkItemFromIssue(issue, team, projectId);
-                workItems.Add(new WorkItem(workItemBase, team));
+                var workItemBase = CreateWorkItemFromIssue(issue, team.Team, projectId);
+                workItems.Add(new WorkItem(workItemBase, team.Team));
 
                 if (!string.IsNullOrEmpty(projectId))
                 {
@@ -94,7 +94,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
 
             logger.LogInformation(
                 "Hierarchy summary for team {TeamName}: {Total} issues scanned, {Linked} linked to projects, {Unlinked} without project reference",
-                team.Name, workItems.Count, issuesLinkedToProject, issuesWithoutProject);
+                team.Team.Name, workItems.Count, issuesLinkedToProject, issuesWithoutProject);
 
             return workItems;
         }
@@ -104,20 +104,20 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
         /// from what this answers with, and a Feature no portfolio claims is deleted outright by the
         /// orphaned-Feature cleanup.
         /// </summary>
-        public async Task<List<Feature>> GetFeaturesForPortfolio(Portfolio portfolio, CancellationToken cancellationToken)
+        public async Task<List<Feature>> GetFeaturesForPortfolio(PortfolioOnItsConnection portfolio, CancellationToken cancellationToken)
         {
-            logger.LogInformation("Getting Features for Project {ProjectName} - retrieving all Linear projects as features", portfolio.Name);
+            logger.LogInformation("Getting Features for Project {ProjectName} - retrieving all Linear projects as features", portfolio.Portfolio.Name);
 
             var features = new List<Feature>();
-            var projects = await GetAllProjects(portfolio.WorkTrackingSystemConnection, cancellationToken);
+            var projects = await GetAllProjects(portfolio.Connection, cancellationToken);
 
             if (projects.Count == 0)
             {
-                logger.LogInformation("No projects found in workspace for portfolio {ProjectName}", portfolio.Name);
+                logger.LogInformation("No projects found in workspace for portfolio {ProjectName}", portfolio.Portfolio.Name);
                 return features;
             }
 
-            var states = portfolio.AllStates.ToList();
+            var states = portfolio.Portfolio.AllStates.ToList();
             var featuresWithInitiative = 0;
 
             foreach (var linearProject in projects)
@@ -129,7 +129,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
                     continue;
                 }
 
-                var feature = CreateFeatureFromProject(linearProject, portfolio);
+                var feature = CreateFeatureFromProject(linearProject, portfolio.Portfolio);
                 features.Add(feature);
 
                 if (!string.IsNullOrEmpty(feature.ParentReferenceId))
@@ -140,14 +140,14 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
 
             logger.LogInformation(
                 "Created {Count} features from Linear projects for portfolio {ProjectName} ({WithInitiative} linked to initiatives)",
-                features.Count, portfolio.Name, featuresWithInitiative);
+                features.Count, portfolio.Portfolio.Name, featuresWithInitiative);
 
             return features;
         }
 
-        public async Task<List<Feature>> GetParentFeaturesDetails(Portfolio portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken)
+        public async Task<List<Feature>> GetParentFeaturesDetails(PortfolioOnItsConnection portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken)
         {
-            logger.LogInformation("Getting Parent Features (initiatives) for Linear portfolio {ProjectName}", portfolio.Name);
+            logger.LogInformation("Getting Parent Features (initiatives) for Linear portfolio {ProjectName}", portfolio.Portfolio.Name);
 
             var parentFeatures = new List<Feature>();
             var parentIdList = parentFeatureIds.ToList();
@@ -160,7 +160,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
 
                 try
                 {
-                    var initiative = await GetInitiativeById(portfolio.WorkTrackingSystemConnection, parentFeatureId, cancellationToken);
+                    var initiative = await GetInitiativeById(portfolio.Connection, parentFeatureId, cancellationToken);
 
                     if (initiative != null)
                     {
@@ -169,7 +169,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
                             ReferenceId = initiative.Id,
                             Name = initiative.Name,
                             Type = InitiativeTypeIdentifier,
-                            State = portfolio.MapRawStateToMappedName(initiative.Status ?? UnknownStateIdentifier),
+                            State = portfolio.Portfolio.MapRawStateToMappedName(initiative.Status ?? UnknownStateIdentifier),
                             StateCategory = StateCategories.Unknown,
                             Url = initiative.Url ?? string.Empty,
                             ParentReferenceId = string.Empty,
@@ -184,7 +184,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
                     }
                     else
                     {
-                        logger.LogDebug("Initiative {InitiativeId} not found or inaccessible for portfolio {ProjectName}", parentFeatureId, portfolio.Name);
+                        logger.LogDebug("Initiative {InitiativeId} not found or inaccessible for portfolio {ProjectName}", parentFeatureId, portfolio.Portfolio.Name);
                         initiativesFailed++;
                     }
                 }
@@ -196,14 +196,14 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
                 }
                 catch (Exception ex)
                 {
-                    logger.LogDebug(ex, "Failed to fetch initiative {InitiativeId} for portfolio {ProjectName}", parentFeatureId, portfolio.Name);
+                    logger.LogDebug(ex, "Failed to fetch initiative {InitiativeId} for portfolio {ProjectName}", parentFeatureId, portfolio.Portfolio.Name);
                     initiativesFailed++;
                 }
             }
 
             logger.LogInformation(
                 "Initiative hydration for portfolio {ProjectName}: {Total} requested, {Hydrated} resolved, {Failed} failed",
-                portfolio.Name, parentIdList.Count, initiativesHydrated, initiativesFailed);
+                portfolio.Portfolio.Name, parentIdList.Count, initiativesHydrated, initiativesFailed);
 
             return parentFeatures;
         }
@@ -234,16 +234,16 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
             }
         }
 
-        public async Task<ConnectionValidationResult> ValidatePortfolioSettings(Portfolio portfolio)
+        public async Task<ConnectionValidationResult> ValidatePortfolioSettings(PortfolioOnItsConnection portfolio)
         {
             try
             {
-                logger.LogInformation("Validating Portfolio Settings for Project {ProjectName} - checking workspace projects", portfolio.Name);
+                logger.LogInformation("Validating Portfolio Settings for Project {ProjectName} - checking workspace projects", portfolio.Portfolio.Name);
 
-                var projects = await GetAllProjects(portfolio.WorkTrackingSystemConnection, CancellationToken.None);
+                var projects = await GetAllProjects(portfolio.Connection, CancellationToken.None);
 
                 logger.LogInformation("Found {TotalProjects} projects in workspace for portfolio {ProjectName}",
-                    projects.Count, portfolio.Name);
+                    projects.Count, portfolio.Portfolio.Name);
 
                 if (projects.Count == 0)
                 {
@@ -257,7 +257,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Error during Validation of Project Settings for Project {ProjectName}", portfolio.Name);
+                logger.LogError(ex, "Error during Validation of Project Settings for Project {ProjectName}", portfolio.Portfolio.Name);
                 return ConnectionValidationResult.Failure(
                     "validation_failed",
                     "Portfolio validation failed due to an unexpected error.",
@@ -265,15 +265,15 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
             }
         }
 
-        public async Task<ConnectionValidationResult> ValidateTeamSettings(Team team)
+        public async Task<ConnectionValidationResult> ValidateTeamSettings(TeamOnItsConnection team)
         {
             try
             {
-                var teamName = team.DataRetrievalValue;
+                var teamName = team.Team.DataRetrievalValue;
 
                 if (string.IsNullOrEmpty(teamName))
                 {
-                    logger.LogWarning("Team {TeamName} has no Linear team identity configured. Please select a team via the wizard.", team.Name);
+                    logger.LogWarning("Team {TeamName} has no Linear team identity configured. Please select a team via the wizard.", team.Team.Name);
                     return ConnectionValidationResult.Failure(
                         "missing_team_name",
                         "No Linear team was selected for this configuration.",
@@ -281,7 +281,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
                         "DataRetrievalValue");
                 }
 
-                var teamId = await ResolveTeamIdByName(team.WorkTrackingSystemConnection, teamName, CancellationToken.None);
+                var teamId = await ResolveTeamIdByName(team.Connection, teamName, CancellationToken.None);
 
                 if (string.IsNullOrEmpty(teamId))
                 {
@@ -293,12 +293,12 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
                         "DataRetrievalValue");
                 }
 
-                logger.LogInformation("Validating Team Settings for Team {TeamName} with resolved team identity {TeamId}", team.Name, teamId);
+                logger.LogInformation("Validating Team Settings for Team {TeamName} with resolved team identity {TeamId}", team.Team.Name, teamId);
 
-                var issues = await GetAllIssuesForTeam(team.WorkTrackingSystemConnection, teamId, CancellationToken.None);
-                var filteredIssues = FilterIssuesForStates(team, issues);
+                var issues = await GetAllIssuesForTeam(team.Connection, teamId, CancellationToken.None);
+                var filteredIssues = FilterIssuesForStates(team.Team, issues);
 
-                logger.LogInformation("Found a total of {NumberOfWorkItems} Work Items for team {TeamName}", filteredIssues.Count, team.Name);
+                logger.LogInformation("Found a total of {NumberOfWorkItems} Work Items for team {TeamName}", filteredIssues.Count, team.Team.Name);
 
                 if (filteredIssues.Count == 0)
                 {
@@ -312,7 +312,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Error during Validation of Team Settings for Team {TeamName}. The configured team name may be invalid — please reconfigure via the team wizard.", team.Name);
+                logger.LogError(ex, "Error during Validation of Team Settings for Team {TeamName}. The configured team name may be invalid — please reconfigure via the team wizard.", team.Team.Name);
                 return ConnectionValidationResult.Failure(
                     "validation_failed",
                     "Team validation failed due to an unexpected error.",

@@ -30,7 +30,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var portfolio = JiraConnectorTestSetup.APortfolioOnJiraCloud();
 
             await Assert.ThrowsAsync<JiraQueryRejectedException>(
-                () => subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None));
+                () => subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None));
 
             var warning = ReadWarning(loggerMock);
             using (Assert.EnterMultipleScope())

@@ -58,7 +58,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             await alreadyCancelled.CancelAsync();
 
             Assert.That(
-                async () => await connector.GetWorkItemsForTeam(ATeam(), alreadyCancelled.Token),
+                async () => await connector.GetWorkItemsForTeam(ATeam().OnItsConnection(), alreadyCancelled.Token),
                 Throws.InstanceOf<OperationCanceledException>());
 
             Assert.That(searches, Is.Zero,
@@ -83,7 +83,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             });
 
             Assert.That(
-                async () => await connector.GetWorkItemsForTeam(ATeam(), stopAfterTheThirdPage.Token),
+                async () => await connector.GetWorkItemsForTeam(ATeam().OnItsConnection(), stopAfterTheThirdPage.Token),
                 Throws.InstanceOf<OperationCanceledException>());
 
             Assert.That(searches, Is.EqualTo(3),
@@ -108,7 +108,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             });
 
             Assert.That(
-                async () => await connector.GetWorkItemsForTeam(ATeam(), stopAfterTheThirdChangelog.Token),
+                async () => await connector.GetWorkItemsForTeam(ATeam().OnItsConnection(), stopAfterTheThirdChangelog.Token),
                 Throws.InstanceOf<OperationCanceledException>());
 
             Assert.That(changelogReads, Is.EqualTo(3),

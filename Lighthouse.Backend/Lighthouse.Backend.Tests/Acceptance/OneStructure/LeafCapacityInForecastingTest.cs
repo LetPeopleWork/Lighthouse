@@ -274,7 +274,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             using var scope = installation.NewScope();
             var team = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(Payments)!;
-            await scope.ServiceProvider.GetRequiredService<ITeamDataService>().UpdateTeamData(team);
+            await scope.ServiceProvider.GetRequiredService<ITeamDataService>().UpdateTeamData(team.OnItsConnection());
         }
 
         private static async Task GivenAnUpgradedInstallationWherePaymentsTakesOn(ServicePortHarness installation, int featuresAtOnce)
@@ -297,7 +297,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             using var scope = installation.NewScope();
             var portfolios = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
-            await scope.ServiceProvider.GetRequiredService<IWorkItemService>().UpdateFeaturesForPortfolio(portfolios.GetAll().Single(portfolio => portfolio.Name == Checkout));
+            await scope.ServiceProvider.GetRequiredService<IWorkItemService>().UpdateFeaturesForPortfolio(portfolios.GetAll().Single(portfolio => portfolio.Name == Checkout).OnItsConnection());
             await portfolios.Save();
         }
 

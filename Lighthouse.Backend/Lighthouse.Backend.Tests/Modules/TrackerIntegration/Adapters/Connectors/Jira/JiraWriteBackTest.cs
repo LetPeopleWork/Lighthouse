@@ -539,7 +539,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             // single immediate read, which can miss the write.
             for (var attempt = 0; attempt < ReadBackMaxAttempts; attempt++)
             {
-                var features = await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+                var features = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
                 var value = features.SingleOrDefault(f => f.ReferenceId == issueKey)
                     ?.AdditionalFieldValues.GetValueOrDefault(fieldDefId);
                 if (!string.IsNullOrEmpty(value))
@@ -591,7 +591,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             // poll the read-back instead.
             for (var attempt = 0; attempt < ReadBackMaxAttempts; attempt++)
             {
-                var workItems = await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+                var workItems = await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
                 var value = workItems.SingleOrDefault(wi => wi.ReferenceId == issueKey)
                     ?.AdditionalFieldValues.GetValueOrDefault(fieldDefId);
                 if (!string.IsNullOrEmpty(value))

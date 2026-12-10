@@ -167,7 +167,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 var teamRepository = new Mock<IRepository<Team>>();
                 teamRepository.Setup(repository => repository.GetAll()).Returns(() => teams);
                 connector.As<IFeatureSource>()
-                    .Setup(source => source.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
+                    .Setup(source => source.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                     .ReturnsAsync([feature!]);
 
                 featureRepository.HoldsWhatTheRefreshAdds();
@@ -180,7 +180,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     .WithDefaultSizeGuessStore(new SizeGuessFromTheColumns(_ => portfolio))
                     .Build();
 
-                await service.UpdateFeaturesForPortfolio(portfolio);
+                await service.UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
             }
 
             public void TheFeatureCarriesItsRealChildWorkItems(int childWorkItems)
@@ -229,7 +229,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             {
                 var ocean = new Portfolio { Id = 100, Name = "Ocean" };
                 ocean.WorkItemTypes.Add("Feature");
-                ocean.StoredOn = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.Jira };
+                ocean.StoredOn = new WorkTrackingSystemConnection { Id = 1, WorkTrackingSystem = WorkTrackingSystems.Jira };
                 ocean.UpdateTime = TheDayOfTheRefresh;
                 return ocean;
             }

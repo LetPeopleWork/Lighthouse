@@ -81,7 +81,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                 }
 
                 var teamDataService = serviceProvider.GetRequiredService<ITeamDataService>();
-                outcome = await teamDataService.UpdateTeamData(team);
+                outcome = await teamDataService.UpdateTeamData(new TeamOnItsConnection(team, team.WorkTrackingSystemConnection));
 
                 var writeBackTriggerService = serviceProvider.GetRequiredService<IWriteBackTriggerService>();
                 serviceProvider.GetRequiredService<IWriteBackCollector>().Stage(

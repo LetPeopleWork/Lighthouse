@@ -6,17 +6,16 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
 {
     /// <summary>
-    /// The fingerprint every Team and Portfolio has already stored, written out for one Team, one
-    /// Portfolio, and that Portfolio read without its connection, with every input spelled out. The
+    /// The fingerprint every Team and Portfolio has already stored, written out for one Team and one
+    /// Portfolio, with every input spelled out. The
     /// fingerprint decides whether the next update downloads everything, so if a change to how it is
     /// worked out moved these digests, every Team and Portfolio on every instance would download
     /// everything on the first update after the upgrade. Taking the connection's part of the fingerprint
-    /// out into a function of its own must leave all three unchanged.
+    /// out into a function of its own must leave both unchanged.
     ///
     /// The Jira digests were re-pinned on purpose when the Jira reading-version marker was added to the
     /// connection's part of the fingerprint: every Jira Team and Portfolio takes one full refresh after that
-    /// upgrade. The Team and the Portfolio here sit on a Jira connection, so their digests moved; the digest of
-    /// a Portfolio read without its connection did not. They moved again when the marker was raised for the
+    /// upgrade. The Team and the Portfolio here sit on a Jira connection, so their digests moved. They moved again when the marker was raised for the
     /// parent source lists, the Team's also because its override now renders as a list.
     /// </summary>
     [TestFixture]
@@ -26,24 +25,13 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
 
         private const string ThePortfoliosStoredFingerprint = "65376f596816368febe2c7e2e04181c2";
 
-        private const string ThePortfolioWithoutItsConnectionsStoredFingerprint = "9a5ae7627477a3dbe4f80c4204789044";
-
         [Test]
         public void A_Team_keeps_the_fingerprint_it_has_already_stored()
-            => Assert.That(FetchFingerprint.For(ATeam()), Is.EqualTo(TheTeamsStoredFingerprint));
+            => Assert.That(FetchFingerprint.For(ATeam().OnItsConnection()), Is.EqualTo(TheTeamsStoredFingerprint));
 
         [Test]
         public void A_Portfolio_keeps_the_fingerprint_it_has_already_stored()
-            => Assert.That(FetchFingerprint.For(APortfolio()), Is.EqualTo(ThePortfoliosStoredFingerprint));
-
-        [Test]
-        public void A_Portfolio_read_without_its_connection_keeps_the_fingerprint_it_has_already_stored()
-        {
-            var portfolio = APortfolio();
-            portfolio.StoredOn = null!;
-
-            Assert.That(FetchFingerprint.For(portfolio), Is.EqualTo(ThePortfolioWithoutItsConnectionsStoredFingerprint));
-        }
+            => Assert.That(FetchFingerprint.For(APortfolio().OnItsConnection()), Is.EqualTo(ThePortfoliosStoredFingerprint));
 
         private static WorkTrackingSystemConnection AConnection()
         {

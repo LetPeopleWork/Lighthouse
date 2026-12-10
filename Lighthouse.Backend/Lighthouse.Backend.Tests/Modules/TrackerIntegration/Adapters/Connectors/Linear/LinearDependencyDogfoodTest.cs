@@ -80,7 +80,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = new LinearWorkTrackingConnector(
                 Mock.Of<ILogger<LinearWorkTrackingConnector>>(), new FakeCryptoService());
 
-            return await subject.GetFeaturesForPortfolio(TheDemoPortfolio(), CancellationToken.None);
+            return await subject.GetFeaturesForPortfolio(TheDemoPortfolio().OnItsConnection(), CancellationToken.None);
         }
 
         private static Portfolio TheDemoPortfolio()

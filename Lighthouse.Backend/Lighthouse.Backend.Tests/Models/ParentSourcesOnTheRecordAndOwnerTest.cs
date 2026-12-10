@@ -66,16 +66,16 @@ namespace Lighthouse.Backend.Tests.Models
             owner.OwnParentSources(causedByThenOwnParent);
             follower.FollowParentOverrideDefault();
             twin.OwnParentSources(causedByThenOwnParent);
-            var ownerBefore = FetchFingerprint.For(owner);
-            var followerBefore = FetchFingerprint.For(follower);
+            var ownerBefore = FetchFingerprint.For(owner.OnItsConnection());
+            var followerBefore = FetchFingerprint.For(follower.OnItsConnection());
 
             owner.OwnParentSources(ownParentThenCausedBy);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(FetchFingerprint.For(owner), Is.Not.EqualTo(ownerBefore), "A different order names a different parent, so the Team must be re-read.");
-                Assert.That(FetchFingerprint.For(follower), Is.EqualTo(followerBefore), "The default did not change, so its followers are not re-read.");
-                Assert.That(followerBefore, Is.EqualTo(FetchFingerprint.For(twin)), "A follower renders what the default renders.");
+                Assert.That(FetchFingerprint.For(owner.OnItsConnection()), Is.Not.EqualTo(ownerBefore), "A different order names a different parent, so the Team must be re-read.");
+                Assert.That(FetchFingerprint.For(follower.OnItsConnection()), Is.EqualTo(followerBefore), "The default did not change, so its followers are not re-read.");
+                Assert.That(followerBefore, Is.EqualTo(FetchFingerprint.For(twin.OnItsConnection())), "A follower renders what the default renders.");
             }
         }
     }

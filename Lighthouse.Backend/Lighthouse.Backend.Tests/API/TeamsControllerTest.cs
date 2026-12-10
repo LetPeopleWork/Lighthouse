@@ -541,7 +541,7 @@ namespace Lighthouse.Backend.Tests.API
             var workTrackingConnectorServiceMock = new Mock<IWorkTrackingConnector>();
             connectionReaderMock.Setup(x => x.Find(1886)).Returns(workTrackingSystemConnection);
             workTrackingConnectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(workTrackingSystemConnection.WorkTrackingSystem)).Returns(workTrackingConnectorServiceMock.Object);
-            workTrackingConnectorServiceMock.Setup(x => x.ValidateTeamSettings(It.IsAny<Team>())).ReturnsAsync(expectedResult);
+            workTrackingConnectorServiceMock.Setup(x => x.ValidateTeamSettings(It.IsAny<TeamOnItsConnection>())).ReturnsAsync(expectedResult);
 
             var subject = CreateSubject();
 
@@ -570,7 +570,7 @@ namespace Lighthouse.Backend.Tests.API
             var workTrackingConnectorServiceMock = new Mock<IWorkTrackingConnector>();
             connectionReaderMock.Setup(x => x.Find(1886)).Returns(workTrackingSystemConnection);
             workTrackingConnectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(workTrackingSystemConnection.WorkTrackingSystem)).Returns(workTrackingConnectorServiceMock.Object);
-            workTrackingConnectorServiceMock.Setup(x => x.ValidateTeamSettings(It.IsAny<Team>())).ReturnsAsync(expectedResult);
+            workTrackingConnectorServiceMock.Setup(x => x.ValidateTeamSettings(It.IsAny<TeamOnItsConnection>())).ReturnsAsync(expectedResult);
 
             var subject = CreateSubject();
 
@@ -607,7 +607,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(response.Result.TheProblem()?.Extensions["code"], Is.EqualTo("team-setting-source-unknown"));
             }
 
-            workTrackingConnectorServiceMock.Verify(x => x.ValidateTeamSettings(It.IsAny<Team>()), Times.Never);
+            workTrackingConnectorServiceMock.Verify(x => x.ValidateTeamSettings(It.IsAny<TeamOnItsConnection>()), Times.Never);
         }
 
         [Test]

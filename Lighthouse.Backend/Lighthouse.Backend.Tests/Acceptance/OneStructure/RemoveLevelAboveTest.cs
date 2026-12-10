@@ -446,7 +446,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             using var scope = harness.NewScope();
             var team = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetAll().Single(candidate => candidate.Name == name);
-            await scope.ServiceProvider.GetRequiredService<ITeamDataService>().UpdateTeamData(team);
+            await scope.ServiceProvider.GetRequiredService<ITeamDataService>().UpdateTeamData(team.OnItsConnection());
         }
 
         private async Task GivenJiraListsEpicAndInitiativeOnBothLevelsWithInitiativeDismissed()

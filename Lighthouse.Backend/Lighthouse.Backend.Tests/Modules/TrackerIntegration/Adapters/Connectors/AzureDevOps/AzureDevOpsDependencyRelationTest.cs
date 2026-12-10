@@ -177,7 +177,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, portfolio) = APortfolioWhoseParentComesFromACustomField();
 
-            var feature = (await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None)).Single();
+            var feature = (await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None)).Single();
 
             using (Assert.EnterMultipleScope())
             {
@@ -196,7 +196,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, team, payloadReads) = ATeamWhoseParentComesFromACustomField();
 
-            var workItem = (await subject.GetWorkItemsForTeam(team, CancellationToken.None)).Single();
+            var workItem = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).Single();
 
             using (Assert.EnterMultipleScope())
             {
@@ -215,7 +215,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, payloadReads) = AnAzureDevOpsHoldingOneItemOfType("Feature");
 
-            var feature = (await subject.GetFeaturesForPortfolio(APortfolio(), CancellationToken.None)).Single();
+            var feature = (await subject.GetFeaturesForPortfolio(APortfolio().OnItsConnection(), CancellationToken.None)).Single();
 
             using (Assert.EnterMultipleScope())
             {
@@ -237,7 +237,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, _) = AnAzureDevOpsHoldingOneItemOfType("Feature", whatTheDependencyFieldSays: "1801;1799");
 
-            var feature = (await subject.GetFeaturesForPortfolio(APortfolioReadingItsDependenciesFromAField(), CancellationToken.None)).Single();
+            var feature = (await subject.GetFeaturesForPortfolio(APortfolioReadingItsDependenciesFromAField().OnItsConnection(), CancellationToken.None)).Single();
 
             using (Assert.EnterMultipleScope())
             {
@@ -258,7 +258,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, _) = AnAzureDevOpsHoldingOneItemOfType("Feature", whatTheDependencyFieldSays: "1799");
 
-            var feature = (await subject.GetFeaturesForPortfolio(APortfolioReadingItsDependenciesFromAField(), CancellationToken.None)).Single();
+            var feature = (await subject.GetFeaturesForPortfolio(APortfolioReadingItsDependenciesFromAField().OnItsConnection(), CancellationToken.None)).Single();
 
             Assert.That(feature.DependsOnReferences.Select(reference => reference.ReferenceId), Is.EqualTo(TheOtherItemItWaitsOn),
                 $"The relations name {TheItemTheFeatureWaitsOn} as a predecessor, and the named field does not.");
@@ -271,7 +271,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var portfolio = APortfolioReadingItsDependenciesFromAField();
             portfolio.OwnParentSources(ParentSources.Of([ParentSourceEntry.Field(1)]).List!);
 
-            await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
             Assert.That(payloadReads.Select(read => read.Expand), Has.None.EqualTo(WorkItemExpand.Relations),
                 "The relations carry the parent link and the dependency links and nothing else a refresh wants. "
@@ -288,7 +288,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, payloadReads) = AnAzureDevOpsHoldingOneItemOfType("Feature", whatTheDependencyFieldSays: "1799");
 
-            await subject.GetFeaturesForPortfolio(APortfolioReadingItsDependenciesFromAField(), CancellationToken.None);
+            await subject.GetFeaturesForPortfolio(APortfolioReadingItsDependenciesFromAField().OnItsConnection(), CancellationToken.None);
 
             Assert.That(payloadReads.Count(read => read.Expand == WorkItemExpand.Relations), Is.EqualTo(1),
                 "The relations are still the only place the parent link can be read from.");
@@ -299,7 +299,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, _) = AnAzureDevOpsHoldingOneItemOfType("Feature", whatTheDependencyFieldSays: "");
 
-            var feature = (await subject.GetFeaturesForPortfolio(APortfolioReadingItsDependenciesFromAField(), CancellationToken.None)).Single();
+            var feature = (await subject.GetFeaturesForPortfolio(APortfolioReadingItsDependenciesFromAField().OnItsConnection(), CancellationToken.None)).Single();
 
             Assert.That(feature.DependsOnReferences, Is.Empty);
         }
@@ -310,7 +310,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var (subject, _) = AnAzureDevOpsHoldingOneItemOfType("Feature", refusesToListTheRelationTypes: true);
 
             var stopped = await Assert.ThrowsAsync<AzureDevOpsReadException>(
-                async () => await subject.GetFeaturesForPortfolio(APortfolioNamingARelationEndAsItsDependencyField(), CancellationToken.None));
+                async () => await subject.GetFeaturesForPortfolio(APortfolioNamingARelationEndAsItsDependencyField().OnItsConnection(), CancellationToken.None));
 
             Assert.That(stopped!.Message, Does.Contain("relation types could not be listed"),
                 "Every Feature would otherwise be stored as waiting on nothing, overwriting what was read before.");
@@ -323,7 +323,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var portfolio = APortfolioNamingARelationEndAsItsDependencyField();
             portfolio.IgnoreDependencies = true;
 
-            var features = await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
             Assert.That(features, Has.Count.EqualTo(1));
         }

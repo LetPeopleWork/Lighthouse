@@ -225,7 +225,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 context.Add(owner);
                 await context.SaveChangesAsync();
 
-                seeded.Add(new Seeded(before, owner.Id, FetchFingerprint.For((IWorkItemQueryOwner)owner)));
+                seeded.Add(new Seeded(before, owner.Id, TheFingerprintOf((IWorkItemQueryOwner)owner)));
             }
 
             return seeded;
@@ -361,8 +361,11 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 ? await context.Teams.AsNoTracking().Include(team => team.WorkTrackingSystemConnection).ThenInclude(connection => connection.AdditionalFieldDefinitions).SingleAsync(team => team.Id == ownerId)
                 : await context.Portfolios.AsNoTracking().Include(portfolio => portfolio.WorkTrackingSystemConnection).ThenInclude(connection => connection.AdditionalFieldDefinitions).SingleAsync(portfolio => portfolio.Id == ownerId);
 
-            return FetchFingerprint.For(reloaded);
+            return TheFingerprintOf(reloaded);
         }
+
+        private static string TheFingerprintOf(IWorkItemQueryOwner owner)
+            => FetchFingerprint.For(owner is Team team ? team.OnItsConnection() : ((Portfolio)owner).OnItsConnection());
 
         private static ServiceProvider BuildSqliteProvider(string connectionString)
         {

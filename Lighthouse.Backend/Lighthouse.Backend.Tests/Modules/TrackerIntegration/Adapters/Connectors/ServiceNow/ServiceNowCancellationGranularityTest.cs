@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(
-                    async () => await subject.GetWorkItemsForTeam(ATeamOnServiceNow(), alreadyCancelled.Token),
+                    async () => await subject.GetWorkItemsForTeam(ATeamOnServiceNow().OnItsConnection(), alreadyCancelled.Token),
                     Throws.InstanceOf<OperationCanceledException>());
 
                 Assert.That(instance.Reads, Is.Zero,
@@ -74,7 +74,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(
-                    async () => await subject.GetWorkItemsForTeam(ATeamOnServiceNow(), stopAfterTheThirdPage.Token),
+                    async () => await subject.GetWorkItemsForTeam(ATeamOnServiceNow().OnItsConnection(), stopAfterTheThirdPage.Token),
                     Throws.InstanceOf<OperationCanceledException>());
 
                 Assert.That(instance.Reads, Is.EqualTo(3),

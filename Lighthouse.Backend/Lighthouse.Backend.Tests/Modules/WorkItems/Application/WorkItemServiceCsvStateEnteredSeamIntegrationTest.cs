@@ -25,7 +25,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var subject = CreateSubject(team);
 
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             var persistedItem = LoadWorkItem("CSV-STATE-1");
 
@@ -46,8 +46,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var subject = CreateSubject(team);
 
-            await subject.UpdateWorkItemsForTeam(team);
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             var persistedTransitions = LoadTransitions();
 

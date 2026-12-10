@@ -97,7 +97,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
             // Epic #5687: without this the mock hands back a null outcome and the refresh log write throws.
             teamDataServiceMock
-                .Setup(x => x.UpdateTeamData(It.IsAny<Team>()))
+                .Setup(x => x.UpdateTeamData(It.IsAny<TeamOnItsConnection>()))
                 .ReturnsAsync(SyncOutcome.None);
 
             SetupRefreshSettings(10, 10);
@@ -113,7 +113,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
             await subject.StartAsync(CancellationToken.None);
 
-            await WaitUntilVerified(() => teamDataServiceMock.Verify(x => x.UpdateTeamData(team), Times.Once));
+            await WaitUntilVerified(() => teamDataServiceMock.Verify(x => x.UpdateTeamData(team.OnItsConnection()), Times.Once));
         }
 
         [Test]
@@ -126,8 +126,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
             await subject.StartAsync(CancellationToken.None);
 
-            await WaitUntilVerified(() => teamDataServiceMock.Verify(x => x.UpdateTeamData(team1), Times.Once));
-            await WaitUntilVerified(() => teamDataServiceMock.Verify(x => x.UpdateTeamData(team2), Times.Once));
+            await WaitUntilVerified(() => teamDataServiceMock.Verify(x => x.UpdateTeamData(team1.OnItsConnection()), Times.Once));
+            await WaitUntilVerified(() => teamDataServiceMock.Verify(x => x.UpdateTeamData(team2.OnItsConnection()), Times.Once));
         }
 
         [Test]
@@ -144,8 +144,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
             await subject.StartAsync(CancellationToken.None);
 
-            await WaitUntilVerified(() => teamDataServiceMock.Verify(x => x.UpdateTeamData(team1), Times.Once));
-            teamDataServiceMock.Verify(x => x.UpdateTeamData(team2), Times.Never);
+            await WaitUntilVerified(() => teamDataServiceMock.Verify(x => x.UpdateTeamData(team1.OnItsConnection()), Times.Once));
+            teamDataServiceMock.Verify(x => x.UpdateTeamData(team2.OnItsConnection()), Times.Never);
         }
 
         [Test]
@@ -161,7 +161,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
             await subject.StartAsync(CancellationToken.None);
 
-            teamDataServiceMock.Verify(x => x.UpdateTeamData(team), Times.Never);
+            teamDataServiceMock.Verify(x => x.UpdateTeamData(team.OnItsConnection()), Times.Never);
         }
 
         [Test]
@@ -177,7 +177,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
             await subject.StartAsync(CancellationToken.None);
 
-            await WaitUntilVerified(() => teamDataServiceMock.Verify(x => x.UpdateTeamData(team), Times.Once));
+            await WaitUntilVerified(() => teamDataServiceMock.Verify(x => x.UpdateTeamData(team.OnItsConnection()), Times.Once));
         }
 
         [Test]
@@ -213,7 +213,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
             await CreateSubject().StartAsync(CancellationToken.None);
 
-            await WaitUntilVerified(() => teamDataServiceMock.Verify(x => x.UpdateTeamData(team), Times.Once));
+            await WaitUntilVerified(() => teamDataServiceMock.Verify(x => x.UpdateTeamData(team.OnItsConnection()), Times.Once));
         }
 
         [Test]
@@ -224,7 +224,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
             CreateSubject().TriggerUpdate(team.Id);
 
-            teamDataServiceMock.Verify(x => x.UpdateTeamData(team), Times.Once);
+            teamDataServiceMock.Verify(x => x.UpdateTeamData(team.OnItsConnection()), Times.Once);
         }
 
         [Test]
@@ -237,7 +237,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
             using (Assert.EnterMultipleScope())
             {
-                teamDataServiceMock.Verify(x => x.UpdateTeamData(It.IsAny<Team>()), Times.Never);
+                teamDataServiceMock.Verify(x => x.UpdateTeamData(It.IsAny<TeamOnItsConnection>()), Times.Never);
                 Assert.That(recordedRefresh, Is.Null);
                 Assert.That(ReadErrors(), Is.EqualTo(new[] { $"Skipped Refreshing team {team.Id} because the no Premium License was found and there are already 4 teams" }));
             }
@@ -279,7 +279,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var health = RegisterConnectionHealth();
             var team = CreateTeam(Now.AddDays(-1));
             SetupTeams([team]);
-            teamDataServiceMock.Setup(x => x.UpdateTeamData(team)).ThrowsAsync(new InvalidOperationException("boom"));
+            teamDataServiceMock.Setup(x => x.UpdateTeamData(team.OnItsConnection())).ThrowsAsync(new InvalidOperationException("boom"));
 
             CreateSubject().TriggerUpdate(team.Id);
 
@@ -296,7 +296,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var health = RegisterConnectionHealth();
             var team = CreateTeam(Now.AddDays(-1));
             SetupTeams([team]);
-            teamDataServiceMock.Setup(x => x.UpdateTeamData(team)).ThrowsAsync(new OperationCanceledException());
+            teamDataServiceMock.Setup(x => x.UpdateTeamData(team.OnItsConnection())).ThrowsAsync(new OperationCanceledException());
 
             CreateSubject().TriggerUpdate(team.Id);
 
@@ -329,7 +329,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
                 Assert.That(recordedRefresh?.Cancelled, Is.False);
                 Assert.That(recordedRefresh?.Findings, Is.Null);
                 Assert.That(ReadReason(), Is.EqualTo("needs item types"));
-                teamDataServiceMock.Verify(x => x.UpdateTeamData(It.IsAny<Team>()), Times.Never);
+                teamDataServiceMock.Verify(x => x.UpdateTeamData(It.IsAny<TeamOnItsConnection>()), Times.Never);
                 Assert.That(ReadInformation(), Does.Contain($"Not refreshing {team.Name}: it reads no item types, so its data is kept until one is ticked"));
             }
         }
@@ -489,7 +489,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var team = CreateTeam(Now.AddDays(-1));
             SetupTeams([team]);
             teamDataServiceMock
-                .Setup(x => x.UpdateTeamData(team))
+                .Setup(x => x.UpdateTeamData(team.OnItsConnection()))
                 .ThrowsAsync(new OperationCanceledException());
 
             CreateSubject().TriggerUpdate(team.Id);
@@ -516,7 +516,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var team = CreateTeam(Now.AddDays(-1));
             SetupTeams([team]);
             teamDataServiceMock
-                .Setup(x => x.UpdateTeamData(team))
+                .Setup(x => x.UpdateTeamData(team.OnItsConnection()))
                 .ThrowsAsync(new HttpRequestException("The work tracking system is unreachable"));
 
             CreateSubject().TriggerUpdate(team.Id);
@@ -578,7 +578,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var team = CreateTeam(Now.AddDays(-1));
             SetupTeams([team]);
             teamDataServiceMock
-                .Setup(x => x.UpdateTeamData(team))
+                .Setup(x => x.UpdateTeamData(team.OnItsConnection()))
                 .ReturnsAsync(SyncOutcome.FullSync(2) with { Findings = [ARelationTypeAsParentOverride] });
 
             CreateSubject().TriggerUpdate(team.Id);
@@ -593,7 +593,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var team = CreateTeam(Now.AddDays(-1));
             SetupTeams([team]);
             teamDataServiceMock
-                .Setup(x => x.UpdateTeamData(team))
+                .Setup(x => x.UpdateTeamData(team.OnItsConnection()))
                 .ReturnsAsync(SyncOutcome.DeltaSync(10, 2) with { Findings = [ARelationTypeAsParentOverride] });
 
             CreateSubject().TriggerUpdate(team.Id);
@@ -609,7 +609,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var team = CreateTeam(Now.AddDays(-1));
             SetupTeams([team]);
             teamDataServiceMock
-                .Setup(x => x.UpdateTeamData(team))
+                .Setup(x => x.UpdateTeamData(team.OnItsConnection()))
                 .ReturnsAsync(SyncOutcome.FullSync(2) with { Findings = [ARelationTypeAsParentOverride] });
             writeBackTriggerServiceMock
                 .Setup(x => x.ResolveWriteBackForTeam(team, team.WorkTrackingSystemConnection))
@@ -632,7 +632,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var team = CreateTeam(Now.AddDays(-1));
             SetupTeams([team]);
             teamDataServiceMock
-                .Setup(x => x.UpdateTeamData(team))
+                .Setup(x => x.UpdateTeamData(team.OnItsConnection()))
                 .ThrowsAsync(new AzureDevOpsReadException(ConnectionValidationResult.Failure("relation_types_unreadable", "The relation types could not be listed.")));
 
             CreateSubject().TriggerUpdate(team.Id);
@@ -651,7 +651,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var team = CreateTeam(Now.AddDays(-1));
             SetupTeams([team]);
             teamDataServiceMock
-                .Setup(x => x.UpdateTeamData(team))
+                .Setup(x => x.UpdateTeamData(team.OnItsConnection()))
                 .ThrowsAsync(JiraReadException.StatusListRefused(
                     JiraReadException.ReadFor.TeamRefresh, HttpStatusCode.ServiceUnavailable, "{}"));
 
@@ -674,7 +674,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var team = CreateTeam(Now.AddDays(-1));
             SetupTeams([team]);
             teamDataServiceMock
-                .Setup(x => x.UpdateTeamData(team))
+                .Setup(x => x.UpdateTeamData(team.OnItsConnection()))
                 .ThrowsAsync(JiraReadException.IssueTypeListRefused(JiraReadException.ReadFor.TeamRefresh, HttpStatusCode.Forbidden, "{}"));
 
             CreateSubject().TriggerUpdate(team.Id);
@@ -698,7 +698,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             SetupTeams([team]);
 
             teamDataServiceMock
-                .Setup(x => x.UpdateTeamData(team))
+                .Setup(x => x.UpdateTeamData(team.OnItsConnection()))
                 .ThrowsAsync(new WorkTrackingRefusedException(RefusalSentence, RefusedQuery, HttpStatusCode.BadRequest));
 
             return team;
@@ -722,7 +722,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
                 .Returns(new SecretReadResult(SecretState.Unreadable, null, "retired"));
 
             teamDataServiceMock
-                .Setup(x => x.UpdateTeamData(team))
+                .Setup(x => x.UpdateTeamData(team.OnItsConnection()))
                 .ThrowsAsync(new UnreadableSecretException(SecretState.Unreadable, "retired"));
 
             return team;
@@ -735,7 +735,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var team = CreateTeam(Now.AddDays(-1));
             SetupTeams([team]);
             teamDataServiceMock
-                .Setup(x => x.UpdateTeamData(team))
+                .Setup(x => x.UpdateTeamData(team.OnItsConnection()))
                 .ThrowsAsync(statusId
                     ? JiraReadException.StatusIdNotInList(JiraReadException.ReadFor.TeamRefresh, "777")
                     : JiraReadException.IssueTypeIdNotInList(JiraReadException.ReadFor.TeamRefresh, "99999"));

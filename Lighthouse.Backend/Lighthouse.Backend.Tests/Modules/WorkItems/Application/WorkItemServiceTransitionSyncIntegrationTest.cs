@@ -59,7 +59,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var subject = CreateSubject(team, incoming);
 
-            await subject.UpdateWorkItemsForTeam(team);
+            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             var transitionRepository = new WorkItemStateTransitionRepository(DatabaseContext, Mock.Of<ILogger<WorkItemStateTransitionRepository>>());
             var workItemRepository = new WorkItemRepository(DatabaseContext, Mock.Of<ILogger<WorkItemRepository>>());
@@ -104,7 +104,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         private WorkItemService CreateSubject(Team team, params WorkItem[] incomingItems)
         {
             var connectorMock = new Mock<IWorkTrackingConnector>();
-            connectorMock.Setup(x => x.GetWorkItemsForTeam(team, CancellationToken.None)).ReturnsAsync(incomingItems.ToList());
+            connectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync(incomingItems.ToList());
 
             return new WorkItemServiceTestBuilder()
                 .WithConnector(connectorMock.Object)

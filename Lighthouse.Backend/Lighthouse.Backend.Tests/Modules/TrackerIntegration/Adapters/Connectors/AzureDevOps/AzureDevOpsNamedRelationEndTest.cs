@@ -226,7 +226,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 [TheOtherFeature] = [ARelation(Related, TheItemItWaitsOn)],
             });
 
-            var features = await organisation.Connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(DependsOnForward), CancellationToken.None);
+            var features = await organisation.Connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(DependsOnForward).OnItsConnection(), CancellationToken.None);
 
             var feature = features.Single(f => f.ReferenceId == $"{TheFeature}");
             using (Assert.EnterMultipleScope())
@@ -258,7 +258,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 [TheOtherFeature] = [ARelation("system.linktypes.related", TheItemItWaitsOn)],
             });
 
-            var features = await organisation.Connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(DependsOnForward), CancellationToken.None);
+            var features = await organisation.Connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(DependsOnForward).OnItsConnection(), CancellationToken.None);
 
             var expected = new RefreshFinding(RefreshFindingKind.NamedLinkMatchedNothing, RefreshFindingSetting.DependencyField, DependsOnForward, TheOnlyWorkItemLinkItCarries);
             using (Assert.EnterMultipleScope())
@@ -279,7 +279,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var organisation = new Organisation(relations: []);
 
-            var features = await organisation.Connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(DependsOnForward), CancellationToken.None);
+            var features = await organisation.Connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(DependsOnForward).OnItsConnection(), CancellationToken.None);
 
             Assert.That(features.SelectMany(f => f.RefreshFindings), Is.Empty,
                 "Having no dependencies is the ordinary case, and says nothing about the setting.");
@@ -290,7 +290,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var organisation = new Organisation(relations: new() { [TheFeature] = [ARelation(Related, TheItemItWaitsOn)] });
 
-            var features = await organisation.Connector.GetFeaturesForPortfolio(APortfolio(), CancellationToken.None);
+            var features = await organisation.Connector.GetFeaturesForPortfolio(APortfolio().OnItsConnection(), CancellationToken.None);
 
             Assert.That(features.SelectMany(f => f.RefreshFindings), Is.Empty);
         }
@@ -300,7 +300,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var organisation = new Organisation(relations: new() { [TheFeature] = [ARelation(DependsOnForward, TheItemItWaitsOn)] });
 
-            var feature = (await organisation.Connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(DependsOn), CancellationToken.None))
+            var feature = (await organisation.Connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(DependsOn).OnItsConnection(), CancellationToken.None))
                 .Single(f => f.ReferenceId == $"{TheFeature}");
 
             using (Assert.EnterMultipleScope())
@@ -319,7 +319,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var organisation = new Organisation(relations: new() { [TheFeature] = [ARelation(Related, TheItemItWaitsOn)] });
 
-            var feature = (await organisation.Connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(Related), CancellationToken.None))
+            var feature = (await organisation.Connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(Related).OnItsConnection(), CancellationToken.None))
                 .Single(f => f.ReferenceId == $"{TheFeature}");
 
             using (Assert.EnterMultipleScope())
@@ -338,7 +338,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var portfolio = APortfolioWhoseDependencyFieldNames(DependsOn);
             portfolio.OwnParentSources(ParentSources.Of([ParentSourceEntry.Field(TheRealFieldId)]).List!);
 
-            await organisation.Connector.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            await organisation.Connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
             Assert.That(organisation.PayloadReads.Select(read => read.Expand), Has.None.EqualTo(WorkItemExpand.Relations),
                 "The relations would be read for nothing: the parent comes from a field and the Dependency Field reads no end.");
@@ -358,7 +358,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             portfolio.OwnFeatureOwnerField(12);
             portfolio.OwningEstimationField(12);
 
-            var feature = (await organisation.Connector.GetFeaturesForPortfolio(portfolio, CancellationToken.None)).Single(f => f.ReferenceId == $"{TheFeature}");
+            var feature = (await organisation.Connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None)).Single(f => f.ReferenceId == $"{TheFeature}");
 
             using (Assert.EnterMultipleScope())
             {
@@ -380,7 +380,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 10, DisplayName = "Parent", Reference = DependsOn });
             portfolio.OwnParentOverride(10);
 
-            var feature = (await organisation.Connector.GetFeaturesForPortfolio(portfolio, CancellationToken.None)).Single(f => f.ReferenceId == $"{TheFeature}");
+            var feature = (await organisation.Connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None)).Single(f => f.ReferenceId == $"{TheFeature}");
 
             Assert.That(feature.RefreshFindings.Select(finding => (finding.Kind, finding.Setting, finding.Named)), Is.EqualTo(new[]
             {
@@ -396,7 +396,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(
                 new AdditionalFieldDefinition { Id = 10, DisplayName = "Stale", Reference = NotAnythingAtAll });
 
-            await organisation.Connector.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            await organisation.Connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
             organisation.Client.Verify(client => client.GetRelationTypesAsync(It.IsAny<object>(), It.IsAny<CancellationToken>()), Times.Never,
                 "No setting of this Portfolio names the stale entry, so nothing it reads depends on what it is.");
@@ -409,7 +409,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var portfolio = APortfolioWhoseDependencyFieldNames(DependsOnForward);
 
             var stopped = await Assert.ThrowsAsync<AzureDevOpsReadException>(
-                async () => await organisation.Connector.GetFeaturesForPortfolio(portfolio, CancellationToken.None));
+                async () => await organisation.Connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None));
 
             using (Assert.EnterMultipleScope())
             {
@@ -429,7 +429,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var portfolio = APortfolioListing(
                 (10, "Stale", NotAnythingAtAll), (TheRealFieldId, "Size", ARealField), (11, "Also stale", AlsoNotAnything));
 
-            var feature = (await organisation.Connector.GetFeaturesForPortfolio(portfolio, CancellationToken.None)).Single(f => f.ReferenceId == $"{TheFeature}");
+            var feature = (await organisation.Connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None)).Single(f => f.ReferenceId == $"{TheFeature}");
 
             Assert.That(feature.RefreshFindings.Select(finding => (finding.Kind, finding.Setting, finding.Named, finding.HadANextSource)), Is.EqualTo(new[]
             {
@@ -444,7 +444,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var organisation = new Organisation(listingFailure: new VssServiceException(ARefusal));
             var portfolio = APortfolioListing((10, "Stale", NotAnythingAtAll));
 
-            var features = await organisation.Connector.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var features = await organisation.Connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
             Assert.That(features.SelectMany(feature => feature.RefreshFindings), Is.Empty,
                 "A name no field carries may still be a relation type nobody could list.");
@@ -456,7 +456,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var relations = new Dictionary<int, List<WorkItemRelation>> { [TheFeature] = [AParentRelation(TheItemItWaitsOn)] };
             var organisation = new Organisation(relations: relations);
 
-            var features = await organisation.Connector.GetFeaturesForPortfolio(APortfolio(), CancellationToken.None);
+            var features = await organisation.Connector.GetFeaturesForPortfolio(APortfolio().OnItsConnection(), CancellationToken.None);
 
             var theFeature = features.Single(feature => feature.ReferenceId == $"{TheFeature}");
             var theOther = features.Single(feature => feature.ReferenceId == $"{TheOtherFeature}");
@@ -475,7 +475,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var organisation = new Organisation();
             var portfolio = APortfolioListing((10, "Depends", DependsOnForward), (TheRealFieldId, "Size", ARealField));
 
-            var features = await organisation.Connector.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var features = await organisation.Connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
             var theReadings = features.Single(feature => feature.ReferenceId == $"{TheFeature}").ParentReadings.Positions.Select(position => position.Reading);
             Assert.That(theReadings, Is.EqualTo(new[] { ParentReading.CannotBeRead, ParentReading.NoValue }));
@@ -490,7 +490,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 [TheOtherFeature] = [ARelation(DependsOnReverse, TheFeature)],
             });
 
-            var features = await organisation.Connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(DependsOnReverse), CancellationToken.None);
+            var features = await organisation.Connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(DependsOnReverse).OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -510,7 +510,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 10, DisplayName = "Remote", Reference = ARemoteParentField });
             portfolio.OwnParentSources(ParentSources.Of([ParentSourceEntry.Field(10)]).List!);
 
-            var features = await organisation.Connector.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var features = await organisation.Connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -530,7 +530,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 [TheOtherFeature] = [ARelation(HierarchyForward, TheFeature)],
             });
 
-            var features = await organisation.Connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(DependsOnForward), CancellationToken.None);
+            var features = await organisation.Connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(DependsOnForward).OnItsConnection(), CancellationToken.None);
 
             Assert.That(features.SelectMany(feature => feature.RefreshFindings), Is.Empty, "Having no dependencies is the ordinary case.");
         }
@@ -540,9 +540,9 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var organisation = new Organisation(relations: new() { [TheFeature] = [ARelation(DependsOnForward, TheItemItWaitsOn)] });
 
-            await organisation.Connector.GetFeaturesForPortfolio(APortfolio(), CancellationToken.None);
+            await organisation.Connector.GetFeaturesForPortfolio(APortfolio().OnItsConnection(), CancellationToken.None);
             var namingNothing = organisation.Client.Invocations.Count;
-            await organisation.Connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(DependsOnForward), CancellationToken.None);
+            await organisation.Connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(DependsOnForward).OnItsConnection(), CancellationToken.None);
             var namingTheEnd = organisation.Client.Invocations.Count - namingNothing;
 
             using (Assert.EnterMultipleScope())
@@ -559,8 +559,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var fabrikam = AFabrikamOrganisation();
             var connector = new SharedConnector(contoso, fabrikam);
 
-            var contosoFeatures = await connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(DependsOnForward, contoso), CancellationToken.None);
-            var fabrikamFeatures = await connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(FabrikamNeedsForward, fabrikam), CancellationToken.None);
+            var contosoFeatures = await connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(DependsOnForward, contoso).OnItsConnection(), CancellationToken.None);
+            var fabrikamFeatures = await connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(FabrikamNeedsForward, fabrikam).OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -578,9 +578,9 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var fabrikam = AFabrikamOrganisation();
             var connector = new SharedConnector(contoso, fabrikam);
 
-            await connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(DependsOnForward, contoso), CancellationToken.None);
-            await connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(FabrikamNeedsForward, fabrikam), CancellationToken.None);
-            var again = await connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(DependsOnForward, contoso), CancellationToken.None);
+            await connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(DependsOnForward, contoso).OnItsConnection(), CancellationToken.None);
+            await connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(FabrikamNeedsForward, fabrikam).OnItsConnection(), CancellationToken.None);
+            var again = await connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(DependsOnForward, contoso).OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -660,7 +660,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var organisation = new Organisation(relations: new() { [TheFeature] = [ARelation(DependsOnForward, TheItemItWaitsOn)] });
 
-            var features = await organisation.Connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(DependsOnForward), CancellationToken.None);
+            var features = await organisation.Connector.GetFeaturesForPortfolio(APortfolioWhoseDependencyFieldNames(DependsOnForward).OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -679,7 +679,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 10, DisplayName = "Parent", Reference = DependsOnForward });
             portfolio.OwnParentOverride(10);
 
-            var feature = (await organisation.Connector.GetFeaturesForPortfolio(portfolio, CancellationToken.None)).Single(f => f.ReferenceId == $"{TheFeature}");
+            var feature = (await organisation.Connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None)).Single(f => f.ReferenceId == $"{TheFeature}");
 
             using (Assert.EnterMultipleScope())
             {
@@ -712,7 +712,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                     break;
             }
 
-            var features = await organisation.Connector.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var features = await organisation.Connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
             var feature = features.Single(f => f.ReferenceId == $"{TheFeature}");
             using (Assert.EnterMultipleScope())
@@ -734,7 +734,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var team = ATeamNamingAsItsParentOverride(ARemoteParentField);
             team.WorkTrackingSystemConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 11, DisplayName = "Retired", Reference = "Custom.RetiredLongAgo" });
 
-            var items = await organisation.Connector.GetWorkItemsForTeam(team, CancellationToken.None);
+            var items = await organisation.Connector.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -751,7 +751,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 fieldsItDefines: [DependsOnForward],
                 fieldValues: new() { [TheFeature] = new() { [DependsOnForward] = $"{TheItemItWaitsOn}" } });
 
-            var items = await organisation.Connector.GetWorkItemsForTeam(ATeamNamingAsItsParentOverride(DependsOnForward), CancellationToken.None);
+            var items = await organisation.Connector.GetWorkItemsForTeam(ATeamNamingAsItsParentOverride(DependsOnForward).OnItsConnection(), CancellationToken.None);
 
             var item = items.Single(candidate => candidate.ReferenceId == $"{TheFeature}");
             using (Assert.EnterMultipleScope())
@@ -770,7 +770,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 [TheFeature] = [AParentRelation(TheItemItWaitsOn), ARelation(DependsOnForward, TheItemItWaitsOn)],
             });
 
-            var items = await organisation.Connector.GetWorkItemsForTeam(ATeamNamingAsItsParentOverride(DependsOnForward), CancellationToken.None);
+            var items = await organisation.Connector.GetWorkItemsForTeam(ATeamNamingAsItsParentOverride(DependsOnForward).OnItsConnection(), CancellationToken.None);
 
             var item = items.Single(candidate => candidate.ReferenceId == $"{TheFeature}");
             using (Assert.EnterMultipleScope())
@@ -790,7 +790,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 listingFailure: new VssServiceException(ARefusal),
                 relations: new() { [TheFeature] = [AParentRelation(TheItemItWaitsOn)] });
 
-            var items = await organisation.Connector.GetWorkItemsForTeam(ATeamNamingAsItsParentOverride(DependsOnForward), CancellationToken.None);
+            var items = await organisation.Connector.GetWorkItemsForTeam(ATeamNamingAsItsParentOverride(DependsOnForward).OnItsConnection(), CancellationToken.None);
 
             Assert.That(items.Single(item => item.ReferenceId == $"{TheFeature}").ParentReferenceId, Is.EqualTo($"{TheItemItWaitsOn}"),
                 "A refused listing says nothing about whether the reference names a relation type, so the parent the tracker reports stands.");
@@ -801,7 +801,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var organisation = new Organisation(relations: new() { [TheFeature] = [AParentRelation(TheItemItWaitsOn)] });
 
-            var items = await organisation.Connector.GetWorkItemsForTeam(ATeamNamingAsItsParentOverride("Custom.NoSuchParent", asTheOnlySourceOfItsList: true), CancellationToken.None);
+            var items = await organisation.Connector.GetWorkItemsForTeam(ATeamNamingAsItsParentOverride("Custom.NoSuchParent", asTheOnlySourceOfItsList: true).OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -815,7 +815,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var organisation = new Organisation(relations: new() { [TheFeature] = [ARelation(Predecessor, TheItemItWaitsOn), ARelation(DependsOnForward, TheItemItsPredecessorLinkPointsAt)] });
 
-            var features = await organisation.Connector.GetFeaturesForPortfolio(APortfolio(), CancellationToken.None);
+            var features = await organisation.Connector.GetFeaturesForPortfolio(APortfolio().OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {

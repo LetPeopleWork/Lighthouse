@@ -233,7 +233,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var connector = JiraConnectorTestSetup.AConnectorOver(AJiraServing(JiraWireFormat.AnIssueCarrying(Item, "Story", furtherFields, links)));
 
-            var workItems = await connector.GetWorkItemsForTeam(team, CancellationToken.None);
+            var workItems = await connector.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             return workItems.Single();
         }
@@ -255,7 +255,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             var connector = JiraConnectorTestSetup.AConnectorOver(AJiraServing(JiraWireFormat.AnIssueCarrying(Item, "Epic", furtherFields, links)));
 
-            var features = await connector.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            var features = await connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
             return features.Single().ParentReadings;
         }

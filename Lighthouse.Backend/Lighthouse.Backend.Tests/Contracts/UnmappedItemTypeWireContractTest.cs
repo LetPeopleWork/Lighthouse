@@ -329,8 +329,8 @@ namespace Lighthouse.Backend.Tests.Contracts
         private static IWorkTrackingConnectorFactory ATrackerThatAcceptsEverySetting()
         {
             var tracker = new Mock<IWorkTrackingConnector>();
-            tracker.Setup(each => each.ValidateTeamSettings(It.IsAny<Team>())).ReturnsAsync(new ConnectionValidationResult { IsValid = true });
-            tracker.Setup(each => each.ValidatePortfolioSettings(It.IsAny<Portfolio>())).ReturnsAsync(new ConnectionValidationResult { IsValid = true });
+            tracker.Setup(each => each.ValidateTeamSettings(It.IsAny<TeamOnItsConnection>())).ReturnsAsync(new ConnectionValidationResult { IsValid = true });
+            tracker.Setup(each => each.ValidatePortfolioSettings(It.IsAny<PortfolioOnItsConnection>())).ReturnsAsync(new ConnectionValidationResult { IsValid = true });
             var trackers = new Mock<IWorkTrackingConnectorFactory>();
             trackers.Setup(each => each.GetWorkTrackingConnector(It.IsAny<WorkTrackingSystems>())).Returns(tracker.Object);
             return trackers.Object;

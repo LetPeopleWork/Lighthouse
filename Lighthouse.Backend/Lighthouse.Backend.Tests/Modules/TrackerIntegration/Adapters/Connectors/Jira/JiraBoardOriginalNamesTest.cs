@@ -390,7 +390,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var team = JiraConnectorTestSetup.ATeamOnJiraCloud();
 
             await connector.GetBoardInformation(team.WorkTrackingSystemConnection, BoardId);
-            var items = await connector.GetWorkItemsForTeam(team, CancellationToken.None);
+            var items = await connector.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {

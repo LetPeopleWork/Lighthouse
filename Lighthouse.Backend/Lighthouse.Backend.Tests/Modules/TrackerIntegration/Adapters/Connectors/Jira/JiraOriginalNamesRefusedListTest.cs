@@ -42,7 +42,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceRefusing(statusList, answer, body);
 
             var stopped = await Assert.ThrowsAsync<JiraReadException>(
-                () => JiraConnectorTestSetup.AConnectorOver(instance.Handler()).GetWorkItemsForTeam(ATeam(), CancellationToken.None));
+                () => JiraConnectorTestSetup.AConnectorOver(instance.Handler()).GetWorkItemsForTeam(ATeam().OnItsConnection(), CancellationToken.None));
 
             Assert.That(
                 stopped!.Verdict.Message,
@@ -57,7 +57,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceRefusing(statusList, answer, body);
 
             var stopped = await Assert.ThrowsAsync<JiraReadException>(
-                () => JiraConnectorTestSetup.AConnectorOver(instance.Handler()).GetFeaturesForPortfolio(APortfolio(), CancellationToken.None));
+                () => JiraConnectorTestSetup.AConnectorOver(instance.Handler()).GetFeaturesForPortfolio(APortfolio().OnItsConnection(), CancellationToken.None));
 
             Assert.That(
                 stopped!.Verdict.Message,
@@ -102,7 +102,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceRefusing(statusList, HttpStatusCode.ServiceUnavailable, validList);
 
             var stopped = await Assert.ThrowsAsync<JiraReadException>(
-                () => JiraConnectorTestSetup.AConnectorOver(instance.Handler()).GetWorkItemsForTeam(ATeam(), CancellationToken.None));
+                () => JiraConnectorTestSetup.AConnectorOver(instance.Handler()).GetWorkItemsForTeam(ATeam().OnItsConnection(), CancellationToken.None));
 
             using (Assert.EnterMultipleScope())
             {
@@ -129,7 +129,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceWhoseSearchReportsAnIdTheListsLack(statusList);
 
             await Assert.ThrowsAsync<JiraReadException>(
-                () => JiraConnectorTestSetup.AConnectorOver(instance.Handler(), log).GetWorkItemsForTeam(ATeam(), CancellationToken.None));
+                () => JiraConnectorTestSetup.AConnectorOver(instance.Handler(), log).GetWorkItemsForTeam(ATeam().OnItsConnection(), CancellationToken.None));
 
             Assert.That(log.Written(LogLevel.Error).Any(line => line.Contains("777", StringComparison.Ordinal)), Is.True);
         }
@@ -148,13 +148,13 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             switch (owner)
             {
                 case "Team":
-                    await connector.GetWorkItemsForTeam(ATeam(), CancellationToken.None);
+                    await connector.GetWorkItemsForTeam(ATeam().OnItsConnection(), CancellationToken.None);
                     break;
                 case "Portfolio":
-                    await connector.GetFeaturesForPortfolio(APortfolio(), CancellationToken.None);
+                    await connector.GetFeaturesForPortfolio(APortfolio().OnItsConnection(), CancellationToken.None);
                     break;
                 default:
-                    var verdict = await connector.ValidateTeamSettings(ATeam());
+                    var verdict = await connector.ValidateTeamSettings(ATeam().OnItsConnection());
                     throw new JiraReadException(verdict);
             }
         }
@@ -166,7 +166,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var instance = AnInstanceRefusing(statusList, answer, body);
 
-            var verdict = await JiraConnectorTestSetup.AConnectorOver(instance.Handler()).ValidateTeamSettings(ATeam());
+            var verdict = await JiraConnectorTestSetup.AConnectorOver(instance.Handler()).ValidateTeamSettings(ATeam().OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -184,7 +184,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceRefusing(statusList, answer, body);
 
             var stopped = await Assert.ThrowsAsync<JiraReadException>(
-                () => JiraConnectorTestSetup.AConnectorOver(instance.Handler()).GetWorkItemsForTeam(ATeam(), CancellationToken.None));
+                () => JiraConnectorTestSetup.AConnectorOver(instance.Handler()).GetWorkItemsForTeam(ATeam().OnItsConnection(), CancellationToken.None));
 
             using (Assert.EnterMultipleScope())
             {
@@ -202,7 +202,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceRefusing(statusList, answer, body);
 
             await Assert.ThrowsAsync<JiraReadException>(
-                () => JiraConnectorTestSetup.AConnectorOver(instance.Handler(), log).GetWorkItemsForTeam(ATeam(), CancellationToken.None));
+                () => JiraConnectorTestSetup.AConnectorOver(instance.Handler(), log).GetWorkItemsForTeam(ATeam().OnItsConnection(), CancellationToken.None));
 
             var route = statusList ? ListEndpointOfStatuses : ListEndpointOfTypes;
             var errors = log.Written(LogLevel.Error);
@@ -221,7 +221,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 .Serving(JiraWireFormat.AnIssueSeenIn("PAY-1", "10001", "Geschichte", "1", "Zu erledigen"));
 
             await Assert.ThrowsAsync<JiraReadException>(
-                () => JiraConnectorTestSetup.AConnectorOver(instance.Handler()).GetWorkItemsForTeam(ATeam(), CancellationToken.None));
+                () => JiraConnectorTestSetup.AConnectorOver(instance.Handler()).GetWorkItemsForTeam(ATeam().OnItsConnection(), CancellationToken.None));
 
             Assert.That(instance.SearchBodies, Is.Empty, "A refresh that cannot tell the states must not even download the work items.");
         }

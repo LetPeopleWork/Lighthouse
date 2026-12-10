@@ -85,12 +85,12 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
             theTrackerMayAnswer = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
             ConnectorMock
-                .Setup(c => c.GetWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>()))
-                .Returns(async (Team team, CancellationToken _) =>
+                .Setup(c => c.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>()))
+                .Returns(async (TeamOnItsConnection team, CancellationToken _) =>
                 {
                     lock (teamsTheTrackerWasAskedAbout)
                     {
-                        teamsTheTrackerWasAskedAbout.Add(team.Name);
+                        teamsTheTrackerWasAskedAbout.Add(team.Team.Name);
                     }
 
                     await theTrackerMayAnswer.Task;
@@ -122,12 +122,12 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
             pagesTheTrackerWasAskedFor = 0;
 
             ConnectorMock
-                .Setup(c => c.GetWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>()))
-                .Returns(async (Team team, CancellationToken stopping) =>
+                .Setup(c => c.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>()))
+                .Returns(async (TeamOnItsConnection team, CancellationToken stopping) =>
                 {
                     lock (teamsTheTrackerWasAskedAbout)
                     {
-                        teamsTheTrackerWasAskedAbout.Add(team.Name);
+                        teamsTheTrackerWasAskedAbout.Add(team.Team.Name);
                     }
 
                     // A tracker with more to give than this refresh will ever ask for. Each turn of the loop
@@ -156,7 +156,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
         private void GivenTheTrackerAnswersNormallyAgain()
         {
             theTrackerMayAnswer?.TrySetResult();
-            ConnectorMock.Setup(c => c.GetWorkItemsForTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+            ConnectorMock.Setup(c => c.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         }
 
         /// <summary>

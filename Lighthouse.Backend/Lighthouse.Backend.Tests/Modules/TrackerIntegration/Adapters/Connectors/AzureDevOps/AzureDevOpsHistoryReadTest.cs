@@ -25,7 +25,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, team, ado) = AnAzureDevOpsThatHolds(ThreeItems);
 
-            await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             Assert.That(ado.RevisionReads, Has.Count.EqualTo(ThreeItems.Length),
                 "One read per item is what the refresh needs. Every read beyond that re-downloads a list the "
@@ -38,7 +38,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, portfolio, ado) = AnAzureDevOpsPortfolioThatHolds(ThreeItems);
 
-            await subject.GetFeaturesForPortfolio(portfolio, CancellationToken.None);
+            await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
             Assert.That(ado.RevisionReads, Has.Count.EqualTo(ThreeItems.Length),
                 "The portfolio half converts through the same path as the team half, so it pays the same "
@@ -50,7 +50,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var (subject, team, _) = AnAzureDevOpsThatHolds(TheOnlyItem);
 
-            var workItem = (await subject.GetWorkItemsForTeam(team, CancellationToken.None)).Single();
+            var workItem = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).Single();
 
             using (Assert.EnterMultipleScope())
             {

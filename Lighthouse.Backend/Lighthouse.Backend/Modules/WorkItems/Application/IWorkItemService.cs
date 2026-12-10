@@ -4,8 +4,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 {
     public interface IWorkItemService
     {
-        Task<SyncOutcome> UpdateFeaturesForPortfolio(Portfolio portfolio);
+        Task<SyncOutcome> UpdateFeaturesForPortfolio(PortfolioOnItsConnection portfolioOnItsConnection);
 
-        Task<SyncOutcome> UpdateWorkItemsForTeam(Team team);
+        Task<SyncOutcome> UpdateWorkItemsForTeam(TeamOnItsConnection teamOnItsConnection);
     }
 }

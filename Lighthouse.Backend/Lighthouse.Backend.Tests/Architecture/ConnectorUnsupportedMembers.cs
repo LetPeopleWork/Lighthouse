@@ -26,7 +26,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         /// </summary>
         public static IReadOnlyDictionary<string, string> Listed { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["JiraWorkTrackingConnector.SweepIdentities(IWorkItemQueryOwner, IEnumerable`1, String, CancellationToken)"] =
+            ["JiraWorkTrackingConnector.SweepIdentities(UnitOnItsConnection, IEnumerable`1, String, CancellationToken)"] =
                 "A private helper, no interface member: a sweep cannot start before the connection has learned whether it talks " +
                 "to Jira Cloud or Data Center, because the two page their search results differently.",
             ["AzureDevOpsWorkTrackingConnector.ConvertAuthorizationHeaderToVssCredentials(AuthenticationHeaderValue)"] =

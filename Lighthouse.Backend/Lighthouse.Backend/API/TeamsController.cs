@@ -229,7 +229,7 @@ namespace Lighthouse.Backend.API
 
             var workItemService = workTrackingConnectorFactory.GetWorkTrackingConnector(team.WorkTrackingSystemConnection.WorkTrackingSystem);
 
-            var validationResult = await workItemService.ValidateTeamSettings(team);
+            var validationResult = await workItemService.ValidateTeamSettings(new TeamOnItsConnection(team, workTrackingSystem));
             if (!validationResult.IsValid)
             {
                 return BadRequest(validationResult);

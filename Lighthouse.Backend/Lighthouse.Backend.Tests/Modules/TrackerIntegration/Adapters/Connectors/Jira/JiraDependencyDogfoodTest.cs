@@ -74,7 +74,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 new Lighthouse.Backend.Cache.Cache<string, object>(),
                 new DeliveryForecastBlockRenderer(), TimeProvider.System);
 
-            return await subject.GetFeaturesForPortfolio(TheDemoPortfolio(), CancellationToken.None);
+            return await subject.GetFeaturesForPortfolio(TheDemoPortfolio().OnItsConnection(), CancellationToken.None);
         }
 
         private static Portfolio TheDemoPortfolio()

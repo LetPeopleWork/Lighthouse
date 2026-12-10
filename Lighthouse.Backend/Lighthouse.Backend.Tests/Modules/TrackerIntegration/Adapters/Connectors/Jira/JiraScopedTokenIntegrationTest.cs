@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject();
             var team = CreateTeam("project = LGHTHSDMO AND issueKey = LGHTHSDMO-11");
 
-            var result = await subject.ValidateTeamSettings(team);
+            var result = await subject.ValidateTeamSettings(team.OnItsConnection());
 
             Assert.That(result.IsValid, Is.True);
         }
@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject();
             var portfolio = CreatePortfolio("project = LGHTHSDMO");
 
-            var result = await subject.ValidatePortfolioSettings(portfolio);
+            var result = await subject.ValidatePortfolioSettings(portfolio.OnItsConnection());
 
             Assert.That(result.IsValid, Is.True);
         }
@@ -69,7 +69,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var team = CreateTeam("project = PROJ AND labels = ExistingLabel");
             team.ResetUpdateTime();
 
-            var matchingItems = await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            var matchingItems = await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             Assert.That(matchingItems.Count(), Is.EqualTo(2));
         }

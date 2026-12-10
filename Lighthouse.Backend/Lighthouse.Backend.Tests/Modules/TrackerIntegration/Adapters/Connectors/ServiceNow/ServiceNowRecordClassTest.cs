@@ -58,7 +58,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(ThreeKindsOfWork());
             var subject = CreateSubject(instance);
 
-            var workItems = (await subject.GetWorkItemsForTeam(ATeamWorkingOn(IncidentsAndChanges), CancellationToken.None)).ToList();
+            var workItems = (await subject.GetWorkItemsForTeam(ATeamWorkingOn(IncidentsAndChanges).OnItsConnection(), CancellationToken.None)).ToList();
 
             using (Assert.EnterMultipleScope())
             {
@@ -77,7 +77,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(ThreeKindsOfWork());
             var subject = CreateSubject(instance);
 
-            await subject.GetWorkItemsForTeam(ATeamWorkingOn(IncidentsAndChanges), CancellationToken.None);
+            await subject.GetWorkItemsForTeam(ATeamWorkingOn(IncidentsAndChanges).OnItsConnection(), CancellationToken.None);
 
             var workReads = QueriesAskedOf(instance, TheWholeHierarchy);
 
@@ -103,7 +103,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(ThreeKindsOfWork());
             var subject = CreateSubject(instance);
 
-            await subject.GetWorkItemsForTeam(ATeamWorkingOn([Incidents]), CancellationToken.None);
+            await subject.GetWorkItemsForTeam(ATeamWorkingOn([Incidents]).OnItsConnection(), CancellationToken.None);
 
             var workReads = QueriesAskedOf(instance, TheWholeHierarchy);
 
@@ -128,7 +128,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(ThreeKindsOfWork());
             var subject = CreateSubject(instance, logger.Object);
 
-            var workItems = await subject.GetWorkItemsForTeam(ATeamWorkingOn([]), CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(ATeamWorkingOn([]).OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -150,7 +150,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(ThreeKindsOfWork());
             var subject = CreateSubject(instance);
 
-            var result = await subject.ValidateTeamSettings(ATeamWorkingOn([]));
+            var result = await subject.ValidateTeamSettings(ATeamWorkingOn([]).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -172,7 +172,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 .Where(NoSuchKindOfWork, HttpStatusCode.BadRequest, holds: 0, visible: 0);
             var subject = CreateSubject(instance);
 
-            var result = await subject.ValidateTeamSettings(ATeamWorkingOn([Incidents, NoSuchKindOfWork]));
+            var result = await subject.ValidateTeamSettings(ATeamWorkingOn([Incidents, NoSuchKindOfWork]).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -194,7 +194,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 .Where(RefusedKindOfWork, HttpStatusCode.Forbidden, holds: 0, visible: 0);
             var subject = CreateSubject(instance);
 
-            var result = await subject.ValidateTeamSettings(ATeamWorkingOn([Incidents, RefusedKindOfWork]));
+            var result = await subject.ValidateTeamSettings(ATeamWorkingOn([Incidents, RefusedKindOfWork]).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -216,7 +216,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 .WhereTheHierarchy(Problems, HttpStatusCode.OK, holds: 24, visible: 0);
             var subject = CreateSubject(instance);
 
-            var result = await subject.ValidateTeamSettings(ATeamWorkingOn([Incidents, Problems]));
+            var result = await subject.ValidateTeamSettings(ATeamWorkingOn([Incidents, Problems]).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -241,7 +241,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 .Where(EmptyKindOfWork, HttpStatusCode.OK, holds: 0, visible: 0);
             var subject = CreateSubject(instance);
 
-            var result = await subject.ValidateTeamSettings(ATeamWorkingOn([Incidents, EmptyKindOfWork]));
+            var result = await subject.ValidateTeamSettings(ATeamWorkingOn([Incidents, EmptyKindOfWork]).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -263,7 +263,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 .Where(NotAKindOfWork, HttpStatusCode.OK, holds: 641, visible: 1);
             var subject = CreateSubject(instance);
 
-            var result = await subject.ValidateTeamSettings(ATeamWorkingOn([Incidents, NotAKindOfWork]));
+            var result = await subject.ValidateTeamSettings(ATeamWorkingOn([Incidents, NotAKindOfWork]).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -285,7 +285,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(ThreeKindsOfWork());
             var subject = CreateSubject(instance);
 
-            var result = await subject.ValidateTeamSettings(ATeamWorkingOn(IncidentsAndChanges));
+            var result = await subject.ValidateTeamSettings(ATeamWorkingOn(IncidentsAndChanges).OnItsConnection());
 
             Assert.That(result.Code, Is.EqualTo("valid"), result.Message);
         }
@@ -299,7 +299,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(ThreeKindsOfWork());
             var subject = CreateSubject(instance);
 
-            await subject.ValidateTeamSettings(ATeamWorkingOn(IncidentsChangesAndProblems));
+            await subject.ValidateTeamSettings(ATeamWorkingOn(IncidentsChangesAndProblems).OnItsConnection());
 
             var probesOfTheHierarchy = QueriesAskedOf(instance, TheWholeHierarchy)
                 .Where(query => query.Contains("sys_class_name=", StringComparison.Ordinal))
@@ -327,7 +327,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(ThreeKindsOfWork());
             var subject = CreateSubject(instance);
 
-            await subject.ValidateTeamSettings(ATeamWorkingOn(IncidentsAndChanges));
+            await subject.ValidateTeamSettings(ATeamWorkingOn(IncidentsAndChanges).OnItsConnection());
 
             var counts = QueriesAskedOf(instance, TheWholeHierarchy);
 
@@ -349,7 +349,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(ThreeKindsOfWork());
             var subject = CreateSubject(instance);
 
-            await subject.GetWorkItemsForTeam(ATeamWorkingOn(IncidentsAndChanges), CancellationToken.None);
+            await subject.GetWorkItemsForTeam(ATeamWorkingOn(IncidentsAndChanges).OnItsConnection(), CancellationToken.None);
 
             Assert.That(QueriesAskedOf(instance, "metric_definition"),
                 Has.Some.Contains("tableINincident,change_request"),
@@ -364,7 +364,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(ThreeKindsOfWork());
             var subject = CreateSubject(instance);
 
-            await subject.GetWorkItemsForTeam(ATeamWorkingOn([Incidents]), CancellationToken.None);
+            await subject.GetWorkItemsForTeam(ATeamWorkingOn([Incidents]).OnItsConnection(), CancellationToken.None);
 
             Assert.That(QueriesAskedOf(instance, "metric_definition"),
                 Has.Some.Contains("table=incident"));
@@ -406,7 +406,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(ThreeKindsOfWork());
             var subject = CreateSubject(instance);
 
-            await subject.GetWorkItemsForTeam(ATeamWorkingOn(["Incident", "Change Request"]), CancellationToken.None);
+            await subject.GetWorkItemsForTeam(ATeamWorkingOn(["Incident", "Change Request"]).OnItsConnection(), CancellationToken.None);
 
             Assert.That(QueriesAskedOf(instance, TheWholeHierarchy)[0],
                 Does.Contain("sys_class_nameINincident,change_request"),
@@ -425,7 +425,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(ThreeKindsOfWork());
             var subject = CreateSubject(instance);
 
-            var workItems = (await subject.GetWorkItemsForTeam(ATeamWorkingOn(TheKindsThisTeamNamed), CancellationToken.None)).ToList();
+            var workItems = (await subject.GetWorkItemsForTeam(ATeamWorkingOn(TheKindsThisTeamNamed).OnItsConnection(), CancellationToken.None)).ToList();
 
             Assert.That(workItems.Select(item => item.Type), Is.EquivalentTo(TheKindsThisTeamNamed),
                 "The team named its work the way ServiceNow does, so that is what its rows say.");
@@ -443,8 +443,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject(instance);
             var team = ATeamWorkingOn([firstKindOfWork, secondKindOfWork]);
 
-            await subject.ValidateTeamSettings(team);
-            var workItems = (await subject.GetWorkItemsForTeam(team, CancellationToken.None)).ToList();
+            await subject.ValidateTeamSettings(team.OnItsConnection());
+            var workItems = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
 
             using (Assert.EnterMultipleScope())
             {
@@ -463,7 +463,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 .Where("u_maintenance_task", HttpStatusCode.OK, holds: 3, visible: 3);
             var subject = CreateSubject(instance);
 
-            await subject.GetWorkItemsForTeam(ATeamWorkingOn(["u_maintenance_task"]), CancellationToken.None);
+            await subject.GetWorkItemsForTeam(ATeamWorkingOn(["u_maintenance_task"]).OnItsConnection(), CancellationToken.None);
 
             Assert.That(QueriesAskedOf(instance, TheWholeHierarchy)[0],
                 Does.Contain("sys_class_name=u_maintenance_task"),
@@ -484,7 +484,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 .WhereTheHierarchy(Changes, HttpStatusCode.OK, holds: 24, visible: 0);
             var subject = CreateSubject(instance);
 
-            var result = await subject.ValidateTeamSettings(ATeamWorkingOn(["Incident", "Change Request"]));
+            var result = await subject.ValidateTeamSettings(ATeamWorkingOn(["Incident", "Change Request"]).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -504,7 +504,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(ThreeKindsOfWork());
             var subject = CreateSubject(instance);
 
-            await subject.GetWorkItemsForTeam(ATeamWorkingOn(["Incident", "Change Request"]), CancellationToken.None);
+            await subject.GetWorkItemsForTeam(ATeamWorkingOn(["Incident", "Change Request"]).OnItsConnection(), CancellationToken.None);
 
             Assert.That(QueriesAskedOf(instance, "metric_definition")[0],
                 Does.Contain("incident").And.Contain("change_request"),

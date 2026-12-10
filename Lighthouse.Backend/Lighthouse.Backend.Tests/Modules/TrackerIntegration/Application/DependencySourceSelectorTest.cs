@@ -27,10 +27,10 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
         [Test]
         public void TheDependenciesOf_APortfolioNamingNoField_ReadsTheTrackersOwnLink()
         {
-            var portfolio = new Portfolio();
+            var portfolio = APortfolioReadingLinks();
             var workItem = AWorkItemWhoseFieldReads("LGHTHSDMO-404");
 
-            var dependencies = DependencySourceSelector.TheDependenciesOf(portfolio, workItem, WhatTheTrackerLinkedTo);
+            var dependencies = DependencySourceSelector.TheDependenciesOf(portfolio.OnItsConnection(), workItem, WhatTheTrackerLinkedTo);
 
             using (Assert.EnterMultipleScope())
             {
@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
             var portfolio = APortfolioReadingItsOwnField();
             var workItem = AWorkItemWhoseFieldReads("LGHTHSDMO-11;LGHTHSDMO-12");
 
-            var dependencies = DependencySourceSelector.TheDependenciesOf(portfolio, workItem, WhatTheTrackerLinkedTo);
+            var dependencies = DependencySourceSelector.TheDependenciesOf(portfolio.OnItsConnection(), workItem, WhatTheTrackerLinkedTo);
 
             using (Assert.EnterMultipleScope())
             {
@@ -65,7 +65,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
             var portfolio = APortfolioReadingItsOwnField();
             var workItem = AWorkItemWhoseFieldReads(string.Empty);
 
-            var dependencies = DependencySourceSelector.TheDependenciesOf(portfolio, workItem, WhatTheTrackerLinkedTo);
+            var dependencies = DependencySourceSelector.TheDependenciesOf(portfolio.OnItsConnection(), workItem, WhatTheTrackerLinkedTo);
 
             Assert.That(dependencies, Is.Empty);
         }
@@ -81,7 +81,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
             var portfolio = APortfolioReadingItsOwnField();
             var workItem = AWorkItemWhoseFieldReads("LGHTHSDMO-7;lghthsdmo-9;https://example.net/browse/LGHTHSDMO-11");
 
-            var dependencies = DependencySourceSelector.TheDependenciesOf(portfolio, workItem, WhatTheTrackerLinkedTo);
+            var dependencies = DependencySourceSelector.TheDependenciesOf(portfolio.OnItsConnection(), workItem, WhatTheTrackerLinkedTo);
 
             Assert.That(dependencies.ConvertAll(d => d.ReferenceId), Is.EqualTo(WrittenWordForWord));
         }
@@ -91,8 +91,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
         {
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(DependencySourceSelector.ReadsTheTrackersOwnLink(new Portfolio()), Is.True);
-                Assert.That(DependencySourceSelector.ReadsTheTrackersOwnLink(APortfolioReadingItsOwnField()), Is.False);
+                Assert.That(DependencySourceSelector.ReadsTheTrackersOwnLink(APortfolioReadingLinks().OnItsConnection()), Is.True);
+                Assert.That(DependencySourceSelector.ReadsTheTrackersOwnLink(APortfolioReadingItsOwnField().OnItsConnection()), Is.False);
             }
         }
 
@@ -137,7 +137,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
         public void TheDependenciesOf_ReadsOneSourceDecidedByThePortfolioAndTheTracker(
             WhatThePortfolioNamed named, TheTrackerAsking tracker, string[] expectedReferences, DependencySource expectedSource)
         {
-            var portfolio = named == WhatThePortfolioNamed.Nothing ? new Portfolio() : APortfolioReadingItsOwnField();
+            var portfolio = named == WhatThePortfolioNamed.Nothing ? APortfolioReadingLinks() : APortfolioReadingItsOwnField();
             var workItem = AWorkItemWhoseFieldReads("LGHTHSDMO-11;LGHTHSDMO-12");
 
             var dependencies = AskedBy(tracker, portfolio, workItem, named);
@@ -157,7 +157,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
         public void TheDependenciesOf_ANamedLinkTypeNoLinkCarries_WaitsOnNothingRatherThanFallingBack()
         {
             var dependencies = DependencySourceSelector.TheDependenciesOf(
-                APortfolioReadingItsOwnField(), AWorkItemWhoseFieldReads("LGHTHSDMO-11"), WhatTheTrackerLinkedTo, NoLinkOfTheNamedType);
+                APortfolioReadingItsOwnField().OnItsConnection(), AWorkItemWhoseFieldReads("LGHTHSDMO-11"), WhatTheTrackerLinkedTo, NoLinkOfTheNamedType);
 
             Assert.That(dependencies, Is.Empty);
         }
@@ -193,14 +193,16 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
             return tracker switch
             {
                 TheTrackerAsking.OneThatCannotServeANamedField => DependencySourceSelector.TheTrackersOwnLinksOnly(WhatTheTrackerLinkedTo),
-                TheTrackerAsking.OneWhoseFieldMayNameALinkType => DependencySourceSelector.TheDependenciesOf(portfolio, workItem, WhatTheTrackerLinkedTo, fromTheNamedLinkType),
-                TheTrackerAsking.OneThatServesOnlyFields => DependencySourceSelector.TheDependenciesOf(portfolio, workItem, WhatTheTrackerLinkedTo),
+                TheTrackerAsking.OneWhoseFieldMayNameALinkType => DependencySourceSelector.TheDependenciesOf(portfolio.OnItsConnection(), workItem, WhatTheTrackerLinkedTo, fromTheNamedLinkType),
+                TheTrackerAsking.OneThatServesOnlyFields => DependencySourceSelector.TheDependenciesOf(portfolio.OnItsConnection(), workItem, WhatTheTrackerLinkedTo),
                 _ => throw new ArgumentOutOfRangeException(nameof(tracker)),
             };
         }
 
+        private static Portfolio APortfolioReadingLinks() => new() { StoredOn = new WorkTrackingSystemConnection() };
+
         private static Portfolio APortfolioReadingItsOwnField()
-            => new Portfolio().OwningDependencyField(TheFieldTheyNamed);
+            => APortfolioReadingLinks().OwningDependencyField(TheFieldTheyNamed);
 
         private static WorkItemBase AWorkItemWhoseFieldReads(string value)
         {

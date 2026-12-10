@@ -207,7 +207,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             {
                 try
                 {
-                    return (await connector.GetWorkItemsForTeam(team, CancellationToken.None)).ToList();
+                    return (await connector.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
                 }
                 catch (HttpRequestException lostConnection) when (lostConnection.StatusCode is null)
                 {
@@ -215,7 +215,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 }
             }
 
-            return (await connector.GetWorkItemsForTeam(team, CancellationToken.None)).ToList();
+            return (await connector.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ToList();
         }
 
         private static bool SameReferences(List<WorkItem> first, List<WorkItem> second)

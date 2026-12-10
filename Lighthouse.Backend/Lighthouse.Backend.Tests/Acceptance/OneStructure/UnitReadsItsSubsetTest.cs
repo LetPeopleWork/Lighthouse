@@ -665,7 +665,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             using var scope = harness.NewScope();
             var team = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(teamId)!;
-            await scope.ServiceProvider.GetRequiredService<ITeamDataService>().UpdateTeamData(team);
+            await scope.ServiceProvider.GetRequiredService<ITeamDataService>().UpdateTeamData(team.OnItsConnection());
         }
 
         private async Task<(IReadOnlyList<UnitReads> AsLoaded, IReadOnlyList<UnitReads> Read)> WhenTheDemoDataIsLoaded()
@@ -824,8 +824,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         private Dictionary<string, string> EveryUnitsFetch()
         {
             using var scope = harness.NewScope();
-            var teams = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetAll().Select(team => ($"Team {team.Id}", FetchFingerprint.For(team)));
-            var portfolios = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetAll().Select(portfolio => ($"Portfolio {portfolio.Id}", FetchFingerprint.For(portfolio)));
+            var teams = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetAll().Select(team => ($"Team {team.Id}", FetchFingerprint.For(team.OnItsConnection())));
+            var portfolios = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetAll().Select(portfolio => ($"Portfolio {portfolio.Id}", FetchFingerprint.For(portfolio.OnItsConnection())));
             return teams.Concat(portfolios).ToDictionary(unit => unit.Item1, unit => unit.Item2);
         }
 

@@ -126,10 +126,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.QuietWriteBack
 
             // An unstubbed sync hands back a null outcome, which the RefreshLog write then dereferences.
             WorkItemServiceMock
-                .Setup(s => s.UpdateFeaturesForPortfolio(It.IsAny<Portfolio>()))
+                .Setup(s => s.UpdateFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>()))
                 .ReturnsAsync(SyncOutcome.None);
             TeamDataServiceMock
-                .Setup(s => s.UpdateTeamData(It.IsAny<Team>()))
+                .Setup(s => s.UpdateTeamData(It.IsAny<TeamOnItsConnection>()))
                 .ReturnsAsync(SyncOutcome.None);
 
             var connectorFactoryMock = new Mock<IWorkTrackingConnectorFactory>();

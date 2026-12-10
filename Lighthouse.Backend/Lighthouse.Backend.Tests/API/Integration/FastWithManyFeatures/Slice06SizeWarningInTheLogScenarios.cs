@@ -127,7 +127,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
         private void GivenTheTrackerReturnsFeatures(int count)
         {
             ConnectorMock
-                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()))
+                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([.. Enumerable.Range(1, count).Select(index => new Feature(new WorkItemBase
                 {
                     ReferenceId = $"NW-{index}",

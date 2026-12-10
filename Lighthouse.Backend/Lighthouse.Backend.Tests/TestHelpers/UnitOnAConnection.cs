@@ -15,8 +15,22 @@ namespace Lighthouse.Backend.Tests
             public WorkTrackingSystemConnection StoredOn
             {
                 get => unit.WorkTrackingSystemConnection;
-                set => unit.WorkTrackingSystemConnection = value;
+                set
+                {
+                    unit.WorkTrackingSystemConnection = value;
+                    unit.WorkTrackingSystemConnectionId = value?.Id ?? unit.WorkTrackingSystemConnectionId;
+                }
             }
+        }
+
+        extension(Team team)
+        {
+            public TeamOnItsConnection OnItsConnection() => new(team, team.StoredOn);
+        }
+
+        extension(Portfolio portfolio)
+        {
+            public PortfolioOnItsConnection OnItsConnection() => new(portfolio, portfolio.StoredOn);
         }
     }
 }

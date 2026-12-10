@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(FiveRecordsOfMixedState());
             var subject = CreateSubject(instance);
 
-            await subject.GetWorkItemsForTeam(ATeam(query: TeamsOwnQuery, kindOfWork: "change_request"), CancellationToken.None);
+            await subject.GetWorkItemsForTeam(ATeam(query: TeamsOwnQuery, kindOfWork: "change_request").OnItsConnection(), CancellationToken.None);
 
             var asked = instance.Requests.Select(uri => Uri.UnescapeDataString(uri.AbsoluteUri)).ToList();
 
@@ -59,7 +59,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(FiveRecordsOfMixedState());
             var subject = CreateSubject(instance);
 
-            await subject.GetWorkItemsForTeam(ATeam(), CancellationToken.None);
+            await subject.GetWorkItemsForTeam(ATeam().OnItsConnection(), CancellationToken.None);
 
             var asked = instance.Requests.Select(uri => uri.AbsoluteUri).ToList();
 
@@ -76,7 +76,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(FiveRecordsOfMixedState(), pageSize: 2);
             var subject = CreateSubject(instance);
 
-            var workItems = await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState(), CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState().OnItsConnection(), CancellationToken.None);
 
             Assert.That(workItems.ToList(), Has.Count.EqualTo(5));
         }
@@ -87,7 +87,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(FiveRecordsOfMixedState(), pageSize: 2);
             var subject = CreateSubject(instance);
 
-            var referenceIds = (await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState(), CancellationToken.None)).Select(item => item.ReferenceId).ToList();
+            var referenceIds = (await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState().OnItsConnection(), CancellationToken.None)).Select(item => item.ReferenceId).ToList();
 
             using (Assert.EnterMultipleScope())
             {
@@ -104,7 +104,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(FiveRecordsOfMixedState(), pageSize: 2);
             var subject = CreateSubject(instance);
 
-            await subject.GetWorkItemsForTeam(ATeam(), CancellationToken.None);
+            await subject.GetWorkItemsForTeam(ATeam().OnItsConnection(), CancellationToken.None);
 
             Assert.That(instance.Requests, Has.Count.LessThanOrEqualTo(3),
                 "Five records over pages of two is three reads. Anything approaching one call per record is a five-minute sync on a real instance.");
@@ -122,7 +122,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 new InstanceBehaviour { PageSize = 2, GainsARecordAfterTheFirstPage = true });
             var subject = CreateSubject(instance);
 
-            var referenceIds = (await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState(), CancellationToken.None)).Select(item => item.ReferenceId).ToList();
+            var referenceIds = (await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState().OnItsConnection(), CancellationToken.None)).Select(item => item.ReferenceId).ToList();
 
             Assert.That(referenceIds, Is.SupersetOf(EveryRecordInTheFixture),
                 "Without an explicit order the row created between the pages lands ahead of the rows already read, and the ones it displaced past the offset are never read at all.");
@@ -134,7 +134,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(FiveRecordsOfMixedState());
             var subject = CreateSubject(instance);
 
-            await subject.GetWorkItemsForTeam(ATeam(), CancellationToken.None);
+            await subject.GetWorkItemsForTeam(ATeam().OnItsConnection(), CancellationToken.None);
 
             var asked = instance.Requests.Select(uri => Uri.UnescapeDataString(uri.Query)).ToList();
 
@@ -150,7 +150,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(FiveRecordsOfMixedState());
             var subject = CreateSubject(instance);
 
-            await subject.GetWorkItemsForTeam(ATeam(query: "active=true^ORDERBYDESCopened_at"), CancellationToken.None);
+            await subject.GetWorkItemsForTeam(ATeam(query: "active=true^ORDERBYDESCopened_at").OnItsConnection(), CancellationToken.None);
 
             var asked = instance.Requests.Select(uri => Uri.UnescapeDataString(uri.Query)).ToList();
 
@@ -171,7 +171,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(FiveRecordsOfMixedState(), pageSize: 10);
             var subject = CreateSubject(instance);
 
-            var workItems = (await subject.GetWorkItemsForTeam(ATeam(), CancellationToken.None)).ToList();
+            var workItems = (await subject.GetWorkItemsForTeam(ATeam().OnItsConnection(), CancellationToken.None)).ToList();
 
             using (Assert.EnterMultipleScope())
             {
@@ -191,7 +191,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var logger = new Mock<ILogger<ServiceNowWorkTrackingConnector>>();
             var subject = CreateSubject(AnInstanceHolding(FiveRecordsOfMixedState(), pageSize: 10), logger.Object);
 
-            await subject.GetWorkItemsForTeam(ATeam(), CancellationToken.None);
+            await subject.GetWorkItemsForTeam(ATeam().OnItsConnection(), CancellationToken.None);
 
             logger.Verify(ALogEntryContaining("Awaiting Vendor"), Times.Never,
                 "The label the team deliberately left out is named nowhere, at no level.");
@@ -206,7 +206,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(FiveRecordsOfMixedState());
             var subject = CreateSubject(instance, logger.Object);
 
-            var workItems = await subject.GetWorkItemsForTeam(ATeam(query: string.Empty), CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(ATeam(query: string.Empty).OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -240,7 +240,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(FiveRecordsOfMixedState(), pageSize: 10);
             var subject = CreateSubject(instance);
 
-            var workItems = await subject.GetWorkItemsForTeam(ATeam(), CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(ATeam().OnItsConnection(), CancellationToken.None);
             var finishedItem = workItems.SingleOrDefault(item => item.ReferenceId == "INC0000001");
 
             using (Assert.EnterMultipleScope())
@@ -263,7 +263,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding([ARecord("INC0000009", "Resolved", "6")], pageSize: 10);
             var subject = CreateSubject(instance);
 
-            var workItem = (await subject.GetWorkItemsForTeam(ATeam(), CancellationToken.None)).Single();
+            var workItem = (await subject.GetWorkItemsForTeam(ATeam().OnItsConnection(), CancellationToken.None)).Single();
 
             using (Assert.EnterMultipleScope())
             {
@@ -284,7 +284,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject(AnInstanceThatBreaksAfterTheFirstPage(breakage));
 
             var failure = await Assert.ThrowsAsync<ServiceNowReadException>(
-                async () => await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState(), CancellationToken.None));
+                async () => await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState().OnItsConnection(), CancellationToken.None));
 
             Assert.That(failure?.Code, Is.EqualTo(expectedCode),
                 "The read path routes through slice 01's ladder, so a denial keeps the name the settings page would have given it.");
@@ -302,7 +302,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 new InstanceBehaviour { PageSize = 2, IgnoresTheOffset = true }));
 
             var failure = await Assert.ThrowsAsync<ServiceNowReadException>(
-                async () => await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState(), CancellationToken.None));
+                async () => await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState().OnItsConnection(), CancellationToken.None));
 
             using (Assert.EnterMultipleScope())
             {
@@ -325,7 +325,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject(instance);
 
             var failure = await Assert.ThrowsAsync<ServiceNowReadException>(
-                async () => await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState(), CancellationToken.None));
+                async () => await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState().OnItsConnection(), CancellationToken.None));
 
             using (Assert.EnterMultipleScope())
             {
@@ -346,7 +346,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 new InstanceBehaviour { PageSize = 2, OmitsTheResultSetSize = true });
             var subject = CreateSubject(instance);
 
-            var workItems = await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState(), CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState().OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -364,7 +364,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 new InstanceBehaviour { PageSize = 2, OmitsTheResultSetSize = true, OmitsThePagingLinks = true });
             var subject = CreateSubject(instance);
 
-            var workItems = await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState(), CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState().OnItsConnection(), CancellationToken.None);
 
             Assert.That(workItems.ToList(), Has.Count.EqualTo(5));
         }
@@ -377,7 +377,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(FiveRecordsOfMixedState(), pageSize: 10);
             var subject = CreateSubject(instance);
 
-            await subject.ValidateTeamSettings(ATeam());
+            await subject.ValidateTeamSettings(ATeam().OnItsConnection());
 
             var queries = instance.Requests.Select(uri => Uri.UnescapeDataString(uri.Query)).ToList();
 
@@ -396,7 +396,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var instance = AnInstanceHolding(FiveRecordsOfMixedState());
             var subject = CreateSubject(instance);
 
-            var result = await subject.ValidateTeamSettings(ATeam(query: string.Empty));
+            var result = await subject.ValidateTeamSettings(ATeam(query: string.Empty).OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -424,7 +424,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                     ResultSetSize = headerValue,
                 }));
 
-            var result = await subject.ValidateTeamSettings(ATeam());
+            var result = await subject.ValidateTeamSettings(ATeam().OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -442,7 +442,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = CreateSubject(AnInstanceThatAnswers(HttpStatusCode.BadRequest));
 
-            var result = await subject.ValidateTeamSettings(ATeam());
+            var result = await subject.ValidateTeamSettings(ATeam().OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -456,7 +456,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = CreateSubject(AnInstanceThatAnswers(HttpStatusCode.Forbidden));
 
-            var result = await subject.ValidateTeamSettings(ATeam());
+            var result = await subject.ValidateTeamSettings(ATeam().OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -470,7 +470,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = CreateSubject(AnInstanceThatFails(new HttpRequestException("No such host is known.")));
 
-            var result = await subject.ValidateTeamSettings(ATeam());
+            var result = await subject.ValidateTeamSettings(ATeam().OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -495,7 +495,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 new InstanceBehaviour { PageSize = 10, RowsTheQuerySelects = 2, IgnoresTheQuery = ignoresTheQuery });
             var subject = CreateSubject(instance);
 
-            var result = await subject.ValidateTeamSettings(ATeam());
+            var result = await subject.ValidateTeamSettings(ATeam().OnItsConnection());
 
             Assert.That(result.Code, Is.EqualTo(expectedCode));
         }
@@ -508,7 +508,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 new InstanceBehaviour { PageSize = 10, RowsTheQuerySelects = 2 });
             var subject = CreateSubject(instance);
 
-            var result = await subject.ValidateTeamSettings(ATeam());
+            var result = await subject.ValidateTeamSettings(ATeam().OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -526,7 +526,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 FiveRecordsOfMixedState(),
                 new InstanceBehaviour { PageSize = 10, RowsTheQuerySelects = 1 }));
 
-            var result = await subject.ValidateTeamSettings(ATeam());
+            var result = await subject.ValidateTeamSettings(ATeam().OnItsConnection());
 
             Assert.That(result.Code, Is.EqualTo("valid"));
         }
@@ -539,7 +539,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = CreateSubject(AnInstanceHolding([], pageSize: 10));
 
-            var result = await subject.ValidateTeamSettings(ATeam());
+            var result = await subject.ValidateTeamSettings(ATeam().OnItsConnection());
 
             Assert.That(result.Code, Is.EqualTo("no_work_items_found"));
         }
@@ -565,7 +565,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                     Breakage = ARefusedRead,
                 }));
 
-            var result = await subject.ValidateTeamSettings(ATeam());
+            var result = await subject.ValidateTeamSettings(ATeam().OnItsConnection());
 
             Assert.That(result.Code, Is.EqualTo("insufficient_permissions"));
         }
@@ -575,7 +575,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = CreateSubject(AnInstanceThatFails(new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout.")));
 
-            var result = await subject.ValidateTeamSettings(ATeam());
+            var result = await subject.ValidateTeamSettings(ATeam().OnItsConnection());
 
             Assert.That(result.Code, Is.EqualTo("connection_failed"));
         }
@@ -588,7 +588,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject(AnInstanceHolding(FiveRecordsOfMixedState()));
 
             var failure = await Assert.ThrowsAsync<ServiceNowReadException>(
-                async () => await subject.GetWorkItemsForTeam(ATeam(instanceUrl: "not-an-instance"), CancellationToken.None));
+                async () => await subject.GetWorkItemsForTeam(ATeam(instanceUrl: "not-an-instance").OnItsConnection(), CancellationToken.None));
 
             Assert.That(failure?.Code, Is.EqualTo("invalid_url"));
         }
@@ -598,7 +598,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var subject = CreateSubject(AnInstanceHolding(FiveRecordsOfMixedState()));
 
-            var result = await subject.ValidateTeamSettings(ATeam(instanceUrl: "not-an-instance"));
+            var result = await subject.ValidateTeamSettings(ATeam(instanceUrl: "not-an-instance").OnItsConnection());
 
             Assert.That(result.Code, Is.EqualTo("invalid_url"));
         }
@@ -613,7 +613,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 new InstanceBehaviour { PageSize = 2, PagingLinksPointElsewhere = true });
             var subject = CreateSubject(instance);
 
-            var workItems = await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState(), CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState().OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -636,7 +636,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 new InstanceBehaviour { PageSize = 2, PagingLinksAreNotAbsolute = true });
             var subject = CreateSubject(instance);
 
-            var workItems = await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState(), CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState().OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -656,7 +656,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 new InstanceBehaviour { PageSize = 10, OmitsThePagingLinks = true });
             var subject = CreateSubject(instance);
 
-            await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState(), CancellationToken.None);
+            await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState().OnItsConnection(), CancellationToken.None);
 
             Assert.That(instance.Requests, Has.Count.EqualTo(1));
         }
@@ -670,7 +670,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 [ARecordWithoutANumber("first"), ARecordWithoutANumber("second")],
                 pageSize: 10));
 
-            var workItems = await subject.GetWorkItemsForTeam(ATeam(), CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(ATeam().OnItsConnection(), CancellationToken.None);
 
             Assert.That(workItems.ToList(), Has.Count.EqualTo(2));
         }
@@ -689,7 +689,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 ],
                 pageSize: 10));
 
-            var workItems = await subject.GetWorkItemsForTeam(ATeam(), CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(ATeam().OnItsConnection(), CancellationToken.None);
 
             Assert.That(workItems.ToList(), Has.Count.EqualTo(2),
                 "Two records that happen to share a number are two records, and the guard exists to catch a repeated page rather than a repeated label.");
@@ -706,7 +706,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 new InstanceBehaviour { PageSize = 2, ResendsTheFirstRecordAmended = true }));
 
             var failure = await Assert.ThrowsAsync<ServiceNowReadException>(
-                async () => await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState(), CancellationToken.None));
+                async () => await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState().OnItsConnection(), CancellationToken.None));
 
             Assert.That(failure?.Code, Is.EqualTo("paging_repeated_records"),
                 "Comparing the bytes rather than the record would let an edited row through and count the same work twice.");
@@ -719,7 +719,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var logger = new Mock<ILogger<ServiceNowWorkTrackingConnector>>();
             var subject = CreateSubject(AnInstanceHolding(FiveRecordsOfMixedState(), pageSize: 10), logger.Object);
 
-            await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState(), CancellationToken.None);
+            await subject.GetWorkItemsForTeam(ATeamThatMapsEveryState().OnItsConnection(), CancellationToken.None);
 
             logger.Verify(AWarning(), Times.Never);
         }
@@ -732,7 +732,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 AnInstanceHolding([ARecord("INC0000009", string.Empty, string.Empty)], pageSize: 10),
                 logger.Object);
 
-            var workItems = await subject.GetWorkItemsForTeam(ATeam(), CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(ATeam().OnItsConnection(), CancellationToken.None);
 
             Assert.That(workItems, Is.Empty,
                 "A record carrying no state at all is in no state the team mapped, so it is left out like any other.");

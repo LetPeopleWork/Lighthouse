@@ -59,7 +59,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             var team = CreateTeam();
 
-            var result = await subject.ValidateTeamSettings(team);
+            var result = await subject.ValidateTeamSettings(team.OnItsConnection());
 
             Assert.That(result.IsValid, Is.True);
         }
@@ -74,7 +74,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var team = CreateTeam();
             team.DataRetrievalValue = teamId;
 
-            var result = await subject.ValidateTeamSettings(team);
+            var result = await subject.ValidateTeamSettings(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -90,7 +90,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             var team = CreateTeam();
 
-            var workItems = await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -109,7 +109,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             team.ToDoStates.Clear();
             team.DoingStates.Clear();
 
-            var workItems = await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -139,7 +139,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             team.DoneStates.Clear();
 
-            var workItems = await subject.GetWorkItemsForTeam(team, CancellationToken.None);
+            var workItems = await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -161,7 +161,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             var project = CreatePortfolio();
 
-            var result = await subject.ValidatePortfolioSettings(project);
+            var result = await subject.ValidatePortfolioSettings(project.OnItsConnection());
 
             Assert.That(result.IsValid, Is.True);
         }
@@ -174,7 +174,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var project = CreatePortfolio();
             project.DataRetrievalValue = "NonExistentProject";
 
-            var result = await subject.ValidatePortfolioSettings(project);
+            var result = await subject.ValidatePortfolioSettings(project.OnItsConnection());
 
             Assert.That(result.IsValid, Is.True);
         }
@@ -186,7 +186,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             var subject = CreateSubject();
 
-            var features = await subject.GetFeaturesForPortfolio(project, CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -208,7 +208,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             var subject = CreateSubject();
 
-            var features = await subject.GetFeaturesForPortfolio(project, CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None);
 
             Assert.That(features, Has.Count.EqualTo(0));
         }
@@ -220,7 +220,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             var subject = CreateSubject();
 
-            var features = await subject.GetFeaturesForPortfolio(project, CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -237,7 +237,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             var subject = CreateSubject();
 
-            var features = await subject.GetFeaturesForPortfolio(project, CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None);
 
             // At least verify the ParentReferenceId is set for projects that have initiatives
             // Not all projects may be linked to initiatives, so we just check the field is populated when present
@@ -260,14 +260,14 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var subject = CreateSubject();
 
             // First get features to find any initiative references
-            var features = await subject.GetFeaturesForPortfolio(project, CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None);
             var initiativeIds = features
                 .Where(f => !string.IsNullOrEmpty(f.ParentReferenceId))
                 .Select(f => f.ParentReferenceId)
                 .Distinct()
                 .ToList();
 
-            var parentFeatures = await subject.GetParentFeaturesDetails(project, initiativeIds, CancellationToken.None);
+            var parentFeatures = await subject.GetParentFeaturesDetails(project.OnItsConnection(), initiativeIds, CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -287,7 +287,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             var invalidIds = new[] { "00000000-0000-0000-0000-000000000000" };
 
-            var parentFeatures = await subject.GetParentFeaturesDetails(project, invalidIds, CancellationToken.None);
+            var parentFeatures = await subject.GetParentFeaturesDetails(project.OnItsConnection(), invalidIds, CancellationToken.None);
 
             Assert.That(parentFeatures, Has.Count.EqualTo(0));
         }
@@ -298,7 +298,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var project = CreatePortfolio();
             var subject = CreateSubject();
             
-            var features = await subject.GetFeaturesForPortfolio(project, CancellationToken.None);
+            var features = await subject.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None);
 
             var featureWithParent = features.Single(x => x.Name == "Integration Test Project");
             Assert.That(featureWithParent.ParentReferenceId, Is.EqualTo("b87bc74b-cb77-4c45-84a5-4dd7460c6873"));
@@ -310,7 +310,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var project = CreatePortfolio();
             var subject = CreateSubject();
             
-            var parentDetails = await subject.GetParentFeaturesDetails(project, ["b87bc74b-cb77-4c45-84a5-4dd7460c6873"], CancellationToken.None);
+            var parentDetails = await subject.GetParentFeaturesDetails(project.OnItsConnection(), ["b87bc74b-cb77-4c45-84a5-4dd7460c6873"], CancellationToken.None);
 
             var testInitiative = parentDetails.Single();
             Assert.That(testInitiative.Name, Is.EqualTo("Test Initative"));

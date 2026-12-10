@@ -97,13 +97,13 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         private string TheFingerprintOfTheStoredTeam(SeededTeam team)
         {
             using var scope = Factory.Services.CreateScope();
-            return FetchFingerprint.For(scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(team.Id)!);
+            return FetchFingerprint.For(scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(team.Id)!.OnItsConnection());
         }
 
         private string TheFingerprintOfTheStoredPortfolio(SeededPortfolio portfolio)
         {
             using var scope = Factory.Services.CreateScope();
-            return FetchFingerprint.For(scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetById(portfolio.Id)!);
+            return FetchFingerprint.For(scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetById(portfolio.Id)!.OnItsConnection());
         }
     }
 }

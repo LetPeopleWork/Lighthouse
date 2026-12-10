@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(
-                    async () => await subject.GetFeaturesForPortfolio(APortfolioOnLinear(), alreadyCancelled.Token),
+                    async () => await subject.GetFeaturesForPortfolio(APortfolioOnLinear().OnItsConnection(), alreadyCancelled.Token),
                     Throws.InstanceOf<OperationCanceledException>());
 
                 Assert.That(workspace.Queries, Is.Zero,
@@ -69,7 +69,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(
-                    async () => await subject.GetWorkItemsForTeam(ATeamOnLinear(), alreadyCancelled.Token),
+                    async () => await subject.GetWorkItemsForTeam(ATeamOnLinear().OnItsConnection(), alreadyCancelled.Token),
                     Throws.InstanceOf<OperationCanceledException>());
 
                 Assert.That(workspace.Queries, Is.Zero,
@@ -97,7 +97,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(
-                    async () => await subject.GetFeaturesForPortfolio(APortfolioOnLinear(), stopAfterTheThirdPage.Token),
+                    async () => await subject.GetFeaturesForPortfolio(APortfolioOnLinear().OnItsConnection(), stopAfterTheThirdPage.Token),
                     Throws.InstanceOf<OperationCanceledException>());
 
                 Assert.That(workspace.Queries, Is.EqualTo(3),
@@ -126,7 +126,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(
-                    async () => await subject.GetWorkItemsForTeam(ATeamOnLinear(), stopAfterTheThirdPage.Token),
+                    async () => await subject.GetWorkItemsForTeam(ATeamOnLinear().OnItsConnection(), stopAfterTheThirdPage.Token),
                     Throws.InstanceOf<OperationCanceledException>());
 
                 Assert.That(workspace.Queries, Is.EqualTo(3),
@@ -156,7 +156,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(
-                    async () => await subject.GetParentFeaturesDetails(APortfolioOnLinear(), TenInitiatives, stopAfterTheThirdInitiative.Token),
+                    async () => await subject.GetParentFeaturesDetails(APortfolioOnLinear().OnItsConnection(), TenInitiatives, stopAfterTheThirdInitiative.Token),
                     Throws.InstanceOf<OperationCanceledException>(),
                     "This walk fetches one initiative per round trip inside a catch-all. Caught there, a "
                     + "cancel is counted as an initiative that could not be fetched and the walk moves on to "

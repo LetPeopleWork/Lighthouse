@@ -89,7 +89,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain
             Assert.That(OwnersWhoseFetchMoved.Between(before, after), Is.EqualTo(InIdOrder));
         }
 
-        private static Dictionary<int, string> WhatItFetches(Team team) => new() { [team.Id] = FetchFingerprint.For(team) };
+        private static Dictionary<int, string> WhatItFetches(Team team) => new() { [team.Id] = FetchFingerprint.For(team.OnItsConnection()) };
 
         private static void Apply(TheSave save, Team team)
         {
