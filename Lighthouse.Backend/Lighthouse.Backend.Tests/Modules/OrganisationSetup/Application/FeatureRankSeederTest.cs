@@ -1,7 +1,8 @@
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
-using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
+using Lighthouse.Backend.Modules.WorkItems;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Implementation;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Tests.TestHelpers;
@@ -18,7 +19,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         private ServicePortHarness harness = null!;
 
         [SetUp]
-        public void CreateTheDatabase() => harness = new ServicePortHarness();
+        public void CreateTheDatabase() => harness = new ServicePortHarness(services => services.AddWorkItems());
 
         [TearDown]
         public void DisposeTheDatabase() => harness.Dispose();
@@ -32,7 +33,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
 
             using var scope = harness.NewScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            var subject = CreateSubjectWhereThisInstanceOwnsTheOrder(context);
+            var subject = CreateSubjectWhereThisInstanceOwnsTheOrder(scope.ServiceProvider.GetRequiredService<IManualFeatureOrder>());
 
             await subject.SeedMissingRanks();
 
@@ -58,12 +59,12 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
             await context.SaveChangesAsync();
         }
 
-        private static FeatureRankSeeder CreateSubjectWhereThisInstanceOwnsTheOrder(LighthouseAppContext context)
+        private static FeatureRankSeeder CreateSubjectWhereThisInstanceOwnsTheOrder(IManualFeatureOrder manualFeatureOrder)
         {
             var policyProvider = new Mock<IFeatureOrderingPolicyProvider>();
             policyProvider.Setup(provider => provider.GetPolicy()).Returns(FeatureOrderingPolicy.ManualOrder);
 
-            return new FeatureRankSeeder(new ManualFeatureOrder(context), new FeatureOrdering(policyProvider.Object));
+            return new FeatureRankSeeder(manualFeatureOrder, new FeatureOrdering(policyProvider.Object));
         }
     }
 }
