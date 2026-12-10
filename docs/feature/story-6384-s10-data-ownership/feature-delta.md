@@ -380,3 +380,13 @@ Feature --nav--> Forecasts (S13)         Forecast.FeatureId --FK--> Feature (S13
   S13 B4.
 - Slice wrap-up: refactor, review and mutation per slice. Each slice is pushed on its own and CI is watched.
 - No 5-minute review window: the work is behaviour-free.
+
+## Maintainer decisions during feature B (2026-12-10)
+
+On the two questions of `design/feature-b-recut.md`:
+
+- **M1, option a.** The navigation from a unit to its connection goes. A small "unit on its connection" value answers an
+  inherited setting, and ADR-241 rule 4 is amended (in feature C). So slices B3 and B4 and feature C (C1 to C3) all run.
+- **M2, fix it within this Story, no Bug.** A Feature's child items show their estimate when the Team inherits its
+  estimation field from the connection. It becomes the fifth slice of feature B, before feature C. It is the Story's
+  one change a user can see.
