@@ -238,6 +238,103 @@ A refusal reported as Feature not found, or one that announces a rank change
 
 None.
 
+### S2
+
+##### Covers
+
+P2
+
+```text
+Read the compiled backend with the owner-only-write rule
+```
+
+```text
+Flow metrics writes no blocked spell of a Work Item or a Feature; today the demo blocked-history handler is named for both tables
+```
+
+```text
+The CI build shows Work Items as the only writer of the demo's blocked history
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/WorkItemsWritesBlockedSpellsAndFeatureWorkArchUnitTest\.cs
+
+FlowMetricsWritesNoBlockedSpell
+
+```text
+Flow metrics stops writing only one of the two tables, or the writer moves to another non-owner class
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Read the compiled backend with the owner-only-write rule
+```
+
+```text
+The Team repository writes no Feature work; today it is named for the Feature work table
+```
+
+```text
+The CI build shows the Team repository no longer deletes Feature work itself
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/WorkItemsWritesBlockedSpellsAndFeatureWorkArchUnitTest\.cs
+
+TheTeamRepositoryWritesNoFeatureWork
+
+```text
+The explicit delete moves into another non-owner class
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+P5
+
+```text
+Delete a Team that has Feature work, through the Team repository, in a scope that has not loaded that work, while another Team has work on the same Feature
+```
+
+```text
+The Team and its Feature work are gone; the other Team and its work on the same Feature stay; the Feature stays
+```
+
+```text
+Deleting a Team still leaves no Feature work behind and touches nothing of other Teams
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/WorkItemsWritesBlockedSpellsAndFeatureWorkArchUnitTest\.cs
+
+DeletingATeamLeavesNoFeatureWorkOfThatTeamAndKeepsAnotherTeamsWorkOnTheSameFeature
+
+```text
+The database cascade is dropped but a delete that loads the work is added; or the delete removes every Team's work on the Feature
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

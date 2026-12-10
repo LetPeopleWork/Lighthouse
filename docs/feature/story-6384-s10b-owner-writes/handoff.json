@@ -119,6 +119,60 @@
 "stimulus": "F228",
 "user_result": "F230"
 }
+],
+"S2": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F235",
+"test": "FlowMetricsWritesNoBlockedSpell",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WorkItemsWritesBlockedSpellsAndFeatureWorkArchUnitTest.cs"
+},
+"expected": "F233",
+"stimulus": "F232",
+"user_result": "F234"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F238",
+"test": "TheTeamRepositoryWritesNoFeatureWork",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WorkItemsWritesBlockedSpellsAndFeatureWorkArchUnitTest.cs"
+},
+"expected": "F236",
+"stimulus": "F232",
+"user_result": "F237"
+},
+{
+"covers": [
+"P2",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F59"
+],
+"still_passes_if": "F242",
+"test": "DeletingATeamLeavesNoFeatureWorkOfThatTeamAndKeepsAnotherTeamsWorkOnTheSameFeature",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WorkItemsWritesBlockedSpellsAndFeatureWorkArchUnitTest.cs"
+},
+"expected": "F240",
+"stimulus": "F239",
+"user_result": "F241"
+}
 ]
 },
 "counters": {
@@ -126,7 +180,7 @@
 "C": 1,
 "D": 4,
 "E": 7,
-"F": 231,
+"F": 242,
 "K": 10,
 "L": 4,
 "P": 6,
@@ -6378,7 +6432,18 @@
 "F23": "The demo's blocked history is written by Work Items, still before the snapshots, and the Team repository no longer deletes Feature work itself; deleting a Team still leaves no Feature work behind. The writer list shrinks by three entries.",
 "F230": "A move against a missing target changes nothing",
 "F231": "A refusal reported as Feature not found, or one that announces a rank change",
+"F232": "Read the compiled backend with the owner-only-write rule",
+"F233": "Flow metrics writes no blocked spell of a Work Item or a Feature; today the demo blocked-history handler is named for both tables",
+"F234": "The CI build shows Work Items as the only writer of the demo's blocked history",
+"F235": "Flow metrics stops writing only one of the two tables, or the writer moves to another non-owner class",
+"F236": "The Team repository writes no Feature work; today it is named for the Feature work table",
+"F237": "The CI build shows the Team repository no longer deletes Feature work itself",
+"F238": "The explicit delete moves into another non-owner class",
+"F239": "Delete a Team that has Feature work, through the Team repository, in a scope that has not loaded that work, while another Team has work on the same Feature",
 "F24": "Demo blocked history written by Work Items; Team delete left to the cascade",
+"F240": "The Team and its Feature work are gone; the other Team and its work on the same Feature stay; the Feature stays",
+"F241": "Deleting a Team still leaves no Feature work behind and touches nothing of other Teams",
+"F242": "The database cascade is dropped but a delete that loads the work is added; or the delete removes every Team's work on the Feature",
 "F25": "Every test puts a unit on its connection through one helper; the full suite gives the same results as before and no production file changed.",
 "F26": "Tests only, scripted rename of about 245 files, no behaviour change",
 "F27": "The listed inner readers take the connection or its id as a parameter, the entry points hand it down, the behaviour tests are unchanged, and the counting tests show no extra connection read per row or item.",

@@ -364,6 +364,91 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Read the compiled backend with the owner-only-write rule
+</code></pre>
+
+<pre><code>Flow metrics writes no blocked spell of a Work Item or a Feature; today the demo blocked-history handler is named for both tables
+</code></pre>
+
+<pre><code>The CI build shows Work Items as the only writer of the demo&#x27;s blocked history
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WorkItemsWritesBlockedSpellsAndFeatureWorkArchUnitTest.cs</p>
+
+<p>FlowMetricsWritesNoBlockedSpell</p>
+
+<pre><code>Flow metrics stops writing only one of the two tables, or the writer moves to another non-owner class
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Read the compiled backend with the owner-only-write rule
+</code></pre>
+
+<pre><code>The Team repository writes no Feature work; today it is named for the Feature work table
+</code></pre>
+
+<pre><code>The CI build shows the Team repository no longer deletes Feature work itself
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WorkItemsWritesBlockedSpellsAndFeatureWorkArchUnitTest.cs</p>
+
+<p>TheTeamRepositoryWritesNoFeatureWork</p>
+
+<pre><code>The explicit delete moves into another non-owner class
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P5</p>
+
+<pre><code>Delete a Team that has Feature work, through the Team repository, in a scope that has not loaded that work, while another Team has work on the same Feature
+</code></pre>
+
+<pre><code>The Team and its Feature work are gone; the other Team and its work on the same Feature stay; the Feature stays
+</code></pre>
+
+<pre><code>Deleting a Team still leaves no Feature work behind and touches nothing of other Teams
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WorkItemsWritesBlockedSpellsAndFeatureWorkArchUnitTest.cs</p>
+
+<p>DeletingATeamLeavesNoFeatureWorkOfThatTeamAndKeepsAnotherTeamsWorkOnTheSameFeature</p>
+
+<pre><code>The database cascade is dropped but a delete that loads the work is added; or the delete removes every Team&#x27;s work on the Feature
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
