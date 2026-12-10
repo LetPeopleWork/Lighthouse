@@ -733,9 +733,11 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             defaultWorkItemsBasedOnPercentile.Remove(portfolio.Id);
             defaultSizeGuesses[portfolio.Id] = await defaultSizeGuessStore.For(UnitId.ForPortfolio(portfolio.Id), cancellationContext.Current);
 
-            RefreshRemainingWork(portfolio);
+            var held = HeldBy(portfolio);
 
-            ExtrapolateNotBrokenDownFeatures(portfolio);
+            RefreshRemainingWork(held);
+
+            ExtrapolateNotBrokenDownFeatures(portfolio, held);
 
             await featureRepository.Save();
 
@@ -745,9 +747,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
         private PortfolioFeatures HeldBy(Portfolio portfolio) => new(portfolio, featureRepository.EveryFeatureOfPortfolio(portfolio.Id));
 
-        private void RefreshRemainingWork(Portfolio project)
+        private void RefreshRemainingWork(PortfolioFeatures portfolioFeatures)
         {
-            var held = HeldBy(project).All;
+            var held = portfolioFeatures.All;
             foreach (var feature in held)
             {
                 feature.ClearFeatureWork();
@@ -776,9 +778,11 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             }
         }
 
-        private void ExtrapolateNotBrokenDownFeatures(Portfolio portfolio)
+        private void ExtrapolateNotBrokenDownFeatures(Portfolio portfolio, PortfolioFeatures held)
         {
-            foreach (var feature in HeldBy(portfolio).ToOverrideWithDefaultSize(defaultSizeGuesses[portfolio.Id].OverrideRealChildCountStates))
+            var allTeams = new Lazy<IReadOnlyList<Team>>(() => [.. unitReader.AllTeams()]);
+
+            foreach (var feature in held.ToOverrideWithDefaultSize(defaultSizeGuesses[portfolio.Id].OverrideRealChildCountStates))
             {
                 var actualTotal = feature.FeatureWork.Sum(x => x.TotalWorkItems);
                 var defaultSize = GetDefaultRemainingWork(portfolio);
@@ -792,7 +796,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             // Stryker disable once all: per-record narration. Its control asserts the set is present at Debug by fragment, so emptying one line deliberately leaves the others.
             logger.LogDebug("Extrapolating Not Broken Down Features for Portfolio {PortfolioName}", portfolio.Name);
 
-            foreach (var feature in HeldBy(portfolio).ToExtrapolate())
+            foreach (var feature in held.ToExtrapolate())
             {
                 // Stryker disable once all: same set — the extrapolation decision it narrates is the assignment below, whose own mutant is killed.
                 logger.LogDebug("Feature {FeatureName} has no Work - Extrapolating", feature.Name);
@@ -800,26 +804,28 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
                 var remainingWork = GetExtrapolatedRemainingWork(portfolio, feature);
 
-                AssignExtrapolatedWorkToTeams(portfolio, feature, remainingWork);
+                AssignExtrapolatedWorkToTeams(portfolio, feature, remainingWork, held, allTeams);
 
                 // Stryker disable once all: same set — the work it reports was assigned by AssignExtrapolatedWorkToTeams above, whose mutants are killed.
                 logger.LogDebug("Added {RemainingWork} Items to Feature {FeatureName}", remainingWork, feature.Name);
             }
         }
 
-        private void AssignExtrapolatedWorkToTeams(Portfolio portfolio, Feature feature, int remainingWork)
+        private void AssignExtrapolatedWorkToTeams(Portfolio portfolio, Feature feature, int remainingWork, PortfolioFeatures held, Lazy<IReadOnlyList<Team>> allTeams)
         {
             if (remainingWork <= 0)
             {
                 return;
             }
 
-            var involvedTeamIds = HeldBy(portfolio).LeafUnitIds;
-            var involvedTeams = unitReader.AllTeams().Where(team => involvedTeamIds.Contains(team.Id)).ToList();
+            var involvedTeams = held.LeafUnitIds
+                .Select(id => allTeams.Value.FirstOrDefault(team => team.Id == id))
+                .OfType<Team>()
+                .ToList();
 
             var owningTeams = involvedTeams.Count > 0
                 ? involvedTeams
-                : unitReader.AllTeams().ToList();
+                : allTeams.Value.ToList();
 
             if (portfolio.OwningTeam != null)
             {
@@ -836,7 +842,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 // Stryker disable once all: trace of the feature-owner branch; the IsNullOrEmpty guard it sits under is mutated on its own and killed.
                 logger.LogDebug("Feature Owner Field for Project is configured - Getting value for Feature {FeatureName}: {OwnerValue}", feature.Name, featureOwnerValue);
 
-                var featureOwners = unitReader.AllTeams().Where(t => featureOwnerValue.Contains(t.Name)).ToList();
+                var featureOwners = allTeams.Value.Where(t => featureOwnerValue.Contains(t.Name)).ToList();
 
                 // Stryker disable once all: covers the join separator too — the joined string is built for this message and read nowhere else.
                 logger.LogDebug("Found following teams defined in Feature Owner field: {Owners}", string.Join(",", featureOwners.Select(t => t.Name)));
