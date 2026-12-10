@@ -34,8 +34,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
 
         private const string Completion = "Completion";
 
-        private const string CompletionAndStartsWithoutHistograms = "CompletionAndStartsWithoutHistograms";
-
         private const string CompletionWithoutHistograms = "CompletionWithoutHistograms";
 
         private const string EveryFeatureById = "every feature by id";
@@ -45,8 +43,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
         private const string TheFeaturesOfThePortfolio = "the features of the portfolio";
 
         private const string TheFeaturesOfTheDelivery = "the features of the delivery";
-
-        private const string TheFeaturesTheTeamsWorkOn = "the features the teams work on";
 
         private const string TheWholeGraphWithoutHistograms = "the whole graph without histograms";
 
@@ -80,7 +76,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
             yield return new TestCaseData(CompletionAndItemStart, TheFeaturesOfThePortfolioForTheList).SetName("Completion and the item start give what the list read of a portfolio's features gave");
             yield return new TestCaseData(Completion, TheFeaturesOfThePortfolio).SetName("Completion gives what a portfolio's features carried");
             yield return new TestCaseData(Completion, TheFeaturesOfTheDelivery).SetName("Completion gives what a delivery's features carried");
-            yield return new TestCaseData(CompletionAndStartsWithoutHistograms, TheFeaturesTheTeamsWorkOn).SetName("Completion and starts without histograms give what the read of the teams' features gave");
             yield return new TestCaseData(CompletionWithoutHistograms, TheWholeGraphWithoutHistograms).SetName("Completion without histograms gives what the whole graph read gave");
         }
 
@@ -89,13 +84,12 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
             yield return new TestCaseData(CompletionAndStarts, true, true, true).SetName("Completion and starts load the item start, every team start and the histograms");
             yield return new TestCaseData(CompletionAndItemStart, true, false, true).SetName("Completion and the item start load only the item's own start row, with histograms");
             yield return new TestCaseData(Completion, false, false, true).SetName("Completion loads no start row, so the start stays unknown");
-            yield return new TestCaseData(CompletionAndStartsWithoutHistograms, true, true, false).SetName("Completion and starts without histograms load the start rows but no histogram");
             yield return new TestCaseData(CompletionWithoutHistograms, false, false, false).SetName("Completion without histograms loads neither start rows nor histograms");
         }
 
         private static IEnumerable<TestCaseData> EveryChoice()
         {
-            foreach (var choice in new[] { CompletionAndStarts, CompletionAndItemStart, Completion, CompletionAndStartsWithoutHistograms, CompletionWithoutHistograms })
+            foreach (var choice in new[] { CompletionAndStarts, CompletionAndItemStart, Completion, CompletionWithoutHistograms })
             {
                 yield return new TestCaseData(choice);
             }
@@ -139,10 +133,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(checkout.CompletionForecastFor(atlas)?.TotalTrials, Is.EqualTo(200), $"{parts} must always bring the completion rows of the item.");
+                Assert.That(checkout.CompletionForecastFor(atlas.Id)?.TotalTrials, Is.EqualTo(200), $"{parts} must always bring the completion rows of the item.");
                 Assert.That(checkout.WhenWorkBegins().Source == StartDateSource.Forecast, Is.EqualTo(itemStartLoaded), $"{parts} has the item's own start row loaded: {itemStartLoaded}.");
-                Assert.That(checkout.StartForecastFor(atlas) is not null, Is.EqualTo(teamStartLoaded), $"{parts} has the start row of a team loaded: {teamStartLoaded}.");
-                Assert.That(checkout.CompletionForecastFor(atlas)!.SimulationResult.Count > 0, Is.EqualTo(histogramsLoaded), $"{parts} has the histogram of the completion row loaded: {histogramsLoaded}.");
+                Assert.That(checkout.StartForecastFor(atlas.Id) is not null, Is.EqualTo(teamStartLoaded), $"{parts} has the start row of a team loaded: {teamStartLoaded}.");
+                Assert.That(checkout.CompletionForecastFor(atlas.Id)!.SimulationResult.Count > 0, Is.EqualTo(histogramsLoaded), $"{parts} has the histogram of the completion row loaded: {histogramsLoaded}.");
             }
         }
 
@@ -235,7 +229,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
                 TheFeaturesOfThePortfolioForTheList => features.FeaturesOfPortfolio(portfolioId),
                 TheFeaturesOfThePortfolio => features.FeaturesOfPortfolio(portfolioId),
                 TheFeaturesOfTheDelivery => [.. new DeliveryRepository(context, NullLogger<DeliveryRepository>.Instance).GetById(deliveryId)!.Features],
-                TheFeaturesTheTeamsWorkOn => features.FeaturesWorkedOnBy([atlas.Id, borealis.Id]),
                 TheWholeGraphWithoutHistograms => features.WholeGraphWithoutHistograms(),
                 _ => throw new ArgumentOutOfRangeException(nameof(oldRead), oldRead, "No such read."),
             };
@@ -262,7 +255,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
 
             var begins = forecast.WhenWorkBegins();
             var perTeam = new[] { atlas, borealis }
-                .Select(team => $"team {team.Id}: completion {RowOf(forecast.CompletionForecastFor(team))}, start {RowOf(forecast.StartForecastFor(team))}");
+                .Select(team => $"team {team.Id}: completion {RowOf(forecast.CompletionForecastFor(team.Id))}, start {RowOf(forecast.StartForecastFor(team.Id))}");
 
             return string.Join(" | ", perTeam.Prepend($"folded {RowOf(forecast.Completion())}, begins {begins.Source} {RowOf(begins.Forecast)}"));
         }
@@ -340,8 +333,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
         {
             var (completion, starts) = seeded.GetValueOrDefault(itemId, ([], []));
             var withHistograms = parts is CompletionAndStarts or CompletionAndItemStart or Completion;
-            var itemStart = parts is CompletionAndStarts or CompletionAndItemStart or CompletionAndStartsWithoutHistograms;
-            var teamStarts = parts is CompletionAndStarts or CompletionAndStartsWithoutHistograms;
+            var itemStart = parts is CompletionAndStarts or CompletionAndItemStart;
+            var teamStarts = parts is CompletionAndStarts;
 
             return new ItemForecast(
                 itemId,

@@ -1,6 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Tests.TestHelpers;
 
 namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
 {
@@ -26,8 +26,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(subject.WhenWorkBegins().Source, Is.EqualTo(StartDateSource.Unknown));
-                Assert.That(subject.CompletionForecastFor(team), Is.Null);
-                Assert.That(subject.StartForecastFor(team), Is.Null);
+                Assert.That(subject.CompletionForecastFor(team.Id), Is.Null);
+                Assert.That(subject.StartForecastFor(team.Id), Is.Null);
                 Assert.That(subject.Completion().TotalTrials, Is.Zero);
             }
         }
@@ -97,8 +97,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(subject.StartForecastFor(team)!.GetProbability(85), Is.EqualTo(3));
-                Assert.That(subject.StartForecastFor(other), Is.Null);
+                Assert.That(subject.StartForecastFor(team.Id)!.GetProbability(85), Is.EqualTo(3));
+                Assert.That(subject.StartForecastFor(other.Id), Is.Null);
             }
         }
 
@@ -113,21 +113,21 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(subject.CompletionForecastFor(team), Is.Null);
-                Assert.That(subject.StartForecastFor(team), Is.Null);
+                Assert.That(subject.CompletionForecastFor(team.Id), Is.Null);
+                Assert.That(subject.StartForecastFor(team.Id), Is.Null);
             }
         }
 
         [Test]
-        public void TheCompletionForecastForOneTeam_IsFoundByEitherTheTeamOrItsId()
+        public void TheCompletionForecastForOneTeam_IsFoundByItsId()
         {
             var team = new Team { Id = 7, Name = "Team" };
             teamsOfTheTest.Add(team);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(AnItemWith([AsJustForecast(team, 4)], []).CompletionForecastFor(team), Is.Not.Null, "found through the team itself");
-                Assert.That(AnItemWith([new WhenForecast(ASimulationFinishingOn(6), DateTime.UtcNow) { TeamId = team.Id }], []).CompletionForecastFor(team), Is.Not.Null, "and through its id alone");
+                Assert.That(AnItemWith([AsJustForecast(team, 4)], []).CompletionForecastFor(team.Id), Is.Not.Null, "found by the id of a row built the moment a forecast has just run");
+                Assert.That(AnItemWith([new WhenForecast(ASimulationFinishingOn(6), DateTime.UtcNow) { TeamId = team.Id }], []).CompletionForecastFor(team.Id), Is.Not.Null, "and by the id of a row as the store hands it back");
             }
         }
 
@@ -142,7 +142,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
 
             var units = new Feature([(forecasting, 3, 3), (withoutThroughput, 2, 2)]).FeatureWork;
 
-            Assert.That(subject.LeafUnitsWithoutForecast(units).Select(UnitNames.Of(teamsOfTheTest).NameOf), Is.EqualTo(TeamWithoutThroughput));
+            Assert.That(subject.LeafUnitsWithoutForecast(units).Select(NamesOfTheTeams.Of(teamsOfTheTest).NameOf), Is.EqualTo(TeamWithoutThroughput));
         }
 
         [Test]
@@ -154,7 +154,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
 
             var units = new Feature([(withoutThroughput, 2, 2)]).FeatureWork;
 
-            Assert.That(subject.LeafUnitsWithoutForecast(units).Select(UnitNames.Of(teamsOfTheTest).NameOf), Is.EqualTo(TeamWithoutThroughput));
+            Assert.That(subject.LeafUnitsWithoutForecast(units).Select(NamesOfTheTeams.Of(teamsOfTheTest).NameOf), Is.EqualTo(TeamWithoutThroughput));
         }
 
         [Test]
@@ -182,7 +182,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(subject.LeafUnitsWithoutForecast(units).Select(UnitNames.Of(teamsOfTheTest).NameOf), Is.EqualTo(TheNewlySyncedTeam));
+                Assert.That(subject.LeafUnitsWithoutForecast(units).Select(NamesOfTheTeams.Of(teamsOfTheTest).NameOf), Is.EqualTo(TheNewlySyncedTeam));
                 Assert.That(subject.HasForecastRowFor(units[0]), Is.True);
                 Assert.That(subject.HasForecastRowFor(units[1]), Is.False);
             }
@@ -219,7 +219,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(subject.LeafUnitsWithoutForecast(units).Select(UnitNames.Of(teamsOfTheTest).NameOf), Is.EqualTo(ContributingTeam));
+                Assert.That(subject.LeafUnitsWithoutForecast(units).Select(NamesOfTheTeams.Of(teamsOfTheTest).NameOf), Is.EqualTo(ContributingTeam));
                 Assert.That(subject.CanBeForecast(units), Is.False);
             }
         }

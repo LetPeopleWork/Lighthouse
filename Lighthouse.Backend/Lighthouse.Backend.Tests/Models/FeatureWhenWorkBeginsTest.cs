@@ -305,8 +305,8 @@ namespace Lighthouse.Backend.Tests.Models
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Single().TotalTrials, Is.Zero, "the row is there, it just has nothing behind it");
-                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).CompletionForecastFor(team), Is.Null);
-                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).StartForecastFor(team), Is.Null);
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).CompletionForecastFor(team.Id), Is.Null);
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).StartForecastFor(team.Id), Is.Null);
             }
         }
 
@@ -321,31 +321,10 @@ namespace Lighthouse.Backend.Tests.Models
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).StartForecastFor(team)!.GetProbability(85), Is.EqualTo(3));
-                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).StartForecastFor(other), Is.Null);
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).StartForecastFor(team.Id)!.GetProbability(85), Is.EqualTo(3));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).StartForecastFor(other.Id), Is.Null);
             }
         }
-
-        /// <summary>
-        /// A per-team completion row names its team through whichever of the two the store left set: the
-        /// navigation is there after a forecast has just run, and only the id survives a round trip.
-        /// </summary>
-        [Test]
-        public void TheCompletionForecastForOneTeam_IsFoundByEitherTheTeamOrItsId()
-        {
-            var team = new Team { Id = 7, Name = "Team" };
-            var feature = new Feature(team, 5);
-
-            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([AsJustForecast(team, 4)]);
-            Assert.That(ForecastsArrangedForTheFeatures.Of(feature).CompletionForecastFor(team), Is.Not.Null, "found through the team itself");
-
-            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([AsReadBackFromTheStore(team.Id, 6)]);
-            Assert.That(ForecastsArrangedForTheFeatures.Of(feature).CompletionForecastFor(team), Is.Not.Null, "and through its id alone");
-        }
-
-        /// <summary>A row as it comes back from the store, where only the team's id survives.</summary>
-        private static WhenForecast AsReadBackFromTheStore(int teamId, int day)
-            => new(ASimulationFinishingOn(day), DateTime.UtcNow) { TeamId = teamId };
 
         /// <summary>A row as it is the moment a forecast has just run, carrying the team itself.</summary>
         private static WhenForecast AsJustForecast(Team team, int day)

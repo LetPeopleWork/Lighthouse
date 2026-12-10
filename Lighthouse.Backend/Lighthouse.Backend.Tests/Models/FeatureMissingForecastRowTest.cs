@@ -1,7 +1,7 @@
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Tests.TestHelpers;
 
 namespace Lighthouse.Backend.Tests.Models
 {
@@ -36,7 +36,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var subject = FeatureWithNewlySyncedTeam();
 
-            Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork).Select(UnitNames.Of(teamsOfTheTest).NameOf), Is.EqualTo(TheNewlySyncedTeam));
+            Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork).Select(NamesOfTheTeams.Of(teamsOfTheTest).NameOf), Is.EqualTo(TheNewlySyncedTeam));
         }
 
         [Test]
@@ -91,7 +91,7 @@ namespace Lighthouse.Backend.Tests.Models
             subject.FeatureWork.Add(new FeatureWork { TeamId = 99, RemainingWorkItems = 3, TotalWorkItems = 3 });
             ForecastsArrangedForTheFeatures.Of(subject).ReplaceCompletion([ForecastFor(alpha, new Dictionary<int, int> { { 10, 10000 } })]);
 
-            Assert.That(UnitNames.Of([alpha]).NamesOf(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork)), Is.Empty);
+            Assert.That(NamesOfTheTeams.Of([alpha]).NamesOf(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork)), Is.Empty);
         }
 
         [Test]

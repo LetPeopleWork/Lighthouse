@@ -1,7 +1,7 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Tests.TestDoubles;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Tests.TestHelpers;
 
 namespace Lighthouse.Backend.Tests.Models
 {
@@ -346,7 +346,7 @@ namespace Lighthouse.Backend.Tests.Models
 
             var delivery = DeliveryOn(Clock.TodayAsUtcMidnight.AddDays(TargetDay), first, second);
 
-            Assert.That(UnitNames.Of(teamsOfTheTest).NamesOf(delivery.LeafUnitsWithoutForecast(ForecastsArrangedForTheFeatures.OfEach(delivery.Features))), Is.EqualTo(ExpectedTeamsInOrder));
+            Assert.That(NamesOfTheTeams.Of(teamsOfTheTest).NamesOf(delivery.LeafUnitsWithoutForecast(ForecastsArrangedForTheFeatures.OfEach(delivery.Features))), Is.EqualTo(ExpectedTeamsInOrder));
         }
 
         private static DateTime DateAt(DeliveryMetricsProjection metrics, int percentile)

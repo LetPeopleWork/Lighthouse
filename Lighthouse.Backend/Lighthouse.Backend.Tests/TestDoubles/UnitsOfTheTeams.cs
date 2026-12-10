@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Tests.TestHelpers;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.TestDoubles
@@ -17,7 +18,7 @@ namespace Lighthouse.Backend.Tests.TestDoubles
             reader.Setup(units => units.AllTeams()).Returns(() => [.. teams.GroupBy(team => team.Id).Select(sameId => sameId.Last())]);
             reader.Setup(units => units.FindTeam(It.IsAny<int>())).Returns((int id) => teams.LastOrDefault(team => team.Id == id));
             reader.Setup(units => units.NamesOf(It.IsAny<IReadOnlyCollection<int>>()))
-                .Returns((IReadOnlyCollection<int> ids) => UnitNames.Of(teams.Where(team => ids.Contains(team.Id))));
+                .Returns((IReadOnlyCollection<int> ids) => NamesOfTheTeams.Of(teams.Where(team => ids.Contains(team.Id))));
             return reader.Object;
         }
     }

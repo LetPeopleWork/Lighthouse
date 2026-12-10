@@ -118,7 +118,6 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence
             {
                 ForecastParts.CompletionAndStarts => rows.Include(row => row.SimulationResults),
                 ForecastParts.CompletionAndItemStart => rows.Where(row => row.TeamId == null).Include(row => row.SimulationResults),
-                ForecastParts.CompletionAndStartsWithoutHistograms => rows,
                 ForecastParts.Completion or ForecastParts.CompletionWithoutHistograms => null,
                 _ => throw new ArgumentOutOfRangeException(nameof(parts), parts, "No such choice of forecast parts. Use one of the ForecastParts values."),
             };

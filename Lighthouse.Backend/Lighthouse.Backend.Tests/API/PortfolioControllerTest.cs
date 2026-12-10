@@ -123,7 +123,7 @@ namespace Lighthouse.Backend.Tests.API
             Hold(portfolio, new Feature(visibleTeam, 3));
             Hold(portfolio, new Feature(hiddenTeam, 5));
 
-            unitReaderMock.Setup(x => x.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.Of([visibleTeam, hiddenTeam]));
+            unitReaderMock.Setup(x => x.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(NamesOfTheTeams.Of([visibleTeam, hiddenTeam]));
             portfolioRepoMock.Setup(x => x.OneWithoutForecasts(42)).Returns(portfolio);
             rbacAdministrationServiceMock
                 .Setup(x => x.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
@@ -218,7 +218,7 @@ namespace Lighthouse.Backend.Tests.API
             Hold(portfolio, new Feature(visibleTeam, 3));
             Hold(portfolio, new Feature(hiddenTeam, 5));
 
-            unitReaderMock.Setup(x => x.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.Of([visibleTeam, hiddenTeam]));
+            unitReaderMock.Setup(x => x.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(NamesOfTheTeams.Of([visibleTeam, hiddenTeam]));
             portfolioRepoMock.Setup(x => x.OneWithoutForecasts(42)).Returns(portfolio);
             rbacAdministrationServiceMock
                 .Setup(x => x.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))

@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 held.IsHeldBy(portfolio);
             }
 
-            var subject = CreateSubject(portfolio, UnitNames.Of([team1, team2]), heldFeatures);
+            var subject = CreateSubject(portfolio, NamesOfTheTeams.Of([team1, team2]), heldFeatures);
 
             using (Assert.EnterMultipleScope())
             {

@@ -1,7 +1,7 @@
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Tests.TestHelpers;
 
 namespace Lighthouse.Backend.Tests.Models
 {
@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var subject = FeatureWithUnforecastableTeam();
 
-            Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork).Select(UnitNames.Of(teamsOfTheTest).NameOf), Is.EqualTo(TeamWithoutThroughput));
+            Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork).Select(NamesOfTheTeams.Of(teamsOfTheTest).NameOf), Is.EqualTo(TeamWithoutThroughput));
         }
 
         [Test]
@@ -121,7 +121,7 @@ namespace Lighthouse.Backend.Tests.Models
             var forecast = new WhenForecast([]) { TeamId = withoutThroughput.Id };
             ForecastsArrangedForTheFeatures.Of(subject).ReplaceCompletion([forecast]);
 
-            Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork).Select(UnitNames.Of(teamsOfTheTest).NameOf), Is.EqualTo(TeamWithoutThroughput));
+            Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork).Select(NamesOfTheTeams.Of(teamsOfTheTest).NameOf), Is.EqualTo(TeamWithoutThroughput));
         }
 
         [Test]
@@ -139,7 +139,7 @@ namespace Lighthouse.Backend.Tests.Models
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork).Select(UnitNames.Of(teamsOfTheTest).NameOf), Is.EqualTo(ContributingTeam));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork).Select(NamesOfTheTeams.Of(teamsOfTheTest).NameOf), Is.EqualTo(ContributingTeam));
                 Assert.That(ForecastsArrangedForTheFeatures.Of(subject).CanBeForecast(subject.FeatureWork), Is.False);
             }
         }

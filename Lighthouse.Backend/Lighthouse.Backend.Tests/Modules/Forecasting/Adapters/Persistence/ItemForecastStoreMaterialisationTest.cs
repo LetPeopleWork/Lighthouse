@@ -49,7 +49,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
         [TestCase(ForecastParts.CompletionAndStarts, CompletionHistogramRows + ItemStartHistogramRows + TeamStartHistogramRows)]
         [TestCase(ForecastParts.CompletionAndItemStart, CompletionHistogramRows + ItemStartHistogramRows)]
         [TestCase(ForecastParts.Completion, CompletionHistogramRows)]
-        [TestCase(ForecastParts.CompletionAndStartsWithoutHistograms, 0)]
         [TestCase(ForecastParts.CompletionWithoutHistograms, 0)]
         public async Task Hand_back_each_histogram_row_of_the_asked_parts_once_and_no_other(ForecastParts parts, int histogramRowsOfTheseParts)
         {

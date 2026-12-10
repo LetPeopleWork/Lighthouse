@@ -97,8 +97,8 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var refreshed = featureRepository.TheFeaturesAddedFor(portfolio.Id).Single();
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(OnTheFeaturePayload(refreshed, UnitNames.Of(teams)), Is.EqualTo(saysNoChildWorkItemsYet), $"After a refresh with default sizing {(defaultSizingIsOn ? "on" : "off")}, the Feature payload must carry hasNoChildWorkItemsYet = {saysNoChildWorkItemsYet}.");
-                Assert.That(OnTheListRow(refreshed, UnitNames.Of(teams)), Is.EqualTo(saysNoChildWorkItemsYet), $"After a refresh with default sizing {(defaultSizingIsOn ? "on" : "off")}, the list row must carry hasNoChildWorkItemsYet = {saysNoChildWorkItemsYet}.");
+                Assert.That(OnTheFeaturePayload(refreshed, NamesOfTheTeams.Of(teams)), Is.EqualTo(saysNoChildWorkItemsYet), $"After a refresh with default sizing {(defaultSizingIsOn ? "on" : "off")}, the Feature payload must carry hasNoChildWorkItemsYet = {saysNoChildWorkItemsYet}.");
+                Assert.That(OnTheListRow(refreshed, NamesOfTheTeams.Of(teams)), Is.EqualTo(saysNoChildWorkItemsYet), $"After a refresh with default sizing {(defaultSizingIsOn ? "on" : "off")}, the list row must carry hasNoChildWorkItemsYet = {saysNoChildWorkItemsYet}.");
             }
         }
 

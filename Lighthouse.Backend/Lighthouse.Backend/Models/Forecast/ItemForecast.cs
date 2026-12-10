@@ -71,16 +71,10 @@ namespace Lighthouse.Backend.Models.Forecast
         }
 
         /// <summary>What the simulation expects of one contributing team, or nothing if it has no answer.</summary>
-        public StartForecast? StartForecastFor(Team team)
-            => StartForecastFor(team.Id);
-
         public StartForecast? StartForecastFor(int teamId)
             => SomethingToSay(startRows.Find(forecast => forecast.TeamId == teamId));
 
         /// <summary>What the simulation expects of one contributing team's completion, mirroring the above.</summary>
-        public WhenForecast? CompletionForecastFor(Team team)
-            => CompletionForecastFor(team.Id);
-
         public WhenForecast? CompletionForecastFor(int teamId)
             => SomethingToSay(completionRows.Find(forecast => IsRowOfTeam(forecast, teamId)));
 

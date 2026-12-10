@@ -3,6 +3,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.Services.Implementation;
 using Lighthouse.Backend.Services.Implementation.DomainEvents;
 using Lighthouse.Backend.Modules.Promises.Application.Policies;
@@ -57,7 +58,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var delivery = ForecastableDelivery();
 
             var recorded = await WhatTheDailyRecorderWrites(delivery);
-            var projected = subject.Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, UnitNames.Of(teamsCreated));
+            var projected = subject.Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, NamesOfTheTeams.Of(teamsCreated));
 
             using (Assert.EnterMultipleScope())
             {
@@ -97,7 +98,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var neverRecorded = ForecastableDelivery();
 
-            var projected = subject.Project(neverRecorded, ForecastsArrangedForTheFeatures.OfEach(neverRecorded.Features), clock.Today, UnitNames.Of(teamsCreated));
+            var projected = subject.Project(neverRecorded, ForecastsArrangedForTheFeatures.OfEach(neverRecorded.Features), clock.Today, NamesOfTheTeams.Of(teamsCreated));
 
             using (Assert.EnterMultipleScope())
             {
@@ -114,7 +115,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var delivery = ForecastableDelivery(hasSufficientData: false);
 
-            var projected = subject.Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, UnitNames.Of(teamsCreated));
+            var projected = subject.Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, NamesOfTheTeams.Of(teamsCreated));
 
             Assert.That(projected.HasSufficientData, Is.False);
         }
@@ -124,7 +125,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var delivery = ForecastableDelivery();
 
-            var projected = subject.Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, UnitNames.Of(teamsCreated));
+            var projected = subject.Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, NamesOfTheTeams.Of(teamsCreated));
 
             Assert.That(projected.TeamsWithoutForecastJson, Is.Null);
         }
@@ -134,7 +135,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var delivery = DeliveryWithoutThroughput();
 
-            var projected = subject.Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, UnitNames.Of(teamsCreated));
+            var projected = subject.Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, NamesOfTheTeams.Of(teamsCreated));
 
             var teams = JsonSerializer.Deserialize<List<string>>(projected.TeamsWithoutForecastJson!, ReadOptions);
             Assert.That(teams, Is.EquivalentTo(TeamNames));
@@ -146,7 +147,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var delivery = ForecastableDelivery();
             delivery.SelectFeaturesByRule("{\"mode\":\"and\"}", 1);
 
-            var projected = subject.Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, UnitNames.Of(teamsCreated));
+            var projected = subject.Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, NamesOfTheTeams.Of(teamsCreated));
 
             using (Assert.EnterMultipleScope())
             {
@@ -161,7 +162,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var delivery = DeliveryWithoutThroughput();
 
-            var projected = subject.Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, UnitNames.Of(teamsCreated));
+            var projected = subject.Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, NamesOfTheTeams.Of(teamsCreated));
 
             using (Assert.EnterMultipleScope())
             {
@@ -173,7 +174,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         [Test]
         public void Project_DeliveryWhoseFeaturesAreAllSized_RecordsNoEstimatedPortion()
         {
-            var projected = subject.Project(ForecastableDelivery(), ForecastsArrangedForTheFeatures.OfEach(ForecastableDelivery().Features), clock.Today, UnitNames.Of(teamsCreated));
+            var projected = subject.Project(ForecastableDelivery(), ForecastsArrangedForTheFeatures.OfEach(ForecastableDelivery().Features), clock.Today, NamesOfTheTeams.Of(teamsCreated));
 
             Assert.That(projected.EstimatedItemCount, Is.Null);
         }
@@ -188,7 +189,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var delivery = new Delivery { Id = 3, Name = "Q1 Release", PortfolioId = PortfolioId, Date = clock.TodayAsUtcMidnight.AddDays(ForecastDays * 2) };
             delivery.ReplaceFeatures([sized, estimated]);
 
-            var projected = subject.Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, UnitNames.Of(teamsCreated));
+            var projected = subject.Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, NamesOfTheTeams.Of(teamsCreated));
 
             using (Assert.EnterMultipleScope())
             {

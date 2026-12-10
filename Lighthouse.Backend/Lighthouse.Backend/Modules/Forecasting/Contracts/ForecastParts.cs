@@ -15,9 +15,6 @@ namespace Lighthouse.Backend.Modules.Forecasting.Contracts
         /// <summary>Every completion row with its histogram. No start row is loaded, so the start stays unknown.</summary>
         Completion,
 
-        /// <summary>Every completion row and every start row, without any histogram.</summary>
-        CompletionAndStartsWithoutHistograms,
-
         /// <summary>Every completion row, without any histogram and without any start row.</summary>
         CompletionWithoutHistograms,
     }

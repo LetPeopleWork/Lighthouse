@@ -3,6 +3,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.DeliverySources;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Services.Implementation;
 using Lighthouse.Backend.Services.Interfaces;
@@ -120,7 +121,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         public async Task What_reaches_the_Release_is_what_the_Lighthouse_screen_shows()
         {
             var (portfolio, delivery) = APortfolioBroadcastingOneDelivery();
-            var onScreen = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, NoBlackoutPeriods, UnitNames.Of([Alpha]));
+            var onScreen = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, NoBlackoutPeriods, NamesOfTheTeams.Of([Alpha]));
 
             await subject.PublishForPortfolio(portfolio, portfolio.WorkTrackingSystemConnection, Shown(new RecordableDeliveries([delivery])));
 

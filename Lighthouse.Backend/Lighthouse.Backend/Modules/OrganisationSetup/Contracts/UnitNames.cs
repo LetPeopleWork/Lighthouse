@@ -1,5 +1,3 @@
-using Lighthouse.Backend.Models;
-
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
 {
     /// <summary>
@@ -16,9 +14,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         {
             this.namesById = new Dictionary<int, string>(namesById);
         }
-
-        public static UnitNames Of(IEnumerable<Team> teams)
-            => new(teams.DistinctBy(team => team.Id).ToDictionary(team => team.Id, team => team.Name));
 
         /// <summary>The name of this unit, or null when it is not held.</summary>
         public string? NameOf(int unitId) => namesById.GetValueOrDefault(unitId);
