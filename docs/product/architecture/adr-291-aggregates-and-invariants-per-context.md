@@ -131,7 +131,7 @@ runs before #6782 so that the value-object moves stay behaviour-free.
 | Reference today | Where | Target | Removed by |
 |---|---|---|---|
 | `Team.WorkItems` ↔ `WorkItem.Team` | `Models/Team.cs`, `Models/WorkItem.cs`; `LighthouseAppContext.cs:432-434` | `Team.WorkItems` goes; a unit's items are read through a Work Items port keyed by unit id. The item points at its unit, never the reverse | S13 #6395 where it touches loading, otherwise S10 #6384. `WorkItem.Team` becomes an id (the item points at its unit) |
-| `Portfolio.Features` ↔ `Feature.Portfolios` | `Portfolio.cs:13`; `LighthouseAppContext.cs:312-314` | `Portfolio.Features` goes; read through a Work Items port keyed by unit id | S13 #6395 where it touches loading, otherwise S10 #6384 |
+| `Portfolio.Features` ↔ `Feature.Portfolios` | `Portfolio.cs:13`; `LighthouseAppContext.cs:312-314` | **Done** (S13 B, 2026-12-10): `Portfolio.Features` is gone; Work Items' `FeaturesOfPortfolio` answers it, keyed by the unit id. The join table and its column names are unchanged. `Feature.Portfolios` stays, so the many-to-many is still mapped from the Feature side | S13 #6395 where it touches loading, otherwise S10 #6384 |
 | `Portfolio.OwningTeam` → Team | `Portfolio.cs:27`; `LighthouseAppContext.cs:513-517` | By id (general rule 1) | S10 #6384 |
 | `WorkTrackingSystemOptionsOwner.WorkTrackingSystemConnection` (Team, Portfolio) | `WorkTrackingSystemOptionsOwner.cs:99` | The unit refers to its connection by id | S10 #6384, or earlier if a follow-up touches it |
 
@@ -174,7 +174,7 @@ references read-only, rewritten only by the reconciler. The sync stays untokened
 
 | Reference today | Where | Target | Removed by |
 |---|---|---|---|
-| `FeatureWork.Team` → Team, and `Feature.Teams` through it | `Models/FeatureWork.cs`; `LighthouseAppContext.cs:254-258` | `FeatureWork` holds the leaf unit's id; readers get the name through `IUnitReader` | S13 #6395 |
+| `FeatureWork.Team` → Team, and `Feature.Teams` through it | `Models/FeatureWork.cs`; `LighthouseAppContext.cs:254-258` | **Done** (S13 B, 2026-12-10): `FeatureWork` holds the leaf unit's id (`TeamId`) and `Feature.Teams` is gone; readers get the name through `IUnitReader` | S13 #6395 |
 | `Feature.Forecasts`, `Feature.StartForecasts` | `Models/Feature.cs`; `LighthouseAppContext.cs:270-284, 306-310` | **Done for the item side** (S13 A, 2026-12-06): moved to the `ItemForecast` aggregate (Forecasting), by item id; `Feature` holds no forecast navigation | S13 #6395 |
 | Forecast logic on `Feature` (`AggregatedWhenForecast`, `GetLikelhoodForDate`, `TeamsWithoutForecast`, `WhenWorkBegins`) | `Models/Feature.cs` | **Done** (S13 A, 2026-12-06): moved to `ItemForecast` in Forecasting | S13 #6395 |
 | `Feature.Portfolios` | see Organisation set-up | — | S13 #6395 / S10 #6384 |

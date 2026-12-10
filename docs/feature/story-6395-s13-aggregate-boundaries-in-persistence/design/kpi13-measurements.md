@@ -121,6 +121,58 @@ forecast round's Portfolio load by id (`WHERE "p"."Id" = @id`, 73 runs in the lo
    are the clear signal, and they fell as planned.
 3. **Overlap: 0 failures in 10: holds.**
 
-## After-run B5
+## After-run B5 (2026-12-10, `main` at `7df114464`)
 
-Not yet measured.
+### Set-up
+
+- The same method as the before-run: `lighthouse-app` (Debug, SQLite, auth off, port 5169) with EF command logging,
+  started on a fresh copy of the baseline database. The refresh and overlap modes made live Azure DevOps calls
+  (maintainer yes, 2026-12-08).
+- **The machine was busier.** The 1-minute load average was 6 to 8, against at most 2 in the earlier runs. A first run
+  the same morning had 10 to 18. So wall times compare less well than rows do.
+- **The replay counts more than in A5, for the API calls only.** The id lists EF passes (`portfolioIds`, `teamIds`,
+  `featureIds`, `itemIds`) were put back in the replay. The forecast rows that the port reads by id are therefore
+  counted in "rows loaded" now; A5 could not count them. They are port reads, not rows carried by an item or unit
+  load, and the table shows them apart. The refresh did not get its id lists back, as in A5.
+- The cold time of the first call holds start-up work.
+
+### Results
+
+| Call | Route | SELECTs (cold / warm) | Rows loaded (cold / warm) | Port-read forecast rows (warm) | Not replayed | Cold wall | Warm median / max |
+|---|---|---|---|---|---|---|---|
+| Feature list | `GET /portfolios/1/feature-list` | 29 / 27 | 1,963 / 1,165 | 302 | 6 | 710.3 ms | 35.7 / 72.3 ms |
+| Portfolio load (`GetById`) | `GET /portfolios/1` | 9 / 9 | 233 / 233 (was 516 in both earlier runs) | 0 | 2 | 79.1 ms | 7.5 / 11.5 ms |
+| Portfolio list | `GET /portfolios` | 12 / 12 | 132 / 132 (was 637) | 0 | 4 | 91.4 ms | 10.2 / 15.3 ms |
+| Portfolio metrics | `GET /portfolios/1/metrics/wip` | 22 / 17 | 581 / 315 | 200 | 4 | 129.7 ms | 9.1 / 18.1 ms |
+| Delivery list | `GET /deliveries/portfolio/1` | 11 / 11 | 38 / 38 (A5: 17, without the port reads) | 19 | 0 | 128.7 ms | 6.1 / 8.1 ms |
+| Team refresh + its forecast round (10 runs) | `POST /teams/1` | about 4,170 commands | 13,970 (was 24,544 before, 16,501 after A5) | 4 port reads | 152 to 157 | 2,830 ms | 873 / 1,049 ms `duration=` (before 914 / 1,080; A5 894 / 1,098) |
+
+- The refresh path carries 0 forecast rows on item and unit loads.
+- The forecast round alone: 666 ms warm median (636 to 910); A5 624 ms, before-run 669 ms.
+
+### What the run found
+
+The first after-run the same morning, on the code before `7df114464`, loaded 22,463 rows per refresh. That is more
+than after feature A. The refresh loaded the whole Portfolio's Features again for each Feature that gets its default
+size, 26 loads per refresh. The fix is in `7df114464`, with a test. The value tests and the architecture tests could
+not see it: the values were right and no type was out of place. The numbers above are from after the fix.
+
+### Overlap: refresh and forecast round together, 10 runs
+
+| Measure | Result |
+|---|---|
+| Runs where both finished | 10 of 10 |
+| `Concurrency exception occurred` warnings | 0 |
+| Errors | 0 |
+| Write commands per run | 3,749 to 3,931 |
+
+### Against the agreed targets
+
+1. **0 forecast rows on a Feature load and on a Portfolio load: still met.** The refresh path carries none on item
+   and unit loads. The forecast rows that appear in the API table are read by the forecast port, for the items it is
+   asked about.
+2. **Warm median at least 20 % lower: not met as a whole.** Portfolio metrics is lower. The other calls are within
+   noise, and the refresh is 4 % lower than the before-run. The machine was busier, and each query still takes less
+   than 1 ms, so wall time mostly measures the work around the queries. The rows loaded are the clear signal: on the
+   refresh path they are 43 % lower than in the before-run, and on the Portfolio load 55 % lower.
+3. **Overlap: 0 failures in 10: holds.**
