@@ -163,6 +163,16 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         }
 
         [Test]
+        public void Resolving_over_no_connection_is_refused_naming_the_missing_connection()
+        {
+            var portfolio = GivenAPortfolioTracking(TrackedItem);
+
+            Assert.That(
+                async () => await subject.ResolveForPortfolio(portfolio, null!, SourceKey, TheBoundReference, DeliverySourceSweepPurpose.Refresh),
+                Throws.ArgumentNullException.With.Property(nameof(ArgumentNullException.ParamName)).EqualTo("connection"));
+        }
+
+        [Test]
         public void Resolving_no_list_of_references_is_refused_before_the_remote_is_asked()
         {
             var portfolio = GivenAPortfolioTracking(TrackedItem);
@@ -180,7 +190,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         }
 
         [Test]
-        public void Asking_whether_no_Portfolio_offers_a_source_is_refused_naming_the_missing_Portfolio()
+        public void Asking_whether_no_connection_offers_a_source_is_refused_naming_the_missing_connection()
         {
             Assert.That(
                 () => subject.OffersSource(null!, SourceKey),
