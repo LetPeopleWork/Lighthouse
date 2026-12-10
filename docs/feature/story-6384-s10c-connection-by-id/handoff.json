@@ -1,9 +1,67 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F200",
+"test": "NoTrackerPortAndNoRefreshStepTakesATeamOrAPortfolioWithoutItsConnection",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/ConnectorsAreHandedAUnitOnItsConnectionTest.cs"
+},
+"expected": "F198",
+"stimulus": "F197",
+"user_result": "F199"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F59",
+"L2/F60",
+"L2/F61"
+],
+"still_passes_if": "F204",
+"test": "ATeamOrAPortfolioCannotBePairedWithAConnectionItIsNotStoredOn",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/ConnectorsAreHandedAUnitOnItsConnectionTest.cs"
+},
+"expected": "F202",
+"stimulus": "F201",
+"user_result": "F203"
+},
+{
+"covers": [
+"P5",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F64"
+],
+"still_passes_if": "F208",
+"test": "ATeamRefreshReadsTeamsPortfoliosAndConnectionsAsOftenForSixFeaturesOfDefaultSizeAsForOne",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/ConnectorsAreHandedAUnitOnItsConnectionTest.cs"
+},
+"expected": "F206",
+"stimulus": "F205",
+"user_result": "F207"
+}
+]
+},
 "counters": {
 "B": 1,
 "C": 1,
 "D": 6,
-"F": 196,
+"F": 208,
 "K": 10,
 "L": 4,
 "P": 6,
@@ -6493,8 +6551,20 @@
 "F194": "New test support, registered by the harnesses.",
 "F195": "Where needed, it puts a unit on its connection by id, or builds what now reads the connection by id; the asserted behaviour stays.",
 "F196": "The navigation goes and entry points read by id; no touched file holds several types that the removal would be easier after splitting. The larger controllers hold one type each.",
+"F197": "Scan the compiled production code for every member of the tracker ports, the dependency selection, the two refresh services and the fetch fingerprint, and for every type of Tracker integration",
+"F198": "No member takes a Team or a Portfolio without its connection, and no tracker type and not the fetch fingerprint reads the connection from a unit; every offender is named",
+"F199": "Every tracker fetches with the connection that came with the Team or Portfolio, so no refresh can run on a unit whose connection was not loaded",
 "F2": "No Team or Portfolio holds its connection, so a missing connection is a compile error instead of a silent missing setting, and two entries leave the list of navigations into another context",
 "F20": "C3: the navigation from Team and Portfolio to their connection goes and entry points read the connection by id. Observed by the navigation rule no longer listing the two entries, saving a connection still refreshing exactly the affected units, the pending-model-changes check green and unmodified on both providers, and the forecast and settings-save read counts.",
+"F200": "A connector hands the right value but fetches something else with it; the connector and refresh behaviour tests catch that",
+"F201": "Pair a Team and a Portfolio with the connection it is stored on, saved or not yet saved, and with another connection",
+"F202": "The right pair is built, equal to a second pair of the same two, and cannot be changed; the wrong pair is refused with both connection ids named",
+"F203": "A Team or a Portfolio never shows or fetches by the settings of another tracker connection",
+"F204": "The value answers one inherited setting wrongly; the rows on the settings themselves belong to S2 and to the value's unit test",
+"F205": "Refresh a Team through the real Team updater, reading an upload, once with one Feature of its Portfolio that needs the default size and once with six",
+"F206": "Both refreshes read Teams, Portfolios and connections the same number of times, and the default size goes to exactly the Features without Work Items, as today",
+"F207": "A Team refresh stays as quick with many Features as with one, and gives the same Features their default size",
+"F208": "The refresh reads a fixed number more per round; the number per round is pinned in S3",
 "F21": "The five trackers (Jira, Azure DevOps, Linear, ServiceNow, CSV) and the refresh of a Team, a Portfolio and the forecast fetch and behave exactly as today: the connectors receive the unit together with its connection, and the connection handed to a refresh is the tracked one from the same scope, so what the Jira refresh adds to it is still saved.",
 "F22": "Host coordinator correction, 2026-12-10",
 "F23": "The fifth tracker is CSV, not GitHub; GitHub only serves release checks.",
