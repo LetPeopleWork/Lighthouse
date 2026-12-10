@@ -1071,7 +1071,21 @@ observation_gap
 
 #### Waiver
 
-None.
+```text
+The maintainer, through the standing permission of 2026-12-05 for observation-gap waivers in this run; recorded by the host
+```
+
+```text
+2026-12-10T08:29:02Z
+```
+
+```text
+The examiner saw both rules pass with empty reader lists, but no public probe prints the contents of the cross-context navigation list.
+```
+
+```text
+The two-way list test passes in architecture-rules. The host read the list in NavigationsIntoAnotherContext.cs: eight entries, none of Feature.Teams, FeatureWork.Team or Portfolio.Features.
+```
 
 ### E5
 
@@ -1087,4 +1101,18 @@ observation_gap
 
 #### Waiver
 
-None.
+```text
+The maintainer, through the standing permission of 2026-12-05 for observation-gap waivers in this run; recorded by the host
+```
+
+```text
+2026-12-10T08:29:02Z
+```
+
+```text
+The KPI 13 measurements and the catalogue are internal documents; the public examine workspace does not hold them.
+```
+
+```text
+The whole-candidate review read the After-run B5 section and the ADR-291 rows and found them consistent with the code.
+```

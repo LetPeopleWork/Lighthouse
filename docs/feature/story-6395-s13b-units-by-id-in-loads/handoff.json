@@ -6756,14 +6756,26 @@
 "observations": [
 "F473"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F475",
+"coverage": "F478",
+"reason": "F477",
+"waived_at": "F476"
+}
 },
 "E5": {
 "class": "observation_gap",
 "observations": [
 "F474"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F475",
+"coverage": "F480",
+"reason": "F479",
+"waived_at": "F476"
+}
 }
 },
 "expectations": {
