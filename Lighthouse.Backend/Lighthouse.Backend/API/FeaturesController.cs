@@ -128,8 +128,21 @@ namespace Lighthouse.Backend.API
                 return NotFound();
             }
 
-            var items = workItemRepository.ItemsWithParent(feature.ReferenceId)
-                .Select(w => new WorkItemDto(w, clock, w.Team != null && blockedItemService.IsBlocked(w, w.Team)) { Estimate = w.Team != null ? WorkItemEstimateDto.For(w.Team, w) : null })
+            var children = workItemRepository.ItemsWithParent(feature.ReferenceId).ToList();
+
+            // The unit reader loads a Team together with its connection, so the estimate a Team inherits from the
+            // connection is the one its own metrics show. One read per distinct Team, however many items it has.
+            var teamsById = children
+                .Where(w => w.Team != null)
+                .Select(w => w.TeamId)
+                .Distinct()
+                .ToDictionary(teamId => teamId, teamId => unitReader.FindTeam(teamId));
+
+            var items = children
+                .Select(w => new WorkItemDto(w, clock, w.Team != null && blockedItemService.IsBlocked(w, w.Team))
+                {
+                    Estimate = w.Team != null && teamsById[w.TeamId] is { } team ? WorkItemEstimateDto.For(team, w) : null
+                })
                 .ToList();
 
             return Ok(items);
