@@ -54,10 +54,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
         public async Task<IReadOnlyList<RbacUserSummary>> GetUsersAsync(CancellationToken cancellationToken = default)
         {
-            var systemAdminIds = await context.UserPermissions
-                .Where(p => p.ScopeType == PermissionScopeType.System && p.Role == UserRole.SystemAdmin)
-                .Select(p => p.UserProfileId)
-                .ToListAsync(cancellationToken);
+            var systemAdminIds = await GetUserIdOfEachSystemAdminRowAsync(cancellationToken);
 
             var usersWithAnyAssignment = await context.UserPermissions
                 .Select(p => p.UserProfileId)
@@ -365,7 +362,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 RbacGuardRequirement.CanCreatePortfolio => await CanCreatePortfolioAsync(principal, cancellationToken),
                 RbacGuardRequirement.CanDeleteUnit => await CanDeleteUnitAsync(principal, cancellationToken),
                 RbacGuardRequirement.SystemAdminOrBootstrap => !await IsRbacEnforcedAsync(cancellationToken)
-                    || await IsBootstrapOpenAsync(cancellationToken)
+                    || (await GetBootstrapPolicyAsync(cancellationToken)).IsOpen
                     || await CanManageRbacAsync(principal, cancellationToken),
                 RbacGuardRequirement.AnyScopedAdmin => await CanSatisfyAnyScopedAdminAsync(principal, cancellationToken),
                 RbacGuardRequirement.TeamContribute => scopeId.HasValue
@@ -434,7 +431,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
             // While nobody can administer yet, every signed-in user may reach the Access page to make themselves
             // the first System Admin.
-            if (await IsBootstrapOpenAsync(cancellationToken))
+            if ((await GetBootstrapPolicyAsync(cancellationToken)).IsOpen)
             {
                 return new UserAuthorizationSummary
                 {
@@ -478,11 +475,10 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
         public async Task<RbacOperationResult> BootstrapCurrentUserAsSystemAdminAsync(ClaimsPrincipal principal, CancellationToken cancellationToken = default)
         {
-            if (!await IsBootstrapOpenAsync(cancellationToken))
+            var claim = (await GetBootstrapPolicyAsync(cancellationToken)).Claim();
+            if (!claim.Succeeded)
             {
-                return RbacOperationResult.Failure(
-                    RbacOperationErrorCodes.AlreadyBootstrapped,
-                    "A System Admin already exists.");
+                return claim;
             }
 
             var currentUser = await currentUserProfileService.GetOrCreateFromPrincipalAsync(principal, cancellationToken);
@@ -510,12 +506,8 @@ namespace Lighthouse.Backend.Modules.Access.Application
                     $"{UserProfileString} was not found.");
             }
 
-            var existingPermission = await context.UserPermissions
-                .AnyAsync(
-                    p => p.UserProfileId == userProfileId
-                        && p.ScopeType == PermissionScopeType.System
-                        && p.Role == UserRole.SystemAdmin,
-                    cancellationToken);
+            var existingPermission = await SystemAdminRows
+                .AnyAsync(p => p.UserProfileId == userProfileId, cancellationToken);
 
             if (existingPermission)
             {
@@ -537,31 +529,17 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
         public async Task<RbacOperationResult> RevokeSystemAdminAsync(int userProfileId, CancellationToken cancellationToken = default)
         {
-            var permission = await context.UserPermissions
-                .SingleOrDefaultAsync(
-                    p => p.UserProfileId == userProfileId
-                        && p.ScopeType == PermissionScopeType.System
-                        && p.Role == UserRole.SystemAdmin,
-                    cancellationToken);
-
-            if (permission is null)
+            var removing = await AskLastSystemAdminPolicyToRemoveAsync(userProfileId, cancellationToken);
+            if (!removing.Succeeded)
             {
-                return RbacOperationResult.Success();
+                return removing;
             }
 
-            var systemAdminCount = await context.UserPermissions
-                .CountAsync(
-                    p => p.ScopeType == PermissionScopeType.System && p.Role == UserRole.SystemAdmin,
-                    cancellationToken);
+            var systemAdminRowsOfTheUser = await SystemAdminRows
+                .Where(p => p.UserProfileId == userProfileId)
+                .ToListAsync(cancellationToken);
 
-            if (systemAdminCount <= 1)
-            {
-                return RbacOperationResult.Failure(
-                    RbacOperationErrorCodes.LastSystemAdmin,
-                    "Cannot remove the last System Admin.");
-            }
-
-            context.UserPermissions.Remove(permission);
+            context.UserPermissions.RemoveRange(systemAdminRowsOfTheUser);
             await context.SaveChangesAsync(cancellationToken);
             return RbacOperationResult.Success();
         }
@@ -578,15 +556,17 @@ namespace Lighthouse.Backend.Modules.Access.Application
                     $"{UserProfileString} was not found.");
             }
 
+            var removing = await AskLastSystemAdminPolicyToRemoveAsync(userProfileId, cancellationToken);
+            if (!removing.Succeeded)
+            {
+                return removing;
+            }
+
             var permissions = await context.UserPermissions
                 .Where(p => p.UserProfileId == userProfileId)
                 .ToListAsync(cancellationToken);
 
-            if (permissions.Count > 0)
-            {
-                context.UserPermissions.RemoveRange(permissions);
-            }
-
+            context.UserPermissions.RemoveRange(permissions);
             context.UserProfiles.Remove(userProfile);
             await context.SaveChangesAsync(cancellationToken);
 
@@ -1090,16 +1070,18 @@ namespace Lighthouse.Backend.Modules.Access.Application
                     "Group value is required.");
             }
 
-            if (!RoleInScope.TryForGroupRule(new PermissionRule(scopeType, scopeId, role), out _))
+            var rule = new PermissionRule(scopeType, scopeId, role);
+            if (!RoleInScope.TryForGroupRule(rule, out _))
             {
                 return RbacOperationResult.Failure(
                     RbacOperationErrorCodes.InvalidScopeForRole,
                     "Role is invalid for the provided scope.");
             }
 
-            if (await GroupAlreadyHasRoleHereAsync(normalizedGroupValue, role, scopeType, scopeId, cancellationToken))
+            var adding = (await GetGroupRuleUniquenessPolicyAsync(normalizedGroupValue, cancellationToken)).Adding(rule);
+            if (!adding.Succeeded)
             {
-                return GroupAlreadyHasRoleHere();
+                return adding;
             }
 
             context.RbacGroupMappings.Add(new RbacGroupMapping
@@ -1129,7 +1111,11 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
             // Two equal rows can be stored by two System Admins adding the same rule at once, because a unique index
             // treats a missing unit as distinct. A twin left behind would keep granting the role, so all go together.
-            var equalRows = await RowsGivingGroupRole(mapping.GroupValue, mapping.Role, mapping.ScopeType, mapping.ScopeId)
+            var equalRows = await context.RbacGroupMappings
+                .Where(x => x.GroupValue == mapping.GroupValue
+                    && x.Role == mapping.Role
+                    && x.ScopeType == mapping.ScopeType
+                    && x.ScopeId == mapping.ScopeId)
                 .ToListAsync(cancellationToken);
 
             context.RbacGroupMappings.RemoveRange(equalRows);
@@ -1154,17 +1140,18 @@ namespace Lighthouse.Backend.Modules.Access.Application
                     "Group mapping was not found.");
             }
 
-            if (!RoleInScope.TryForGroupRule(new PermissionRule(mapping.ScopeType, mapping.ScopeId, role), out _))
+            var storedRule = new PermissionRule(mapping.ScopeType, mapping.ScopeId, mapping.Role);
+            if (!RoleInScope.TryForGroupRule(storedRule with { Role = role }, out _))
             {
                 return RbacOperationResult.Failure(
                     RbacOperationErrorCodes.InvalidScopeForRole,
                     "Role is invalid for the provided scope.");
             }
 
-            if (role != mapping.Role
-                && await GroupAlreadyHasRoleHereAsync(mapping.GroupValue, role, mapping.ScopeType, mapping.ScopeId, cancellationToken))
+            var changing = (await GetGroupRuleUniquenessPolicyAsync(mapping.GroupValue, cancellationToken)).Changing(storedRule, role);
+            if (!changing.Succeeded)
             {
-                return GroupAlreadyHasRoleHere();
+                return changing;
             }
 
             mapping.Role = role;
@@ -1357,52 +1344,43 @@ namespace Lighthouse.Backend.Modules.Access.Application
             }
         }
 
-        private Task<bool> GroupAlreadyHasRoleHereAsync(
-            string groupValue,
-            UserRole role,
-            PermissionScopeType scopeType,
-            int? scopeId,
-            CancellationToken cancellationToken)
+        private async Task<GroupRuleUniquenessPolicy> GetGroupRuleUniquenessPolicyAsync(string groupValue, CancellationToken cancellationToken)
         {
-            return RowsGivingGroupRole(groupValue, role, scopeType, scopeId).AnyAsync(cancellationToken);
+            var rulesOfTheGroup = await context.RbacGroupMappings
+                .Where(mapping => mapping.GroupValue == groupValue)
+                .Select(mapping => new PermissionRule(mapping.ScopeType, mapping.ScopeId, mapping.Role))
+                .ToListAsync(cancellationToken);
+
+            return new GroupRuleUniquenessPolicy(rulesOfTheGroup);
         }
 
-        private IQueryable<RbacGroupMapping> RowsGivingGroupRole(
-            string groupValue,
-            UserRole role,
-            PermissionScopeType scopeType,
-            int? scopeId)
-        {
-            return context.RbacGroupMappings.Where(
-                x => x.GroupValue == groupValue
-                    && x.Role == role
-                    && x.ScopeType == scopeType
-                    && x.ScopeId == scopeId);
-        }
-
-        private static RbacOperationResult GroupAlreadyHasRoleHere()
-        {
-            return RbacOperationResult.Failure(
-                RbacOperationErrorCodes.DuplicateGroupMapping,
-                "This group already has this role here.");
-        }
+        private IQueryable<UserPermission> SystemAdminRows => context.UserPermissions
+            .Where(permission => permission.ScopeType == PermissionScopeType.System && permission.Role == UserRole.SystemAdmin);
 
         private Task<bool> HasSystemAdminAsync(CancellationToken cancellationToken)
         {
-            return context.UserPermissions.AnyAsync(
-                p => p.ScopeType == PermissionScopeType.System && p.Role == UserRole.SystemAdmin,
-                cancellationToken);
+            return SystemAdminRows.AnyAsync(cancellationToken);
         }
 
-        private async Task<bool> HasAdminInPlaceAsync(CancellationToken cancellationToken)
+        private Task<List<int>> GetUserIdOfEachSystemAdminRowAsync(CancellationToken cancellationToken)
         {
-            return configuration.Value.HasEmergencyAdmins || await HasSystemAdminAsync(cancellationToken);
+            return SystemAdminRows
+                .Select(permission => permission.UserProfileId)
+                .ToListAsync(cancellationToken);
         }
 
-        // Configured emergency admins are System Admins from the start, so nobody may take the role by being first.
-        private async Task<bool> IsBootstrapOpenAsync(CancellationToken cancellationToken)
+        private async Task<RbacOperationResult> AskLastSystemAdminPolicyToRemoveAsync(int userProfileId, CancellationToken cancellationToken)
         {
-            return !await HasAdminInPlaceAsync(cancellationToken);
+            var userIdOfEachSystemAdminRow = await GetUserIdOfEachSystemAdminRowAsync(cancellationToken);
+            return new LastSystemAdminPolicy(userIdOfEachSystemAdminRow).Removing(userProfileId);
+        }
+
+        private async Task<BootstrapPolicy> GetBootstrapPolicyAsync(CancellationToken cancellationToken)
+        {
+            // A configured emergency admin closes the claim either way, so the stored ones need no reading then.
+            var emergencyAdminIsConfigured = configuration.Value.HasEmergencyAdmins;
+            var systemAdminIsStored = !emergencyAdminIsConfigured && await HasSystemAdminAsync(cancellationToken);
+            return new BootstrapPolicy(emergencyAdminIsConfigured, systemAdminIsStored);
         }
 
         private Task<bool> HasAnyTeamAsync(CancellationToken cancellationToken)
@@ -1420,8 +1398,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
         private async Task<IReadOnlyList<string>> GetSystemAdminDisplayNamesAsync(CancellationToken cancellationToken)
         {
-            var identityRows = await context.UserPermissions
-                .Where(permission => permission.ScopeType == PermissionScopeType.System && permission.Role == UserRole.SystemAdmin)
+            var identityRows = await SystemAdminRows
                 .Join(
                     context.UserProfiles,
                     permission => permission.UserProfileId,
@@ -1443,7 +1420,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 return false;
             }
 
-            return await HasAdminInPlaceAsync(cancellationToken);
+            return !(await GetBootstrapPolicyAsync(cancellationToken)).IsOpen;
         }
 
         public async Task<RbacOperationResult> GrantCreatorTeamAdminAsync(
