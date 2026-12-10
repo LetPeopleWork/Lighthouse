@@ -467,7 +467,7 @@
 "C": 1,
 "D": 4,
 "E": 7,
-"F": 326,
+"F": 330,
 "K": 10,
 "L": 4,
 "P": 6,
@@ -6624,7 +6624,15 @@
 ],
 "text": "F202"
 }
-]
+],
+"waivers": {
+"E3": {
+"by": "F327",
+"coverage": "F330",
+"reason": "F329",
+"waived_at": "F328"
+}
+}
 },
 "facts": {
 "F1": "Story 6384 S10 feature B: the writes that Work Items owns move to Work Items, and inner code takes a unit's connection as a parameter, as cut in design/feature-b-recut.md (B1 to B4)",
@@ -6867,6 +6875,10 @@
 "F324": "Probe architecture-rules Connection: 112/112 passed, incl NoInnerServiceAsksTheConnectionReaderItself, TheInnerServicesNamedByTheRuleStillExist, ATypeThatReadsTheConnectionOfAUnitIsNamed (7 made-up offender forms), AnEdgeNamedAtDesign_IsInTheCompiledCode, No_set_up_service_reads_or_writes_a_connection_through_a_repository. Probe backend-tests FeaturesController: 33/33 passed incl GetFeatureWorkItems_FeatureExists_ReturnsChildWorkItems (not seen to assert an inherited estimate). Probe backend-tests FeatureRank: 16/16 passed incl SeedMissingRanks_WhenThisInstanceAlreadyOwnsTheOrder_StillPlacesInTheOrderTheTrackerGave. Probe ef-model-unchanged: Sqlite and Postgres both print 'No changes have been made to the model since the last migration.', exit 0.",
 "F325": "Probe architecture-rules UnitOnAConnection matched zero tests (no totals line); the S3 helper rule was not run, and no full-suite before/after result comparison is available. Not observed: seeder fills only empty ranks or keeps a place chosen concurrently, the Postgres retry strategy rule, test assertion strength.",
 "F326": "Probe backend-tests InheritedEstimat: 4/4 passed: ShowTheConnectionsEstimateOnAnItemOfATeamThatInheritsIt, ShowTheTeamsOwnEstimateOnAnItemOfATeamWithItsOwnField, ShowNoEstimateOnAnItemOfATeamWithNoEstimationField, ReadTheConnectionOnceForSixItemsOfOneTeamAsForOne. FeatureWorkItems: 3/3 passed. Not captured: equality with the Team's own metrics figure beyond the test's written-out value.",
+"F327": "The maintainer, through the standing permission of 2026-12-05 for observation-gap waivers in this run; recorded by the host",
+"F328": "2026-12-10T13:01:35Z",
+"F329": "A probe shows the tests as they are now. None shows the same suite before the helper, so that each test kept its meaning cannot be observed.",
+"F330": "The rename to the helper was checked line by line: undoing it on the 536 added lines gives exactly the 536 removed lines. The fast tests pass at HEAD, 14720 of 14720.",
 "F34": "Tests: one new oracle file per slice, no support file, and no edit of an earlier slice's oracle. New tests start no web host and no container. Every row must fail for a real defect. Commands run under the shared dotnet lock; the live-connector categories never run. code-fact is not used.",
 "F36": "Every party is in one deployable and changes in the same commit; no wire or stored shape changes",
 "F37": "No wire, stored or config contract changes; the changed members are in-process and every caller is a target of its slice",

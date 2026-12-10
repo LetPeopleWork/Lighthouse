@@ -1068,7 +1068,23 @@ None.
 
 ### Waivers
 
-None.
+#### E3
+
+```text
+The maintainer, through the standing permission of 2026-12-05 for observation-gap waivers in this run; recorded by the host
+```
+
+```text
+2026-12-10T13:01:35Z
+```
+
+```text
+A probe shows the tests as they are now. None shows the same suite before the helper, so that each test kept its meaning cannot be observed.
+```
+
+```text
+The rename to the helper was checked line by line: undoing it on the 536 added lines gives exactly the 536 removed lines. The fast tests pass at HEAD, 14720 of 14720.
+```
 
 ## Charter
 
