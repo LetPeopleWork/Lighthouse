@@ -360,6 +360,450 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read the database model of both databases
+</code></pre>
+
+<pre><code>No Team or Portfolio leads to its connection and no connection leads to its units
+</code></pre>
+
+<pre><code>The maintainer and the build can rely on a unit knowing its connection by id only
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs</p>
+
+<p>NoTeamOrPortfolioLeadsToItsConnectionAndNoConnectionToItsUnits</p>
+
+<pre><code>a unit keeps its connection as an object the database model does not map; the existing navigation rule names that one
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Read the database model of both databases for the tie between a unit and its connection
+</code></pre>
+
+<pre><code>One connection to many units, a required id, and deleting the connection deletes the unit
+</code></pre>
+
+<pre><code>Nothing changes in the database
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs</p>
+
+<p>AConnectionHasManyUnitsAndTakesThemWithItWhenItIsDeleted</p>
+
+<pre><code>a column or index differs; the pending-model-changes check names that
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Delete a connection that has a Team and a Portfolio while another connection has its own
+</code></pre>
+
+<pre><code>The Team and the Portfolio go with it and those of the other connection stay
+</code></pre>
+
+<pre><code>Deleting a connection does what it did
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs</p>
+
+<p>DeletingAConnectionDeletesItsTeamsAndPortfoliosAndNoOthers</p>
+
+<pre><code>data below the Team or the Portfolio is left behind; earlier deletion tests cover it
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Refresh a Team that works in one Portfolio and in three, without the reactions to a finished refresh
+</code></pre>
+
+<pre><code>At most 6 reads of Teams, Portfolios and connections plus one per Portfolio; 12 and 20 today
+</code></pre>
+
+<pre><code>A Team refresh reads less, and no more per Portfolio than before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs</p>
+
+<p>ATeamRefreshReadsTheTeamsEachPortfolioAndTheConnectionOnce</p>
+
+<pre><code>a reaction to the finished refresh reads a connection; the reactions are not part of this count
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Refresh a Team whose Portfolios, each with two Features of default size, are on its own connection, on one other, and on two others
+</code></pre>
+
+<pre><code>One read of a connection by its id for each distinct connection, the Team&#x27;s own included; none today
+</code></pre>
+
+<pre><code>A Team refresh reads each connection once however many Portfolios and Features need it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs</p>
+
+<p>ATeamRefreshReadsEachConnectionOnceHoweverManyPortfoliosNeedItForTheDefaultSize</p>
+
+<pre><code>the connection is read once but the list of Teams is read per Portfolio, as today
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Refresh a Team in two Portfolios on other connections where no Feature needs a default size
+</code></pre>
+
+<pre><code>Only the Team&#x27;s own connection is read by its id; none is today
+</code></pre>
+
+<pre><code>A Team refresh reads no connection it does not need
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs</p>
+
+<p>ATeamRefreshDoesNotReadTheConnectionOfAPortfolioThatNeedsNoDefaultSize</p>
+
+<pre><code>nothing nearer is accepted: any further read of a connection fails it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Refresh a Portfolio with one Feature and with six, each needing a default size
+</code></pre>
+
+<pre><code>At most 7 reads of Teams, Portfolios and connections; 12 today
+</code></pre>
+
+<pre><code>A Portfolio refresh reads the same for few and many Features
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs</p>
+
+<p>APortfolioRefreshReadsThePortfoliosThePortfolioTheTeamsAndTheConnectionOnce</p>
+
+<pre><code>a reaction to the finished refresh reads a connection; the reactions are not part of this count
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Forecast a Portfolio that writes its forecast back, once when that can be resolved and once when it cannot
+</code></pre>
+
+<pre><code>At most 5 reads of Portfolios and connections; 7 today; the update is staged, or nothing is
+</code></pre>
+
+<pre><code>A forecast reads its connection once
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs</p>
+
+<p>AForecastReadsThePortfolioAndItsConnectionOnce</p>
+
+<pre><code>the simulation itself reads more; it is stood in for here
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Refresh a Team and a Portfolio with a tracker that adds a field to the connection it is handed
+</code></pre>
+
+<pre><code>The field is stored after the refresh
+</code></pre>
+
+<pre><code>The fields a tracker brings are still there after a refresh
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs</p>
+
+<p>AFieldTheTrackerAddsToTheConnectionItIsHandedIsStoredByTheRefresh</p>
+
+<pre><code>a real tracker adds the field in another way; the tracker is stood in for
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Refresh a Team and a Portfolio whose connection row was taken out of the database
+</code></pre>
+
+<pre><code>The refresh ends without an error and without an entry in the refresh history
+</code></pre>
+
+<pre><code>A refresh whose connection is gone ends quietly, as today
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs</p>
+
+<p>AUnitWhoseConnectionIsGoneIsNotRefreshed</p>
+
+<pre><code>the read that counts the units against the licence limit changes
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Save the settings of a Team and of a Portfolio, staying on the connection and moving to another
+</code></pre>
+
+<pre><code>At most 12 reads of Teams, Portfolios and connections, and 16 when it moves; 13 and 14 without a move today
+</code></pre>
+
+<pre><code>Saving settings reads no more than before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs</p>
+
+<p>SavingTheSettingsOfAUnitHandsItsConnectionOn</p>
+
+<pre><code>a save asks for the list of Teams once more; there is room for one such read
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Open a metrics page with inherited estimates, with one item and with six
+</code></pre>
+
+<pre><code>Every item shows its estimate, with at most 5 reads of Teams and connections; 4 today
+</code></pre>
+
+<pre><code>A metrics page shows the same estimates and reads no more per row
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs</p>
+
+<p>AMetricsPageWithEstimatesReadsTheTeamAndItsConnectionOnce</p>
+
+<pre><code>a Portfolio&#x27;s metrics page reads per row; only the Team&#x27;s page is opened
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Open a Feature&#x27;s child items, three of each of two Teams, on one connection and on two
+</code></pre>
+
+<pre><code>Each item shows the estimate of its own connection; each Team is read once and each connection once; 8 reads of Teams today
+</code></pre>
+
+<pre><code>The child items show the same estimates and read no more per item
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs</p>
+
+<p>TheChildItemsOfTwoTeamsReadEachTeamAndEachConnectionOnce</p>
+
+<pre><code>the item list itself is read in another way
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Save a connection with a field that now reads another tracker field, with a new parent default for Teams, and with only a new name
+</code></pre>
+
+<pre><code>All its units update; only the Team that inherits the parent updates; none updates; the other connection&#x27;s units never do
+</code></pre>
+
+<pre><code>Saving a connection updates exactly the units whose fetch it changed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs</p>
+
+<p>SavingAConnectionUpdatesExactlyTheUnitsWhoseFetchItChanged</p>
+
+<pre><code>the units are compared on the tracked connection instead of the stored one, as the edit comes after the first comparison
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Read which shared types the compiled product holds
+</code></pre>
+
+<pre><code>Each shared type has one owner on the list and is held back only by what is measured; green before and after
+</code></pre>
+
+<pre><code>No list of rules is loosened
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs</p>
+
+<p>EveryOwnedRow_ClaimsExactlyTheBlockersMeasuredFromTheCompiledCodeAndTheDatabaseModel</p>
+
+<pre><code>a type is listed under a wrong owner that nothing measures
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read which inner services ask for a connection by id in the compiled product
+</code></pre>
+
+<pre><code>None of the nine inner services does; green before and after
+</code></pre>
+
+<pre><code>Only entry points read the connection by id
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/InnerCodeTakesTheConnectionAsAParameterArchUnitTest.cs</p>
+
+<p>NoInnerServiceAsksTheConnectionReaderItself</p>
+
+<pre><code>an inner service outside the nine asks for a connection by id
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

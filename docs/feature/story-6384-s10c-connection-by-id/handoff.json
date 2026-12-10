@@ -130,6 +130,262 @@
 "stimulus": "F233",
 "user_result": "F235"
 }
+],
+"S3": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F241",
+"test": "NoTeamOrPortfolioLeadsToItsConnectionAndNoConnectionToItsUnits",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs"
+},
+"expected": "F239",
+"stimulus": "F238",
+"user_result": "F240"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F245",
+"test": "AConnectionHasManyUnitsAndTakesThemWithItWhenItIsDeleted",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs"
+},
+"expected": "F243",
+"stimulus": "F242",
+"user_result": "F244"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F249",
+"test": "DeletingAConnectionDeletesItsTeamsAndPortfoliosAndNoOthers",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs"
+},
+"expected": "F247",
+"stimulus": "F246",
+"user_result": "F248"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F253",
+"test": "ATeamRefreshReadsTheTeamsEachPortfolioAndTheConnectionOnce",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs"
+},
+"expected": "F251",
+"stimulus": "F250",
+"user_result": "F252"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F66"
+],
+"still_passes_if": "F257",
+"test": "ATeamRefreshReadsEachConnectionOnceHoweverManyPortfoliosNeedItForTheDefaultSize",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs"
+},
+"expected": "F255",
+"stimulus": "F254",
+"user_result": "F256"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F66"
+],
+"still_passes_if": "F261",
+"test": "ATeamRefreshDoesNotReadTheConnectionOfAPortfolioThatNeedsNoDefaultSize",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs"
+},
+"expected": "F259",
+"stimulus": "F258",
+"user_result": "F260"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F64"
+],
+"still_passes_if": "F253",
+"test": "APortfolioRefreshReadsThePortfoliosThePortfolioTheTeamsAndTheConnectionOnce",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs"
+},
+"expected": "F263",
+"stimulus": "F262",
+"user_result": "F264"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F268",
+"test": "AForecastReadsThePortfolioAndItsConnectionOnce",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs"
+},
+"expected": "F266",
+"stimulus": "F265",
+"user_result": "F267"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F272",
+"test": "AFieldTheTrackerAddsToTheConnectionItIsHandedIsStoredByTheRefresh",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs"
+},
+"expected": "F270",
+"stimulus": "F269",
+"user_result": "F271"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F276",
+"test": "AUnitWhoseConnectionIsGoneIsNotRefreshed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs"
+},
+"expected": "F274",
+"stimulus": "F273",
+"user_result": "F275"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F280",
+"test": "SavingTheSettingsOfAUnitHandsItsConnectionOn",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs"
+},
+"expected": "F278",
+"stimulus": "F277",
+"user_result": "F279"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F65"
+],
+"still_passes_if": "F284",
+"test": "AMetricsPageWithEstimatesReadsTheTeamAndItsConnectionOnce",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs"
+},
+"expected": "F282",
+"stimulus": "F281",
+"user_result": "F283"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F65",
+"L3/F66"
+],
+"still_passes_if": "F288",
+"test": "TheChildItemsOfTwoTeamsReadEachTeamAndEachConnectionOnce",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs"
+},
+"expected": "F286",
+"stimulus": "F285",
+"user_result": "F287"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F69",
+"L4/F70",
+"L4/F71"
+],
+"still_passes_if": "F292",
+"test": "SavingAConnectionUpdatesExactlyTheUnitsWhoseFetchItChanged",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs"
+},
+"expected": "F290",
+"stimulus": "F289",
+"user_result": "F291"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F296",
+"test": "EveryOwnedRow_ClaimsExactlyTheBlockersMeasuredFromTheCompiledCodeAndTheDatabaseModel",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs"
+},
+"expected": "F294",
+"stimulus": "F293",
+"user_result": "F295"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F300",
+"test": "NoInnerServiceAsksTheConnectionReaderItself",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/InnerCodeTakesTheConnectionAsAParameterArchUnitTest.cs"
+},
+"expected": "F298",
+"stimulus": "F297",
+"user_result": "F299"
+}
 ]
 },
 "counters": {
@@ -137,7 +393,7 @@
 "C": 1,
 "D": 6,
 "E": 6,
-"F": 237,
+"F": 300,
 "K": 10,
 "L": 4,
 "P": 6,
@@ -6730,14 +6986,77 @@
 "F235": "The metrics pages show the same estimates as today and do not get slower with more items",
 "F236": "A page reads the connection a few times more, but the same number for any number of items; the absolute count belongs to the last slice",
 "F237": "None: no member finds a default of the connection, directly or through another, none carries the name of an answer, and none takes a sent setting without the default. Today the check fails and names the 40 members still there",
+"F238": "Read the database model of both databases",
+"F239": "No Team or Portfolio leads to its connection and no connection leads to its units",
 "F24": "Reads do not grow per row or per item. Unit and connection reads per round, from the re-cut: Team refresh 36+4N before, 13+N after (at most one read per connection for a Feature default size); Portfolio refresh 36 to 13; forecast round 7 to 5 (one connection read); saving a Team or Portfolio settings 12 before, never more than 12 after; metrics page with estimates 4 to 5 (the estimate lookup runs once per row without a read per row); a Feature child items list reads at most once per distinct Team or connection, never one per item.",
+"F240": "The maintainer and the build can rely on a unit knowing its connection by id only",
+"F241": "a unit keeps its connection as an object the database model does not map; the existing navigation rule names that one",
+"F242": "Read the database model of both databases for the tie between a unit and its connection",
+"F243": "One connection to many units, a required id, and deleting the connection deletes the unit",
+"F244": "Nothing changes in the database",
+"F245": "a column or index differs; the pending-model-changes check names that",
+"F246": "Delete a connection that has a Team and a Portfolio while another connection has its own",
+"F247": "The Team and the Portfolio go with it and those of the other connection stay",
+"F248": "Deleting a connection does what it did",
+"F249": "data below the Team or the Portfolio is left behind; earlier deletion tests cover it",
 "F25": "Since feature B the child-items route reads each distinct Team once, so the old row was out of date.",
+"F250": "Refresh a Team that works in one Portfolio and in three, without the reactions to a finished refresh",
+"F251": "At most 6 reads of Teams, Portfolios and connections plus one per Portfolio; 12 and 20 today",
+"F252": "A Team refresh reads less, and no more per Portfolio than before",
+"F253": "a reaction to the finished refresh reads a connection; the reactions are not part of this count",
+"F254": "Refresh a Team whose Portfolios, each with two Features of default size, are on its own connection, on one other, and on two others",
+"F255": "One read of a connection by its id for each distinct connection, the Team's own included; none today",
+"F256": "A Team refresh reads each connection once however many Portfolios and Features need it",
+"F257": "the connection is read once but the list of Teams is read per Portfolio, as today",
+"F258": "Refresh a Team in two Portfolios on other connections where no Feature needs a default size",
+"F259": "Only the Team's own connection is read by its id; none is today",
 "F26": "The value. Two sealed records, TeamOnItsConnection and PortfolioOnItsConnection, share an abstract record base UnitOnItsConnection; one type per file in Lighthouse.Backend/Models, beside the units and the connection they hold. The shared kernel is the one place that Tracker integration (adapters included), Work Items, Flow metrics, Organisation set-up and the API may all see, and ADR-241 keeps the one resolver of an inherited setting there. Members: Connection; Unit (the base) and Team or Portfolio (the subtype); and the inherited-setting answers under the names the unit has today, so a reader changes its receiver only. All properties are get-only, never init, so a with-expression cannot pair a unit with another connection. The records compare by the references they hold, so a Moq argument built twice from the same pair matches. No interface, no factory, no container registration: callers use the constructor.",
+"F260": "A Team refresh reads no connection it does not need",
+"F261": "nothing nearer is accepted: any further read of a connection fails it",
+"F262": "Refresh a Portfolio with one Feature and with six, each needing a default size",
+"F263": "At most 7 reads of Teams, Portfolios and connections; 12 today",
+"F264": "A Portfolio refresh reads the same for few and many Features",
+"F265": "Forecast a Portfolio that writes its forecast back, once when that can be resolved and once when it cannot",
+"F266": "At most 5 reads of Portfolios and connections; 7 today; the update is staged, or nothing is",
+"F267": "A forecast reads its connection once",
+"F268": "the simulation itself reads more; it is stood in for here",
+"F269": "Refresh a Team and a Portfolio with a tracker that adds a field to the connection it is handed",
 "F27": "The value refuses a pair that does not belong together: its constructor throws ArgumentException when unit.WorkTrackingSystemConnectionId differs from connection.Id, or when either is null. The message names the unit, its stored connection id and the id it was given, says that settings would be read from another tracker, and says to read the connection by the unit's id. Two unsaved objects (both ids 0) belong together. Every place that builds a new unit for a route (create and validate of a Team or Portfolio) sets WorkTrackingSystemConnectionId before it builds the value. The check is at construction only: a settings save takes the sent settings against the old connection first and moves the unit's id last, so the value must not be used after that move.",
+"F270": "The field is stored after the refresh",
+"F271": "The fields a tracker brings are still there after a refresh",
+"F272": "a real tracker adds the field in another way; the tracker is stood in for",
+"F273": "Refresh a Team and a Portfolio whose connection row was taken out of the database",
+"F274": "The refresh ends without an error and without an entry in the refresh history",
+"F275": "A refresh whose connection is gone ends quietly, as today",
+"F276": "the read that counts the units against the licence limit changes",
+"F277": "Save the settings of a Team and of a Portfolio, staying on the connection and moving to another",
+"F278": "At most 12 reads of Teams, Portfolios and connections, and 16 when it moves; 13 and 14 without a move today",
+"F279": "Saving settings reads no more than before",
 "F28": "Two types with a base, not one generic and not two unrelated types. A Team and a Portfolio read different defaults of the connection and a Portfolio has three settings more; connectors share inner methods across both. Epic 6455 removes both concepts: the two subtypes fold into the base and no reader changes shape. Epic 6349 layers the settings: only the base's protected connection defaults change. Nothing else is prepared for either Epic.",
+"F280": "a save asks for the list of Teams once more; there is room for one such read",
+"F281": "Open a metrics page with inherited estimates, with one item and with six",
+"F282": "Every item shows its estimate, with at most 5 reads of Teams and connections; 4 today",
+"F283": "A metrics page shows the same estimates and reads no more per row",
+"F284": "a Portfolio's metrics page reads per row; only the Team's page is opened",
+"F285": "Open a Feature's child items, three of each of two Teams, on one connection and on two",
+"F286": "Each item shows the estimate of its own connection; each Team is read once and each connection once; 8 reads of Teams today",
+"F287": "The child items show the same estimates and read no more per item",
+"F288": "the item list itself is read in another way",
+"F289": "Save a connection with a field that now reads another tracker field, with a new parent default for Teams, and with only a new name",
 "F29": "The by-id read sits where the unit is loaded from its id: the Team, Portfolio and forecast updaters, the controllers, the publishing policy, and the loop over a Team's Portfolios in WorkItemService, which loads those Portfolios itself. The nine inner services of InnerCodeTakesTheConnectionAsAParameterArchUnitTest still never ask IConnectionReader. No by-id read stands inside a per-row or per-item expression.",
+"F290": "All its units update; only the Team that inherits the parent updates; none updates; the other connection's units never do",
+"F291": "Saving a connection updates exactly the units whose fetch it changed",
+"F292": "the units are compared on the tracked connection instead of the stored one, as the edit comes after the first comparison",
+"F293": "Read which shared types the compiled product holds",
+"F294": "Each shared type has one owner on the list and is held back only by what is measured; green before and after",
+"F295": "No list of rules is loosened",
+"F296": "a type is listed under a wrong owner that nothing measures",
+"F297": "Read which inner services ask for a connection by id in the compiled product",
+"F298": "None of the nine inner services does; green before and after",
+"F299": "Only entry points read the connection by id",
 "F3": "The Lighthouse maintainer and the CI build can rely on a Team or a Portfolio knowing its tracker connection by id only: the navigation from a unit to its connection is gone, the two entries leave the list of navigations into another context, and entry points (the Team, Portfolio and forecast updaters and the settings routes) read the connection by id once and hand it down.",
 "F30": "Checker per claim. No formal model: the claims are static dependencies (compiler, IL rules, EF model) and one pure rule, own value else the connection's default, over a closed set of settings; there is no shared mutable protocol, concurrency or crash window that this feature adds. Safety of the pairing: the constructor and its unit tests. Nobody reads an inherited answer from the unit: the compiler, plus one IL rule for the unit's own-value members. Read counts: statement-counting tests on relational SQLite. Schema: NoPendingModelChangesTest on both providers. code-fact is forbidden on this machine; callers were found by text search, and the compiler confirms them when a member goes.",
+"F300": "an inner service outside the nine asks for a connection by id",
 "F31": "The mappers that read only states and lists keep taking the unit as IWorkItemQueryOwner (WorkItemStateTransitionMapper, the two ServiceNow mappers, the Jira IssueFactory); callers pass value.Unit. Only code that reads the connection or an inherited setting takes the value. This keeps the type swap to what needs it.",
 "F32": "Behaviour-free: no API route, DTO shape, response, event, snapshot value, E2E, foreign key, cascade or schema changes. NoPendingModelChangesTest is green and unmodified on SQLite and PostgreSQL after every mapping edit. No rule or list is loosened.",
 "F33": "The connection handed to a refresh is the tracked one, from the scope whose save ends that refresh. The Jira refresh adds missing predefined fields to it and relies on that save.",
