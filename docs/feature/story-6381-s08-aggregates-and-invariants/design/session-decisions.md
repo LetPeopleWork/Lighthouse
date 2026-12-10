@@ -177,3 +177,8 @@ Decided by the maintainer on 2026-12-10:
 - #6785 also takes `Delivery.Portfolio`. `WorkItem.Team`, `Feature.Portfolios`, `LeafCapacity.Team`,
   `DefaultSizeGuess.Portfolio` and `Portfolio.OwningTeam` wait for Epic 6455.
 - #6786 corrects ADR-291's sentence about the race when a connection is deleted; no Bug.
+
+Seen in CI on 2026-12-10, not caused by any of these Stories: when a push makes CI run the live tests of all trackers
+(`connector_shared=true`), the backend test step hung in 3 of 6 runs, until GitHub's limit of 6 hours or until
+cancelled. A rerun passed. Which test hangs is unknown, because CI prints only skipped and failed tests. Any Story here
+that touches shared tracker code can meet it.
