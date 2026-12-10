@@ -977,4 +977,64 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+Probe architecture-rules (no fragment): Test Run Successful, 2894 total, 2894 passed. Probe ef-model-unchanged: 'No changes have been made to the model since the last migration' for both Sqlite and Postgres. Probe backend-tests ran in same batch and was cut by the 120s-class limit (exit 124), no result.
+```
+
+```text
+Answer comparisons origin/main (806c9add0) vs HEAD (9e8a4b188), all VERDICT IDENTICAL: deliveries 23 answers; forecast 128; refresh 343 (incl. 2136 parent-placement); access 10; platform 12; refresh-reactions: Team refresh recorded identically (Team Voyager 22 in progress, 5 blocked on both). Zero differences in Feature list, features, work-items, forecasts, metrics. Note: base origin/main is much older than S13B alone, so this covers the sum of changes.
+```
+
+```text
+architecture-rules FeatureWorkHoldsTheLeafUnitId: 7/7 pass incl. NothingReadsTheUnitsOfAFeatureItsWorkOrAPortfolio_SoTheListOfReadersIsEmpty, made-up reader/query/lambda offenders named, listed-but-no-longer-reading fails (both-way). NoNavigationIntoAnotherContext: 10/10 pass incl. EveryNavigationIntoAnotherContextsEntity_IsOnTheBaseline_AndEveryListedNavigationStillExists (both-way) and unlisted/stale-list failure tests. The list contents themselves and a Portfolio.Features reader rule by name were not visible to me; a name filter for Portfolio rule not probed. KPI 13 measurements doc and catalogue are not in the public workspace (public dir empty), so S5 not observable.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Answer comparisons origin/main (806c9add0) vs HEAD (9e8a4b188), all VERDICT IDENTICAL: deliveries 23 answers; forecast 128; refresh 343 (incl. 2136 parent-placement); access 10; platform 12; refresh-reactions: Team refresh recorded identically (Team Voyager 22 in progress, 5 blocked on both). Zero differences in Feature list, features, work-items, forecasts, metrics. Note: base origin/main is much older than S13B alone, so this covers the sum of changes.
+```
+
+```text
+architecture-rules FeatureWorkHoldsTheLeafUnitId: 7/7 pass incl. NothingReadsTheUnitsOfAFeatureItsWorkOrAPortfolio_SoTheListOfReadersIsEmpty, made-up reader/query/lambda offenders named, listed-but-no-longer-reading fails (both-way). NoNavigationIntoAnotherContext: 10/10 pass incl. EveryNavigationIntoAnotherContextsEntity_IsOnTheBaseline_AndEveryListedNavigationStillExists (both-way) and unlisted/stale-list failure tests. The list contents themselves and a Portfolio.Features reader rule by name were not visible to me; a name filter for Portfolio rule not probed. KPI 13 measurements doc and catalogue are not in the public workspace (public dir empty), so S5 not observable.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+Probe architecture-rules (no fragment): Test Run Successful, 2894 total, 2894 passed. Probe ef-model-unchanged: 'No changes have been made to the model since the last migration' for both Sqlite and Postgres. Probe backend-tests ran in same batch and was cut by the 120s-class limit (exit 124), no result.
+```
+
+```text
+Answer comparisons origin/main (806c9add0) vs HEAD (9e8a4b188), all VERDICT IDENTICAL: deliveries 23 answers; forecast 128; refresh 343 (incl. 2136 parent-placement); access 10; platform 12; refresh-reactions: Team refresh recorded identically (Team Voyager 22 in progress, 5 blocked on both). Zero differences in Feature list, features, work-items, forecasts, metrics. Note: base origin/main is much older than S13B alone, so this covers the sum of changes.
+```
+
+### E4
+
+not_examined
+
+```text
+Inline list contents and the Portfolio.Features reader rule are not visible through the public probes; only that the rules pass (both-way comparison) is observed (O3). Owner: evidence capture; remedy: expose the list or a named probe.
+```
+
+### E5
+
+not_examined
+
+```text
+KPI 13 measurements and catalogue are not in the public workspace; no probe reads them. Owner: evidence capture; remedy: publish kpi13-measurements.md to examine read.
+```
