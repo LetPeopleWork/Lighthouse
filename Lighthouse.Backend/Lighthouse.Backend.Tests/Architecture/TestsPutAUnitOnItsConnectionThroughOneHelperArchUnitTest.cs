@@ -47,8 +47,8 @@ namespace Lighthouse.Backend.Tests.Architecture
         public void TheHelperDoesPutAUnitOnItsConnection()
         {
             Assert.That(
-                TheRealTestTypes().Contains(TheRealHelper),
-                Is.True,
+                TheRealTestTypes(),
+                Does.Contain(TheRealHelper),
                 $"WHAT: no code of the test assembly named {TheHelperName} sets the connection of a Team or a Portfolio. WHY: a rule that finds no helper passes over an empty scan, and the tests have nothing to go through. HOW: add the helper as one extension property on the owner of the connection, which sets the navigation.");
         }
 
