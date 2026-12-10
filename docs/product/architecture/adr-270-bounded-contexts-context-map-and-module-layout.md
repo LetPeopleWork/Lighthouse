@@ -597,7 +597,7 @@ rule and per list position. Set-up is an **open host**: it is upstream of every 
 |---|---|---|
 | R-OS1, layout | Every listed set-up type lives in its layer, and none is left under `Services` | 27 production files: `Domain` 2, `Application` 16, `Application.Connections` 5, `Application.OptionalFeatures` 4 |
 | R-OS2, Domain outbound | `Domain` reaches only the kernel and the .NET base library | empty |
-| R-OS3, Application outbound | `Application` reaches no `API`, module `Adapters`, `Data`, EF Core or downstream context (Work Items, Flow metrics, Forecasting, Promises, Refinement, Reports) except along one inline list, by full type name, compared both ways | 16 edges: `ConnectionSaveService` to Work Items' `FetchFingerprint` and two EF Core query types; `FeatureRankingService` to `LighthouseAppContext` and eight EF Core types (the ranks are written in one transaction); `FeatureRankSeeder` to `LighthouseAppContext` and three EF Core types |
+| R-OS3, Application outbound | `Application` reaches no `API`, module `Adapters`, `Data`, EF Core or downstream context (Work Items, Flow metrics, Forecasting, Promises, Refinement, Reports) except along one inline list, by full type name, compared both ways | 3 edges: `ConnectionSaveService` to Work Items' `FetchFingerprint` and two EF Core query types. Feature ranking and its seeder write through Work Items' `IManualFeatureOrder` (Story 6384, 2026-12-10) |
 | R-OS4, Tracker integration inbound | Tracker integration reaches set-up only along one listed edge | 1: `ConnectionHealthCadence` to `IAppSettingService` (the health cadence reads its interval from the settings) |
 | R-OS5, set-up events | `UnitCreated`, `UnitDeleted`, `BlackoutConfigurationChanged`, `FeatureOrderingPolicyChanged`, `FeatureRankChanged` and `LevelFreshnessChanged` are constructed only in set-up's `Application`, except along a listed edge | Was 1: `API.TeamController` to `TeamDeleted`. Empty since Epic 6474 slice 03 (2026-11-29): `TeamDeleted` and `PortfolioDeleted` are gone, and `UnitLifecycleService` publishes `UnitCreated` and `UnitDeleted` |
 | R-OS6, open host | Downstream modules (Work Items, Flow metrics, Forecasting, Promises, Refinement, Reports, Access, Licensing) reach set-up's `Contracts` by right: their outbound rules no longer treat that namespace as foreign, and no list of theirs names an edge into set-up. Set-up's `Domain`, `Application` and `Adapters` stay behind its `Contracts`; Tracker integration reaches the `Contracts` too and still reads the rest as another context | 14 downstream outbound rules checked, 2 edges from Work Items made legal |
@@ -1227,6 +1227,8 @@ These were not decided on the board; the packaging Story of the named context de
 - Where `ManualRank` (a Feature's Lighthouse rank) lives, together with Feature ranking above. *Story 6362:* it
   follows Feature ranking to Organisation set-up. *Placed (Story 6468, 2026-11-25):* `ManualRank` stays a property of the
   Feature in the kernel; the code that writes it, `FeatureRankingService`, is in `Modules/OrganisationSetup/Application`.
+  *Split (Story 6384, 2026-12-10):* set-up still decides about a move and announces it; the places are written by the
+  table's owner, Work Items, behind its contract `IManualFeatureOrder`.
 - **Signals as a report type or as its own concept a report can include.**
 
 ## Note, 2026-11-08 (DESIGN of Story 6358, the Flow metrics pilot)

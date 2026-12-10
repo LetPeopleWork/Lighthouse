@@ -130,9 +130,9 @@ runs before #6782 so that the value-object moves stay behaviour-free.
 
 | Reference today | Where | Target | Removed by |
 |---|---|---|---|
-| `Team.WorkItems` ↔ `WorkItem.Team` | `Models/Team.cs`, `Models/WorkItem.cs`; `LighthouseAppContext.cs:432-434` | `Team.WorkItems` goes; a unit's items are read through a Work Items port keyed by unit id. The item points at its unit, never the reverse | S13 #6395 where it touches loading, otherwise S10 #6384. `WorkItem.Team` becomes an id (the item points at its unit) |
+| `Team.WorkItems` ↔ `WorkItem.Team` | `Models/Team.cs`, `Models/WorkItem.cs`; `LighthouseAppContext.cs:432-434` | `Team.WorkItems` goes; a unit's items are read through a Work Items port keyed by unit id. The item points at its unit, never the reverse | S13 #6395 where it touches loading, otherwise S10 #6384. **Done** for `Team.WorkItems` (S10 A). `WorkItem.Team` becomes an id (the item points at its unit) with Epic #6455 (maintainer, 2026-12-10) |
 | `Portfolio.Features` ↔ `Feature.Portfolios` | `Portfolio.cs:13`; `LighthouseAppContext.cs:312-314` | **Done** (S13 B, 2026-12-10): `Portfolio.Features` is gone; Work Items' `FeaturesOfPortfolio` answers it, keyed by the unit id. The join table and its column names are unchanged. `Feature.Portfolios` stays, so the many-to-many is still mapped from the Feature side | S13 #6395 where it touches loading, otherwise S10 #6384 |
-| `Portfolio.OwningTeam` → Team | `Portfolio.cs:27`; `LighthouseAppContext.cs:513-517` | By id (general rule 1) | S10 #6384 |
+| `Portfolio.OwningTeam` → Team | `Portfolio.cs:27`; `LighthouseAppContext.cs:513-517` | By id (general rule 1) | Epic #6455, which replaces Team and Portfolio (maintainer, 2026-12-10) |
 | `WorkTrackingSystemOptionsOwner.WorkTrackingSystemConnection` (Team, Portfolio) | `WorkTrackingSystemOptionsOwner.cs:99` | The unit refers to its connection by id | S10 #6384, or earlier if a follow-up touches it |
 
 ### Tracker integration
@@ -196,7 +196,7 @@ the forecast and start-forecast sets are replaced together in one pass.
 |---|---|---|---|
 | `WhenForecast.Feature`, `StartForecast.Feature` | `Models/Forecast/WhenForecast.cs:27`, `StartForecast.cs:53` | Item id. **Done** (S13 A, 2026-12-06) | S13 #6395 |
 | `WhenForecast.Team`, `StartForecast.Team` | `WhenForecast.cs:31`, `StartForecast.cs:57`; `LighthouseAppContext.cs:300-304, 519-523` | Unit id (general rule 1). **Done** for these two rows by S13 A (2026-12-06): they hold the Team by id only | S10 #6384; S13 #6395 where it already touches that code |
-| `LeafCapacity.Team` | `Modules/Forecasting/Domain/LeafCapacity.cs:14`; `LighthouseAppContext.cs:343` | Unit id (general rule 1) | S10 #6384; S13 #6395 where it already touches that code |
+| `LeafCapacity.Team` | `Modules/Forecasting/Domain/LeafCapacity.cs:14`; `LighthouseAppContext.cs:343` | Unit id (general rule 1) | Epic #6455, which replaces Team and Portfolio (maintainer, 2026-12-10) |
 | `ForecastFingerprint.Portfolio` | `LighthouseAppContext.cs:352` | Unit id (general rule 1) | S10 #6384; S13 #6395 where it already touches that code |
 
 ### Flow metrics
@@ -231,7 +231,7 @@ Rules already in the Delivery: refuses writes when archived (`Delivery.cs:522-52
 | Reference today | Where | Target | Removed by |
 |---|---|---|---|
 | `Delivery.Features`, `TeamsWithoutForecast`, `CalculateMetrics` reading Feature forecasts | `Delivery.cs:556-681`; `LighthouseAppContext.cs:603-610` | Feature ids; metrics from a Promises domain service over the forecast read port | #6785 (after S13 #6395) |
-| `Delivery.Portfolio` | `Delivery.cs:56`; `LighthouseAppContext.cs:597-601` | Unit id (general rule 1) | S10 #6384 |
+| `Delivery.Portfolio` | `Delivery.cs:56`; `LighthouseAppContext.cs:597-601` | Unit id (general rule 1) | #6785, which reworks the same Delivery code (maintainer, 2026-12-10) |
 
 ### Signals
 

@@ -830,3 +830,13 @@ it on its owner-only-writes exception list. The maintainer chose to resolve it h
 tables anyway: when Team and Portfolio become units on levels, place Work Items' per-unit refresh state in its own
 table keyed by unit id, and remove the S10 exception list entry in the same change. (`Portfolios.ForecastInputFingerprint`
 already goes with the contract step of #6474.)
+
+## Input for #6455 DESIGN: references to Team and Portfolio left for this Epic (maintainer, 2026-12-10)
+
+From Epic 6511 (S10 #6384). Removing these now would be done twice, because this Epic replaces Team and Portfolio. They
+stay on S10's list of navigations into another context (`NavigationsIntoAnotherContext.cs`), which lets no new one in:
+`WorkItem.Team`, `Feature.Portfolios`, `LeafCapacity.Team` and `DefaultSizeGuess.Portfolio`. `Portfolio.OwningTeam`
+stays inside one context, so it is not on that list, and waits as well.
+
+Also fix here: a Portfolio refresh reads that Portfolio's Features about five times, a constant number (S13 #6395).
+General unit handling is the natural place to read them once.
