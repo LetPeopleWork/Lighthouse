@@ -393,7 +393,7 @@
 "C": 1,
 "D": 6,
 "E": 6,
-"F": 300,
+"F": 303,
 "K": 10,
 "L": 4,
 "P": 6,
@@ -6774,6 +6774,51 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F301",
+"F302"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F301",
+"F303",
+"F302"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F303",
+"F302"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F301"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F301",
+"F303"
+],
+"verdict": "met"
+},
+"E6": {
+"observations": [
+"F301",
+"F303",
+"F302"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -7057,6 +7102,9 @@
 "F3": "The Lighthouse maintainer and the CI build can rely on a Team or a Portfolio knowing its tracker connection by id only: the navigation from a unit to its connection is gone, the two entries leave the list of navigations into another context, and entry points (the Team, Portfolio and forecast updaters and the settings routes) read the connection by id once and hand it down.",
 "F30": "Checker per claim. No formal model: the claims are static dependencies (compiler, IL rules, EF model) and one pure rule, own value else the connection's default, over a closed set of settings; there is no shared mutable protocol, concurrency or crash window that this feature adds. Safety of the pairing: the constructor and its unit tests. Nobody reads an inherited answer from the unit: the compiler, plus one IL rule for the unit's own-value members. Read counts: statement-counting tests on relational SQLite. Schema: NoPendingModelChangesTest on both providers. code-fact is forbidden on this machine; callers were found by text search, and the compiler confirms them when a member goes.",
 "F300": "an inner service outside the nine asks for a connection by id",
+"F301": "Probe backend-tests AUnitKnowsItsConnectionById: 32/32 passed: connection delete cascades Team and Portfolio on SQLite and PostgreSQL; gone connection means unit not refreshed; Jira-added field stored by Team and Portfolio refresh; forecast, metrics (1 and 6 rows), portfolio refresh (1,6), team refresh, settings save, child items (1,2) each read unit and connection once; connection save refreshes exactly Crew/Own Crew/Roadmap for a changed field, Crew for parent-from-field, none for a rename; no navigation either way.",
+"F302": "refresh-answers-compare aea3dcc27 HEAD: IDENTICAL all 343 answers; metrics-answers-compare: IDENTICAL 366 responses and 3 snapshot tables; forecast-answers-compare: IDENTICAL all 128 answers. Not observed: live trackers (Jira, ADO, Linear, ServiceNow, CSV against real systems); read-count growth beyond 6 rows.",
+"F303": "Probes InheritedSettingsAreAnswered 76/76 passed (every inherited setting, own or inherited kept, Team and Portfolio); ConnectorsAreHandedAUnit 23/23 passed incl. no tracker code/port takes bare unit, six features read as often as one; architecture-rules DataOwnership 53/53 passed; ef-model-unchanged: no model changes on Sqlite and Postgres.",
 "F31": "The mappers that read only states and lists keep taking the unit as IWorkItemQueryOwner (WorkItemStateTransitionMapper, the two ServiceNow mappers, the Jira IssueFactory); callers pass value.Unit. Only code that reads the connection or an inherited setting takes the value. This keeps the type swap to what needs it.",
 "F32": "Behaviour-free: no API route, DTO shape, response, event, snapshot value, E2E, foreign key, cascade or schema changes. NoPendingModelChangesTest is green and unmodified on SQLite and PostgreSQL after every mapping edit. No rule or list is loosened.",
 "F33": "The connection handed to a refresh is the tracked one, from the scope whose save ends that refresh. The Jira refresh adds missing predefined fields to it and relies on that save.",

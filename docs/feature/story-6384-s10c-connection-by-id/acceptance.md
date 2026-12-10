@@ -876,4 +876,90 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+Probe backend-tests AUnitKnowsItsConnectionById: 32/32 passed: connection delete cascades Team and Portfolio on SQLite and PostgreSQL; gone connection means unit not refreshed; Jira-added field stored by Team and Portfolio refresh; forecast, metrics (1 and 6 rows), portfolio refresh (1,6), team refresh, settings save, child items (1,2) each read unit and connection once; connection save refreshes exactly Crew/Own Crew/Roadmap for a changed field, Crew for parent-from-field, none for a rename; no navigation either way.
+```
+
+```text
+refresh-answers-compare aea3dcc27 HEAD: IDENTICAL all 343 answers; metrics-answers-compare: IDENTICAL 366 responses and 3 snapshot tables; forecast-answers-compare: IDENTICAL all 128 answers. Not observed: live trackers (Jira, ADO, Linear, ServiceNow, CSV against real systems); read-count growth beyond 6 rows.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Probe backend-tests AUnitKnowsItsConnectionById: 32/32 passed: connection delete cascades Team and Portfolio on SQLite and PostgreSQL; gone connection means unit not refreshed; Jira-added field stored by Team and Portfolio refresh; forecast, metrics (1 and 6 rows), portfolio refresh (1,6), team refresh, settings save, child items (1,2) each read unit and connection once; connection save refreshes exactly Crew/Own Crew/Roadmap for a changed field, Crew for parent-from-field, none for a rename; no navigation either way.
+```
+
+```text
+Probes InheritedSettingsAreAnswered 76/76 passed (every inherited setting, own or inherited kept, Team and Portfolio); ConnectorsAreHandedAUnit 23/23 passed incl. no tracker code/port takes bare unit, six features read as often as one; architecture-rules DataOwnership 53/53 passed; ef-model-unchanged: no model changes on Sqlite and Postgres.
+```
+
+```text
+refresh-answers-compare aea3dcc27 HEAD: IDENTICAL all 343 answers; metrics-answers-compare: IDENTICAL 366 responses and 3 snapshot tables; forecast-answers-compare: IDENTICAL all 128 answers. Not observed: live trackers (Jira, ADO, Linear, ServiceNow, CSV against real systems); read-count growth beyond 6 rows.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+Probes InheritedSettingsAreAnswered 76/76 passed (every inherited setting, own or inherited kept, Team and Portfolio); ConnectorsAreHandedAUnit 23/23 passed incl. no tracker code/port takes bare unit, six features read as often as one; architecture-rules DataOwnership 53/53 passed; ef-model-unchanged: no model changes on Sqlite and Postgres.
+```
+
+```text
+refresh-answers-compare aea3dcc27 HEAD: IDENTICAL all 343 answers; metrics-answers-compare: IDENTICAL 366 responses and 3 snapshot tables; forecast-answers-compare: IDENTICAL all 128 answers. Not observed: live trackers (Jira, ADO, Linear, ServiceNow, CSV against real systems); read-count growth beyond 6 rows.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+Probe backend-tests AUnitKnowsItsConnectionById: 32/32 passed: connection delete cascades Team and Portfolio on SQLite and PostgreSQL; gone connection means unit not refreshed; Jira-added field stored by Team and Portfolio refresh; forecast, metrics (1 and 6 rows), portfolio refresh (1,6), team refresh, settings save, child items (1,2) each read unit and connection once; connection save refreshes exactly Crew/Own Crew/Roadmap for a changed field, Crew for parent-from-field, none for a rename; no navigation either way.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+Probe backend-tests AUnitKnowsItsConnectionById: 32/32 passed: connection delete cascades Team and Portfolio on SQLite and PostgreSQL; gone connection means unit not refreshed; Jira-added field stored by Team and Portfolio refresh; forecast, metrics (1 and 6 rows), portfolio refresh (1,6), team refresh, settings save, child items (1,2) each read unit and connection once; connection save refreshes exactly Crew/Own Crew/Roadmap for a changed field, Crew for parent-from-field, none for a rename; no navigation either way.
+```
+
+```text
+Probes InheritedSettingsAreAnswered 76/76 passed (every inherited setting, own or inherited kept, Team and Portfolio); ConnectorsAreHandedAUnit 23/23 passed incl. no tracker code/port takes bare unit, six features read as often as one; architecture-rules DataOwnership 53/53 passed; ef-model-unchanged: no model changes on Sqlite and Postgres.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+Probe backend-tests AUnitKnowsItsConnectionById: 32/32 passed: connection delete cascades Team and Portfolio on SQLite and PostgreSQL; gone connection means unit not refreshed; Jira-added field stored by Team and Portfolio refresh; forecast, metrics (1 and 6 rows), portfolio refresh (1,6), team refresh, settings save, child items (1,2) each read unit and connection once; connection save refreshes exactly Crew/Own Crew/Roadmap for a changed field, Crew for parent-from-field, none for a rename; no navigation either way.
+```
+
+```text
+Probes InheritedSettingsAreAnswered 76/76 passed (every inherited setting, own or inherited kept, Team and Portfolio); ConnectorsAreHandedAUnit 23/23 passed incl. no tracker code/port takes bare unit, six features read as often as one; architecture-rules DataOwnership 53/53 passed; ef-model-unchanged: no model changes on Sqlite and Postgres.
+```
+
+```text
+refresh-answers-compare aea3dcc27 HEAD: IDENTICAL all 343 answers; metrics-answers-compare: IDENTICAL 366 responses and 3 snapshot tables; forecast-answers-compare: IDENTICAL all 128 answers. Not observed: live trackers (Jira, ADO, Linear, ServiceNow, CSV against real systems); read-count growth beyond 6 rows.
+```
