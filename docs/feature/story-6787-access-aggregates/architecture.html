@@ -1,0 +1,2512 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
+     this stylesheet; the nwave_ai page builder takes the same stack from
+     manifest.json. Both carriers are pinned by tests. */
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
+   so the chips stay aligned regardless of name length --- */
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
+   and the full row is a click away instead of a table to search */
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
+
+<h1>Architecture brief: story-6787-access-aggregates</h1>
+
+<h2>Paradigm</h2>
+
+<p>object_oriented</p>
+
+<h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Layer Domain: each Access rule is one small type in Lighthouse.Backend.Modules.Access.Domain that holds no database and no other context; it reaches Models types and the base library only. It answers from values handed in: RoleInScope, LastSystemAdminPolicy, BootstrapPolicy, GroupRuleUniquenessPolicy, UserWithPermissions, ApiKeyWithPermissions.
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>Layer Application: RbacAdministrationService and ApiKeyService read the rows, ask the Domain type, then write; the only operations are read, ask, write. A refusal comes back before any write as the same RbacOperationResult, code and text as today. No type is registered in AccessModule and no interface is added: each is built with new by its caller.
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>Layer Adapter: the controllers keep their mapping of results to statuses. Only ApiKeyController changes, because it decides role and scope and the key name itself today. No EF mapping, navigation, migration, model snapshot or registration changes.
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>Carriers: a decision is an RbacOperationResult (Models.Authorization) from the policies, a RoleInScope or nothing from the role question, and a PermissionRowChange (rows to add, rows to remove) from UserWithPermissions. Effects stay on LighthouseAppContext in RbacAdministrationService and ApiKeyService. Errors are RbacOperationErrorCodes, with no new code. There is no per-process state.
+</code></pre>
+
+<h4>D5</h4>
+
+<pre><code>Rejected: an EF collection on UserProfile or ApiKey (a key whose rows were not loaded would read as a full key), splitting RbacAdministrationService (its interface is pinned member by member), a System Administrators aggregate, a domain event, an interface per policy. Cost accepted: the caller must hand in the rows it read.
+</code></pre>
+
+<h4>D6</h4>
+
+<pre><code>Checkers: no model for role in scope, the policies and the row changes: no shared state, protocol or crash window is claimed; every one is a finite table or a count, enumerated in full by NUnit. No model for two simultaneous removals: the maintainer decided to ignore that case, so no claim is made about it. Agda and TLA+ cover no claim here.
+</code></pre>
+
+<h4>D7</h4>
+
+<pre><code>No property-based test: role in scope and the key entry are closed finite tables, enumerated exhaustively; the counts are covered at their boundary of 0, 1 and 2.
+</code></pre>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>Existing RBAC tests stay unmodified in every slice. Every route, status, message, table and column stays, with two visible differences only: removing the user who is the last stored System Admin is refused with 400, and a person with two System Admin rows can be demoted.
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>Reading access (EffectiveAccess) and listing rows stay on the raw rows and are not edited. Rows that already break a rule still load, list, grant nothing and can be removed; RoleInScope is built only when something is written.
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>No rule or list is loosened. The one list that grows is AccessDomain in Architecture/AccessAndLicensingMembership.cs, by exactly the types the slice creates; it is compared with the compiled code both ways, so each slice edits it in its craft. No HostUsersStillToMove entry changes: no touched test starts a host.
+</code></pre>
+
+<h4>K4</h4>
+
+<pre><code>IRbacAdministrationService and IApiKeyService keep every signature; ClaimsDrivenRbacAdministrationService, the only hand-written implementation of IRbacAdministrationService in the tests, and every Moq double follow nothing.
+</code></pre>
+
+<h4>K5</h4>
+
+<pre><code>Unit numbers carry no bound: any int is accepted today for a Team, a Portfolio or a key entry, and no check that the unit exists is added.
+</code></pre>
+
+<h4>K6</h4>
+
+<pre><code>Each slice&#x27;s oracle is one new file that holds its own scenario on ServicePortHarness, names no type that does not exist yet (the missing type is found by name in the compiled code), and is never edited by a later slice. It declares no support file.
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>None.</p>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>None.</p>
+
+<h3>Not applicable</h3>
+
+<p>contract_tests</p>
+
+<pre><code>Producer and consumers of every touched port ship in one deployable and change in one commit; the answers that clients read keep their shape, status and text.
+</code></pre>
+
+<h3>Boundaries</h3>
+
+<pre><code>IRbacAdministrationService and the API key controller action CreateApiKey, built in process with no host
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>LighthouseAppContext (UserPermissions, RbacGroupMappings, ApiKeyPermissions)
+</code></pre>
+
+<pre><code>IApiKeyPermissionStore and IApiKeyRepository
+</code></pre>
+
+<pre><code>API to Access Application to Access Domain to Models; the Domain reaches nothing else
+</code></pre>
+
+<h4>Failures</h4>
+
+<p>None.</p>
+
+<h3>Observations</h3>
+
+<p>None.</p>
+
+<h3>Equality</h3>
+
+<p>None.</p>
+
+<h3>Constructors</h3>
+
+<p>None.</p>
+
+<h3>Laws</h3>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<p>None.</p>
+
+<h3>States</h3>
+
+<p>Admitted</p>
+
+<pre><code>A stored row that breaks a rule (for example a System Admin row with a unit number, or Admin on all on a Team): it loads, lists, grants nothing and can be removed.
+</code></pre>
+
+<p>None.</p>
+
+<p>Unknown</p>
+
+<pre><code>No System Admin left after two removals or demotions at the same moment: ignored on purpose, no token on the admins&#x27; rows.
+</code></pre>
+
+<p>maintainer</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<pre><code>The Access rule types
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: every rule is a synchronous answer from values handed in, so nothing has to happen eventually.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Bypass</p>
+
+<pre><code>A caller writes a permission row without asking the rule type, as RbacAdministrationService can, since the rows stay plain entities
+</code></pre>
+
+<pre><code>Reading access ignores a row that breaks a rule
+</code></pre>
+
+<pre><code>A dead row that grants nothing
+</code></pre>
+
+<pre><code>A row that widens access
+</code></pre>
+
+<pre><code>The compiled-code check that only RbacAdministrationService reads the permission tables (AccessTablesSingleReaderArchUnitTest) and the port tables of S1
+</code></pre>
+
+<p>crafter</p>
+
+<h3>Architectural tests</h3>
+
+<p>None.</p>
+
+<h3>Contract tests</h3>
+
+<p>None.</p>
+
+<h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/RoleInScope.cs</p>
+
+<p>Create</p>
+
+<pre><code>The one home of which role fits which scope
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Asks RoleInScope at its three checks and at unit removal
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ApiKeyController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Asks RoleInScope; its own table goes
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>RoleInScope joins the Access Domain list
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/RoleInScopeTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>The type alone: one table per caller, and the requirement to give each
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~RoleInScopeHasOneHomeTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Tests.Architecture.Access&quot;
+pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>On an in-process database with no host: create an API key, set a Team and a Portfolio member&#x27;s role, create and change a group rule, with every role, scope and number; and read the compiled production code.
+</code></pre>
+
+<pre><code>Exactly today&#x27;s combinations are accepted, written out; each refusal has today&#x27;s status, code and text and stores nothing; Viewer on all units is refused for a key, Admin on all is refused for a key and a member; the System Admin key with a number is stored with that number; a 403 on entry 1 wins over an invalid entry 2. RoleInScope exists on the Access Domain list and both callers reach it.
+</code></pre>
+
+<pre><code>The type is missing or a caller keeps its own table (how it fails today); or the table answers a key or a member from the group rule&#x27;s column, or strips the number from a System Admin key.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P4</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>RoleInScope is a value object with a private constructor: a role together with the organisation, all units, or one unit named by a UnitId. Its one table: System Admin on the organisation; Viewer or Admin on all (UnitAdmin) on all units, answered by asking AppliesTo; on one unit Viewer or the admin role of that unit, which comes from its place (the leaf gives Team Admin, above it Portfolio Admin).
+</code></pre>
+
+<pre><code>RoleInScope has one question per caller, each true with a RoleInScope or false: for a member, a UnitId and a role, so all units cannot be asked; for a group rule, a PermissionRule over all three scopes; for an API key entry, a PermissionRule over the organisation or one unit only. It also answers which RbacGuardRequirement a caller must meet to give it, which replaces the key controller&#x27;s table, and whether a scope is the organisation, which unit removal asks (RbacAdministrationService:855, same answer as today for every scope).
+</code></pre>
+
+<pre><code>The refusal texts stay with the callers, since each caller words its own: member, group rule and key entry. AuthorizationController keeps its two texts for an unknown role word (lines 199 and 278) and is not edited.
+</code></pre>
+
+<pre><code>An API key entry for System Admin with a unit number: the question for a key ignores the number, so the entry is accepted, and ApiKeyService stores the entry as sent. RoleInScope never rewrites the entry: taking the number away would turn that dead key into a System Admin key.
+</code></pre>
+
+<pre><code>The key controller keeps judging entry by entry: valid first, then may the caller give it. So 403 on entry 1 wins over 400 on entry 2.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<pre><code>No load changes: the role question is answered before any read, as today.
+</code></pre>
+
+<pre><code>The all-units trap is pinned by literal rows: for a key, Viewer on all units and Admin on all on all units, each with and without a number, are refused with the key text and no key is stored; for a member, Admin on all is refused on a Team and on a Portfolio, and the Viewer row that is stored names that unit. The member port has no scope parameter, so Viewer on all units cannot be sent to it.
+</code></pre>
+
+<h5>Reuse</h5>
+
+<p>RoleInScope</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/RoleInScope.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Four copies decide this today (RbacAdministrationService 725, 771, 1360 and ApiKeyController 91) and none can serve the others: each takes a different set of scopes.
+</code></pre>
+
+<p>AppliesTo</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/AppliesTo.cs:29</p>
+
+<p>Reuse</p>
+
+<pre><code>It already decides which roles a rule on all units may give; RoleInScope asks it.
+</code></pre>
+
+<p>StoredUnitKind</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/StoredUnitKind.cs:15</p>
+
+<p>Reuse</p>
+
+<pre><code>It already turns a stored Team or Portfolio scope into a UnitId, which says whether it is the leaf.
+</code></pre>
+
+<p>RbacAdministrationService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs:723</p>
+
+<p>Extend</p>
+
+<pre><code>The member, group rule and unit removal checks ask RoleInScope instead of deciding.
+</code></pre>
+
+<p>ApiKeyController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ApiKeyController.cs:91</p>
+
+<p>Extend</p>
+
+<pre><code>Its private table goes; it asks RoleInScope and keeps order and texts.
+</code></pre>
+
+<p>RoleInScopeTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/RoleInScopeTest.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No test of this rule without a database exists; it sits beside the tests of the other Access Domain types.
+</code></pre>
+
+<p>AccessDomain</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:14</p>
+
+<p>Extend</p>
+
+<pre><code>It is the one list of Access Domain types, compared with the compiled code both ways.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs:725</p>
+
+<p>Changed</p>
+
+<pre><code>Lines 725, 771, 855, 1093, 1157 and 1360 ask RoleInScope; codes and texts stay.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ApiKeyController.cs:52</p>
+
+<p>Changed</p>
+
+<pre><code>MapScopeEntryToRequirement goes.
+</code></pre>
+
+<p>architecture list</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:14</p>
+
+<p>Changed</p>
+
+<pre><code>RoleInScope joins AccessDomain; without it the membership test names the new type.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/AuthorizationController.cs:202</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Same codes and texts from the member calls.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SystemWideAccess/ViewerOnAllAtThePortTest.cs:253</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>The group rule table over every role, scope and unit keeps its answers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ApiKeyControllerTest.cs:143</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>It builds the controller with the same two ports and pins the requirement per entry and the invalid pairs.
+</code></pre>
+
+<p>architecture rule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs:88</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>The API may reach the Access Domain, so the key controller asking RoleInScope needs no list entry.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/RoleInScope.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New type in the Access Domain; only Access Application and the API use it.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/RoleInScopeTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New unit test; no host, no database.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>agreement</p>
+
+<pre><code>No shared contract changes: routes, request and answer shapes, codes and texts stay.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>RbacAdministrationService.cs, ApiKeyController.cs and AccessAndLicensingMembership.cs each hold one top-level type, so nothing moves in any of them. RoleInScope.cs and RoleInScopeTest.cs are new with one type each.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>IRbacAdministrationService (member roles, group rules) and ApiKeyController.CreateApiKey over it, built in process with no host
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>LighthouseAppContext
+</code></pre>
+
+<pre><code>IApiKeyRepository and IApiKeyPermissionStore
+</code></pre>
+
+<pre><code>API to Access Application to Access Domain to Models; the Domain reaches nothing else
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B1</p>
+
+<pre><code>The role does not fit the scope for this caller
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>400 with the caller&#x27;s own text; nothing is stored
+</code></pre>
+
+<h5>Observations</h5>
+
+<pre><code>Per caller, the accepted role, scope and number combinations, and the code and text of each refusal
+</code></pre>
+
+<p>RbacOperationResult or IActionResult with the stored row</p>
+
+<pre><code>Which type decided; the compiled-code check sees that
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>The role question per caller</p>
+
+<pre><code>Two answers are equal when they accept the same combinations and refuse the rest with the same status, code and text, and store the same row.
+</code></pre>
+
+<h5>Constructors</h5>
+
+<p>RoleInScope</p>
+
+<p>one question per caller: member(UnitId, UserRole), group rule(PermissionRule), API key entry(PermissionRule) -&gt; bool, out RoleInScope?</p>
+
+<h5>Laws</h5>
+
+<h6>L1</h6>
+
+<pre><code>For an API key entry exactly these are accepted: System Admin on the organisation with or without a number, Team Admin and Viewer on a Team with a number, Portfolio Admin and Viewer on a Portfolio with a number.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>RoleInScope</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>Every role including an undefined one, every scope, with and without a number; the accepted ones equal the written-out list
+</code></pre>
+
+<pre><code>Viewer on all units, no number: refused with API key scope entry is invalid.
+</code></pre>
+
+<pre><code>System Admin on the organisation with number 5: accepted and stored with number 5
+</code></pre>
+
+<pre><code>The domain is a closed, small set of cases that a test enumerates in full.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L2</h6>
+
+<pre><code>A group rule accepts System Admin on the organisation without a number, Viewer and Admin on all on all units without a number, Team Admin or Viewer on a Team and Portfolio Admin or Viewer on a Portfolio with a number, when created and when its role is changed.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>RoleInScope</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>Every role, scope and number when created; each refusal says Role is invalid for the provided scope.
+</code></pre>
+
+<pre><code>Changing a Team rule to Portfolio Admin is refused with the same text and the stored role stays
+</code></pre>
+
+<pre><code>The domain is a closed, small set of cases that a test enumerates in full.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L3</h6>
+
+<pre><code>A member of a unit holds Viewer or that unit&#x27;s admin role and nothing else.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>RoleInScope</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>Team: Team Admin and Viewer accepted; System Admin, Portfolio Admin, Admin on all and an undefined role refused with Role is invalid for team scope.
+</code></pre>
+
+<pre><code>Portfolio: Portfolio Admin and Viewer accepted; System Admin, Team Admin, Admin on all and an undefined role refused with Role is invalid for portfolio scope.
+</code></pre>
+
+<pre><code>The domain is a closed, small set of cases that a test enumerates in full.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<pre><code>One shared check of role against scope serves every caller.
+</code></pre>
+
+<pre><code>The callers take different scopes, so the question must name its caller.
+</code></pre>
+
+<pre><code>Viewer on all units is valid for a group rule and must be refused for an API key.
+</code></pre>
+
+<h5>Claims</h5>
+
+<h6>C1</h6>
+
+<pre><code>An API key entry or a member cannot hold a role on all units
+</code></pre>
+
+<pre><code>A key or a person would reach every Team and Portfolio
+</code></pre>
+
+<p>RoleInScope</p>
+
+<pre><code>Role, scope and number from the request body
+</code></pre>
+
+<p>RoleInScope</p>
+
+<p>ApiKeyController.CreateApiKey and RbacAdministrationService</p>
+
+<pre><code>400 with the caller&#x27;s text and no stored row
+</code></pre>
+
+<pre><code>ApiKeyService called directly stores the entries it is handed; its only caller is the controller that asks first. A hand-written row grants nothing, because reading ignores it.
+</code></pre>
+
+<h5>States</h5>
+
+<p>Excluded</p>
+
+<pre><code>A RoleInScope whose role does not fit its scope.
+</code></pre>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>RoleInScope
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Private constructor; every combination of the closed enums is enumerated per caller with literal answers.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>RoleInScope
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Each accepted combination builds one value, written out in the table.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>RoleInScope
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>CreateApiKey, SetTeamMemberRoleAsync, SetPortfolioMemberRoleAsync, CreateGroupMappingAsync and UpdateGroupMappingRoleAsync all ask it.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y2</h6>
+
+<p>Stressor</p>
+
+<pre><code>A new role or scope is added to the enums
+</code></pre>
+
+<pre><code>Every caller refuses it until it is placed in the one table
+</code></pre>
+
+<pre><code>A refusal
+</code></pre>
+
+<pre><code>Accepted by default
+</code></pre>
+
+<pre><code>The exhaustive tables fail until the value is placed
+</code></pre>
+
+<p>crafter</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T1</h6>
+
+<pre><code>RoleInScope is on the Access Domain list and in the compiled Access Domain; RbacAdministrationService and ApiKeyController both reach it; the key controller reaches neither the UserRole nor the PermissionScopeType values in a decision of its own. Today the type is missing, so this fails and names it.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~RoleInScopeHasOneHomeTest&quot;
+</code></pre>
+
+<h6>T2</h6>
+
+<pre><code>The Access Domain holds exactly the listed types and reaches only Models and the base library.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Tests.Architecture.Access&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/LastSystemAdminPolicy.cs</p>
+
+<p>Create</p>
+
+<pre><code>The last one stays, counted by person
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/LastSystemAdminPolicyTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>The policy alone
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/BootstrapPolicy.cs</p>
+
+<p>Create</p>
+
+<pre><code>When the first may be claimed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/BootstrapPolicyTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>The policy alone
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/GroupRuleUniquenessPolicy.cs</p>
+
+<p>Create</p>
+
+<pre><code>A group rule only once
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/GroupRuleUniquenessPolicyTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>The policy alone
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Asks the three policies
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The policies join the Access Domain list
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/SystemAdminAndGroupRulePoliciesTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~SystemAdminAndGroupRulePoliciesTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Tests.Architecture.Access&quot;
+pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>On an in-process relational database with no host: remove a user through AuthorizationController.DeleteUser over the real service, remove the role, claim the first role, add and change a group rule; and read the compiled production code.
+</code></pre>
+
+<pre><code>Removing the only stored System Admin answers 400 Cannot remove the last System Admin. and the user and row stay, also when that person has two rows or asks for themselves; with a second admin it answers 204. A person with two System Admin rows is demoted to none when another admin exists and refused when not. The claim is refused with A System Admin already exists. while one is stored; a duplicate rule with This group already has this role here. The three policies exist and the service reaches them.
+</code></pre>
+
+<pre><code>Today removing the only admin succeeds, demoting a person with two rows throws, and the three types are missing. A policy that counts rows lets the last person with two rows go.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<p>P4</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>LastSystemAdminPolicy is built from the user id of each stored System Admin row and answers one question, may this person stop being a System Admin: success when the person holds none of the rows or when another person holds one, else LastSystemAdmin with Cannot remove the last System Admin. It counts persons, so two rows of one person are one admin.
+</code></pre>
+
+<pre><code>The service port asks it, not the controller: RbacAdministrationService.RevokeSystemAdminAsync and DeleteUserAsync, the latter after the user is found and before any row is removed. AuthorizationController.DeleteUser already answers 404 for UserNotFound and 400 with the result&#x27;s text for every other refusal (line 160), so the text reaches the client with no controller change and no new signature.
+</code></pre>
+
+<pre><code>The persons are read once: one query for the user ids of the System Admin rows, with the filter HasSystemAdminAsync uses. Removing the role still makes two reads; removing a user gains one read. Nothing is read per row.
+</code></pre>
+
+<pre><code>Removing the role removes every System Admin row of the person, where SingleOrDefault answered 500 on two. An emergency admin in the configuration does not lift the refusal, and neither does an SSO group that gives System Admin, as today.
+</code></pre>
+
+<pre><code>BootstrapPolicy is built from two facts, an emergency admin is configured and a System Admin is stored, and answers whether the first role is open to claim, and the claim&#x27;s refusal AlreadyBootstrapped with A System Admin already exists. The claim, the summary, the System Admin or bootstrap check and the enforcement gate ask it. RbacAdministrationService still skips the stored read when an emergency admin is configured, since the answer is then closed either way.
+</code></pre>
+
+<pre><code>GroupRuleUniquenessPolicy is built from the rules the group already has (PermissionRule values read by group value) and answers for adding a rule and for changing a rule&#x27;s role; a rule saved with its own role is fine, even with a twin. The refusal stays DuplicateGroupMapping with This group already has this role here. Group value required stays in RbacAdministrationService.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<pre><code>The order of answers stays: user not found before the last-System-Admin refusal when removing a user; mapping not found, then role in scope, then duplicate for a group rule.
+</code></pre>
+
+<pre><code>The loads of three write calls change, so the slice runs every class under API/Integration/FastWithManyFeatures and records the runs.
+</code></pre>
+
+<h5>Reuse</h5>
+
+<p>LastSystemAdminPolicy</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/LastSystemAdminPolicy.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>The count sits inside one method of RbacAdministrationService (552), counts rows, and removing a user has no check at all; a rule over all users has no owner.
+</code></pre>
+
+<p>BootstrapPolicy</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/BootstrapPolicy.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>The rule is spread over two private methods of RbacAdministrationService (1414, 1420) that also read the database.
+</code></pre>
+
+<p>GroupRuleUniquenessPolicy</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/GroupRuleUniquenessPolicy.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>The rule is a query plus an own-role test in RbacAdministrationService (1164, 1377), so it cannot be tested without a database.
+</code></pre>
+
+<p>RbacOperationResult</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/RbacOperationResult.cs:3</p>
+
+<p>Reuse</p>
+
+<pre><code>It already carries code and text; the policies return it.
+</code></pre>
+
+<p>RbacAdministrationService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs:538</p>
+
+<p>Extend</p>
+
+<pre><code>It reads, asks the policies and writes.
+</code></pre>
+
+<p>LastSystemAdminPolicyTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/LastSystemAdminPolicyTest.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No test of this rule without a database exists; it sits beside the tests of the other Access Domain types.
+</code></pre>
+
+<p>BootstrapPolicyTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/BootstrapPolicyTest.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No test of this rule without a database exists; it sits beside the tests of the other Access Domain types.
+</code></pre>
+
+<p>GroupRuleUniquenessPolicyTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/GroupRuleUniquenessPolicyTest.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No test of this rule without a database exists; it sits beside the tests of the other Access Domain types.
+</code></pre>
+
+<p>AccessDomain</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:14</p>
+
+<p>Extend</p>
+
+<pre><code>It is the one list of Access Domain types, compared with the compiled code both ways.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs:569</p>
+
+<p>Changed</p>
+
+<pre><code>DeleteUserAsync asks LastSystemAdminPolicy before removing anything; RevokeSystemAdminAsync, the claim and the group rule writes ask theirs.
+</code></pre>
+
+<p>architecture list</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:14</p>
+
+<p>Changed</p>
+
+<pre><code>The three policies join AccessDomain.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/AuthorizationController.cs:149</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>The only production caller of DeleteUserAsync; its last line already answers 400 with the text.
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Rbac/RbacSettings.tsx:235</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Any failure shows its fixed text; the maintainer keeps it.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/RbacAdministrationServiceTest.cs:1333</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>DeleteUserAsync_ExistingUserWithMultiplePermissions stores System Admin rows for persons 42 and 43 and removes 42, so another person remains and it stays green.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/RbacAdministrationServiceTest.cs:1408</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>An unknown user is still not found, asked before the policy.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/RbacAdministrationServiceTest.cs:1951</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>The user holds no System Admin row, so the policy lets the removal through although no System Admin is stored.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/RbacAdministrationServiceTest.cs:97</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>The last-System-Admin refusal keeps its code; its sibling at 1927 keeps two persons.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/AuthorizationControllerTest.cs:388</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>The three DeleteUser tests mock the port and pin 204, 403 and 404, which stay.
+</code></pre>
+
+<p>test double</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ClaimsDrivenRbacAdministrationService.cs:142</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>The interface does not change; it always answers success.
+</code></pre>
+
+<p>test helper</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ViewerEmbedTestHost.cs:423</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>DeleteViewerAsync removes people who hold no System Admin row (S14_ViewerEmbedSubjectValidatorTests, RemovedPersonEmbedSkeletonTest).
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/EmergencyAdminsCloseBootstrapTest.cs:31</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>It pins when the first claim is open; same answers.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/LastSystemAdminPolicy.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New type in the Access Domain; only Access Application and the API use it.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/LastSystemAdminPolicyTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New unit test; no host, no database.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/BootstrapPolicy.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New type in the Access Domain; only Access Application and the API use it.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/BootstrapPolicyTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New unit test; no host, no database.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/GroupRuleUniquenessPolicy.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New type in the Access Domain; only Access Application and the API use it.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/GroupRuleUniquenessPolicyTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New unit test; no host, no database.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>DeleteUserAsync may refuse with LastSystemAdmin</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs:569</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Gains a refusal the result type and its code already carry.
+</code></pre>
+
+<p>DeleteUserAsync may refuse with LastSystemAdmin</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/AuthorizationController.cs:149</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Maps every refusal other than not found to 400 with the text.
+</code></pre>
+
+<p>DeleteUserAsync may refuse with LastSystemAdmin</p>
+
+<p>Lighthouse.Frontend/src/services/Api/RbacService.ts:237</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>A failed call rejects, and the page shows Failed to remove user.
+</code></pre>
+
+<p>DeleteUserAsync may refuse with LastSystemAdmin</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ViewerEmbedTestHost.cs:423</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Removes viewers only.
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>RbacAdministrationService.cs and AccessAndLicensingMembership.cs each hold one top-level type, so nothing moves in either. The six other files are new with one type each.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>IRbacAdministrationService (remove a user, remove or claim System Admin, group rules) and AuthorizationController.DeleteUser over it, built in process with no host
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>LighthouseAppContext
+</code></pre>
+
+<pre><code>API to Access Application to Access Domain to Models; the Domain reaches nothing else
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B2</p>
+
+<pre><code>Removing or demoting the only person who is a stored System Admin
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>LastSystemAdmin, Cannot remove the last System Admin.; the user and every row stay
+</code></pre>
+
+<h5>Observations</h5>
+
+<pre><code>The result of removing a user, removing the role, claiming the first role, and adding or changing a group rule, with the rows left stored
+</code></pre>
+
+<p>RbacOperationResult, and IActionResult for removing a user</p>
+
+<pre><code>Two requests at the same moment
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>The last-System-Admin answer</p>
+
+<pre><code>Two sets of stored rows are equal when they name the same persons, however many rows each person has.
+</code></pre>
+
+<h5>Constructors</h5>
+
+<p>LastSystemAdminPolicy</p>
+
+<p>(user id of each System Admin row) -&gt; removing(user id) -&gt; RbacOperationResult</p>
+
+<p>BootstrapPolicy</p>
+
+<p>(emergency admin configured, System Admin stored) -&gt; open?, claim() -&gt; RbacOperationResult</p>
+
+<p>GroupRuleUniquenessPolicy</p>
+
+<p>(rules the group has) -&gt; adding(rule), changing(own rule, role) -&gt; RbacOperationResult</p>
+
+<h5>Laws</h5>
+
+<h6>L4</h6>
+
+<pre><code>A person may stop being a System Admin only if they are none or another person is one.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>LastSystemAdminPolicy</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>No admin stored: anyone may be removed
+</code></pre>
+
+<pre><code>One person with one row: refused
+</code></pre>
+
+<pre><code>One person with two rows: refused
+</code></pre>
+
+<pre><code>Two persons, one of them with two rows: either may be removed
+</code></pre>
+
+<pre><code>Someone who is no admin while one is stored: may be removed
+</code></pre>
+
+<pre><code>The domain is a closed, small set of cases that a test enumerates in full.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L5</h6>
+
+<pre><code>The first System Admin may be claimed only while none is stored and none is configured.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>BootstrapPolicy</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>Neither: open
+</code></pre>
+
+<pre><code>Stored: refused with A System Admin already exists.
+</code></pre>
+
+<pre><code>Configured: refused
+</code></pre>
+
+<pre><code>Both: refused
+</code></pre>
+
+<pre><code>The domain is a closed, small set of cases that a test enumerates in full.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L6</h6>
+
+<pre><code>A group has one role on one scope once; saving a rule with its own role is fine.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>GroupRuleUniquenessPolicy</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>Adding an equal rule: refused with This group already has this role here.
+</code></pre>
+
+<pre><code>Adding the same role on another unit: fine
+</code></pre>
+
+<pre><code>Changing to a role a sibling rule has here: refused
+</code></pre>
+
+<pre><code>Saving a twin with its own role: fine
+</code></pre>
+
+<pre><code>The domain is a closed, small set of cases that a test enumerates in full.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<pre><code>More than one System Admin row means another admin remains.
+</code></pre>
+
+<pre><code>The carrier was a number of rows; the rule is about persons.
+</code></pre>
+
+<pre><code>One person with two rows, which the unique index admits because an empty scope counts as distinct: the count is 2 and demoting them leaves none.
+</code></pre>
+
+<h5>Claims</h5>
+
+<h6>C2</h6>
+
+<pre><code>One request cannot remove the last stored System Admin
+</code></pre>
+
+<pre><code>With none left and no emergency admin, anyone signed in can claim the role
+</code></pre>
+
+<p>LastSystemAdminPolicy</p>
+
+<pre><code>The user id to demote or remove
+</code></pre>
+
+<p>LastSystemAdminPolicy</p>
+
+<p>RbacAdministrationService.RevokeSystemAdminAsync and DeleteUserAsync</p>
+
+<pre><code>400 Cannot remove the last System Admin., and the user and the row are still stored
+</code></pre>
+
+<pre><code>Two requests at the same moment (ignored by the maintainer); a row deleted by hand in the database
+</code></pre>
+
+<h5>States</h5>
+
+<p>Excluded</p>
+
+<pre><code>One request leaves the instance with no stored System Admin where there was one.
+</code></pre>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>The last System Admin, one request at a time
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Both write paths that remove a System Admin row ask the policy before writing; unit removal refuses the organisation scope and there is no other writer.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>The last System Admin, one request at a time
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>With a second person holding the role, removing or demoting the first succeeds.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>The last System Admin, one request at a time
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>AuthorizationController.DeleteUser and RevokeSystemAdmin call the two port methods.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y3</h6>
+
+<p>Stressor</p>
+
+<pre><code>Two System Admins remove or demote each other at the same moment
+</code></pre>
+
+<pre><code>Every later request is judged by what is stored
+</code></pre>
+
+<pre><code>None is left, as today
+</code></pre>
+
+<pre><code>Claiming in text or tests that this case is guarded
+</code></pre>
+
+<pre><code>Not guarded; an emergency admin in the configuration recovers it
+</code></pre>
+
+<p>maintainer</p>
+
+<h6>Y4</h6>
+
+<p>Stressor</p>
+
+<pre><code>The last stored System Admin has left the company and an SSO-group admin wants to remove them
+</code></pre>
+
+<pre><code>The refusal
+</code></pre>
+
+<pre><code>Make another person System Admin first, then remove
+</code></pre>
+
+<pre><code>An instance with none stored
+</code></pre>
+
+<pre><code>None
+</code></pre>
+
+<p>maintainer</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T3</h6>
+
+<pre><code>LastSystemAdminPolicy, BootstrapPolicy and GroupRuleUniquenessPolicy are on the Access Domain list and in the compiled Access Domain, and RbacAdministrationService reaches each. Today they are missing, so this fails and names them.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/SystemAdminAndGroupRulePoliciesTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~SystemAdminAndGroupRulePoliciesTest&quot;
+</code></pre>
+
+<h6>T4</h6>
+
+<pre><code>The Access Domain holds exactly the listed types and reaches only Models and the base library.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Tests.Architecture.Access&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/UserWithPermissions.cs</p>
+
+<p>Create</p>
+
+<pre><code>What one user&#x27;s rows allow
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/ApiKeyWithPermissions.cs</p>
+
+<p>Create</p>
+
+<pre><code>What one key&#x27;s rows allow
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/PermissionRowChange.cs</p>
+
+<p>Create</p>
+
+<pre><code>The rows to add and to remove
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/UserWithPermissionsTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>The aggregate alone
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/ApiKeyWithPermissionsTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>The aggregate alone
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Asks both aggregates
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Builds a new key&#x27;s rows through the aggregate
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ApiKeyController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Asks the name rule
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The three types join the Access Domain list
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Only to take a stale EF edge off its list, if one disappears
+</code></pre>
+
+<p>docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md</p>
+
+<p>Extend</p>
+
+<pre><code>R-A1 count and the two glossary rows
+</code></pre>
+
+<p>docs/product/architecture/adr-291-aggregates-and-invariants-per-context.md</p>
+
+<p>Extend</p>
+
+<pre><code>Access rows and the third scope
+</code></pre>
+
+<p>ARCHITECTURE.md</p>
+
+<p>Extend</p>
+
+<pre><code>Access module entry, if it names the rules&#x27; home
+</code></pre>
+
+<p>docs/settings/rbac.md</p>
+
+<p>Extend</p>
+
+<pre><code>One sentence: the last System Admin cannot be removed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/PermissionRowsHaveOneHomeTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~PermissionRowsHaveOneHomeTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Tests.Architecture.Access&quot;
+pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>On an in-process relational database with no host: give, take, set and leave roles, create keys with none, one and two entries and with no name, ask what each key reaches, and delete a key&#x27;s unit; and read the compiled production code.
+</code></pre>
+
+<pre><code>The stored rows are those written out per case; an unnamed key answers 400 API key name is required. and stores nothing; a key with no rows reaches what its owner reaches, a key with one row only that unit; when its only unit goes the key goes too, so no limited key is left with no rows. UserWithPermissions and ApiKeyWithPermissions exist and their callers reach them.
+</code></pre>
+
+<pre><code>The types are missing (how it fails today); or an entry is dropped when a key is issued, so a limited key is stored with no rows and reads as its owner.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<p>P4</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>UserWithPermissions is built from one user&#x27;s id and all their stored rows, so it cannot exist without them; it is not an EF entity. It answers which rows come and go: give System Admin (one row added, none when held), take System Admin (every System Admin row), set the one role on a unit (the other role of that unit removed, the new one added when missing), leave a unit (both roles of that unit). Who may be demoted stays with LastSystemAdminPolicy, and which role fits with RoleInScope.
+</code></pre>
+
+<pre><code>PermissionRowChange is the answer: the UserPermission rows to add and to remove, either possibly empty. RbacAdministrationService reads the user&#x27;s rows in one query, asks, and writes both lists; an empty change writes nothing new. The grant time is handed in.
+</code></pre>
+
+<pre><code>On a unit only the rows whose role fits that unit are touched, as today: a Portfolio Admin row on a Team stays where it is. Two equal rows on a unit are not cleaned up by setting that role again; leaving removes both.
+</code></pre>
+
+<pre><code>ApiKeyWithPermissions holds one key&#x27;s rows and is the one place that says what they mean: no rows, the owner&#x27;s full access; some rows, exactly those through EffectiveAccess.LimitedTo. Issuing one from the entries sent gives one row per entry, so a key asked for with entries can never come out with none. It also says whether a name will do, with API key name is required.
+</code></pre>
+
+<pre><code>Who asks it: ApiKeyController&#x27;s first step asks the name rule; ApiKeyService builds the rows to store with it, inside the same transaction as today; RbacAdministrationService asks it when reading a key&#x27;s limit (GetEffectiveAccessAsync and IsRestrictedApiKeyAsync). IApiKeyService keeps its signature and does not start refusing names.
+</code></pre>
+
+<pre><code>Removing a deleted unit&#x27;s rows stays one set-based transaction that claims each key and deletes a key with its last row; it is not moved into the aggregate.
+</code></pre>
+
+<pre><code>The last slice closes the documents: the Access rows of ADR-291 and ADR-270 name the types and lose their target mark, ADR-291 gains all units as a third scope, the R-A1 count is corrected, and docs/settings/rbac.md says the last System Admin cannot be removed.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<pre><code>Reading a key&#x27;s limit stays one query and gives the same access; asking whether a key is restricted stays one query. The write calls read the user&#x27;s rows once where they read a part of them before, so the slice runs every class under API/Integration/FastWithManyFeatures and records the runs.
+</code></pre>
+
+<pre><code>Order of answers stays: the role check, then user not found, then the change. Removing a person from a unit still succeeds for an unknown user.
+</code></pre>
+
+<h5>Reuse</h5>
+
+<p>UserWithPermissions</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/UserWithPermissions.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Which rows come and go is written out in six methods of RbacAdministrationService next to the queries; UserProfile and UserPermission are plain EF rows and must stay so.
+</code></pre>
+
+<p>ApiKeyWithPermissions</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/ApiKeyWithPermissions.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>What no rows means is decided in RbacAdministrationService twice (617, 1210) and in ApiKeyService once (68); ApiKey is a plain EF row with no navigation.
+</code></pre>
+
+<p>PermissionRowChange</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/PermissionRowChange.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>The answer needs rows to add and rows to remove; no existing type carries both.
+</code></pre>
+
+<p>EffectiveAccess</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/EffectiveAccess.cs:82</p>
+
+<p>Reuse</p>
+
+<pre><code>LimitedTo already narrows an owner&#x27;s access to a key&#x27;s rows; it is not edited.
+</code></pre>
+
+<p>RbacAdministrationService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs:501</p>
+
+<p>Extend</p>
+
+<pre><code>Its write methods ask UserWithPermissions and its key reading asks ApiKeyWithPermissions.
+</code></pre>
+
+<p>ApiKeyService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:58</p>
+
+<p>Extend</p>
+
+<pre><code>Builds the rows of a new key through ApiKeyWithPermissions.
+</code></pre>
+
+<p>ApiKeyController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ApiKeyController.cs:33</p>
+
+<p>Extend</p>
+
+<pre><code>Asks the name rule.
+</code></pre>
+
+<p>UserWithPermissionsTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/UserWithPermissionsTest.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No test of this rule without a database exists; it sits beside the tests of the other Access Domain types.
+</code></pre>
+
+<p>ApiKeyWithPermissionsTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/ApiKeyWithPermissionsTest.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No test of this rule without a database exists; it sits beside the tests of the other Access Domain types.
+</code></pre>
+
+<p>AccessDomain</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:14</p>
+
+<p>Extend</p>
+
+<pre><code>It is the one list of Access Domain types, compared with the compiled code both ways.
+</code></pre>
+
+<p>EdgesOfTheApplicationBelowItOrIntoThePlatform</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs:130</p>
+
+<p>Extend</p>
+
+<pre><code>The existing list of EF edges; a stale line may only be taken off.
+</code></pre>
+
+<p>Role in scope</p>
+
+<p>docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:948</p>
+
+<p>Extend</p>
+
+<pre><code>The glossary already holds both terms as targets.
+</code></pre>
+
+<p>RoleInScope</p>
+
+<p>docs/product/architecture/adr-291-aggregates-and-invariants-per-context.md:264</p>
+
+<p>Extend</p>
+
+<pre><code>The Access table already assigns each rule its home.
+</code></pre>
+
+<p>Access module rules</p>
+
+<p>ARCHITECTURE.md:184</p>
+
+<p>Extend</p>
+
+<pre><code>The Access entry already exists.
+</code></pre>
+
+<p>Remove</p>
+
+<p>docs/settings/rbac.md:206</p>
+
+<p>Extend</p>
+
+<pre><code>The paragraph on removing a user already exists.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs:723</p>
+
+<p>Changed</p>
+
+<pre><code>Grant, revoke, set and leave ask UserWithPermissions; lines 617 and 1205 ask ApiKeyWithPermissions.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:58</p>
+
+<p>Changed</p>
+
+<pre><code>The rows of a new key come from ApiKeyWithPermissions; transaction and retry stay.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ApiKeyController.cs:33</p>
+
+<p>Changed</p>
+
+<pre><code>The name check asks the rule; status and text stay.
+</code></pre>
+
+<p>architecture list</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:14</p>
+
+<p>Changed</p>
+
+<pre><code>UserWithPermissions, ApiKeyWithPermissions and PermissionRowChange join AccessDomain.
+</code></pre>
+
+<p>architecture list</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs:130</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>ApiKeyService and RbacAdministrationService keep every EF edge on the list; should one go, the list test names the stale entry and the slice removes it.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceCreatesAllOrNothingTest.cs:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Key and rows are still stored together or not at all.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/RbacAdministrationServiceTest.cs:3592</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>A key is still deleted with its last row when a unit goes.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessTablesSingleReaderArchUnitTest.cs:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Only RbacAdministrationService still reads the permission tables; the aggregates are handed rows.
+</code></pre>
+
+<p>document</p>
+
+<p>docs/product/architecture/adr-291-aggregates-and-invariants-per-context.md:264</p>
+
+<p>Changed</p>
+
+<pre><code>RoleInScope has three scopes; rows 23 to 26, 28 and 29 name their types.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/UserWithPermissions.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New type in the Access Domain; only Access Application and the API use it.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/UserWithPermissionsTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New unit test; no host, no database.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/ApiKeyWithPermissions.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New type in the Access Domain; only Access Application and the API use it.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/ApiKeyWithPermissionsTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New unit test; no host, no database.
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/PermissionRowChange.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New type in the Access Domain; only Access Application and the API use it.
+</code></pre>
+
+<p>document</p>
+
+<p>docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:948</p>
+
+<p>Changed</p>
+
+<pre><code>Says where the rule lives now.
+</code></pre>
+
+<p>document</p>
+
+<p>ARCHITECTURE.md:184</p>
+
+<p>Changed</p>
+
+<pre><code>Says where the rule lives now.
+</code></pre>
+
+<p>document</p>
+
+<p>docs/settings/rbac.md:206</p>
+
+<p>Changed</p>
+
+<pre><code>Gains one sentence: the last System Admin cannot be removed.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>agreement</p>
+
+<pre><code>No shared contract changes: both service interfaces, every route, request, answer and stored row keep their shape and meaning.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>RbacAdministrationService.cs, ApiKeyService.cs, ApiKeyController.cs and AccessAndLicensingMembership.cs each hold one top-level type, so nothing moves in any of them. AccessModuleBoundariesArchUnitTest.cs also holds its made-up offenders, which the rule reads by namespace beside it; a list line is all that may go. The new files hold one type each; the rest are documents.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>IRbacAdministrationService (roles, members, access questions) and ApiKeyController.CreateApiKey over IApiKeyService, built in process with no host
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>LighthouseAppContext
+</code></pre>
+
+<pre><code>IApiKeyRepository and IApiKeyPermissionStore
+</code></pre>
+
+<pre><code>API to Access Application to Access Domain to Models; the Domain reaches nothing else
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B3</p>
+
+<pre><code>A new API key has no name or only spaces
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>400 API key name is required.; no key is stored
+</code></pre>
+
+<h5>Observations</h5>
+
+<pre><code>The rows stored after giving, taking, setting and leaving, and what a key may reach
+</code></pre>
+
+<p>Stored UserPermission and ApiKeyPermission rows, RbacOperationResult, read and write answers</p>
+
+<pre><code>Whether a row was left alone or written again with the same values, except by its id and grant time
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>A user&#x27;s or a key&#x27;s rows</p>
+
+<pre><code>Equal when they hold the same role, scope and number combinations.
+</code></pre>
+
+<h5>Constructors</h5>
+
+<p>UserWithPermissions</p>
+
+<p>(user id, all the user&#x27;s rows) -&gt; give System Admin, take System Admin, set role on a unit, leave a unit -&gt; PermissionRowChange</p>
+
+<p>ApiKeyWithPermissions</p>
+
+<p>from stored rows, or issued from the entries sent -&gt; limited?, access of(owner&#x27;s EffectiveAccess), rows to store; name rule(name) -&gt; refusal text or none</p>
+
+<h5>Laws</h5>
+
+<h6>L7</h6>
+
+<pre><code>A key with no rows reaches what its owner reaches; a key with rows reaches those and nothing else.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>ApiKeyWithPermissions</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>No rows, owner is System Admin: the key is System Admin
+</code></pre>
+
+<pre><code>One Viewer row on a Team, owner is System Admin: reads that Team only, writes nothing
+</code></pre>
+
+<pre><code>One row with a wrong role: reaches nothing, and is still limited
+</code></pre>
+
+<pre><code>The domain is a closed, small set of cases that a test enumerates in full.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L8</h6>
+
+<pre><code>A key issued with entries has one row per entry, so a limited key never ends with no rows.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>ApiKeyWithPermissions</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>No entries: no rows, a full key
+</code></pre>
+
+<pre><code>One and two entries: one and two rows, as sent
+</code></pre>
+
+<pre><code>The System Admin entry with a number: one row with that number
+</code></pre>
+
+<pre><code>At the port, deleting the only unit of a limited key deletes the key; deleting one of two leaves one row
+</code></pre>
+
+<pre><code>The domain is a closed, small set of cases that a test enumerates in full.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L9</h6>
+
+<pre><code>After setting a role on a unit the user holds that role there and not the other, and every other row is untouched.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>UserWithPermissions</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>From none, from the same role (nothing changes) and from the other role, on a Team and on a Portfolio
+</code></pre>
+
+<pre><code>A row on another unit of the same number and another level stays
+</code></pre>
+
+<pre><code>Leaving removes both roles of that unit only
+</code></pre>
+
+<pre><code>The domain is a closed, small set of cases that a test enumerates in full.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L10</h6>
+
+<pre><code>Giving System Admin twice leaves one row; taking it leaves none.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>UserWithPermissions</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>Give from none: one row with the handed-in time
+</code></pre>
+
+<pre><code>Give when held: no change
+</code></pre>
+
+<pre><code>Take with one and with two rows: none left, unit rows stay
+</code></pre>
+
+<pre><code>The domain is a closed, small set of cases that a test enumerates in full.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<h6>C3</h6>
+
+<pre><code>A limited key never turns into a full key
+</code></pre>
+
+<pre><code>A key for one Team would act with all its owner&#x27;s rights
+</code></pre>
+
+<p>ApiKeyWithPermissions</p>
+
+<pre><code>The entries sent when creating a key
+</code></pre>
+
+<p>ApiKeyWithPermissions</p>
+
+<p>ApiKeyService.CreateApiKeyAsync and RbacAdministrationService.GetEffectiveAccessAsync</p>
+
+<pre><code>The stored rows, and what the key may read and write
+</code></pre>
+
+<pre><code>Set-based removal with a unit, which keeps its own claim per key and deletes a key with its last row; rows deleted by hand in the database
+</code></pre>
+
+<h5>States</h5>
+
+<p>Excluded</p>
+
+<pre><code>A key asked for with entries and issued with no rows.
+</code></pre>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>The rows of a user and of a key
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Each change is an answer from all the rows handed in; the cases are enumerated alone and at the port.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>The rows of a user and of a key
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Every change is built from stored rows, including none.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>The rows of a user and of a key
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>The role and member calls of IRbacAdministrationService, CreateApiKey, and every permission question asked with a key.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y5</h6>
+
+<p>Stressor</p>
+
+<pre><code>The caller hands in only a part of the rows
+</code></pre>
+
+<pre><code>A key is never read as full because its rows were not loaded
+</code></pre>
+
+<pre><code>A compile error: the rows are a required argument
+</code></pre>
+
+<pre><code>An optional or lazily loaded row list
+</code></pre>
+
+<pre><code>The query in the caller; the port checks read it through real rows
+</code></pre>
+
+<p>crafter</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T5</h6>
+
+<pre><code>UserWithPermissions and ApiKeyWithPermissions are on the Access Domain list and in the compiled Access Domain; RbacAdministrationService reaches both, and ApiKeyService and ApiKeyController reach ApiKeyWithPermissions. Today they are missing, so this fails and names them.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/PermissionRowsHaveOneHomeTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~PermissionRowsHaveOneHomeTest&quot;
+</code></pre>
+
+<h6>T6</h6>
+
+<pre><code>The Access Domain holds exactly the listed types and reaches only Models and the base library; the edges into EF Core only shrink.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Tests.Architecture.Access&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h2>ADRs</h2>
+
+<p>None.</p>
+
+</body></html>
