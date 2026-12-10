@@ -587,7 +587,7 @@ crafter S3
 #### T1
 
 ```text
-Only the owner writes its tables; the list loses two Feature lines in S1 and three lines in S2
+Only the owner writes its tables; the list of other writers, CrossContextWriters in WritesIntoAnotherContextsTable.cs, loses two Feature lines in S1 and three lines in S2
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/OnlyTheOwnerWritesItsTablesArchUnitTest\.cs
@@ -747,11 +747,11 @@ None.
 ##### Decisions
 
 ```text
-IManualFeatureOrder in Modules/WorkItems/Contracts, ManualFeatureOrder in Modules/WorkItems/Adapters/Persistence on LighthouseAppContext, scoped in WorkItemsModule.AddWorkItems. Two members. Rearrange(Func<IReadOnlyList<FeatureOrderKey>, IReadOnlyList<int>> arrange, CancellationToken): inside execution strategy and transaction it reads the order keys untracked, asks arrange for the whole id sequence, writes one set-based UPDATE per place that differs and commits; an empty sequence writes nothing. FillEmptyPlaces(Func<IReadOnlyList<FeatureOrderKey>, IReadOnlyList<int>> placing): reads the keys, asks for the ids to place, re-reads those still empty, appends after the highest place and saves once, as today.
+IManualFeatureOrder in Modules/WorkItems/Contracts, ManualFeatureOrder in Modules/WorkItems/Adapters/Persistence on LighthouseAppContext, scoped in WorkItemsModule.AddWorkItems. Two members. Task<TOutcome> Rearrange<TOutcome>(Func<IReadOnlyList<FeatureOrderKey>, (TOutcome Outcome, IReadOnlyList<int> Sequence)> arrange, CancellationToken cancellationToken): inside execution strategy and transaction it reads the order keys untracked and calls arrange. An empty sequence writes nothing; otherwise it writes one set-based UPDATE per place that differs and commits. It returns the Outcome of the attempt that finished. TOutcome is generic so that Contracts name no set-up type. Task FillEmptyPlaces(Func<IReadOnlyList<FeatureOrderKey>, IReadOnlyList<int>> placing): reads the keys, asks for the ids to place, re-reads those still empty, appends after the highest place and saves once, as today.
 ```
 
 ```text
-The rules stay with Organisation set-up, the owner of the ordering policy: FeatureRankingService keeps finding the Feature and target, the insertion index and the FeatureRankChanged event after the commit; FeatureRankSeeder keeps the tracker-sequence choice and its stop when nothing is unplaced. Their public interfaces do not change. arrange must be pure: the retry may call it again, and the placement answer is the one from the last call.
+The rules stay with Organisation set-up, the owner of the ordering policy. FeatureRankingService passes a static function of the order keys and the request: an unknown Feature gives (FeatureNotFound, []), an unknown target gives (TargetNotFound, []), a move gives (Placed, the whole new sequence). It changes nothing outside itself, so a retry may call it again; the answer travels only as Rearrange's return value, never through a captured variable. PlaceAsync returns that FeatureMovePlacement and publishes FeatureRankChanged only when it is Placed, after the commit. A refusal writes nothing and publishes nothing. FeatureRankSeeder keeps the tracker-sequence choice and its stop when nothing is unplaced. The public interfaces of both do not change.
 ```
 
 ```text

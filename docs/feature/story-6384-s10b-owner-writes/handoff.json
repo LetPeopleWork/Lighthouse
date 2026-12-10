@@ -3,7 +3,7 @@
 "B": 1,
 "C": 1,
 "D": 4,
-"F": 163,
+"F": 166,
 "K": 9,
 "L": 4,
 "P": 5,
@@ -18,7 +18,7 @@
 {
 "command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~OnlyTheOwnerWritesItsTablesArchUnitTest",
 "id": "T1",
-"obligation": "F102",
+"obligation": "F164",
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs"
 }
 ],
@@ -314,8 +314,8 @@
 }
 ],
 "decisions": [
-"F118",
-"F119",
+"F165",
+"F166",
 "F120",
 "F121"
 ],
@@ -5991,7 +5991,6 @@
 "F10": "The missing-estimate bug M2 in the re-cut (a Feature's child item list shows no estimate when the Team inherits its estimation field from the connection). It stays as today and is not fixed here.",
 "F100": "a setter call outside the helper",
 "F101": "only tests are affected, never the product",
-"F102": "Only the owner writes its tables; the list loses two Feature lines in S1 and three lines in S2",
 "F103": "The port; no Work Items contract writes Features by order, and IFeatureRepository would hand set-up whole Features to save",
 "F104": "The adapter; owns transaction, retry and the writes; no existing Work Items store touches Feature places",
 "F105": "Registers the port",
@@ -6008,8 +6007,6 @@
 "F115": "Run the IL write rule over the compiled backend, and on ServicePortHarness (SQLite, set-up and Work Items registered, no host) move Features through IFeatureRankingService and seed through IFeatureRankSeeder",
 "F116": "Organisation set-up writes no Feature row. A move updates only the places that change; a write refused halfway (for example by a SQLite trigger) leaves all places as they were; a place chosen while the seeder works (an IFeatureOrdering stand-in writes it from a second context) is kept. Each type that opens a transaction on the database context also takes its retry strategy",
 "F117": "RED today: the write rule names FeatureRankingService -> Feature and FeatureRankSeeder -> Feature. The other rows are green today and must each fail on a deliberate break: no changed-only check, no transaction, no still-empty check, no strategy",
-"F118": "IManualFeatureOrder in Modules/WorkItems/Contracts, ManualFeatureOrder in Modules/WorkItems/Adapters/Persistence on LighthouseAppContext, scoped in WorkItemsModule.AddWorkItems. Two members. Rearrange(Func<IReadOnlyList<FeatureOrderKey>, IReadOnlyList<int>> arrange, CancellationToken): inside execution strategy and transaction it reads the order keys untracked, asks arrange for the whole id sequence, writes one set-based UPDATE per place that differs and commits; an empty sequence writes nothing. FillEmptyPlaces(Func<IReadOnlyList<FeatureOrderKey>, IReadOnlyList<int>> placing): reads the keys, asks for the ids to place, re-reads those still empty, appends after the highest place and saves once, as today.",
-"F119": "The rules stay with Organisation set-up, the owner of the ordering policy: FeatureRankingService keeps finding the Feature and target, the insertion index and the FeatureRankChanged event after the commit; FeatureRankSeeder keeps the tracker-sequence choice and its stop when nothing is unplaced. Their public interfaces do not change. arrange must be pure: the retry may call it again, and the placement answer is the one from the last call.",
 "F12": "Feature B is cut into B1 to B4 and feature C into C1 to C3 (re-cut by DESIGN, 2026-12-10, measured on HEAD ec226f303). Feature C is out of this feature.",
 "F120": "OrganisationSetupModuleBoundariesArchUnitTest: all 13 lines of EdgesOfTheApplicationBelowItOrIntoDownstreamContexts leave. EveryListedEntry then yields nothing, and a test over an empty source runs nothing, so AnEntryDeletedFromAListedRule and its source go too; the shared ModuleRulesCatchANewOffenderArchUnitTest still proves the rule names an unlisted edge, and AnEntryWithNoCompiledEdge stays.",
 "F121": "Reads and writes per call, before and after: a move 1 read and one UPDATE per moved place; a seed 3 reads and 1 save (1 read when nothing is unplaced). FeatureRankSeederTest moves from the web host to ServicePortHarness and leaves HostUsersStillToMove.",
@@ -6059,6 +6056,9 @@
 "F161": "The helper is one C# extension block, UnitOnAConnection, with a settable property StoredOn on WorkTrackingSystemOptionsOwner: new Team { StoredOn = connection }. It sets the navigation and nothing else. Its file is TestHelpers/UnitOnAConnection.cs and its namespace Lighthouse.Backend.Tests, so every test namespace below sees it without a using line. There is no save hook in this slice: EF still stores the connection through the navigation.",
 "F162": "The rename rule: in the listed files, where the owner is a Team or Portfolio, 'WorkTrackingSystemConnection =' becomes 'StoredOn =' (initializer and assignment). It leaves reads, comparisons, WorkTrackingSystemConnectionId, and the same-named member of options, additional fields and write-back mappings. The compiler refuses a rename on those, the oracle names a missed one, and the full filtered test run shows the same counts. No assertion changes. The rename is mechanical, so touched host tests do not move down here.",
 "F163": "No production file is touched, and each listed test file changes only one member name, so no file moves or splits; a split would hide the rename in the diff.",
+"F164": "Only the owner writes its tables; the list of other writers, CrossContextWriters in WritesIntoAnotherContextsTable.cs, loses two Feature lines in S1 and three lines in S2",
+"F165": "IManualFeatureOrder in Modules/WorkItems/Contracts, ManualFeatureOrder in Modules/WorkItems/Adapters/Persistence on LighthouseAppContext, scoped in WorkItemsModule.AddWorkItems. Two members. Task<TOutcome> Rearrange<TOutcome>(Func<IReadOnlyList<FeatureOrderKey>, (TOutcome Outcome, IReadOnlyList<int> Sequence)> arrange, CancellationToken cancellationToken): inside execution strategy and transaction it reads the order keys untracked and calls arrange. An empty sequence writes nothing; otherwise it writes one set-based UPDATE per place that differs and commits. It returns the Outcome of the attempt that finished. TOutcome is generic so that Contracts name no set-up type. Task FillEmptyPlaces(Func<IReadOnlyList<FeatureOrderKey>, IReadOnlyList<int>> placing): reads the keys, asks for the ids to place, re-reads those still empty, appends after the highest place and saves once, as today.",
+"F166": "The rules stay with Organisation set-up, the owner of the ordering policy. FeatureRankingService passes a static function of the order keys and the request: an unknown Feature gives (FeatureNotFound, []), an unknown target gives (TargetNotFound, []), a move gives (Placed, the whole new sequence). It changes nothing outside itself, so a retry may call it again; the answer travels only as Rearrange's return value, never through a captured variable. PlaceAsync returns that FeatureMovePlacement and publishes FeatureRankChanged only when it is Placed, after the commit. A refusal writes nothing and publishes nothing. FeatureRankSeeder keeps the tracker-sequence choice and its stop when nothing is unplaced. The public interfaces of both do not change.",
 "F17": "Work Items' port for the manual order sits in its Contracts, next to set-up's existing unit-refresh port, and covers both writers; the adapter owns the transaction (re-cut B1).",
 "F18": "M1 (which type answers an inherited setting) and M2 (the missing-estimate bug) are the maintainer's, before feature C. Feature B needs neither answer.",
 "F19": "The maintainer opens the CI result after each slice and sees the ownership baseline list shrink, the behaviour tests unchanged and, for slices that change a load, the read-counting tests green.",
