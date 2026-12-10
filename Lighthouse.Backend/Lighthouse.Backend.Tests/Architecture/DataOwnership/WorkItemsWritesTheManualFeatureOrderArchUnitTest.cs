@@ -26,6 +26,8 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
     [TestFixture]
     public class WorkItemsWritesTheManualFeatureOrderArchUnitTest
     {
+        private const int NoSuchFeature = 987654;
+
         private const string OrganisationSetupNamespace = "Lighthouse.Backend.Modules.OrganisationSetup.";
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(LighthouseAppContext).Assembly));
@@ -33,6 +35,8 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
         private ServicePortHarness harness = null!;
 
         private RecordingDispatcher announcements = null!;
+
+        private int secondFeatureId;
 
         [TearDown]
         public void DisposeTheDatabase() => harness?.Dispose();
@@ -57,8 +61,9 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             var opening = TypesThatOpenATransactionOnTheDatabaseContext();
             Assert.That(opening, Is.Not.Empty, "WHAT: the scan found no type that opens a transaction on the database context. WHY: the product has several, so the scan reads nothing and the rule below proves nothing. HOW: match the call the code really makes.");
 
+            var taking = TypesThatTakeTheRetryStrategy();
             var withoutStrategy = opening
-                .Where(type => !TypesThatTakeTheRetryStrategy().Contains(type))
+                .Where(type => !taking.Contains(type))
                 .Order(StringComparer.Ordinal)
                 .ToList();
 
@@ -97,7 +102,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(failure, Is.Not.Null, "WHAT: the refused write was swallowed. WHY: the caller must learn the move did not happen. HOW: let the failure out.");
+                Assert.That(failure?.Message, Does.Contain("refused"), "WHAT: the move did not fail with the database's refusal (it was swallowed or failed otherwise). WHY: the caller must learn the move did not happen, and why. HOW: let the database's failure out.");
                 Assert.That(ThePlacesNow(), Is.EqualTo(new[] { ("First", 1), ("Second", 2), ("Third", 3) }).AsCollection, "WHAT: a place changed although the move failed. WHY: half a move is an order nobody chose. HOW: write all places in one transaction and roll it back on failure.");
                 Assert.That(announcements.RankChanges, Is.Empty, "WHAT: a failed move was announced. WHY: a forecast would run for an order nobody chose. HOW: announce only after the commit.");
             }
@@ -114,6 +119,45 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
                 ThePlacesNow(),
                 Is.EqualTo(new[] { ("Second", 7), ("First", 8), ("Third", 9) }).AsCollection,
                 "WHAT: the seed overwrote a place chosen while it worked, or numbered the others from the wrong end. WHY: a chosen place is never taken back and a seed only fills what is empty. HOW: write only the Features still without a place, after the highest place.");
+        }
+
+        [Test]
+        public async Task AMoveOfAFeatureThatDoesNotExistIsRefusedAndChangesNothing()
+        {
+            var features = await GivenTwoFeaturesPlacedOneAndTwo();
+
+            var placement = await WhenAMoveIsAsked(NoSuchFeature, features["First"]);
+
+            ThenTheMoveWasRefusedAs(placement, FeatureMovePlacement.FeatureNotFound);
+        }
+
+        [Test]
+        public async Task AMoveAgainstATargetThatDoesNotExistIsRefusedAndChangesNothing()
+        {
+            var features = await GivenTwoFeaturesPlacedOneAndTwo();
+
+            var placement = await WhenAMoveIsAsked(features["Second"], NoSuchFeature);
+
+            ThenTheMoveWasRefusedAs(placement, FeatureMovePlacement.TargetNotFound);
+        }
+
+        private async Task<Dictionary<string, int>> GivenTwoFeaturesPlacedOneAndTwo()
+            => await GivenFeaturesPlaced(("First", 1), ("Second", 2));
+
+        private async Task<FeatureMovePlacement> WhenAMoveIsAsked(int featureId, int targetFeatureId)
+        {
+            using var scope = harness.NewScope();
+            return await scope.ServiceProvider.GetRequiredService<IFeatureRankingService>().PlaceAsync(featureId, targetFeatureId, placeBefore: true);
+        }
+
+        private void ThenTheMoveWasRefusedAs(FeatureMovePlacement placement, FeatureMovePlacement expected)
+        {
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(placement, Is.EqualTo(expected), "WHAT: the refusal was not reported as asked. WHY: a move nobody can make must never be answered as done. HOW: report which of the two was not found.");
+                Assert.That(ThePlacesNow(), Is.EqualTo(new[] { ("First", 1), ("Second", 2) }).AsCollection, "WHAT: a refused move changed a place. WHY: a refusal must leave the order as it was. HOW: write nothing when a Feature or target is missing.");
+                Assert.That(announcements.RankChanges, Is.Empty, "WHAT: a refused move was announced. WHY: a forecast would run for an order nobody chose. HOW: announce only a placed move.");
+            }
         }
 
         private async Task<Dictionary<string, int>> GivenFourFeaturesPlacedOneToFour()
@@ -173,18 +217,15 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             using var scope = harness.NewScope();
             var service = scope.ServiceProvider.GetRequiredService<IFeatureRankingService>();
 
-            return await Task.Run(async () =>
+            try
             {
-                try
-                {
-                    await service.PlaceAsync(features["Third"], features["First"], placeBefore: true);
-                    return null;
-                }
-                catch (Exception failure)
-                {
-                    return failure;
-                }
-            });
+                await service.PlaceAsync(features["Third"], features["First"], placeBefore: true);
+                return null;
+            }
+            catch (Exception failure)
+            {
+                return failure;
+            }
         }
 
         private async Task WhenTheSeedRunsWhileSomebodyPlacesTheSecondFeatureAtSeven(Dictionary<string, int> features)
@@ -194,8 +235,6 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             using var scope = harness.NewScope();
             await scope.ServiceProvider.GetRequiredService<IFeatureRankSeeder>().SeedMissingRanks();
         }
-
-        private int secondFeatureId;
 
         private void PlaceTheSecondFeatureAtSeven()
         {

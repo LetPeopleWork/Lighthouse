@@ -88,6 +88,36 @@
 "expected": "F221",
 "stimulus": "F220",
 "user_result": "F222"
+},
+{
+"covers": [
+"P1",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F227",
+"test": "AMoveOfAFeatureThatDoesNotExistIsRefusedAndChangesNothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WorkItemsWritesTheManualFeatureOrderArchUnitTest.cs"
+},
+"expected": "F225",
+"stimulus": "F224",
+"user_result": "F226"
+},
+{
+"covers": [
+"P1",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F231",
+"test": "AMoveAgainstATargetThatDoesNotExistIsRefusedAndChangesNothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WorkItemsWritesTheManualFeatureOrderArchUnitTest.cs"
+},
+"expected": "F229",
+"stimulus": "F228",
+"user_result": "F230"
 }
 ]
 },
@@ -96,7 +126,7 @@
 "C": 1,
 "D": 4,
 "E": 7,
-"F": 223,
+"F": 231,
 "K": 10,
 "L": 4,
 "P": 6,
@@ -6339,7 +6369,15 @@
 "F221": "The chosen place stays seven and the others are numbered after it in the tracker's sequence",
 "F222": "The seeder never overwrites a place somebody chose",
 "F223": "A seed that numbers from the lowest free place instead of after the highest, if no place is chosen meanwhile",
+"F224": "Ask to move a Feature that does not exist before an existing one",
+"F225": "The move is refused as Feature not found, no place changes and nothing is announced",
+"F226": "A move of a missing Feature changes nothing",
+"F227": "A refusal reported as Target not found, or one that renumbers places before refusing",
+"F228": "Ask to move a Feature before a target that does not exist",
+"F229": "The move is refused as Target not found, no place changes and nothing is announced",
 "F23": "The demo's blocked history is written by Work Items, still before the snapshots, and the Team repository no longer deletes Feature work itself; deleting a Team still leaves no Feature work behind. The writer list shrinks by three entries.",
+"F230": "A move against a missing target changes nothing",
+"F231": "A refusal reported as Feature not found, or one that announces a rank change",
 "F24": "Demo blocked history written by Work Items; Team delete left to the cascade",
 "F25": "Every test puts a unit on its connection through one helper; the full suite gives the same results as before and no production file changed.",
 "F26": "Tests only, scripted rename of about 245 files, no behaviour change",

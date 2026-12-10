@@ -304,6 +304,66 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 
 
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P5</p>
+
+<pre><code>Ask to move a Feature that does not exist before an existing one
+</code></pre>
+
+<pre><code>The move is refused as Feature not found, no place changes and nothing is announced
+</code></pre>
+
+<pre><code>A move of a missing Feature changes nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WorkItemsWritesTheManualFeatureOrderArchUnitTest.cs</p>
+
+<p>AMoveOfAFeatureThatDoesNotExistIsRefusedAndChangesNothing</p>
+
+<pre><code>A refusal reported as Target not found, or one that renumbers places before refusing
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P5</p>
+
+<pre><code>Ask to move a Feature before a target that does not exist
+</code></pre>
+
+<pre><code>The move is refused as Target not found, no place changes and nothing is announced
+</code></pre>
+
+<pre><code>A move against a missing target changes nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WorkItemsWritesTheManualFeatureOrderArchUnitTest.cs</p>
+
+<p>AMoveAgainstATargetThatDoesNotExistIsRefusedAndChangesNothing</p>
+
+<pre><code>A refusal reported as Feature not found, or one that announces a rank change
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

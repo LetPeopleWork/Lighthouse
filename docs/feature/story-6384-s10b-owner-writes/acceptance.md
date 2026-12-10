@@ -170,6 +170,74 @@ A seed that numbers from the lowest free place instead of after the highest, if 
 
 
 
+##### Covers
+
+P1
+
+P5
+
+```text
+Ask to move a Feature that does not exist before an existing one
+```
+
+```text
+The move is refused as Feature not found, no place changes and nothing is announced
+```
+
+```text
+A move of a missing Feature changes nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/WorkItemsWritesTheManualFeatureOrderArchUnitTest\.cs
+
+AMoveOfAFeatureThatDoesNotExistIsRefusedAndChangesNothing
+
+```text
+A refusal reported as Target not found, or one that renumbers places before refusing
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P5
+
+```text
+Ask to move a Feature before a target that does not exist
+```
+
+```text
+The move is refused as Target not found, no place changes and nothing is announced
+```
+
+```text
+A move against a missing target changes nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/WorkItemsWritesTheManualFeatureOrderArchUnitTest\.cs
+
+AMoveAgainstATargetThatDoesNotExistIsRefusedAndChangesNothing
+
+```text
+A refusal reported as Feature not found, or one that announces a rank change
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows
