@@ -2,7 +2,171 @@
 
 ## Slices
 
-None.
+### S1
+
+##### Covers
+
+P1
+
+```text
+Run the write rule over the compiled backend
+```
+
+```text
+Organisation set-up writes no Feature row
+```
+
+```text
+The maintainer sees set-up stop writing Feature rows, because Work Items alone writes the manual order
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/WorkItemsWritesTheManualFeatureOrderArchUnitTest\.cs
+
+OrganisationSetupWritesNoFeatureRow
+
+```text
+Set-up keeps writing Feature rows through a type outside its own namespace; the ownership list comparison covers that
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+P5
+
+```text
+Run the retry rule over the compiled backend
+```
+
+```text
+Every type that opens a transaction on the database context also takes its retry strategy
+```
+
+```text
+A reorder still works on Postgres, which refuses a transaction opened outside the retry
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/WorkItemsWritesTheManualFeatureOrderArchUnitTest\.cs
+
+EveryTypeThatOpensATransactionOnTheDatabaseContext\_AlsoTakesTheRetryStrategy
+
+```text
+A transaction opened on a bare connection without the strategy (stated ceiling of the rule)
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P5
+
+```text
+Place the second of four placed Features before the first, through the ranking service
+```
+
+```text
+Only the two Features whose place changes are written, the places are the new order and one rank-changed announcement follows
+```
+
+```text
+A reorder changes only the moved places
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/WorkItemsWritesTheManualFeatureOrderArchUnitTest\.cs
+
+AMoveWritesOnlyTheFeaturesWhosePlaceChanges
+
+```text
+A move that writes a different statement kind but the same count of statements
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P5
+
+```text
+Place the third of three Features before the first while the database refuses the first Feature's new place
+```
+
+```text
+The move fails, every place stays as it was and nothing is announced
+```
+
+```text
+A failed reorder leaves the order untouched
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/WorkItemsWritesTheManualFeatureOrderArchUnitTest\.cs
+
+AWriteRefusedHalfwayThroughAMoveLeavesEveryPlaceAsItWas
+
+```text
+A transaction that covers only some of the writes while the refused one is last
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P5
+
+```text
+Seed three unplaced Features while somebody places the second at seven from a second connection
+```
+
+```text
+The chosen place stays seven and the others are numbered after it in the tracker's sequence
+```
+
+```text
+The seeder never overwrites a place somebody chose
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/WorkItemsWritesTheManualFeatureOrderArchUnitTest\.cs
+
+ASeedKeepsAPlaceSomebodyChoseWhileItWorked
+
+```text
+A seed that numbers from the lowest free place instead of after the highest, if no place is chosen meanwhile
+```
+
+###### Obligations
+
 
 ## Expectations
 

@@ -1,10 +1,104 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2",
+"L1/F51"
+],
+"still_passes_if": "F207",
+"test": "OrganisationSetupWritesNoFeatureRow",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WorkItemsWritesTheManualFeatureOrderArchUnitTest.cs"
+},
+"expected": "F205",
+"stimulus": "F204",
+"user_result": "F206"
+},
+{
+"covers": [
+"P1",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F52"
+],
+"still_passes_if": "F211",
+"test": "EveryTypeThatOpensATransactionOnTheDatabaseContext_AlsoTakesTheRetryStrategy",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WorkItemsWritesTheManualFeatureOrderArchUnitTest.cs"
+},
+"expected": "F209",
+"stimulus": "F208",
+"user_result": "F210"
+},
+{
+"covers": [
+"P1",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F55"
+],
+"still_passes_if": "F215",
+"test": "AMoveWritesOnlyTheFeaturesWhosePlaceChanges",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WorkItemsWritesTheManualFeatureOrderArchUnitTest.cs"
+},
+"expected": "F213",
+"stimulus": "F212",
+"user_result": "F214"
+},
+{
+"covers": [
+"P1",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F56"
+],
+"still_passes_if": "F219",
+"test": "AWriteRefusedHalfwayThroughAMoveLeavesEveryPlaceAsItWas",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WorkItemsWritesTheManualFeatureOrderArchUnitTest.cs"
+},
+"expected": "F217",
+"stimulus": "F216",
+"user_result": "F218"
+},
+{
+"covers": [
+"P1",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F59"
+],
+"still_passes_if": "F223",
+"test": "ASeedKeepsAPlaceSomebodyChoseWhileItWorked",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WorkItemsWritesTheManualFeatureOrderArchUnitTest.cs"
+},
+"expected": "F221",
+"stimulus": "F220",
+"user_result": "F222"
+}
+]
+},
 "counters": {
 "B": 1,
 "C": 1,
 "D": 4,
 "E": 7,
-"F": 203,
+"F": 223,
 "K": 10,
 "L": 4,
 "P": 6,
@@ -6225,8 +6319,28 @@
 "F201": "Oracle may not probe other Team estimation setups for unintended change.",
 "F202": "GET /features/{id}/workitems shows each item's estimate when its Team inherits the estimation field from the connection, equal to the estimate the Team's own metrics show; items of Teams with their own field or none show what they showed before.",
 "F203": "Oracle may cover one inheritance case; mismatch with metrics or other setups could go unseen.",
+"F204": "Run the write rule over the compiled backend",
+"F205": "Organisation set-up writes no Feature row",
+"F206": "The maintainer sees set-up stop writing Feature rows, because Work Items alone writes the manual order",
+"F207": "Set-up keeps writing Feature rows through a type outside its own namespace; the ownership list comparison covers that",
+"F208": "Run the retry rule over the compiled backend",
+"F209": "Every type that opens a transaction on the database context also takes its retry strategy",
 "F21": "The two Feature-order writers no longer touch the database from set-up: the ranking service and the rank seeder go through Work Items' port, set-up's baseline list for such writers is empty, and reordering and seeding behave as before, in one transaction with the retry.",
+"F210": "A reorder still works on Postgres, which refuses a transaction opened outside the retry",
+"F211": "A transaction opened on a bare connection without the strategy (stated ceiling of the rule)",
+"F212": "Place the second of four placed Features before the first, through the ranking service",
+"F213": "Only the two Features whose place changes are written, the places are the new order and one rank-changed announcement follows",
+"F214": "A reorder changes only the moved places",
+"F215": "A move that writes a different statement kind but the same count of statements",
+"F216": "Place the third of three Features before the first while the database refuses the first Feature's new place",
+"F217": "The move fails, every place stays as it was and nothing is announced",
+"F218": "A failed reorder leaves the order untouched",
+"F219": "A transaction that covers only some of the writes while the refused one is last",
 "F22": "One port, two writers move to Work Items",
+"F220": "Seed three unplaced Features while somebody places the second at seven from a second connection",
+"F221": "The chosen place stays seven and the others are numbered after it in the tracker's sequence",
+"F222": "The seeder never overwrites a place somebody chose",
+"F223": "A seed that numbers from the lowest free place instead of after the highest, if no place is chosen meanwhile",
 "F23": "The demo's blocked history is written by Work Items, still before the snapshots, and the Team repository no longer deletes Feature work itself; deleting a Team still leaves no Feature work behind. The writer list shrinks by three entries.",
 "F24": "Demo blocked history written by Work Items; Team delete left to the cascade",
 "F25": "Every test puts a unit on its connection through one helper; the full suite gives the same results as before and no production file changed.",
