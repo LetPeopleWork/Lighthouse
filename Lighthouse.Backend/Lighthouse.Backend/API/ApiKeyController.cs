@@ -4,6 +4,7 @@ using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
+using Lighthouse.Backend.Modules.Access.Domain;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -51,15 +52,15 @@ namespace Lighthouse.Backend.API
             {
                 foreach (var scopeEntry in request.Scope)
                 {
-                    var requirement = MapScopeEntryToRequirement(scopeEntry);
-                    if (requirement is null)
+                    var entry = new PermissionRule(scopeEntry.ScopeType, scopeEntry.ScopeId, scopeEntry.Role);
+                    if (!RoleInScope.TryForApiKeyEntry(entry, out var roleInScope))
                     {
                         return BadRequest("API key scope entry is invalid.");
                     }
 
                     var callerCanGrant = await rbacAdministrationService.CanSatisfyRequirementAsync(
                         User,
-                        requirement.Value,
+                        roleInScope.RequiredToGive,
                         scopeEntry.ScopeId,
                         cancellationToken);
 
@@ -86,19 +87,6 @@ namespace Lighthouse.Backend.API
             return StatusCode(
                 StatusCodes.Status403Forbidden,
                 "Cannot issue API key with broader scope than your own permissions.");
-        }
-
-        private static RbacGuardRequirement? MapScopeEntryToRequirement(ApiKeyScopeDto scopeEntry)
-        {
-            return scopeEntry.Role switch
-            {
-                UserRole.SystemAdmin when scopeEntry.ScopeType == PermissionScopeType.System => RbacGuardRequirement.SystemAdmin,
-                UserRole.TeamAdmin when scopeEntry.ScopeType == PermissionScopeType.Team && scopeEntry.ScopeId.HasValue => RbacGuardRequirement.TeamWrite,
-                UserRole.PortfolioAdmin when scopeEntry.ScopeType == PermissionScopeType.Portfolio && scopeEntry.ScopeId.HasValue => RbacGuardRequirement.PortfolioWrite,
-                UserRole.Viewer when scopeEntry.ScopeType == PermissionScopeType.Team && scopeEntry.ScopeId.HasValue => RbacGuardRequirement.TeamRead,
-                UserRole.Viewer when scopeEntry.ScopeType == PermissionScopeType.Portfolio && scopeEntry.ScopeId.HasValue => RbacGuardRequirement.PortfolioRead,
-                _ => null,
-            };
         }
 
         /// <summary>

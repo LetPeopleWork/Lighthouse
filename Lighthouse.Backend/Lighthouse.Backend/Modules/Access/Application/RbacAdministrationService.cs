@@ -722,7 +722,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
         public async Task<RbacOperationResult> SetTeamMemberRoleAsync(int userProfileId, int teamId, UserRole role, CancellationToken cancellationToken = default)
         {
-            if (role != UserRole.TeamAdmin && role != UserRole.Viewer)
+            if (!RoleInScope.TryForMember(UnitId.ForTeam(teamId), role, out _))
             {
                 return RbacOperationResult.Failure(
                     RbacOperationErrorCodes.InvalidRoleForScope,
@@ -768,7 +768,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
         public async Task<RbacOperationResult> SetPortfolioMemberRoleAsync(int userProfileId, int portfolioId, UserRole role, CancellationToken cancellationToken = default)
         {
-            if (role != UserRole.PortfolioAdmin && role != UserRole.Viewer)
+            if (!RoleInScope.TryForMember(UnitId.ForPortfolio(portfolioId), role, out _))
             {
                 return RbacOperationResult.Failure(
                     RbacOperationErrorCodes.InvalidRoleForScope,
@@ -852,7 +852,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
         public async Task<RbacOperationResult> RemoveUnitAssignmentsAsync(PermissionScopeType scopeType, int scopeId, CancellationToken cancellationToken = default)
         {
-            if (scopeType == PermissionScopeType.System)
+            if (RoleInScope.IsTheOrganisation(scopeType))
             {
                 return RbacOperationResult.Failure(
                     RbacOperationErrorCodes.NotAUnitScope,
@@ -1090,7 +1090,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
                     "Group value is required.");
             }
 
-            if (!IsValidGroupMappingScope(role, scopeType, scopeId))
+            if (!RoleInScope.TryForGroupRule(new PermissionRule(scopeType, scopeId, role), out _))
             {
                 return RbacOperationResult.Failure(
                     RbacOperationErrorCodes.InvalidScopeForRole,
@@ -1154,7 +1154,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
                     "Group mapping was not found.");
             }
 
-            if (!IsValidGroupMappingScope(role, mapping.ScopeType, mapping.ScopeId))
+            if (!RoleInScope.TryForGroupRule(new PermissionRule(mapping.ScopeType, mapping.ScopeId, role), out _))
             {
                 return RbacOperationResult.Failure(
                     RbacOperationErrorCodes.InvalidScopeForRole,
@@ -1355,23 +1355,6 @@ namespace Lighthouse.Backend.Modules.Access.Application
                     ownerSubject);
                 return [];
             }
-        }
-
-        private static bool IsValidGroupMappingScope(UserRole role, PermissionScopeType scopeType, int? scopeId)
-        {
-            if (scopeType == PermissionScopeType.AllUnits)
-            {
-                return AppliesTo.TryFrom(new PermissionRule(scopeType, scopeId, role), out _);
-            }
-
-            return role switch
-            {
-                UserRole.SystemAdmin => scopeType == PermissionScopeType.System && !scopeId.HasValue,
-                UserRole.TeamAdmin => scopeType == PermissionScopeType.Team && scopeId.HasValue,
-                UserRole.PortfolioAdmin => scopeType == PermissionScopeType.Portfolio && scopeId.HasValue,
-                UserRole.Viewer => (scopeType is PermissionScopeType.Team or PermissionScopeType.Portfolio) && scopeId.HasValue,
-                _ => false,
-            };
         }
 
         private Task<bool> GroupAlreadyHasRoleHereAsync(

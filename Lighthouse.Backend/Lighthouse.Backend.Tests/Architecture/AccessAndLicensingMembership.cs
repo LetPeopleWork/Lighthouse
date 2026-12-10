@@ -18,6 +18,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "EmbedSessionTokenRedemption",
             "FeatureReadability",
             "GroupClaimParser",
+            "RoleInScope",
         ];
 
         public static IReadOnlyList<string> AccessApplication { get; } =
