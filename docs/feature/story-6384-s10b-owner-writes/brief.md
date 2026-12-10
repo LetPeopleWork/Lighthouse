@@ -73,7 +73,25 @@ None.
 Outcome
 
 ```text
-Nothing the user or a client sees changes: no schema change (the pending-model-changes check stays green and unmodified on both providers), no API route, DTO shape or response change, foreign keys and cascades unchanged, events and snapshot values unchanged, the manual Feature order, the demo data and deleting a Team behave as today. No rule or baseline list is loosened.
+For slices S1 to S4, nothing the user or a client sees changes: no schema change (the pending-model-changes check stays green and unmodified on both providers), no API route, DTO shape or response change, foreign keys and cascades unchanged, events and snapshot values unchanged, the manual Feature order, the demo data and deleting a Team behave as today. No rule or baseline list is loosened. The one exception is S5, which changes only the estimate shown for a Feature's child items of a Team that inherits its estimation field.
+```
+
+#### Amendment
+
+```text
+Maintainer, 2026-12-10 (M2 decision in feature-delta.md)
+```
+
+```text
+M2 is fixed inside this Story as S5, so P5 holds for S1 to S4 and S5 is the one named exception.
+```
+
+### P6
+
+Outcome
+
+```text
+Someone who opens a Feature's child items (GET /features/{id}/workitems) sees each item's estimate also when its Team inherits the estimation field from the connection, the same estimate the Team's own metrics show. Items of a Team with its own estimation field, or with none, show what they show today.
 ```
 
 #### Amendment
@@ -87,11 +105,11 @@ Re-cut slices B1 to B4 of Story 6384 S10: the manual Feature order written by Wo
 ```
 
 ```text
-Feature C (re-cut slices C1 to C3: connectors and refresh taking a unit on its connection, inherited settings answered by it, and removing the Team and Portfolio navigation to their connection). The unit-to-connection navigation stays, and feature C waits for the maintainer's choice M1.
+S5: fix the missing estimate on a Feature's child items (the bug M2 in the re-cut), inside this Story and without an ADO Bug (maintainer, 2026-12-10).
 ```
 
 ```text
-The missing-estimate bug M2 in the re-cut (a Feature's child item list shows no estimate when the Team inherits its estimation field from the connection). It stays as today and is not fixed here.
+Feature C (re-cut slices C1 to C3: connectors and refresh taking a unit on its connection, inherited settings answered by it, and removing the Team and Portfolio navigation to their connection). Maintainer chose option a for M1, so feature C runs later as its own feature; it is out of this feature and the unit-to-connection navigation stays here.
 ```
 
 ```text
@@ -155,14 +173,13 @@ Confirmed
 
 
 ```text
-M1 (which type answers an inherited setting) and M2 (the missing-estimate bug) are the maintainer's, before feature C. Feature B needs neither answer.
+Maintainer, 2026-12-10: M1 is option a (a unit together with its connection answers an inherited setting), so feature C runs later and S3 and S4 stay in this feature. M2 is fixed inside this Story as S5, without an ADO Bug.
 ```
 
 #### Status
 
-Open
+Confirmed
 
-Product
 
 ## Journey
 
@@ -282,6 +299,32 @@ M
 
 ```text
 Inner readers take the connection as a parameter
+```
+
+##### Rework
+
+None.
+
+### S5
+
+```text
+A Feature's child item list shows each item's estimate when its Team inherits the estimation field from the connection, equal to the Team's own metrics; items of a Team with its own field or with none show what they show today, and no connection read happens per row.
+```
+
+#### Promises
+
+P6
+
+#### Depends on
+
+None.
+
+#### Slice work
+
+S
+
+```text
+A Feature's child items show the estimate the Team's metrics show
 ```
 
 ##### Rework

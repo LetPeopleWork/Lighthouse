@@ -214,7 +214,19 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Outcome</p>
 
-<p>Nothing the user or a client sees changes: no schema change (the pending-model-changes check stays green and unmodified on both providers), no API route, DTO shape or response change, foreign keys and cascades unchanged, events and snapshot values unchanged, the manual Feature order, the demo data and deleting a Team behave as today. No rule or baseline list is loosened.</p>
+<p>For slices S1 to S4, nothing the user or a client sees changes: no schema change (the pending-model-changes check stays green and unmodified on both providers), no API route, DTO shape or response change, foreign keys and cascades unchanged, events and snapshot values unchanged, the manual Feature order, the demo data and deleting a Team behave as today. No rule or baseline list is loosened. The one exception is S5, which changes only the estimate shown for a Feature&#x27;s child items of a Team that inherits its estimation field.</p>
+
+<h4>Amendment</h4>
+
+<p>Maintainer, 2026-12-10 (M2 decision in feature-delta.md)</p>
+
+<p>M2 is fixed inside this Story as S5, so P5 holds for S1 to S4 and S5 is the one named exception.</p>
+
+<h3>P6</h3>
+
+<p>Outcome</p>
+
+<p>Someone who opens a Feature&#x27;s child items (GET /features/{id}/workitems) sees each item&#x27;s estimate also when its Team inherits the estimation field from the connection, the same estimate the Team&#x27;s own metrics show. Items of a Team with its own estimation field, or with none, show what they show today.</p>
 
 <h4>Amendment</h4>
 
@@ -224,9 +236,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Re-cut slices B1 to B4 of Story 6384 S10: the manual Feature order written by Work Items (B1), the demo&#x27;s blocked history written by Work Items and the explicit Team-delete of Feature work removed (B2), tests putting a unit on its connection through one helper (B3), and inner readers taking the connection as a parameter (B4). Persona: the Lighthouse maintainer and the CI build; no end-user change.</p>
 
-<p>Feature C (re-cut slices C1 to C3: connectors and refresh taking a unit on its connection, inherited settings answered by it, and removing the Team and Portfolio navigation to their connection). The unit-to-connection navigation stays, and feature C waits for the maintainer&#x27;s choice M1.</p>
+<p>S5: fix the missing estimate on a Feature&#x27;s child items (the bug M2 in the re-cut), inside this Story and without an ADO Bug (maintainer, 2026-12-10).</p>
 
-<p>The missing-estimate bug M2 in the re-cut (a Feature&#x27;s child item list shows no estimate when the Team inherits its estimation field from the connection). It stays as today and is not fixed here.</p>
+<p>Feature C (re-cut slices C1 to C3: connectors and refresh taking a unit on its connection, inherited settings answered by it, and removing the Team and Portfolio navigation to their connection). Maintainer chose option a for M1, so feature C runs later as its own feature; it is out of this feature and the unit-to-connection navigation stays here.</p>
 
 <p>Any schema change, migration, API route or DTO change, new domain event, change to foreign keys or cascades; the other navigations on the ownership baseline list (such as Portfolio.OwningTeam, WorkItem.Team, LeafCapacity.Team, Delivery.Portfolio); and the writers W4 and W5 that stay on the rule list.</p>
 
@@ -274,13 +286,12 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Confirmed</p>
 
 
-<p>M1 (which type answers an inherited setting) and M2 (the missing-estimate bug) are the maintainer&#x27;s, before feature C. Feature B needs neither answer.</p>
+<p>Maintainer, 2026-12-10: M1 is option a (a unit together with its connection answers an inherited setting), so feature C runs later and S3 and S4 stay in this feature. M2 is fixed inside this Story as S5, without an ADO Bug.</p>
 
 <h4>Status</h4>
 
-<p>Open</p>
+<p>Confirmed</p>
 
-<p>Product</p>
 
 <h2>Journey</h2>
 
@@ -381,6 +392,28 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>M</p>
 
 <p>Inner readers take the connection as a parameter</p>
+
+<h5>Rework</h5>
+
+<p>None.</p>
+
+<h3>S5</h3>
+
+<p>A Feature&#x27;s child item list shows each item&#x27;s estimate when its Team inherits the estimation field from the connection, equal to the Team&#x27;s own metrics; items of a Team with its own field or with none show what they show today, and no connection read happens per row.</p>
+
+<h4>Promises</h4>
+
+<p>P6</p>
+
+<h4>Depends on</h4>
+
+<p>None.</p>
+
+<h4>Slice work</h4>
+
+<p>S</p>
+
+<p>A Feature&#x27;s child items show the estimate the Team&#x27;s metrics show</p>
 
 <h5>Rework</h5>
 

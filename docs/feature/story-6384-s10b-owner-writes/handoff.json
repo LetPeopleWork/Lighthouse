@@ -3,11 +3,11 @@
 "B": 1,
 "C": 1,
 "D": 4,
-"F": 166,
+"F": 175,
 "K": 9,
 "L": 4,
-"P": 5,
-"S": 4,
+"P": 6,
+"S": 5,
 "T": 2,
 "Y": 5
 },
@@ -5988,7 +5988,6 @@
 },
 "facts": {
 "F1": "Story 6384 S10 feature B: the writes that Work Items owns move to Work Items, and inner code takes a unit's connection as a parameter, as cut in design/feature-b-recut.md (B1 to B4)",
-"F10": "The missing-estimate bug M2 in the re-cut (a Feature's child item list shows no estimate when the Team inherits its estimation field from the connection). It stays as today and is not fixed here.",
 "F100": "a setter call outside the helper",
 "F101": "only tests are affected, never the product",
 "F103": "The port; no Work Items contract writes Features by order, and IFeatureRepository would hand set-up whole Features to save",
@@ -6059,8 +6058,16 @@
 "F164": "Only the owner writes its tables; the list of other writers, CrossContextWriters in WritesIntoAnotherContextsTable.cs, loses two Feature lines in S1 and three lines in S2",
 "F165": "IManualFeatureOrder in Modules/WorkItems/Contracts, ManualFeatureOrder in Modules/WorkItems/Adapters/Persistence on LighthouseAppContext, scoped in WorkItemsModule.AddWorkItems. Two members. Task<TOutcome> Rearrange<TOutcome>(Func<IReadOnlyList<FeatureOrderKey>, (TOutcome Outcome, IReadOnlyList<int> Sequence)> arrange, CancellationToken cancellationToken): inside execution strategy and transaction it reads the order keys untracked and calls arrange. An empty sequence writes nothing; otherwise it writes one set-based UPDATE per place that differs and commits. It returns the Outcome of the attempt that finished. TOutcome is generic so that Contracts name no set-up type. Task FillEmptyPlaces(Func<IReadOnlyList<FeatureOrderKey>, IReadOnlyList<int>> placing): reads the keys, asks for the ids to place, re-reads those still empty, appends after the highest place and saves once, as today.",
 "F166": "The rules stay with Organisation set-up, the owner of the ordering policy. FeatureRankingService passes a static function of the order keys and the request: an unknown Feature gives (FeatureNotFound, []), an unknown target gives (TargetNotFound, []), a move gives (Placed, the whole new sequence). It changes nothing outside itself, so a retry may call it again; the answer travels only as Rearrange's return value, never through a captured variable. PlaceAsync returns that FeatureMovePlacement and publishes FeatureRankChanged only when it is Placed, after the commit. A refusal writes nothing and publishes nothing. FeatureRankSeeder keeps the tracker-sequence choice and its stop when nothing is unplaced. The public interfaces of both do not change.",
+"F167": "Someone who opens a Feature's child items (GET /features/{id}/workitems) sees each item's estimate also when its Team inherits the estimation field from the connection, the same estimate the Team's own metrics show. Items of a Team with its own estimation field, or with none, show what they show today.",
+"F168": "S5: fix the missing estimate on a Feature's child items (the bug M2 in the re-cut), inside this Story and without an ADO Bug (maintainer, 2026-12-10).",
+"F169": "Feature C (re-cut slices C1 to C3: connectors and refresh taking a unit on its connection, inherited settings answered by it, and removing the Team and Portfolio navigation to their connection). Maintainer chose option a for M1, so feature C runs later as its own feature; it is out of this feature and the unit-to-connection navigation stays here.",
 "F17": "Work Items' port for the manual order sits in its Contracts, next to set-up's existing unit-refresh port, and covers both writers; the adapter owns the transaction (re-cut B1).",
-"F18": "M1 (which type answers an inherited setting) and M2 (the missing-estimate bug) are the maintainer's, before feature C. Feature B needs neither answer.",
+"F170": "Maintainer, 2026-12-10: M1 is option a (a unit together with its connection answers an inherited setting), so feature C runs later and S3 and S4 stay in this feature. M2 is fixed inside this Story as S5, without an ADO Bug.",
+"F171": "A Feature's child item list shows each item's estimate when its Team inherits the estimation field from the connection, equal to the Team's own metrics; items of a Team with its own field or with none show what they show today, and no connection read happens per row.",
+"F172": "A Feature's child items show the estimate the Team's metrics show",
+"F173": "For slices S1 to S4, nothing the user or a client sees changes: no schema change (the pending-model-changes check stays green and unmodified on both providers), no API route, DTO shape or response change, foreign keys and cascades unchanged, events and snapshot values unchanged, the manual Feature order, the demo data and deleting a Team behave as today. No rule or baseline list is loosened. The one exception is S5, which changes only the estimate shown for a Feature's child items of a Team that inherits its estimation field.",
+"F174": "Maintainer, 2026-12-10 (M2 decision in feature-delta.md)",
+"F175": "M2 is fixed inside this Story as S5, so P5 holds for S1 to S4 and S5 is the one named exception.",
 "F19": "The maintainer opens the CI result after each slice and sees the ownership baseline list shrink, the behaviour tests unchanged and, for slices that change a load, the read-counting tests green.",
 "F2": "Work Items alone writes the manual Feature order, the demo's blocked history and Feature work; the tests and inner readers no longer depend on a unit holding its connection",
 "F20": "Not supplied",
@@ -6117,7 +6124,6 @@
 "F67": "a sequence of Feature ids; backdated spells per item",
 "F68": "OnlyTheOwnerWritesItsTablesArchUnitTest names no such writer and its list holds no such line",
 "F69": "raw SQL; the other listed writers (OrphanedFeatureCleanupService, Tracker integration, Flow metrics services) stay listed as today",
-"F7": "Nothing the user or a client sees changes: no schema change (the pending-model-changes check stays green and unmodified on both providers), no API route, DTO shape or response change, foreign keys and cascades unchanged, events and snapshot values unchanged, the manual Feature order, the demo data and deleting a Team behave as today. No rule or baseline list is loosened.",
 "F70": "A Feature with or without a manual place; repeated places and gaps",
 "F71": "Feature work of a Team that no longer exists (cascade)",
 "F72": "owner writes",
@@ -6139,7 +6145,6 @@
 "F87": "A Team is deleted while its Feature work is loaded in the same context",
 "F88": "no Feature work left",
 "F89": "EF deletes the loaded rows itself",
-"F9": "Feature C (re-cut slices C1 to C3: connectors and refresh taking a unit on its connection, inherited settings answered by it, and removing the Team and Portfolio navigation to their connection). The unit-to-connection navigation stays, and feature C waits for the maintainer's choice M1.",
 "F90": "a foreign-key error",
 "F91": "none, EF and the database both cascade",
 "F92": "Data that came with an object is now asked for",
@@ -6191,10 +6196,9 @@
 },
 {
 "status": {
-"kind": "Open",
-"owner": "Product"
+"kind": "Confirmed"
 },
-"text": "F18"
+"text": "F170"
 }
 ],
 "journey": [
@@ -6225,17 +6229,26 @@
 "text": "F6"
 },
 {
+"amendment": {
+"authority": "F174",
+"reason": "F175"
+},
 "id": "P5",
 "kind": "Outcome",
-"text": "F7"
+"text": "F173"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F167"
 }
 ],
 "scope_in": [
-"F8"
+"F8",
+"F168"
 ],
 "scope_out": [
-"F9",
-"F10",
+"F169",
 "F11"
 ],
 "slices": [
@@ -6288,6 +6301,17 @@
 "work": {
 "size": "M",
 "value": "F28"
+}
+},
+{
+"id": "S5",
+"observation": "F171",
+"promises": [
+"P6"
+],
+"work": {
+"size": "S",
+"value": "F172"
 }
 }
 ]
