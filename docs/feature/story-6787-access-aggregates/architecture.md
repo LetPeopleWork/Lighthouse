@@ -853,7 +853,7 @@ crafter
 ###### T1
 
 ```text
-RoleInScope is on the Access Domain list and in the compiled Access Domain; RbacAdministrationService and ApiKeyController both reach it; the key controller reaches neither the UserRole nor the PermissionScopeType values in a decision of its own. Today the type is missing, so this fails and names it.
+RoleInScope is on the Access Domain list and in the compiled Access Domain, and RbacAdministrationService and ApiKeyController both reach it. Today the type is missing, so this fails and names it. That neither caller answers differently from it is shown by the literal key and member rows, not by the compiled code.
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/AccessRules\/RoleInScopeHasOneHomeTest\.cs

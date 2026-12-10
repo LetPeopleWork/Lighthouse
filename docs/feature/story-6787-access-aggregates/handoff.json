@@ -3,7 +3,7 @@
 "B": 3,
 "C": 3,
 "D": 7,
-"F": 303,
+"F": 304,
 "K": 6,
 "L": 10,
 "P": 4,
@@ -134,7 +134,7 @@
 {
 "command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RoleInScopeHasOneHomeTest\"",
 "id": "T1",
-"obligation": "F127",
+"obligation": "F304",
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RoleInScopeHasOneHomeTest.cs"
 },
 {
@@ -1417,7 +1417,6 @@
 "F124": "A refusal",
 "F125": "Accepted by default",
 "F126": "The exhaustive tables fail until the value is placed",
-"F127": "RoleInScope is on the Access Domain list and in the compiled Access Domain; RbacAdministrationService and ApiKeyController both reach it; the key controller reaches neither the UserRole nor the PermissionScopeType values in a decision of its own. Today the type is missing, so this fails and names it.",
 "F128": "The Access Domain holds exactly the listed types and reaches only Models and the base library.",
 "F129": "The last one stays, counted by person",
 "F13": "Removing a user asks the same last-System-Admin rule inside this Story, with no separate Bug (maintainer, 2026-12-10; design.md maintainer decisions, M1).",
@@ -1614,6 +1613,7 @@
 "F301": "The query in the caller; the port checks read it through real rows",
 "F302": "UserWithPermissions and ApiKeyWithPermissions are on the Access Domain list and in the compiled Access Domain; RbacAdministrationService reaches both, and ApiKeyService and ApiKeyController reach ApiKeyWithPermissions. Today they are missing, so this fails and names them.",
 "F303": "The Access Domain holds exactly the listed types and reaches only Models and the base library; the edges into EF Core only shrink.",
+"F304": "RoleInScope is on the Access Domain list and in the compiled Access Domain, and RbacAdministrationService and ApiKeyController both reach it. Today the type is missing, so this fails and names it. That neither caller answers differently from it is shown by the literal key and member rows, not by the compiled code.",
 "F31": "Layer Application: RbacAdministrationService and ApiKeyService read the rows, ask the Domain type, then write; the only operations are read, ask, write. A refusal comes back before any write as the same RbacOperationResult, code and text as today. No type is registered in AccessModule and no interface is added: each is built with new by its caller.",
 "F32": "Layer Adapter: the controllers keep their mapping of results to statuses. Only ApiKeyController changes, because it decides role and scope and the key name itself today. No EF mapping, navigation, migration, model snapshot or registration changes.",
 "F33": "Carriers: a decision is an RbacOperationResult (Models.Authorization) from the policies, a RoleInScope or nothing from the role question, and a PermissionRowChange (rows to add, rows to remove) from UserWithPermissions. Effects stay on LighthouseAppContext in RbacAdministrationService and ApiKeyService. Errors are RbacOperationErrorCodes, with no new code. There is no per-process state.",
