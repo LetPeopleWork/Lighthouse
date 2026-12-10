@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             harness = new ServicePortHarness();
             var (deletedTeamId, keptTeamId, featureId) = await GivenTwoTeamsWithFeatureWorkOnOneFeature();
 
-            WhenTheFirstTeamIsDeletedInAScopeThatHasNotLoadedItsFeatureWork(deletedTeamId);
+            await WhenTheFirstTeamIsDeletedInAScopeThatHasNotLoadedItsFeatureWork(deletedTeamId);
 
             var after = await WhatIsStoredNow();
             using (Assert.EnterMultipleScope())
@@ -81,8 +81,11 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             using var scope = harness.NewScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
-            var deleted = new Team { Name = "Team To Delete", WorkTrackingSystemConnection = connection };
-            var kept = new Team { Name = "Team To Keep", WorkTrackingSystemConnection = connection };
+            context.WorkTrackingSystemConnections.Add(connection);
+            await context.SaveChangesAsync();
+
+            var deleted = new Team { Name = "Team To Delete", WorkTrackingSystemConnectionId = connection.Id };
+            var kept = new Team { Name = "Team To Keep", WorkTrackingSystemConnectionId = connection.Id };
             context.Teams.AddRange(deleted, kept);
             await context.SaveChangesAsync();
 
@@ -95,12 +98,12 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             return (deleted.Id, kept.Id, feature.Id);
         }
 
-        private void WhenTheFirstTeamIsDeletedInAScopeThatHasNotLoadedItsFeatureWork(int teamId)
+        private async Task WhenTheFirstTeamIsDeletedInAScopeThatHasNotLoadedItsFeatureWork(int teamId)
         {
             using var scope = harness.NewScope();
             var teams = scope.ServiceProvider.GetRequiredService<TeamRepository>();
             teams.Remove(teamId);
-            teams.Save().GetAwaiter().GetResult();
+            await teams.Save();
         }
 
         private async Task<(List<int> TeamIds, List<int> FeatureWorkTeamIds, List<int> FeatureIds)> WhatIsStoredNow()

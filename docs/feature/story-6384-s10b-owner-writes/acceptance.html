@@ -449,6 +449,180 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<p>P5</p>
+
+<pre><code>The test assembly is read for every test that sets a Team or Portfolio connection itself
+</code></pre>
+
+<pre><code>No test type other than the one helper sets it; today about 244 types are named with the count, the first five and that the rest follow
+</code></pre>
+
+<pre><code>The maintainer sees which tests still hold a unit&#x27;s connection themselves and the size of the work
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestsPutAUnitOnItsConnectionThroughOneHelperArchUnitTest.cs</p>
+
+<p>NoTestPutsAUnitOnItsConnectionExceptThroughTheHelper</p>
+
+<pre><code>The rule skips nested types, lambdas or async methods, or counts only Team and not Portfolio
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The test assembly is read for the helper
+</code></pre>
+
+<pre><code>The helper is found setting the connection, so an empty scan cannot pass
+</code></pre>
+
+<pre><code>A missing helper is reported instead of a silent pass
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestsPutAUnitOnItsConnectionThroughOneHelperArchUnitTest.cs</p>
+
+<p>TheHelperDoesPutAUnitOnItsConnection</p>
+
+<pre><code>A scan that finds no setter at all passes
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<p>P5</p>
+
+<pre><code>A made-up test type sets the connection on a new Team, on a Portfolio, in a lambda, after an await or through the shared base
+</code></pre>
+
+<pre><code>Each way of setting it is named, so the rule is known to catch one
+</code></pre>
+
+<pre><code>A test that sets the connection again fails the build and is named
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestsPutAUnitOnItsConnectionThroughOneHelperArchUnitTest.cs</p>
+
+<p>ATestTypeThatSetsTheConnectionItselfIsNamed</p>
+
+<pre><code>The rule misses calls made through callvirt, in lambdas or in async state machines
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Made-up types read the connection, set its id, or set the same-named member of a write-back mapping
+</code></pre>
+
+<pre><code>None of them is named
+</code></pre>
+
+<pre><code>Tests that do not put a unit on its connection are left alone
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestsPutAUnitOnItsConnectionThroughOneHelperArchUnitTest.cs</p>
+
+<p>ReadingTheConnection_ItsId_AndTheSameNamedMemberOfAMappingAreNotNamed</p>
+
+<pre><code>The rule names every setter of that member name whatever type declares it
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The made-up helper sets the connection
+</code></pre>
+
+<pre><code>It is found and not named as an offender
+</code></pre>
+
+<pre><code>The one helper is the only allowed place
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestsPutAUnitOnItsConnectionThroughOneHelperArchUnitTest.cs</p>
+
+<p>TheHelperItselfIsFoundAndIsNotAnOffender</p>
+
+<pre><code>The helper is named as an offender, or not found
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Twelve made-up offenders are reported
+</code></pre>
+
+<pre><code>The message gives the count, the first five names and that seven more follow
+</code></pre>
+
+<pre><code>The failure stays readable with hundreds of offenders
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestsPutAUnitOnItsConnectionThroughOneHelperArchUnitTest.cs</p>
+
+<p>ManyOffendersAreReportedWithTheirCountTheFirstHandfulAndThatTheRestFollow</p>
+
+<pre><code>The message lists all names or omits the count
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

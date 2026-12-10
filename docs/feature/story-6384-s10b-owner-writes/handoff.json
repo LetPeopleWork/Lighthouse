@@ -173,6 +173,94 @@
 "stimulus": "F239",
 "user_result": "F241"
 }
+],
+"S3": [
+{
+"covers": [
+"P3",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F246",
+"test": "NoTestPutsAUnitOnItsConnectionExceptThroughTheHelper",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestsPutAUnitOnItsConnectionThroughOneHelperArchUnitTest.cs"
+},
+"expected": "F244",
+"stimulus": "F243",
+"user_result": "F245"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F250",
+"test": "TheHelperDoesPutAUnitOnItsConnection",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestsPutAUnitOnItsConnectionThroughOneHelperArchUnitTest.cs"
+},
+"expected": "F248",
+"stimulus": "F247",
+"user_result": "F249"
+},
+{
+"covers": [
+"P3",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F254",
+"test": "ATestTypeThatSetsTheConnectionItselfIsNamed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestsPutAUnitOnItsConnectionThroughOneHelperArchUnitTest.cs"
+},
+"expected": "F252",
+"stimulus": "F251",
+"user_result": "F253"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F258",
+"test": "ReadingTheConnection_ItsId_AndTheSameNamedMemberOfAMappingAreNotNamed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestsPutAUnitOnItsConnectionThroughOneHelperArchUnitTest.cs"
+},
+"expected": "F256",
+"stimulus": "F255",
+"user_result": "F257"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F262",
+"test": "TheHelperItselfIsFoundAndIsNotAnOffender",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestsPutAUnitOnItsConnectionThroughOneHelperArchUnitTest.cs"
+},
+"expected": "F260",
+"stimulus": "F259",
+"user_result": "F261"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F266",
+"test": "ManyOffendersAreReportedWithTheirCountTheFirstHandfulAndThatTheRestFollow",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestsPutAUnitOnItsConnectionThroughOneHelperArchUnitTest.cs"
+},
+"expected": "F264",
+"stimulus": "F263",
+"user_result": "F265"
+}
 ]
 },
 "counters": {
@@ -180,7 +268,7 @@
 "C": 1,
 "D": 4,
 "E": 7,
-"F": 242,
+"F": 266,
 "K": 10,
 "L": 4,
 "P": 6,
@@ -6444,8 +6532,32 @@
 "F240": "The Team and its Feature work are gone; the other Team and its work on the same Feature stay; the Feature stays",
 "F241": "Deleting a Team still leaves no Feature work behind and touches nothing of other Teams",
 "F242": "The database cascade is dropped but a delete that loads the work is added; or the delete removes every Team's work on the Feature",
+"F243": "The test assembly is read for every test that sets a Team or Portfolio connection itself",
+"F244": "No test type other than the one helper sets it; today about 244 types are named with the count, the first five and that the rest follow",
+"F245": "The maintainer sees which tests still hold a unit's connection themselves and the size of the work",
+"F246": "The rule skips nested types, lambdas or async methods, or counts only Team and not Portfolio",
+"F247": "The test assembly is read for the helper",
+"F248": "The helper is found setting the connection, so an empty scan cannot pass",
+"F249": "A missing helper is reported instead of a silent pass",
 "F25": "Every test puts a unit on its connection through one helper; the full suite gives the same results as before and no production file changed.",
+"F250": "A scan that finds no setter at all passes",
+"F251": "A made-up test type sets the connection on a new Team, on a Portfolio, in a lambda, after an await or through the shared base",
+"F252": "Each way of setting it is named, so the rule is known to catch one",
+"F253": "A test that sets the connection again fails the build and is named",
+"F254": "The rule misses calls made through callvirt, in lambdas or in async state machines",
+"F255": "Made-up types read the connection, set its id, or set the same-named member of a write-back mapping",
+"F256": "None of them is named",
+"F257": "Tests that do not put a unit on its connection are left alone",
+"F258": "The rule names every setter of that member name whatever type declares it",
+"F259": "The made-up helper sets the connection",
 "F26": "Tests only, scripted rename of about 245 files, no behaviour change",
+"F260": "It is found and not named as an offender",
+"F261": "The one helper is the only allowed place",
+"F262": "The helper is named as an offender, or not found",
+"F263": "Twelve made-up offenders are reported",
+"F264": "The message gives the count, the first five names and that seven more follow",
+"F265": "The failure stays readable with hundreds of offenders",
+"F266": "The message lists all names or omits the count",
 "F27": "The listed inner readers take the connection or its id as a parameter, the entry points hand it down, the behaviour tests are unchanged, and the counting tests show no extra connection read per row or item.",
 "F28": "Inner readers take the connection as a parameter",
 "F29": "Paradigm object_oriented, ports and adapters, as the repository has it. S1 to S4 are slices B1 to B4 of docs/feature/story-6384-s10-data-ownership/design/feature-b-recut.md; feature C is out, and no slice here prepares or assumes its answer.",

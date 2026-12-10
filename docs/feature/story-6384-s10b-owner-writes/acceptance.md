@@ -335,6 +335,204 @@ The database cascade is dropped but a delete that loads the work is added; or th
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P3
+
+P5
+
+```text
+The test assembly is read for every test that sets a Team or Portfolio connection itself
+```
+
+```text
+No test type other than the one helper sets it; today about 244 types are named with the count, the first five and that the rest follow
+```
+
+```text
+The maintainer sees which tests still hold a unit's connection themselves and the size of the work
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TestsPutAUnitOnItsConnectionThroughOneHelperArchUnitTest\.cs
+
+NoTestPutsAUnitOnItsConnectionExceptThroughTheHelper
+
+```text
+The rule skips nested types, lambdas or async methods, or counts only Team and not Portfolio
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+The test assembly is read for the helper
+```
+
+```text
+The helper is found setting the connection, so an empty scan cannot pass
+```
+
+```text
+A missing helper is reported instead of a silent pass
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TestsPutAUnitOnItsConnectionThroughOneHelperArchUnitTest\.cs
+
+TheHelperDoesPutAUnitOnItsConnection
+
+```text
+A scan that finds no setter at all passes
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+P5
+
+```text
+A made-up test type sets the connection on a new Team, on a Portfolio, in a lambda, after an await or through the shared base
+```
+
+```text
+Each way of setting it is named, so the rule is known to catch one
+```
+
+```text
+A test that sets the connection again fails the build and is named
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TestsPutAUnitOnItsConnectionThroughOneHelperArchUnitTest\.cs
+
+ATestTypeThatSetsTheConnectionItselfIsNamed
+
+```text
+The rule misses calls made through callvirt, in lambdas or in async state machines
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Made-up types read the connection, set its id, or set the same-named member of a write-back mapping
+```
+
+```text
+None of them is named
+```
+
+```text
+Tests that do not put a unit on its connection are left alone
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TestsPutAUnitOnItsConnectionThroughOneHelperArchUnitTest\.cs
+
+ReadingTheConnection\_ItsId\_AndTheSameNamedMemberOfAMappingAreNotNamed
+
+```text
+The rule names every setter of that member name whatever type declares it
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+The made-up helper sets the connection
+```
+
+```text
+It is found and not named as an offender
+```
+
+```text
+The one helper is the only allowed place
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TestsPutAUnitOnItsConnectionThroughOneHelperArchUnitTest\.cs
+
+TheHelperItselfIsFoundAndIsNotAnOffender
+
+```text
+The helper is named as an offender, or not found
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Twelve made-up offenders are reported
+```
+
+```text
+The message gives the count, the first five names and that seven more follow
+```
+
+```text
+The failure stays readable with hundreds of offenders
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TestsPutAUnitOnItsConnectionThroughOneHelperArchUnitTest\.cs
+
+ManyOffendersAreReportedWithTheirCountTheFirstHandfulAndThatTheRestFollow
+
+```text
+The message lists all names or omits the count
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows
