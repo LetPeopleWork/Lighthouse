@@ -218,6 +218,21 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
         }
 
         [Test]
+        public void Update_ShouldAskForThePortfoliosConnectionOnce_WhenTheRoundWritesBack()
+        {
+            var portfolio = CreatePortfolio();
+            forecastInputsMock.Setup(x => x.OneWithoutForecasts(portfolio.Id)).Returns(portfolio);
+
+            CreateSubject().TriggerUpdate(portfolio.Id);
+
+            using (Assert.EnterMultipleScope())
+            {
+                connectionReaderMock.Verify(x => x.Find(TheConnectionId), Times.Once, "WHAT: the round asked for the Portfolio's connection other than once. WHY: every extra ask is a database read per Portfolio. HOW: read the connection once and hand it to the write-back.");
+                writeBackTriggerServiceMock.Verify(x => x.ResolveForecastWriteBackForPortfolio(TheWriteBackPortfolioOf(portfolio), It.IsAny<IReadOnlyList<Feature>>()), Times.Once, "WHAT: the round did not write back. WHY: the count above only means something when the write-back ran. HOW: resolve the write-back for the Portfolio.");
+            }
+        }
+
+        [Test]
         public void Update_ShouldResolveWriteBackAgainstTheMappingsAndForecastsStoredAfterTheRound()
         {
             var portfolio = CreatePortfolio();
@@ -1496,6 +1511,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
                 Id = idCounter++,
                 UpdateTime = lastUpdatedTime,
                 StoredOn = new WorkTrackingSystemConnection { Id = TheConnectionId },
+                WorkTrackingSystemConnectionId = TheConnectionId,
             };
             foreach (var held in features)
             {

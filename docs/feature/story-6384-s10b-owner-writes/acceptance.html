@@ -623,6 +623,175 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<pre><code>Read the compiled backend for inner code (module Application or Domain, API helpers) that reads the connection of a Team or a Portfolio
+</code></pre>
+
+<pre><code>Only FetchFingerprint, WorkItemService, RefinementViewQuery and DeliveryForecastPublishingHandler read it; any other reader is named, and a listed type that no longer reads it is named
+</code></pre>
+
+<pre><code>The maintainer sees in the CI result which inner code still walks from a unit to its connection, and the list shrinks only as the code moves
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/InnerCodeTakesTheConnectionAsAParameterArchUnitTest.cs</p>
+
+<p>OnlyTheListedTypesReadTheConnectionOfAUnit_AndTheListShrinksWithTheCode</p>
+
+<pre><code>a reader not on the list that reads the connection only in a lambda, async method, null-conditional or property pattern, or through the shared owner interface, stays unnamed
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Made-up inner types read the connection in each way of writing (plain, null-conditional, property pattern, lambda, after an await, shared base, owner interface) or only set it, read its id, or read a write-back mapping&#x27;s same-named member; the list is compared with an unlisted reader and a stale listed type
+</code></pre>
+
+<pre><code>Each way of reading is named, the three non-reads are not, and the comparison names both the unlisted reader and the stale entry
+</code></pre>
+
+<pre><code>The rule cannot pass by seeing nothing, and does not fail the build for what inner code may do
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/InnerCodeTakesTheConnectionAsAParameterArchUnitTest.cs</p>
+
+<p>ATypeThatReadsTheConnectionOfAUnitIsNamed</p>
+
+<pre><code>a rule that scans no type, or ignores one way of reading, still passes the real list
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<pre><code>Read the compiled backend for the nine inner services (write-back, forecast filter, blocked rules, stage healing and matching, delivery rules, sources, sync and publishing) and any use of the connection reader
+</code></pre>
+
+<pre><code>All nine exist and none uses the connection reader, so none can read the connection once per row or item; a made-up type that takes, uses in a lambda or uses after an await the reader is named and one that takes a connection is not
+</code></pre>
+
+<pre><code>No extra connection read per row or item can come back through these services
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/InnerCodeTakesTheConnectionAsAParameterArchUnitTest.cs</p>
+
+<p>NoInnerServiceAsksTheConnectionReaderItself</p>
+
+<pre><code>a renamed service silently drops out of the ban (guarded by the existence check) or a service uses the reader only in a lambda
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<pre><code>Behaviour tests of the changed services and controllers run with the connection handed in
+</code></pre>
+
+<pre><code>Results as before for a unit on a connection and for one without
+</code></pre>
+
+<pre><code>Nothing the user or a client sees changes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Pinned by the existing behaviour tests the crafter extends with the extra argument only; a new row would repeat them
+</code></pre>
+
+<p>crafter</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<pre><code>A forecast round writes back for one Portfolio
+</code></pre>
+
+<pre><code>The Portfolio&#x27;s connection is asked for exactly once and the write-back runs
+</code></pre>
+
+<pre><code>No extra database read per Portfolio in a forecast round
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs</p>
+
+<p>Update_ShouldAskForThePortfoliosConnectionOnce_WhenTheRoundWritesBack</p>
+
+<pre><code>the round asks twice for a Portfolio whose connection is never used (an extra read is a count of 2)
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<pre><code>A second CSV Team is created without a premium licence while a CSV Team exists
+</code></pre>
+
+<pre><code>Refused with 403; the connections and the Teams are each read exactly once
+</code></pre>
+
+<pre><code>No extra database read per Team on the one-CSV-Team check
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamsControllerTest.cs</p>
+
+<p>CreateTeam_RefusedForASecondCsvTeam_ReadsTheConnectionsAndTheTeamsOnceEach</p>
+
+<pre><code>the check reads the Teams or the connections once per Team
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

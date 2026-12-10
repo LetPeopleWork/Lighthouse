@@ -533,6 +533,199 @@ The message lists all names or omits the count
 
 None.
 
+### S4
+
+##### Covers
+
+P4
+
+P5
+
+```text
+Read the compiled backend for inner code (module Application or Domain, API helpers) that reads the connection of a Team or a Portfolio
+```
+
+```text
+Only FetchFingerprint, WorkItemService, RefinementViewQuery and DeliveryForecastPublishingHandler read it; any other reader is named, and a listed type that no longer reads it is named
+```
+
+```text
+The maintainer sees in the CI result which inner code still walks from a unit to its connection, and the list shrinks only as the code moves
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/InnerCodeTakesTheConnectionAsAParameterArchUnitTest\.cs
+
+OnlyTheListedTypesReadTheConnectionOfAUnit\_AndTheListShrinksWithTheCode
+
+```text
+a reader not on the list that reads the connection only in a lambda, async method, null-conditional or property pattern, or through the shared owner interface, stays unnamed
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Made-up inner types read the connection in each way of writing (plain, null-conditional, property pattern, lambda, after an await, shared base, owner interface) or only set it, read its id, or read a write-back mapping's same-named member; the list is compared with an unlisted reader and a stale listed type
+```
+
+```text
+Each way of reading is named, the three non-reads are not, and the comparison names both the unlisted reader and the stale entry
+```
+
+```text
+The rule cannot pass by seeing nothing, and does not fail the build for what inner code may do
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/InnerCodeTakesTheConnectionAsAParameterArchUnitTest\.cs
+
+ATypeThatReadsTheConnectionOfAUnitIsNamed
+
+```text
+a rule that scans no type, or ignores one way of reading, still passes the real list
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+P5
+
+```text
+Read the compiled backend for the nine inner services (write-back, forecast filter, blocked rules, stage healing and matching, delivery rules, sources, sync and publishing) and any use of the connection reader
+```
+
+```text
+All nine exist and none uses the connection reader, so none can read the connection once per row or item; a made-up type that takes, uses in a lambda or uses after an await the reader is named and one that takes a connection is not
+```
+
+```text
+No extra connection read per row or item can come back through these services
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/InnerCodeTakesTheConnectionAsAParameterArchUnitTest\.cs
+
+NoInnerServiceAsksTheConnectionReaderItself
+
+```text
+a renamed service silently drops out of the ban (guarded by the existence check) or a service uses the reader only in a lambda
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+P5
+
+```text
+Behaviour tests of the changed services and controllers run with the connection handed in
+```
+
+```text
+Results as before for a unit on a connection and for one without
+```
+
+```text
+Nothing the user or a client sees changes
+```
+
+##### Disposition
+
+NotTested
+
+```text
+Pinned by the existing behaviour tests the crafter extends with the extra argument only; a new row would repeat them
+```
+
+crafter
+
+##### Covers
+
+P4
+
+P5
+
+```text
+A forecast round writes back for one Portfolio
+```
+
+```text
+The Portfolio's connection is asked for exactly once and the write-back runs
+```
+
+```text
+No extra database read per Portfolio in a forecast round
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Adapters\/Background\/ForecastUpdaterTest\.cs
+
+Update\_ShouldAskForThePortfoliosConnectionOnce\_WhenTheRoundWritesBack
+
+```text
+the round asks twice for a Portfolio whose connection is never used (an extra read is a count of 2)
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+P5
+
+```text
+A second CSV Team is created without a premium licence while a CSV Team exists
+```
+
+```text
+Refused with 403; the connections and the Teams are each read exactly once
+```
+
+```text
+No extra database read per Team on the one-CSV-Team check
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamsControllerTest\.cs
+
+CreateTeam\_RefusedForASecondCsvTeam\_ReadsTheConnectionsAndTheTeamsOnceEach
+
+```text
+the check reads the Teams or the connections once per Team
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

@@ -438,8 +438,8 @@ namespace Lighthouse.Backend.Tests.API
             var jiraConnection = new WorkTrackingSystemConnection { Id = 2, WorkTrackingSystem = WorkTrackingSystems.Jira };
             connectionReaderMock.Setup(x => x.All()).Returns([csvConnection, jiraConnection]);
 
-            var csvTeam = new Team { Id = 1, Name = "CSV", StoredOn = csvConnection };
-            var jiraTeam = new Team { Id = 2, Name = "Jira", StoredOn = jiraConnection };
+            var csvTeam = new Team { Id = 1, Name = "CSV", StoredOn = csvConnection, WorkTrackingSystemConnectionId = csvConnection.Id };
+            var jiraTeam = new Team { Id = 2, Name = "Jira", StoredOn = jiraConnection, WorkTrackingSystemConnectionId = jiraConnection.Id };
             var newTeamSettings = new TeamSettingDto { Name = "New Team", ThroughputHistory = 30, WorkTrackingSystemConnectionId = 1 };
 
             var response = await CreateSubject([jiraTeam, csvTeam]).CreateTeam(newTeamSettings);
@@ -448,6 +448,29 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Assert.That((response.Result as ObjectResult)?.StatusCode, Is.EqualTo(403));
                 unitLifecycleMock.Verify(x => x.CreateTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>()), Times.Never);
+            }
+        }
+
+        [Test]
+        public async Task CreateTeam_RefusedForASecondCsvTeam_ReadsTheConnectionsAndTheTeamsOnceEach()
+        {
+            licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(false);
+
+            var csvConnection = new WorkTrackingSystemConnection { Id = 1, WorkTrackingSystem = WorkTrackingSystems.Csv };
+            var jiraConnection = new WorkTrackingSystemConnection { Id = 2, WorkTrackingSystem = WorkTrackingSystems.Jira };
+            connectionReaderMock.Setup(x => x.All()).Returns([csvConnection, jiraConnection]);
+
+            var csvTeam = new Team { Id = 1, Name = "CSV", StoredOn = csvConnection, WorkTrackingSystemConnectionId = csvConnection.Id };
+            var jiraTeam = new Team { Id = 2, Name = "Jira", StoredOn = jiraConnection, WorkTrackingSystemConnectionId = jiraConnection.Id };
+            var newTeamSettings = new TeamSettingDto { Name = "New Team", ThroughputHistory = 30, WorkTrackingSystemConnectionId = 1 };
+
+            var response = await CreateSubject([jiraTeam, csvTeam]).CreateTeam(newTeamSettings);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That((response.Result as ObjectResult)?.StatusCode, Is.EqualTo(403), "WHAT: the second CSV Team was not refused. WHY: the counts below only mean something on the refusal path. HOW: refuse it without a premium licence.");
+                connectionReaderMock.Verify(x => x.All(), Times.Once, "WHAT: the CSV check read the connections other than once. WHY: each extra read is a database read per create. HOW: read the connections once and compare ids.");
+                unitReaderMock.Verify(x => x.AllTeams(), Times.Once, "WHAT: the CSV check read the Teams other than once. WHY: each extra read loads every Team again. HOW: read the Teams once.");
             }
         }
 
