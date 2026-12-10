@@ -18,6 +18,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] WhatTheOtherContextsReach =
         [
             "WorkItems:IBlockedItemService",
+            "WorkItems:IManualFeatureOrder",
             "WorkItems:IRuleEvaluator`1",
             "WorkItems:IRuleFieldProvider`1",
             "WorkItems:IUnitRefresh",

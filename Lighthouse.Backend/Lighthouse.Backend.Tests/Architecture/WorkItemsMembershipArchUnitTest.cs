@@ -40,6 +40,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "FeatureBlocked", "FeatureUnblocked", "TeamDataRefreshed", "PortfolioFeaturesRefreshed",
             "DefaultSizeGuessValues", "IDefaultSizeGuessStore", "DefaultSizeGuessStore", "DefaultSizeGuessSeeder",
             "DefaultSizeGuess", "DefaultSizeGuessSettings", "DefaultSizeGuessConfiguration", "ITrackedWorkItemCount", "TrackedWorkItemCount",
+            "IManualFeatureOrder", "ManualFeatureOrder",
             "UnitUpdater", "IUnitRefresh", "IUnitRefreshSteps", "UnitRefreshEligibility", "RefreshEligibility", "SkipReason",
             "RefreshLoopWakeUp", "RefreshStartDelay", "IRefreshLoopWakeUp", "LevelFreshnessChangedWakeUpHandler",
         ];

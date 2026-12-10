@@ -20,6 +20,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         public static IReadOnlyDictionary<string, PatternDeclaration> PatternRoles { get; } = new Dictionary<string, PatternDeclaration>(StringComparer.Ordinal)
         {
             // Organisation set-up, as the other contexts' rules protect or forbid it: it must keep seeing a set-up type after it moves.
+            ["WorkItemsWritesTheManualFeatureOrderArchUnitTest.OrganisationSetupNamespace"] = PatternDeclaration.Context(Namespace, "the set-up code that must write no Feature row, among it the two Feature-order writers"),
             ["WorkItemsModuleBoundariesArchUnitTest.OrganisationSetUp"] = PatternDeclaration.Context(Namespace, "the organisation set-up services Work Items reaches only through listed edges"),
             ["WorkItemsModuleBoundariesArchUnitTest.AccessLicensingOrganisationSetUpAndTheUpdateQueue"] = PatternDeclaration.Composite("WorkItemsModuleBoundariesArchUnitTest.OrganisationSetUp", "built from the organisation set-up key; the other parts see no moving type"),
             ["RecurringBlackoutEventsSeamArchUnitTest.ServiceImplementationNamespace"] = PatternDeclaration.Context(Namespace, "the service implementations the recurring-rule entity must not depend on, among them the blackout period service"),
@@ -88,6 +89,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ["RecurringBlackoutEventsSeamArchUnitTest.ServiceImplementationNamespace"] = "the recurring-rule entity must not depend on set-up's module; the implementations still loose are named by full name",
             ["TrackerIntegrationApplicationLayoutArchUnitTest.AnImplementationNamespace"] = "the board port must not name set-up's module; the implementations still loose are named by full name",
             ["RefinementModuleArchUnitTest.WeeklyRecurrenceAndItsNestedTypesPattern"] = "the weekly recurrence lives in set-up's Domain only",
+            ["WorkItemsWritesTheManualFeatureOrderArchUnitTest.OrganisationSetupNamespace"] = "the rule reads the set-up module only; it was written after the move and names no loose Services place",
         };
 
         /// <summary>

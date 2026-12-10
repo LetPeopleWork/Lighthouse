@@ -53,22 +53,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             ],
         };
 
-        // Feature ranking writes its ranks in one transaction. The list only shrinks.
+        // Set-up's Application reaches no database type and no layer below it. The list only shrinks.
         private static readonly string[] EdgesOfTheApplicationBelowItOrIntoDownstreamContexts =
         [
-            "Lighthouse.Backend.Modules.OrganisationSetup.Application.FeatureRankingService -> Lighthouse.Backend.Data.LighthouseAppContext",
-            "Lighthouse.Backend.Modules.OrganisationSetup.Application.FeatureRankingService -> Microsoft.EntityFrameworkCore.DbContext",
-            "Lighthouse.Backend.Modules.OrganisationSetup.Application.FeatureRankingService -> Microsoft.EntityFrameworkCore.DbSet`1",
-            "Lighthouse.Backend.Modules.OrganisationSetup.Application.FeatureRankingService -> Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions",
-            "Lighthouse.Backend.Modules.OrganisationSetup.Application.FeatureRankingService -> Microsoft.EntityFrameworkCore.ExecutionStrategyExtensions",
-            "Lighthouse.Backend.Modules.OrganisationSetup.Application.FeatureRankingService -> Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade",
-            "Lighthouse.Backend.Modules.OrganisationSetup.Application.FeatureRankingService -> Microsoft.EntityFrameworkCore.Query.UpdateSettersBuilder`1",
-            "Lighthouse.Backend.Modules.OrganisationSetup.Application.FeatureRankingService -> Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction",
-            "Lighthouse.Backend.Modules.OrganisationSetup.Application.FeatureRankingService -> Microsoft.EntityFrameworkCore.Storage.IExecutionStrategy",
-            "Lighthouse.Backend.Modules.OrganisationSetup.Application.FeatureRankSeeder -> Lighthouse.Backend.Data.LighthouseAppContext",
-            "Lighthouse.Backend.Modules.OrganisationSetup.Application.FeatureRankSeeder -> Microsoft.EntityFrameworkCore.DbContext",
-            "Lighthouse.Backend.Modules.OrganisationSetup.Application.FeatureRankSeeder -> Microsoft.EntityFrameworkCore.DbSet`1",
-            "Lighthouse.Backend.Modules.OrganisationSetup.Application.FeatureRankSeeder -> Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions",
         ];
 
         // Tracker integration reaches set-up's Contracts by right, so no edge into set-up's other code is allowed. The list only shrinks.
@@ -85,9 +72,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         private static IEnumerable<string> Layers => TypesByLayer.Keys;
-
-        private static IEnumerable<TestCaseData> EveryListedEntry()
-            => Enum.GetValues<ListedRule>().SelectMany(rule => ListOf(rule).Select(entry => new TestCaseData(rule, entry).SetArgDisplayNames(rule.ToString(), entry)));
 
         [OneTimeTearDown]
         public void DisposeModule()
@@ -121,14 +105,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             var verdict = TheRule(rule, ListOf(rule));
 
             ThenTheRuleHolds(verdict.Check, rule.ToString());
-        }
-
-        [TestCaseSource(nameof(EveryListedEntry))]
-        public void AnEntryDeletedFromAListedRule_FailsTheRuleAndIsNamed(ListedRule rule, string entry)
-        {
-            var verdict = TheRule(rule, [.. ListOf(rule).Where(listed => listed != entry)]);
-
-            ThenTheRuleFailsNaming(verdict.Check, entry, $"the compiled edge {entry} once it is taken off {rule}");
         }
 
         [TestCase(ListedRule.ApplicationBelowItOrIntoDownstreamContexts)]

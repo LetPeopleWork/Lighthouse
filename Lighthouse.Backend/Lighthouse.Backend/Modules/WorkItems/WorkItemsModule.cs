@@ -25,6 +25,7 @@ namespace Lighthouse.Backend.Modules.WorkItems
             serviceCollection.AddScoped<ITeamDataService, TeamDataService>();
             serviceCollection.AddScoped<ITrackedWorkItemCount, TrackedWorkItemCount>();
             serviceCollection.AddScoped<IWorkItemService, WorkItemService>();
+            serviceCollection.AddScoped<IManualFeatureOrder, ManualFeatureOrder>();
             serviceCollection.AddScoped<IRefreshLogStore, RefreshLogStore>();
             serviceCollection.AddScoped<IRefreshLogService, RefreshLogService>();
             serviceCollection.AddScoped<IRuleEvaluator<WorkItem>, RuleEvaluator<WorkItem>>();

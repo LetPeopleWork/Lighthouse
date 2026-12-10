@@ -1,15 +1,27 @@
+using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application;
+using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
 using Lighthouse.Backend.Services.Implementation;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Tests.TestHelpers;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
 {
-    public class FeatureRankSeederTest : IntegrationTestBase
+    public class FeatureRankSeederTest
     {
         private static readonly string[] TheTrackersSequence = ["Top of the tracker", "Middle of the tracker", "Bottom of the tracker"];
+
+        private ServicePortHarness harness = null!;
+
+        [SetUp]
+        public void CreateTheDatabase() => harness = new ServicePortHarness();
+
+        [TearDown]
+        public void DisposeTheDatabase() => harness.Dispose();
 
         [Test]
         public async Task SeedMissingRanks_WhenThisInstanceAlreadyOwnsTheOrder_StillPlacesInTheOrderTheTrackerGave()
@@ -18,34 +30,40 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
             // them over comes out exactly reversed rather than accidentally right.
             await GivenFeaturesAddedBackToFront();
 
-            var subject = CreateSubjectWhereThisInstanceOwnsTheOrder();
+            using var scope = harness.NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var subject = CreateSubjectWhereThisInstanceOwnsTheOrder(context);
 
             await subject.SeedMissingRanks();
 
-            var placed = DatabaseContext.Features
+            var placed = await context.Features
+                .AsNoTracking()
                 .OrderBy(feature => feature.ManualRank)
                 .Select(feature => feature.Name)
-                .ToList();
+                .ToListAsync();
 
             Assert.That(placed, Is.EqualTo(TheTrackersSequence).AsCollection);
         }
 
         private async Task GivenFeaturesAddedBackToFront()
         {
-            DatabaseContext.Features.AddRange(
+            using var scope = harness.NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+
+            context.Features.AddRange(
                 new Feature { ReferenceId = "F3", Name = "Bottom of the tracker", Order = "30" },
                 new Feature { ReferenceId = "F2", Name = "Middle of the tracker", Order = "20" },
                 new Feature { ReferenceId = "F1", Name = "Top of the tracker", Order = "10" });
 
-            await DatabaseContext.SaveChangesAsync();
+            await context.SaveChangesAsync();
         }
 
-        private FeatureRankSeeder CreateSubjectWhereThisInstanceOwnsTheOrder()
+        private static FeatureRankSeeder CreateSubjectWhereThisInstanceOwnsTheOrder(LighthouseAppContext context)
         {
             var policyProvider = new Mock<IFeatureOrderingPolicyProvider>();
             policyProvider.Setup(provider => provider.GetPolicy()).Returns(FeatureOrderingPolicy.ManualOrder);
 
-            return new FeatureRankSeeder(DatabaseContext, new FeatureOrdering(policyProvider.Object));
+            return new FeatureRankSeeder(new ManualFeatureOrder(context), new FeatureOrdering(policyProvider.Object));
         }
     }
 }

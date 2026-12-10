@@ -190,7 +190,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Owned("FeatureComparer", "OrganisationSetup", Shared, KernelBlocker.Shared),
             CatalogueRow.Owned("FeatureDependencyReference", "WorkItems", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.InfraReached),
             CatalogueRow.Owned("FeatureMoveVerdict", "Access", Reached, KernelBlocker.ReachedFromOutsideItsModule),
-            CatalogueRow.Owned("FeatureOrderKey", "OrganisationSetup", Reached, KernelBlocker.ReachedFromOutsideItsModule),
+            CatalogueRow.Owned("FeatureOrderKey", "OrganisationSetup", Shared, KernelBlocker.Shared),
             CatalogueRow.Owned("FeatureOrderingPolicy", "OrganisationSetup", Wire, KernelBlocker.Wire),
             CatalogueRow.Owned("FeatureStateTransition", "WorkItems", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.Shared, KernelBlocker.InfraReached),
             CatalogueRow.Owned("FeatureWork", "WorkItems", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.InfraReached),
