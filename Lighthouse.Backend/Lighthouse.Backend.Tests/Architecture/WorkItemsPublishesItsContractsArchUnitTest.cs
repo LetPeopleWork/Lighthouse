@@ -17,6 +17,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] WhatTheOtherContextsReach =
         [
+            "WorkItems:IBackdatedBlockedSpells",
             "WorkItems:IBlockedItemService",
             "WorkItems:IManualFeatureOrder",
             "WorkItems:IRuleEvaluator`1",

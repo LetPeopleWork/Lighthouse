@@ -5,6 +5,7 @@ using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence;
 using Lighthouse.Backend.Modules.FlowMetrics.Application.Policies;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+using Lighthouse.Backend.Modules.WorkItems.Application;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Services.Implementation.Repositories;
@@ -75,8 +76,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
                 unitReaderMock.Object,
                 connectionReaderMock.Object,
                 blockedItemServiceMock.Object,
-                transitionRepo,
-                featureTransitionRepo,
+                new BackdatedBlockedSpells(transitionRepo, featureTransitionRepo),
                 snapshotRepo,
                 new FakeLighthouseClock(FixedInstant),
                 Mock.Of<ILogger<DemoBlockedHistoryBackfillHandler>>());

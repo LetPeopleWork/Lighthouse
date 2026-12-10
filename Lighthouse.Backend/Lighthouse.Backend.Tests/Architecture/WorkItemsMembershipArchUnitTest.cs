@@ -41,6 +41,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "DefaultSizeGuessValues", "IDefaultSizeGuessStore", "DefaultSizeGuessStore", "DefaultSizeGuessSeeder",
             "DefaultSizeGuess", "DefaultSizeGuessSettings", "DefaultSizeGuessConfiguration", "ITrackedWorkItemCount", "TrackedWorkItemCount",
             "IManualFeatureOrder", "ManualFeatureOrder",
+            "IBackdatedBlockedSpells", "BackdatedBlockedSpells",
             "UnitUpdater", "IUnitRefresh", "IUnitRefreshSteps", "UnitRefreshEligibility", "RefreshEligibility", "SkipReason",
             "RefreshLoopWakeUp", "RefreshStartDelay", "IRefreshLoopWakeUp", "LevelFreshnessChangedWakeUpHandler",
         ];

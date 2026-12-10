@@ -33,21 +33,19 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
         private readonly IUnitReader unitReader;
         private readonly IConnectionReader connections;
         private readonly IBlockedItemService blockedItemService;
-        private readonly IWorkItemBlockedTransitionRepository transitionRepository;
-        private readonly IFeatureBlockedTransitionRepository featureTransitionRepository;
+        private readonly IBackdatedBlockedSpells backdatedBlockedSpells;
         private readonly IBlockedCountSnapshotRepository snapshotRepository;
         private readonly ILighthouseClock clock;
         private readonly ILogger<DemoBlockedHistoryBackfillHandler> logger;
 
-#pragma warning disable S107 // This demo backfill genuinely needs both metrics services, both owner repos, the connection repo (demo gate), the blocked-item service and all three keyspace repos (team transitions, feature transitions and snapshots); grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale (same rationale as BlockedCountSnapshotRecordingHandler + TeamMetricsController).
+#pragma warning disable S107 // This demo backfill genuinely needs both metrics services, both owner repos, the connection repo (demo gate), the blocked-item service, the backdating port and the snapshot repo; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale (same rationale as BlockedCountSnapshotRecordingHandler + TeamMetricsController).
         public DemoBlockedHistoryBackfillHandler(
             ITeamMetricsService teamMetricsService,
             IPortfolioMetricsService portfolioMetricsService,
             IUnitReader unitReader,
             IConnectionReader connections,
             IBlockedItemService blockedItemService,
-            IWorkItemBlockedTransitionRepository transitionRepository,
-            IFeatureBlockedTransitionRepository featureTransitionRepository,
+            IBackdatedBlockedSpells backdatedBlockedSpells,
             IBlockedCountSnapshotRepository snapshotRepository,
             ILighthouseClock clock,
             ILogger<DemoBlockedHistoryBackfillHandler> logger)
@@ -58,8 +56,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             this.unitReader = unitReader;
             this.connections = connections;
             this.blockedItemService = blockedItemService;
-            this.transitionRepository = transitionRepository;
-            this.featureTransitionRepository = featureTransitionRepository;
+            this.backdatedBlockedSpells = backdatedBlockedSpells;
             this.snapshotRepository = snapshotRepository;
             this.clock = clock;
             this.logger = logger;
@@ -122,19 +119,14 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             var entered = SpreadEnteredDates(blockedItems, today);
 
             // Blocked spells for the portfolio path live in the dedicated FeatureBlockedTransition
-            // keyspace (ADR-102/103, US-05). Its idempotency keys off feature-spell presence, NOT the
-            // snapshot guard below: after slice 01 a demo portfolio already has backdated snapshots but
-            // no feature spells, so a snapshot-gated write would short-circuit and synthesize nothing on
-            // exactly the instances this backfill targets. UpsertBackdatedFeatureSpell is idempotent per
-            // (portfolio, feature), so a second refresh adds no spell.
+            // keyspace. Their idempotency keys off feature-spell presence, NOT the snapshot guard
+            // below: a demo portfolio can already have backdated snapshots but no feature spells, so a
+            // snapshot-gated write would short-circuit and synthesize nothing on exactly the instances
+            // this backfill targets. Backdating is idempotent per (portfolio, feature), so a second
+            // refresh adds no spell.
             if (ownerType == OwnerType.Portfolio)
             {
-                foreach (var (featureId, enteredAt) in entered)
-                {
-                    UpsertBackdatedFeatureSpell(ownerId, featureId, enteredAt);
-                }
-
-                await featureTransitionRepository.Save();
+                await backdatedBlockedSpells.RecordForPortfolio(ownerId, entered.Select(e => (FeatureId: e.WorkItemId, e.EnteredAt)).ToList());
             }
 
             // Idempotency: a backdated snapshot means this demo owner's snapshot history was already
@@ -159,12 +151,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             // portfolio path's feature spells were written above into FeatureBlockedTransition.
             if (ownerType == OwnerType.Team)
             {
-                foreach (var (workItemId, enteredAt) in entered)
-                {
-                    UpsertBackdatedTransition(workItemId, enteredAt);
-                }
-
-                await transitionRepository.Save();
+                await backdatedBlockedSpells.RecordForTeam(entered);
             }
 
             var earliest = entered.Min(e => e.EnteredAt).Date;
@@ -200,43 +187,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                     return (item.WorkItemId, EnteredAt: enteredAt);
                 })
                 .ToList();
-        }
-
-        private void UpsertBackdatedTransition(int workItemId, DateTime enteredAt)
-        {
-            var existingOpen = transitionRepository.GetOpenSpell(workItemId);
-
-            if (existingOpen != null)
-            {
-                existingOpen.EnteredAt = enteredAt;
-                return;
-            }
-
-            transitionRepository.Add(new WorkItemBlockedTransition
-            {
-                WorkItemId = workItemId,
-                EnteredAt = enteredAt,
-                LeftAt = null,
-            });
-        }
-
-        private void UpsertBackdatedFeatureSpell(int portfolioId, int featureId, DateTime enteredAt)
-        {
-            var existingOpen = featureTransitionRepository.GetOpenSpell(portfolioId, featureId);
-
-            if (existingOpen != null)
-            {
-                existingOpen.EnteredAt = enteredAt;
-                return;
-            }
-
-            featureTransitionRepository.Add(new FeatureBlockedTransition
-            {
-                FeatureId = featureId,
-                PortfolioId = portfolioId,
-                EnteredAt = enteredAt,
-                LeftAt = null,
-            });
         }
 
         private void UpsertSnapshot(int ownerId, OwnerType ownerType, DateOnly recordedAt, int blockedCount)

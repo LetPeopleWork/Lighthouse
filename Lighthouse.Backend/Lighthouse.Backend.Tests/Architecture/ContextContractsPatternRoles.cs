@@ -71,6 +71,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ["ModuleRules.FlowMetricsModule"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
             ["ModuleRules.ForecastingModule"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
             ["ModuleRules.LicensingModule"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
+            ["WorkItemsWritesBlockedSpellsAndFeatureWorkArchUnitTest.FlowMetricsNamespace"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
             ["WorkItemsWritesTheManualFeatureOrderArchUnitTest.OrganisationSetupNamespace"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
             ["OrganisationSetupMembershipArchUnitTest.TheModuleNamespace"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
             ["OrganisationSetupMembershipArchUnitTest.TheParentNamespace"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),

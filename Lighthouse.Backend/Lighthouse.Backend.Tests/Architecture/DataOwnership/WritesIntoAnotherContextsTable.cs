@@ -7,8 +7,6 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
     public static class WritesIntoAnotherContextsTable
     {
         public static IEnumerable<string> CrossContextWriters => [
-            "Lighthouse.Backend.Modules.FlowMetrics.Application.Policies.DemoBlockedHistoryBackfillHandler -> FeatureBlockedTransition",
-            "Lighthouse.Backend.Modules.FlowMetrics.Application.Policies.DemoBlockedHistoryBackfillHandler -> WorkItemBlockedTransition",
             "Lighthouse.Backend.Modules.FlowMetrics.Application.PortfolioMetricsService -> Feature",
             "Lighthouse.Backend.Modules.FlowMetrics.Application.TeamMetricsService -> Feature",
             "Lighthouse.Backend.Modules.FlowMetrics.Application.TeamMetricsService -> WorkItem",
@@ -30,7 +28,6 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             "Lighthouse.Backend.Modules.TrackerIntegration.Domain.ParentSourceSelector -> WorkItem",
             "Lighthouse.Backend.Modules.WorkItems.Application.WorkItemService -> Portfolio",
             "Lighthouse.Backend.Modules.WorkItems.Application.WorkItemService -> Team",
-            "Lighthouse.Backend.Services.Implementation.Repositories.TeamRepository -> FeatureWork",
         ];
 
         public static IEnumerable<string> PlatformWritesByDesign => [
