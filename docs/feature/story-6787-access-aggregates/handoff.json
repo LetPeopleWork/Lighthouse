@@ -215,7 +215,8 @@
 "B": 3,
 "C": 3,
 "D": 7,
-"F": 352,
+"E": 10,
+"F": 372,
 "K": 6,
 "L": 10,
 "P": 4,
@@ -1597,6 +1598,90 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F354",
+"promises": [
+"P1"
+],
+"text": "F353"
+},
+{
+"id": "E2",
+"lacuna": "F356",
+"promises": [
+"P1"
+],
+"text": "F355"
+},
+{
+"id": "E3",
+"lacuna": "F358",
+"promises": [
+"P2"
+],
+"text": "F357"
+},
+{
+"id": "E4",
+"lacuna": "F360",
+"promises": [
+"P2"
+],
+"text": "F359"
+},
+{
+"id": "E5",
+"lacuna": "F362",
+"promises": [
+"P2"
+],
+"text": "F361"
+},
+{
+"id": "E6",
+"lacuna": "F364",
+"promises": [
+"P3"
+],
+"text": "F363"
+},
+{
+"id": "E7",
+"lacuna": "F366",
+"promises": [
+"P3"
+],
+"text": "F365"
+},
+{
+"id": "E8",
+"lacuna": "F368",
+"promises": [
+"P4"
+],
+"text": "F367"
+},
+{
+"id": "E9",
+"lacuna": "F370",
+"promises": [
+"P4"
+],
+"text": "F369"
+},
+{
+"id": "E10",
+"lacuna": "F372",
+"promises": [
+"P4"
+],
+"text": "F371"
+}
+]
+},
 "facts": {
 "F1": "Story 6787 S08-F6: the Access rules get a home of their own (role in scope, the last System Admin, the first System Admin, duplicate group rules, and what a user's or a key's rows allow), and removing a user asks the last-System-Admin rule too",
 "F10": "Splitting the RBAC administration service: its interface stays pinned member by member.",
@@ -1879,8 +1964,28 @@
 "F350": "Only Models and the base library, today and after.",
 "F351": "The rule can be tested alone, with no database.",
 "F352": "A type used only in a catch clause or a named attribute argument is not seen.",
+"F353": "Adding or changing a Team member, Portfolio member, group rule or API key entry with a role that does not fit the scope is refused with the same status and text as today (400 'Role is invalid for team scope.', 400 'Role is invalid for the provided scope.'), and fitting roles are accepted, on every one of the four paths.",
+"F354": "The oracle may check one path or one scope; a user sees all four paths and every role/scope pair, so a path that kept a stale copy of the rule or changed a text would be unseen.",
+"F355": "Viewer on all units is still refused for an API key entry and for a member, and an API key entry for System Admin with a unit number is still accepted and stored exactly as sent.",
+"F356": "These two kept oddities are easy to 'fix' by accident in a unification; an oracle on the common rule misses them, and the stored value as read back by a user is a separate observation.",
+"F357": "Removing the last stored System Admin by removing the user is refused with 400 'Cannot remove the last System Admin.', same as removing the role already is, while the access page still shows 'Failed to remove user.'; removing a System Admin when another remains still works.",
+"F358": "The oracle may test the policy alone; a user sees the HTTP response and the access page text end to end, and the stored data after the refusal.",
+"F359": "A person holding two System Admin rows can be demoted and gets a success answer, not a 500, and afterwards no System Admin rows remain for them as asked, while the last-System-Admin guard still holds for the final one.",
 "F36": "No property-based test: role in scope and the key entry are closed finite tables, enumerated exhaustively; the counts are covered at their boundary of 0, 1 and 2.",
+"F360": "A unit-level policy test does not show the real request outcome or the resulting stored rows for a person with duplicate rows.",
+"F361": "The first-System-Admin claim rule and the duplicate group rule give the same outcomes and texts as before: the first claim succeeds only when allowed, a later claim is refused, and a duplicate group rule is refused with its existing text.",
+"F362": "The oracle sees the three policy types in isolation; the user sees the claim and group-creation responses, including exact texts, through the real routes.",
+"F363": "For a user and for an API key, giving or taking System Admin, setting the one role on a unit, and leaving a unit each leave the rows a user would expect (one role per unit, no duplicate rows, other units untouched), and an unnamed API key is refused.",
+"F364": "Tests of the two types alone do not show that the stored rows and API responses a user sees after those operations are unchanged.",
+"F365": "An API key with no rows still carries its owner's full access, and a limited key never ends up with no rows (leaving its last unit does not silently turn it into a full-access key).",
+"F366": "The dangerous edge, an emptied limited key becoming full access, is a security effect seen only by using the key after the change, not by the row logic alone.",
+"F367": "Apart from the two stated differences, routes, statuses, texts, tables and columns are the same as before: no schema change, no migration, and the existing RBAC tests are unmodified and still pass.",
+"F368": "The oracle covers selected cases; schema/migration absence and unmodified tests are repository facts that sampled behaviour cannot show, so completeness stays partly unobserved.",
+"F369": "No rule or list is loosened: every request refused before is still refused, and no listing shows more rows or grants more access than before.",
 "F37": "Existing RBAC tests stay unmodified in every slice. Every route, status, message, table and column stays, with two visible differences only: removing the user who is the last stored System Admin is refused with 400, and a person with two System Admin rows can be demoted.",
+"F370": "Absence of loosening is a universal claim; finitely sampled refusals cannot show that no case now slips through, so counterexample hunting by the user is needed.",
+"F371": "Rows that already break a rule (e.g. a role not fitting its scope) still load, still appear in lists, grant nothing, and can still be removed.",
+"F372": "Existing bad data is not created by normal routes; an oracle needs seeded legacy rows, and a user only sees it in lists, access results and removal on a real database.",
 "F38": "Reading access (EffectiveAccess) and listing rows stay on the raw rows and are not edited. Rows that already break a rule still load, list, grant nothing and can be removed; RoleInScope is built only when something is written.",
 "F39": "No rule or list is loosened. The one list that grows is AccessDomain in Architecture/AccessAndLicensingMembership.cs, by exactly the types the slice creates; it is compared with the compiled code both ways, so each slice edits it in its craft. No HostUsersStillToMove entry changes: no touched test starts a host.",
 "F4": "A System Admin cannot remove the last stored System Admin by removing the user: it is refused with 400 \"Cannot remove the last System Admin.\", as removing the role already is, and the access page keeps its text \"Failed to remove user.\". A person with two System Admin rows can be demoted instead of getting a 500. The last-System-Admin rule, the first-System-Admin claim rule and the duplicate group rule each live in one small type without a database (LastSystemAdminPolicy, BootstrapPolicy, GroupRuleUniquenessPolicy), tested alone, with the same texts as today.",

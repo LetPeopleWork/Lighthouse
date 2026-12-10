@@ -488,6 +488,190 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Adding or changing a Team member, Portfolio member, group rule or API key entry with a role that does not fit the scope is refused with the same status and text as today (400 &#x27;Role is invalid for team scope.&#x27;, 400 &#x27;Role is invalid for the provided scope.&#x27;), and fitting roles are accepted, on every one of the four paths.
+</code></pre>
+
+<pre><code>The oracle may check one path or one scope; a user sees all four paths and every role/scope pair, so a path that kept a stale copy of the rule or changed a text would be unseen.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Viewer on all units is still refused for an API key entry and for a member, and an API key entry for System Admin with a unit number is still accepted and stored exactly as sent.
+</code></pre>
+
+<pre><code>These two kept oddities are easy to &#x27;fix&#x27; by accident in a unification; an oracle on the common rule misses them, and the stored value as read back by a user is a separate observation.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Removing the last stored System Admin by removing the user is refused with 400 &#x27;Cannot remove the last System Admin.&#x27;, same as removing the role already is, while the access page still shows &#x27;Failed to remove user.&#x27;; removing a System Admin when another remains still works.
+</code></pre>
+
+<pre><code>The oracle may test the policy alone; a user sees the HTTP response and the access page text end to end, and the stored data after the refusal.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>A person holding two System Admin rows can be demoted and gets a success answer, not a 500, and afterwards no System Admin rows remain for them as asked, while the last-System-Admin guard still holds for the final one.
+</code></pre>
+
+<pre><code>A unit-level policy test does not show the real request outcome or the resulting stored rows for a person with duplicate rows.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>The first-System-Admin claim rule and the duplicate group rule give the same outcomes and texts as before: the first claim succeeds only when allowed, a later claim is refused, and a duplicate group rule is refused with its existing text.
+</code></pre>
+
+<pre><code>The oracle sees the three policy types in isolation; the user sees the claim and group-creation responses, including exact texts, through the real routes.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>For a user and for an API key, giving or taking System Admin, setting the one role on a unit, and leaving a unit each leave the rows a user would expect (one role per unit, no duplicate rows, other units untouched), and an unnamed API key is refused.
+</code></pre>
+
+<pre><code>Tests of the two types alone do not show that the stored rows and API responses a user sees after those operations are unchanged.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>An API key with no rows still carries its owner&#x27;s full access, and a limited key never ends up with no rows (leaving its last unit does not silently turn it into a full-access key).
+</code></pre>
+
+<pre><code>The dangerous edge, an emptied limited key becoming full access, is a security effect seen only by using the key after the change, not by the row logic alone.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>Apart from the two stated differences, routes, statuses, texts, tables and columns are the same as before: no schema change, no migration, and the existing RBAC tests are unmodified and still pass.
+</code></pre>
+
+<pre><code>The oracle covers selected cases; schema/migration absence and unmodified tests are repository facts that sampled behaviour cannot show, so completeness stays partly unobserved.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E9</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>No rule or list is loosened: every request refused before is still refused, and no listing shows more rows or grants more access than before.
+</code></pre>
+
+<pre><code>Absence of loosening is a universal claim; finitely sampled refusals cannot show that no case now slips through, so counterexample hunting by the user is needed.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E10</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>Rows that already break a rule (e.g. a role not fitting its scope) still load, still appear in lists, grant nothing, and can still be removed.
+</code></pre>
+
+<pre><code>Existing bad data is not created by normal routes; an oracle needs seeded legacy rows, and a user only sees it in lists, access results and removal on a real database.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>
