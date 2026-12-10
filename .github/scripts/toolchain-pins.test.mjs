@@ -173,7 +173,7 @@ test('every pipeline step that installs the .NET SDK installs an 11 SDK', async 
 	assert.deepEqual(
 		stale,
 		[],
-		`a pipeline that installs another SDK cannot build net11.0; set these to 11.0.100:\n${describePins(stale)}`,
+		`a pipeline that installs another SDK cannot build net11.0; set these to 11.0.101:\n${describePins(stale)}`,
 	);
 });
 

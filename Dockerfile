@@ -12,7 +12,7 @@ COPY ["Lighthouse.Backend/Lighthouse.Backend/certs/LighthouseCert.pfx", "/app/ce
 
 # The exact SDK the CI pipelines install. Each SDK adds its own version of a build package that the
 # NuGet lockfile records, so a newer SDK than the one that wrote the lockfile fails the restore.
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0.100 AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0.101 AS build
 ARG BUILD_CONFIGURATION=Release
 ARG VERSION=0.0.1
 WORKDIR /src
