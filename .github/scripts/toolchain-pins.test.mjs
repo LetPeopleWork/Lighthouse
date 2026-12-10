@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
@@ -174,6 +174,17 @@ test('every pipeline step that installs the .NET SDK installs an 11 SDK', async 
 		stale,
 		[],
 		`a pipeline that installs another SDK cannot build net11.0; set these to 11.0.100:\n${describePins(stale)}`,
+	);
+});
+
+test('the image build uses the exact SDK the pipelines install', async () => {
+	const dockerfile = await readFile(join(REPO_ROOT, 'Dockerfile'), 'utf8');
+	const image = /^FROM\s.*mcr\.microsoft\.com\/dotnet\/sdk:(\S+)/m.exec(dockerfile)?.[1];
+	const pins = await sdkPins(REPO_ROOT);
+	assert.deepEqual(
+		[...new Set([image, ...pins.map((p) => p.version)])],
+		[image],
+		`no pull request builds the image, and the NuGet lockfile fits one SDK only: move every SDK pin and the lockfile together.\nDockerfile sdk:${image}\n${describePins(pins)}`,
 	);
 });
 
