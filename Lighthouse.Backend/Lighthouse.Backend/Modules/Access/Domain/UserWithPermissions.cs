@@ -10,8 +10,8 @@ namespace Lighthouse.Backend.Modules.Access.Domain
     public sealed class UserWithPermissions(int userId, IReadOnlyCollection<UserPermission> rows)
     {
         // A System Admin row with a unit number counts as held, although it grants nothing.
-        private IReadOnlyList<UserPermission> SystemAdminRows =>
-            [.. rows.Where(row => row is { ScopeType: PermissionScopeType.System, Role: UserRole.SystemAdmin })];
+        private IEnumerable<UserPermission> SystemAdminRows =>
+            rows.Where(row => row is { ScopeType: PermissionScopeType.System, Role: UserRole.SystemAdmin });
 
         public PermissionRowChange GiveSystemAdmin(DateTime grantedAt)
         {
@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.Modules.Access.Domain
 
         public PermissionRowChange TakeSystemAdmin()
         {
-            return new PermissionRowChange([], SystemAdminRows);
+            return new PermissionRowChange([], [.. SystemAdminRows]);
         }
 
         public PermissionRowChange SetRoleOn(UnitId unit, UserRole role, DateTime grantedAt)
