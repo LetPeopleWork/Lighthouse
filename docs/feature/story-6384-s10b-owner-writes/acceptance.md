@@ -726,6 +726,202 @@ the check reads the Teams or the connections once per Team
 ###### Obligations
 
 
+##### Covers
+
+P4
+
+P5
+
+```text
+Ask for the filter rule schema of a Team whose connection has the additional fields Sprint and Priority, handing the connection in
+```
+
+```text
+The schema lists both additional fields under their names
+```
+
+```text
+The rule editor offers the fields of the connection handed in, as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastFilterRuleServiceIntegrationTest\.cs
+
+GetSchema\_IncludesAdditionalFieldsFromTeamConnection
+
+```text
+The fields of the connection are left out or read from another connection; write-back mappings are not observed by this test
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+P5
+
+```text
+Ask for the stored filter rules of a Team that has no connection, though a rule names an additional field
+```
+
+```text
+The rule stays as stored
+```
+
+```text
+A unit without a connection shows its rules as stored
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastFilterRuleServiceIntegrationTest\.cs
+
+GetStoredRuleSetJsonForEditing\_TeamWithoutAConnection\_ReturnsTheStoredRulesUntouched
+
+```text
+The rule is dropped as if the connection had no such field
+```
+
+###### Obligations
+
+
+### S5
+
+##### Covers
+
+P6
+
+```text
+Someone opens a Feature's child items; one item belongs to a Team that inherits its estimation field (value 5, unit Story Points) from the connection
+```
+
+```text
+That item shows the estimate 5 in Story Points
+```
+
+```text
+The child item list shows the estimate the Team's own metrics show
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/FeatureChildItemsShowTheInheritedEstimateTest\.cs
+
+ShowTheConnectionsEstimateOnAnItemOfATeamThatInheritsIt
+
+```text
+The item still shows no estimate, or an estimate in another field or unit
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Someone opens a Feature's child items; one item belongs to a Team with its own estimation field (value 8, unit Hours) while the connection offers another field
+```
+
+```text
+That item shows 8 in Hours, never the connection's 5 in Story Points
+```
+
+```text
+A Team's own estimation choice still decides what its items show
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/FeatureChildItemsShowTheInheritedEstimateTest\.cs
+
+ShowTheTeamsOwnEstimateOnAnItemOfATeamWithItsOwnField
+
+```text
+The connection's default wins over the Team's own field
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Someone opens a Feature's child items; one item belongs to a Team that chose no estimation field, though the item holds values in both fields
+```
+
+```text
+That item shows no estimate
+```
+
+```text
+A Team without an estimation field shows no estimate on its items
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/FeatureChildItemsShowTheInheritedEstimateTest\.cs
+
+ShowNoEstimateOnAnItemOfATeamWithNoEstimationField
+
+```text
+An estimate is invented from the connection's default
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Someone opens the child items of a Feature with one item of an inheriting Team, then of a Feature with six items of the same Team, counting statements that read the connection table
+```
+
+```text
+Both openings read the connection the same number of times, at least once
+```
+
+```text
+A Feature with many items opens with as many connection reads as one with a single item
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/FeatureChildItemsShowTheInheritedEstimateTest\.cs
+
+ReadTheConnectionOnceForSixItemsOfOneTeamAsForOne
+
+```text
+The Team is found inside the loop over items, or the connection is never read
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

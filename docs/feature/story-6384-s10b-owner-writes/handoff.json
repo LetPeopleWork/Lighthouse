@@ -365,6 +365,100 @@
 "expected": "F292",
 "stimulus": "F291",
 "user_result": "F293"
+},
+{
+"covers": [
+"P4",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F62"
+],
+"still_passes_if": "F317",
+"test": "GetSchema_IncludesAdditionalFieldsFromTeamConnection",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastFilterRuleServiceIntegrationTest.cs"
+},
+"expected": "F315",
+"stimulus": "F314",
+"user_result": "F316"
+},
+{
+"covers": [
+"P4",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F63"
+],
+"still_passes_if": "F321",
+"test": "GetStoredRuleSetJsonForEditing_TeamWithoutAConnection_ReturnsTheStoredRulesUntouched",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastFilterRuleServiceIntegrationTest.cs"
+},
+"expected": "F319",
+"stimulus": "F318",
+"user_result": "F320"
+}
+],
+"S5": [
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F301",
+"test": "ShowTheConnectionsEstimateOnAnItemOfATeamThatInheritsIt",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/FeatureChildItemsShowTheInheritedEstimateTest.cs"
+},
+"expected": "F299",
+"stimulus": "F298",
+"user_result": "F300"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F305",
+"test": "ShowTheTeamsOwnEstimateOnAnItemOfATeamWithItsOwnField",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/FeatureChildItemsShowTheInheritedEstimateTest.cs"
+},
+"expected": "F303",
+"stimulus": "F302",
+"user_result": "F304"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F309",
+"test": "ShowNoEstimateOnAnItemOfATeamWithNoEstimationField",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/FeatureChildItemsShowTheInheritedEstimateTest.cs"
+},
+"expected": "F307",
+"stimulus": "F306",
+"user_result": "F308"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F313",
+"test": "ReadTheConnectionOnceForSixItemsOfOneTeamAsForOne",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/FeatureChildItemsShowTheInheritedEstimateTest.cs"
+},
+"expected": "F311",
+"stimulus": "F310",
+"user_result": "F322"
 }
 ]
 },
@@ -373,7 +467,7 @@
 "C": 1,
 "D": 4,
 "E": 7,
-"F": 297,
+"F": 322,
 "K": 10,
 "L": 4,
 "P": 6,
@@ -6690,10 +6784,34 @@
 "F295": "The Portfolio's connection is asked for exactly once, and the write-back receives, once, that very connection",
 "F296": "No extra database read per Portfolio in a forecast round, and the write-back stages from the connection that was read",
 "F297": "the round hands the write-back a copy or another connection with the same mappings (the mapping-count row alone would accept it)",
+"F298": "Someone opens a Feature's child items; one item belongs to a Team that inherits its estimation field (value 5, unit Story Points) from the connection",
+"F299": "That item shows the estimate 5 in Story Points",
 "F3": "The Lighthouse maintainer and the CI build can rely on Work Items alone writing the manual Feature order: both writers (the ranking service and the rank seeder) go through one port in Work Items' Contracts. A reorder still changes only the moved places, in one transaction with the Postgres retry, and the seeder still fills only where the rank is empty. Set-up's list of writers into another context's tables loses all 13 of its lines.",
 "F30": "Each slice goes port or parameter first, then the callers, then the list lines leave, all in the slice. No new event, no schema change, no new ADR: ADR-292 (one owner per table) and ADR-268 (inline lists compared both ways) already decide it.",
+"F300": "The child item list shows the estimate the Team's own metrics show",
+"F301": "The item still shows no estimate, or an estimate in another field or unit",
+"F302": "Someone opens a Feature's child items; one item belongs to a Team with its own estimation field (value 8, unit Hours) while the connection offers another field",
+"F303": "That item shows 8 in Hours, never the connection's 5 in Story Points",
+"F304": "A Team's own estimation choice still decides what its items show",
+"F305": "The connection's default wins over the Team's own field",
+"F306": "Someone opens a Feature's child items; one item belongs to a Team that chose no estimation field, though the item holds values in both fields",
+"F307": "That item shows no estimate",
+"F308": "A Team without an estimation field shows no estimate on its items",
+"F309": "An estimate is invented from the connection's default",
 "F31": "No model for the manual order: one database transaction and one fill-only-where-empty check move unchanged to another class, so no new protocol, concurrency or crash window appears. No model for the blocked history, the Team delete, the test helper and the parameters: none shares state across actors or has more than one step. The checks are the IL rules, the relational SQLite rows and the unchanged behaviour tests. No generated property is added, because no law here ranges over a new input domain.",
+"F310": "Someone opens the child items of a Feature with one item of an inheriting Team, then of a Feature with six items of the same Team, counting statements that read the connection table",
+"F311": "Both openings read the connection the same number of times, at least once",
+"F313": "The Team is found inside the loop over items, or the connection is never read",
+"F314": "Ask for the filter rule schema of a Team whose connection has the additional fields Sprint and Priority, handing the connection in",
+"F315": "The schema lists both additional fields under their names",
+"F316": "The rule editor offers the fields of the connection handed in, as before",
+"F317": "The fields of the connection are left out or read from another connection; write-back mappings are not observed by this test",
+"F318": "Ask for the stored filter rules of a Team that has no connection, though a rule names an additional field",
+"F319": "The rule stays as stored",
 "F32": "Carriers: FeatureMovePlacement (Organisation set-up) holds the outcome of a move; the ids in their new sequence are a plain list; blocked spells are plain (id, entered at) pairs. No error type and no per-process state is added.",
+"F320": "A unit without a connection shows its rules as stored",
+"F321": "The rule is dropped as if the connection had no such field",
+"F322": "A Feature with many items opens with as many connection reads as one with a single item",
 "F34": "Tests: one new oracle file per slice, no support file, and no edit of an earlier slice's oracle. New tests start no web host and no container. Every row must fail for a real defect. Commands run under the shared dotnet lock; the live-connector categories never run. code-fact is not used.",
 "F36": "Every party is in one deployable and changes in the same commit; no wire or stored shape changes",
 "F37": "No wire, stored or config contract changes; the changed members are in-process and every caller is a target of its slice",
