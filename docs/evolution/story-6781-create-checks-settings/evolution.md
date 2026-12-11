@@ -35,3 +35,11 @@ No migration. A stored Team or Portfolio that breaks a rule still loads; cloning
 ## Knowingly left open
 
 - A refused **edit** shows no words, as before (maintainer, 2026-12-10).
+
+## Examination
+
+EXAMINE did not pass: its three rounds ended without a verdict. The first two saw nothing because the host briefed the
+examiner with a flag the probe refuses. The third saw every scenario pass (41 backend, 16 frontend), but test names
+show no status codes or stored data. The host checked creates and edits in the running app instead: same status and
+text, nothing stored, valid creates accepted. The error box was not opened in a browser. The maintainer approved the
+push without a passed examination (2026-12-11).
