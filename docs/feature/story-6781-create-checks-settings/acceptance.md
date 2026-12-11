@@ -1017,4 +1017,130 @@ None.
 
 ## Examination
 
+### E1
+
+unmet
+
+#### Observations
+
+```text
+Probe backend-tests CreateChecksSettingsTest ran 3 times (background, background-with-log, foreground). Each returned exit 0 with no stdout and no scenario lines; no named line per scenario captured. Probe scratch shows test host activity, so a run occurred but its outcome lines are not visible to the examiner. No backend create/edit observation (S1, S2) captured. Frontend probe RefusedCreateShowsServerWords not run: probe budget (3) spent on backend.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E2
+
+unmet
+
+#### Observations
+
+```text
+Probe backend-tests CreateChecksSettingsTest ran 3 times (background, background-with-log, foreground). Each returned exit 0 with no stdout and no scenario lines; no named line per scenario captured. Probe scratch shows test host activity, so a run occurred but its outcome lines are not visible to the examiner. No backend create/edit observation (S1, S2) captured. Frontend probe RefusedCreateShowsServerWords not run: probe budget (3) spent on backend.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E3
+
+unmet
+
+#### Observations
+
+```text
+Probe backend-tests CreateChecksSettingsTest ran 3 times (background, background-with-log, foreground). Each returned exit 0 with no stdout and no scenario lines; no named line per scenario captured. Probe scratch shows test host activity, so a run occurred but its outcome lines are not visible to the examiner. No backend create/edit observation (S1, S2) captured. Frontend probe RefusedCreateShowsServerWords not run: probe budget (3) spent on backend.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E4
+
+unmet
+
+#### Observations
+
+```text
+Probe backend-tests CreateChecksSettingsTest ran 3 times (background, background-with-log, foreground). Each returned exit 0 with no stdout and no scenario lines; no named line per scenario captured. Probe scratch shows test host activity, so a run occurred but its outcome lines are not visible to the examiner. No backend create/edit observation (S1, S2) captured. Frontend probe RefusedCreateShowsServerWords not run: probe budget (3) spent on backend.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E5
+
+unmet
+
+#### Observations
+
+```text
+Probe backend-tests CreateChecksSettingsTest ran 3 times (background, background-with-log, foreground). Each returned exit 0 with no stdout and no scenario lines; no named line per scenario captured. Probe scratch shows test host activity, so a run occurred but its outcome lines are not visible to the examiner. No backend create/edit observation (S1, S2) captured. Frontend probe RefusedCreateShowsServerWords not run: probe budget (3) spent on backend.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E6
+
+unmet
+
+#### Observations
+
+```text
+Probe backend-tests CreateChecksSettingsTest ran 3 times (background, background-with-log, foreground). Each returned exit 0 with no stdout and no scenario lines; no named line per scenario captured. Probe scratch shows test host activity, so a run occurred but its outcome lines are not visible to the examiner. No backend create/edit observation (S1, S2) captured. Frontend probe RefusedCreateShowsServerWords not run: probe budget (3) spent on backend.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E7
+
+unmet
+
+#### Observations
+
+```text
+Probe backend-tests CreateChecksSettingsTest ran 3 times (background, background-with-log, foreground). Each returned exit 0 with no stdout and no scenario lines; no named line per scenario captured. Probe scratch shows test host activity, so a run occurred but its outcome lines are not visible to the examiner. No backend create/edit observation (S1, S2) captured. Frontend probe RefusedCreateShowsServerWords not run: probe budget (3) spent on backend.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E8
+
+unmet
+
+#### Observations
+
+```text
+Probe backend-tests CreateChecksSettingsTest ran 3 times (background, background-with-log, foreground). Each returned exit 0 with no stdout and no scenario lines; no named line per scenario captured. Probe scratch shows test host activity, so a run occurred but its outcome lines are not visible to the examiner. No backend create/edit observation (S1, S2) captured. Frontend probe RefusedCreateShowsServerWords not run: probe budget (3) spent on backend.
+```
+
+observation_gap
+
+#### Waiver
+
 None.

@@ -482,7 +482,7 @@
 "C": 3,
 "D": 12,
 "E": 8,
-"F": 353,
+"F": 354,
 "K": 5,
 "L": 7,
 "P": 4,
@@ -1537,6 +1537,64 @@
 }
 }
 },
+"examination": {
+"E1": {
+"class": "observation_gap",
+"observations": [
+"F354"
+],
+"verdict": "unmet"
+},
+"E2": {
+"class": "observation_gap",
+"observations": [
+"F354"
+],
+"verdict": "unmet"
+},
+"E3": {
+"class": "observation_gap",
+"observations": [
+"F354"
+],
+"verdict": "unmet"
+},
+"E4": {
+"class": "observation_gap",
+"observations": [
+"F354"
+],
+"verdict": "unmet"
+},
+"E5": {
+"class": "observation_gap",
+"observations": [
+"F354"
+],
+"verdict": "unmet"
+},
+"E6": {
+"class": "observation_gap",
+"observations": [
+"F354"
+],
+"verdict": "unmet"
+},
+"E7": {
+"class": "observation_gap",
+"observations": [
+"F354"
+],
+"verdict": "unmet"
+},
+"E8": {
+"class": "observation_gap",
+"observations": [
+"F354"
+],
+"verdict": "unmet"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -1869,6 +1927,7 @@
 "F351": "A refused create leaves the input and the step unchanged, shows its text, and the text clears on the next try; in the wizard also on Back or Next, in the form also on an input change (that box already did)",
 "F352": "The create action drops its second rule-set check for new Teams and calls the shared sequence",
 "F353": "Stops reading the staleness range from TeamController and uses StalenessThresholdValidator, so the constants can leave TeamController",
+"F354": "Probe backend-tests CreateChecksSettingsTest ran 3 times (background, background-with-log, foreground). Each returned exit 0 with no stdout and no scenario lines; no named line per scenario captured. Probe scratch shows test host activity, so a run occurred but its outcome lines are not visible to the examiner. No backend create/edit observation (S1, S2) captured. Frontend probe RefusedCreateShowsServerWords not run: probe budget (3) spent on backend.",
 "F36": "Outcome of a create: HTTP status plus body text (string, list of strings or ProblemDetails) and whether the unit store was called",
 "F37": "Which check refused when two texts are equal; the order of checks when a request has one defect only",
 "F38": "Text a person reads in the error box after a refused create, and whether the screen, the input and the saved state are kept",
