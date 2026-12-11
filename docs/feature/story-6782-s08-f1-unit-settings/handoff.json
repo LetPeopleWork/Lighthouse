@@ -419,11 +419,11 @@
 "obligations": [
 "L5/F174"
 ],
-"still_passes_if": "F355",
+"still_passes_if": "F382",
 "test": "Validate_SourceStateInMultipleMappings_NamesTheStateAndEachMappingOnce",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/StateMappingValidatorTest.cs"
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/StateMappingsTest.cs"
 },
-"expected": "F353",
+"expected": "F381",
 "stimulus": "F352",
 "user_result": "F354"
 },
@@ -536,7 +536,7 @@
 "C": 3,
 "D": 9,
 "E": 5,
-"F": 380,
+"F": 382,
 "K": 5,
 "L": 12,
 "N": 1,
@@ -2716,9 +2716,7 @@
 "F35": "IUnitReader (stored unit), license service, OwnerSettingRefusals, RuleSetValidation: unchanged",
 "F350": "A stored Team that breaks a rule keeps saving through the real edit.",
 "F352": "Each state mapping rule is broken alone: a blank name, a mapping with no state, a repeated name, a state in two mappings, shadowing, a chain, mixed categories, a wait state naming a mapping.",
-"F353": "Each is refused with its own text; the craft moves these cases onto the new value with the same lists.",
 "F354": "Every rule keeps its own wording.",
-"F355": "A rule dropped from the value would still pass until the four existing files are moved onto it.",
 "F356": "A Team is edited with bad state mappings and an out-of-range staleness threshold at once.",
 "F357": "The mappings refusal is answered; the threshold is not reached.",
 "F358": "The first refusal is the same as before.",
@@ -2747,6 +2745,8 @@
 "F379": "Another Portfolio's old mapping forgives nothing.",
 "F38": "A staleness pair outside 0 to 365, mappings the rules refuse, cycle times the rules refuse, built with Taking",
 "F380": "A check that reads the wrong stored Portfolio would accept it.",
+"F381": "Each is refused with its own text, the same lists as before.",
+"F382": "A rule dropped from the value would fail its own case in the moved tests.",
 "F39": "Writers of the unit settings beyond the four controllers and DemoDataFactory: grep found none (no import, restore or sync writer); the ints keep public setters for EF and DemoDataFactory",
 "F4": "Saving or creating a Team or Portfolio with state mappings the rules refuse is refused with the same status and the same list of texts in the same order as before.",
 "F40": "The answer is the lowest failing step, or accepted when none fails",

@@ -818,7 +818,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Each state mapping rule is broken alone: a blank name, a mapping with no state, a repeated name, a state in two mappings, shadowing, a chain, mixed categories, a wait state naming a mapping.
 </code></pre>
 
-<pre><code>Each is refused with its own text; the craft moves these cases onto the new value with the same lists.
+<pre><code>Each is refused with its own text, the same lists as before.
 </code></pre>
 
 <pre><code>Every rule keeps its own wording.
@@ -828,11 +828,11 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Tested</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/StateMappingValidatorTest.cs</p>
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/StateMappingsTest.cs</p>
 
 <p>Validate_SourceStateInMultipleMappings_NamesTheStateAndEachMappingOnce</p>
 
-<pre><code>A rule dropped from the value would still pass until the four existing files are moved onto it.
+<pre><code>A rule dropped from the value would fail its own case in the moved tests.
 </code></pre>
 
 <h6>Obligations</h6>

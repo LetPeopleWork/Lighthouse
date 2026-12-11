@@ -762,7 +762,7 @@ Each state mapping rule is broken alone: a blank name, a mapping with no state, 
 ```
 
 ```text
-Each is refused with its own text; the craft moves these cases onto the new value with the same lists.
+Each is refused with its own text, the same lists as before.
 ```
 
 ```text
@@ -773,12 +773,12 @@ Every rule keeps its own wording.
 
 Tested
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Helpers\/StateMappingValidatorTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/StateMappingsTest\.cs
 
 Validate\_SourceStateInMultipleMappings\_NamesTheStateAndEachMappingOnce
 
 ```text
-A rule dropped from the value would still pass until the four existing files are moved onto it.
+A rule dropped from the value would fail its own case in the moved tests.
 ```
 
 ###### Obligations
