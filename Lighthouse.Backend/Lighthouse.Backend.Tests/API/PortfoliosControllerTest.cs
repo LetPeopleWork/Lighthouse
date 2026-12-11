@@ -219,6 +219,20 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public async Task CreatePortfolio_ASizeGuessThatIsSentWinsOverWhatTheConnectionStartsWith()
+        {
+            connectionReaderMock.Setup(x => x.Find(101)).Returns(new WorkTrackingSystemConnection { Id = 101, SizeEstimateFieldForPortfolios = 7 });
+            var request = new PortfolioSettingDto { Name = "New Portfolio", WorkTrackingSystemConnectionId = 101, InfersDefaultFeatureSize = false };
+
+            await CreateSubject().CreatePortfolio(request);
+
+            defaultSizeGuessStoreMock.Verify(x => x.StageForNewPortfolio(
+                It.IsAny<Portfolio>(),
+                It.Is<DefaultSizeGuessValues>(guess => !guess.InfersDefaultFeatureSize),
+                It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Test]
         public async Task CreatePortfolio_MakesTheCreatorAnAdminOfTheNewPortfolio()
         {
             var newPortfolioSetting = new PortfolioSettingDto { Name = "New Portfolio", WorkTrackingSystemConnectionId = 101 };

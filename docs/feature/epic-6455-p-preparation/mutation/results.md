@@ -65,3 +65,59 @@ The narrowed filter leaves out the tests that kill the `Throughput` mutants on `
 - `ForecastRunPlan` line 183, the early return when nobody waits: a fast path, the general path gives the same empty arrays.
 - `LeafCapacityStore` line 84: the message of a programming error that no input reaches. (`ForecastRunPlan` line 170 is the same kind and is now pinned by a test added after the run.)
 - `ForecastThroughput` line 22: covered by tests outside the narrowed filter.
+
+
+## S3, settings from their owner (#6848)
+
+First run 2026-12-11 on `b117bf0f4`: **76.39 %** (`stryker.6848.backend.json`, 25 files), under the 80 % gate.
+Kill round: `stryker.6848.kill.backend.json`, only the eight files that still had survivors on lines this slice changed and only the tests that cover them. **77.42 %** on that narrowed set. The narrowed set still holds every untouched line of those files, and most of what is left there is accepted below.
+
+| File | First run | Kill round |
+|---|---|---|
+| `PortfolioDto.cs` | 25.0 % | 75.0 % (the one survivor is a line this slice did not change) |
+| `TeamDto.cs` | 0.0 % | 100 % |
+| `PortfoliosController.cs` | 75.0 % | 78.6 % |
+| `TeamController.cs` | 60.5 % | 65.8 % |
+| `LeafCapacityStore.cs` | 82.6 % | 87.0 % |
+| `DefaultSizeGuessStore.cs` | 64.3 % | 92.9 % |
+| `DefaultSizeGuess.cs` | 66.7 % | 88.9 % |
+| `PortfolioFeatures.cs` | 42.9 % | 57.1 % (the three open mutants are in `Replace`, which this slice did not change) |
+
+**Closed by this pass**
+
+- `PortfolioDto`: the percentile target is reported only where the size is guessed from a percentile, and a missing history gives a range of 0 (`PortfolioDtoTest`).
+- `TeamDto`: the Feature WIP, fixed-dates flag, window and Work Item Types come from the capacity record and the Team (`TeamDtoTest`).
+- `DefaultSizeGuessStore`: the read for an already loaded Portfolio (record wins, columns while it has none), the read of every Portfolio, setting or keeping whether the size is guessed on a record and on a first save, and staging a new Portfolio from its columns (`DefaultSizeGuessStoreTest`).
+- `DefaultSizeGuess.CopiedForNewPortfolio`, and `TakeTheColumnsOf` carrying whether the size is guessed (`DefaultSizeGuessTest`).
+- `PortfolioFeatures`: extrapolating and overriding with the default size only where the size is guessed, and only the Features the rule names (`PortfolioFeaturesTest`, new).
+- `LeafCapacityStore.StageForNewTeamFromItsColumns` (`LeafCapacityStoreTest`).
+- `PortfoliosController.CreatePortfolio`: a size-guess flag that is sent wins over what the connection starts with (`PortfoliosControllerTest`).
+- `TeamController.UpdateTeam`: a save that saved no Team, whether it answers not found or saved without running the change, answers not found and reads no capacity (`TeamControllerTest`).
+
+**Accepted survivors**
+
+- `HttpContext?.RequestAborted ?? default`, remove left, in the four controllers (`PortfolioController` 65, 129, 136, 193, 231; `PortfoliosController` 56, 63, 68; `TeamController` 65, 70, 127, 139, 155, 203; `TeamsController` 56, 62, 70, 76): a unit test has no HTTP context, so the token is `default` either way; only a real aborted request tells them apart.
+- `ConfigureAwait(false)` to `true` (`PortfolioController` 61, 194, 227; `PortfoliosController` 57, 64; `TeamController` 66; `TeamsController` 57, 63): no observable difference outside a synchronization context.
+- `LeafCapacityStore` lines 26 and 32, `held is null ? read : null` to `true ? read : null`: `Answer` ignores the stored Team when a record is held, so the extra read changes nothing a caller sees. Equivalent.
+- `TeamController` line 188, `savedTeam is not null && capacity is not null` to `||`: the capacity is read only when the outcome is saved and a Team was saved, so the two are non-null together or null together. Equivalent.
+- `DefaultSizeGuessStore` line 69 and `LeafCapacityStore` line 95: the messages of a programming error no input reaches (the update and the answer are closed hierarchies).
+
+**Out of scope: survivors on lines this slice did not change** (checked with `git diff` from the slice base; counted per file in the first run)
+
+| File | Survivors out of scope |
+|---|---|
+| `PortfolioDto.cs` | 1 (line 20, the Feature list) |
+| `TeamSettingDto.cs` | 1 (line 27, the refinement settings) |
+| `ForecastRealityCheckController.cs` | 5 (log line and the three filter words; the changed line has no open mutant) |
+| `PortfolioExtensions.cs` | 1 (line 106) |
+| `TeamExtensions.cs` | 5 (lines 124 to 151) |
+| `TeamSettingsChecks.cs` | 6 (lines 29, 78, 79) |
+| `PortfolioController.cs` | 5 beyond the accepted ones above (lines 78, 153, 160, 205, 217) |
+| `PortfoliosController.cs` | 1 (line 112) |
+| `TeamController.cs` | 5 beyond the accepted ones above (lines 94, 164, 167, 195, 237) |
+| `TeamsController.cs` | 7 beyond the accepted ones above (lines 123, 126, 148, 164, 183, 184, 195) |
+| `ForecastFilterRuleService.cs` | 8, the same ones accepted in the S2 section |
+| `ForecastRealityCheckService.cs` | 2 (lines 63, 118; `Append` to `Prepend` is followed by `Order()`) |
+| `LeafCapacityView.cs` | 2 (line 17, the rolling days, which this slice did not change) |
+| `DefaultSizeGuess.cs` | 1 (line 53, the null guard of `Take`) |
+| `PortfolioFeatures.cs` | 3 (lines 28, 30, 35, `Replace`) |

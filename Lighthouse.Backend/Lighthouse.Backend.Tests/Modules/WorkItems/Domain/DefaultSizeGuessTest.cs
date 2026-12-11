@@ -23,6 +23,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
             PercentileHistoryInDays = 45,
             DefaultWorkItemPercentile = 70,
             OverrideRealChildCountStates = ["Analysis", "Ready"],
+            InfersDefaultFeatureSize = true,
         };
 
         [Test]
@@ -84,6 +85,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
 
             using (Assert.EnterMultipleScope())
             {
+                Assert.That(guess.InfersDefaultFeatureSize, Is.True);
                 Assert.That(guess.PortfolioId, Is.EqualTo(12));
                 Assert.That(guess.DefaultAmountOfWorkItemsPerFeature, Is.EqualTo(7));
                 Assert.That(guess.UsePercentileToCalculateDefaultAmountOfWorkItems, Is.True);
@@ -102,6 +104,25 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
             states.Add("Later");
 
             Assert.That(guess.OverrideRealChildCountStates, Is.EqualTo(JustNew));
+        }
+
+        [Test]
+        public void A_guess_copied_for_a_new_Portfolio_is_keyed_through_that_Portfolio_and_holds_every_column()
+        {
+            var portfolio = APortfolioWithColumns();
+
+            var guess = DefaultSizeGuess.CopiedForNewPortfolio(portfolio);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(guess.Portfolio, Is.SameAs(portfolio));
+                Assert.That(guess.DefaultAmountOfWorkItemsPerFeature, Is.EqualTo(7));
+                Assert.That(guess.UsePercentileToCalculateDefaultAmountOfWorkItems, Is.True);
+                Assert.That(guess.PercentileHistoryInDays, Is.EqualTo(45));
+                Assert.That(guess.DefaultWorkItemPercentile, Is.EqualTo(70));
+                Assert.That(guess.OverrideRealChildCountStates, Is.EqualTo(AnalysisAndReady));
+                Assert.That(guess.InfersDefaultFeatureSize, Is.True);
+            }
         }
     }
 }

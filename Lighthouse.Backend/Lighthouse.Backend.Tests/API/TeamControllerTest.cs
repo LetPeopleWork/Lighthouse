@@ -474,6 +474,28 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        [TestCase(false)]
+        [TestCase(true)]
+        public async Task UpdateTeam_ASaveThatSavedNoTeam_AnswersNotFound(bool answeredSaved)
+        {
+            var existingTeam = new Team { Id = 132, DataRetrievalValue = "Existing Query", WorkItemTypes = ["User Story"], UpdateTime = TestToday.FrozenNow.UtcDateTime, StoredOn = new WorkTrackingSystemConnection { Id = 2 } };
+            unitReaderMock.Setup(x => x.FindTeam(132)).Returns(existingTeam);
+            UnitSaveOutcome outcome = answeredSaved ? new UnitSaveOutcome.UnitSaved(UnitId.ForTeam(132)) : new UnitSaveOutcome.UnitToSaveNotFound(UnitId.ForTeam(132));
+            unitSettingsMock
+                .Setup(x => x.SaveTeam(132, It.IsAny<Action<Team>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(outcome);
+            var request = new TeamSettingDto { Id = 132, Name = "Team", FeatureWIP = 1, ThroughputHistory = 30, DataRetrievalValue = "Existing Query", WorkItemTypes = ["User Story"], WorkTrackingSystemConnectionId = 2 };
+
+            var result = await CreateSubject().UpdateTeam(132, request);
+
+            using (Assert.EnterMultipleScope())
+            {
+                VerifyTeamSaved(Times.Once());
+                Assert.That(result.Result, Is.InstanceOf<NotFoundResult>());
+            }
+        }
+
+        [Test]
         public async Task UpdateTeamData_RefreshQueued_AsksForTheTeamsRefreshAndAnswersOk()
         {
             var subject = CreateSubject();

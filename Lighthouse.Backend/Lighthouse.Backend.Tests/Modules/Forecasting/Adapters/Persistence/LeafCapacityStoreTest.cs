@@ -138,6 +138,28 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
         }
 
         [Test]
+        public async Task A_new_Team_staged_from_its_columns_gets_a_capacity_bound_to_it_holding_them()
+        {
+            using var scope = harness.NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var team = new Team { Name = "Onboarding", FeatureWIP = 6, UseFixedDatesForThroughput = true, ThroughputHistory = 20, ThroughputHistoryStartDate = TheStart, ThroughputHistoryEndDate = TheEnd, ForecastFilterRuleSetJson = AFilter };
+
+            await new LeafCapacityStore(context).StageForNewTeamFromItsColumns(team, CancellationToken.None);
+
+            var staged = context.LeafCapacities.Local.Single();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(staged.Team, Is.SameAs(team));
+                Assert.That(staged.FeatureWip, Is.EqualTo(6));
+                Assert.That(staged.UseFixedDatesForThroughput, Is.True);
+                Assert.That(staged.ThroughputHistoryDays, Is.EqualTo(20));
+                Assert.That(staged.ThroughputHistoryStartDate, Is.EqualTo(TheStart));
+                Assert.That(staged.ThroughputHistoryEndDate, Is.EqualTo(TheEnd));
+                Assert.That(staged.ForecastFilterRuleSetJson, Is.EqualTo(AFilter));
+            }
+        }
+
+        [Test]
         public async Task Staging_a_capacity_for_a_new_Team_binds_it_to_that_Team_with_every_value()
         {
             using var scope = harness.NewScope();

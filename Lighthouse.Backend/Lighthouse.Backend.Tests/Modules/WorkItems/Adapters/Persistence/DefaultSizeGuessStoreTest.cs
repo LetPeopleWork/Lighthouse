@@ -220,5 +220,137 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Persistence
                 Assert.That(Describe(await TheGuessOf(roadmap)), Is.EqualTo(Describe(WhatASaveAsksFor)));
             }
         }
+
+        private async Task TheColumnGuessesTheSize(int portfolio, bool guessed)
+        {
+            using var scope = harness.NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            (await context.Portfolios.SingleAsync(candidate => candidate.Id == portfolio)).InfersDefaultFeatureSize = guessed;
+            await context.SaveChangesAsync();
+        }
+
+        private async Task<DefaultSizeGuessValues> TheLoadedPortfoliosGuess(int portfolio)
+        {
+            using var scope = harness.NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var loaded = await context.Portfolios.AsNoTracking().SingleAsync(candidate => candidate.Id == portfolio);
+            return await new DefaultSizeGuessStore(context).For(loaded, CancellationToken.None);
+        }
+
+        private async Task<DefaultSizeGuessValues> StagedWith(int portfolio, GuessedSizeUpdate guessed)
+        {
+            using var scope = harness.NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var held = await new DefaultSizeGuessStore(context).Stage(UnitId.ForPortfolio(portfolio), WhatASaveAsksFor, guessed, CancellationToken.None);
+            await context.SaveChangesAsync();
+            return held;
+        }
+
+        [Test]
+        public async Task A_loaded_Portfolio_answers_its_record_when_it_has_one_and_its_columns_when_it_has_none()
+        {
+            var roadmap = await AStoredPortfolio("Roadmap", WhatTheColumnsHold);
+            await TheColumnGuessesTheSize(roadmap, true);
+            var checkout = await AStoredPortfolio("Checkout", WhatTheColumnsHold);
+            await Staged(checkout, WhatASaveAsksFor);
+
+            var withoutRecord = await TheLoadedPortfoliosGuess(roadmap);
+            var withRecord = await TheLoadedPortfoliosGuess(checkout);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(Describe(withoutRecord), Is.EqualTo(Describe(WhatTheColumnsHold)));
+                Assert.That(withoutRecord.InfersDefaultFeatureSize, Is.True);
+                Assert.That(Describe(withRecord), Is.EqualTo(Describe(WhatASaveAsksFor)));
+                Assert.That(withRecord.InfersDefaultFeatureSize, Is.False);
+            }
+        }
+
+        [Test]
+        public async Task Every_Portfolio_is_answered_in_one_read_from_its_record_or_else_from_its_columns()
+        {
+            var roadmap = await AStoredPortfolio("Roadmap", WhatTheColumnsHold);
+            await TheColumnGuessesTheSize(roadmap, true);
+            var checkout = await AStoredPortfolio("Checkout", WhatTheColumnsHold);
+            await Staged(checkout, WhatASaveAsksFor);
+
+            using var scope = harness.NewScope();
+            var all = await new DefaultSizeGuessStore(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>()).All(CancellationToken.None);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(all.Keys, Is.EquivalentTo(new[] { UnitId.ForPortfolio(roadmap), UnitId.ForPortfolio(checkout) }));
+                Assert.That(Describe(all[UnitId.ForPortfolio(roadmap)]), Is.EqualTo(Describe(WhatTheColumnsHold)));
+                Assert.That(all[UnitId.ForPortfolio(roadmap)].InfersDefaultFeatureSize, Is.True);
+                Assert.That(Describe(all[UnitId.ForPortfolio(checkout)]), Is.EqualTo(Describe(WhatASaveAsksFor)));
+            }
+        }
+
+        [Test]
+        public async Task Setting_whether_the_size_is_guessed_changes_it_in_a_record_and_keeping_it_leaves_it_as_the_record_holds_it()
+        {
+            var roadmap = await AStoredPortfolio("Roadmap", WhatTheColumnsHold);
+            await Staged(roadmap, WhatTheColumnsHold);
+
+            var set = await StagedWith(roadmap, new GuessedSizeUpdate.Set(true));
+            var afterSet = await TheGuessOf(roadmap);
+            var kept = await StagedWith(roadmap, new GuessedSizeUpdate.Keep());
+            var afterKeep = await TheGuessOf(roadmap);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(set.InfersDefaultFeatureSize, Is.True);
+                Assert.That(afterSet.InfersDefaultFeatureSize, Is.True);
+                Assert.That(kept.InfersDefaultFeatureSize, Is.True);
+                Assert.That(afterKeep.InfersDefaultFeatureSize, Is.True);
+                Assert.That(Describe(kept), Is.EqualTo(Describe(WhatASaveAsksFor)));
+            }
+        }
+
+        [Test]
+        public async Task A_first_save_keeps_the_columns_answer_to_whether_the_size_is_guessed_or_sets_it()
+        {
+            var roadmap = await AStoredPortfolio("Roadmap", WhatTheColumnsHold);
+            await TheColumnGuessesTheSize(roadmap, true);
+            var checkout = await AStoredPortfolio("Checkout", WhatTheColumnsHold);
+            await TheColumnGuessesTheSize(checkout, true);
+
+            var kept = await StagedWith(roadmap, new GuessedSizeUpdate.Keep());
+            var set = await StagedWith(checkout, new GuessedSizeUpdate.Set(false));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(kept.InfersDefaultFeatureSize, Is.True);
+                Assert.That((await TheGuessOf(roadmap)).InfersDefaultFeatureSize, Is.True);
+                Assert.That(set.InfersDefaultFeatureSize, Is.False);
+                Assert.That((await TheGuessOf(checkout)).InfersDefaultFeatureSize, Is.False);
+            }
+        }
+
+        [Test]
+        public async Task A_new_Portfolio_staged_from_its_columns_gets_a_record_holding_them_with_whether_the_size_is_guessed()
+        {
+            await AStoredPortfolio("Roadmap", WhatTheColumnsHold);
+            int created;
+            using (var scope = harness.NewScope())
+            {
+                var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+                var portfolio = new Portfolio { Name = "Checkout", WorkTrackingSystemConnectionId = context.WorkTrackingSystemConnections.First().Id, InfersDefaultFeatureSize = true };
+                WriteTheColumns(portfolio, WhatASaveAsksFor);
+                await new DefaultSizeGuessStore(context).StageForNewPortfolioFromItsColumns(portfolio, CancellationToken.None);
+                context.Portfolios.Add(portfolio);
+                await context.SaveChangesAsync();
+                created = portfolio.Id;
+            }
+
+            var guess = await TheGuessOf(created);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(await ThePortfoliosWithARecord(), Is.EqualTo(new[] { created }));
+                Assert.That(Describe(guess), Is.EqualTo(Describe(WhatASaveAsksFor)));
+                Assert.That(guess.InfersDefaultFeatureSize, Is.True);
+            }
+        }
     }
 }

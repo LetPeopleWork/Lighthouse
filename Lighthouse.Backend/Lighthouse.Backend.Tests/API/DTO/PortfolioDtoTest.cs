@@ -50,6 +50,42 @@ namespace Lighthouse.Backend.Tests.API.DTO
             }
         }
 
+        [Test]
+        public void CreatePortfolioDto_WhereTheSizeIsGuessedFromAPercentile_ReportsItsProbabilityAndRange()
+        {
+            var portfolio = new Portfolio { UsePercentileToCalculateDefaultAmountOfWorkItems = true, DefaultWorkItemPercentile = 85, PercentileHistoryInDays = 40 };
+
+            var subject = CreateSubject(portfolio);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(subject.FeatureSizeTargetProbability, Is.EqualTo(85));
+                Assert.That(subject.FeatureSizeTargetRange, Is.EqualTo(40));
+            }
+        }
+
+        [Test]
+        public void CreatePortfolioDto_WhereThePercentileHasNoHistory_ReportsARangeOfZero()
+        {
+            var portfolio = new Portfolio { UsePercentileToCalculateDefaultAmountOfWorkItems = true, DefaultWorkItemPercentile = 85, PercentileHistoryInDays = null };
+
+            Assert.That(CreateSubject(portfolio).FeatureSizeTargetRange, Is.Zero);
+        }
+
+        [Test]
+        public void CreatePortfolioDto_WhereTheSizeIsNotGuessedFromAPercentile_ReportsNoTarget()
+        {
+            var portfolio = new Portfolio { UsePercentileToCalculateDefaultAmountOfWorkItems = false, DefaultWorkItemPercentile = 85, PercentileHistoryInDays = 40 };
+
+            var subject = CreateSubject(portfolio);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(subject.FeatureSizeTargetProbability, Is.Zero);
+                Assert.That(subject.FeatureSizeTargetRange, Is.Zero);
+            }
+        }
+
         private static PortfolioDto CreateSubject(Portfolio project, UnitNames? unitNames = null, IEnumerable<Feature>? heldFeatures = null)
         {
             return UnitSettingsForms.PortfolioOverview(project, [.. heldFeatures ?? []], FeatureOrderingTestHelper.FollowingTheTracker(), unitNames ?? UnitNames.None);

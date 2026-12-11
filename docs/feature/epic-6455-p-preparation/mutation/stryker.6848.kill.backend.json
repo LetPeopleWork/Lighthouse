@@ -1,0 +1,34 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/DTO/PortfolioDto.cs",
+      "**/API/DTO/TeamDto.cs",
+      "**/API/PortfoliosController.cs",
+      "**/API/TeamController.cs",
+      "**/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs",
+      "**/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStore.cs",
+      "**/Modules/WorkItems/Domain/DefaultSizeGuess.cs",
+      "**/Modules/WorkItems/Domain/PortfolioFeatures.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~Tests.API.DTO.TeamDtoTest|FullyQualifiedName~Tests.API.DTO.PortfolioDtoTest|FullyQualifiedName~Tests.API.PortfoliosControllerTest|FullyQualifiedName~Tests.API.TeamControllerTest|FullyQualifiedName~LeafCapacityStoreTest|FullyQualifiedName~DefaultSizeGuess|FullyQualifiedName~PortfolioFeaturesTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Dogfood&FullyQualifiedName!~Acceptance&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
