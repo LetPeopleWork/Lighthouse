@@ -77,6 +77,12 @@
       "enabled": false
     },
     {
+      "description": "cross-spawn 8 dropped the default export that the frontend's mutation testing tool imports, so the tool no longer starts. Version 7.1.2 already holds the security fix, so it stays on 7.",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["cross-spawn"],
+      "allowedVersions": "<8"
+    },
+    {
       "description": "The Linux AppImage build container is pinned to Ubuntu 24.04 because its glibc is the written floor. Digest updates stay on; a new Ubuntu release changes the floor and needs an ADR.",
       "matchManagers": ["github-actions"],
       "matchFileNames": [".github/workflows/ci_package-linux-standalone.yml"],

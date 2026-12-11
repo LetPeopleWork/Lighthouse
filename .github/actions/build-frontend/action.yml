@@ -56,6 +56,13 @@ runs:
       run: pnpm install --frozen-lockfile --ignore-scripts
       working-directory: ./Lighthouse.Frontend
 
+    # CI runs no mutation test, so an update that keeps the tool from loading would merge unnoticed.
+    - name: Check that mutation testing loads
+      if: ${{ inputs.run-tests == 'true' }}
+      shell: bash
+      run: pnpm exec stryker --version
+      working-directory: ./Lighthouse.Frontend
+
     - name: Build Frontend
       shell: bash
       run: pnpm run build
