@@ -708,6 +708,37 @@ Loading repairs the interval or refuses the row
 ###### Obligations
 
 
+##### Covers
+
+P2
+
+```text
+Read the declared type of every public property of a blackout period and of a recurring blackout rule
+```
+
+```text
+No property hands out a collection its caller can change
+```
+
+```text
+Clearing the weekdays of a rule cannot leave a rule without a weekday
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/BlackoutEntitiesAreClosedTest\.cs
+
+ABlackoutEntity\_HandsOutNoCollectionItsCallerCanChange
+
+```text
+Weekdays is exposed as a live List
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

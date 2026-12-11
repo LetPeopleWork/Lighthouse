@@ -60,7 +60,7 @@ namespace Lighthouse.Backend.Tests
         }
 
         [Test]
-        public async Task InPlaceWeekdayMutation_IsTracked_OnSaveAndReload()
+        public async Task BecomingARuleWithAnotherWeekday_IsTracked_OnSaveAndReload()
         {
             int ruleId;
 
@@ -75,7 +75,7 @@ namespace Lighthouse.Backend.Tests
             using (var context = new LighthouseAppContext(options, cryptoService.Object, logger.Object))
             {
                 var tracked = await context.Set<RecurringBlackoutRule>().SingleAsync(r => r.Id == ruleId);
-                tracked.Weekdays.Add(DayOfWeek.Thursday);
+                tracked.Become(new RecurringBlackoutRule([DayOfWeek.Tuesday, DayOfWeek.Thursday], 1, new DateOnly(2026, 2, 3), null, "Initial"));
                 await context.SaveChangesAsync();
             }
 

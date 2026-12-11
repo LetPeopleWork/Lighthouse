@@ -74,13 +74,12 @@ namespace Lighthouse.Backend.Tests.Models
         }
 
         [Test]
-        public void ChangingARuleToAReplacement_TakesOverEveryValueKeepsItsIdAndDoesNotShareTheWeekdayList()
+        public void ChangingARuleToAReplacement_TakesOverEveryValueAndKeepsItsId()
         {
             var existing = new RecurringBlackoutRule([DayOfWeek.Monday], 1, EarlierDay, EarlierDay, "Old") { Id = 7 };
             var replacement = Build([DayOfWeek.Tuesday, DayOfWeek.Thursday], 3, Monday, new DateOnly(2026, 6, 1), "New");
 
             existing.Become(replacement);
-            replacement.Weekdays.Add(DayOfWeek.Sunday);
 
             using (Assert.EnterMultipleScope())
             {

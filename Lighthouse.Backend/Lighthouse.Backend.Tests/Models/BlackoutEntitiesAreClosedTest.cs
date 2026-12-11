@@ -14,6 +14,7 @@ namespace Lighthouse.Backend.Tests.Models
         private static readonly Type[] RuleConstructor = [typeof(IEnumerable<DayOfWeek>), typeof(int), typeof(DateOnly), typeof(DateOnly?), typeof(string)];
 
         private static readonly string[] OpenSetters = ["OpenMadeUpPeriod.Start", "OpenMadeUpPeriod.Description"];
+        private static readonly string[] OpenCollections = ["OpenMadeUpPeriod.Tags"];
         private static readonly string[] OpenConstructors = ["OpenMadeUpPeriod()"];
 
         private ServicePortHarness harness = null!;
@@ -55,6 +56,23 @@ namespace Lighthouse.Backend.Tests.Models
             var id = entity.GetProperty(nameof(IEntity.Id), BindingFlags.Public | BindingFlags.Instance);
 
             Assert.That(id?.SetMethod?.IsPublic, Is.True, $"{entity.Name}.Id must keep its public setter: the stores assign it. Closing it breaks every caller that sets an id.");
+        }
+
+        [TestCase(typeof(BlackoutPeriod))]
+        [TestCase(typeof(RecurringBlackoutRule))]
+        public void ABlackoutEntity_HandsOutNoCollectionItsCallerCanChange(Type entity)
+        {
+            Assert.That(PublicChangeableCollections(entity), Is.Empty, $"{entity.Name} must not give out a collection its caller can change: clearing it would leave a value the constructor check refused. Declare the property as a read-only list.");
+        }
+
+        [Test]
+        public void TheClosedCheck_NamesTheTypeAndTheMemberOfAMadeUpTypeThatHandsOutAChangeableCollection()
+        {
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(PublicChangeableCollections(typeof(OpenMadeUpPeriod)), Is.EqualTo(OpenCollections));
+                Assert.That(PublicChangeableCollections(typeof(ClosedMadeUpPeriod)), Is.Empty);
+            }
         }
 
         [Test]
@@ -117,6 +135,14 @@ namespace Lighthouse.Backend.Tests.Models
                 .Where(property => property.Name != nameof(IEntity.Id) && property.SetMethod is { IsPublic: true })
                 .Select(property => $"{entity.Name}.{property.Name}")];
 
+        private static List<string> PublicChangeableCollections(Type entity)
+            => [.. entity.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(property => property.GetMethod is { IsPublic: true } && IsChangeableCollection(property.PropertyType))
+                .Select(property => $"{entity.Name}.{property.Name}")];
+
+        private static bool IsChangeableCollection(Type type)
+            => type != typeof(string) && type.GetInterfaces().Append(type).Any(candidate => candidate.IsGenericType && candidate.GetGenericTypeDefinition() == typeof(ICollection<>));
+
         private static List<string> PublicConstructorsOtherThan(Type entity, Type[] allowed)
             => [.. entity.GetConstructors(BindingFlags.Public | BindingFlags.Instance)
                 .Where(constructor => !constructor.GetParameters().Select(parameter => parameter.ParameterType).SequenceEqual(allowed))
@@ -163,6 +189,8 @@ namespace Lighthouse.Backend.Tests.Models
             public DateOnly End { get; private set; }
 
             public string Description { get; init; } = string.Empty;
+
+            public List<string> Tags { get; } = [];
         }
 
         private sealed class ClosedMadeUpPeriod
@@ -185,6 +213,8 @@ namespace Lighthouse.Backend.Tests.Models
             public DateOnly End { get; private set; }
 
             public string Description { get; private set; } = string.Empty;
+
+            public IReadOnlyList<string> Tags { get; } = [];
         }
     }
 }

@@ -390,6 +390,23 @@
 "expected": "F361",
 "stimulus": "F360",
 "user_result": "F362"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F367",
+"test": "ABlackoutEntity_HandsOutNoCollectionItsCallerCanChange",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs"
+},
+"expected": "F365",
+"stimulus": "F364",
+"user_result": "F366"
 }
 ]
 },
@@ -398,7 +415,7 @@
 "C": 3,
 "D": 7,
 "E": 6,
-"F": 363,
+"F": 367,
 "K": 4,
 "L": 9,
 "P": 3,
@@ -2272,6 +2289,10 @@
 "F361": "It loads with every value as stored",
 "F362": "Stored rules from before the check still load",
 "F363": "Loading repairs the interval or refuses the row",
+"F364": "Read the declared type of every public property of a blackout period and of a recurring blackout rule",
+"F365": "No property hands out a collection its caller can change",
+"F366": "Clearing the weekdays of a rule cannot leave a rule without a weekday",
+"F367": "Weekdays is exposed as a live List",
 "F37": "Change > to >= in the constructor and the same-day row fails; look the id up before building the replacement and the unknown-id row fails; edit the message text and the text rows fail. Today the constructor rows fail on the assertion that the constructor exists; the service text and order rows pass today and guard the move.",
 "F38": "No structural move; each touched file (BlackoutPeriod.cs, BlackoutPeriodService.cs, RecurringBlackoutRuleExtensions.cs) holds one type. Follow-up change it would make easier: none.",
 "F39": "Existing period service, controller and extension tests stay green and unedited",
