@@ -1676,7 +1676,23 @@ None.
 
 ### Waivers
 
-None.
+#### E4
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-11T13:23:37Z
+```
+
+```text
+The probes show test names and pass counts only; they cannot show the code before the change.
+```
+
+```text
+The controller rows of DeliveryNoteTextRefusalTest, DeliveryRuleSetRefusalTest and DeliverySourceRefusalTest pin the order of answers; they were written and green before the change and are green unchanged after it.
+```
 
 ## Charter
 
