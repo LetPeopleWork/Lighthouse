@@ -10,6 +10,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     {
         public static IReadOnlyList<string> Moves { get; } =
         [
+            "DeliveryContents",
             "DeliveryForecastBlockRenderer",
             "DeliveryForecastPublishingHandler",
             "DeliveryForecastPublishingService",
@@ -30,8 +31,12 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         public static IReadOnlyList<string> ModelsTypesThatMove { get; } =
         [
+            "ComonotonicCompletionDistribution",
+            "DeliveryCompletionForecast",
             "DeliveryForecastBlock",
             "DeliveryForecastBlockPercentile",
+            "DeliveryForecastRow",
+            "DeliveryMetrics",
         ];
     }
 }

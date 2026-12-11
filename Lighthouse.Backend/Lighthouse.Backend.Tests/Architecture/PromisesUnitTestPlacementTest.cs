@@ -53,6 +53,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             ("DeliveryRuleServiceTest", "Application"),
             ("DeliverySourceResolverTest", "Application"),
             ("DeliverySourceSyncServiceTest", "Application"),
+            ("ComonotonicCompletionDistributionTest", "Domain"),
+            ("DeliveryCompletionForecastTest", "Domain"),
             ("DeliveryForecastPublishingHandlerTest", "Application/Policies"),
             ("DeliveryMetricSnapshotRecordingHandlerTest", "Application/Policies"),
         ];

@@ -3,6 +3,7 @@ using System.Text.Json;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.Promises.Domain;
 
 namespace Lighthouse.Backend.Tests.Models.Forecast
 {

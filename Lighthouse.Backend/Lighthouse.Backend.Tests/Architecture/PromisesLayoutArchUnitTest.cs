@@ -47,6 +47,14 @@ namespace Lighthouse.Backend.Tests.Architecture
             "DeliveryForecastBlockPercentile",
         ];
 
+        private static readonly string[] DeliveryNumbersTypes =
+        [
+            "DeliveryMetrics",
+            "DeliveryCompletionForecast",
+            "DeliveryForecastRow",
+            "ComonotonicCompletionDistribution",
+        ];
+
         private static readonly string[] RuleServiceTypes =
         [
             "DeliveryRuleService",
@@ -111,21 +119,21 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
-        public void ThePromisesDomain_HoldsExactlyTheForecastBlockRecords()
+        public void ThePromisesDomain_HoldsExactlyTheForecastBlockRecordsAndTheDeliveryNumbers()
         {
             // A nested type belongs to the type that declares it, so only the outermost types count.
             var held = IlDependencies.TypesIn(ProductionModule.Value, PromisesDomain)
                 .Select(fullName => fullName.Split('+')[0])
                 .Distinct(StringComparer.Ordinal)
                 .ToList();
-            var expected = ForecastBlockRecords.Select(name => $"{DomainNamespace}.{name}").ToList();
+            var expected = ForecastBlockRecords.Concat(DeliveryNumbersTypes).Select(name => $"{DomainNamespace}.{name}").ToList();
 
             Assert.That(
                 held,
                 Is.EquivalentTo(expected),
                 $"The Promises Domain holds [{string.Join(", ", held)}] but should hold exactly [{string.Join(", ", expected)}]. " +
-                "Why it matters: a record that is missing has not moved out of the Models, and a type that does not belong keeps the Domain from being " +
-                "the short list of pure Delivery records. How to fix: move the forecast block file into the module's Domain folder, and put a type " +
+                "Why it matters: a type that is missing has not moved out of the Models, and a type that does not belong keeps the Domain from being " +
+                "the short list of pure Delivery types. How to fix: move the missing file into the module's Domain folder, and put a type " +
                 "that needs services or repositories in the module's Application instead.");
         }
 

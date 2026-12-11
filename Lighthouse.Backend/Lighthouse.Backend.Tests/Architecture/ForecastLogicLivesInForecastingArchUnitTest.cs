@@ -29,7 +29,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         /// </summary>
         private static readonly string[] TypesThatBuildItOutsideTheItemForecast =
         [
-            "Lighthouse.Backend.Models.Forecast.DeliveryCompletionForecast",
+            "Lighthouse.Backend.Modules.Promises.Domain.DeliveryCompletionForecast",
         ];
 
         private static readonly Lazy<ModuleDefinition> FixtureModule = new(() => IlDependencies.ReadModule(typeof(BuildsTheAggregatedForecastDirectly).Assembly));

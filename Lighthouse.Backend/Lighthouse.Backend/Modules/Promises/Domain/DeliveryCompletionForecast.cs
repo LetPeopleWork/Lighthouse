@@ -1,8 +1,11 @@
-namespace Lighthouse.Backend.Models.Forecast
+using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Forecast;
+
+namespace Lighthouse.Backend.Modules.Promises.Domain
 {
     // Composes a delivery's completion distribution from the existing combinators, reimplementing no
-    // maths. Separate from Delivery so the grain rule is machine-checkable and the mutation gate has a
-    // target needing no EF graph; Delivery keeps the guards.
+    // maths. Separate from DeliveryMetrics so the grain rule is machine-checkable and the mutation gate has a
+    // target needing no EF graph; DeliveryMetrics keeps the guards.
     internal static class DeliveryCompletionForecast
     {
         // Enumerated FROM FeatureWork.Where(RemainingWorkItems > 0), then LEFT JOINed to Forecasts -

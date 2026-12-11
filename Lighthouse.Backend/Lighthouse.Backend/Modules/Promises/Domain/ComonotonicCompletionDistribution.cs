@@ -1,15 +1,16 @@
-namespace Lighthouse.Backend.Models.Forecast
+using Lighthouse.Backend.Models.Forecast;
+
+namespace Lighthouse.Backend.Modules.Promises.Domain
 {
     // A team's own rows finish together, not independently: ForecastService groups trials by team, so
     // intra-team rows share throughput draws and contend via the random FeatureWIP allocation. The
     // comonotonic upper bound - the elementwise minimum of their CDFs - is the honest WITHIN-a-bucket
     // combinator. JointCompletionDistribution is the sibling that multiplies ACROSS buckets, where
-    // independence holds by construction. ADR-113 (Story #5587).
+    // independence holds by construction.
     //
     // Unlike Combine, Min deliberately does NOT sort its inputs: it returns one of them unchanged,
     // does no arithmetic and no rounding, and is invariant under permutation of finite inputs. A
     // mirrored .Order() would be dead code the next reader mistakes for a load-bearing invariant.
-    // ADR-113 section 3.
     internal static class ComonotonicCompletionDistribution
     {
         // Returns the concrete Dictionary rather than an interface, mirroring Combine: CA1859 fires on
@@ -29,7 +30,7 @@ namespace Lighthouse.Backend.Models.Forecast
             if (contributors.Count == 1)
             {
                 // Verbatim, not round-tripped: (a/T - b/T) * T can floor a trial short and the residue
-                // pass hands it to a different day, which breaks AC-01.5 bit-identity. Correctness, not
+                // pass hands it to a different day, so a single contributor would no longer come back bit for bit. Correctness, not
                 // speed. Days carrying no mass survive here and would not survive the round trip.
                 return contributors[0].ToDictionary(bucket => bucket.Key, bucket => bucket.Value);
             }

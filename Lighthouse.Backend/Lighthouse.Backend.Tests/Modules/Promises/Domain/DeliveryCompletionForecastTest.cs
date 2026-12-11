@@ -1,8 +1,9 @@
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.Promises.Domain;
 
-namespace Lighthouse.Backend.Tests.Models.Forecast
+namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
 {
     // Story #5587 (ADR-113), slice-01. The composing builder: contributing (team, feature) pairs ->
     // bucket by team -> Min within a bucket -> carrier -> AggregatedWhenForecast (product across
@@ -259,7 +260,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
         public void Build_TeamWorkingTwoFeatures_ComposesTheCarrierMetadataAcrossBothOfItsRows()
         {
             // The bit-identity fixture has single-row buckets only, so every carrier there is a straight
-            // copy and this composition never runs. Delivery.CalculateMetrics reads FilterApplied and
+            // copy and this composition never runs. DeliveryMetrics reads FilterApplied and
             // ExcludedSummary off the joint forecast and puts both on WhenForecastDto, so an
             // implementation that composes the histogram correctly and drops the metadata regresses the
             // "filter applied" indicator on every delivery whose teams work more than one feature.

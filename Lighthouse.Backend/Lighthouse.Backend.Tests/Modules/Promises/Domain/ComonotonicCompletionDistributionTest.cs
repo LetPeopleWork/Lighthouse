@@ -1,6 +1,6 @@
 using Lighthouse.Backend.Models.Forecast;
 
-namespace Lighthouse.Backend.Tests.Models.Forecast
+namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
 {
     // Story #5587 (ADR-113), slice-01. The elementwise minimum WITHIN a team's bucket - the sibling of
     // JointCompletionDistribution, which multiplies ACROSS buckets.
