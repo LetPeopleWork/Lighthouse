@@ -156,9 +156,362 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
-<p>None.</p>
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>An administrator creates a connection whose write-back mappings hold one broken kind at a time: an unknown new target, no target, formatted text without a date format, a date format that cannot be rendered, two mappings on one field, two mappings on one new field; and one request with several broken kinds at once
+</code></pre>
+
+<pre><code>The request is refused as a bad request whose body is the ordered list of the exact old texts (each mapping&#x27;s texts in list order, then the duplicate text); nothing is saved and the licence is not asked
+</code></pre>
+
+<pre><code>The administrator sees the same refusal texts in the same order as before, and nothing is created
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/ConnectionWriteBackRefusalsTest.cs</p>
+
+<p>Refuse_with_the_exact_texts_before_any_licence_check_when_creating_a_connection_with_broken_mappings</p>
+
+<pre><code>A wrong behaviour on a broken kind that no row here builds would still pass; the pure cases are moved by the crafter
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>An administrator updates a connection with the same broken write-back mapping sets
+</code></pre>
+
+<pre><code>The update is refused as a bad request with the same ordered list of exact texts; the update is not committed and the licence is not asked
+</code></pre>
+
+<pre><code>The administrator sees the same refusal texts in the same order as before, and the connection stays as stored
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/ConnectionWriteBackRefusalsTest.cs</p>
+
+<p>Refuse_with_the_exact_texts_before_any_licence_check_when_updating_a_connection_with_broken_mappings</p>
+
+<pre><code>A wrong behaviour on a broken kind that no row here builds would still pass; the pure cases are moved by the crafter
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A connection holds the mappings of an update that was refused
+</code></pre>
+
+<pre><code>The connection itself answers with the same ordered refusal list the update gave
+</code></pre>
+
+<pre><code>The rule lives on the connection, so every save path that asks it gets the one answer
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/ConnectionWriteBackRefusalsTest.cs</p>
+
+<p>Hand_the_updated_connection_the_same_refusals_the_update_gives</p>
+
+<pre><code>A controller that keeps its own copy of the rule and a connection method that happens to return the same list would pass
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A connection with no mapping, one broken mapping, and broken plus duplicate mappings is asked for its refusals twice
+</code></pre>
+
+<pre><code>It answers the ordered texts, the same both times, equal to the mapping collection&#x27;s list, and leaves its mappings unchanged
+</code></pre>
+
+<pre><code>The connection reports its own mapping problems without altering them
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/ConnectionWriteBackRefusalsTest.cs</p>
+
+<p>Give_the_same_refusals_as_the_mapping_list_and_leave_the_mappings_alone_when_a_connection_is_asked_twice</p>
+
+<pre><code>A connection that recomputes the list with its own copy of the rule gives equal answers and would pass
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The compiled backend is asked for the old mapping helper and its result type
+</code></pre>
+
+<pre><code>Neither type exists, so the connection is the one owner of the rule
+</code></pre>
+
+<pre><code>Maintainers and the build find the rule only on the connection
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/ConnectionWriteBackRefusalsTest.cs</p>
+
+<p>Keep_the_rule_on_the_connection_and_not_in_a_second_helper</p>
+
+<pre><code>A copy of the rule under another name remains; that is judged by review
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An administrator creates or updates a connection whose mappings are complete and unique, including one field used for two owners and two fields for one owner
+</code></pre>
+
+<pre><code>The save goes ahead and the answer is Ok
+</code></pre>
+
+<pre><code>A valid connection still saves as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/ConnectionWriteBackRefusalsTest.cs</p>
+
+<p>Save_a_connection_whose_mappings_are_complete_and_unique_when_creating</p>
+
+<pre><code>A rule that refuses a valid set for another reason than the five kinds would be caught only for this one valid set
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An administrator updates a connection whose mappings are complete and unique
+</code></pre>
+
+<pre><code>The update is committed and the answer is Ok
+</code></pre>
+
+<pre><code>A valid connection still saves as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/ConnectionWriteBackRefusalsTest.cs</p>
+
+<p>Save_a_connection_whose_mappings_are_complete_and_unique_when_updating</p>
+
+<pre><code>An update path that refuses valid sets only when a licence is missing is not covered; the licence is premium here
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The catalogue of Models types is checked against the compiled code
+</code></pre>
+
+<pre><code>Every Models type has exactly one catalogue row with its measured blockers, so the new collection type needs its row and no deleted type stays listed
+</code></pre>
+
+<pre><code>The build tells maintainers when the catalogue and the code drift
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs</p>
+
+<p>EveryModelsType_HasExactlyOneCatalogueRow_AndEveryRowNamesAModelsType</p>
+
+<pre><code>A catalogue row for the new type with a false owner would pass this row but fail the blocker row of the same class
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
+
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A connection refuses to be created or updated when its write-back mapping is incomplete or not unique, and both create and update give the same refusal.
+</code></pre>
+
+<pre><code>Covers only the create and update routes the probes reach; does not show that no other path or helper still checks the mapping.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Creating a connection with a complete and unique write-back mapping still succeeds with the same response as before.
+</code></pre>
+
+<pre><code>Only the mapping shapes exercised by the named test classes are observed; other valid mappings are not.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Deleting a connection that a Team or Portfolio still uses is refused, and the connection remains in place afterwards.
+</code></pre>
+
+<pre><code>Observed only for Team and Portfolio uses the probes create; other kinds of use are not observed.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Deleting a connection that no Team or Portfolio uses still succeeds.
+</code></pre>
+
+<pre><code>Observed only on the probed unused-connection case; does not cover connections with other relations.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>Creating, updating or deleting a connection gives the same status, text and refusal order as before for every refusal the probes reach.
+</code></pre>
+
+<pre><code>Compares only refusals the named test classes trigger; refusals without a test are not compared against the earlier behaviour.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>No route, request or response shape and no database model changes for connection create, update or delete.
+</code></pre>
+
+<pre><code>Shows the database model and the probed routes only; a changed field on an unprobed route is not seen.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
 
 <p>None.</p>
 

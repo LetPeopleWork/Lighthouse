@@ -1,9 +1,173 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F116",
+"L1/F117",
+"L1/F118",
+"L1/F119",
+"L1/F120",
+"L2/F126",
+"L4/F134",
+"L7/F226",
+"L7/F229"
+],
+"still_passes_if": "F247",
+"test": "Refuse_with_the_exact_texts_before_any_licence_check_when_creating_a_connection_with_broken_mappings",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/ConnectionWriteBackRefusalsTest.cs"
+},
+"expected": "F245",
+"stimulus": "F244",
+"user_result": "F246"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F116",
+"L1/F117",
+"L1/F118",
+"L1/F119",
+"L1/F120",
+"L2/F126",
+"L4/F135",
+"L7/F226",
+"L7/F229"
+],
+"still_passes_if": "F247",
+"test": "Refuse_with_the_exact_texts_before_any_licence_check_when_updating_a_connection_with_broken_mappings",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/ConnectionWriteBackRefusalsTest.cs"
+},
+"expected": "F249",
+"stimulus": "F248",
+"user_result": "F250"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F125"
+],
+"still_passes_if": "F254",
+"test": "Hand_the_updated_connection_the_same_refusals_the_update_gives",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/ConnectionWriteBackRefusalsTest.cs"
+},
+"expected": "F252",
+"stimulus": "F251",
+"user_result": "F253"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F124",
+"L2/F125",
+"L2/F126"
+],
+"still_passes_if": "F258",
+"test": "Give_the_same_refusals_as_the_mapping_list_and_leave_the_mappings_alone_when_a_connection_is_asked_twice",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/ConnectionWriteBackRefusalsTest.cs"
+},
+"expected": "F256",
+"stimulus": "F255",
+"user_result": "F257"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F262",
+"test": "Keep_the_rule_on_the_connection_and_not_in_a_second_helper",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/ConnectionWriteBackRefusalsTest.cs"
+},
+"expected": "F260",
+"stimulus": "F259",
+"user_result": "F261"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F121",
+"L4/F136",
+"L7/F227",
+"L7/F228"
+],
+"still_passes_if": "F266",
+"test": "Save_a_connection_whose_mappings_are_complete_and_unique_when_creating",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/ConnectionWriteBackRefusalsTest.cs"
+},
+"expected": "F264",
+"stimulus": "F263",
+"user_result": "F265"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F137"
+],
+"still_passes_if": "F269",
+"test": "Save_a_connection_whose_mappings_are_complete_and_unique_when_updating",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/ConnectionWriteBackRefusalsTest.cs"
+},
+"expected": "F268",
+"stimulus": "F267",
+"user_result": "F265"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F273",
+"test": "EveryModelsType_HasExactlyOneCatalogueRow_AndEveryRowNamesAModelsType",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs"
+},
+"expected": "F271",
+"stimulus": "F270",
+"user_result": "F272"
+}
+]
+},
 "counters": {
 "B": 3,
 "C": 3,
 "D": 6,
-"F": 231,
+"E": 6,
+"F": 273,
 "K": 3,
 "L": 7,
 "P": 3,
@@ -979,6 +1143,58 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F233",
+"promises": [
+"P1"
+],
+"text": "F232"
+},
+{
+"id": "E2",
+"lacuna": "F235",
+"promises": [
+"P1"
+],
+"text": "F234"
+},
+{
+"id": "E3",
+"lacuna": "F237",
+"promises": [
+"P2"
+],
+"text": "F236"
+},
+{
+"id": "E4",
+"lacuna": "F239",
+"promises": [
+"P2"
+],
+"text": "F238"
+},
+{
+"id": "E5",
+"lacuna": "F241",
+"promises": [
+"P3"
+],
+"text": "F240"
+},
+{
+"id": "E6",
+"lacuna": "F243",
+"promises": [
+"P3"
+],
+"text": "F242"
+}
+]
+},
 "facts": {
 "F1": "Story 6786 S08-F5: the write-back mapping rule moves onto the connection, and the connection-in-use rule becomes a named policy (design/design.md)",
 "F10": "One policy answers whether a connection in use may be deleted",
@@ -1118,10 +1334,52 @@
 "F23": "API -> TrackerIntegration.Application.ConnectionInUsePolicy -> OrganisationSetup.Contracts.IUnitReader; API -> Models.WorkTrackingSystemConnection -> Models.WriteBack.WriteBackMappings (pure, reaches no module, no EF, no HTTP type)",
 "F230": "Finite domain, enumerated literal rows through the public port",
 "F231": "Test substrate. NUnit and Moq, no web host, no container: the oracles build the controllers with ActivatorUtilities over a ServiceCollection of mocks, resolve not-yet-existing types by name in the compiled assembly (so they compile before and after) and pin refusal texts as literals through the controller actions. Rules are covered by literal rows, no generated property. Order: slice 1 then slice 2 (both edit WorkTrackingSystemConnectionController.cs).",
+"F232": "A connection refuses to be created or updated when its write-back mapping is incomplete or not unique, and both create and update give the same refusal.",
+"F233": "Covers only the create and update routes the probes reach; does not show that no other path or helper still checks the mapping.",
+"F234": "Creating a connection with a complete and unique write-back mapping still succeeds with the same response as before.",
+"F235": "Only the mapping shapes exercised by the named test classes are observed; other valid mappings are not.",
+"F236": "Deleting a connection that a Team or Portfolio still uses is refused, and the connection remains in place afterwards.",
+"F237": "Observed only for Team and Portfolio uses the probes create; other kinds of use are not observed.",
+"F238": "Deleting a connection that no Team or Portfolio uses still succeeds.",
+"F239": "Observed only on the probed unused-connection case; does not cover connections with other relations.",
 "F24": "Create and update both refuse an incomplete or duplicate write-back mapping set with the unchanged texts, and delete refuses a connection a unit uses, each through exactly one owner",
+"F240": "Creating, updating or deleting a connection gives the same status, text and refusal order as before for every refusal the probes reach.",
+"F241": "Compares only refusals the named test classes trigger; refusals without a test are not compared against the earlier behaviour.",
+"F242": "No route, request or response shape and no database model changes for connection create, update or delete.",
+"F243": "Shows the database model and the probed routes only; a changed field on an unprobed route is not seen.",
+"F244": "An administrator creates a connection whose write-back mappings hold one broken kind at a time: an unknown new target, no target, formatted text without a date format, a date format that cannot be rendered, two mappings on one field, two mappings on one new field; and one request with several broken kinds at once",
+"F245": "The request is refused as a bad request whose body is the ordered list of the exact old texts (each mapping's texts in list order, then the duplicate text); nothing is saved and the licence is not asked",
+"F246": "The administrator sees the same refusal texts in the same order as before, and nothing is created",
+"F247": "A wrong behaviour on a broken kind that no row here builds would still pass; the pure cases are moved by the crafter",
+"F248": "An administrator updates a connection with the same broken write-back mapping sets",
+"F249": "The update is refused as a bad request with the same ordered list of exact texts; the update is not committed and the licence is not asked",
 "F25": "Two copies of a rule drift, or a rework Epic moves the lists and silently drops a refusal",
+"F250": "The administrator sees the same refusal texts in the same order as before, and the connection stays as stored",
+"F251": "A connection holds the mappings of an update that was refused",
+"F252": "The connection itself answers with the same ordered refusal list the update gave",
+"F253": "The rule lives on the connection, so every save path that asks it gets the one answer",
+"F254": "A controller that keeps its own copy of the rule and a connection method that happens to return the same list would pass",
+"F255": "A connection with no mapping, one broken mapping, and broken plus duplicate mappings is asked for its refusals twice",
+"F256": "It answers the ordered texts, the same both times, equal to the mapping collection's list, and leaves its mappings unchanged",
+"F257": "The connection reports its own mapping problems without altering them",
+"F258": "A connection that recomputes the list with its own copy of the rule gives equal answers and would pass",
+"F259": "The compiled backend is asked for the old mapping helper and its result type",
 "F26": "any mapping list; any int connection id",
+"F260": "Neither type exists, so the connection is the one owner of the rule",
+"F261": "Maintainers and the build find the rule only on the connection",
+"F262": "A copy of the rule under another name remains; that is judged by review",
+"F263": "An administrator creates or updates a connection whose mappings are complete and unique, including one field used for two owners and two fields for one owner",
+"F264": "The save goes ahead and the answer is Ok",
+"F265": "A valid connection still saves as before",
+"F266": "A rule that refuses a valid set for another reason than the five kinds would be caught only for this one valid set",
+"F267": "An administrator updates a connection whose mappings are complete and unique",
+"F268": "The update is committed and the answer is Ok",
+"F269": "An update path that refuses valid sets only when a licence is missing is not covered; the licence is premium here",
 "F27": "HTTP status and body of the three controller actions",
+"F270": "The catalogue of Models types is checked against the compiled code",
+"F271": "Every Models type has exactly one catalogue row with its measured blockers, so the new collection type needs its row and no deleted type stays listed",
+"F272": "The build tells maintainers when the catalogue and the code drift",
+"F273": "A catalogue row for the new type with a false owner would pass this row but fail the blocker row of the same class",
 "F28": "The public List can be filled by EF, the DTO mapper or a new caller that never asks; the validate endpoint deliberately never asks; the delete race window is unchanged",
 "F29": "Any stored or submitted mapping list, including ones that break the rule, until a save asks",
 "F3": "The Lighthouse maintainer and the CI build find the rule that a write-back mapping is complete and unique on the connection itself: creating and updating a connection both ask it, and the old helper is gone.",
