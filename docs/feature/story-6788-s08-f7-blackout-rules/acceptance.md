@@ -865,7 +865,113 @@ None.
 
 ### Waivers
 
-None.
+#### E1
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-11T09:46:07Z
+```
+
+```text
+The probes show test names and pass counts only; no answer contradicts the row.
+```
+
+```text
+BlackoutPeriodRefusesInvalidRangeTest.CreatingAPeriodWithItsStartAfterItsEnd_IsRefusedWithTheRangeTextAndNothingIsSavedOrAnnounced and BlackoutPeriodsControllerTest.Create_InvalidDates_ReturnsBadRequest pin the text, the status and that nothing is saved.
+```
+
+#### E2
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-11T09:46:07Z
+```
+
+```text
+The probes show test names and pass counts only; no answer contradicts the row.
+```
+
+```text
+BlackoutPeriodRefusesInvalidRangeTest.ChangingAnExistingPeriodToAStartAfterItsEnd_IsRefusedWithTheRangeTextAndTheStoredPeriodStaysAsItWas and BlackoutPeriodsControllerTest.Update_InvalidDates_ReturnsBadRequest pin the text, the status and the dates that stay.
+```
+
+#### E3
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-11T09:46:08Z
+```
+
+```text
+The probes show test names and pass counts only; no answer contradicts the row.
+```
+
+```text
+RecurringBlackoutRulesLifecycleIntegrationTest.CreateRule_WithNoWeekdays_RejectedWithWeekdayRequiredMessage pins status and text over HTTP; RecurringBlackoutRuleServiceTest.Create_InvalidDto_ThrowsArgumentExceptionAndDoesNotPersist and Update_InvalidDto_ThrowsBeforeTouchingRepository pin that nothing is saved.
+```
+
+#### E4
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-11T09:46:08Z
+```
+
+```text
+The probes show test names and pass counts only; no answer contradicts the row.
+```
+
+```text
+RecurringBlackoutRulesLifecycleIntegrationTest.CreateRule_WithIntervalBelowOne_RejectedWithIntervalMessage and CreateRule_WithEndBeforeStart_RejectedWithDateRangeMessage pin status and text over HTTP; RecurringBlackoutRuleRefusesInvalidRecurrenceTest.ChangingARule_IsRefusedBeforeTheRuleIsLookedUp pins the update.
+```
+
+#### E5
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-11T09:46:08Z
+```
+
+```text
+The probes show test names and pass counts only; no answer contradicts the row.
+```
+
+```text
+RecurringBlackoutRulesWeekendsForeverIntegrationTest and RecurringBlackoutRulesIntervalRuleIntegrationTest create a rule over HTTP, list it and show that no forecast date lands on a covered day; BlackoutPeriodServiceTest.GetEffectiveBlackoutDays_* and BlackoutStoresParityOnBothProvidersTests cover the periods.
+```
+
+#### E6
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-11T09:46:08Z
+```
+
+```text
+The probes show test names and pass counts only; no answer contradicts the row.
+```
+
+```text
+BlackoutEntitiesAreClosedTest.AStoredPeriodThatStartsAfterItsEnd_StillLoadsWithTheStartAndEndAsStored and AStoredRuleWithNoWeekdayAnIntervalOfZeroAndAnEndBeforeItsStart_StillLoadsWithEveryValueAsStored load written rows; the examiner saw that both models match their last migration.
+```
 
 ## Charter
 

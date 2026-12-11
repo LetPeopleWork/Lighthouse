@@ -415,7 +415,7 @@
 "C": 3,
 "D": 7,
 "E": 6,
-"F": 371,
+"F": 381,
 "K": 4,
 "L": 9,
 "P": 3,
@@ -2050,7 +2050,45 @@
 ],
 "text": "F261"
 }
-]
+],
+"waivers": {
+"E1": {
+"by": "F372",
+"coverage": "F375",
+"reason": "F374",
+"waived_at": "F373"
+},
+"E2": {
+"by": "F372",
+"coverage": "F376",
+"reason": "F374",
+"waived_at": "F373"
+},
+"E3": {
+"by": "F372",
+"coverage": "F378",
+"reason": "F374",
+"waived_at": "F377"
+},
+"E4": {
+"by": "F372",
+"coverage": "F379",
+"reason": "F374",
+"waived_at": "F377"
+},
+"E5": {
+"by": "F372",
+"coverage": "F380",
+"reason": "F374",
+"waived_at": "F377"
+},
+"E6": {
+"by": "F372",
+"coverage": "F381",
+"reason": "F374",
+"waived_at": "F377"
+}
+}
 },
 "facts": {
 "F1": "Story 6788 S08-F7: the blackout period and the recurring blackout rule refuse invalid values themselves (design/design.md)",
@@ -2345,7 +2383,17 @@
 "F37": "Change > to >= in the constructor and the same-day row fails; look the id up before building the replacement and the unknown-id row fails; edit the message text and the text rows fail. Today the constructor rows fail on the assertion that the constructor exists; the service text and order rows pass today and guard the move.",
 "F370": "Probe backend-tests BlackoutEntities: 13 run, 13 passed, 0 failed (names only). Names ran incl: ABlackoutPeriod_OffersNoPublicWayToSetItsStartItsEndOrItsDescription; ARecurringBlackoutRule_OffersNoPublicWayToSetItsWeekdaysItsIntervalItsStartItsEndOrItsDescription; ABlackoutPeriod_CanOnlyBeBuiltByGivingItsStartItsEndAndItsDescription; ARecurringBlackoutRule_CanOnlyBeBuiltByGivingItsWeekdaysItsIntervalItsStartItsEndAndItsDescription; AStoredPeriodThatStartsAfterItsEnd_StillLoadsWithTheStartAndEndAsStored; AStoredRuleWithNoWeekdayAnIntervalOfZeroAndAnEndBeforeItsStart_StillLoadsWithEveryValueAsStored; ABlackoutEntity_HandsOutNoCollectionItsCallerCanChange (both types); ABlackoutEntity_StillLetsTheStoreSetItsId (both types); TheClosedCheck rows. Names only: no reflection output, no stored values, no response bodies shown.",
 "F371": "Probe ef-model-unchanged: Sqlite and Postgres sections each print 'No changes have been made to the model since the last migration.' Model matches last migration for both providers. Shows nothing about stored-row loading, routes or response shapes.",
+"F372": "host, under the maintainer's permission for observation gaps",
+"F373": "2026-12-11T09:46:07Z",
+"F374": "The probes show test names and pass counts only; no answer contradicts the row.",
+"F375": "BlackoutPeriodRefusesInvalidRangeTest.CreatingAPeriodWithItsStartAfterItsEnd_IsRefusedWithTheRangeTextAndNothingIsSavedOrAnnounced and BlackoutPeriodsControllerTest.Create_InvalidDates_ReturnsBadRequest pin the text, the status and that nothing is saved.",
+"F376": "BlackoutPeriodRefusesInvalidRangeTest.ChangingAnExistingPeriodToAStartAfterItsEnd_IsRefusedWithTheRangeTextAndTheStoredPeriodStaysAsItWas and BlackoutPeriodsControllerTest.Update_InvalidDates_ReturnsBadRequest pin the text, the status and the dates that stay.",
+"F377": "2026-12-11T09:46:08Z",
+"F378": "RecurringBlackoutRulesLifecycleIntegrationTest.CreateRule_WithNoWeekdays_RejectedWithWeekdayRequiredMessage pins status and text over HTTP; RecurringBlackoutRuleServiceTest.Create_InvalidDto_ThrowsArgumentExceptionAndDoesNotPersist and Update_InvalidDto_ThrowsBeforeTouchingRepository pin that nothing is saved.",
+"F379": "RecurringBlackoutRulesLifecycleIntegrationTest.CreateRule_WithIntervalBelowOne_RejectedWithIntervalMessage and CreateRule_WithEndBeforeStart_RejectedWithDateRangeMessage pin status and text over HTTP; RecurringBlackoutRuleRefusesInvalidRecurrenceTest.ChangingARule_IsRefusedBeforeTheRuleIsLookedUp pins the update.",
 "F38": "No structural move; each touched file (BlackoutPeriod.cs, BlackoutPeriodService.cs, RecurringBlackoutRuleExtensions.cs) holds one type. Follow-up change it would make easier: none.",
+"F380": "RecurringBlackoutRulesWeekendsForeverIntegrationTest and RecurringBlackoutRulesIntervalRuleIntegrationTest create a rule over HTTP, list it and show that no forecast date lands on a covered day; BlackoutPeriodServiceTest.GetEffectiveBlackoutDays_* and BlackoutStoresParityOnBothProvidersTests cover the periods.",
+"F381": "BlackoutEntitiesAreClosedTest.AStoredPeriodThatStartsAfterItsEnd_StillLoadsWithTheStartAndEndAsStored and AStoredRuleWithNoWeekdayAnIntervalOfZeroAndAnEndBeforeItsStart_StillLoadsWithEveryValueAsStored load written rows; the examiner saw that both models match their last migration.",
 "F39": "Existing period service, controller and extension tests stay green and unedited",
 "F4": "A recurring blackout rule without a weekday, with a repeat interval below one week, or with an end before its start is refused, on create and on update, with the same status and text as today",
 "F40": "Delivers: a blackout period refuses a start after its end when it is built; Create and Update delegate to it and answer the same 400 text as today. RED today: the constructor rows fail on an assertion (the reflection lookup finds no such constructor), no compile error. The service rows (exact text, and unknown id with a bad body is 400) pass today on purpose: the existing period service tests pin only the exception type, not the text or the check-before-lookup order, so these rows pin what the move must keep. Order of checks, stated exactly: Create refuses before the store is touched; Update refuses before the id is looked up. Existing service and controller refusal tests stay unchanged and green. Layers: domain BlackoutPeriod (legal states Start <= End; operations construct, Become), application service (success, ArgumentException refusal, KeyNotFoundException), adapter controller (200/201, 400 text, 404), persistence (rows load as stored).",
