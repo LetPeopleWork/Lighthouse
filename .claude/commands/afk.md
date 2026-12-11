@@ -104,7 +104,7 @@ are reviewed is complete.
       1. Run the full local gates first (the filtered `dotnet test`, `pnpm test`, `pnpm build`,
          `dotnet build`); never push red.
       2. `git fetch` and check `origin/main`. If it moved and the push would need a rebase or merge,
-         that is a stop ("Trunk moved"): never rebase or merge on your own.
+         that is a stop ("Trunk moved"), unless it is the second of this run's own lanes (see "Hard rules").
       3. Push, move the slice's Story to Resolved (`/ado-sync`), and start watching the CI run in the
          background by invoking `/clean-ci` and following its Step 3: a silent 5-minute cron check
          (`ci-poll-round.sh <id> --once`) that speaks only when the run has an answer. Never
@@ -223,7 +223,7 @@ Stop only when continuing would mean guessing something that is the maintainer's
 - **Outward or irreversible action needed**: a push not covered by `push: "per-slice"`, a force/rebase, creating/removing/closing tracker
   items beyond the `/ado-sync` auto-transition rules (Active on start, Resolved on push, Closed on CI green), touching shared infrastructure.
 - **Trunk moved underneath you** in a way that needs a rebase or merge — report, never resolve it
-  yourself.
+  yourself. The one exception is the second of this run's own lanes (see "Hard rules").
 - Missing environment: credentials, a service that will not start, a tool that is not installed.
 - Scope is ambiguous: no feature named and more than one in flight.
 
@@ -240,6 +240,9 @@ answer arrives, record it and resume from `position` — still in AFK mode.
 - **Push only as the session options allow** (`push: "per-slice"`, at a slice's end with its gates
   green); otherwise never. Never `git pull --rebase`, never force anything. Say how many commits are
   ahead of origin at the hold.
+- **The lane that pushes second may be rebased.** When a run works on two Stories side by side and the first
+  one is pushed, rebase the other's own unpushed commits onto `origin/main` right before its push, without
+  asking. Then build and run the full gates again before pushing. A conflict that is not trivial is a stop.
 - Commit every GREEN slice with a plain `git commit` (hooks on, never `--no-verify`), conventional
   commits, the project's trailers. Write multi-line commit messages to a file and use
   `git commit -F` — inline `-m` can be rewritten by hooks.
