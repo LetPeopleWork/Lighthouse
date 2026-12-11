@@ -156,7 +156,280 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Build a staleness pair with a day count of -1 or 366 in the time-in-state field, in the blocked field, or in both
+</code></pre>
+
+<pre><code>The build is refused; the caller gets 400 with the plain text of the first bad field (time in state wins when both are bad)
+</code></pre>
+
+<pre><code>A save with a bad staleness threshold is told the same words as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StalenessThresholdsRefusalTest.cs</p>
+
+<p>RefuseThresholdsOutsideZeroTo365Days_WithTheWordsOfTheFirstBadField_WhenTheyAreBuilt</p>
+
+<pre><code>The blocked text wins when both are bad, or the refusal is a plain exception the filter ignores
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Build a staleness pair with 0 and 365 days, in both fields, and hand it to a Team and a Portfolio
+</code></pre>
+
+<pre><code>The build is accepted and the unit holds exactly those days
+</code></pre>
+
+<pre><code>Thresholds at the ends of the range are still accepted
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StalenessThresholdsRefusalTest.cs</p>
+
+<p>TakeThresholdsAtTheEndsOfTheRange_WhenTheyAreBuiltAndHandedToAUnit</p>
+
+<pre><code>Taking refuses 0 or 365 (range made exclusive) or the unit drops the value
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Read a stored staleness pair of 400 and -3 days
+</code></pre>
+
+<pre><code>Nothing is refused and the unit holds 400 and -3
+</code></pre>
+
+<pre><code>A stored Team or Portfolio that breaks the rule still loads
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StalenessThresholdsRefusalTest.cs</p>
+
+<p>KeepAStoredThresholdOutsideTheRange_WhenItIsReadFromARow</p>
+
+<pre><code>Stored applies the 0 to 365 rule, or clamps the stored days
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Look for a public way to build a staleness pair other than taking a sent value or reading a stored row
+</code></pre>
+
+<pre><code>None: the type has no public constructor
+</code></pre>
+
+<pre><code>No code path can create an out-of-range threshold by accident
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StalenessThresholdsRefusalTest.cs</p>
+
+<p>OfferNoWayToBuildThresholds_ExceptByTakingOrByReadingARow</p>
+
+<pre><code>Taking is bypassed by a second public factory (only a public constructor is detected)
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A single-text refusal reaches the refusal filter
+</code></pre>
+
+<pre><code>400 with that plain text as body
+</code></pre>
+
+<pre><code>The caller sees the refusal as a plain 400 text
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StalenessThresholdsRefusalTest.cs</p>
+
+<p>AnswerBadRequestWithThePlainText_WhenASingleTextRefusalReachesTheFilter</p>
+
+<pre><code>The filter answers a fixed text or a different status
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A refusal with two texts reaches the refusal filter
+</code></pre>
+
+<pre><code>400 with the list of both texts in the given order
+</code></pre>
+
+<pre><code>A list refusal reaches the caller as the same 400 list
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StalenessThresholdsRefusalTest.cs</p>
+
+<p>AnswerBadRequestWithTheTextsInOrder_WhenARefusalWithSeveralTextsReachesTheFilter</p>
+
+<pre><code>The list is sorted or joined into one text
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A stored Team and a stored Portfolio hold 400 days; items are judged at 400 and 401 days in state
+</code></pre>
+
+<pre><code>400 days is not stale, 401 days is stale
+</code></pre>
+
+<pre><code>A stored out-of-range threshold is still used to judge items
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StalenessThresholdsRefusalTest.cs</p>
+
+<p>JudgeAStoredItemByItsStoredDays_WhenTheStoredThresholdIsOutsideTheRange</p>
+
+<pre><code>The policy ignores the stored days and uses a default
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Save a Team and a Portfolio with a refused state mapping and a bad staleness together, or a bad staleness and a refused owner setting
+</code></pre>
+
+<pre><code>The state mapping refusal answers first; staleness answers before the owner setting
+</code></pre>
+
+<pre><code>With several things wrong the first refusal is unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs</p>
+
+<p>AnswerTheFirstRefusalOfTheEditsOrder_WhenSeveralSettingsAreRefused</p>
+
+<pre><code>Staleness is built before the mapping step (this existing row fails then); portfolio twin lives in PortfolioCreateChecksSettingsTest
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An unrelated failure reaches the refusal filter
+</code></pre>
+
+<pre><code>The filter gives no answer and leaves the failure unhandled
+</code></pre>
+
+<pre><code>Real faults still surface as faults
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StalenessThresholdsRefusalTest.cs</p>
+
+<p>LeaveAnyOtherFailureUnanswered_WhenItReachesTheRefusalFilter</p>
+
+<pre><code>The filter answers every exception with 400
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The new staleness value and its two refusal carriers are added to the model
+</code></pre>
+
+<pre><code>Each new model type has exactly one catalogue row owned by OrganisationSetup and the baseline list matches both ways
+</code></pre>
+
+<pre><code>The model&#x27;s ownership list stays complete
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs</p>
+
+<p>EveryModelsType_HasExactlyOneCatalogueRow_AndEveryRowNamesAModelsType</p>
+
+<pre><code>A new type is left off the catalogue (this existing rule fails then)
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

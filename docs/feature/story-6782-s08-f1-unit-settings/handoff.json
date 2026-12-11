@@ -1,10 +1,183 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F115",
+"L1/F116"
+],
+"still_passes_if": "F257",
+"test": "RefuseThresholdsOutsideZeroTo365Days_WithTheWordsOfTheFirstBadField_WhenTheyAreBuilt",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StalenessThresholdsRefusalTest.cs"
+},
+"expected": "F255",
+"stimulus": "F254",
+"user_result": "F256"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F115"
+],
+"still_passes_if": "F261",
+"test": "TakeThresholdsAtTheEndsOfTheRange_WhenTheyAreBuiltAndHandedToAUnit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StalenessThresholdsRefusalTest.cs"
+},
+"expected": "F259",
+"stimulus": "F258",
+"user_result": "F260"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F119"
+],
+"still_passes_if": "F265",
+"test": "KeepAStoredThresholdOutsideTheRange_WhenItIsReadFromARow",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StalenessThresholdsRefusalTest.cs"
+},
+"expected": "F263",
+"stimulus": "F262",
+"user_result": "F264"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F269",
+"test": "OfferNoWayToBuildThresholds_ExceptByTakingOrByReadingARow",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StalenessThresholdsRefusalTest.cs"
+},
+"expected": "F267",
+"stimulus": "F266",
+"user_result": "F268"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F126"
+],
+"still_passes_if": "F273",
+"test": "AnswerBadRequestWithThePlainText_WhenASingleTextRefusalReachesTheFilter",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StalenessThresholdsRefusalTest.cs"
+},
+"expected": "F271",
+"stimulus": "F270",
+"user_result": "F272"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F127"
+],
+"still_passes_if": "F277",
+"test": "AnswerBadRequestWithTheTextsInOrder_WhenARefusalWithSeveralTextsReachesTheFilter",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StalenessThresholdsRefusalTest.cs"
+},
+"expected": "F275",
+"stimulus": "F274",
+"user_result": "F276"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F119"
+],
+"still_passes_if": "F281",
+"test": "JudgeAStoredItemByItsStoredDays_WhenTheStoredThresholdIsOutsideTheRange",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StalenessThresholdsRefusalTest.cs"
+},
+"expected": "F279",
+"stimulus": "F278",
+"user_result": "F280"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F122",
+"L3/F123"
+],
+"still_passes_if": "F285",
+"test": "AnswerTheFirstRefusalOfTheEditsOrder_WhenSeveralSettingsAreRefused",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs"
+},
+"expected": "F283",
+"stimulus": "F282",
+"user_result": "F284"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F128"
+],
+"still_passes_if": "F289",
+"test": "LeaveAnyOtherFailureUnanswered_WhenItReachesTheRefusalFilter",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StalenessThresholdsRefusalTest.cs"
+},
+"expected": "F287",
+"stimulus": "F286",
+"user_result": "F288"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F293",
+"test": "EveryModelsType_HasExactlyOneCatalogueRow_AndEveryRowNamesAModelsType",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs"
+},
+"expected": "F291",
+"stimulus": "F290",
+"user_result": "F292"
+}
+]
+},
 "counters": {
 "B": 3,
 "C": 3,
 "D": 9,
 "E": 5,
-"F": 253,
+"F": 293,
 "K": 5,
 "L": 12,
 "N": 1,
@@ -2084,10 +2257,50 @@
 "F251": "Not observed: the HTTP status code, the full order of rules beyond the scenarios named in probe output, and any before-change comparison. The promise does not name the order itself, so this row does not define it.",
 "F252": "A stored Team or Portfolio whose setting breaks a rule still loads, is still listed, and still charts. Saving it keeps the forgiveness it had before this change: a save that was accepted without the rule being checked stays accepted, and a save that was refused stays refused.",
 "F253": "Not observed: the stored row read back, the HTTP status code, and any before-change comparison. The promise does not say exactly which bad values are forgiven on save, so this row does not define that boundary; it is a question for the maintainer and design, not a probe result.",
+"F254": "Build a staleness pair with a day count of -1 or 366 in the time-in-state field, in the blocked field, or in both",
+"F255": "The build is refused; the caller gets 400 with the plain text of the first bad field (time in state wins when both are bad)",
+"F256": "A save with a bad staleness threshold is told the same words as before",
+"F257": "The blocked text wins when both are bad, or the refusal is a plain exception the filter ignores",
+"F258": "Build a staleness pair with 0 and 365 days, in both fields, and hand it to a Team and a Portfolio",
+"F259": "The build is accepted and the unit holds exactly those days",
 "F26": "Slice order S1, S2, S3 as in the product graph: S1 brings the exception pair, the filter and the built-values carrier; S2 and S3 extend them. Not run beside Story 6783: both edit TeamSettingsChecks.cs.",
+"F260": "Thresholds at the ends of the range are still accepted",
+"F261": "Taking refuses 0 or 365 (range made exclusive) or the unit drops the value",
+"F262": "Read a stored staleness pair of 400 and -3 days",
+"F263": "Nothing is refused and the unit holds 400 and -3",
+"F264": "A stored Team or Portfolio that breaks the rule still loads",
+"F265": "Stored applies the 0 to 365 rule, or clamps the stored days",
+"F266": "Look for a public way to build a staleness pair other than taking a sent value or reading a stored row",
+"F267": "None: the type has no public constructor",
+"F268": "No code path can create an out-of-range threshold by accident",
+"F269": "Taking is bypassed by a second public factory (only a public constructor is detected)",
 "F27": "Test substrate: NUnit 4.6 on Lighthouse.Backend.Tests, in-process controller and filter calls, no host, no container, finite boundary rows. The oracle author reads .claude/skills/test-writing/SKILL.md and references/backend.md first.",
+"F270": "A single-text refusal reaches the refusal filter",
+"F271": "400 with that plain text as body",
+"F272": "The caller sees the refusal as a plain 400 text",
+"F273": "The filter answers a fixed text or a different status",
+"F274": "A refusal with two texts reaches the refusal filter",
+"F275": "400 with the list of both texts in the given order",
+"F276": "A list refusal reaches the caller as the same 400 list",
+"F277": "The list is sorted or joined into one text",
+"F278": "A stored Team and a stored Portfolio hold 400 days; items are judged at 400 and 401 days in state",
+"F279": "400 days is not stale, 401 days is stale",
 "F28": "Pattern and registration site (Program.cs:299) for the new filter; not extended: it answers a different exception with a different body.",
+"F280": "A stored out-of-range threshold is still used to judge items",
+"F281": "The policy ignores the stored days and uses a default",
+"F282": "Save a Team and a Portfolio with a refused state mapping and a bad staleness together, or a bad staleness and a refused owner setting",
+"F283": "The state mapping refusal answers first; staleness answers before the owner setting",
+"F284": "With several things wrong the first refusal is unchanged",
+"F285": "Staleness is built before the mapping step (this existing row fails then); portfolio twin lives in PortfolioCreateChecksSettingsTest",
+"F286": "An unrelated failure reaches the refusal filter",
+"F287": "The filter gives no answer and leaves the failure unhandled",
+"F288": "Real faults still surface as faults",
+"F289": "The filter answers every exception with 400",
 "F29": "Already the one owner of reading category lists and mappings; StateMappings and CycleTimeDefinitions read lists through it, no second reader.",
+"F290": "The new staleness value and its two refusal carriers are added to the model",
+"F291": "Each new model type has exactly one catalogue row owned by OrganisationSetup and the baseline list matches both ways",
+"F292": "The model's ownership list stays complete",
+"F293": "A new type is left off the catalogue (this existing rule fails then)",
 "F3": "Saving or creating a Team or Portfolio with a staleness threshold outside 0 to 365 days is refused with the same status and text as before, and the code offers no way to build such a threshold except when reading a stored row.",
 "F30": "Connection policy; stays in its place in the order.",
 "F31": "Asks the connection; not a fact about the value; unchanged.",
