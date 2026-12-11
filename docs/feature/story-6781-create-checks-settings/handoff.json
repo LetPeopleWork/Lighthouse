@@ -163,13 +163,87 @@
 "stimulus": "F275",
 "user_result": "F277"
 }
+],
+"S2": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F128",
+"L3/F170"
+],
+"still_passes_if": "F285",
+"test": "RefuseANewPortfolioInTheWordsOfTheEdit_WhenItsBlockedRuleSetIsOneTheEditRefuses",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioCreateChecksSettingsTest.cs"
+},
+"expected": "F283",
+"stimulus": "F282",
+"user_result": "F284"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F125",
+"L3/F166"
+],
+"still_passes_if": "F289",
+"test": "RefuseANewPortfolioInTheWordsOfTheEdit_WhenAStalenessThresholdIsOutsideZeroTo365Days",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioCreateChecksSettingsTest.cs"
+},
+"expected": "F287",
+"stimulus": "F286",
+"user_result": "F288"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F169"
+],
+"still_passes_if": "F293",
+"test": "AnswerTheFirstRefusalOfTheEditsOrder_WhenSeveralSettingsAreRefused",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioCreateChecksSettingsTest.cs"
+},
+"expected": "F291",
+"stimulus": "F290",
+"user_result": "F292"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F167",
+"L3/F168",
+"L3/F170"
+],
+"still_passes_if": "F297",
+"test": "CreateThePortfolio_WhenAStalenessThresholdIsAtAnEndOfTheRange",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioCreateChecksSettingsTest.cs"
+},
+"expected": "F295",
+"stimulus": "F294",
+"user_result": "F296"
+}
 ]
 },
 "counters": {
 "C": 3,
 "D": 12,
 "E": 8,
-"F": 281,
+"F": 297,
 "K": 5,
 "L": 7,
 "P": 4,
@@ -1482,7 +1556,23 @@
 "F28": "Server 400 bodies reach the screen as: plain string, list of strings (joined with a new line), or ProblemDetails (detail). The person stays on the screen, the input is kept, the box clears on the next try. Messages are the server words, not rewritten.",
 "F280": "Create answers the refusal the edit answers first for the same settings (baseline, state mapping, refinement, staleness, owner-setting refusal, forecast filter, blocked rule set, stage rules, cycle time, in that order), with the edit's text and shape, and no Team is created",
 "F281": "Create runs the same checks in another order, for example keeps the stage rule check before the owner-setting refusal, and names a different first problem than the edit",
+"F282": "A Portfolio is created with a blocked rule set the blocked service refuses, and the same settings are sent as an edit",
+"F283": "Create answers 400 with the edit's text (Blocked rule set is invalid: ...), the same shape as the edit, and no Portfolio is stored; also when the connection id is not stored, without failing",
+"F284": "The user creating a Portfolio sees the same refusal an edit would show, and nothing is saved",
+"F285": "Create refuses with other words, or refuses but still stores the Portfolio, or throws for an unknown connection",
+"F286": "A Portfolio is created with staleness or blocked staleness of -1 or 366 days, and the same settings are sent as an edit",
+"F287": "Create answers 400 with the edit's staleness text, same shape as the edit, nothing stored",
+"F288": "The user sees the edit's range message when creating, and no Portfolio appears",
+"F289": "Only one of the two thresholds is checked, or a range off by one at 366 or -1 is let through, or the text drifts from the edit",
 "F29": "Producer (API) and consumer (frontend, Lighthouse-Clients forwarding an untyped payload) change in one deployable and one commit; the 400 body shapes are unchanged, so no party changes apart; S3 oracle runs the real TeamService over mocked axios for the list shape.",
+"F290": "A Portfolio is created with two refused settings (staleness, blocked staleness, blocked rule set, parent field, baseline, state mappings in pairs)",
+"F291": "Create answers the first refusal in the edit's order, same text as the edit",
+"F292": "The user is told about the same problem first on create as on edit",
+"F293": "Create runs the same checks in another order, e.g. the parent field refusal before the blocked rule set",
+"F294": "A Portfolio is created with staleness 0 or 365 and no rule set, a blocked rule set the service accepts, or an unstored connection id owning a field",
+"F295": "Create succeeds as today and stores the Portfolio once; an unknown connection id does not throw",
+"F296": "Valid settings still create the Portfolio",
+"F297": "The check refuses at the range ends 0 or 365, refuses an omitted or valid rule set, or refuses where today nothing refuses for an unknown connection",
 "F3": "Creating a Team with a setting that editing a Team refuses (staleness outside 0 to 365 days, an invalid forecast filter or blocked rule set, an invalid cycle time on a Premium license) is refused with the same status and the same text as the edit, and no Team is stored.",
 "F30": "POST /api/latest/teams (TeamsController.CreateTeam) and POST /api/latest/portfolios (PortfoliosController.CreatePortfolio); screens: CreateWizardShell via useCreateWizard, ModifyTeamSettings and ModifyProjectSettings via useModifySettings",
 "F31": "IUnitLifecycle.CreateTeam / CreatePortfolio (not called on a refusal)",

@@ -292,6 +292,136 @@ Create throws on the missing connection, or ignores the rule set when the connec
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P2
+
+```text
+A Portfolio is created with a blocked rule set the blocked service refuses, and the same settings are sent as an edit
+```
+
+```text
+Create answers 400 with the edit's text (Blocked rule set is invalid: ...), the same shape as the edit, and no Portfolio is stored; also when the connection id is not stored, without failing
+```
+
+```text
+The user creating a Portfolio sees the same refusal an edit would show, and nothing is saved
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioCreateChecksSettingsTest\.cs
+
+RefuseANewPortfolioInTheWordsOfTheEdit\_WhenItsBlockedRuleSetIsOneTheEditRefuses
+
+```text
+Create refuses with other words, or refuses but still stores the Portfolio, or throws for an unknown connection
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+A Portfolio is created with staleness or blocked staleness of -1 or 366 days, and the same settings are sent as an edit
+```
+
+```text
+Create answers 400 with the edit's staleness text, same shape as the edit, nothing stored
+```
+
+```text
+The user sees the edit's range message when creating, and no Portfolio appears
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioCreateChecksSettingsTest\.cs
+
+RefuseANewPortfolioInTheWordsOfTheEdit\_WhenAStalenessThresholdIsOutsideZeroTo365Days
+
+```text
+Only one of the two thresholds is checked, or a range off by one at 366 or -1 is let through, or the text drifts from the edit
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P4
+
+```text
+A Portfolio is created with two refused settings (staleness, blocked staleness, blocked rule set, parent field, baseline, state mappings in pairs)
+```
+
+```text
+Create answers the first refusal in the edit's order, same text as the edit
+```
+
+```text
+The user is told about the same problem first on create as on edit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioCreateChecksSettingsTest\.cs
+
+AnswerTheFirstRefusalOfTheEditsOrder\_WhenSeveralSettingsAreRefused
+
+```text
+Create runs the same checks in another order, e.g. the parent field refusal before the blocked rule set
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A Portfolio is created with staleness 0 or 365 and no rule set, a blocked rule set the service accepts, or an unstored connection id owning a field
+```
+
+```text
+Create succeeds as today and stores the Portfolio once; an unknown connection id does not throw
+```
+
+```text
+Valid settings still create the Portfolio
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioCreateChecksSettingsTest\.cs
+
+CreateThePortfolio\_WhenAStalenessThresholdIsAtAnEndOfTheRange
+
+```text
+The check refuses at the range ends 0 or 365, refuses an omitted or valid rule set, or refuses where today nothing refuses for an unknown connection
+```
+
+###### Obligations
+
+
+
+
 ## Expectations
 
 ### Rows
