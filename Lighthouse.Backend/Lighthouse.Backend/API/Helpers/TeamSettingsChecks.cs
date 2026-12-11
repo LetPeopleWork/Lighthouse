@@ -56,16 +56,11 @@ namespace Lighthouse.Backend.API.Helpers
                 return controller.BadRequest(ruleSetError);
             }
 
-            if (teamToCheck.CanUsePremiumFeatures)
-            {
-                var cycleTimeValidation = CycleTimeDefinitionValidator.ValidateSettings(teamSetting, stored?.CycleTimeDefinitions);
-                if (!cycleTimeValidation.IsValid)
-                {
-                    return controller.BadRequest(cycleTimeValidation.Errors);
-                }
-            }
+            var cycleTimes = teamToCheck.CanUsePremiumFeatures
+                ? CycleTimeDefinitions.Taking(teamSetting.CycleTimeDefinitionsAsSent(), teamSetting.CategoryListsAsSent(), stored?.CycleTimeDefinitions)
+                : null;
 
-            built = new TeamSettingsBuilt(staleness, stateMappings);
+            built = new TeamSettingsBuilt(staleness, stateMappings, cycleTimes);
             return null;
         }
 

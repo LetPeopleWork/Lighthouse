@@ -157,6 +157,16 @@ namespace Lighthouse.Backend.API.DTO
 
         public List<CycleTimeDefinitionDto> CycleTimeDefinitions { get; set; } = [];
 
+        /// <summary>The definitions this save sends, untrimmed, so a refusal can quote them as the user typed them.</summary>
+        public List<CycleTimeDefinition> CycleTimeDefinitionsAsSent()
+            => [.. CycleTimeDefinitions.Select(definition => new CycleTimeDefinition
+            {
+                Id = definition.Id,
+                Name = definition.Name,
+                StartState = definition.StartState,
+                EndState = definition.EndState,
+            })];
+
         public Guid? ConcurrencyToken { get; set; }
 
         [JsonRequired]

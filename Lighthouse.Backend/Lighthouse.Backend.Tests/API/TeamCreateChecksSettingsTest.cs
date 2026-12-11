@@ -129,9 +129,9 @@ namespace Lighthouse.Backend.Tests.API
         [TestCase(Spoiled.CycleTimeEndingBeforeItStarts, CycleTimeText)]
         public async Task RefuseANewTeamInTheWordsOfTheEdit_WhenOneSettingIsOneTheEditRefuses(Spoiled spoiled, string expectedWords)
         {
-            var editAnswer = await storedTeams.UpdateTeam(1, ATeamWith(spoiled));
+            var editAnswer = await AnsweredThroughTheRefusalFilter(() => storedTeams.UpdateTeam(1, ATeamWith(spoiled)));
 
-            var created = await newTeams.CreateTeam(ATeamWith(spoiled));
+            var created = await AnsweredThroughTheRefusalFilter(() => newTeams.CreateTeam(ATeamWith(spoiled)));
 
             ThenTheEditRefusesIt(editAnswer);
             ThenCreateRefusesItInTheWordsOfTheEdit(created, editAnswer, expectedWords);

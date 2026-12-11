@@ -90,7 +90,7 @@ namespace Lighthouse.Backend.API.Helpers
                 SyncServiceLevelExpectation(team, teamSetting);
                 SyncBlockedItems(team, teamSetting);
                 SyncWaitStates(team, teamSetting);
-                SyncCycleTimeDefinitions(team, teamSetting);
+                SyncCycleTimeDefinitions(team, teamSetting, built.CycleTimes);
                 SyncRefinement(team, teamSetting);
             }
         }
@@ -129,21 +129,9 @@ namespace Lighthouse.Backend.API.Helpers
                 States = [.. dto.States.Select(state => state.Trim())],
             })];
 
-        private static void SyncCycleTimeDefinitions(Team team, TeamSettingDto teamSetting)
-        {
-            var existingIds = team.CycleTimeDefinitions.Select(definition => definition.Id).ToHashSet();
-            var nextId = existingIds.Count == 0 ? 1 : existingIds.Max() + 1;
-
-            team.CycleTimeDefinitions = teamSetting.CycleTimeDefinitions
-                .Select(dto => new CycleTimeDefinition
-                {
-                    Id = dto.Id > 0 && existingIds.Contains(dto.Id) ? dto.Id : nextId++,
-                    Name = dto.Name.Trim(),
-                    StartState = dto.StartState.Trim(),
-                    EndState = dto.EndState.Trim(),
-                })
-                .ToList();
-        }
+        // Without a built value (no Premium license) no rule judges the sent list, so it is stored unchecked.
+        private static void SyncCycleTimeDefinitions(Team team, TeamSettingDto teamSetting, CycleTimeDefinitions? built)
+            => team.TakeCycleTimes(built ?? CycleTimeDefinitions.Stored(CycleTimeDefinitions.TrimmedAndNumbered(teamSetting.CycleTimeDefinitionsAsSent(), team.CycleTimeDefinitions)));
 
         // Only To Do and Doing states can mean refinement, and the only way a chosen state stops being one is an
         // admin changing those lists in this same save, so it leaves the refinement states right here, in front of

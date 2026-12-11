@@ -1,12 +1,29 @@
 using Lighthouse.Backend.API.DTO;
-using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
 
-namespace Lighthouse.Backend.Tests.API.Helpers
+namespace Lighthouse.Backend.Tests.Models
 {
     [TestFixture]
-    public class CycleTimeDefinitionValidatorTest
+    public class CycleTimeDefinitionsTest
     {
+        private static TakingAnswer Taking(SettingsOwnerDtoBase settings, IReadOnlyCollection<CycleTimeDefinition>? held = null)
+        {
+            try
+            {
+                CycleTimeDefinitions.Taking(settings.CycleTimeDefinitionsAsSent(), settings.CategoryListsAsSent(), held);
+                return new TakingAnswer([]);
+            }
+            catch (InvalidValuesException refusal)
+            {
+                return new TakingAnswer([.. refusal.Texts]);
+            }
+        }
+
+        private sealed record TakingAnswer(List<string> Errors)
+        {
+            public bool IsValid => Errors.Count == 0;
+        }
+
         private static TeamSettingDto SettingsWith(params CycleTimeDefinitionDto[] definitions)
         {
             return new TeamSettingDto
@@ -28,35 +45,26 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         [Test]
         public void Validate_EndStateAfterStartState_IsAccepted()
         {
-            var result = CycleTimeDefinitionValidator.ValidateSettings(
+            var result = Taking(
                 SettingsWith(Definition("Lead Time", "Implementation", "Done")));
 
             Assert.That(result.IsValid, Is.True, string.Join("; ", result.Errors));
         }
 
         [Test]
-        public void Validate_EndStateBeforeStartState_IsRejected()
-        {
-            var result = CycleTimeDefinitionValidator.ValidateSettings(
-                SettingsWith(Definition("Reversed", "Done", "Implementation")));
-
-            Assert.That(result.Errors, Does.Contain(CycleTimeDefinitionValidator.EndStateMustComeAfterStartStateError));
-        }
-
-        [Test]
         public void Validate_EndStateEqualsStartState_IsRejected()
         {
-            var result = CycleTimeDefinitionValidator.ValidateSettings(
+            var result = Taking(
                 SettingsWith(Definition("Zero Span", "Review", "Review")));
 
-            Assert.That(result.Errors, Does.Contain(CycleTimeDefinitionValidator.EndStateMustComeAfterStartStateError),
+            Assert.That(result.Errors, Does.Contain(CycleTimeDefinitions.EndStateMustComeAfterStartStateError),
                 "A definition whose end boundary resolves to the same workflow position as its start has a zero-width window and must be rejected.");
         }
 
         [Test]
         public void Validate_MissingBoundaryState_IsNotRejectedAtSave_PresenceIsReadTime()
         {
-            var result = CycleTimeDefinitionValidator.ValidateSettings(
+            var result = Taking(
                 SettingsWith(Definition("Phantom", "Phantom", "Done")));
 
             Assert.That(result.IsValid, Is.True,
@@ -66,7 +74,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         [Test]
         public void Validate_EndStateMissingFromTheWorkflow_IsNotRejectedAtSave()
         {
-            var result = CycleTimeDefinitionValidator.ValidateSettings(
+            var result = Taking(
                 SettingsWith(Definition("Phantom End", "Review", "Phantom")));
 
             Assert.That(result.IsValid, Is.True, string.Join("; ", result.Errors));
@@ -75,7 +83,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         [Test]
         public void Validate_StartStateMissingFromTheWorkflow_WithTheFirstStateAsEnd_IsNotRejectedAtSave()
         {
-            var result = CycleTimeDefinitionValidator.ValidateSettings(
+            var result = Taking(
                 SettingsWith(Definition("Phantom Start", "Phantom", "Backlog")));
 
             Assert.That(result.IsValid, Is.True, string.Join("; ", result.Errors));
@@ -84,8 +92,8 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         [Test]
         public void Validate_BlankStartState_IsNotRejectedAtSave()
         {
-            var result = CycleTimeDefinitionValidator.ValidateSettings(
-                SettingsWith(Definition("No Start", null!, "Done")));
+            var result = Taking(
+                SettingsWith(Definition("No Start", "  ", "Done")));
 
             Assert.That(result.IsValid, Is.True, string.Join("; ", result.Errors));
         }
@@ -93,16 +101,16 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         [Test]
         public void Validate_StartAndEndOnTheFirstStateOfTheWorkflow_IsRejected()
         {
-            var result = CycleTimeDefinitionValidator.ValidateSettings(
+            var result = Taking(
                 SettingsWith(Definition("Zero Span At The Start", "Backlog", "Backlog")));
 
-            Assert.That(result.Errors, Does.Contain(CycleTimeDefinitionValidator.EndStateMustComeAfterStartStateError));
+            Assert.That(result.Errors, Does.Contain(CycleTimeDefinitions.EndStateMustComeAfterStartStateError));
         }
 
         [Test]
         public void Validate_BlankName_IsRejected()
         {
-            var result = CycleTimeDefinitionValidator.ValidateSettings(
+            var result = Taking(
                 SettingsWith(Definition("  ", "Implementation", "Done")));
 
             Assert.That(result.Errors, Does.Contain("A cycle time name is required."));
@@ -111,7 +119,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         [Test]
         public void Validate_DuplicateNames_AreRejected()
         {
-            var result = CycleTimeDefinitionValidator.ValidateSettings(
+            var result = Taking(
                 SettingsWith(
                     Definition("Lead Time", "Implementation", "Done"),
                     Definition("lead time", "Backlog", "Done")));
@@ -138,7 +146,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             var stored = new CycleTimeDefinition { Id = 7, Name = "Review Time", StartState = "Code Review", EndState = "Testing" };
             var sent = new CycleTimeDefinitionDto { Id = 7, Name = "Review Time", StartState = " code review ", EndState = "TESTING" };
 
-            var result = CycleTimeDefinitionValidator.ValidateSettings(SettingsWithReviewGroup(sent), [stored]);
+            var result = Taking(SettingsWithReviewGroup(sent), [stored]);
 
             Assert.That(result.IsValid, Is.True, string.Join("; ", result.Errors));
         }
@@ -149,9 +157,9 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             var stored = new CycleTimeDefinition { Id = 7, Name = "Review Time", StartState = "Code Review", EndState = "Done" };
             var sent = new CycleTimeDefinitionDto { Id = 0, Name = "Review Time", StartState = "Code Review", EndState = "Testing" };
 
-            var result = CycleTimeDefinitionValidator.ValidateSettings(SettingsWithReviewGroup(sent), [stored]);
+            var result = Taking(SettingsWithReviewGroup(sent), [stored]);
 
-            Assert.That(result.Errors, Does.Contain(CycleTimeDefinitionValidator.EndStateMustComeAfterStartStateError));
+            Assert.That(result.Errors, Does.Contain(CycleTimeDefinitions.EndStateMustComeAfterStartStateError));
         }
 
         // Only the definition that was stored is let through; a new one with the same boundaries is judged like any other.
@@ -161,9 +169,9 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             var stored = new CycleTimeDefinition { Id = 7, Name = "Review Time", StartState = "Code Review", EndState = "Testing" };
             var sent = new CycleTimeDefinitionDto { Id = 0, Name = "Review Time", StartState = "Code Review", EndState = "Testing" };
 
-            var result = CycleTimeDefinitionValidator.ValidateSettings(SettingsWithReviewGroup(sent), [stored]);
+            var result = Taking(SettingsWithReviewGroup(sent), [stored]);
 
-            Assert.That(result.Errors, Does.Contain(CycleTimeDefinitionValidator.EndStateMustComeAfterStartStateError));
+            Assert.That(result.Errors, Does.Contain(CycleTimeDefinitions.EndStateMustComeAfterStartStateError));
         }
 
         [Test]
@@ -172,9 +180,9 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             var stored = new CycleTimeDefinition { Id = 7, Name = "Review Time", StartState = "Backlog", EndState = "Testing" };
             var sent = new CycleTimeDefinitionDto { Id = 7, Name = "Review Time", StartState = "Code Review", EndState = "Testing" };
 
-            var result = CycleTimeDefinitionValidator.ValidateSettings(SettingsWithReviewGroup(sent), [stored]);
+            var result = Taking(SettingsWithReviewGroup(sent), [stored]);
 
-            Assert.That(result.Errors, Does.Contain(CycleTimeDefinitionValidator.EndStateMustComeAfterStartStateError));
+            Assert.That(result.Errors, Does.Contain(CycleTimeDefinitions.EndStateMustComeAfterStartStateError));
         }
     }
 }

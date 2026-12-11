@@ -102,6 +102,8 @@ namespace Lighthouse.Backend.Models
             BlockedStalenessThresholdDays = thresholds.BlockedDays;
         }
 
+        public void TakeCycleTimes(CycleTimeDefinitions cycleTimes) => CycleTimeDefinitions = [.. cycleTimes.Items];
+
         public void TakeStateMappings(StateMappings mappings) => StateMappings = [.. mappings.Items];
 
         public DateTime? ProcessBehaviourChartBaselineStartDate { get; set; }

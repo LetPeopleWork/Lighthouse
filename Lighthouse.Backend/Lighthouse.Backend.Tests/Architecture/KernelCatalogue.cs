@@ -147,6 +147,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Owned("ConnectionHealth.ConnectionHealthState", "TrackerIntegration", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.InfraReached),
             CatalogueRow.Owned("ConnectionHealth.ConnectionHealthVerdict", "TrackerIntegration", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.InfraReached),
             CatalogueRow.Owned("CycleTimeDefinition", "FlowMetrics", Infra, KernelBlocker.HeldBy, KernelBlocker.InfraReached),
+            CatalogueRow.Owned("CycleTimeDefinitions", "OrganisationSetup", Held, KernelBlocker.HeldBy),
             CatalogueRow.Owned("Delivery", "Promises", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.InfraReached),
             CatalogueRow.Owned("DeliveryArchivedException", "Promises", Held, KernelBlocker.HeldBy),
             CatalogueRow.Owned("DeliveryClosureRecord", "Promises", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.InfraReached),
