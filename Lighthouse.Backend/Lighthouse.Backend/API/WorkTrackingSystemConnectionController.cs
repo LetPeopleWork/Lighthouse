@@ -4,6 +4,7 @@ using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira;
+using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Modules.Licensing.Application;
@@ -26,7 +27,7 @@ namespace Lighthouse.Backend.API
     public class WorkTrackingSystemConnectionController(
         IConnectionReader connectionReader,
         IConnectionStore connectionStore,
-        IUnitReader unitReader,
+        ConnectionInUsePolicy connectionInUsePolicy,
         ILicenseService licenseService,
         IWorkTrackingConnectorFactory workTrackingConnectorFactory,
         IConnectionSaveService connectionSaveService)
@@ -165,9 +166,10 @@ namespace Lighthouse.Backend.API
                 return NotFound();
             }
 
-            if (unitReader.AnyOnConnection(workTrackingSystemConnectionId))
+            var refusal = connectionInUsePolicy.RefusalToDelete(workTrackingSystemConnectionId);
+            if (refusal != null)
             {
-                return Conflict("Cannot delete this connection because it is currently used by one or more teams or portfolios.");
+                return Conflict(refusal);
             }
 
             connectionStore.Remove(workTrackingSystemConnectionId);

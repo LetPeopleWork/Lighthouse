@@ -14,6 +14,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
+using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
 
 namespace Lighthouse.Backend.Tests.API.WriteBack
@@ -322,7 +323,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
         private WorkTrackingSystemConnectionController CreateSubject()
         {
             var units = new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object);
-            return new WorkTrackingSystemConnectionController(connectionReaderMock.Object, connectionStoreMock.Object, units, licenseServiceMock.Object, workTrackingConnectorFactoryMock.Object, new ConnectionSaveService(connectionReaderMock.Object, connectionStoreMock.Object, units, Mock.Of<IDomainEventDispatcher>(), Mock.Of<ITerminologyService>(), Mock.Of<ILogger<ConnectionSaveService>>()));
+            return new WorkTrackingSystemConnectionController(connectionReaderMock.Object, connectionStoreMock.Object, new ConnectionInUsePolicy(units), licenseServiceMock.Object, workTrackingConnectorFactoryMock.Object, new ConnectionSaveService(connectionReaderMock.Object, connectionStoreMock.Object, units, Mock.Of<IDomainEventDispatcher>(), Mock.Of<ITerminologyService>(), Mock.Of<ILogger<ConnectionSaveService>>()));
         }
     }
 }

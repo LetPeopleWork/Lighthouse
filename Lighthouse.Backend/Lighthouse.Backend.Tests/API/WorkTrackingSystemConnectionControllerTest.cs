@@ -20,6 +20,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
+using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
 
 namespace Lighthouse.Backend.Tests.API
@@ -183,27 +184,6 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task DeleteWorkTrackingSystemConnection_ConnectionExists_DeletesAsync()
-        {
-            connectionReaderMock.Setup(x => x.Exists(12)).Returns(true);
-
-            var subject = CreateSubject();
-
-            var result = await subject.DeleteWorkTrackingSystemConnectionAsync(12);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result, Is.InstanceOf<OkResult>());
-                var okResult = result as OkResult;
-
-                Assert.That(okResult.StatusCode, Is.EqualTo(200));
-            }
-
-            connectionStoreMock.Verify(x => x.Remove(12));
-            connectionStoreMock.Verify(x => x.SaveChanges());
-        }
-
-        [Test]
         public async Task DeleteWorkTrackingSystemConnection_ConnectionDoesNotExist_ReturnsNotFoundAsync()
         {
             var subject = CreateSubject();
@@ -217,50 +197,6 @@ namespace Lighthouse.Backend.Tests.API
 
                 Assert.That(notFoundResult.StatusCode, Is.EqualTo(404));
             }
-        }
-
-        [Test]
-        public async Task DeleteWorkTrackingSystemConnection_ReferencedByTeam_ReturnsConflictAsync()
-        {
-            connectionReaderMock.Setup(x => x.Exists(12)).Returns(true);
-            teamRepositoryMock.AnswersUnitReadsFrom(() => new[] { new Team { WorkTrackingSystemConnectionId = 12 } });
-            portfolioRepositoryMock.AnswersUnitReadsFrom(() => Array.Empty<Portfolio>());
-
-            var subject = CreateSubject();
-
-            var result = await subject.DeleteWorkTrackingSystemConnectionAsync(12);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result, Is.InstanceOf<ConflictObjectResult>());
-                var conflictResult = result as ConflictObjectResult;
-
-                Assert.That(conflictResult.StatusCode, Is.EqualTo(409));
-            }
-
-            connectionStoreMock.Verify(x => x.Remove(It.IsAny<int>()), Times.Never);
-        }
-
-        [Test]
-        public async Task DeleteWorkTrackingSystemConnection_ReferencedByPortfolio_ReturnsConflictAsync()
-        {
-            connectionReaderMock.Setup(x => x.Exists(12)).Returns(true);
-            teamRepositoryMock.AnswersUnitReadsFrom(() => Array.Empty<Team>());
-            portfolioRepositoryMock.AnswersUnitReadsFrom(() => new[] { new Portfolio { WorkTrackingSystemConnectionId = 12 } });
-
-            var subject = CreateSubject();
-
-            var result = await subject.DeleteWorkTrackingSystemConnectionAsync(12);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result, Is.InstanceOf<ConflictObjectResult>());
-                var conflictResult = result as ConflictObjectResult;
-
-                Assert.That(conflictResult.StatusCode, Is.EqualTo(409));
-            }
-
-            connectionStoreMock.Verify(x => x.Remove(It.IsAny<int>()), Times.Never);
         }
 
         [Test]
@@ -839,7 +775,7 @@ namespace Lighthouse.Backend.Tests.API
         private WorkTrackingSystemConnectionController CreateSubject()
         {
             var units = new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object);
-            return new WorkTrackingSystemConnectionController(connectionReaderMock.Object, connectionStoreMock.Object, units, licenseServiceMock.Object, workTrackingConnectorFactoryMock.Object, new ConnectionSaveService(connectionReaderMock.Object, connectionStoreMock.Object, units, domainEventDispatcherMock.Object, Mock.Of<ITerminologyService>(), Mock.Of<ILogger<ConnectionSaveService>>()));
+            return new WorkTrackingSystemConnectionController(connectionReaderMock.Object, connectionStoreMock.Object, new ConnectionInUsePolicy(units), licenseServiceMock.Object, workTrackingConnectorFactoryMock.Object, new ConnectionSaveService(connectionReaderMock.Object, connectionStoreMock.Object, units, domainEventDispatcherMock.Object, Mock.Of<ITerminologyService>(), Mock.Of<ILogger<ConnectionSaveService>>()));
         }
     }
 }

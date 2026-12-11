@@ -50,6 +50,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration
             serviceCollection.AddScoped<IConnectionReader, ConnectionReader>();
             serviceCollection.AddScoped<IConnectionStore, ConnectionStore>();
             serviceCollection.AddScoped<ConnectionHealthCadence>();
+            serviceCollection.AddScoped<ConnectionInUsePolicy>();
             // Registered as itself as well, because a pass over the stale connections resolves one of these
             // per connection so that each gets a database context of its own. The interface then resolves
             // to that same object, so a scope holds one health service rather than two.

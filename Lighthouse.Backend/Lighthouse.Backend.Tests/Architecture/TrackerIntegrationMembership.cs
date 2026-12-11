@@ -26,6 +26,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "ConnectionHealthCadence",
             "ConnectionHealthProber",
             "ConnectionHealthService",
+            "ConnectionInUsePolicy",
             "ConnectionReader",
             "ConnectionStore",
             "CsvWorkTrackingConnector",

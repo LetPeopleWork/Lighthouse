@@ -1,4 +1,5 @@
 using System.Globalization;
+
 namespace Lighthouse.Backend.Models.WriteBack
 {
     /// <summary>The write-back mappings a connection holds, and whether they are complete and unique.</summary>
