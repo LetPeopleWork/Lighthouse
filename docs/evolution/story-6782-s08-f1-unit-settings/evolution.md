@@ -22,6 +22,8 @@ The three validators under `API/Helpers` are gone.
 - A value should hold what it was given. Numbering new cycle times inside the check used the Team the checks had read,
   not the one being saved. The Team now numbers what it takes.
 - A read member for each value was designed, but two of the three had no reader. They were not built.
+- EXAMINE: four of five expectations met. The fifth, that old settings which break a rule keep working, is an observation
+  gap; the host waived it under the maintainer's permission, naming the tests that cover it.
 
 ## Finalize checklist
 

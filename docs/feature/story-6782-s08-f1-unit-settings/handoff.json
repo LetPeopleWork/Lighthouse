@@ -774,7 +774,7 @@
 "C": 3,
 "D": 9,
 "E": 5,
-"F": 447,
+"F": 450,
 "K": 5,
 "L": 12,
 "N": 1,
@@ -2640,38 +2640,44 @@
 "examination": {
 "E1": {
 "observations": [
-"F441",
-"F442"
+"F448",
+"F449"
 ],
 "verdict": "met"
 },
 "E2": {
 "observations": [
-"F441"
+"F448"
 ],
 "verdict": "met"
 },
 "E3": {
 "observations": [
-"F443"
+"F450"
 ],
 "verdict": "met"
 },
 "E4": {
 "observations": [
-"F441",
-"F443"
+"F448",
+"F450"
 ],
 "verdict": "met"
 },
 "E5": {
 "class": "observation_gap",
 "observations": [
-"F441",
-"F443",
-"F442"
+"F448",
+"F450",
+"F449"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F444",
+"coverage": "F447",
+"reason": "F446",
+"waived_at": "F445"
+}
 }
 },
 "expectations": {
@@ -3092,14 +3098,14 @@
 "F439": "No cycle time rule lives outside the Models layer unnoticed",
 "F44": "Order [3,0,1,2,4,5,6]: staleness runs before the state mappings",
 "F440": "A new Models type without a catalogue row would still be accepted by a check that counts only the existing rows",
-"F441": "Probe 1 backend-tests RefusalTest: 115 total, 115 passed, run successful. Passed names relevant to rows: RefuseThresholdsOutsideZeroTo365Days_WithTheWordsOfTheFirstBadField_WhenTheyAreBuilt for (-1,0), (366,0), (0,-1), (0,366), (366,-1), (-1,366) with texts 'Staleness threshold must be between 0 and 365 days.' or 'Blocked staleness threshold must be between 0 and 365 days.' per first bad field; TakeThresholdsAtTheEndsOfTheRange_WhenTheyAreBuiltAndHandedToAUnit for (0,365),(365,0) passed; JudgeAStoredItemByItsStoredDays_WhenTheStoredThresholdIsOutsideTheRange passed for Team and Portfolio; KeepAStoredThresholdOutsideTheRange_WhenItIsReadFromARow passed; OfferNoWayToBuildThresholds_ExceptByTakingOrByReadingARow passed; AnswerBadRequestWithThePlainText_WhenASingleTextRefusalReachesTheFilter and AnswerBadRequestWithTheTextsInOrder_WhenARefusalWithSeveralTextsReachesTheFilter passed; AnswerTheWholeListOfTexts_WhenATeamIsEditedOrCreatedWithSeveralBrokenMappings, ...PortfolioIs..., AnswerTheListOfTextsAndNotNotFound_WhenATeamThatDoesNotExistIsEditedWithBrokenMappings, ...Portfolio... passed; AnswerTheEarlierRefusalAndNotTheCycleTimes_WhenASettingBeforeThemIsRefusedToo(StalenessOutsideTheRange, 'Staleness threshold must be between 0 and 365 days.') passed; RefuseWithEveryTextInTheOrderOfTheSave_WhenEveryRuleIsBrokenAtOnce passed; RefuseWithTheRepeatedNameAndTheShadowingTogether_WhenTheBodyBreaksBoth passed; ChartAStoredUnitByItsMappingsAndKeepThem_WhenTheyBreakTheRules Team and Portfolio passed; KeepStoredMappingsThatBreakTheRules_WhenTheyAreReadFromARow and OfferNoWayToBuildStateMappings_ExceptByTakingOrByReadingARow passed; RefuseOnlyTheMappingThisSaveAdds_WhenTheStoredUnitHoldsAnotherBrokenOne, RefuseTheMapping_WhenNoStoredUnitHoldsIt, ..._WhenOnlyAnotherPortfolioThanTheOneEditedHoldsIt, ..._WhenOnlyAnotherTeamThanTheOneEditedHoldsIt, ..._WhenTheStoredUnitHoldsADifferentMappingOfTheSameName passed; TakeTheMappings_WhenTheStoredUnitHoldsTheSameMappingThatBreaksTheRules and SaveTheEditAndKeepTheMappings_WhenTheStoredTeam/PortfolioHoldsTheBrokenMappingAndItComesBackUnchanged passed; AnswerTheWholeListOfTexts_WhenATeamIsEditedOrCreatedWithSeveralBrokenCycleTimesOnAPremiumLicense passed; IgnoreTheSentListAndKeepTheStoredDefinitions_WhenATeamIsEditedWithBrokenCycleTimesWithoutAPremiumLicense passed; KeepStoredDefinitionsThatBreakTheRules_WhenTheyAreReadFromARow, ListAStoredUnorderedDefinitionAsUsable_WhenTheTeamIsLoaded, SaveTheEditAndKeepTheDefinition_WhenTheStoredTeamHoldsTheUnorderedDefinition... passed; RefuseTheDefinition_WhenTheSaveMovesAStoredDefinitionSoItsEndComesBeforeItsStart and RefuseTheRepeatedName_WhenTheStoredTeamHoldsBothDefinitionsAndTheyComeBackUnchanged passed; RefuseWithEveryTextInTheOrderOfTheSave passed. Names carry no HTTP status, no stored-row readback after accepted save, no wire capture. Pass result is name only; no request or response body shown.",
-"F442": "Probe 3 backend-tests StalenessThresholdSettingsIntegrationTest: 13 total, 13 passed, run successful. Names: PutTeam_ThresholdAboveRange_ReturnsBadRequest; PutTeam_ThresholdBelowRange_ReturnsBadRequest; PutPortfolio_ThresholdAboveRange_ReturnsBadRequest; PutPortfolio_ThresholdBelowRange_ReturnsBadRequest (HTTP BadRequest by name, over the web host); PutTeam_TeamAdminSetsThresholdToFourteen_SettingsRoundTripsTheNewThreshold; PutTeam_TeamAdminSetsThresholdToZero_PersistsZeroToDisableHighlighting; PutPortfolio_PortfolioAdminSetsThresholdToThirty_SettingsRoundTripsTheNewThreshold; PutPortfolio_PortfolioAdminSetsThresholdToZero_PersistsZeroToDisableHighlighting (accepted, read back by name); GetTeamSettings_NewlyCreatedTeam_ExposesDefaultStalenessThresholdOfZero; GetPortfolioSettings_NewlyCreatedPortfolio_ExposesDefaultStalenessThresholdOfZero; PutTeam_NonTeamAdminSetsThreshold_ReturnsForbidden; PutPortfolio_NonPortfolioAdminSetsThreshold_ReturnsForbidden. Not shown by any name: 365 accepted over the wire, CreateTeam/CreatePortfolio over the wire, blocked staleness over the wire, a stored 400 row read back through the host, a stored invalid unit still listed or charted over the wire, state mapping or cycle time status on the wire. Names only; no request body, status code or response text captured by the probe.",
-"F443": "Probe 2 backend-tests CycleTimeDefinition: 79 total, 79 passed, run successful. Passed names relevant to E3: Validate_BlankName_IsRejected; Validate_DuplicateNames_AreRejected; Validate_EndStateEqualsStartState_IsRejected; Validate_EndStateAfterStartState_IsAccepted; Validate_StartAndEndOnTheFirstStateOfTheWorkflow_IsRejected; Validate_NewDefinitionInsideOneGroup_IsRejected; Validate_BlankStartState_IsNotRejectedAtSave; Validate_EndStateMissingFromTheWorkflow_IsNotRejectedAtSave; Validate_MissingBoundaryState_IsNotRejectedAtSave_PresenceIsReadTime; CycleTimesConfig_IsPremiumGated_NonPremiumWriteRefused; AnswerTheWholeListOfTexts_WhenATeamIsEditedOrCreatedWithSeveralBrokenCycleTimesOnAPremiumLicense; IgnoreTheSentListAndKeepTheStoredDefinitions_WhenATeamIsEditedWithBrokenCycleTimesWithoutAPremiumLicense; KeepStoredDefinitionsThatBreakTheRules_WhenTheyAreReadFromARow; ListAStoredUnorderedDefinitionAsUsable_WhenTheTeamIsLoaded; SaveTheEditAndKeepTheDefinition_WhenTheStoredTeamHoldsTheUnorderedDefinitionAndItComesBackUnchanged; RefuseTheDefinition_WhenTheSaveMovesAStoredDefinitionSoItsEndComesBeforeItsStart; RefuseTheRepeatedName_WhenTheStoredTeamHoldsBothDefinitionsAndTheyComeBackUnchanged; RefuseWithEveryTextInTheOrderOfTheSave_WhenEveryRuleIsBrokenAtOnce; AnswerTheEarlierRefusalAndNotTheCycleTimes_WhenASettingBeforeThemIsRefusedToo(StalenessOutsideTheRange); SaveEmptyOrDuplicateName_RejectedInline_NothingPersisted; SaveEndStateBeforeStartState_RejectedInline_NothingPersisted (end-to-end integration names); SaveDefinition_RequiresTeamAdmin_ViewerIsForbidden; ChartScopedAroundAMapping and NamedCycleTime* chart names passed. Names only: no HTTP status, no Portfolio cycle time behaviour, no license-purchase path. Name 'Validate_EndStateAfterStartState_IsAccepted' and the non-rejection names show accept at save for some states; the list text order is not shown in any name in this probe beyond RefuseWithEveryTextInTheOrderOfTheSave test name.",
 "F444": "host, under the maintainer's permission for observation gaps",
 "F445": "2026-12-11T11:29:23Z",
 "F446": "The probes show test names and pass counts only; no answer contradicts the row.",
 "F447": "StalenessThresholdsRefusalTest pins that a stored threshold out of range is read and judged by; StateMappingsRefusalTest.ChartAStoredUnitByItsMappingsAndKeepThem_WhenTheyBreakTheRules and SaveTheEditAndKeepTheMappings_* pin charting and the forgiven save; CycleTimeDefinitionsRefusalTest.ListAStoredUnorderedDefinitionAsUsable_WhenTheTeamIsLoaded and SaveTheEditAndKeepTheDefinition_* pin listing and the forgiven save.",
+"F448": "Probe 1 (rerun, workspace umnkyufg) backend-tests RefusalTest: 115 total, 115 passed, run successful. Same name set as prior run. Relevant passed names: RefuseThresholdsOutsideZeroTo365Days_WithTheWordsOfTheFirstBadField_WhenTheyAreBuilt x6 (texts per first bad field); TakeThresholdsAtTheEndsOfTheRange_WhenTheyAreBuiltAndHandedToAUnit (0,365),(365,0); JudgeAStoredItemByItsStoredDays_...Team and Portfolio; KeepAStoredThresholdOutsideTheRange_WhenItIsReadFromARow; OfferNoWayToBuildThresholds_ExceptByTakingOrByReadingARow; AnswerTheEarlierRefusalAndNotTheCycleTimes_WhenASettingBeforeThemIsRefusedToo(StalenessOutsideTheRange); AnswerTheWholeListOfTexts_WhenATeamIsEditedOrCreatedWithSeveralBrokenMappings and Portfolio; AnswerTheListOfTextsAndNotNotFound_WhenATeamThatDoesNotExist/APortfolioThatDoesNotExist...BrokenMappings; RefuseWithEveryTextInTheOrderOfTheSave_WhenEveryRuleIsBrokenAtOnce; RefuseWithTheRepeatedNameAndTheShadowingTogether_WhenTheBodyBreaksBoth; ChartAStoredUnitByItsMappingsAndKeepThem Team and Portfolio; KeepStoredMappingsThatBreakTheRules_WhenTheyAreReadFromARow; SaveTheEditAndKeepTheMappings_WhenTheStoredTeam/PortfolioHoldsTheBrokenMappingAndItComesBackUnchanged; RefuseTheMapping_WhenNoStoredUnitHoldsIt and sibling RefuseTheMapping names; AnswerTheWholeListOfTexts_WhenATeamIsEditedOrCreatedWithSeveralBrokenCycleTimesOnAPremiumLicense; IgnoreTheSentListAndKeepTheStoredDefinitions_WhenATeamIsEditedWithBrokenCycleTimesWithoutAPremiumLicense; KeepStoredDefinitionsThatBreakTheRules_WhenTheyAreReadFromARow; ListAStoredUnorderedDefinitionAsUsable_WhenTheTeamIsLoaded; SaveTheEditAndKeepTheDefinition_WhenTheStoredTeamHoldsTheUnorderedDefinitionAndItComesBackUnchanged; RefuseTheDefinition_WhenTheSaveMovesAStoredDefinitionSoItsEndComesBeforeItsStart. Names only. No HTTP status, response body, stored-row readback after accepted save, or wire listing captured by this probe.",
+"F449": "Probe 3 (rerun, workspace umnkyufg) backend-tests StalenessThresholdSettingsIntegrationTest: 13 total, 13 passed, run successful. Same name set as prior run. Names: PutTeam_ThresholdAboveRange_ReturnsBadRequest; PutTeam_ThresholdBelowRange_ReturnsBadRequest; PutPortfolio_ThresholdAboveRange_ReturnsBadRequest; PutPortfolio_ThresholdBelowRange_ReturnsBadRequest; PutTeam_TeamAdminSetsThresholdToFourteen_SettingsRoundTripsTheNewThreshold; PutTeam_TeamAdminSetsThresholdToZero_PersistsZeroToDisableHighlighting; PutPortfolio_PortfolioAdminSetsThresholdToThirty_SettingsRoundTripsTheNewThreshold; PutPortfolio_PortfolioAdminSetsThresholdToZero_PersistsZeroToDisableHighlighting; GetTeamSettings_NewlyCreatedTeam_ExposesDefaultStalenessThresholdOfZero; GetPortfolioSettings_NewlyCreatedPortfolio_ExposesDefaultStalenessThresholdOfZero; PutTeam_NonTeamAdminSetsThreshold_ReturnsForbidden; PutPortfolio_NonPortfolioAdminSetsThreshold_ReturnsForbidden. Not named: 365 accepted over the wire; CreateTeam or CreatePortfolio over the wire; blocked staleness over the wire; a stored 400 row save or wire listing; state mapping or cycle time status on the wire. Names only; no request body, status code or response text captured.",
 "F45": "The ints on Team and Portfolio stay settable (EF, DemoDataFactory) and Stored never refuses, so a bad value can still enter through a stored row or a direct setter",
+"F450": "Probe 2 (rerun, workspace umnkyufg) backend-tests CycleTimeDefinition: 79 total, 79 passed, run successful. Same name set as prior run. Relevant passed names: Validate_BlankName_IsRejected; Validate_DuplicateNames_AreRejected; Validate_EndStateEqualsStartState_IsRejected; Validate_EndStateAfterStartState_IsAccepted; Validate_StartAndEndOnTheFirstStateOfTheWorkflow_IsRejected; Validate_NewDefinitionInsideOneGroup_IsRejected; Validate_BlankStartState_IsNotRejectedAtSave; Validate_EndStateMissingFromTheWorkflow_IsNotRejectedAtSave; Validate_MissingBoundaryState_IsNotRejectedAtSave_PresenceIsReadTime; CycleTimesConfig_IsPremiumGated_NonPremiumWriteRefused; AnswerTheWholeListOfTexts_WhenATeamIsEditedOrCreatedWithSeveralBrokenCycleTimesOnAPremiumLicense; IgnoreTheSentListAndKeepTheStoredDefinitions_WhenATeamIsEditedWithBrokenCycleTimesWithoutAPremiumLicense; KeepStoredDefinitionsThatBreakTheRules_WhenTheyAreReadFromARow; ListAStoredUnorderedDefinitionAsUsable_WhenTheTeamIsLoaded; SaveTheEditAndKeepTheDefinition_WhenTheStoredTeamHoldsTheUnorderedDefinitionAndItComesBackUnchanged; RefuseTheDefinition_WhenTheSaveMovesAStoredDefinitionSoItsEndComesBeforeItsStart; RefuseWithEveryTextInTheOrderOfTheSave_WhenEveryRuleIsBrokenAtOnce; SaveEmptyOrDuplicateName_RejectedInline_NothingPersisted; SaveEndStateBeforeStartState_RejectedInline_NothingPersisted; SaveDefinition_RequiresTeamAdmin_ViewerIsForbidden; SaveNamedDefinition_SurvivesReload_ReadYourWrites. Names only. Portfolio cycle times not named. No HTTP status, response body, license purchase path or wire listing captured by this probe.",
 "F46": "Stored bad rows load, list and chart; a save of them is forgiven as today",
 "F47": "A stored bad value stays readable",
 "F48": "A controller save that builds a refused value without refusing",
