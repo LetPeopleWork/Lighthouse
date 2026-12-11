@@ -255,7 +255,7 @@ A Delivery's progress is the sum over its items. A Change without Epics is 0 of 
 | `FeatureDto`, `FeatureListRowDto` (per Team), `DeliveryWithLikelihoodDto` | One progress pair, no Teams (B4, C3) |
 | Feature list column, `FeatureProgressIndicator`, `DeliveriesChips`, timeline bars, Delivery export | Same bar without Team rows (B4, C3) |
 | `DeliveryBurnupChart` axis and tooltip, which say "Work Items" | The word of the next level (C3) |
-| `Feature.Size`, size charts, write-back of size | Number of children (C1, D4) |
+| `Feature.Size`, size charts | Number of children (C1); write-back of size moved to Epic #6349 (DD27) |
 | `EstimatedItemCount` (guessed part of the burnup) | Empty: no guesses above level 2 |
 | `ForecastService`, its fingerprint, Team metrics, forecast candidates | Level 2 only, unchanged |
 | Reports | Nothing: they read throughput and cycle times, which every unit has |
@@ -365,7 +365,7 @@ source and its small count are one slice, so B stays at five. B3 needs no new le
 | C5 | Any empty level above the Teams can be removed; free tier on many levels | S |
 
 DISCUSS's C5 (Overview, sentence) moved to B1 and B2: without it nobody can reach the new unit. DISCUSS's C3 was L and is
-cut in two. Write-back moved to D4.
+cut in two. Write-back moved to D4, and D4 later to Epic #6349 (DD27).
 
 ### Feature D: every tracker and client
 
@@ -374,7 +374,6 @@ cut in two. Write-back moved to D4.
 | D1 | Linear initiatives as a level | M |
 | D2 | CSV items of any level | S |
 | D3 | CLI and MCP on any level, major version | M |
-| D4 | Write-back on any level | M |
 
 ## 8a. P1: the `Throughput` value object
 
@@ -509,7 +508,7 @@ every unit higher up freezes the same way. The level itself stays, can be remove
 
 The date of a frozen Change still moves while its Epics refresh, since it is worked out on read. Accepted.
 
-## 13. D1 to D4
+## 13. D1 to D3
 
 **D1 Linear.** Linear has no query and no item types: a unit reads every Project of the workspace
 (`LinearWorkTrackingConnector.cs:107-146`). Level 2 stays Projects. Levels above offer two types on Connection mapping,
@@ -536,8 +535,7 @@ one connection are one item (DD5). The demo already has one, `ORI-101` in two Pr
 Major, because tool names go. Against an older Lighthouse the new client says which version it needs. The old server routes go one
 major later. Reports, metrics and Deliveries need C1 to C3.
 
-**D4 write-back.** `WriteBackMappingDefinition.AppliesTo` (Team, Portfolio) becomes a level id. Dates come from the outlook and are written after any
-level below forecasts; no forecast writes nothing, as today. Size is the number of children. Start is written only once real. Premium, as today.
+**D4 write-back** moved to Epic #6349 (DD27): write-back stays on levels 1 and 2 in this Epic. What was planned here is kept in that Epic's description.
 
 **At the wrap-up:** note where "Portfolio" is left (DD21), and make DD3's reminder Story. There is no clean-up slice.
 
@@ -581,7 +579,7 @@ Tabs of C appear with their slice, not empty before.
 | A5, B2 page and Overview | `LoadingAnimation` | Its message, never an empty list; a level whose list fails says so alone |
 | B1 | Button busy | The refusal's text, and the levels read again |
 | B4 dates | With the rows | With the rows |
-| B5, D4 settings | Disabled while read | Not editable, and says so |
+| B5 settings | Disabled while read | Not editable, and says so |
 | C1, C2, C3 | Today's tabs | Today's |
 
 The Features page keeps showing level 2 only: it is where the Teams' order is set (DD10).

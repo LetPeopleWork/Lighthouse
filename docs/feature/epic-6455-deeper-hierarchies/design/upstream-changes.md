@@ -32,7 +32,7 @@ Nothing here is applied.
 | D1 | Linear initiatives as a level | B4 | M | later |
 | D2 | CSV items of any level | B4 | S | later |
 | D3 | CLI and MCP on any level (major version) | C | M | later |
-| D4 | Write-back on any level | B4 | M | later |
+| D4 | Write-back on any level: moved to Epic #6349 (DD27) | | | removed |
 
 #6843 (default size on upper levels) is removed (DD9).
 

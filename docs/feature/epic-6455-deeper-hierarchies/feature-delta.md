@@ -1035,9 +1035,10 @@ These win over the drafts in `design/`, which the architect revises once the A a
 | DD24 | **One `Unit` class, no separate state for Teams and Portfolios.** `Team` and `Portfolio` stay as empty subclasses until the files naming them are touched. Each module keeps its own settings for a unit under the key (level id, unit id); there is no settings table or module of its own. |
 | DD25 | **`Throughput` becomes a value object in this Epic** (slice P1): Flow metrics owns the history, Forecasting the window and filter. More generally, code that a slice already changes moves to the module it belongs to, as separate behavior-free commits, and nothing beyond that. |
 | DD26 | **The count of items without a parent (B5) stays minimal**: one number per unit. Epic #6560 "Chain check" extends it. |
+| DD27 | **Write-back on higher levels moves to Epic #6349** (2026-12-11). Which fields are written on which level, and additional fields defined once and then per level, change with that Epic's settings model. This Epic keeps write-back for Teams and Portfolios (levels 1 and 2) exactly as today; a unit on a higher level gets forecasts but writes nothing back. Slice D4 and Story #6861 are removed; the scope and the old D4 design are in Epic #6349's description. The docs of feature D say that write-back covers Teams and Portfolios. |
 
 **Stories (2026-12-11), all in Next:** P: A1 #6846, P1 #6847, P2 #6848, P3 #6849. A: A2 #6850, A3 #6838, A4 #6839, A5 #6840. B: B1 #6851,
-B2 #6841, B3 #6852, B4 #6842, B5 #6844. C: C1 to C5 #6853 to #6857. D: D1 to D4 #6858 to #6861. Removed: #6843, #6845. The slice letters
+B2 #6841, B3 #6852, B4 #6842, B5 #6844. C: C1 to C5 #6853 to #6857. D: D1 to D3 #6858 to #6860. Removed: #6843, #6845, #6861 (D4, moved to Epic #6349, DD27). The slice letters
 in "Levels, as many as needed" are the earlier ones; `design/design.md` has the current list.
 
 **At the wrap-up:** the reminder Story for the old tables (DD3), and a note on where "Portfolio" is still in the code (DD21).
