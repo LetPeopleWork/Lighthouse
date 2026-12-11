@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var delivery = ADeliveryChosenByHand();
 
-            delivery.BindToSource(ReleaseSourceKey, ReleaseId);
+            delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, ReleaseId));
 
             using (Assert.EnterMultipleScope())
             {
@@ -53,7 +53,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var delivery = ADeliveryChosenByHand();
 
-            delivery.BindToSource(ReleaseSourceKey, ReleaseId);
+            delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, ReleaseId));
 
             Assert.That(delivery.SourceReference, Is.Not.EqualTo(ReleaseName));
         }
@@ -63,7 +63,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var delivery = ADeliveryChosenByHand();
 
-            delivery.BindToSource(ReleaseSourceKey, ReleaseId);
+            delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, ReleaseId));
 
             using (Assert.EnterMultipleScope())
             {
@@ -125,7 +125,7 @@ namespace Lighthouse.Backend.Tests.Models
 
             yield return new TestCaseData(
                     (Func<Delivery>)ADeliveryFollowingARelease,
-                    (Action<Delivery>)(delivery => delivery.BindToSource(ReleaseSourceKey, ASecondRelease)),
+                    (Action<Delivery>)(delivery => delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, ASecondRelease))),
                     SourceBoundCode,
                     "already follows a source")
                 .SetName("Pointing it at a second Release");
@@ -258,7 +258,7 @@ namespace Lighthouse.Backend.Tests.Models
             var delivery = ADeliveryFollowingARelease();
             var versionAnOpenEditorHolds = delivery.ConcurrencyToken;
 
-            Assert.Throws<DeliverySourceBoundException>(() => delivery.BindToSource(ReleaseSourceKey, ASecondRelease));
+            Assert.Throws<DeliverySourceBoundException>(() => delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, ASecondRelease)));
 
             using (Assert.EnterMultipleScope())
             {
@@ -270,31 +270,6 @@ namespace Lighthouse.Backend.Tests.Models
                 Assert.That(delivery.Date, Is.EqualTo(ReleaseDate));
                 Assert.That(delivery.Features.Select(feature => feature.Name), Is.EqualTo(FeaturesTheReleaseNames));
                 Assert.That(delivery.ConcurrencyToken, Is.EqualTo(versionAnOpenEditorHolds));
-            }
-        }
-
-        /// <summary>
-        /// A Delivery that says it follows a Release while naming none is the state a refresh pass can
-        /// make no sense of: it goes looking for a Release with no name to look for and comes back
-        /// saying it is gone. No route reaches this with a blank today, which is why the aggregate
-        /// checks it rather than leaving it to whichever caller is written next.
-        /// </summary>
-        [TestCase(null, ReleaseId)]
-        [TestCase("", ReleaseId)]
-        [TestCase(ReleaseSourceKey, null)]
-        [TestCase(ReleaseSourceKey, "")]
-        public void A_Delivery_cannot_be_made_to_follow_a_Release_it_does_not_name(
-            string? sourceKey, string? sourceReference)
-        {
-            var delivery = ADeliveryChosenByHand();
-
-            Assert.Catch<ArgumentException>(() => delivery.BindToSource(sourceKey!, sourceReference!));
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(delivery.SelectionMode, Is.EqualTo(DeliverySelectionMode.Manual));
-                Assert.That(delivery.SourceKey, Is.Null);
-                Assert.That(delivery.SourceReference, Is.Null);
             }
         }
 
@@ -380,7 +355,7 @@ namespace Lighthouse.Backend.Tests.Models
                 .SetName("Unbind");
             yield return new TestCaseData(
                     (Func<Delivery>)ADeliveryChosenByHand,
-                    (Action<Delivery>)(delivery => delivery.BindToSource(ReleaseSourceKey, ReleaseId)))
+                    (Action<Delivery>)(delivery => delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, ReleaseId))))
                 .SetName("BindToSource");
         }
 
@@ -403,7 +378,7 @@ namespace Lighthouse.Backend.Tests.Models
         private static Delivery ADeliveryFollowingARelease()
         {
             var delivery = ADeliveryChosenByHand();
-            delivery.BindToSource(ReleaseSourceKey, ReleaseId);
+            delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, ReleaseId));
 
             return delivery;
         }

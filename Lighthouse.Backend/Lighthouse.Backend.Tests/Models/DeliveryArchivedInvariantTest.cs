@@ -150,7 +150,7 @@ namespace Lighthouse.Backend.Tests.Models
 
             yield return new TestCaseData(
                     (Func<Delivery>)ArchivedDelivery,
-                    (Action<Delivery>)(delivery => delivery.BindToSource(ReleaseSourceKey, TheReleaseItFollowed)),
+                    (Action<Delivery>)(delivery => delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, TheReleaseItFollowed))),
                     (Action<Delivery>)(delivery =>
                     {
                         using (Assert.EnterMultipleScope())
@@ -344,7 +344,7 @@ namespace Lighthouse.Backend.Tests.Models
         private static Delivery LiveDeliveryFollowingARelease()
         {
             var delivery = LiveDelivery();
-            delivery.BindToSource(ReleaseSourceKey, TheReleaseItFollowed);
+            delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, TheReleaseItFollowed));
 
             return delivery;
         }
@@ -352,7 +352,7 @@ namespace Lighthouse.Backend.Tests.Models
         private static Delivery ArchivedDeliveryFollowingARelease()
         {
             var delivery = LiveDelivery();
-            delivery.BindToSource(ReleaseSourceKey, TheReleaseItFollowed);
+            delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, TheReleaseItFollowed));
             delivery.Archive(ClosingInstant);
 
             return delivery;

@@ -158,6 +158,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Owned("DeliveryNoteText", "Promises", Held, KernelBlocker.HeldBy),
             CatalogueRow.Owned("DeliveryRuleSet", "Promises", Held, KernelBlocker.HeldBy),
             CatalogueRow.Owned("DeliverySelectionMode", "Promises", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy),
+            CatalogueRow.Owned("DeliverySource", "Promises", Held, KernelBlocker.HeldBy),
             CatalogueRow.Owned("DeliverySourceBoundException", "Promises", Held, KernelBlocker.HeldBy),
             CatalogueRow.Owned("DeliverySources.DeliveryForecastPublication", "TrackerIntegration", Shared, KernelBlocker.Shared),
             CatalogueRow.Owned("DeliverySources.DeliveryForecastPublishResult", "TrackerIntegration", Shared, KernelBlocker.Shared),

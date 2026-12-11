@@ -559,7 +559,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         private static Delivery ABoundDelivery(string sourceReference)
         {
             var delivery = ADeliveryChosenByHand(AFeatureWithAForecast());
-            delivery.BindToSource(ReleaseSourceKey, sourceReference);
+            delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, sourceReference));
 
             return delivery;
         }
@@ -591,7 +591,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         private static Delivery ABroadcastingDelivery(string sourceReference, params Feature[] features)
         {
             var delivery = ADeliveryChosenByHand(features);
-            delivery.BindToSource(ReleaseSourceKey, sourceReference);
+            delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, sourceReference));
             delivery.SyncFromSource(delivery.Name, delivery.Date, features, TheRoundRanAt.UtcDateTime.Date);
             delivery.SetForecastPublishing(true);
 

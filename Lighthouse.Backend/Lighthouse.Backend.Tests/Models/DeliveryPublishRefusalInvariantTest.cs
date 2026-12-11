@@ -211,7 +211,7 @@ namespace Lighthouse.Backend.Tests.Models
         public void Switching_off_a_broadcast_that_was_already_off_still_takes_the_report_away()
         {
             var delivery = ADeliveryChosenByHand();
-            delivery.BindToSource(ReleaseSourceKey, ReleaseId);
+            delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, ReleaseId));
             delivery.RecordPublishRefusal(WhatJiraSaid, TheDayItWasRefused);
             var versionBefore = delivery.ConcurrencyToken;
 
@@ -324,7 +324,7 @@ namespace Lighthouse.Backend.Tests.Models
         private static Delivery ABroadcastingDelivery()
         {
             var delivery = ADeliveryChosenByHand();
-            delivery.BindToSource(ReleaseSourceKey, ReleaseId);
+            delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, ReleaseId));
             delivery.SetForecastPublishing(true);
 
             return delivery;

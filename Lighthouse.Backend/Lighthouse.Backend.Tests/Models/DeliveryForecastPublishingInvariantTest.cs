@@ -89,7 +89,7 @@ namespace Lighthouse.Backend.Tests.Models
             delivery.SetForecastPublishing(true);
             delivery.Unbind();
 
-            delivery.BindToSource(ReleaseSourceKey, "10999");
+            delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, "10999"));
 
             Assert.That(delivery.PublishForecastToSource, Is.False);
         }
@@ -146,7 +146,7 @@ namespace Lighthouse.Backend.Tests.Models
         private static Delivery ADeliveryFollowingARelease()
         {
             var delivery = ADeliveryChosenByHand();
-            delivery.BindToSource(ReleaseSourceKey, ReleaseId);
+            delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, ReleaseId));
 
             return delivery;
         }

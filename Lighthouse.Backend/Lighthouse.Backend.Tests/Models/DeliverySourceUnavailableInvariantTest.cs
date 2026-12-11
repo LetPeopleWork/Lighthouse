@@ -216,7 +216,7 @@ namespace Lighthouse.Backend.Tests.Models
         private static Delivery ADeliveryThatHasHeardFromItsRelease()
         {
             var delivery = ADeliveryChosenByHand();
-            delivery.BindToSource(ReleaseSourceKey, ReleaseId);
+            delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, ReleaseId));
             delivery.SyncFromSource(ReleaseName, ReleaseDate, delivery.Features.ToList(), HeardFromTheReleaseAt);
 
             return delivery;

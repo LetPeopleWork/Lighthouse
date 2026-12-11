@@ -490,7 +490,7 @@ namespace Lighthouse.Backend.API
             }
 
             delivery.SelectFeaturesByHand();
-            delivery.BindToSource(request.SourceKey!, request.SourceReference!);
+            delivery.BindToSource(SourceOf(request));
 
             // The same write the refresh makes, rather than three hand-writes that happen to set the
             // same fields. Binding read the source successfully, so the Delivery has heard from it -
@@ -610,9 +610,10 @@ namespace Lighthouse.Backend.API
         {
             if (request.SelectionMode == DeliverySelectionMode.SourceBound)
             {
-                return string.IsNullOrEmpty(request.SourceKey) || string.IsNullOrEmpty(request.SourceReference)
-                    ? BadRequest("A source-bound delivery must name the source it follows")
-                    : null;
+                // Refuses a request that names no source.
+                SourceOf(request);
+
+                return null;
             }
 
             if (string.IsNullOrEmpty(request.Name))
@@ -738,6 +739,11 @@ namespace Lighthouse.Backend.API
             RuleSetOf(request);
 
             return null;
+        }
+
+        private static DeliverySource SourceOf(UpdateDeliveryRequest request)
+        {
+            return DeliverySource.Named(request.SourceKey, request.SourceReference);
         }
 
         private static DeliveryRuleSet RuleSetOf(UpdateDeliveryRequest request)

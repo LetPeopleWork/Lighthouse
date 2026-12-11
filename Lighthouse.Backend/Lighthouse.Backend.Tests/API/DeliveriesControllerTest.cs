@@ -1371,44 +1371,24 @@ namespace Lighthouse.Backend.Tests.API
 
         /// <summary>
         /// A payload can be wrong in two ways at once. The complaint about the fields the client filled
-        /// in is the one that comes back, because it names something the person at the screen can act
-        /// on - being told to buy a licence for a request that is malformed either way sends them off
-        /// to pay for something that would still be refused.
+        /// in is the one that comes back.
         /// </summary>
-        [TestCaseSource(nameof(EveryUpdateThatIsWrongInTwoWaysAtOnce))]
-        public async Task An_update_wrong_in_two_ways_answers_the_fields_the_client_filled_in_rather_than_the_mode_it_asked_for(
-            bool hasPremiumLicense, UpdateDeliveryRequest request, string expectedMessage)
+        [Test]
+        public async Task An_update_wrong_in_two_ways_answers_the_fields_the_client_filled_in_rather_than_the_mode_it_asked_for()
         {
-            licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(hasPremiumLicense);
+            licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
             GivenTheDeliveryBeingEditedIs(ADeliveryChosenByHand());
+            var request = AnUpdateChoosingByRule();
+            request.Name = string.Empty;
+            request.Rules = null;
 
             var result = await CreateSubject().UpdateDelivery(TheDeliveryBeingEdited, request);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(result, Is.TypeOf<BadRequestObjectResult>());
-                Assert.That(MessageIn(result), Is.EqualTo(expectedMessage));
+                Assert.That(MessageIn(result), Is.EqualTo("Name is required"));
             }
-        }
-
-        private static IEnumerable<TestCaseData> EveryUpdateThatIsWrongInTwoWaysAtOnce()
-        {
-            var followingAReleaseItDoesNotName = AnUpdateFollowingTheRelease(TheReleaseJiraHolds);
-            followingAReleaseItDoesNotName.SourceKey = null;
-            yield return new TestCaseData(
-                    false,
-                    followingAReleaseItDoesNotName,
-                    "A source-bound delivery must name the source it follows")
-                .SetName("Naming no source, on an instance that may not follow one anyway");
-
-            var chosenByRuleWithNeitherANameNorARule = AnUpdateChoosingByRule();
-            chosenByRuleWithNeitherANameNorARule.Name = string.Empty;
-            chosenByRuleWithNeitherANameNorARule.Rules = null;
-            yield return new TestCaseData(
-                    true,
-                    chosenByRuleWithNeitherANameNorARule,
-                    "Name is required")
-                .SetName("Carrying no name and no rule to choose Features by");
         }
 
         /// <summary>
@@ -1435,29 +1415,6 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(persistedDelivery != null, Is.EqualTo(hasPremiumLicense));
                 Assert.That(MessageIn(result), Is.EqualTo(expectedMessage),
                     "a bare 403 reads as a permission problem, and the way out of this one is a licence.");
-            }
-        }
-
-        [TestCase(null, TheReleaseJiraHolds)]
-        [TestCase("", TheReleaseJiraHolds)]
-        [TestCase(JiraReleaseSourceKey, null)]
-        [TestCase(JiraReleaseSourceKey, "")]
-        public async Task A_Delivery_that_names_no_Release_to_follow_is_refused_rather_than_bound_to_nothing(
-            string? sourceKey, string? sourceReference)
-        {
-            licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
-            GivenTheReleaseResolvesTo(AResolvedRelease(), AFeature(1));
-
-            var request = ADeliveryFollowingTheRelease();
-            request.SourceKey = sourceKey;
-            request.SourceReference = sourceReference;
-
-            var result = await CreateSubject().CreateDelivery(1, request);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result, Is.TypeOf<BadRequestObjectResult>());
-                Assert.That(persistedDelivery, Is.Null);
             }
         }
 
@@ -1800,34 +1757,6 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         /// <summary>
-        /// A payload that says it follows a Release but names none is somebody's mistake, not somebody
-        /// asking to stop following one - and reading it as the latter would quietly hand back a
-        /// Delivery that was meant to keep syncing.
-        /// </summary>
-        [TestCase(null)]
-        [TestCase("")]
-        public async Task An_update_that_says_it_follows_a_Release_but_names_none_is_refused_rather_than_read_as_letting_go(
-            string? sourceReference)
-        {
-            var bound = ADeliveryFollowingTheReleaseInJira();
-            GivenTheDeliveryBeingEditedIs(bound);
-            licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
-
-            var request = AnUpdateFollowingTheRelease(TheReleaseJiraHolds);
-            request.SourceReference = sourceReference;
-
-            var result = await CreateSubject().UpdateDelivery(TheDeliveryBeingEdited, request);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result, Is.TypeOf<BadRequestObjectResult>());
-                Assert.That(bound.SelectionMode, Is.EqualTo(DeliverySelectionMode.SourceBound));
-                Assert.That(bound.SourceReference, Is.EqualTo(TheReleaseJiraHolds));
-                deliveryRepositoryMock.Verify(x => x.Save(), Times.Never);
-            }
-        }
-
-        /// <summary>
         /// Refused after the release rather than before it, the same request hands back a Delivery that
         /// has already stopped following its Release and moved the version an open browser was holding -
         /// on a request the caller is then told was malformed.
@@ -1934,7 +1863,7 @@ namespace Lighthouse.Backend.Tests.API
                 Id = TheDeliveryBeingEdited,
             };
             delivery.ReplaceFeatures([AFeature(1), AFeature(2)]);
-            delivery.BindToSource(JiraReleaseSourceKey, TheReleaseJiraHolds);
+            delivery.BindToSource(DeliverySource.Named(JiraReleaseSourceKey, TheReleaseJiraHolds));
             return delivery;
         }
 

@@ -586,7 +586,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         private static Delivery ADeliveryFollowing(string sourceKey, string sourceReference)
         {
             var delivery = ADeliveryChosenByHand();
-            delivery.BindToSource(sourceKey, sourceReference);
+            delivery.BindToSource(DeliverySource.Named(sourceKey, sourceReference));
 
             return delivery;
         }

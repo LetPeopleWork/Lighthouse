@@ -148,7 +148,7 @@ namespace Lighthouse.Backend.Tests.Models
             var savedId = await SaveAndForget(() =>
             {
                 var delivery = new Delivery(DeliveryName, deliveryDate, 1);
-                delivery.BindToSource(ReleaseSourceKey, ReleaseId);
+                delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, ReleaseId));
                 delivery.SetForecastPublishing(publishing);
 
                 return delivery;
@@ -190,7 +190,7 @@ namespace Lighthouse.Backend.Tests.Models
             var savedId = await SaveAndForget(() =>
             {
                 var delivery = new Delivery(DeliveryName, TestToday.AFutureDate, 1);
-                delivery.BindToSource(ReleaseSourceKey, ReleaseId);
+                delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, ReleaseId));
                 delivery.SetForecastPublishing(true);
                 delivery.RecordPublishRefusal(whatJiraSaid, theDayItWasRefused);
 

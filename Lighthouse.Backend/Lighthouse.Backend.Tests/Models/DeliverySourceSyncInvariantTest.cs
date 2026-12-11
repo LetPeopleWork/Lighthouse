@@ -244,7 +244,7 @@ namespace Lighthouse.Backend.Tests.Models
         private static Delivery ADeliveryFollowingARelease()
         {
             var delivery = ADeliveryChosenByHand();
-            delivery.BindToSource(ReleaseSourceKey, ReleaseId);
+            delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, ReleaseId));
 
             return delivery;
         }
