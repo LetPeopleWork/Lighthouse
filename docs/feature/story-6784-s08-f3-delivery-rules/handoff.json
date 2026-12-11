@@ -874,7 +874,7 @@
 "C": 3,
 "D": 6,
 "E": 5,
-"F": 486,
+"F": 489,
 "K": 4,
 "L": 13,
 "P": 4,
@@ -2443,36 +2443,42 @@
 "examination": {
 "E1": {
 "observations": [
-"F480"
+"F487"
 ],
 "verdict": "met"
 },
 "E2": {
 "observations": [
-"F481"
+"F488"
 ],
 "verdict": "met"
 },
 "E3": {
 "observations": [
-"F482"
+"F489"
 ],
 "verdict": "met"
 },
 "E4": {
 "class": "observation_gap",
 "observations": [
-"F480",
-"F481",
-"F482"
+"F487",
+"F488",
+"F489"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F483",
+"coverage": "F486",
+"reason": "F485",
+"waived_at": "F484"
+}
 },
 "E5": {
 "observations": [
-"F480",
-"F481",
-"F482"
+"F487",
+"F488",
+"F489"
 ],
 "verdict": "met"
 }
@@ -2953,13 +2959,13 @@
 "F478": "The list of model types stays true",
 "F479": "The row names the wrong owner; the other rows of that class catch that",
 "F48": "Exception in a non-HTTP caller",
-"F480": "Probe backend-tests DeliveryNoteTextRefusalTest: 24/24 passed. Passed names: null, empty, space and tab/CR/LF/space text on AddNote and on own-note UpdateNote answer BadRequest with the text A note needs some text, leaving no note and no profile; blank text on archived Delivery answers Conflict; blank update by non-author answers Forbidden; blank update of missing note answers NotFound; stored blank note is still listed with its blank text; text with padding around words is stored trimmed; Note text has no public setter and only a Write/Edit factory. Not visible from names: NBSP case, HTTP status on wire, DB row read-back, pre-change wording comparison.",
-"F481": "Probe backend-tests DeliveryRuleSetRefusalTest: 26/26 passed. Passed names: premium with null or empty rules answers BadRequest with At least one rule condition is required and adds nothing; free license with no rules answers Forbidden not BadRequest (create and update); no-name no-rules answers name required; unknown portfolio with no rules answers BadRequest not NotFound; past date with no rules answers date-in-future; following Delivery released to no-rules rules answers BadRequest and stays following with same version; one-condition and two-condition stores keep rules as before with mode And/Or; mode reads Or only for or in any case, And for and, else And (null, empty, xor); zero-condition stored rule Delivery still listed with no rules; Delivery takes rules only as rule-set value with no plain JSON text entry. Not visible from names: HTTP status on wire, stored rule row read from DB, pre-change wording comparison. Note: the stimulus listed no-condition-mode-null xor cases; names confirm mode cases only at unit level for rule set reading.",
-"F482": "Probe backend-tests DeliverySourceRefusalTest: 21/21 passed. Passed names: source-bound create or update with null/empty key or reference answers BadRequest with A source-bound delivery must name the source it follows, asks for no source, stores nothing; free license without key answers BadRequest not Forbidden; update of Delivery already following a source with no key/reference answers BadRequest and stays following same version; release to hand-picked with empty source fields answers Ok and follows nothing; hand-picked Delivery to source-bound without key answers BadRequest and stays hand-picked same version; whitespace-only key and reference accepted (follows with spaces kept); stored source-bound Delivery with empty key still loads and is listed; no public way takes plain key and reference. Ordering observed only as names: no-right-to-change-portfolio answers Forbidden not BadRequest; missing Delivery NotFound. Not visible from names: HTTP status on wire, stored source columns read from DB, resolver call count, pre-change wording or order comparison.",
 "F483": "host, under the maintainer's permission for observation gaps",
 "F484": "2026-12-11T13:23:37Z",
 "F485": "The probes show test names and pass counts only; they cannot show the code before the change.",
 "F486": "The controller rows of DeliveryNoteTextRefusalTest, DeliveryRuleSetRefusalTest and DeliverySourceRefusalTest pin the order of answers; they were written and green before the change and are green unchanged after it.",
+"F487": "Probe2 backend-tests DeliveryNoteTextRefusalTest (HEAD cd53a9bc5 bundle 0igc69n8): 24/24 passed. Names: null, empty, space, tab/CR/LF/space text refused on add and own-note edit with the text A note needs some text, no note or profile left; archived Delivery blank add/edit answers Conflict; non-author blank edit Forbidden; missing note NotFound; stored blank note still listed; padded words stored trimmed; Note text has no public setter, Write/Edit factory only. Not visible from names: NBSP case, HTTP status on wire, DB read-back, pre-change wording comparison.",
+"F488": "Probe2 backend-tests DeliveryRuleSetRefusalTest (bundle 0igc69n8): 26/26 passed. Names: premium null or empty rules answers BadRequest with At least one rule condition is required, adds nothing; free license no rules Forbidden not BadRequest (create and update); no-name no-rules answers name required; unknown portfolio no rules BadRequest not NotFound; past date no rules answers date-in-future; following Delivery released to no-rules answers BadRequest, stays following same version; one and two conditions stored as before, mode And or Or per case rule; zero-condition stored rule Delivery listed with no rules; rules taken only as rule-set value. Not visible from names: HTTP status on wire, DB row read-back, pre-change wording or order comparison.",
+"F489": "Probe2 backend-tests DeliverySourceRefusalTest (bundle 0igc69n8): 21/21 passed. Names: null or empty key or reference on source-bound create or update answers BadRequest with A source-bound delivery must name the source it follows, stores nothing, asks for no source; free license without key BadRequest not Forbidden; update of following Delivery without key/reference BadRequest, stays following same version; release to hand-picked with empty source fields Ok, follows nothing; hand-picked to source-bound without key BadRequest, stays hand-picked same version; whitespace-only key and reference accepted and kept; stored empty-key Delivery loads and listed; no public plain key/reference entry. Ordering by names: no-portfolio-right Forbidden not BadRequest; missing Delivery NotFound. Not visible from names: HTTP status on wire, DB source columns, resolver call count, pre-change order comparison.",
 "F49": "A silent success with a forbidden state",
 "F5": "Creating or editing a source-bound Delivery that does not name its source is refused with the same status and text as before, and a refused edit leaves the Delivery as it was.",
 "F50": "Any new non-HTTP caller must build valid values",

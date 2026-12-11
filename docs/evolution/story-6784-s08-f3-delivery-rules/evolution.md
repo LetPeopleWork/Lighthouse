@@ -18,6 +18,8 @@ that breaks a rule still loads.
 
 - A value is only as tight as the ways around it. The first review found that `new DeliveryNote()` still made a blank
   note, and the oracle had not looked for a constructor.
+- EXAMINE: four of five expectations met. The fifth, that the order of refusals is as before, is an observation gap; the
+  host waived it under the maintainer's permission, naming the tests that cover it.
 
 ## Finalize checklist
 
