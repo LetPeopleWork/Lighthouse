@@ -457,7 +457,8 @@ namespace Lighthouse.Backend.Tests.API
 
                 try
                 {
-                    return method.Invoke(null, [sent, lists, held])!;
+                    var sentAsModel = sent.Select(d => new CycleTimeDefinition { Id = d.Id, Name = d.Name, StartState = d.StartState, EndState = d.EndState }).ToList();
+                    return method.Invoke(null, [sentAsModel, lists, held])!;
                 }
                 catch (TargetInvocationException failure)
                 {
@@ -505,7 +506,7 @@ namespace Lighthouse.Backend.Tests.API
                     throw new AssertionException("WHAT: CycleTimeDefinitions.Taking(sent, lists, held) does not exist. WHY: it is the only way to build the value from a save. HOW: add it.");
                 }
 
-                var offered = new[] { typeof(List<CycleTimeDefinitionDto>), typeof(StateCategoryLists) };
+                var offered = new[] { typeof(List<CycleTimeDefinition>), typeof(StateCategoryLists) };
                 var refused = method.GetParameters().Take(2).Where((p, i) => !p.ParameterType.IsAssignableFrom(offered[i])).Select(p => p.Name).ToList();
                 if (refused.Count > 0)
                 {
