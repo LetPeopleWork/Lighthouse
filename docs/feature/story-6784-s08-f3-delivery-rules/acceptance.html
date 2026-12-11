@@ -567,6 +567,497 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Make a rule set from no conditions: a null list and an empty list
+</code></pre>
+
+<pre><code>Both are refused with: At least one rule condition is required for rule-based selection
+</code></pre>
+
+<pre><code>A rule set without a condition cannot be made
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs</p>
+
+<p>ARuleSetWithoutConditions_IsRefusedWithTheTextAtLeastOneRuleConditionIsRequired_WhetherTheListIsNullOrEmpty</p>
+
+<pre><code>A rule set that accepts an empty list but refuses null, or refuses with another text
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Make a rule set from two conditions
+</code></pre>
+
+<pre><code>Both conditions are kept in the order given and the version is the current schema version
+</code></pre>
+
+<pre><code>A rule set keeps the rules the person typed, in order
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs</p>
+
+<p>ARuleSetWithTwoConditions_KeepsBothInTheOrderGiven_AndReadsAsTheCurrentSchemaVersion</p>
+
+<pre><code>A rule set that keeps only the first condition or sorts them
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Make a rule set with the mode OR, or, Or, and, AND, null, empty and xor
+</code></pre>
+
+<pre><code>Only or in any letter case reads as or; every other text reads as and
+</code></pre>
+
+<pre><code>The mode of a rule is read as it always was
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs</p>
+
+<p>ARuleSetReadsItsModeAsOrOnlyWhenItIsOrInAnyLetterCase_AndAsAndForEverythingElse</p>
+
+<pre><code>A rule set that reads xor or an empty mode as or, or compares the mode case-sensitively
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Look at how a rule set can be made: its public constructors and public static members that return one
+</code></pre>
+
+<pre><code>There is no public constructor and no way besides Of
+</code></pre>
+
+<pre><code>No code can make a rule set that skips the refusal
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs</p>
+
+<p>ARuleSetCanOnlyBeMadeThroughItsRefusingFactory_ItHasNoPublicConstructorAndNoSecondPublicWay</p>
+
+<pre><code>A rule set that keeps a public constructor or a second public factory beside Of
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Look at how a Delivery takes its rules
+</code></pre>
+
+<pre><code>Delivery takes its rules only as the rule set value; no way in takes plain JSON text
+</code></pre>
+
+<pre><code>No code can give a Delivery rules without the refusal
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs</p>
+
+<p>ADeliveryTakesItsRulesOnlyAsTheRuleSetValue_NoWayInTakesPlainRuleJsonText</p>
+
+<pre><code>A Delivery that keeps a string overload beside the value
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Create a rule-based Delivery on a premium license with null rules and with an empty list
+</code></pre>
+
+<pre><code>400 with At least one rule condition is required for rule-based selection; no Delivery is added or saved
+</code></pre>
+
+<pre><code>A Delivery without a rule is refused with the same text as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs</p>
+
+<p>CreatingARuleBasedDeliveryWithNullOrNoRules_OnAPremiumLicense_AnswersBadRequestWithTheTextAtLeastOneRuleConditionIsRequired_AndAddsNothing</p>
+
+<pre><code>A controller that answers 500 for null rules, answers another text, or adds the Delivery before refusing
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Update a hand-picked Delivery to rule-based on a premium license with null rules and with an empty list
+</code></pre>
+
+<pre><code>400 with At least one rule condition is required for rule-based selection; the Delivery stays chosen by hand and is not saved
+</code></pre>
+
+<pre><code>Editing a Delivery to rules without a rule is refused and changes nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs</p>
+
+<p>UpdatingADeliveryToRuleBasedWithNullOrNoRules_OnAPremiumLicense_AnswersBadRequestWithTheTextAtLeastOneRuleConditionIsRequired_AndLeavesItChosenByHand</p>
+
+<pre><code>A controller that switches the mode before refusing, or answers 500 for null rules
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Create a rule-based Delivery with no rules on a free license
+</code></pre>
+
+<pre><code>403, not 400: the license is checked first
+</code></pre>
+
+<pre><code>A free license is told about the license, not about the rules
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs</p>
+
+<p>CreatingARuleBasedDeliveryWithNoRules_OnAFreeLicense_AnswersForbiddenAndNotBadRequest</p>
+
+<pre><code>A rule set built before the license check, which answers 400 on a free license
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Update a Delivery to rule-based with no rules on a free license
+</code></pre>
+
+<pre><code>403, not 400: the license is checked first
+</code></pre>
+
+<pre><code>A free license is told about the license, not about the rules
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs</p>
+
+<p>UpdatingADeliveryToRuleBasedWithNoRules_OnAFreeLicense_AnswersForbiddenAndNotBadRequest</p>
+
+<pre><code>A rule set built before the license check, which answers 400 on a free license
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Create a rule-based Delivery with an empty rule list in a Portfolio that does not exist
+</code></pre>
+
+<pre><code>400 with the rule text, not 404
+</code></pre>
+
+<pre><code>The rules are refused before the Portfolio is looked up
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs</p>
+
+<p>CreatingARuleBasedDeliveryWithNoRulesInAPortfolioThatDoesNotExist_AnswersBadRequestAndNotNotFound</p>
+
+<pre><code>A controller that looks the Portfolio up before checking the rules
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Create a rule-based Delivery with no name and no rules
+</code></pre>
+
+<pre><code>400 with Name is required
+</code></pre>
+
+<pre><code>The first refusal is the missing name, as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs</p>
+
+<p>CreatingARuleBasedDeliveryWithNoNameAndNoRules_AnswersThatANameIsRequired</p>
+
+<pre><code>A rule set built before the name is checked
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Create a rule-based Delivery dated in the past with no rules
+</code></pre>
+
+<pre><code>400 with Delivery date must be in the future
+</code></pre>
+
+<pre><code>The first refusal is the past date, as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs</p>
+
+<p>CreatingARuleBasedDeliveryDatedInThePastWithNoRules_AnswersThatTheDateMustBeInTheFuture</p>
+
+<pre><code>A rule set built before the date is checked
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Update a Delivery to rule-based with no name and no rules
+</code></pre>
+
+<pre><code>400 with Name is required
+</code></pre>
+
+<pre><code>The first refusal is the missing name, as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs</p>
+
+<p>UpdatingADeliveryToRuleBasedWithNoNameAndNoRules_AnswersThatANameIsRequired</p>
+
+<pre><code>A rule set built before the name is checked on update
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Release a Delivery that follows a Release to rules with no rules
+</code></pre>
+
+<pre><code>400 with the rule text; the Delivery still follows its Release and its version token is unchanged; nothing is saved
+</code></pre>
+
+<pre><code>A refused release leaves the Delivery following its Release
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs</p>
+
+<p>ReleasingAFollowingDeliveryToRulesWithNoRules_AnswersBadRequest_AndLeavesItFollowingItsReleaseWithTheSameVersion</p>
+
+<pre><code>A controller that releases the Delivery from its source before the rules are refused
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Create a rule-based Delivery with two conditions and the mode OR
+</code></pre>
+
+<pre><code>The stored rule JSON equals the old hand-built serialisation with mode or
+</code></pre>
+
+<pre><code>Saved rules look exactly as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs</p>
+
+<p>CreatingARuleBasedDeliveryWithTwoConditionsAndModeOr_StoresTheRulesAsTheyAlwaysWereWrittenWithModeOr</p>
+
+<pre><code>A rule set that stores another mode text, another version or another condition order
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Create a rule-based Delivery with one condition and no mode
+</code></pre>
+
+<pre><code>The stored rule JSON equals the old hand-built serialisation with mode and
+</code></pre>
+
+<pre><code>Saved rules look exactly as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs</p>
+
+<p>CreatingARuleBasedDeliveryWithOneConditionAndNoMode_StoresTheRulesAsTheyAlwaysWereWrittenWithModeAnd</p>
+
+<pre><code>A rule set that defaults the mode to or
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>List the Deliveries of a Portfolio that holds a rule-based Delivery stored with no condition
+</code></pre>
+
+<pre><code>It is listed with no rules and the mode and
+</code></pre>
+
+<pre><code>A Delivery stored before the rule still shows up
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs</p>
+
+<p>ARuleBasedDeliveryStoredWithoutAnyCondition_IsStillListedWithNoRulesAndModeAnd</p>
+
+<pre><code>A read that validates a stored rule set and fails or drops the Delivery
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Add a Models type, the rule set, and compare the compiled Models types with the catalogue rows
+</code></pre>
+
+<pre><code>Every Models type has exactly one catalogue row; the rule set needs its row and the list of types that move is unchanged
+</code></pre>
+
+<pre><code>A new type cannot join the model without a place in the catalogue
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs</p>
+
+<p>EveryModelsType_HasExactlyOneCatalogueRow_AndEveryRowNamesAModelsType</p>
+
+<pre><code>A rule set type added to Models with no catalogue row
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

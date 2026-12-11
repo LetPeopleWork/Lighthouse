@@ -260,6 +260,317 @@
 "stimulus": "F345",
 "user_result": "F347"
 }
+],
+"S2": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F108",
+"L1/F109"
+],
+"still_passes_if": "F352",
+"test": "ARuleSetWithoutConditions_IsRefusedWithTheTextAtLeastOneRuleConditionIsRequired_WhetherTheListIsNullOrEmpty",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs"
+},
+"expected": "F350",
+"stimulus": "F349",
+"user_result": "F351"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F110",
+"L1/F111"
+],
+"still_passes_if": "F356",
+"test": "ARuleSetWithTwoConditions_KeepsBothInTheOrderGiven_AndReadsAsTheCurrentSchemaVersion",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs"
+},
+"expected": "F354",
+"stimulus": "F353",
+"user_result": "F355"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F114",
+"L2/F115"
+],
+"still_passes_if": "F360",
+"test": "ARuleSetReadsItsModeAsOrOnlyWhenItIsOrInAnyLetterCase_AndAsAndForEverythingElse",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs"
+},
+"expected": "F358",
+"stimulus": "F357",
+"user_result": "F359"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F364",
+"test": "ARuleSetCanOnlyBeMadeThroughItsRefusingFactory_ItHasNoPublicConstructorAndNoSecondPublicWay",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs"
+},
+"expected": "F362",
+"stimulus": "F361",
+"user_result": "F363"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F368",
+"test": "ADeliveryTakesItsRulesOnlyAsTheRuleSetValue_NoWayInTakesPlainRuleJsonText",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs"
+},
+"expected": "F366",
+"stimulus": "F365",
+"user_result": "F367"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F122"
+],
+"still_passes_if": "F372",
+"test": "CreatingARuleBasedDeliveryWithNullOrNoRules_OnAPremiumLicense_AnswersBadRequestWithTheTextAtLeastOneRuleConditionIsRequired_AndAddsNothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs"
+},
+"expected": "F370",
+"stimulus": "F369",
+"user_result": "F371"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F122"
+],
+"still_passes_if": "F376",
+"test": "UpdatingADeliveryToRuleBasedWithNullOrNoRules_OnAPremiumLicense_AnswersBadRequestWithTheTextAtLeastOneRuleConditionIsRequired_AndLeavesItChosenByHand",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs"
+},
+"expected": "F374",
+"stimulus": "F373",
+"user_result": "F375"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F121"
+],
+"still_passes_if": "F380",
+"test": "CreatingARuleBasedDeliveryWithNoRules_OnAFreeLicense_AnswersForbiddenAndNotBadRequest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs"
+},
+"expected": "F378",
+"stimulus": "F377",
+"user_result": "F379"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F121"
+],
+"still_passes_if": "F380",
+"test": "UpdatingADeliveryToRuleBasedWithNoRules_OnAFreeLicense_AnswersForbiddenAndNotBadRequest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs"
+},
+"expected": "F378",
+"stimulus": "F381",
+"user_result": "F379"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F123"
+],
+"still_passes_if": "F385",
+"test": "CreatingARuleBasedDeliveryWithNoRulesInAPortfolioThatDoesNotExist_AnswersBadRequestAndNotNotFound",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs"
+},
+"expected": "F383",
+"stimulus": "F382",
+"user_result": "F384"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F124"
+],
+"still_passes_if": "F389",
+"test": "CreatingARuleBasedDeliveryWithNoNameAndNoRules_AnswersThatANameIsRequired",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs"
+},
+"expected": "F387",
+"stimulus": "F386",
+"user_result": "F388"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F124"
+],
+"still_passes_if": "F393",
+"test": "CreatingARuleBasedDeliveryDatedInThePastWithNoRules_AnswersThatTheDateMustBeInTheFuture",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs"
+},
+"expected": "F391",
+"stimulus": "F390",
+"user_result": "F392"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F124"
+],
+"still_passes_if": "F395",
+"test": "UpdatingADeliveryToRuleBasedWithNoNameAndNoRules_AnswersThatANameIsRequired",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs"
+},
+"expected": "F387",
+"stimulus": "F394",
+"user_result": "F388"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F125"
+],
+"still_passes_if": "F399",
+"test": "ReleasingAFollowingDeliveryToRulesWithNoRules_AnswersBadRequest_AndLeavesItFollowingItsReleaseWithTheSameVersion",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs"
+},
+"expected": "F397",
+"stimulus": "F396",
+"user_result": "F398"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F118"
+],
+"still_passes_if": "F403",
+"test": "CreatingARuleBasedDeliveryWithTwoConditionsAndModeOr_StoresTheRulesAsTheyAlwaysWereWrittenWithModeOr",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs"
+},
+"expected": "F401",
+"stimulus": "F400",
+"user_result": "F402"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F117"
+],
+"still_passes_if": "F406",
+"test": "CreatingARuleBasedDeliveryWithOneConditionAndNoMode_StoresTheRulesAsTheyAlwaysWereWrittenWithModeAnd",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs"
+},
+"expected": "F405",
+"stimulus": "F404",
+"user_result": "F402"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F128"
+],
+"still_passes_if": "F410",
+"test": "ARuleBasedDeliveryStoredWithoutAnyCondition_IsStillListedWithNoRulesAndModeAnd",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs"
+},
+"expected": "F408",
+"stimulus": "F407",
+"user_result": "F409"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F414",
+"test": "EveryModelsType_HasExactlyOneCatalogueRow_AndEveryRowNamesAModelsType",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs"
+},
+"expected": "F412",
+"stimulus": "F411",
+"user_result": "F413"
+}
 ]
 },
 "counters": {
@@ -267,7 +578,7 @@
 "C": 3,
 "D": 6,
 "E": 5,
-"F": 348,
+"F": 414,
 "K": 4,
 "L": 13,
 "P": 4,
@@ -2155,14 +2466,80 @@
 "F346": "A note has no public constructor and Write is the only public way that returns one",
 "F347": "A blank note cannot be made with new DeliveryNote()",
 "F348": "A public parameterless constructor that leaves the text blank",
+"F349": "Make a rule set from no conditions: a null list and an empty list",
 "F35": "Stored rows from before the rules (blank note, zero-condition rule-based Delivery, blank source key) that EF materialises without the values; they stay readable and are not repaired",
+"F350": "Both are refused with: At least one rule condition is required for rule-based selection",
+"F351": "A rule set without a condition cannot be made",
+"F352": "A rule set that accepts an empty list but refuses null, or refuses with another text",
+"F353": "Make a rule set from two conditions",
+"F354": "Both conditions are kept in the order given and the version is the current schema version",
+"F355": "A rule set keeps the rules the person typed, in order",
+"F356": "A rule set that keeps only the first condition or sorts them",
+"F357": "Make a rule set with the mode OR, or, Or, and, AND, null, empty and xor",
+"F358": "Only or in any letter case reads as or; every other text reads as and",
+"F359": "The mode of a rule is read as it always was",
 "F36": "Assumption: stored data already satisfies the rules; negated: a stored blank note, empty rule JSON or blank source key exists",
+"F360": "A rule set that reads xor or an empty mode as or, or compares the mode case-sensitively",
+"F361": "Look at how a rule set can be made: its public constructors and public static members that return one",
+"F362": "There is no public constructor and no way besides Of",
+"F363": "No code can make a rule set that skips the refusal",
+"F364": "A rule set that keeps a public constructor or a second public factory beside Of",
+"F365": "Look at how a Delivery takes its rules",
+"F366": "Delivery takes its rules only as the rule set value; no way in takes plain JSON text",
+"F367": "No code can give a Delivery rules without the refusal",
+"F368": "A Delivery that keeps a string overload beside the value",
+"F369": "Create a rule-based Delivery on a premium license with null rules and with an empty list",
 "F37": "The row loads, lists, charts and is read by ToDto and DeliveryRuleService unchanged",
+"F370": "400 with At least one rule condition is required for rule-based selection; no Delivery is added or saved",
+"F371": "A Delivery without a rule is refused with the same text as before",
+"F372": "A controller that answers 500 for null rules, answers another text, or adds the Delivery before refusing",
+"F373": "Update a hand-picked Delivery to rule-based on a premium license with null rules and with an empty list",
+"F374": "400 with At least one rule condition is required for rule-based selection; the Delivery stays chosen by hand and is not saved",
+"F375": "Editing a Delivery to rules without a rule is refused and changes nothing",
+"F376": "A controller that switches the mode before refusing, or answers 500 for null rules",
+"F377": "Create a rule-based Delivery with no rules on a free license",
+"F378": "403, not 400: the license is checked first",
+"F379": "A free license is told about the license, not about the rules",
 "F38": "A later edit of that row is refused when it is saved with the same blank",
+"F380": "A rule set built before the license check, which answers 400 on a free license",
+"F381": "Update a Delivery to rule-based with no rules on a free license",
+"F382": "Create a rule-based Delivery with an empty rule list in a Portfolio that does not exist",
+"F383": "400 with the rule text, not 404",
+"F384": "The rules are refused before the Portfolio is looked up",
+"F385": "A controller that looks the Portfolio up before checking the rules",
+"F386": "Create a rule-based Delivery with no name and no rules",
+"F387": "400 with Name is required",
+"F388": "The first refusal is the missing name, as before",
+"F389": "A rule set built before the name is checked",
 "F39": "Validation on load, a 500 on read, a repaired or deleted row",
+"F390": "Create a rule-based Delivery dated in the past with no rules",
+"F391": "400 with Delivery date must be in the future",
+"F392": "The first refusal is the past date, as before",
+"F393": "A rule set built before the date is checked",
+"F394": "Update a Delivery to rule-based with no name and no rules",
+"F395": "A rule set built before the name is checked on update",
+"F396": "Release a Delivery that follows a Release to rules with no rules",
+"F397": "400 with the rule text; the Delivery still follows its Release and its version token is unchanged; nothing is saved",
+"F398": "A refused release leaves the Delivery following its Release",
+"F399": "A controller that releases the Delivery from its source before the rules are refused",
 "F4": "Creating or editing a rule-based Delivery without a condition is refused with the same status and text as before.",
 "F40": "Stored invalid rows persist until a user edits them",
+"F400": "Create a rule-based Delivery with two conditions and the mode OR",
+"F401": "The stored rule JSON equals the old hand-built serialisation with mode or",
+"F402": "Saved rules look exactly as before",
+"F403": "A rule set that stores another mode text, another version or another condition order",
+"F404": "Create a rule-based Delivery with one condition and no mode",
+"F405": "The stored rule JSON equals the old hand-built serialisation with mode and",
+"F406": "A rule set that defaults the mode to or",
+"F407": "List the Deliveries of a Portfolio that holds a rule-based Delivery stored with no condition",
+"F408": "It is listed with no rules and the mode and",
+"F409": "A Delivery stored before the rule still shows up",
 "F41": "EF materialisation, reflection and the private setters EF fills can build a DeliveryNote or Delivery the factories would refuse",
+"F410": "A read that validates a stored rule set and fails or drops the Delivery",
+"F411": "Add a Models type, the rule set, and compare the compiled Models types with the catalogue rows",
+"F412": "Every Models type has exactly one catalogue row; the rule set needs its row and the list of types that move is unchanged",
+"F413": "A new type cannot join the model without a place in the catalogue",
+"F414": "A rule set type added to Models with no catalogue row",
 "F42": "Every code path that writes goes through Write, Edit, SelectFeaturesByRule(DeliveryRuleSet) and BindToSource(DeliverySource)",
 "F43": "EF reads of stored rows",
 "F44": "Any public member that accepts a raw blank string for the three facts",
