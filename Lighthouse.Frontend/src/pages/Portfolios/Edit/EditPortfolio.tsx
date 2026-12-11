@@ -160,6 +160,7 @@ const EditPortfolio: React.FC = () => {
 				validateProjectSettings={validateProjectSettings}
 				saveProjectSettings={saveProjectSettings}
 				disableSave={isNewPortfolio ? !canCreatePortfolio : undefined}
+				isNew={isNewPortfolio}
 				notSavedReason={
 					isNewPortfolio && status === "failed"
 						? LICENSE_CHECK_FAILED_MESSAGE

@@ -99,7 +99,9 @@ const WizardStepperFrame: React.FC<WizardStepperFrameProps> = ({
 
 			{error && (
 				<Alert severity="error" sx={{ mt: 3 }}>
-					<Typography variant="body2">{error.message}</Typography>
+					<Typography variant="body2" sx={{ whiteSpace: "pre-line" }}>
+						{error.message}
+					</Typography>
 					{error.details && (
 						<Typography variant="caption" sx={{ display: "block", mt: 1 }}>
 							{error.details}

@@ -81,6 +81,16 @@ export class BaseApiService {
 			return { message: data };
 		}
 
+		if (Array.isArray(data)) {
+			const entries = data.filter(
+				(entry): entry is string => typeof entry === "string",
+			);
+			if (entries.length > 0) {
+				return { message: entries.join("\n") };
+			}
+			return { message: fallbackMessage };
+		}
+
 		if (data && typeof data === "object") {
 			const payload = data as {
 				message?: unknown;

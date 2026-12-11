@@ -332,8 +332,14 @@ export function useCreateWizard<TDto>({
 	const handleCreate = async () => {
 		const dto = buildDto(currentBase(), name);
 		flushSync(() => setSaving(true));
+		setValidationError(null);
+		setValidationTechnicalDetails(null);
 		try {
 			await saveSettings(dto);
+		} catch (error) {
+			if (!(error instanceof ApiError)) throw error;
+			setValidationError(error.message);
+			setValidationTechnicalDetails(error.technicalDetails ?? null);
 		} finally {
 			setSaving(false);
 		}

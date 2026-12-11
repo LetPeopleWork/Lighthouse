@@ -151,6 +151,7 @@ const EditTeamPage: React.FC = () => {
 				validateTeamSettings={validateTeamSettings}
 				saveTeamSettings={saveTeamSettings}
 				disableSave={!canSave}
+				isNew={isNewTeam}
 				notSavedReason={
 					isNewTeam && status === "failed"
 						? LICENSE_CHECK_FAILED_MESSAGE

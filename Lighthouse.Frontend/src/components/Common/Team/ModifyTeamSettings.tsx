@@ -49,6 +49,8 @@ interface ModifyTeamSettingsProps {
 	validateTeamSettings: (settings: ITeamSettings) => Promise<boolean>;
 	modifyDefaultSettings?: boolean;
 	disableSave?: boolean;
+	/** The page creates the Team (a clone included), so a refused save is shown in the form. */
+	isNew?: boolean;
 	/** Why saving is switched off, when the person editing should be told. */
 	notSavedReason?: string;
 }
@@ -61,6 +63,7 @@ const ModifyTeamSettings: React.FC<ModifyTeamSettingsProps> = ({
 	validateTeamSettings,
 	modifyDefaultSettings = false,
 	disableSave = false,
+	isNew = false,
 	notSavedReason,
 }) => {
 	const { teamService } = useContext(ApiServiceContext);
@@ -112,6 +115,7 @@ const ModifyTeamSettings: React.FC<ModifyTeamSettingsProps> = ({
 		getSchemaForSystem: getDefaultTeamSchema,
 		additionalFetch: refreshDependentData,
 		autoSave: { enabled: true, canSave: !disableSave, refreshOnSave: true },
+		showsRefusedSave: isNew,
 		readsParentSources: parentSourcesAreOffered,
 		validateForm: (s, system, isDefault, stored) =>
 			teamAutoSaveBlockers(
@@ -314,7 +318,9 @@ const ModifyTeamSettings: React.FC<ModifyTeamSettingsProps> = ({
 						{validationError && (
 							<Grid size={{ xs: 12 }}>
 								<Alert severity="error">
-									<Typography variant="body2">{validationError}</Typography>
+									<Typography variant="body2" sx={{ whiteSpace: "pre-line" }}>
+										{validationError}
+									</Typography>
 									{validationTechnicalDetails && (
 										<Typography
 											variant="caption"

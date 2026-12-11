@@ -57,6 +57,8 @@ interface ModifyProjectSettingsProps {
 	modifyDefaultSettings?: boolean;
 	/** Settles whether saving is off, instead of the license answer for existing Portfolios; a new Portfolio is saved only when creating one is allowed. */
 	disableSave?: boolean;
+	/** The page creates the Portfolio (a clone included), so a refused save is shown in the form. */
+	isNew?: boolean;
 	/** Why saving is switched off, when the person editing should be told. */
 	notSavedReason?: string;
 }
@@ -70,6 +72,7 @@ const ModifyProjectSettings: React.FC<ModifyProjectSettingsProps> = ({
 	validateProjectSettings,
 	modifyDefaultSettings = false,
 	disableSave,
+	isNew = false,
 	notSavedReason,
 }) => {
 	const [teams, setTeams] = useState<ITeam[]>([]);
@@ -142,6 +145,7 @@ const ModifyProjectSettings: React.FC<ModifyProjectSettingsProps> = ({
 			canSave,
 			refreshOnSave: true,
 		},
+		showsRefusedSave: isNew,
 		validateForm: (s, system, isDefault, stored) =>
 			portfolioAutoSaveBlockers(
 				s,
@@ -352,7 +356,9 @@ const ModifyProjectSettings: React.FC<ModifyProjectSettingsProps> = ({
 						{validationError && (
 							<Grid size={{ xs: 12 }}>
 								<Alert severity="error">
-									<Typography variant="body2">{validationError}</Typography>
+									<Typography variant="body2" sx={{ whiteSpace: "pre-line" }}>
+										{validationError}
+									</Typography>
 									{validationTechnicalDetails && (
 										<Typography
 											variant="caption"

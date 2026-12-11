@@ -63,6 +63,8 @@ interface UseModifySettingsOptions<TSettings extends ModifySettingsBase> {
 	 * Without it a connection change leaves the ticks as they are.
 	 */
 	mappedTypesOn?: (connectionId: number) => Promise<string[]>;
+	/** Whether a refused save is shown to the person, as the create screens do; an edit keeps today's quiet error state. */
+	showsRefusedSave?: boolean;
 }
 
 export const DEBOUNCE_MS = 300;
@@ -191,6 +193,7 @@ export function useModifySettings<TSettings extends ModifySettingsBase>({
 	autoSave,
 	readsParentSources,
 	mappedTypesOn,
+	showsRefusedSave = false,
 }: UseModifySettingsOptions<TSettings>) {
 	const [saveState, setSaveState] = useState<SaveState>("idle");
 	const [refreshFailed, setRefreshFailed] = useState(false);
@@ -200,6 +203,7 @@ export function useModifySettings<TSettings extends ModifySettingsBase>({
 	const requestSeqRef = useRef(0);
 	const hasInteractedRef = useRef(false);
 	const hasConflictRef = useRef(false);
+	const refusedSaveShownRef = useRef(false);
 	const isSavingRef = useRef(false);
 	const pendingPayloadRef = useRef<TSettings | null>(null);
 	const lastValidatedFingerprintRef = useRef<string | null>(null);
@@ -334,6 +338,11 @@ export function useModifySettings<TSettings extends ModifySettingsBase>({
 					if (isLatest()) setRefreshFailed(true);
 				});
 			};
+			if (refusedSaveShownRef.current) {
+				refusedSaveShownRef.current = false;
+				setValidationError(null);
+				setValidationTechnicalDetails(null);
+			}
 			setSaveState("saving");
 			if (isLatest()) setRefreshFailed(false);
 			saveSettingsRef
@@ -359,12 +368,17 @@ export function useModifySettings<TSettings extends ModifySettingsBase>({
 							applyIfLatest("conflict");
 							return;
 						}
+						if (showsRefusedSave && error instanceof ApiError && isLatest()) {
+							refusedSaveShownRef.current = true;
+							setValidationError(error.message);
+							setValidationTechnicalDetails(error.technicalDetails ?? null);
+						}
 						applyIfLatest("error");
 					},
 				)
 				.catch(() => undefined);
 		},
-		[autoRefreshOnSave, maybeValidateAfterSave],
+		[autoRefreshOnSave, maybeValidateAfterSave, showsRefusedSave],
 	);
 
 	dispatchSaveRef.current = dispatchSave;

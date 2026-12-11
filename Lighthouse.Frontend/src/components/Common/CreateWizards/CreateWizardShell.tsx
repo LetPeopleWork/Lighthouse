@@ -20,6 +20,9 @@ import WizardPickerButton from "../WizardPickerButton/WizardPickerButton";
 import WorkItemTypesComponent from "../WorkItemTypes/WorkItemTypesComponent";
 import WizardStepperFrame from "./WizardStepperFrame";
 
+const showsSettingsError = (step: number) =>
+	step === STEP_CONFIGURE || step === STEP_NAME_CREATE;
+
 export interface CreateWizardShellProps {
 	activeStep: number;
 	loading: boolean;
@@ -166,7 +169,7 @@ const CreateWizardShell: React.FC<CreateWizardShellProps> = ({
 		);
 
 	const configureError =
-		activeStep === STEP_CONFIGURE && validationError
+		showsSettingsError(activeStep) && validationError
 			? { message: validationError, details: validationTechnicalDetails }
 			: null;
 
