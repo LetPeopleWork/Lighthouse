@@ -1,0 +1,48 @@
+quint 0.33.1; run on 2026-12-11
+argv: bash check.sh <work directory outside the repository>
+bounds: 3 units, 1 item; run: 20000 samples, 30 steps, seed 0x6455; verify: Apalache, 8 steps
+== typecheck
+rc=0
+== safe: expect no violation
+[ok] No violation found (5791ms at 3454 traces/second).
+Use --seed=0x406051 --backend=rust to reproduce.
+== neverHandedOver: expect a violation, a hand-over is reachable
+error: Invariant violated
+[violation] Found an issue (22ms at 1227 traces/second).
+Use --seed=0x79b1 --backend=rust to reproduce.
+== mutant CAS, expect holderKeepsIt violated
+error: Invariant violated
+[violation] Found an issue (28ms at 1536 traces/second).
+== mutant WRITE, expect onlyTheHolderWrites violated
+error: Invariant violated
+[violation] Found an issue (26ms at 1654 traces/second).
+== mutant RELEASE, expect holderKeepsIt violated
+error: Invariant violated
+[violation] Found an issue (14ms at 71 traces/second).
+== mutant ALIVE, expect holderIsALiveClaimant violated
+error: Invariant violated
+[violation] Found an issue (24ms at 83 traces/second).
+== mutant INSERT, expect oneRow violated
+error: Invariant violated
+[violation] Found an issue (28ms at 1536 traces/second).
+== mutant CLEANUP, expect claimedItemIsKept violated
+error: Invariant violated
+[violation] Found an issue (60ms at 2200 traces/second).
+== verify (Apalache), all executions of up to 8 steps
+[ok] No violation found (6953ms).
+exit=0
+== separate run: quint verify item_ownership.qnt --invariant=safe --max-steps=11 --verbosity=1
+[ok] No violation found (22655ms).
+
+== python3 blend_check.py
+T=10000: same-trials histograms differ 0/400, worst day off by 0 trials, percentile day differs 0/400
+T=500: same-trials histograms differ 0/400, worst day off by 0 trials, percentile day differs 0/400
+mixed trial counts: histograms differ 134/400, percentile day differs 35/400
+integer Min: level-by-level differs 0/400; integer Min differs from today's Min 0/400
+combining Teams before passing up: 85% day later in 79/200, earlier in 0
+
+== python3 units_migration_probe.py <work directory>
+500 random databases: references changed in 0, dangling in 0, number reused in 0; wrong fill rule caught in 414
+300,000 work items of 1.5 KB, 1,500,000 transitions (653 MB): migrated in 3.6 s, key check 0.9 s, dangling 0, transitions kept 1500000
+8 writers, 400 units: 400 different numbers, lowest 101
+deleting Team 1: Portfolio 1 stays, its owning team is (None, None); its work items left 0

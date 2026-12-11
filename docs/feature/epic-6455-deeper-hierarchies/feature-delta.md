@@ -1003,3 +1003,41 @@ The maintainer has not picked any yet.
 | Lighthouse-Clients CLI / MCP | Yes: D3, major version. A2 keeps the old routes answering until then. |
 | Website marketing surface | Yes: 6474 deferred "n-level hierarchies" to this Epic. Page and asset are decided at finalize. |
 | Context map | Organisation set-up (levels, units: heavy), Work Items (ownership, refresh, default size), Forecasting (dates upward), Promises (Deliveries per level), Flow metrics, Access, Licensing, Reports, Tracker integration. New event: `LevelIntroduced`, reserved in ADR-270; DESIGN decides whether an item changing unit is one too. New terms: none; "Portfolio" stops being a concept. UI surface: Organization (levels), the unit's page (everything else), Overview (C5). ADR-270 and `ARCHITECTURE.md` §4 change with the slices. |
+
+## Wave: DESIGN / [REF] Maintainer decisions (2026-12-11)
+
+These win over the drafts in `design/`, which the architect revises once the A and B questions are answered.
+
+| # | Decision |
+|---|---|
+| DD1 | **One `Units` table for every unit, keyed by (level id, unit id).** Team 3 becomes (1, 3) and Portfolio 3 becomes (2, 3) (level ids: DD14), so no unit id, link, role, report or history entry changes. The level part is a fixed internal id, so inserting a level changes no keys. Replaces draft ADR-293's "keep the Portfolios table". It is the first step of feature A, with no visible change, once Epic 6511 is done with the same code. |
+| DD2 | **The old `Teams` and `Portfolios` tables stay as a snapshot that nothing reads or writes.** Going back a release means restoring the backup taken before the upgrade. Re-pointing the foreign keys is a deliberate exception to "migrations are expand-only"; the release notes must say to back up first. |
+| DD3 | **At the Epic's wrap-up, create a reminder Story** to drop the two old tables a few weeks later. |
+| DD4 | **"Portfolio" leaves the code gradually, as files are touched.** New code uses the new words; no big rename and no automated check on the word (a list of about 300 files edited in nearly every commit costs more than it gives). See DD21. |
+| DD5 | **Features with the same key on two connections stay one Feature**, as today (D26). With one unit per item, one of the two units then loses it; accepted. The draft's slice A1 falls away. |
+| DD6 | **Only the next level counts.** An item's children are the items of the level directly below that name it as parent. Inserting an empty level therefore takes the dates and Delivery forecasts from the units above it until the new level is filled. Replaces the draft's "children by link". |
+| DD8 | **No safeguards for reconfiguration in progress.** Showing wrong numbers for a short time while people reconfigure is acceptable; no effort goes into that case. |
+| DD9 | **No default size above level 2** (the level right above the Teams). An item on level 3 or higher with no children gets no forecast, and the default-size settings do not appear there. Replaces D38, slice B3 and the former DD7 (which kept the number after an insert). |
+| DD10 | **The order the Teams work in is always decided by level 2.** Higher levels do not change it. |
+| DD11 | **One part without a forecast means no date, and the gap is named.** "No forecast: 1 Change has no Epics." The same rule as Deliveries today, on every level and for every Delivery. The shared value object holds either a forecast or the list of reasons there is none; blending collects the reasons. This replaces the check made twice today. |
+| DD12 | **A Work Item that two Teams read counts for both, as today, with a warning in the log.** "One item, one unit" (D37) covers the levels above the Teams. The warning shows up under Recent problems in the Task Manager by itself; proposed: one per Team refresh with a count, because that list keeps 200 entries. |
+| DD13 | **Archived Deliveries keep every Feature they had**, also one that now belongs to another unit. A Feature that moves leaves only the active Deliveries of the unit that lost it. |
+| DD14 | **A unit's address is `/levels/{level id}/units/{unit id}`, both numbers.** Not `/levels/Team`, because Team is a term people rename. The level id is given once and never changes: Teams 1, today's Portfolios 2, each new level the next number. It is not the position, which changes when a level is inserted. `/teams` and `/portfolios` keep answering, deprecated. |
+| DD15 | **Slice A1 (numeric level addresses) is delivered before the next release**, which waits for it. The text addresses of #6474 (`/levels/Team/...`) have not shipped (last release v26.11.28.7, 2026-11-28; the routes came on 2026-12-01), so they change without staying supported. |
+| DD16 | **DD11 also holds on level 2.** A Feature with no Work Items and no default size means no date for a Delivery that holds it, with the reason named. Today such a Feature is ignored, so some existing Deliveries lose their date at the upgrade; the release notes say so. A finished item without children counts as done. |
+| DD17 | **The `Units` upgrade has a short outage, once.** The old version is stopped before the new one starts: the Helm chart does it, and the release notes tell people with their own Kubernetes set-up to do the same. A one-time exception to the zero-downtime promise in the docs. |
+| DD18 | **Progress and Delivery burndowns count the items of the level directly below.** A Change with 4 Epics, 2 of them done, is at 2 of 4, however many Work Items are beneath. Level 2 keeps counting Work Items, as today. Dates are still built from the Work Items. |
+| DD19 | **Without Premium, the free upper unit is the one on the level right above the Teams**, whatever that level is. Units on higher levels stay readable but do not refresh. |
+| DD20 | **Two Linear Portfolios on one connection: the first keeps all projects, the second becomes empty.** Linear has no query to narrow. Accepted; no filter is added. |
+| DD21 | **"Portfolio" does not have to be gone when this Epic ends.** It leaves the code as files are touched, also in the weeks after. The wrap-up notes what is left; there is no clean-up slice (the design's D5 falls away). Softens D36 and DD4: what must hold at the end is that new levels do not depend on the word. |
+| DD22 | **One new, empty item removing the date of a Delivery that holds it is accepted**, also in Deliveries filled by a rule (follows from DD9 and DD11). |
+| DD23 | **Epic #6477 is removed** (maintainer, 2026-12-11). This Epic's slices C3 and C4 cover Deliveries on every level. |
+| DD24 | **One `Unit` class, no separate state for Teams and Portfolios.** `Team` and `Portfolio` stay as empty subclasses until the files naming them are touched. Each module keeps its own settings for a unit under the key (level id, unit id); there is no settings table or module of its own. |
+| DD25 | **`Throughput` becomes a value object in this Epic** (slice P1): Flow metrics owns the history, Forecasting the window and filter. More generally, code that a slice already changes moves to the module it belongs to, as separate behavior-free commits, and nothing beyond that. |
+| DD26 | **The count of items without a parent (B5) stays minimal**: one number per unit. Epic #6560 "Chain check" extends it. |
+
+**Stories (2026-12-11), all in Next:** P: A1 #6846, P1 #6847, P2 #6848, P3 #6849. A: A2 #6850, A3 #6838, A4 #6839, A5 #6840. B: B1 #6851,
+B2 #6841, B3 #6852, B4 #6842, B5 #6844. C: C1 to C5 #6853 to #6857. D: D1 to D4 #6858 to #6861. Removed: #6843, #6845. The slice letters
+in "Levels, as many as needed" are the earlier ones; `design/design.md` has the current list.
+
+**At the wrap-up:** the reminder Story for the old tables (DD3), and a note on where "Portfolio" is still in the code (DD21).
