@@ -20,8 +20,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
     /// <summary>
     /// Step 04-01 — range-validation tests for blockedStalenessThresholdDays on the
     /// TeamController.UpdateTeam and PortfolioController.UpdatePortfolio endpoints.
-    /// Reuses the existing MinStalenessThresholdDays (0) and MaxStalenessThresholdDays (365)
-    /// constants. These tests fail RED because the validation is not yet wired.
+    /// Both endpoints accept 0 to 365 days and refuse anything outside it.
     /// </summary>
     [TestFixture]
     public class BlockedStalenessThresholdValidationTests : IntegrationFixture

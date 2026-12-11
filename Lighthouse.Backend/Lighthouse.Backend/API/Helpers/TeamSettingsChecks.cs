@@ -8,10 +8,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace Lighthouse.Backend.API.Helpers
 {
     /// <summary>
-    /// The checks a Team's settings pass before they are stored, in the order the edit has always run them.
-    /// Creating and editing a Team both call it, so neither accepts what the other refuses. The baseline
-    /// check, first in that order, stays with the two controllers: the Flow metrics Domain may be reached
-    /// from outside only by the types its architecture list names.
+    /// The checks a Team's settings pass before they are stored, in the edit's order; create and edit both run them.
+    /// The baseline check stays in the controllers: only types on the Flow metrics list may use its Domain.
     /// </summary>
     public static class TeamSettingsChecks
     {

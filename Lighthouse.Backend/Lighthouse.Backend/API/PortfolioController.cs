@@ -120,14 +120,9 @@ namespace Lighthouse.Backend.API
                 return BadRequest(stateMappingValidation.Errors);
             }
 
-            if (!StalenessThresholdValidator.IsInRange(portfolioSetting.StalenessThresholdDays))
+            if (StalenessThresholdValidator.Validate(portfolioSetting.StalenessThresholdDays, portfolioSetting.BlockedStalenessThresholdDays) is { } stalenessError)
             {
-                return BadRequest($"Staleness threshold must be between {StalenessThresholdValidator.MinDays} and {StalenessThresholdValidator.MaxDays} days.");
-            }
-
-            if (!StalenessThresholdValidator.IsInRange(portfolioSetting.BlockedStalenessThresholdDays))
-            {
-                return BadRequest($"Blocked staleness threshold must be between {StalenessThresholdValidator.MinDays} and {StalenessThresholdValidator.MaxDays} days.");
+                return BadRequest(stalenessError);
             }
 
             if (storedPortfolio != null)
