@@ -677,7 +677,21 @@ observation_gap
 
 #### Waiver
 
-None.
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-11T07:39:47Z
+```
+
+```text
+The probe prints test names, not response bodies, so the examiner sees the save succeed but not its body.
+```
+
+```text
+The host read the diff since 32a5791f1: in both connection controllers only the refusal branch changed; the success path is untouched. The oracle asserts an Ok answer for create and update.
+```
 
 ### E3
 
@@ -717,7 +731,21 @@ observation_gap
 
 #### Waiver
 
-None.
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-11T07:39:48Z
+```
+
+```text
+The probe prints test names, not status codes, and cannot run the code from before the Story.
+```
+
+```text
+The two oracle classes assert the status (400, 404, 409), the exact text and the order of refusals, and both passed in the probes; the host read the diff and each check keeps its place and status.
+```
 
 ### E6
 
@@ -733,4 +761,18 @@ observation_gap
 
 #### Waiver
 
-None.
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-11T07:39:48Z
+```
+
+```text
+No examiner probe shows routes, response shapes or a comparison with the code from before the Story.
+```
+
+```text
+The host read the diff since 32a5791f1: it touches no route attribute, DTO, migration or entity property; ef-model-unchanged found the model equal to the last migration.
+```

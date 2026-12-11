@@ -1252,7 +1252,13 @@
 "observations": [
 "F306"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F309",
+"coverage": "F312",
+"reason": "F311",
+"waived_at": "F310"
+}
 },
 "E3": {
 "observations": [
@@ -1272,14 +1278,26 @@
 "F306",
 "F307"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F309",
+"coverage": "F315",
+"reason": "F314",
+"waived_at": "F313"
+}
 },
 "E6": {
 "class": "observation_gap",
 "observations": [
 "F308"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F309",
+"coverage": "F317",
+"reason": "F316",
+"waived_at": "F313"
+}
 }
 },
 "expectations": {

@@ -19,6 +19,8 @@ Backend only, behaviour-free, with no migration.
 - An oracle that builds a controller over mocks has to resolve concrete services too; S2 gave the controller one, and
   S1's oracle had to follow.
 
+- EXAMINE: three expectations met; three are observation gaps, waived by the host under the maintainer's permission.
+
 ## Finalize checklist
 
 | Item | Answer |
