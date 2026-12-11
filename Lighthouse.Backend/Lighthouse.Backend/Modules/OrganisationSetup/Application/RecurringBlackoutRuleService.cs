@@ -21,8 +21,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 
         public async Task<RecurringBlackoutRuleDto> Create(RecurringBlackoutRuleDto dto)
         {
-            Validate(dto);
-
             var rule = dto.ToEntity();
 
             repository.Add(rule);
@@ -35,16 +33,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 
         public async Task<RecurringBlackoutRuleDto> Update(int id, RecurringBlackoutRuleDto dto)
         {
-            Validate(dto);
+            var replacement = dto.ToEntity();
 
             var existing = repository.FindById(id)
                 ?? throw new KeyNotFoundException($"Recurring blackout rule with id {id} not found.");
 
-            existing.Weekdays = [.. dto.Weekdays];
-            existing.IntervalWeeks = dto.IntervalWeeks;
-            existing.Start = dto.Start;
-            existing.End = dto.End;
-            existing.Description = dto.Description;
+            existing.Become(replacement);
 
             await repository.Save();
 
@@ -64,24 +58,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
             await repository.Save();
 
             await domainEventDispatcher.PublishAsync(new BlackoutConfigurationChanged());
-        }
-
-        private static void Validate(RecurringBlackoutRuleDto dto)
-        {
-            if (dto.Weekdays.Count == 0)
-            {
-                throw new ArgumentException("Select at least one weekday for the rule to repeat on.");
-            }
-
-            if (dto.IntervalWeeks < 1)
-            {
-                throw new ArgumentException("Repeat interval must be at least 1 week.");
-            }
-
-            if (dto.End is not null && dto.End < dto.Start)
-            {
-                throw new ArgumentException("End date must be on or after the start date.");
-            }
         }
     }
 }

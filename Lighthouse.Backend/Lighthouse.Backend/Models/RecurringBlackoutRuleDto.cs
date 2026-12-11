@@ -52,14 +52,7 @@ namespace Lighthouse.Backend.Models
 
         public RecurringBlackoutRule ToEntity()
         {
-            return new RecurringBlackoutRule
-            {
-                Weekdays = [.. Weekdays],
-                IntervalWeeks = IntervalWeeks,
-                Start = Start,
-                End = End,
-                Description = Description,
-            };
+            return new RecurringBlackoutRule(Weekdays, IntervalWeeks, Start, End, Description);
         }
     }
 }
