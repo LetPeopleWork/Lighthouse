@@ -559,6 +559,33 @@ describe("useCreateWizard", () => {
 		});
 	});
 
+	describe("handleCreate refused by the server", () => {
+		it("shows the words and details of the refusal and clears both on the next try", async () => {
+			const refusal = new ApiError(
+				400,
+				"The Team needs a Work Item Type.",
+				"Refused by the settings check.",
+			);
+			const saveSettings = vi
+				.fn()
+				.mockRejectedValueOnce(refusal)
+				.mockResolvedValueOnce(undefined);
+			const args = makeHookArgs({ saveSettings });
+			const { result } = renderHook(() => useCreateWizard(args));
+			await waitFor(() => expect(result.current.loading).toBe(false));
+
+			await act(() => result.current.handleCreate());
+			expect(result.current.validationError).toBe(refusal.message);
+			expect(result.current.validationTechnicalDetails).toBe(
+				refusal.technicalDetails,
+			);
+
+			await act(() => result.current.handleCreate());
+			expect(result.current.validationError).toBeNull();
+			expect(result.current.validationTechnicalDetails).toBeNull();
+		});
+	});
+
 	describe("handleWizardComplete", () => {
 		it("merges board info into state and validates", async () => {
 			const validateSettings = vi.fn().mockResolvedValue(true);

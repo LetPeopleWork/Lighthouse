@@ -351,3 +351,117 @@ describe("auto-save validates connector settings", () => {
 		}
 	});
 });
+
+describe("a refused save on a screen that creates", () => {
+	beforeEach(() => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		vi.clearAllMocks();
+	});
+	afterEach(() => {
+		vi.runOnlyPendingTimers();
+		vi.useRealTimers();
+	});
+
+	const refusal = new ApiError(
+		400,
+		"The Team needs a Work Item Type.",
+		"Refused by the settings check.",
+	);
+
+	const saveOnce = async (result: {
+		current: ReturnType<typeof useModifySettings<SimpleSettings>>;
+	}) => {
+		act(() => result.current.updateSettings("dataRetrievalValue", "a-query"));
+		await settleDebounce();
+	};
+
+	it("shows the words and details of the refusal and clears both when the next save starts", async () => {
+		const saveSettings = vi
+			.fn()
+			.mockRejectedValueOnce(refusal)
+			.mockResolvedValue(undefined);
+		const args = makeArgs(
+			{ saveSettings, modifyDefaultSettings: true },
+			teamAdminCanSave,
+		);
+		const { result } = renderHook(() =>
+			useModifySettings({ ...args, showsRefusedSave: true }),
+		);
+		await waitFor(() => expect(result.current.settings).not.toBeNull());
+
+		await saveOnce(result);
+		await waitFor(() => expect(result.current.saveState).toBe("error"));
+		expect(result.current.validationError).toBe(refusal.message);
+		expect(result.current.validationTechnicalDetails).toBe(
+			refusal.technicalDetails,
+		);
+
+		await actAndSettle(() => result.current.retry());
+		await waitFor(() => expect(result.current.saveState).toBe("saved"));
+
+		expect(result.current.validationError).toBeNull();
+		expect(result.current.validationTechnicalDetails).toBeNull();
+	});
+
+	it("keeps the warning of the settings check when a later save starts", async () => {
+		const saveSettings = vi
+			.fn()
+			.mockRejectedValueOnce(refusal)
+			.mockResolvedValue(undefined);
+		const validateSettings = vi.fn().mockResolvedValue(false);
+		const args = makeArgs({ saveSettings, validateSettings }, teamAdminCanSave);
+		const { result } = renderHook(() =>
+			useModifySettings({ ...args, showsRefusedSave: true }),
+		);
+		await waitFor(() => expect(result.current.settings).not.toBeNull());
+
+		await saveOnce(result);
+		await waitFor(() => expect(result.current.saveState).toBe("error"));
+		await actAndSettle(() => result.current.retry());
+		await waitFor(() =>
+			expect(result.current.validationError).toMatch(/did not validate/),
+		);
+		const warning = result.current.validationError;
+
+		await actAndSettle(() => result.current.retry());
+		await waitFor(() => expect(saveSettings).toHaveBeenCalledTimes(3));
+		await waitFor(() => expect(result.current.saveState).toBe("saved"));
+
+		expect(result.current.validationError).toBe(warning);
+	});
+
+	it("shows nothing for a failure that is not a refusal by the server", async () => {
+		const saveSettings = vi.fn().mockRejectedValue(new Error("network down"));
+		const args = makeArgs({ saveSettings }, teamAdminCanSave);
+		const { result } = renderHook(() =>
+			useModifySettings({ ...args, showsRefusedSave: true }),
+		);
+		await waitFor(() => expect(result.current.settings).not.toBeNull());
+
+		await saveOnce(result);
+		await waitFor(() => expect(result.current.saveState).toBe("error"));
+
+		expect(result.current.validationError).toBeNull();
+	});
+
+	it("ignores a refusal that arrives after the settings were reloaded", async () => {
+		let refuse!: (error: ApiError) => void;
+		const saveSettings = vi.fn().mockReturnValue(
+			new Promise<undefined>((_, reject) => {
+				refuse = reject;
+			}),
+		);
+		const args = makeArgs({ saveSettings }, teamAdminCanSave);
+		const { result } = renderHook(() =>
+			useModifySettings({ ...args, showsRefusedSave: true }),
+		);
+		await waitFor(() => expect(result.current.settings).not.toBeNull());
+
+		await saveOnce(result);
+		await waitFor(() => expect(saveSettings).toHaveBeenCalledTimes(1));
+		await actAndSettle(() => result.current.reloadAfterConflict());
+		await actAndSettle(() => refuse(refusal));
+
+		expect(result.current.validationError).toBeNull();
+	});
+});

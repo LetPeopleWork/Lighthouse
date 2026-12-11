@@ -1,0 +1,29 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/Helpers/TeamSettingsChecks.cs",
+      "**/API/Helpers/PortfolioSettingsChecks.cs",
+      "**/API/Helpers/StalenessThresholdValidator.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~CreateChecksSettingsTest|FullyQualifiedName~Tests.API.TeamControllerTest|FullyQualifiedName~Tests.API.TeamsControllerTest|FullyQualifiedName~Tests.API.PortfolioControllerTest|FullyQualifiedName~Tests.API.PortfoliosControllerTest|FullyQualifiedName~BlockedStalenessThreshold)",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
