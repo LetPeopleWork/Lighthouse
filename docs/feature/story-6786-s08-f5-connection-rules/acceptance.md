@@ -593,7 +593,59 @@ None.
 
 ### Waivers
 
-None.
+#### E2
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-11T07:39:47Z
+```
+
+```text
+The probe prints test names, not response bodies, so the examiner sees the save succeed but not its body.
+```
+
+```text
+The host read the diff since 32a5791f1: in both connection controllers only the refusal branch changed; the success path is untouched. The oracle asserts an Ok answer for create and update.
+```
+
+#### E5
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-11T07:39:48Z
+```
+
+```text
+The probe prints test names, not status codes, and cannot run the code from before the Story.
+```
+
+```text
+The two oracle classes assert the status (400, 404, 409), the exact text and the order of refusals, and both passed in the probes; the host read the diff and each check keeps its place and status.
+```
+
+#### E6
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-11T07:39:48Z
+```
+
+```text
+No examiner probe shows routes, response shapes or a comparison with the code from before the Story.
+```
+
+```text
+The host read the diff since 32a5791f1: it touches no route attribute, DTO, migration or entity property; ef-model-unchanged found the model equal to the last migration.
+```
 
 ## Charter
 
@@ -603,48 +655,82 @@ None.
 
 ### E1
 
-not_examined
+met
+
+#### Observations
 
 ```text
-No public stimulus or response captured by the examiner: only producer NUnit test-name outcomes were available via backend-tests and architecture-rules probes (O1-O3), which are producer verification and not examiner observation. Public read surface empty (O4). Evidence-capture owner: the examination operator, who must declare a public console script or route for the candidate that the examiner can probe; then the examiner re-examines this row.
+Probe 1 backend-tests ConnectionWriteBackRefusalsTest: 26 of 26 passed, exit run successful. Named lines: create refusals (7 mapping kinds plus several-at-once) each pass 'before any licence check'; update refusals (same 7 kinds) each pass; 'Give the same refusals as the mapping list ... asked twice' passes; 'Save a connection whose mappings are complete and unique' passes for create and update; 'Keep the rule on the connection and not in a second helper' passes for names Lighthouse.Backend.API.Helpers.WriteBackMappingValidator and ...WriteBackMappingValidationResult. Line text does not show exact message strings, the status codes, the licence order result body, or whether public method WriteBackMappingRefusals exists on the connection type; those are not visible in this output.
 ```
 
 ### E2
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-No public stimulus or response captured by the examiner: only producer NUnit test-name outcomes were available via backend-tests and architecture-rules probes (O1-O3), which are producer verification and not examiner observation. Public read surface empty (O4). Evidence-capture owner: the examination operator, who must declare a public console script or route for the candidate that the examiner can probe; then the examiner re-examines this row.
+Probe 1 backend-tests ConnectionWriteBackRefusalsTest: 26 of 26 passed, exit run successful. Named lines: create refusals (7 mapping kinds plus several-at-once) each pass 'before any licence check'; update refusals (same 7 kinds) each pass; 'Give the same refusals as the mapping list ... asked twice' passes; 'Save a connection whose mappings are complete and unique' passes for create and update; 'Keep the rule on the connection and not in a second helper' passes for names Lighthouse.Backend.API.Helpers.WriteBackMappingValidator and ...WriteBackMappingValidationResult. Line text does not show exact message strings, the status codes, the licence order result body, or whether public method WriteBackMappingRefusals exists on the connection type; those are not visible in this output.
 ```
+
+observation_gap
+
+#### Waiver
+
+None.
 
 ### E3
 
-not_examined
+met
+
+#### Observations
 
 ```text
-No public stimulus or response captured by the examiner: only producer NUnit test-name outcomes were available via backend-tests and architecture-rules probes (O1-O3), which are producer verification and not examiner observation. Public read surface empty (O4). Evidence-capture owner: the examination operator, who must declare a public console script or route for the candidate that the examiner can probe; then the examiner re-examines this row.
+Probe 2 backend-tests ConnectionInUseRefusalTest: 6 of 6 passed, run successful. Named lines: unknown id answers not found without asking who uses it; in-use text given only when units use it, with exact text 'Cannot delete this connection because it is currently used by one or more teams or portfolios.' (True) and null (False); delete controller holds the policy and not the unit reader; in-use refusal removes nothing; not-in-use removes once and saves once. Line names do not show HTTP status bodies, the exact Remove/Save call counts beyond the name, or whether the policy type is found by name in the compiled assembly.
 ```
 
 ### E4
 
-not_examined
+met
+
+#### Observations
 
 ```text
-No public stimulus or response captured by the examiner: only producer NUnit test-name outcomes were available via backend-tests and architecture-rules probes (O1-O3), which are producer verification and not examiner observation. Public read surface empty (O4). Evidence-capture owner: the examination operator, who must declare a public console script or route for the candidate that the examiner can probe; then the examiner re-examines this row.
+Probe 2 backend-tests ConnectionInUseRefusalTest: 6 of 6 passed, run successful. Named lines: unknown id answers not found without asking who uses it; in-use text given only when units use it, with exact text 'Cannot delete this connection because it is currently used by one or more teams or portfolios.' (True) and null (False); delete controller holds the policy and not the unit reader; in-use refusal removes nothing; not-in-use removes once and saves once. Line names do not show HTTP status bodies, the exact Remove/Save call counts beyond the name, or whether the policy type is found by name in the compiled assembly.
 ```
 
 ### E5
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-No public stimulus or response captured by the examiner: only producer NUnit test-name outcomes were available via backend-tests and architecture-rules probes (O1-O3), which are producer verification and not examiner observation. Public read surface empty (O4). Evidence-capture owner: the examination operator, who must declare a public console script or route for the candidate that the examiner can probe; then the examiner re-examines this row.
+Probe 1 backend-tests ConnectionWriteBackRefusalsTest: 26 of 26 passed, exit run successful. Named lines: create refusals (7 mapping kinds plus several-at-once) each pass 'before any licence check'; update refusals (same 7 kinds) each pass; 'Give the same refusals as the mapping list ... asked twice' passes; 'Save a connection whose mappings are complete and unique' passes for create and update; 'Keep the rule on the connection and not in a second helper' passes for names Lighthouse.Backend.API.Helpers.WriteBackMappingValidator and ...WriteBackMappingValidationResult. Line text does not show exact message strings, the status codes, the licence order result body, or whether public method WriteBackMappingRefusals exists on the connection type; those are not visible in this output.
 ```
+
+```text
+Probe 2 backend-tests ConnectionInUseRefusalTest: 6 of 6 passed, run successful. Named lines: unknown id answers not found without asking who uses it; in-use text given only when units use it, with exact text 'Cannot delete this connection because it is currently used by one or more teams or portfolios.' (True) and null (False); delete controller holds the policy and not the unit reader; in-use refusal removes nothing; not-in-use removes once and saves once. Line names do not show HTTP status bodies, the exact Remove/Save call counts beyond the name, or whether the policy type is found by name in the compiled assembly.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
 
 ### E6
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-No public stimulus or response captured by the examiner: only producer NUnit test-name outcomes were available via backend-tests and architecture-rules probes (O1-O3), which are producer verification and not examiner observation. Public read surface empty (O4). Evidence-capture owner: the examination operator, who must declare a public console script or route for the candidate that the examiner can probe; then the examiner re-examines this row.
+Probe 3 ef-model-unchanged: Sqlite and Postgres both print 'No changes have been made to the model since the last migration.' Shows the model has no pending change against the migrations on both providers. Does NOT show the model equals the pre-feature model (a migration added by this feature would also read unchanged). Does not show routes, request or response shapes; no route or DTO probe was run.
 ```
+
+observation_gap
+
+#### Waiver
+
+None.

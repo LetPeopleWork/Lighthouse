@@ -273,7 +273,7 @@
 "C": 3,
 "D": 6,
 "E": 6,
-"F": 305,
+"F": 317,
 "K": 3,
 "L": 7,
 "P": 3,
@@ -1242,28 +1242,44 @@
 },
 "examination": {
 "E1": {
-"reason": "F305",
-"verdict": "not_examined"
+"observations": [
+"F306"
+],
+"verdict": "met"
 },
 "E2": {
-"reason": "F305",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F306"
+],
+"verdict": "unmet"
 },
 "E3": {
-"reason": "F305",
-"verdict": "not_examined"
+"observations": [
+"F307"
+],
+"verdict": "met"
 },
 "E4": {
-"reason": "F305",
-"verdict": "not_examined"
+"observations": [
+"F307"
+],
+"verdict": "met"
 },
 "E5": {
-"reason": "F305",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F306",
+"F307"
+],
+"verdict": "unmet"
 },
 "E6": {
-"reason": "F305",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F308"
+],
+"verdict": "unmet"
 }
 },
 "expectations": {
@@ -1316,7 +1332,27 @@
 ],
 "text": "F242"
 }
-]
+],
+"waivers": {
+"E2": {
+"by": "F309",
+"coverage": "F312",
+"reason": "F311",
+"waived_at": "F310"
+},
+"E5": {
+"by": "F309",
+"coverage": "F315",
+"reason": "F314",
+"waived_at": "F313"
+},
+"E6": {
+"by": "F309",
+"coverage": "F317",
+"reason": "F316",
+"waived_at": "F313"
+}
+}
 },
 "facts": {
 "F1": "Story 6786 S08-F5: the write-back mapping rule moves onto the connection, and the connection-in-use rule becomes a named policy (design/design.md)",
@@ -1535,8 +1571,19 @@
 "F302": "Duplicate rule rows: two mappings on the same field and scope are refused once; same field in another scope, or another field in the same scope, are not refused; two mappings on the same new field in one scope are refused once; two separate new fields, even with one reference, are not refused (identity of the field object decides)",
 "F303": "two mappings on the same new field, same scope",
 "F304": "two separate new fields, same reference, same scope",
-"F305": "No public stimulus or response captured by the examiner: only producer NUnit test-name outcomes were available via backend-tests and architecture-rules probes (O1-O3), which are producer verification and not examiner observation. Public read surface empty (O4). Evidence-capture owner: the examination operator, who must declare a public console script or route for the candidate that the examiner can probe; then the examiner re-examines this row.",
+"F306": "Probe 1 backend-tests ConnectionWriteBackRefusalsTest: 26 of 26 passed, exit run successful. Named lines: create refusals (7 mapping kinds plus several-at-once) each pass 'before any licence check'; update refusals (same 7 kinds) each pass; 'Give the same refusals as the mapping list ... asked twice' passes; 'Save a connection whose mappings are complete and unique' passes for create and update; 'Keep the rule on the connection and not in a second helper' passes for names Lighthouse.Backend.API.Helpers.WriteBackMappingValidator and ...WriteBackMappingValidationResult. Line text does not show exact message strings, the status codes, the licence order result body, or whether public method WriteBackMappingRefusals exists on the connection type; those are not visible in this output.",
+"F307": "Probe 2 backend-tests ConnectionInUseRefusalTest: 6 of 6 passed, run successful. Named lines: unknown id answers not found without asking who uses it; in-use text given only when units use it, with exact text 'Cannot delete this connection because it is currently used by one or more teams or portfolios.' (True) and null (False); delete controller holds the policy and not the unit reader; in-use refusal removes nothing; not-in-use removes once and saves once. Line names do not show HTTP status bodies, the exact Remove/Save call counts beyond the name, or whether the policy type is found by name in the compiled assembly.",
+"F308": "Probe 3 ef-model-unchanged: Sqlite and Postgres both print 'No changes have been made to the model since the last migration.' Shows the model has no pending change against the migrations on both providers. Does NOT show the model equals the pre-feature model (a migration added by this feature would also read unchanged). Does not show routes, request or response shapes; no route or DTO probe was run.",
+"F309": "host, under the maintainer's permission for observation gaps",
 "F31": "Whether a unit stored between the in-use check and the delete is lost to the cascade (read, not run)",
+"F310": "2026-12-11T07:39:47Z",
+"F311": "The probe prints test names, not response bodies, so the examiner sees the save succeed but not its body.",
+"F312": "The host read the diff since 32a5791f1: in both connection controllers only the refusal branch changed; the success path is untouched. The oracle asserts an Ok answer for create and update.",
+"F313": "2026-12-11T07:39:48Z",
+"F314": "The probe prints test names, not status codes, and cannot run the code from before the Story.",
+"F315": "The two oracle classes assert the status (400, 404, 409), the exact text and the order of refusals, and both passed in the probes; the host read the diff and each check keeps its place and status.",
+"F316": "No examiner probe shows routes, response shapes or a comparison with the code from before the Story.",
+"F317": "The host read the diff since 32a5791f1: it touches no route attribute, DTO, migration or entity property; ef-model-unchanged found the model equal to the last migration.",
 "F32": "both rules, all layers",
 "F33": "Not applicable: each rule is one synchronous total computation inside one request; no progress, retry or fairness claim exists to check.",
 "F34": "Assumption: stored data already satisfies the write-back rule",
