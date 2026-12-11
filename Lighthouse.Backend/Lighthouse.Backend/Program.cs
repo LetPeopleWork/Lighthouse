@@ -297,6 +297,7 @@ namespace Lighthouse.Backend
                 {
                     options.Filters.Add<ConcurrencyConflictExceptionFilter>();
                     options.Filters.Add<DeliveryArchivedExceptionFilter>();
+                    options.Filters.Add<InvalidValueExceptionFilter>();
 
                     if (authConfig.Enabled)
                     {

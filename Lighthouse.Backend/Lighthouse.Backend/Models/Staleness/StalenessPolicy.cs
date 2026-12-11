@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Models.Staleness
         }
 
         public static StalenessPolicy For(WorkTrackingSystemOptionsOwner owner)
-            => new(owner.StalenessThresholdDays, owner.BlockedStalenessThresholdDays);
+            => new(owner.Staleness.TimeInStateDays, owner.Staleness.BlockedDays);
 
         public StalenessVerdict Evaluate(StalenessCandidate candidate, TimeZoneInfo zone, DateOnly asOfDay)
         {

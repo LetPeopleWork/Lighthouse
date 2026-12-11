@@ -124,7 +124,7 @@ namespace Lighthouse.Backend.API
             var canUsePremiumFeatures = licenseService.CanUsePremiumFeatures();
             var storedTeam = unitReader.TeamOnItsConnection(connectionReader, teamId);
             if (TeamSettingsChecks.RefusalOf(this, ownerSettingRefusals, forecastFilterRuleService, blockedItemService,
-                    new TeamToCheck(storedTeam, storedTeam, storedTeam?.Connection, canUsePremiumFeatures), teamSetting) is { } refusal)
+                    new TeamToCheck(storedTeam, storedTeam, storedTeam?.Connection, canUsePremiumFeatures), teamSetting, out var built) is { } refusal)
             {
                 return refusal;
             }
@@ -145,14 +145,14 @@ namespace Lighthouse.Backend.API
             Team? savedTeam = null;
             var outcome = await unitSettings.SaveTeam(teamId, team =>
             {
-                ApplyRequestedSettings(OnTheConnectionItIsStoredOn(team, storedTeam.Connection), teamSetting, canUsePremiumFeatures);
+                ApplyRequestedSettings(OnTheConnectionItIsStoredOn(team, storedTeam.Connection), teamSetting, built!, canUsePremiumFeatures);
                 savedTeam = team;
             }, cancellationToken);
 
             return AnswerTo(outcome, savedTeam, storedTeam.Connection);
         }
 
-        private void ApplyRequestedSettings(TeamOnItsConnection teamOnItsConnection, TeamSettingDto teamSetting, bool canUsePremiumFeatures)
+        private void ApplyRequestedSettings(TeamOnItsConnection teamOnItsConnection, TeamSettingDto teamSetting, TeamSettingsBuilt built, bool canUsePremiumFeatures)
         {
             var team = teamOnItsConnection.Team;
 
@@ -168,7 +168,7 @@ namespace Lighthouse.Backend.API
                 workItemRepository.RemoveWorkItemsForTeam(team.Id);
             }
 
-            teamOnItsConnection.SyncTeamWithTeamSettings(teamSetting);
+            teamOnItsConnection.SyncTeamWithTeamSettings(teamSetting, built);
             team.BlockedRuleSetJson = teamSetting.BlockedRuleSetJson;
 
             if (teamSetting.ConcurrencyToken.HasValue)

@@ -19,6 +19,7 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Update;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
+using static Lighthouse.Backend.Tests.TestHelpers.RefusalFilterTestHelper;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -118,9 +119,9 @@ namespace Lighthouse.Backend.Tests.API
         [TestCase(0, 366, BlockedStalenessText)]
         public async Task RefuseANewPortfolioInTheWordsOfTheEdit_WhenAStalenessThresholdIsOutsideZeroTo365Days(int staleness, int blockedStaleness, string expectedWords)
         {
-            var editAnswer = await storedPortfolios.UpdatePortfolio(1, APortfolioWithStaleness(staleness, blockedStaleness));
+            var editAnswer = await AnsweredThroughTheRefusalFilter(() => storedPortfolios.UpdatePortfolio(1, APortfolioWithStaleness(staleness, blockedStaleness)));
 
-            var created = await newPortfolios.CreatePortfolio(APortfolioWithStaleness(staleness, blockedStaleness));
+            var created = await AnsweredThroughTheRefusalFilter(() => newPortfolios.CreatePortfolio(APortfolioWithStaleness(staleness, blockedStaleness)));
 
             ThenTheEditRefusesIt(editAnswer);
             ThenCreateRefusesItInTheWordsOfTheEdit(created, editAnswer, expectedWords);
@@ -137,9 +138,9 @@ namespace Lighthouse.Backend.Tests.API
         [TestCase(new[] { Spoiled.StateMappingsRepeatingAName, Spoiled.StalenessOutsideTheRange }, "Duplicate state mapping name 'Group A'.")]
         public async Task AnswerTheFirstRefusalOfTheEditsOrder_WhenSeveralSettingsAreRefused(Spoiled[] spoiled, string expectedWords)
         {
-            var editAnswer = await storedPortfolios.UpdatePortfolio(1, APortfolioWith(spoiled));
+            var editAnswer = await AnsweredThroughTheRefusalFilter(() => storedPortfolios.UpdatePortfolio(1, APortfolioWith(spoiled)));
 
-            var created = await newPortfolios.CreatePortfolio(APortfolioWith(spoiled));
+            var created = await AnsweredThroughTheRefusalFilter(() => newPortfolios.CreatePortfolio(APortfolioWith(spoiled)));
 
             ThenTheEditRefusesIt(editAnswer);
             ThenCreateRefusesItInTheWordsOfTheEdit(created, editAnswer, expectedWords);

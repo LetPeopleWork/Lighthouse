@@ -113,7 +113,7 @@ namespace Lighthouse.Backend.API
 
             var storedPortfolio = unitReader.PortfolioOnItsConnection(connectionReader, portfolioId);
             if (PortfolioSettingsChecks.RefusalOf(this, ownerSettingRefusals, blockedItemService,
-                    new PortfolioToCheck(storedPortfolio, storedPortfolio, storedPortfolio?.Connection), portfolioSetting) is { } refusal)
+                    new PortfolioToCheck(storedPortfolio, storedPortfolio, storedPortfolio?.Connection), portfolioSetting, out var built) is { } refusal)
             {
                 return refusal;
             }
@@ -131,7 +131,7 @@ namespace Lighthouse.Backend.API
             Portfolio? savedPortfolio = null;
             var outcome = await unitSettings.SavePortfolio(portfolioId, portfolio =>
             {
-                ApplyRequestedSettings(OnTheConnectionItIsStoredOn(portfolio, storedPortfolio.Connection), portfolioSetting);
+                ApplyRequestedSettings(OnTheConnectionItIsStoredOn(portfolio, storedPortfolio.Connection), portfolioSetting, built!);
                 savedPortfolio = portfolio;
             }, HttpContext?.RequestAborted ?? default);
 
@@ -146,7 +146,7 @@ namespace Lighthouse.Backend.API
             return portfolio.ToPortfolioSettingDto(sizeGuess, leafUnitIds, unitReader.NamesOf(leafUnitIds.ToArray()));
         }
 
-        private void ApplyRequestedSettings(PortfolioOnItsConnection portfolioOnItsConnection, PortfolioSettingDto portfolioSetting)
+        private void ApplyRequestedSettings(PortfolioOnItsConnection portfolioOnItsConnection, PortfolioSettingDto portfolioSetting, PortfolioSettingsBuilt built)
         {
             var portfolio = portfolioOnItsConnection.Portfolio;
 
@@ -161,7 +161,7 @@ namespace Lighthouse.Backend.API
                 }
             }
 
-            portfolioOnItsConnection.SyncWithPortfolioSettings(portfolioSetting, unitReader);
+            portfolioOnItsConnection.SyncWithPortfolioSettings(portfolioSetting, unitReader, built);
             portfolio.BlockedRuleSetJson = portfolioSetting.BlockedRuleSetJson;
 
             if (portfolioSetting.ConcurrencyToken.HasValue)

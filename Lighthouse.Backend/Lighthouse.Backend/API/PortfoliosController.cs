@@ -117,12 +117,12 @@ namespace Lighthouse.Backend.API
             // A connection that is not stored holds no default.
             var newPortfolioOnItsConnection = new PortfolioOnItsConnection(newPortfolio, connection ?? new WorkTrackingSystemConnection { Id = newPortfolio.WorkTrackingSystemConnectionId });
             if (PortfolioSettingsChecks.RefusalOf(this, ownerSettingRefusals, blockedItemService,
-                    new PortfolioToCheck(null, newPortfolioOnItsConnection, connection), portfolioSetting) is { } refusal)
+                    new PortfolioToCheck(null, newPortfolioOnItsConnection, connection), portfolioSetting, out var built) is { } refusal)
             {
                 return refusal;
             }
 
-            newPortfolioOnItsConnection.SyncWithPortfolioSettings(portfolioSetting, unitReader);
+            newPortfolioOnItsConnection.SyncWithPortfolioSettings(portfolioSetting, unitReader, built!);
             var sizeGuess = portfolioSetting.ToDefaultSizeGuess();
             await defaultSizeGuessStore.StageForNewPortfolio(newPortfolio, sizeGuess, cancellationToken);
 

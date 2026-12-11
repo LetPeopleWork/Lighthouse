@@ -22,7 +22,12 @@ namespace Lighthouse.Backend.API.Helpers
             => new(portfolioSetting.DefaultAmountOfWorkItemsPerFeature, portfolioSetting.UsePercentileToCalculateDefaultAmountOfWorkItems,
                 portfolioSetting.PercentileHistoryInDays, portfolioSetting.DefaultWorkItemPercentile, [.. portfolioSetting.OverrideRealChildCountStates]);
 
+        /// <summary>For a sync that did not pass the settings checks: the days come from the sent settings as stored.</summary>
         public static void SyncWithPortfolioSettings(this PortfolioOnItsConnection portfolioOnItsConnection, PortfolioSettingDto portfolioSetting, IUnitReader units)
+            => portfolioOnItsConnection.SyncWithPortfolioSettings(portfolioSetting, units,
+                new PortfolioSettingsBuilt(StalenessThresholds.Stored(portfolioSetting.StalenessThresholdDays, portfolioSetting.BlockedStalenessThresholdDays)));
+
+        public static void SyncWithPortfolioSettings(this PortfolioOnItsConnection portfolioOnItsConnection, PortfolioSettingDto portfolioSetting, IUnitReader units, PortfolioSettingsBuilt built)
         {
             var project = portfolioOnItsConnection.Portfolio;
             project.Name = portfolioSetting.Name;
@@ -33,8 +38,7 @@ namespace Lighthouse.Backend.API.Helpers
             project.DefaultAmountOfWorkItemsPerFeature = portfolioSetting.DefaultAmountOfWorkItemsPerFeature;
             project.DefaultWorkItemPercentile = portfolioSetting.DefaultWorkItemPercentile;
             project.PercentileHistoryInDays = portfolioSetting.PercentileHistoryInDays;
-            project.StalenessThresholdDays = portfolioSetting.StalenessThresholdDays;
-            project.BlockedStalenessThresholdDays = portfolioSetting.BlockedStalenessThresholdDays;
+            project.TakeStaleness(built.Staleness);
             project.OverrideRealChildCountStates = portfolioSetting.OverrideRealChildCountStates;
             project.DoneItemsCutoffDays = portfolioSetting.DoneItemsCutoffDays;
 

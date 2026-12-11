@@ -121,12 +121,12 @@ namespace Lighthouse.Backend.API
             var newTeamOnItsConnection = new TeamOnItsConnection(newTeam, connection ?? new WorkTrackingSystemConnection { Id = newTeam.WorkTrackingSystemConnectionId });
             var canUsePremiumFeatures = licenseService.CanUsePremiumFeatures();
             if (TeamSettingsChecks.RefusalOf(this, ownerSettingRefusals, forecastFilterRuleService, blockedItemService,
-                    new TeamToCheck(null, newTeamOnItsConnection, connection, canUsePremiumFeatures), teamSetting) is { } refusal)
+                    new TeamToCheck(null, newTeamOnItsConnection, connection, canUsePremiumFeatures), teamSetting, out var built) is { } refusal)
             {
                 return refusal;
             }
 
-            newTeamOnItsConnection.SyncTeamWithTeamSettings(teamSetting);
+            newTeamOnItsConnection.SyncTeamWithTeamSettings(teamSetting, built!);
 
             if (!canUsePremiumFeatures)
             {

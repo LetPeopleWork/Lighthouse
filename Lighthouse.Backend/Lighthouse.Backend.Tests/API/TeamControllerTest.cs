@@ -1013,7 +1013,7 @@ namespace Lighthouse.Backend.Tests.API
             var dto = AValidTeamSave();
             Spoil(dto, refused);
 
-            var result = await CreateSubject().UpdateTeam(1, dto);
+            var result = await RefusalFilterTestHelper.AnsweredThroughTheRefusalFilter(() => CreateSubject().UpdateTeam(1, dto));
 
             Assert.That(result.Result, Is.InstanceOf<BadRequestObjectResult>());
             VerifyTeamSaved(Times.Never());

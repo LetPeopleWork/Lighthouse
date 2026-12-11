@@ -19,6 +19,7 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Update;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
+using static Lighthouse.Backend.Tests.TestHelpers.RefusalFilterTestHelper;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -143,9 +144,9 @@ namespace Lighthouse.Backend.Tests.API
         [TestCase(0, 366, BlockedStalenessText)]
         public async Task RefuseANewTeamInTheWordsOfTheEdit_WhenAStalenessThresholdIsOutsideZeroTo365Days(int staleness, int blockedStaleness, string expectedWords)
         {
-            var editAnswer = await storedTeams.UpdateTeam(1, ATeamWithStaleness(staleness, blockedStaleness));
+            var editAnswer = await AnsweredThroughTheRefusalFilter(() => storedTeams.UpdateTeam(1, ATeamWithStaleness(staleness, blockedStaleness)));
 
-            var created = await newTeams.CreateTeam(ATeamWithStaleness(staleness, blockedStaleness));
+            var created = await AnsweredThroughTheRefusalFilter(() => newTeams.CreateTeam(ATeamWithStaleness(staleness, blockedStaleness)));
 
             ThenTheEditRefusesIt(editAnswer);
             ThenCreateRefusesItInTheWordsOfTheEdit(created, editAnswer, expectedWords);
@@ -162,9 +163,9 @@ namespace Lighthouse.Backend.Tests.API
         [TestCase(new[] { Spoiled.RefinementCadenceRefused, Spoiled.StalenessOutsideTheRange }, "'Funday' cannot be a Refinement day: only a weekday such as Monday can be chosen.")]
         public async Task AnswerTheFirstRefusalOfTheEditsOrder_WhenSeveralSettingsAreRefused(Spoiled[] spoiled, string expectedWords)
         {
-            var editAnswer = await storedTeams.UpdateTeam(1, ATeamWith(spoiled));
+            var editAnswer = await AnsweredThroughTheRefusalFilter(() => storedTeams.UpdateTeam(1, ATeamWith(spoiled)));
 
-            var created = await newTeams.CreateTeam(ATeamWith(spoiled));
+            var created = await AnsweredThroughTheRefusalFilter(() => newTeams.CreateTeam(ATeamWith(spoiled)));
 
             ThenTheEditRefusesIt(editAnswer);
             ThenCreateRefusesItInTheWordsOfTheEdit(created, editAnswer, expectedWords);

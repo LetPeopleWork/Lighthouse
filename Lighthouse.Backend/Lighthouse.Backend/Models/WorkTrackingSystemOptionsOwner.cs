@@ -92,6 +92,16 @@ namespace Lighthouse.Backend.Models
 
         public virtual int BlockedStalenessThresholdDays { get; set; }
 
+        /// <summary>The thresholds as stored, whatever days the rows hold.</summary>
+        [NotMapped]
+        public StalenessThresholds Staleness => StalenessThresholds.Stored(StalenessThresholdDays, BlockedStalenessThresholdDays);
+
+        public void TakeStaleness(StalenessThresholds thresholds)
+        {
+            StalenessThresholdDays = thresholds.TimeInStateDays;
+            BlockedStalenessThresholdDays = thresholds.BlockedDays;
+        }
+
         public DateTime? ProcessBehaviourChartBaselineStartDate { get; set; }
 
         public DateTime? ProcessBehaviourChartBaselineEndDate { get; set; }

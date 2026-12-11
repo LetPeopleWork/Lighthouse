@@ -59,7 +59,12 @@ namespace Lighthouse.Backend.API.Helpers
                 };
             }
 
+            /// <summary>For a sync that did not pass the settings checks: the days come from the sent settings as stored.</summary>
             public void SyncTeamWithTeamSettings(TeamSettingDto teamSetting)
+                => teamOnItsConnection.SyncTeamWithTeamSettings(teamSetting,
+                    new TeamSettingsBuilt(StalenessThresholds.Stored(teamSetting.StalenessThresholdDays, teamSetting.BlockedStalenessThresholdDays)));
+
+            public void SyncTeamWithTeamSettings(TeamSettingDto teamSetting, TeamSettingsBuilt built)
             {
                 var team = teamOnItsConnection.Team;
                 team.Name = teamSetting.Name;
@@ -79,8 +84,7 @@ namespace Lighthouse.Backend.API.Helpers
                 team.ProcessBehaviourChartBaselineStartDate = teamSetting.ProcessBehaviourChartBaselineStartDate.HasValue ? DateTime.SpecifyKind(teamSetting.ProcessBehaviourChartBaselineStartDate.Value, DateTimeKind.Utc) : null;
                 team.ProcessBehaviourChartBaselineEndDate = teamSetting.ProcessBehaviourChartBaselineEndDate.HasValue ? DateTime.SpecifyKind(teamSetting.ProcessBehaviourChartBaselineEndDate.Value, DateTimeKind.Utc) : null;
                 team.ForecastFilterRuleSetJson = teamSetting.ForecastFilterRuleSetJson;
-                team.StalenessThresholdDays = teamSetting.StalenessThresholdDays;
-                team.BlockedStalenessThresholdDays = teamSetting.BlockedStalenessThresholdDays;
+                team.TakeStaleness(built.Staleness);
 
                 SyncStates(team, teamSetting);
                 SyncServiceLevelExpectation(team, teamSetting);

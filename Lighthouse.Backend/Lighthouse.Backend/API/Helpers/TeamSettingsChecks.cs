@@ -10,6 +10,7 @@ namespace Lighthouse.Backend.API.Helpers
     /// <summary>
     /// The checks a Team's settings pass before they are stored, in the edit's order; create and edit both run them.
     /// The baseline check stays in the controllers: an architecture rule lists the types that may call the metrics code it needs.
+    /// An answer a connection policy gives is returned; a value that refuses itself throws, and the filter answers. Built values come back only with no refusal.
     /// </summary>
     public static class TeamSettingsChecks
     {
@@ -19,8 +20,10 @@ namespace Lighthouse.Backend.API.Helpers
             IForecastFilterRuleService forecastFilterRuleService,
             IBlockedItemService blockedItemService,
             TeamToCheck teamToCheck,
-            TeamSettingDto teamSetting)
+            TeamSettingDto teamSetting,
+            out TeamSettingsBuilt? built)
         {
+            built = null;
             var stored = teamToCheck.Stored?.Team;
 
             var stateMappingValidation = StateMappingValidator.ValidateSettings(teamSetting, stored);
@@ -45,10 +48,7 @@ namespace Lighthouse.Backend.API.Helpers
                 return controller.BadRequest(ThroughputHistoryValidator.ErrorMessage);
             }
 
-            if (StalenessThresholdValidator.Validate(teamSetting.StalenessThresholdDays, teamSetting.BlockedStalenessThresholdDays) is { } stalenessError)
-            {
-                return controller.BadRequest(stalenessError);
-            }
+            var staleness = StalenessThresholds.Taking(teamSetting.StalenessThresholdDays, teamSetting.BlockedStalenessThresholdDays);
 
             if (ownerSettingRefusals.RefusalOf(controller, SettingsOwnerKind.Team, teamToCheck.Unit, teamToCheck.FoundConnection, teamSetting) is { } settingRefusal)
             {
@@ -69,6 +69,7 @@ namespace Lighthouse.Backend.API.Helpers
                 }
             }
 
+            built = new TeamSettingsBuilt(staleness);
             return null;
         }
 
