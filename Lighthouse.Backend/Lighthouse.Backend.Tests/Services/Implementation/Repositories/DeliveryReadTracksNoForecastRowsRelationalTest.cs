@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 NinetyPercentByTheTenthDay(reporting.Id, beta.Id));
 
             var delivery = new Delivery("Q3 Launch", WhenItWasSimulated.AddDays(10), portfolio.Id);
-            delivery.ReplaceFeatures([checkout, reporting]);
+            delivery.ReplaceFeatures([checkout.Id, reporting.Id]);
             context.Deliveries.Add(delivery);
             await context.SaveChangesAsync();
 

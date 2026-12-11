@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var delivery = ADeliveryFollowingARelease();
 
-            delivery.SyncFromSource(TheNameTheReleaseNowHas, TheDateTheReleaseNowHas, Features.Named(TheFeaturesTheReleaseNowNames), HeardFromTheReleaseAt);
+            delivery.SyncFromSource(TheNameTheReleaseNowHas, TheDateTheReleaseNowHas, Features.IdsOf(TheFeaturesTheReleaseNowNames), HeardFromTheReleaseAt);
 
             using (Assert.EnterMultipleScope())
             {
@@ -59,7 +59,7 @@ namespace Lighthouse.Backend.Tests.Models
             var delivery = ADeliveryFollowingARelease();
             var aDateThatHasBeenAndGone = TestToday.AmbientAsUtcMidnight.AddDays(-3);
 
-            delivery.SyncFromSource(ReleaseName, aDateThatHasBeenAndGone, Features.Named(FeaturesTheReleaseNames), HeardFromTheReleaseAt);
+            delivery.SyncFromSource(ReleaseName, aDateThatHasBeenAndGone, Features.IdsOf(FeaturesTheReleaseNames), HeardFromTheReleaseAt);
 
             Assert.That(delivery.Date, Is.EqualTo(aDateThatHasBeenAndGone));
         }
@@ -70,7 +70,7 @@ namespace Lighthouse.Backend.Tests.Models
             var delivery = ADeliveryFollowingARelease();
             var versionAnOpenEditorHolds = delivery.ConcurrencyToken;
 
-            delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.Named(FeaturesTheReleaseNames), HeardFromTheReleaseAt);
+            delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.IdsOf(FeaturesTheReleaseNames), HeardFromTheReleaseAt);
 
             Assert.That(delivery.ConcurrencyToken, Is.EqualTo(versionAnOpenEditorHolds));
         }
@@ -87,7 +87,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var delivery = ADeliveryFollowingARelease();
 
-            delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.Named(FeaturesTheReleaseNames), HeardFromTheReleaseAt);
+            delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.IdsOf(FeaturesTheReleaseNames), HeardFromTheReleaseAt);
 
             Assert.That(delivery.SourceLastSyncedOn, Is.EqualTo(HeardFromTheReleaseAt));
         }
@@ -107,19 +107,19 @@ namespace Lighthouse.Backend.Tests.Models
         private static IEnumerable<TestCaseData> EachThingTheReleaseCanMoveOnItsOwn()
         {
             yield return new TestCaseData((Action<Delivery>)(delivery =>
-                    delivery.SyncFromSource(TheNameTheReleaseNowHas, ReleaseDate, Features.Named(FeaturesTheReleaseNames), HeardFromTheReleaseAt)))
+                    delivery.SyncFromSource(TheNameTheReleaseNowHas, ReleaseDate, Features.IdsOf(FeaturesTheReleaseNames), HeardFromTheReleaseAt)))
                 .SetName("Only the name moved");
 
             yield return new TestCaseData((Action<Delivery>)(delivery =>
-                    delivery.SyncFromSource(ReleaseName, TheDateTheReleaseNowHas, Features.Named(FeaturesTheReleaseNames), HeardFromTheReleaseAt)))
+                    delivery.SyncFromSource(ReleaseName, TheDateTheReleaseNowHas, Features.IdsOf(FeaturesTheReleaseNames), HeardFromTheReleaseAt)))
                 .SetName("Only the date moved");
 
             yield return new TestCaseData((Action<Delivery>)(delivery =>
-                    delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.Named(TheFeaturesTheReleaseNowNames), HeardFromTheReleaseAt)))
+                    delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.IdsOf(TheFeaturesTheReleaseNowNames), HeardFromTheReleaseAt)))
                 .SetName("Only the Features moved");
 
             yield return new TestCaseData((Action<Delivery>)(delivery =>
-                    delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.Named(TheSameNumberOfDifferentFeatures), HeardFromTheReleaseAt)))
+                    delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.IdsOf(TheSameNumberOfDifferentFeatures), HeardFromTheReleaseAt)))
                 .SetName("The Features were swapped one for one");
         }
 
@@ -134,7 +134,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var delivery = ADeliveryFollowingARelease();
 
-            delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.Named(TheSameNumberOfDifferentFeatures), HeardFromTheReleaseAt);
+            delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.IdsOf(TheSameNumberOfDifferentFeatures), HeardFromTheReleaseAt);
 
             Assert.That(Features.HeldBy(delivery), Is.EqualTo(TheSameNumberOfDifferentFeatures));
         }
@@ -153,7 +153,7 @@ namespace Lighthouse.Backend.Tests.Models
             var versionAnOpenEditorHolds = delivery.ConcurrencyToken;
 
             Assert.Throws<DeliveryArchivedException>(() =>
-                delivery.SyncFromSource(TheNameTheReleaseNowHas, TheDateTheReleaseNowHas, Features.Named(TheFeaturesTheReleaseNowNames), HeardFromTheReleaseAt));
+                delivery.SyncFromSource(TheNameTheReleaseNowHas, TheDateTheReleaseNowHas, Features.IdsOf(TheFeaturesTheReleaseNowNames), HeardFromTheReleaseAt));
 
             using (Assert.EnterMultipleScope())
             {
@@ -176,7 +176,7 @@ namespace Lighthouse.Backend.Tests.Models
             delivery.Id = TheDeliveryOnScreen;
 
             var refusal = Assert.Throws<DeliverySourceBoundException>(() =>
-                delivery.SyncFromSource(TheNameTheReleaseNowHas, TheDateTheReleaseNowHas, Features.Named(TheFeaturesTheReleaseNowNames), HeardFromTheReleaseAt));
+                delivery.SyncFromSource(TheNameTheReleaseNowHas, TheDateTheReleaseNowHas, Features.IdsOf(TheFeaturesTheReleaseNowNames), HeardFromTheReleaseAt));
 
             using (Assert.EnterMultipleScope())
             {
@@ -197,7 +197,7 @@ namespace Lighthouse.Backend.Tests.Models
             var delivery = ADeliveryFollowingARelease();
 
             Assert.Catch<ArgumentException>(() =>
-                delivery.SyncFromSource(nothingAtAll!, TheDateTheReleaseNowHas, Features.Named(TheFeaturesTheReleaseNowNames), HeardFromTheReleaseAt));
+                delivery.SyncFromSource(nothingAtAll!, TheDateTheReleaseNowHas, Features.IdsOf(TheFeaturesTheReleaseNowNames), HeardFromTheReleaseAt));
 
             using (Assert.EnterMultipleScope())
             {
@@ -220,7 +220,7 @@ namespace Lighthouse.Backend.Tests.Models
         private static Delivery ADeliveryChosenByHand()
         {
             var delivery = new Delivery(ReleaseName, ReleaseDate, 1);
-            delivery.ReplaceFeatures(Features.Named(FeaturesTheReleaseNames));
+            delivery.ReplaceFeatures(Features.IdsOf(FeaturesTheReleaseNames));
 
             return delivery;
         }

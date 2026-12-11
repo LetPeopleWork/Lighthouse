@@ -14,11 +14,15 @@ namespace Lighthouse.Backend.Tests.TestDoubles
 
         public IReadOnlyList<Feature> FeaturesOfPortfolioWithoutTheirPortfolios(int portfolioId) => FeaturesOfPortfolio(portfolioId);
 
-        /// <summary>The same Features for a reader that attaches them to something, which asks for the tracked read.</summary>
+        /// <summary>
+        /// The same Features for a reader that asks for the tracked read. A read by id finds none: a test that picks
+        /// Features by id arranges that read itself.
+        /// </summary>
         public IFeatureRepository AsTrackedRepository()
         {
             var repository = new Mock<IFeatureRepository>();
             repository.Setup(r => r.EveryFeatureOfPortfolio(It.IsAny<int>())).Returns((int portfolioId) => FeaturesOfPortfolio(portfolioId));
+            repository.Setup(r => r.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>())).Returns([]);
             return repository.Object;
         }
 

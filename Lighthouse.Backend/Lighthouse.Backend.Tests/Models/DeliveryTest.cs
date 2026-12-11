@@ -96,14 +96,14 @@ namespace Lighthouse.Backend.Tests.Models
         {
             // Arrange
             var delivery = new Delivery("Test Delivery", DateTime.UtcNow.AddDays(30), 1);
-            var feature = new Feature { Id = 1 };
+            const int featureId = 1;
 
             // Act
-            delivery.ReplaceFeatures([feature]);
+            delivery.ReplaceFeatures([featureId]);
 
             // Assert
             Assert.That(delivery.FeatureIds, Has.Count.EqualTo(1));
-            Assert.That(delivery.FeatureIds, Does.Contain(feature.Id));
+            Assert.That(delivery.FeatureIds, Does.Contain(featureId));
         }
 
         #region SelectionMode Tests

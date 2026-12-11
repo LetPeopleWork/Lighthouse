@@ -550,7 +550,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 RuleDefinitionJson = storedRule,
                 RuleSchemaVersion = 1
             };
-            delivery.ReplaceFeatures([CreateFeature("OriginalFeature")]);
+            delivery.ReplaceFeatures([Features.IdOf("OriginalFeature")]);
 
             RecomputeReadingTheFeaturesOf(portfolio, new RecordableDeliveries([delivery]));
 
@@ -578,7 +578,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 RuleDefinitionJson = System.Text.Json.JsonSerializer.Serialize(ruleSet),
                 RuleSchemaVersion = 1
             };
-            delivery.ReplaceFeatures([CreateFeature("OriginalFeature")]);
+            delivery.ReplaceFeatures([Features.IdOf("OriginalFeature")]);
 
             RecomputeReadingTheFeaturesOf(portfolio, new RecordableDeliveries([delivery]));
 
@@ -659,7 +659,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             {
                 SelectionMode = DeliverySelectionMode.Manual
             };
-            delivery.ReplaceFeatures([CreateFeature("OriginalFeature")]);
+            delivery.ReplaceFeatures([Features.IdOf("OriginalFeature")]);
 
             RecomputeReadingTheFeaturesOf(portfolio, new RecordableDeliveries([delivery]));
 
@@ -754,7 +754,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 RuleDefinitionJson = System.Text.Json.JsonSerializer.Serialize(ruleSet),
                 RuleSchemaVersion = 1
             };
-            delivery.ReplaceFeatures([CreateFeature("OldFeature")]);
+            delivery.ReplaceFeatures([Features.IdOf("OldFeature")]);
 
             RecomputeReadingTheFeaturesOf(portfolio, new RecordableDeliveries([delivery]));
 

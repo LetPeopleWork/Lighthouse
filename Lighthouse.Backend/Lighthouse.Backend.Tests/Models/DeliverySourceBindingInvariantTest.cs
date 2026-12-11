@@ -203,7 +203,7 @@ namespace Lighthouse.Backend.Tests.Models
         public void A_released_Delivery_claims_nothing_about_the_Release_it_used_to_hear_from()
         {
             var delivery = ADeliveryFollowingARelease();
-            delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.Named(FeaturesTheReleaseNames), TestToday.AmbientAsUtcMidnight);
+            delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.IdsOf(FeaturesTheReleaseNames), TestToday.AmbientAsUtcMidnight);
 
             delivery.Unbind();
 
@@ -331,7 +331,7 @@ namespace Lighthouse.Backend.Tests.Models
 
             yield return (
                 "ReplaceFeatures",
-                delivery => delivery.ReplaceFeatures([Features.Named(FeatureAddedByHand)]),
+                delivery => delivery.ReplaceFeatures([Features.IdOf(FeatureAddedByHand)]),
                 delivery => Assert.That(Features.HeldBy(delivery), Is.EqualTo(JustTheFeatureAddedByHand)));
 
             yield return (
@@ -365,7 +365,7 @@ namespace Lighthouse.Backend.Tests.Models
         private static Delivery ADeliveryChosenByHand()
         {
             var delivery = new Delivery(ReleaseName, ReleaseDate, 1);
-            delivery.ReplaceFeatures(Features.Named(FeaturesTheReleaseNames));
+            delivery.ReplaceFeatures(Features.IdsOf(FeaturesTheReleaseNames));
 
             return delivery;
         }

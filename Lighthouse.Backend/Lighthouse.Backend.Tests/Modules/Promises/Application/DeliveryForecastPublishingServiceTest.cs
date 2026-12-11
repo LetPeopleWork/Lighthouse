@@ -567,7 +567,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         private static Delivery ABoundDeliveryNobodySwitchedOn()
         {
             var delivery = ABoundDelivery(TheRelease);
-            delivery.SyncFromSource(delivery.Name, delivery.Date, delivery.FeaturesItHolds(), TheRoundRanAt.UtcDateTime.Date);
+            delivery.SyncFromSource(delivery.Name, delivery.Date, delivery.FeatureIds, TheRoundRanAt.UtcDateTime.Date);
 
             return delivery;
         }
@@ -592,7 +592,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var delivery = ADeliveryChosenByHand(features);
             delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, sourceReference));
-            delivery.SyncFromSource(delivery.Name, delivery.Date, features, TheRoundRanAt.UtcDateTime.Date);
+            delivery.SyncFromSource(delivery.Name, delivery.Date, delivery.FeatureIds, TheRoundRanAt.UtcDateTime.Date);
             delivery.SetForecastPublishing(true);
 
             return delivery;

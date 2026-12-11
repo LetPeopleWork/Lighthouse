@@ -65,7 +65,6 @@ namespace Lighthouse.Backend.Tests.API
                 .Setup(x => x.GetSnapshotCountsByDelivery(It.IsAny<IEnumerable<int>>()))
                 .Returns(new Dictionary<int, int>());
 
-            deliveryRepository.Setup(x => x.GetFeaturesByIds(It.IsAny<IEnumerable<int>>())).Returns(new List<Feature>());
             rbacAdministrationService
                 .Setup(x => x.CanSatisfyRequirementAsync(
                     It.IsAny<ClaimsPrincipal>(),

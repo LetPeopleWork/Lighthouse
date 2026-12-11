@@ -20,9 +20,7 @@ namespace Lighthouse.Backend.Tests.TestDoubles
             return known.IndexOf(name) + 1;
         }
 
-        public Feature Named(string name) => new() { Id = IdOf(name), Name = name };
-
-        public List<Feature> Named(IEnumerable<string> featureNames) => [.. featureNames.Select(Named)];
+        public List<int> IdsOf(IEnumerable<string> featureNames) => [.. featureNames.Select(IdOf)];
 
         public List<string> HeldBy(Delivery delivery) => [.. delivery.FeatureIds.Select(id => known[id - 1])];
     }

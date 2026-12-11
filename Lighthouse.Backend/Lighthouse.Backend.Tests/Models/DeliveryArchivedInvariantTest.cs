@@ -70,26 +70,26 @@ namespace Lighthouse.Backend.Tests.Models
         public void ReplaceFeatures_LiveDelivery_SwapsTheWholeSet()
         {
             var delivery = LiveDelivery();
-            delivery.ReplaceFeatures([Features.Named("Original")]);
+            delivery.ReplaceFeatures([Features.IdOf("Original")]);
 
-            var replacement = Features.Named("Replacement");
+            var replacement = Features.IdOf("Replacement");
             delivery.ReplaceFeatures([replacement]);
 
-            Assert.That(delivery.FeatureIds.Single(), Is.EqualTo(replacement.Id));
+            Assert.That(delivery.FeatureIds.Single(), Is.EqualTo(replacement));
         }
 
         [Test]
         public void ReplaceFeatures_UnarchivedDelivery_IsAllowedAgain()
         {
             var delivery = LiveDelivery();
-            delivery.ReplaceFeatures([Features.Named("Original")]);
+            delivery.ReplaceFeatures([Features.IdOf("Original")]);
             delivery.Archive(ClosingInstant);
 
             delivery.Unarchive();
-            var replacement = Features.Named("Replacement");
+            var replacement = Features.IdOf("Replacement");
             delivery.ReplaceFeatures([replacement]);
 
-            Assert.That(delivery.FeatureIds.Single(), Is.EqualTo(replacement.Id));
+            Assert.That(delivery.FeatureIds.Single(), Is.EqualTo(replacement));
         }
 
         /// <summary>
@@ -147,7 +147,7 @@ namespace Lighthouse.Backend.Tests.Models
 
             yield return new TestCaseData(
                     (Func<Delivery>)ArchivedDeliveryHoldingAFeature,
-                    (Action<Delivery>)(delivery => delivery.ReplaceFeatures([Features.Named("Replacement")])),
+                    (Action<Delivery>)(delivery => delivery.ReplaceFeatures([Features.IdOf("Replacement")])),
                     (Action<Delivery>)(delivery => Assert.That(Features.HeldBy(delivery).Single(), Is.EqualTo(TheFeatureItClosedWith))))
                 .SetName("ReplaceFeatures");
 
@@ -226,7 +226,7 @@ namespace Lighthouse.Backend.Tests.Models
             yield return new TestCaseData((Action<Delivery>)(delivery => delivery.SelectFeaturesByRule(ARuleChosenByHand))).SetName("SelectFeaturesByRule");
             // A set that differs from what the Delivery already holds. Replacing an empty set with an
             // empty set moves nothing, and is covered on its own below.
-            yield return new TestCaseData((Action<Delivery>)(delivery => delivery.ReplaceFeatures([new Feature { Id = 11, Name = "Checkout" }]))).SetName("ReplaceFeatures");
+            yield return new TestCaseData((Action<Delivery>)(delivery => delivery.ReplaceFeatures([11]))).SetName("ReplaceFeatures");
             yield return new TestCaseData((Action<Delivery>)(delivery => delivery.Archive(ClosingInstant))).SetName("Archive");
         }
 
@@ -275,14 +275,12 @@ namespace Lighthouse.Backend.Tests.Models
         public void ReplaceFeatures_SameSetAgain_LeavesTheVersionAlone()
         {
             var delivery = LiveDelivery();
-            var checkout = new Feature { Id = 11, Name = "Checkout" };
-            var search = new Feature { Id = 12, Name = "Search" };
-            delivery.ReplaceFeatures([checkout, search]);
+            delivery.ReplaceFeatures([11, 12]);
 
             var versionAnOpenEditorHolds = delivery.ConcurrencyToken;
 
-            // The order a rule matches in is not stable, and neither is the instance.
-            delivery.ReplaceFeatures([new Feature { Id = 12, Name = "Search" }, new Feature { Id = 11, Name = "Checkout" }]);
+            // The order a rule matches in is not stable.
+            delivery.ReplaceFeatures([12, 11]);
 
             Assert.That(delivery.ConcurrencyToken, Is.EqualTo(versionAnOpenEditorHolds));
         }
@@ -291,11 +289,11 @@ namespace Lighthouse.Backend.Tests.Models
         public void ReplaceFeatures_ADifferentSet_MovesTheVersion()
         {
             var delivery = LiveDelivery();
-            delivery.ReplaceFeatures([new Feature { Id = 11, Name = "Checkout" }]);
+            delivery.ReplaceFeatures([11]);
 
             var before = delivery.ConcurrencyToken;
 
-            delivery.ReplaceFeatures([new Feature { Id = 11, Name = "Checkout" }, new Feature { Id = 12, Name = "Search" }]);
+            delivery.ReplaceFeatures([11, 12]);
 
             Assert.That(delivery.ConcurrencyToken, Is.Not.EqualTo(before));
         }
@@ -325,7 +323,7 @@ namespace Lighthouse.Backend.Tests.Models
         private static Delivery ArchivedDeliveryHoldingAFeature()
         {
             var delivery = LiveDelivery();
-            delivery.ReplaceFeatures([Features.Named(TheFeatureItClosedWith)]);
+            delivery.ReplaceFeatures([Features.IdOf(TheFeatureItClosedWith)]);
             delivery.Archive(ClosingInstant);
 
             return delivery;

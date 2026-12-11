@@ -290,7 +290,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
             await context.SaveChangesAsync();
 
             var delivery = new Delivery("Release", WhenItWasSimulated.AddDays(60), portfolio.Id);
-            delivery.ReplaceFeatures([checkout, search]);
+            delivery.ReplaceFeatures([checkout.Id, search.Id]);
 
             context.Deliveries.Add(delivery);
             await context.SaveChangesAsync();

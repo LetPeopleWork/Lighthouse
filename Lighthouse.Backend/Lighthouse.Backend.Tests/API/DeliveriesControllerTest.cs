@@ -49,6 +49,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         private Mock<IDeliveryRepository> deliveryRepositoryMock;
+        private Mock<IFeatureRepository> featureRepositoryMock;
         private Mock<IUnitReader> unitReaderMock;
 
         private Mock<ILicenseService> licenseServiceMock;
@@ -67,6 +68,8 @@ namespace Lighthouse.Backend.Tests.API
             arrangedFeatures.Clear();
 
             deliveryRepositoryMock = new Mock<IDeliveryRepository>();
+            featureRepositoryMock = new Mock<IFeatureRepository>();
+            featureRepositoryMock.Setup(x => x.EveryFeatureOfPortfolio(It.IsAny<int>())).Returns((int portfolioId) => FeaturesHeldBy(portfolioId));
             unitReaderMock = new Mock<IUnitReader>();
             unitReaderMock.Setup(x => x.NamesOf(It.IsAny<IReadOnlyCollection<int>>())).Returns(UnitNames.None);
             licenseServiceMock = new Mock<ILicenseService>();
@@ -91,7 +94,7 @@ namespace Lighthouse.Backend.Tests.API
                     x.GetMatchingFeaturesForRuleset(It.IsAny<WorkItemRuleSet>(), It.IsAny<IEnumerable<Feature>>()))
                 .Returns([]);
 
-            deliveryRepositoryMock.Setup(x => x.GetFeaturesByIds(It.IsAny<IEnumerable<int>>())).Returns(new List<Feature>());
+            featureRepositoryMock.Setup(x => x.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>())).Returns(new List<Feature>());
 
             unitReaderMock.Setup(x => x.FindPortfolio(It.IsAny<int>())).Returns(ThePortfolio());
             deliverySourceResolverMock
@@ -178,7 +181,7 @@ namespace Lighthouse.Backend.Tests.API
             var featureIds = new List<int> { 1, 2 };
 
             var features = GetTestFeatures(featureIds, portfolioId);
-            deliveryRepositoryMock.Setup(x => x.GetFeaturesByIds(It.IsAny<IEnumerable<int>>())).Returns(features);
+            featureRepositoryMock.Setup(x => x.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>())).Returns(features);
 
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
 
@@ -383,7 +386,7 @@ namespace Lighthouse.Backend.Tests.API
                 clock,
                 deliverySourceResolverMock.Object,
                 ContentsOfADelivery.ReadFrom(() => deliveriesShown),
-                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id)).AsTrackedRepository(),
+                featureRepositoryMock.Object,
                 TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock));
         }
 
@@ -679,7 +682,7 @@ namespace Lighthouse.Backend.Tests.API
             };
 
             deliveryRepositoryMock.Setup(x => x.GetByIdForUpdate(deliveryId)).Returns(existingDelivery);
-            deliveryRepositoryMock.Setup(x => x.GetFeaturesByIds(It.IsAny<IEnumerable<int>>())).Returns(new List<Feature> { feature1, feature2 });
+            featureRepositoryMock.Setup(x => x.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>())).Returns(new List<Feature> { feature1, feature2 });
             deliveryRepositoryMock.Setup(x => x.Save()).Returns(Task.CompletedTask);
 
             var controller = CreateSubject();
@@ -787,7 +790,7 @@ namespace Lighthouse.Backend.Tests.API
             };
 
             deliveryRepositoryMock.Setup(x => x.GetByIdForUpdate(deliveryId)).Returns(existingDelivery);
-            deliveryRepositoryMock.Setup(x => x.GetFeaturesByIds(It.IsAny<IEnumerable<int>>())).Returns(new List<Feature>());
+            featureRepositoryMock.Setup(x => x.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>())).Returns(new List<Feature>());
 
             var controller = CreateSubject();
 
@@ -1025,7 +1028,7 @@ namespace Lighthouse.Backend.Tests.API
             const int portfolioId = 1;
             var featureIds = new List<int> { 1 };
             var features = GetTestFeatures(featureIds, portfolioId);
-            deliveryRepositoryMock.Setup(x => x.GetFeaturesByIds(It.IsAny<IEnumerable<int>>())).Returns(features);
+            featureRepositoryMock.Setup(x => x.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>())).Returns(features);
 
             var request = new UpdateDeliveryRequest
             {
@@ -1138,7 +1141,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var featureIds = new List<int> { 1 };
             var features = GetTestFeatures(featureIds, existingDelivery.PortfolioId);
-            deliveryRepositoryMock.Setup(x => x.GetFeaturesByIds(It.IsAny<IEnumerable<int>>())).Returns(features);
+            featureRepositoryMock.Setup(x => x.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>())).Returns(features);
 
             var request = new UpdateDeliveryRequest
             {
@@ -1219,7 +1222,7 @@ namespace Lighthouse.Backend.Tests.API
                     TheReleaseJiraHolds,
                     false,
                     1)));
-                deliveryRepositoryMock.Verify(x => x.GetFeaturesByIds(It.IsAny<IEnumerable<int>>()), Times.Never,
+                featureRepositoryMock.Verify(x => x.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>()), Times.Never,
                     "the Feature ids the browser sent are not looked up at all - had they been, the ones in this request do not exist and the create would have failed instead of ignoring them.");
             }
         }
@@ -1609,13 +1612,13 @@ namespace Lighthouse.Backend.Tests.API
                     null,
                     false,
                     2)));
-                deliveryRepositoryMock.Verify(x => x.GetFeaturesByIds(It.IsAny<IEnumerable<int>>()), Times.Never,
+                featureRepositoryMock.Verify(x => x.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>()), Times.Never,
                     "the Feature ids the browser sent are not read on the way out - what the Release last put there is what stays.");
                 deliveryRepositoryMock.Verify(x => x.Save(), Times.Once);
             }
 
-            deliveryRepositoryMock
-                .Setup(x => x.GetFeaturesByIds(It.IsAny<IEnumerable<int>>()))
+            featureRepositoryMock
+                .Setup(x => x.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>()))
                 .Returns(new List<Feature> { AFeatureOfThePortfolio(1) });
 
             var renameItNow = AnUpdateChoosingByHand(TestToday.AFutureDate);
@@ -1647,8 +1650,8 @@ namespace Lighthouse.Backend.Tests.API
         {
             GivenTheDeliveryBeingEditedIs(before);
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
-            deliveryRepositoryMock
-                .Setup(x => x.GetFeaturesByIds(It.IsAny<IEnumerable<int>>()))
+            featureRepositoryMock
+                .Setup(x => x.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>()))
                 .Returns(new List<Feature> { AFeatureOfThePortfolio(1) });
             GivenTheReleaseResolvesTo(TheReleaseJiraHolds, AResolvedRelease(), AFeature(1));
             GivenTheReleaseResolvesTo(TheOtherReleaseJiraHolds, TheOtherReleaseAsItResolves(), AFeature(2));
@@ -1795,8 +1798,8 @@ namespace Lighthouse.Backend.Tests.API
         {
             GivenTheDeliveryBeingEditedIs(before);
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
-            deliveryRepositoryMock
-                .Setup(x => x.GetFeaturesByIds(It.IsAny<IEnumerable<int>>()))
+            featureRepositoryMock
+                .Setup(x => x.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>()))
                 .Returns(new List<Feature> { AFeatureOfThePortfolio(1) });
             GivenTheReleaseResolvesTo(TheReleaseJiraHolds, AResolvedRelease(), AFeature(1));
             GivenTheReleaseResolvesTo(TheOtherReleaseJiraHolds, TheOtherReleaseAsItResolves(), AFeature(2));
@@ -1841,7 +1844,7 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Id = TheDeliveryBeingEdited,
             };
-            delivery.ReplaceFeatures([AFeature(4)]);
+            delivery.ReplaceFeatures([4]);
             return delivery;
         }
 
@@ -1861,7 +1864,7 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Id = TheDeliveryBeingEdited,
             };
-            delivery.ReplaceFeatures([AFeature(1), AFeature(2)]);
+            delivery.ReplaceFeatures([1, 2]);
             delivery.BindToSource(DeliverySource.Named(JiraReleaseSourceKey, TheReleaseJiraHolds));
             return delivery;
         }

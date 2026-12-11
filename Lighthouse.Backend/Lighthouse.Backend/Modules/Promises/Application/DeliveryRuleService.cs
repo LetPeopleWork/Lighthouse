@@ -85,7 +85,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
                 var matching = GetMatchingFeaturesForRuleset(ruleSet, features);
                 if (matching.Any())
                 {
-                    delivery.ReplaceFeatures(matching);
+                    delivery.ReplaceFeatures(matching.Select(feature => feature.Id));
                 }
             }
         }

@@ -14,7 +14,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             return DeliveriesWithTheirFeatureLinks()
                     .SingleOrDefault(x => x.Id == id);
         }
-        
+
         public override IEnumerable<Delivery> GetAll()
         {
             logger.LogDebug("Get All Deliveries");
@@ -97,20 +97,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             return exception.Entries.Count > 0 && exception.Entries.All(entry => entry.Entity is Delivery);
         }
 
-        public Delivery? GetByIdForUpdate(int id)
-        {
-            return DeliveriesWithTheirFeatureLinks()
-                    .SingleOrDefault(x => x.Id == id);
-        }
-
-        public List<Feature> GetFeaturesByIds(IEnumerable<int> featureIds)
-        {
-            var idList = featureIds.ToList();
-            return Context.Features
-                    .Include(f => f.Portfolios)
-                    .Where(f => idList.Contains(f.Id))
-                    .ToList();
-        }
+        public Delivery? GetByIdForUpdate(int id) => GetById(id);
 
         public int? GetPortfolioId(int deliveryId)
         {

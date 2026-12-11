@@ -99,7 +99,7 @@ namespace Lighthouse.Backend.Tests.Repository
             using var scope = harness.NewScope();
             var repository = Deliveries(scope);
             var delivery = new Delivery(name, TestToday.FrozenNow.UtcDateTime.AddDays(30), Payments);
-            delivery.ReplaceFeatures(repository.GetFeaturesByIds([Checkout]));
+            delivery.ReplaceFeatures([Checkout]);
             repository.Add(delivery);
             await repository.Save();
 

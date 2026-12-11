@@ -155,7 +155,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
                 // whole if any row's version has moved - a Delivery in the write set for no reason is a
                 // Delivery that can cost every other one its refresh.
                 delivery.SyncFromSource(
-                    resolved.Snapshot.Name, resolved.Snapshot.Date, preview.TrackedFeatures, clock.TodayAsUtcMidnight);
+                    resolved.Snapshot.Name, resolved.Snapshot.Date, preview.TrackedFeatures.Select(feature => feature.Id), clock.TodayAsUtcMidnight);
             }
             // Only what a remote answer can be wrong about. The aggregate's own refusals are not caught:
             // this pass hands it only Deliveries that follow a source and that nobody has retired, so a

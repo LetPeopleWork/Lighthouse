@@ -649,7 +649,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             await context.SaveChangesAsync();
 
             var delivery = new Delivery("Release 1", DateTime.UtcNow.AddDays(30), portfolio.Id);
-            delivery.ReplaceFeatures([brokenDownFeature, extrapolatedFeature]);
+            delivery.ReplaceFeatures([brokenDownFeature.Id, extrapolatedFeature.Id]);
 
             var deliveryRepository = scope.ServiceProvider.GetRequiredService<IDeliveryRepository>();
             deliveryRepository.Add(delivery);
@@ -682,7 +682,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             await StoreTheCompletionOf(scope.ServiceProvider, feature.Id, [SingleOutcomeForecast(team, KnownForecastDays)]);
 
             var delivery = new Delivery("Release 1", DateTime.UtcNow.AddDays(KnownForecastDays), portfolio.Id);
-            delivery.ReplaceFeatures([feature]);
+            delivery.ReplaceFeatures([feature.Id]);
 
             var deliveryRepository = scope.ServiceProvider.GetRequiredService<IDeliveryRepository>();
             deliveryRepository.Add(delivery);
@@ -733,7 +733,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             await StoreTheCompletionOf(scope.ServiceProvider, inProgressFeature.Id, [SingleOutcomeForecast(team, KnownForecastDays)]);
 
             var delivery = new Delivery("Release 1", DateTime.UtcNow.AddDays(KnownForecastDays), portfolio.Id);
-            delivery.ReplaceFeatures([inProgressFeature, completedFeature, emptyFeature]);
+            delivery.ReplaceFeatures([inProgressFeature.Id, completedFeature.Id, emptyFeature.Id]);
 
             var deliveryRepository = scope.ServiceProvider.GetRequiredService<IDeliveryRepository>();
             deliveryRepository.Add(delivery);
@@ -768,7 +768,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             await context.SaveChangesAsync();
 
             var delivery = new Delivery("Release 1", DateTime.UtcNow.AddDays(KnownForecastDays), portfolio.Id);
-            delivery.ReplaceFeatures([emptyFeature]);
+            delivery.ReplaceFeatures([emptyFeature.Id]);
 
             var deliveryRepository = scope.ServiceProvider.GetRequiredService<IDeliveryRepository>();
             deliveryRepository.Add(delivery);
@@ -957,7 +957,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             await context.SaveChangesAsync();
 
             var delivery = new Delivery("Release 1", DateTime.UtcNow.AddDays(30), portfolio.Id);
-            delivery.ReplaceFeatures([feature]);
+            delivery.ReplaceFeatures([feature.Id]);
 
             var deliveryRepository = scope.ServiceProvider.GetRequiredService<IDeliveryRepository>();
             deliveryRepository.Add(delivery);
@@ -984,7 +984,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             await context.SaveChangesAsync();
 
             var delivery = new Delivery("Release 1", DateTime.UtcNow.AddDays(30), portfolio.Id);
-            delivery.ReplaceFeatures(features);
+            delivery.ReplaceFeatures(features.Select(feature => feature.Id));
 
             var deliveryRepository = scope.ServiceProvider.GetRequiredService<IDeliveryRepository>();
             deliveryRepository.Add(delivery);

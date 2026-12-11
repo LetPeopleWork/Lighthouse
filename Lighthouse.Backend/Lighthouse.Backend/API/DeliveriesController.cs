@@ -38,6 +38,8 @@ namespace Lighthouse.Backend.API
 #pragma warning restore S107
         : ControllerBase
     {
+        private const string SourceCouldNotBeAsked = "The system holding the source could not be reached";
+
         [HttpGet("portfolio/{portfolioId:int}")]
         [RbacGuard(RbacGuardRequirement.PortfolioRead, ScopeIdRouteKey = "portfolioId")]
         [ProducesResponseType<PortfolioDeliveriesDto>(StatusCodes.Status200OK)]
@@ -495,7 +497,7 @@ namespace Lighthouse.Backend.API
             delivery.SyncFromSource(
                 resolved.Snapshot.Name,
                 resolved.Snapshot.Date,
-                sourcePreview.TrackedFeatures,
+                sourcePreview.TrackedFeatures.Select(feature => feature.Id),
                 clock.TodayAsUtcMidnight);
 
             // Set after the binding rather than with it, because a Delivery that follows nothing refuses
@@ -636,13 +638,14 @@ namespace Lighthouse.Backend.API
         {
             var featuresAlreadyHeld = delivery.FeatureIds.ToHashSet();
 
-            var featureList = deliveryRepository.GetFeaturesByIds(request.FeatureIds)
+            var selectableIds = featureRepository.FeaturesWithIds(request.FeatureIds)
                 .Where(feature => featuresAlreadyHeld.Contains(feature.Id)
                     || feature.Portfolios.Exists(portfolio => portfolio.Id == delivery.PortfolioId))
+                .Select(feature => feature.Id)
                 .ToList();
 
             var missingIds = request.FeatureIds
-                .Except(featureList.Select(f => f.Id))
+                .Except(selectableIds)
                 .ToList();
 
             if (missingIds.Count != 0)
@@ -651,7 +654,7 @@ namespace Lighthouse.Backend.API
             }
 
             delivery.SelectFeaturesByHand();
-            delivery.ReplaceFeatures(featureList);
+            delivery.ReplaceFeatures(selectableIds);
             return null;
         }
 
@@ -663,7 +666,7 @@ namespace Lighthouse.Backend.API
 
             var portfolioFeatures = GetFeaturesForPortfolio(delivery.PortfolioId);
             var matchingFeatures = deliveryRuleService.GetMatchingFeaturesForRuleset(ruleSet, portfolioFeatures);
-            delivery.ReplaceFeatures(matchingFeatures);
+            delivery.ReplaceFeatures(matchingFeatures.Select(feature => feature.Id));
             return null;
         }
 
@@ -778,7 +781,5 @@ namespace Lighthouse.Backend.API
                 ? DateTime.SpecifyKind(request.Date, DateTimeKind.Utc)
                 : request.Date.ToUniversalTime();
         }
-
-        private const string SourceCouldNotBeAsked = "The system holding the source could not be reached";
     }
 }

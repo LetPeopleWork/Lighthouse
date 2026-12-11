@@ -136,7 +136,7 @@ namespace Lighthouse.Backend.Tests.Models
             var delivery = ADeliveryThatHasHeardFromItsRelease();
             delivery.MarkSourceUnavailable(DeliverySourceUnavailableReason.SourceNotFound);
 
-            delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.Named(FeaturesTheReleaseNames), HeardFromTheReleaseAt);
+            delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.IdsOf(FeaturesTheReleaseNames), HeardFromTheReleaseAt);
 
             Assert.That(delivery.SourceUnavailableReason, Is.Null);
         }
@@ -152,7 +152,7 @@ namespace Lighthouse.Backend.Tests.Models
             delivery.MarkSourceUnavailable(DeliverySourceUnavailableReason.SourceNotFound);
             var versionAnOpenEditorHolds = delivery.ConcurrencyToken;
 
-            delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.Named(FeaturesTheReleaseNames), HeardFromTheReleaseAt);
+            delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.IdsOf(FeaturesTheReleaseNames), HeardFromTheReleaseAt);
 
             Assert.That(delivery.ConcurrencyToken, Is.Not.EqualTo(versionAnOpenEditorHolds));
         }
@@ -211,7 +211,7 @@ namespace Lighthouse.Backend.Tests.Models
         private static Delivery ADeliveryChosenByHand()
         {
             var delivery = new Delivery(ReleaseName, ReleaseDate, 1);
-            delivery.ReplaceFeatures(Features.Named(FeaturesTheReleaseNames));
+            delivery.ReplaceFeatures(Features.IdsOf(FeaturesTheReleaseNames));
 
             return delivery;
         }
@@ -220,7 +220,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var delivery = ADeliveryChosenByHand();
             delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, ReleaseId));
-            delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.Named(FeaturesTheReleaseNames), HeardFromTheReleaseAt);
+            delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.IdsOf(FeaturesTheReleaseNames), HeardFromTheReleaseAt);
 
             return delivery;
         }

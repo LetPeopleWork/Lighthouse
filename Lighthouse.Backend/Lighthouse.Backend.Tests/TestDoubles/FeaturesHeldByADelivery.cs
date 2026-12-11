@@ -17,7 +17,7 @@ namespace Lighthouse.Backend.Tests.TestDoubles
                 throw new ArgumentException($"The Features have the ids {string.Join(", ", held.Select(feature => feature.Id))}. A Delivery tells them apart by id: give each an id of its own, other than 0.", nameof(features));
             }
 
-            delivery.ReplaceFeatures(held);
+            delivery.ReplaceFeatures(held.Select(feature => feature.Id));
             FeaturesByDelivery.AddOrUpdate(delivery, held);
         }
 

@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Models
 
         public DateTime Date { get => date; init => date = value; }
 #pragma warning restore S2292
-        
+
         // Which Portfolio a Delivery belongs to is settled when it is created. Left assignable, it
         // would be the one way to move an archived Delivery somewhere else, and moving it would not
         // touch the version either, so nobody editing it at the time would be told.
@@ -323,10 +323,10 @@ namespace Lighthouse.Backend.Models
         /// unchanged source on the same day writes the same value back and the row stays out of the
         /// save altogether.
         /// </summary>
-        public void SyncFromSource(string name, DateTime date, IEnumerable<Feature> members, DateTime syncedOn)
+        public void SyncFromSource(string name, DateTime date, IEnumerable<int> featureIds, DateTime syncedOn)
         {
             ArgumentException.ThrowIfNullOrEmpty(name);
-            ArgumentNullException.ThrowIfNull(members);
+            ArgumentNullException.ThrowIfNull(featureIds);
 
             RefuseWhenArchived();
 
@@ -341,7 +341,7 @@ namespace Lighthouse.Backend.Models
             var theNoticeWasStanding = sourceUnavailableReason is not null;
             sourceUnavailableReason = null;
 
-            if (ApplyWhatTheSourceNowSays(name, date, members) || theNoticeWasStanding)
+            if (ApplyWhatTheSourceNowSays(name, date, featureIds) || theNoticeWasStanding)
             {
                 MarkAsChanged();
             }
@@ -349,7 +349,7 @@ namespace Lighthouse.Backend.Models
             sourceLastSyncedOn = syncedOn;
         }
 
-        private bool ApplyWhatTheSourceNowSays(string newName, DateTime newDate, IEnumerable<Feature> members)
+        private bool ApplyWhatTheSourceNowSays(string newName, DateTime newDate, IEnumerable<int> featureIds)
         {
             var somethingMoved = false;
 
@@ -365,7 +365,7 @@ namespace Lighthouse.Backend.Models
                 somethingMoved = true;
             }
 
-            return HoldExactly(members) || somethingMoved;
+            return HoldExactly(featureIds) || somethingMoved;
         }
 
         /// <summary>
@@ -458,7 +458,7 @@ namespace Lighthouse.Backend.Models
             MarkAsChanged();
         }
 
-        public void ReplaceFeatures(IEnumerable<Feature> newFeatures)
+        public void ReplaceFeatures(IEnumerable<int> featureIds)
         {
             RefuseWhenArchived();
             RefuseWhenSourceBound();
@@ -467,7 +467,7 @@ namespace Lighthouse.Backend.Models
             // last time. Moving the token for that would expire the version an open browser is
             // holding on a timer, so archiving or saving would fail with "somebody else changed
             // this" when nobody had.
-            if (HoldExactly(newFeatures))
+            if (HoldExactly(featureIds))
             {
                 MarkAsChanged();
             }
@@ -477,9 +477,9 @@ namespace Lighthouse.Backend.Models
         /// Says whether the set changed. A link that stays keeps its instance: a second one for the same Feature
         /// would be a second row with the same key.
         /// </summary>
-        private bool HoldExactly(IEnumerable<Feature> features)
+        private bool HoldExactly(IEnumerable<int> featureIds)
         {
-            var wanted = features.Select(feature => feature.Id).ToHashSet();
+            var wanted = featureIds.ToHashSet();
 
             var removed = featureLinks.RemoveAll(link => !wanted.Contains(link.FeatureId));
             var missing = wanted.Except(FeatureIds).ToList();

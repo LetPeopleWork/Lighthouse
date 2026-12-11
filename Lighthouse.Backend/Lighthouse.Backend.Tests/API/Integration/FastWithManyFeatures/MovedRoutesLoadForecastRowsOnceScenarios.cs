@@ -279,10 +279,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
         {
             using var scope = harness.NewScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            var features = context.Features.Where(feature => feature.ReferenceId == "NW-1" || feature.ReferenceId == "NW-2").ToList();
+            var featureIds = context.Features.Where(feature => feature.ReferenceId == "NW-1" || feature.ReferenceId == "NW-2").Select(feature => feature.Id).ToList();
 
             var delivery = new Delivery("Q4 release", Today.AddDays(30), portfolioId);
-            delivery.ReplaceFeatures(features);
+            delivery.ReplaceFeatures(featureIds);
             context.Deliveries.Add(delivery);
             context.SaveChanges();
 

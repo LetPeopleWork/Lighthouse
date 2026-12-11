@@ -174,7 +174,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             await context.SaveChangesAsync();
 
             var delivery = new Delivery("Spring release", FirstRoundStartsAt.UtcDateTime.AddDays(45), portfolio.Id);
-            delivery.ReplaceFeatures([checkout, refunds]);
+            delivery.ReplaceFeatures([checkout.Id, refunds.Id]);
 
             context.Deliveries.Add(delivery);
             await context.SaveChangesAsync();
