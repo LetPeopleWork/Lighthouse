@@ -1,0 +1,33 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Models/StalenessThresholds.cs",
+      "**/Models/StateMappings.cs",
+      "**/Models/CycleTimeDefinitions.cs",
+      "**/Models/InvalidValuesException.cs",
+      "**/API/Filters/InvalidValueExceptionFilter.cs",
+      "**/API/Helpers/TeamSettingsChecks.cs",
+      "**/API/Helpers/PortfolioSettingsChecks.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~StalenessThresholdsRefusalTest|FullyQualifiedName~StateMappingsRefusalTest|FullyQualifiedName~CycleTimeDefinitionsRefusalTest|FullyQualifiedName~Models.StateMappings|FullyQualifiedName~Models.CycleTimeDefinitionsTest|FullyQualifiedName~CreateChecksSettingsTest|FullyQualifiedName~API.TeamControllerTest|FullyQualifiedName~API.TeamsControllerTest|FullyQualifiedName~API.PortfolioControllerTest|FullyQualifiedName~API.PortfoliosControllerTest)",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
