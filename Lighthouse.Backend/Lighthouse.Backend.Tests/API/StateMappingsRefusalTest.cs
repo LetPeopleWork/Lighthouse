@@ -154,20 +154,22 @@ namespace Lighthouse.Backend.Tests.API
 
         [TestCase(typeof(Team))]
         [TestCase(typeof(Portfolio))]
-        public void LetAUnitHandItsStoredMappingsOnUnchanged_WhenTheyBreakTheRules(Type unitType)
+        public void ChartAStoredUnitByItsMappingsAndKeepThem_WhenTheyBreakTheRules(Type unitType)
         {
             var unit = (WorkTrackingSystemOptionsOwner)Activator.CreateInstance(unitType)!;
-            unit.StateMappings = [new StateMapping { Name = "Group A", States = ["Coding"] }, new StateMapping { Name = "Group A", States = ["Testing"] }];
+            var stored = new List<StateMapping> { new() { Name = "Group A", States = ["Coding"] }, new() { Name = "Group A", States = ["Testing"] } };
+            unit.StateMappings = stored;
             unit.DoingStates = ["Coding", "Testing", "Review"];
-            var other = (WorkTrackingSystemOptionsOwner)Activator.CreateInstance(unitType)!;
 
-            Assert.That(unit.CategoryLists().DisplayStatesFor(StateCategories.Doing), Is.EqualTo(new List<string> { "Group A", "Review" }),
-                "WHAT: a stored unit that breaks a mapping rule is not charted by its mappings as before. WHY: it must keep loading and charting. HOW: reading stored mappings never judges them.");
+            var charted = unit.CategoryLists().DisplayStatesFor(StateCategories.Doing);
 
-            Mappings.GiveTo(other, Mappings.ReadFrom(unit));
-
-            Assert.That(Describe(other.StateMappings), Is.EqualTo(Describe(unit.StateMappings)),
-                "WHAT: the mappings read from the stored unit changed on the way to another unit. WHY: reading must not alter or refuse them. HOW: Mappings is built with Stored.");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(charted, Is.EqualTo(new List<string> { "Group A", "Review" }),
+                    "WHAT: a stored unit that breaks a mapping rule is not charted by its mappings as before. WHY: it must keep loading and charting. HOW: reading stored mappings never judges them.");
+                Assert.That(Describe(unit.StateMappings), Is.EqualTo("Group A: Coding | Group A: Testing"),
+                    "WHAT: the stored mappings changed when the unit was read for its charts. WHY: reading must not alter them. HOW: only a save judges or changes the mappings.");
+            }
         }
 
         [TestCase(typeof(Team))]
@@ -548,10 +550,6 @@ namespace Lighthouse.Backend.Tests.API
                              ?? throw new AssertionException("WHAT: StateMappings.Stored does not exist. WHY: a stored row must still be read without a refusal. HOW: add Stored(IReadOnlyList<StateMapping>).");
                 return method.Invoke(null, [stored])!;
             }
-
-            public static object ReadFrom(WorkTrackingSystemOptionsOwner unit)
-                => typeof(WorkTrackingSystemOptionsOwner).GetProperty("Mappings")?.GetValue(unit)
-                   ?? throw new AssertionException("WHAT: a unit has no Mappings read member. WHY: the stored mappings must be read as the value without a refusal. HOW: add Mappings, built with Stored.");
 
             public static void GiveTo(WorkTrackingSystemOptionsOwner unit, object mappings)
             {

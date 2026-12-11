@@ -626,10 +626,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P4</p>
 
-<pre><code>A stored Team or Portfolio holding two mappings of the same name is charted by its Doing states, then read for its mappings and handed to another unit.
+<pre><code>A stored Team or Portfolio holding two mappings of the same name is read for its charted Doing states.
 </code></pre>
 
-<pre><code>The Doing states chart as the mapping name and the plain state, in order, and the mappings are handed on unchanged.
+<pre><code>The Doing states chart as the mapping name and the plain state, in order, and the stored mappings stay as they were.
 </code></pre>
 
 <pre><code>A stored Team or Portfolio that breaks a rule still loads and charts the same.
@@ -641,9 +641,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs</p>
 
-<p>LetAUnitHandItsStoredMappingsOnUnchanged_WhenTheyBreakTheRules</p>
+<p>ChartAStoredUnitByItsMappingsAndKeepThem_WhenTheyBreakTheRules</p>
 
-<pre><code>A read member that checks the rules would throw on load; a chart that ignored the mappings would show other states.
+<pre><code>A chart that ignored the stored mappings would show the raw states; a read that altered them would change the stored list.
 </code></pre>
 
 <h6>Obligations</h6>

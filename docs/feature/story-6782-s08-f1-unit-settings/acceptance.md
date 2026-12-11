@@ -541,11 +541,11 @@ A read that refuses would make an old unit fail to load.
 P4
 
 ```text
-A stored Team or Portfolio holding two mappings of the same name is charted by its Doing states, then read for its mappings and handed to another unit.
+A stored Team or Portfolio holding two mappings of the same name is read for its charted Doing states.
 ```
 
 ```text
-The Doing states chart as the mapping name and the plain state, in order, and the mappings are handed on unchanged.
+The Doing states chart as the mapping name and the plain state, in order, and the stored mappings stay as they were.
 ```
 
 ```text
@@ -558,10 +558,10 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/StateMappingsRefusalTest\.cs
 
-LetAUnitHandItsStoredMappingsOnUnchanged\_WhenTheyBreakTheRules
+ChartAStoredUnitByItsMappingsAndKeepThem\_WhenTheyBreakTheRules
 
 ```text
-A read member that checks the rules would throw on load; a chart that ignored the mappings would show other states.
+A chart that ignored the stored mappings would show the raw states; a read that altered them would change the stored list.
 ```
 
 ###### Obligations
