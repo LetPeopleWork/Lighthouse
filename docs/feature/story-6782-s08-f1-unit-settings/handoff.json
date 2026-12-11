@@ -1,0 +1,2189 @@
+{
+"counters": {
+"B": 3,
+"C": 3,
+"D": 9,
+"F": 243,
+"K": 5,
+"L": 12,
+"N": 1,
+"P": 4,
+"S": 3,
+"T": 4,
+"Y": 4
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~KernelCatalogueArchUnitTest\"",
+"id": "T1",
+"obligation": "F63",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F36",
+"driven_ports": [
+"F35"
+],
+"driving_port": "F34"
+},
+"constraints": [
+{
+"id": "K1",
+"text": "F23"
+},
+{
+"id": "K2",
+"text": "F24"
+},
+{
+"id": "K3",
+"text": "F25"
+},
+{
+"id": "K4",
+"text": "F26"
+},
+{
+"id": "K5",
+"text": "F27"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F14"
+},
+{
+"id": "D2",
+"text": "F15"
+},
+{
+"id": "D3",
+"text": "F16"
+},
+{
+"id": "D4",
+"text": "F17"
+},
+{
+"id": "D5",
+"text": "F18"
+},
+{
+"id": "D6",
+"text": "F19"
+},
+{
+"id": "D7",
+"text": "F20"
+},
+{
+"id": "D8",
+"text": "F21"
+},
+{
+"id": "D9",
+"text": "F22"
+}
+],
+"models": [
+{
+"assumptions": [
+"F43"
+],
+"atoms": [
+{
+"atomicity": "F42",
+"kind": "Action",
+"name": "step",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsChecks.cs:19",
+"symbol": "TeamSettingsChecks.RefusalOf"
+},
+{
+"kind": "Constant",
+"name": "order",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsChecks.cs:19",
+"symbol": "TeamSettingsChecks.RefusalOf"
+}
+],
+"language": "Quint",
+"mutants": [
+{
+"description": "F44",
+"id": "N1",
+"kills": [
+"firstRefusalWins"
+]
+}
+],
+"path": "docs/feature/story-6782-s08-f1-unit-settings/design/refusal-order.qnt",
+"properties": [
+{
+"kind": "Invariant",
+"name": "firstRefusalWins",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsChecks.cs:19",
+"statement": "F40",
+"symbol": "TeamSettingsChecks.RefusalOf"
+},
+{
+"kind": "Invariant",
+"name": "noStepAfterTheAnswer",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsChecks.cs:19",
+"statement": "F41",
+"symbol": "TeamSettingsChecks.RefusalOf"
+}
+]
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F33"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Filters/DeliveryArchivedExceptionFilter.cs:13",
+"reason": "F28",
+"symbol": "DeliveryArchivedExceptionFilter"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/StateCategoryLists.cs:1",
+"reason": "F29",
+"symbol": "StateCategoryLists"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/OwnerSettingRefusals.cs:1",
+"reason": "F30",
+"symbol": "OwnerSettingRefusals"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/RuleSetValidation.cs:20",
+"reason": "F31",
+"symbol": "RuleSetValidation"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/ThroughputHistoryValidator.cs:9",
+"reason": "F32",
+"symbol": "ThroughputHistoryValidator"
+}
+],
+"risks": [
+{
+"allowed": "F47",
+"forbidden": "F48",
+"id": "Y1",
+"kind": "Bypass",
+"owner": "crafter: grep writers of the settings at craft close",
+"preserved": "F46",
+"residue": "F49",
+"source": "F45"
+},
+{
+"allowed": "F52",
+"forbidden": "F53",
+"id": "Y2",
+"kind": "SinglePointOfFailure",
+"owner": "acceptance designer: pairing rows",
+"preserved": "F51",
+"residue": "F54",
+"source": "F50"
+},
+{
+"allowed": "F52",
+"forbidden": "F57",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "acceptance designer",
+"preserved": "F56",
+"residue": "F58",
+"source": "F55"
+},
+{
+"allowed": "F52",
+"forbidden": "F61",
+"id": "Y4",
+"kind": "Stressor",
+"owner": "acceptance designer",
+"preserved": "F60",
+"residue": "F62",
+"source": "F59"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "Models value objects",
+"state": "F37"
+},
+{
+"kind": "Excluded",
+"owner": "Models value objects",
+"state": "F38"
+},
+{
+"kind": "Unknown",
+"owner": "crafter: grep the writers again before craft closes",
+"state": "F39"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StalenessThresholdsRefusalTest.cs",
+"public_oracle": {
+"expected": "F86",
+"falsifier": "F87",
+"promises": [
+"P1",
+"P4"
+],
+"stimulus": "F85"
+},
+"records": {
+"agreement": [
+{
+"contract": "Body of a refused staleness save: one plain text",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Filters/InvalidValueExceptionFilter.cs:1",
+"party": "Producer",
+"reason": "F96"
+},
+{
+"contract": "Body of a refused staleness save: one plain text",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsChecks.cs:48",
+"party": "Producer",
+"reason": "F97"
+},
+{
+"contract": "Body of a refused staleness save: one plain text",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Frontend/src/services/Api/BaseApiService.ts:1",
+"party": "Consumer",
+"reason": "F98"
+},
+{
+"contract": "Body of a refused staleness save: one plain text",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs:144",
+"party": "Consumer",
+"reason": "F99"
+},
+{
+"contract": "Stored staleness columns of Team and Portfolio",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs:27",
+"party": "Producer",
+"reason": "F100"
+},
+{
+"contract": "Stored staleness columns of Team and Portfolio",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Staleness/StalenessPolicy.cs:26",
+"party": "Consumer",
+"reason": "F101"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~KernelCatalogueArchUnitTest\"",
+"id": "T2",
+"obligation": "F140",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F106",
+"driving_port": "F105",
+"failures": [
+{
+"condition": "F107",
+"id": "B1",
+"observation": "F108",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F132",
+"bypass": "F134",
+"constructor": "StalenessThresholds.Taking",
+"consumer": "WorkTrackingSystemOptionsOwner.TakeStaleness",
+"harm": "F131",
+"id": "C1",
+"owner": "StalenessThresholds",
+"proposition": "F130",
+"public_observation": "F133"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F136",
+"design": "Pass",
+"evidence": [
+"docs/feature/story-6782-s08-f1-unit-settings/design/refusal-order.qnt"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F135"
+},
+{
+"axis": "Inhabitation",
+"basis": "F137",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F135"
+},
+{
+"axis": "PublicReachability",
+"basis": "F138",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F135"
+},
+{
+"axis": "Liveness",
+"basis": "F139",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F135"
+}
+],
+"constructors": [
+{
+"name": "StalenessThresholds.Taking",
+"signature": "StalenessThresholds Taking(int timeInStateDays, int blockedDays) throws InvalidValueException"
+},
+{
+"name": "StalenessThresholds.Stored",
+"signature": "StalenessThresholds Stored(int timeInStateDays, int blockedDays)"
+}
+],
+"equality": [
+{
+"definition": "F113",
+"under": "Save answer"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "value-object",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/StalenessThresholds.cs:1",
+"reason": "F64"
+},
+{
+"decision": "Changed",
+"kind": "exception",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/InvalidValueException.cs:1",
+"reason": "F65"
+},
+{
+"decision": "Changed",
+"kind": "exception",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/InvalidValuesException.cs:1",
+"reason": "F66"
+},
+{
+"decision": "Changed",
+"kind": "filter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Filters/InvalidValueExceptionFilter.cs:1",
+"reason": "F67"
+},
+{
+"decision": "Changed",
+"kind": "record",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsBuilt.cs:1",
+"reason": "F68"
+},
+{
+"decision": "Changed",
+"kind": "record",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioSettingsBuilt.cs:1",
+"reason": "F69"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs:1",
+"reason": "F70"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Staleness/StalenessPolicy.cs:1",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsChecks.cs:1",
+"reason": "F72"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioSettingsChecks.cs:1",
+"reason": "F73"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:1",
+"reason": "F74"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs:1",
+"reason": "F73"
+},
+{
+"decision": "Migrated",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:1",
+"reason": "F75"
+},
+{
+"decision": "Migrated",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:1",
+"reason": "F76"
+},
+{
+"decision": "Migrated",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:1",
+"reason": "F77"
+},
+{
+"decision": "Migrated",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:1",
+"reason": "F78"
+},
+{
+"decision": "Changed",
+"kind": "registration",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1",
+"reason": "F79"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/StalenessThresholdValidator.cs:1",
+"reason": "F80"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:1",
+"reason": "F81"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModelsPatternRoles.cs:1",
+"reason": "F82"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs:1",
+"reason": "F83"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioCreateChecksSettingsTest.cs:1",
+"reason": "F73"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/TeamExtensionsTest.cs:1",
+"reason": "F84"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/PortfolioExtensionsTest.cs:1",
+"reason": "F84"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Factories/DemoDataFactory.cs:36",
+"reason": "F95"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "StalenessThresholds",
+"statement": "F114",
+"treatment": {
+"cases": [
+"F115",
+"F116"
+],
+"kind": "Finite",
+"reason": "F117"
+}
+},
+{
+"id": "L2",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "StalenessThresholds",
+"statement": "F118",
+"treatment": {
+"cases": [
+"F119"
+],
+"kind": "Finite",
+"reason": "F120"
+}
+},
+{
+"evidence": [
+"docs/feature/story-6782-s08-f1-unit-settings/design/refusal-order.qnt"
+],
+"id": "L3",
+"kind": "Algebraic",
+"layer": "Application",
+"owner": "TeamSettingsChecks, PortfolioSettingsChecks",
+"statement": "F121",
+"treatment": {
+"cases": [
+"F122",
+"F123"
+],
+"kind": "Finite",
+"reason": "F124"
+}
+},
+{
+"id": "L4",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "InvalidValueExceptionFilter",
+"statement": "F125",
+"treatment": {
+"cases": [
+"F126",
+"F127",
+"F128"
+],
+"kind": "Finite",
+"reason": "F129"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F102"
+},
+{
+"analysis": "prefactoring",
+"reason": "F103"
+},
+{
+"analysis": "prefactoring",
+"reason": "F104"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F110",
+"description": "F109",
+"result_type": "BadRequest(string) or accepted"
+},
+{
+"cannot_distinguish": "F112",
+"description": "F111",
+"result_type": "two ints"
+}
+],
+"reuse": [
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/StalenessThresholdValidator.cs:5",
+"reason": "F88",
+"symbol": "StalenessThresholdValidator"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Staleness/StalenessPolicy.cs:26",
+"reason": "F89",
+"symbol": "StalenessPolicy"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsChecks.cs:19",
+"reason": "F90",
+"symbol": "TeamSettingsChecks"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs:91",
+"reason": "F91",
+"symbol": "WorkTrackingSystemOptionsOwner"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/InvalidValueException.cs:1",
+"reason": "F92",
+"symbol": "InvalidValueException"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/StalenessThresholds.cs:1",
+"reason": "F93",
+"symbol": "StalenessThresholds"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/InvalidValuesException.cs:1",
+"reason": "F93",
+"symbol": "InvalidValuesException"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Filters/InvalidValueExceptionFilter.cs:1",
+"reason": "F93",
+"symbol": "InvalidValueExceptionFilter"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsBuilt.cs:1",
+"reason": "F93",
+"symbol": "TeamSettingsBuilt"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioSettingsBuilt.cs:1",
+"reason": "F93",
+"symbol": "PortfolioSettingsBuilt"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioSettingsChecks.cs:1",
+"reason": "F94",
+"symbol": "PortfolioSettingsChecks"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:1",
+"reason": "F94",
+"symbol": "TeamExtensions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs:1",
+"reason": "F94",
+"symbol": "PortfolioExtensions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:1",
+"reason": "F94",
+"symbol": "TeamController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:1",
+"reason": "F94",
+"symbol": "TeamsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:1",
+"reason": "F94",
+"symbol": "PortfolioController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:1",
+"reason": "F94",
+"symbol": "PortfoliosController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1",
+"reason": "F94",
+"symbol": "Program"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:1",
+"reason": "F94",
+"symbol": "KernelCatalogue"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModelsPatternRoles.cs:1",
+"reason": "F94",
+"symbol": "ModelsPatternRoles"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs:1",
+"reason": "F94",
+"symbol": "TeamCreateChecksSettingsTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioCreateChecksSettingsTest.cs:1",
+"reason": "F94",
+"symbol": "PortfolioCreateChecksSettingsTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/TeamExtensionsTest.cs:1",
+"reason": "F94",
+"symbol": "TeamExtensionsTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/PortfolioExtensionsTest.cs:1",
+"reason": "F94",
+"symbol": "PortfolioExtensionsTest"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/StalenessThresholds.cs",
+"reason": "F64"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/InvalidValueException.cs",
+"reason": "F65"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/InvalidValuesException.cs",
+"reason": "F66"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Filters/InvalidValueExceptionFilter.cs",
+"reason": "F67"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsBuilt.cs",
+"reason": "F68"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioSettingsBuilt.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs",
+"reason": "F70"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Staleness/StalenessPolicy.cs",
+"reason": "F71"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsChecks.cs",
+"reason": "F72"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioSettingsChecks.cs",
+"reason": "F73"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs",
+"reason": "F74"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs",
+"reason": "F73"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs",
+"reason": "F75"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs",
+"reason": "F76"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs",
+"reason": "F77"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs",
+"reason": "F78"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
+"reason": "F79"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/StalenessThresholdValidator.cs",
+"reason": "F80"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs",
+"reason": "F81"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModelsPatternRoles.cs",
+"reason": "F82"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs",
+"reason": "F83"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioCreateChecksSettingsTest.cs",
+"reason": "F73"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/TeamExtensionsTest.cs",
+"reason": "F84"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/PortfolioExtensionsTest.cs",
+"reason": "F84"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~StalenessThresholdsRefusalTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~TeamCreateChecksSettingsTest|FullyQualifiedName~PortfolioCreateChecksSettingsTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~KernelCatalogueArchUnitTest\"",
+"pwsh Lighthouse.Backend/Test-Fast.ps1"
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs",
+"public_oracle": {
+"expected": "F152",
+"falsifier": "F153",
+"promises": [
+"P2",
+"P4"
+],
+"stimulus": "F151"
+},
+"records": {
+"agreement": [
+{
+"contract": "Body of a refused state mapping save: list of texts in today order",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Filters/InvalidValueExceptionFilter.cs:1",
+"party": "Producer",
+"reason": "F161"
+},
+{
+"contract": "Body of a refused state mapping save: list of texts in today order",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsChecks.cs:26",
+"party": "Producer",
+"reason": "F162"
+},
+{
+"contract": "Body of a refused state mapping save: list of texts in today order",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Frontend/src/services/Api/BaseApiService.ts:1",
+"party": "Consumer",
+"reason": "F163"
+},
+{
+"contract": "Body of a refused state mapping save: list of texts in today order",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/StateMappingValidatorTest.cs:1",
+"party": "Consumer",
+"reason": "F164"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~KernelCatalogueArchUnitTest\"",
+"id": "T3",
+"obligation": "F197",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F106",
+"driving_port": "F105",
+"failures": [
+{
+"condition": "F166",
+"id": "B2",
+"observation": "F167",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F190",
+"bypass": "F192",
+"constructor": "StateMappings.Taking",
+"consumer": "WorkTrackingSystemOptionsOwner.TakeStateMappings",
+"harm": "F189",
+"id": "C2",
+"owner": "StateMappings",
+"proposition": "F188",
+"public_observation": "F191"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F194",
+"design": "Pass",
+"evidence": [
+"docs/feature/story-6782-s08-f1-unit-settings/design/refusal-order.qnt"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F193"
+},
+{
+"axis": "Inhabitation",
+"basis": "F195",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F193"
+},
+{
+"axis": "PublicReachability",
+"basis": "F196",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F193"
+},
+{
+"axis": "Liveness",
+"basis": "F139",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F193"
+}
+],
+"constructors": [
+{
+"name": "StateMappings.Taking",
+"signature": "StateMappings Taking(sentMappings, listsAsSent, waitStates, held) throws InvalidValuesException"
+},
+{
+"name": "StateMappings.Stored",
+"signature": "StateMappings Stored(IReadOnlyList<StateMapping> stored)"
+}
+],
+"equality": [
+{
+"definition": "F172",
+"under": "Save answer"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "value-object",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/StateMappings.cs:1",
+"reason": "F141"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs:1",
+"reason": "F142"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsChecks.cs:1",
+"reason": "F143"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioSettingsChecks.cs:1",
+"reason": "F73"
+},
+{
+"decision": "Changed",
+"kind": "record",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsBuilt.cs:1",
+"reason": "F144"
+},
+{
+"decision": "Changed",
+"kind": "record",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioSettingsBuilt.cs:1",
+"reason": "F144"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:1",
+"reason": "F145"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs:1",
+"reason": "F145"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/StateMappingValidator.cs:1",
+"reason": "F146"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:1",
+"reason": "F147"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/StateMappingValidatorTest.cs:1",
+"reason": "F148"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/StateMappingValidatorRawListsTest.cs:1",
+"reason": "F148"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/StateMappingValidatorWaitStatesTest.cs:1",
+"reason": "F148"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/StateMappingRuleCasesTest.cs:1",
+"reason": "F148"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs:1",
+"reason": "F149"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioCreateChecksSettingsTest.cs:1",
+"reason": "F149"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/TeamExtensionsTest.cs:1",
+"reason": "F150"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/PortfolioExtensionsTest.cs:1",
+"reason": "F150"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:732",
+"reason": "F159"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/StateCategoryLists.cs:1",
+"reason": "F160"
+}
+],
+"laws": [
+{
+"id": "L5",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "StateMappings",
+"statement": "F173",
+"treatment": {
+"cases": [
+"F174",
+"F175",
+"F176"
+],
+"kind": "Finite",
+"reason": "F177"
+}
+},
+{
+"id": "L6",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "StateMappings",
+"statement": "F178",
+"treatment": {
+"cases": [
+"F179",
+"F180",
+"F181"
+],
+"kind": "Finite",
+"reason": "F182"
+}
+},
+{
+"id": "L7",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "StateMappings",
+"statement": "F183",
+"treatment": {
+"cases": [
+"F184"
+],
+"kind": "Finite",
+"reason": "F185"
+}
+},
+{
+"evidence": [
+"docs/feature/story-6782-s08-f1-unit-settings/design/refusal-order.qnt"
+],
+"id": "L8",
+"kind": "Algebraic",
+"layer": "Application",
+"owner": "TeamSettingsChecks, PortfolioSettingsChecks",
+"statement": "F186",
+"treatment": {
+"cases": [
+"F122",
+"F187"
+],
+"kind": "Finite",
+"reason": "F124"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F165"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F169",
+"description": "F168",
+"result_type": "BadRequest(list of string) or accepted"
+},
+{
+"cannot_distinguish": "F171",
+"description": "F170",
+"result_type": "list of mapping"
+}
+],
+"reuse": [
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/StateMappingValidator.cs:12",
+"reason": "F154",
+"symbol": "StateMappingValidator"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/StateCategoryLists.cs:1",
+"reason": "F155",
+"symbol": "StateCategoryLists"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/SettingsOwnerDtoBase.cs:152",
+"reason": "F156",
+"symbol": "StateMappingsAsSent"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/StateMappings.cs:1",
+"reason": "F157",
+"symbol": "StateMappings"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs:1",
+"reason": "F94",
+"symbol": "WorkTrackingSystemOptionsOwner"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsChecks.cs:1",
+"reason": "F94",
+"symbol": "TeamSettingsChecks"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioSettingsChecks.cs:1",
+"reason": "F94",
+"symbol": "PortfolioSettingsChecks"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:1",
+"reason": "F94",
+"symbol": "TeamExtensions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs:1",
+"reason": "F94",
+"symbol": "PortfolioExtensions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:1",
+"reason": "F94",
+"symbol": "KernelCatalogue"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/StateMappingValidatorTest.cs:1",
+"reason": "F94",
+"symbol": "StateMappingValidatorTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/StateMappingValidatorRawListsTest.cs:1",
+"reason": "F94",
+"symbol": "StateMappingValidatorRawListsTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/StateMappingValidatorWaitStatesTest.cs:1",
+"reason": "F94",
+"symbol": "StateMappingValidatorWaitStatesTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/StateMappingRuleCasesTest.cs:1",
+"reason": "F94",
+"symbol": "StateMappingRuleCasesTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs:1",
+"reason": "F94",
+"symbol": "TeamCreateChecksSettingsTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioCreateChecksSettingsTest.cs:1",
+"reason": "F94",
+"symbol": "PortfolioCreateChecksSettingsTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/TeamExtensionsTest.cs:1",
+"reason": "F94",
+"symbol": "TeamExtensionsTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/PortfolioExtensionsTest.cs:1",
+"reason": "F94",
+"symbol": "PortfolioExtensionsTest"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsBuilt.cs:1",
+"reason": "F158",
+"symbol": "TeamSettingsBuilt"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioSettingsBuilt.cs:1",
+"reason": "F158",
+"symbol": "PortfolioSettingsBuilt"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/StateMappings.cs",
+"reason": "F141"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs",
+"reason": "F142"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsChecks.cs",
+"reason": "F143"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioSettingsChecks.cs",
+"reason": "F73"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsBuilt.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioSettingsBuilt.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs",
+"reason": "F145"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs",
+"reason": "F145"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/StateMappingValidator.cs",
+"reason": "F146"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs",
+"reason": "F147"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/StateMappingValidatorTest.cs",
+"reason": "F148"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/StateMappingValidatorRawListsTest.cs",
+"reason": "F148"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/StateMappingValidatorWaitStatesTest.cs",
+"reason": "F148"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/StateMappingRuleCasesTest.cs",
+"reason": "F148"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs",
+"reason": "F149"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioCreateChecksSettingsTest.cs",
+"reason": "F149"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/TeamExtensionsTest.cs",
+"reason": "F150"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/PortfolioExtensionsTest.cs",
+"reason": "F150"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~StateMappingsRefusalTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~StateMappingValidator|FullyQualifiedName~StateMappingRuleCasesTest|FullyQualifiedName~TeamCreateChecksSettingsTest|FullyQualifiedName~PortfolioCreateChecksSettingsTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~KernelCatalogueArchUnitTest\"",
+"pwsh Lighthouse.Backend/Test-Fast.ps1"
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs",
+"public_oracle": {
+"expected": "F209",
+"falsifier": "F210",
+"promises": [
+"P3",
+"P4"
+],
+"stimulus": "F208"
+},
+"records": {
+"agreement": [
+{
+"contract": "Body of a refused cycle time save: list of texts in today order, Premium only",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Filters/InvalidValueExceptionFilter.cs:1",
+"party": "Producer",
+"reason": "F161"
+},
+{
+"contract": "Body of a refused cycle time save: list of texts in today order, Premium only",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsChecks.cs:65",
+"party": "Producer",
+"reason": "F218"
+},
+{
+"contract": "Body of a refused cycle time save: list of texts in today order, Premium only",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Frontend/src/services/Api/BaseApiService.ts:1",
+"party": "Consumer",
+"reason": "F163"
+},
+{
+"contract": "Body of a refused cycle time save: list of texts in today order, Premium only",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/CycleTimeDefinitionValidatorTest.cs:1",
+"party": "Consumer",
+"reason": "F164"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~KernelCatalogueArchUnitTest\"",
+"id": "T4",
+"obligation": "F243",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F106",
+"driving_port": "F105",
+"failures": [
+{
+"condition": "F220",
+"id": "B3",
+"observation": "F167",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F239",
+"bypass": "F241",
+"constructor": "CycleTimeDefinitions.Taking",
+"consumer": "WorkTrackingSystemOptionsOwner.TakeCycleTimes",
+"harm": "F238",
+"id": "C3",
+"owner": "CycleTimeDefinitions",
+"proposition": "F237",
+"public_observation": "F240"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F194",
+"design": "Pass",
+"evidence": [
+"docs/feature/story-6782-s08-f1-unit-settings/design/refusal-order.qnt"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F242"
+},
+{
+"axis": "Inhabitation",
+"basis": "F195",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F242"
+},
+{
+"axis": "PublicReachability",
+"basis": "F196",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F242"
+},
+{
+"axis": "Liveness",
+"basis": "F139",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F242"
+}
+],
+"constructors": [
+{
+"name": "CycleTimeDefinitions.Taking",
+"signature": "CycleTimeDefinitions Taking(sentDefinitions, listsAsSent, held) throws InvalidValuesException"
+},
+{
+"name": "CycleTimeDefinitions.Stored",
+"signature": "CycleTimeDefinitions Stored(IReadOnlyList<CycleTimeDefinition> stored)"
+}
+],
+"equality": [
+{
+"definition": "F172",
+"under": "Save answer"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "value-object",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/CycleTimeDefinitions.cs:1",
+"reason": "F198"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs:1",
+"reason": "F199"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsChecks.cs:1",
+"reason": "F200"
+},
+{
+"decision": "Changed",
+"kind": "record",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsBuilt.cs:1",
+"reason": "F201"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:1",
+"reason": "F202"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/CycleTimeDefinitionValidator.cs:1",
+"reason": "F203"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:1",
+"reason": "F204"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/CycleTimeDefinitionValidatorTest.cs:1",
+"reason": "F205"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs:1",
+"reason": "F206"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/TeamExtensionsTest.cs:1",
+"reason": "F207"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:159",
+"reason": "F215"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs:98",
+"reason": "F216"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:756",
+"reason": "F217"
+}
+],
+"laws": [
+{
+"id": "L9",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "CycleTimeDefinitions",
+"statement": "F223",
+"treatment": {
+"cases": [
+"F224",
+"F225",
+"F226",
+"F227"
+],
+"kind": "Finite",
+"reason": "F228"
+}
+},
+{
+"id": "L10",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "CycleTimeDefinitions",
+"statement": "F229",
+"treatment": {
+"cases": [
+"F230",
+"F231",
+"F181"
+],
+"kind": "Finite",
+"reason": "F182"
+}
+},
+{
+"evidence": [
+"docs/feature/story-6782-s08-f1-unit-settings/design/refusal-order.qnt"
+],
+"id": "L11",
+"kind": "Algebraic",
+"layer": "Application",
+"owner": "TeamSettingsChecks",
+"statement": "F232",
+"treatment": {
+"cases": [
+"F233",
+"F234"
+],
+"kind": "Finite",
+"reason": "F235"
+}
+},
+{
+"id": "L12",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "CycleTimeDefinitions",
+"statement": "F183",
+"treatment": {
+"cases": [
+"F236"
+],
+"kind": "Finite",
+"reason": "F185"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F219"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F169",
+"description": "F221",
+"result_type": "BadRequest(list of string) or accepted"
+},
+{
+"cannot_distinguish": "F171",
+"description": "F222",
+"result_type": "list of definition"
+}
+],
+"reuse": [
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/CycleTimeDefinitionValidator.cs:10",
+"reason": "F211",
+"symbol": "CycleTimeDefinitionValidator"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/StateCategoryLists.cs:1",
+"reason": "F212",
+"symbol": "StateCategoryLists"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs:252",
+"reason": "F213",
+"symbol": "IsCycleTimeDefinitionValid"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/CycleTimeDefinitions.cs:1",
+"reason": "F214",
+"symbol": "CycleTimeDefinitions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsChecks.cs:1",
+"reason": "F94",
+"symbol": "TeamSettingsChecks"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:1",
+"reason": "F94",
+"symbol": "TeamExtensions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:1",
+"reason": "F94",
+"symbol": "KernelCatalogue"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/CycleTimeDefinitionValidatorTest.cs:1",
+"reason": "F94",
+"symbol": "CycleTimeDefinitionValidatorTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs:1",
+"reason": "F94",
+"symbol": "TeamCreateChecksSettingsTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/TeamExtensionsTest.cs:1",
+"reason": "F94",
+"symbol": "TeamExtensionsTest"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsBuilt.cs:1",
+"reason": "F158",
+"symbol": "TeamSettingsBuilt"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/CycleTimeDefinitions.cs",
+"reason": "F198"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs",
+"reason": "F199"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsChecks.cs",
+"reason": "F200"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsBuilt.cs",
+"reason": "F201"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs",
+"reason": "F202"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/CycleTimeDefinitionValidator.cs",
+"reason": "F203"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs",
+"reason": "F204"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/CycleTimeDefinitionValidatorTest.cs",
+"reason": "F205"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs",
+"reason": "F206"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/TeamExtensionsTest.cs",
+"reason": "F207"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~CycleTimeDefinitionsRefusalTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~CycleTimeDefinitionValidatorTest|FullyQualifiedName~TeamCreateChecksSettingsTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~KernelCatalogueArchUnitTest\"",
+"pwsh Lighthouse.Backend/Test-Fast.ps1"
+]
+}
+}
+},
+"facts": {
+"F1": "Story 6782 (S08-F1): the staleness thresholds, the state mappings and the cycle-time definitions of a Team or Portfolio refuse a bad value themselves, when they are built, instead of in helper classes of the API. Behaviour-free.",
+"F10": "Rule sets and the throughput window: left as they are here; whether they leave the Story for good is an open question to the maintainer",
+"F100": "Columns and overrides unchanged.",
+"F101": "Reads owner.Staleness, built with Stored.",
+"F102": "StalenessPolicy.cs holds two types and is touched by one line; moving the second type does not make this change easier, nothing moves.",
+"F103": "KernelCatalogue.cs holds the row record family of one catalogue; it is a data file and its types are variants of one catalogue, they stay together.",
+"F104": "Every other touched file holds one type or none (WorkTrackingSystemOptionsOwner, TeamSettingsChecks, PortfolioSettingsChecks, TeamExtensions, PortfolioExtensions, the four controllers, Program.cs, ModelsPatternRoles, the four test classes) and the new files hold one type each; nothing moves.",
+"F105": "Create and edit actions of the four controllers plus InvalidValueExceptionFilter.OnException, as recorded for the whole feature",
+"F106": "API/Helpers sequencer and API/Filters filter depend on Models value objects and exceptions; Models depends on nothing in API",
+"F107": "A staleness field outside 0 to 365 in a save",
+"F108": "BadRequest 400 with the plain text, same as before",
+"F109": "The answer to a Team or Portfolio save with a staleness pair: status and body",
+"F11": "A staleness threshold outside 0 to 365 days is refused by the value itself, with today's answer and in today's order",
+"F110": "Which layer refused: value, sequencer or filter",
+"F111": "What StalenessPolicy reads for a stored unit",
+"F112": "Whether the value was built with Taking or Stored",
+"F113": "Equal when status and body text agree; the refusing layer is not observed.",
+"F114": "Taking builds a value exactly when both days are 0 to 365; otherwise it throws the time-in-state text when that field is bad, else the blocked text.",
+"F115": "-1, 0, 365, 366 on each field alone",
+"F116": "both fields bad: time-in-state text",
+"F117": "Closed boundary rule; a few rows.",
+"F118": "Stored never refuses and reads back the ints it was given.",
+"F119": "400 and -3 stored",
+"F12": "State mappings the rules refuse are refused by the value itself, with today's whole list of texts",
+"F120": "Closed boundary rule.",
+"F121": "Order: a state mapping refusal wins over staleness, staleness wins over the owner setting refusals, on both Team and Portfolio.",
+"F122": "mapping and staleness both bad",
+"F123": "staleness bad and owner setting refused",
+"F124": "Pairing rows; the general order is modelled.",
+"F125": "The filter answers InvalidValueException with 400 and the plain text, InvalidValuesException with 400 and the list in order, and leaves every other exception unhandled.",
+"F126": "one text",
+"F127": "list of two texts",
+"F128": "another exception",
+"F129": "Three outcomes.",
+"F13": "Cycle times the rules refuse are refused by the value itself, on a Premium license, with today's list",
+"F130": "No staleness pair outside 0 to 365 reaches the unit from a save",
+"F131": "A bad threshold is stored and staleness charts misjudge items",
+"F132": "Two ints from the DTO",
+"F133": "Status and body of the four save actions",
+"F134": "Stored, settable ints, reflection, EF load",
+"F135": "StalenessThresholds",
+"F136": "Private constructor: Taking is the only way to build from a sent value and refuses; Stored is the lenient reader of a stored row. C# compiler strength; reflection and the settable ints stay open bypasses.",
+"F137": "Each admitted DTO value (boundary rows at both ends of each rule) builds through Taking and reaches the unit through the sequencer built values.",
+"F138": "DTO -> controller action -> sequencer -> Taking -> built values -> TakeX on the unit; a refusal -> exception -> InvalidValueExceptionFilter -> 400. Acyclic, every symbol is a named file in the targets.",
+"F139": "No liveness claim: one synchronous total function per rule, no wait, retry, fairness or scheduling.",
+"F14": "Three setting rules move from API/Helpers into Models as sealed value objects: StalenessThresholds, StateMappings, CycleTimeDefinitions. Each has a private constructor, Taking(...) that refuses a bad value, and Stored(...) that never refuses. The unit takes only a built value. Owner of each rule: the value object. The three validators go; their cases move to value tests.",
+"F140": "StalenessThresholds, InvalidValueException and InvalidValuesException have catalogue rows owned by OrganisationSetup; the baseline list is compared both ways",
+"F141": "New value object: Taking(sent, lists, waitStates, held) collects every error in today order and throws InvalidValuesException once; Stored never refuses.",
+"F142": "Gains Mappings read member (Stored) and TakeStateMappings over the StateMappings list; the JSON column stays.",
+"F143": "The state mapping step builds the value in first position; held is the stored Team mappings, lists and waits.",
+"F144": "Carries the built StateMappings.",
+"F145": "SyncStateMappings takes the built value.",
+"F146": "File is deleted with its result record: the rules live in StateMappings.",
+"F147": "Catalogue row for StateMappings.",
+"F148": "Cases move to StateMappings.Taking calls; same expected lists.",
+"F149": "Mapping rows read the thrown list or the filter answer; same lists.",
+"F15": "Order of refusals stays decided in one place: TeamSettingsChecks and PortfolioSettingsChecks (the sequencer). Each step is either build a value (throws) or ask a connection policy (returns an ObjectResult), in today order. Team: baseline (unchanged, controller) -> StateMappings.Taking -> refinement -> throughput -> StalenessThresholds.Taking -> OwnerSettingRefusals -> rule sets -> CycleTimeDefinitions.Taking (premium only). Portfolio: baseline -> StateMappings.Taking -> StalenessThresholds.Taking -> blocked rule set -> OwnerSettingRefusals. The validate route checks none of the three. The sequencer cannot go because policies sit between value steps.",
+"F150": "Calls the sync with the built mappings.",
+"F151": "Call UpdateTeam, CreateTeam, UpdatePortfolio and CreatePortfolio with mappings the rules refuse: empty name, no state, repeated name, a state in two mappings, a mapping shadowing a listed state, a chain, mixed categories, a wait state naming a mapping; several at once; a mapping left unchanged from the stored unit; an edit of an unknown Team. Pass the thrown exception to InvalidValueExceptionFilter. Load a stored unit holding a refused mapping.",
+"F152": "BadRequest 400 whose body is the whole list of texts in today order (name and duplicates first, then shadowing, chain, category, wait states); an unchanged stored mapping saves; a changed one is judged; the unknown Team edit answers the refusal list first and 404 only when the mappings pass; the stored refused mapping loads and charts.",
+"F153": "Throw at the first error: a body with a repeated name and a shadowing shows one line. Or forget held: an unchanged stored mapping is refused. Or let Stored refuse: the stored row throws on load.",
+"F154": "ValidateSettings and Validate (name, states, duplicates, shadowing, chain, category, wait states) move into StateMappings; the same rules in the same order, no second decider.",
+"F155": "The lists-as-sent and stored lists are read through it.",
+"F156": "The DTO boundary that turns the sent mappings and lists into model types; unchanged.",
+"F157": "No Models type owns the mapping rules; they were in an API helper.",
+"F158": "The file does not exist at HEAD: Slice 1 creates it and this slice adds a member; no other owner can hold what the sequencer built.",
+"F159": "JSON converter of the StateMappings column is unchanged; the value is not mapped.",
+"F16": "The sequencer returns a named outcome: the refusal ObjectResult, or the built values (TeamSettingsBuilt, PortfolioSettingsBuilt) that the unit then takes. Nothing is built twice. The built values carry only what the slice that adds them needs; a later slice extends the record.",
+"F160": "Reads the stored mapping list as before.",
+"F161": "Answers the thrown list; same texts and order.",
+"F162": "Throws the list instead of returning it.",
+"F163": "Reads the 400 list; body unchanged.",
+"F164": "Cases move to the value.",
+"F165": "StateMappingValidator.cs holds the validator and its result record and is deleted whole; KernelCatalogue.cs holds one catalogue record family and stays; every other touched file holds one type; nothing moves.",
+"F166": "A mapping rule is broken in a save",
+"F167": "BadRequest 400 with today list of texts",
+"F168": "The answer to a save with state mappings: status and list body",
+"F169": "Which layer refused",
+"F17": "Refusal carriers: InvalidValueException (one text) and InvalidValuesException (list of texts, today order) in Models, both thrown by Taking. InvalidValueExceptionFilter in API/Filters, registered beside DeliveryArchivedExceptionFilter, answers BadRequest with the plain text or the list: byte for byte today body. Slice 1 creates the pair and the filter; slices 2 and 3 reuse them. A throw escapes the controller action, so the wire answer is observed through the filter, and existing controller-level rows that read a returned BadRequest move to read the thrown exception or the filter answer.",
+"F170": "The stored mappings of a unit as loaded",
+"F171": "Whether built with Taking or Stored",
+"F172": "Equal when status and the list of texts agree, element by element, in order.",
+"F173": "Taking throws exactly the list of texts of today: name and duplicates, then shadowing, chain, category, wait states, each in today order, every error once.",
+"F174": "each rule alone",
+"F175": "repeated name together with a shadowing",
+"F176": "all rules at once",
+"F177": "The cases of the four validator test files, moved.",
+"F178": "Forgiveness: with held equal to the sent mapping, no shadowing, chain, category or wait state error is raised for it; a changed mapping is judged; held null forgives nothing.",
+"F179": "unchanged stored mapping that breaks a rule",
+"F18": "Forgiveness is a named input, not hidden state. StateMappings.Taking(sent, listsAsSent, waitStates, held) and CycleTimeDefinitions.Taking(sent, listsAsSent, held) take held = the stored unit values (null on create), and judge only what this save adds or changes, as today. Lists with several errors collect every error in today order and throw once. Stored(...) builds a value from a stored row without any refusal; loading, listing and charting never refuse.",
+"F180": "changed stored mapping",
+"F181": "create with held null",
+"F182": "Three states of held.",
+"F183": "Stored never refuses.",
+"F184": "stored duplicate names",
+"F185": "One bad row.",
+"F186": "Order and 404: the mapping step runs first among the value steps and before the 404 of an unknown Team.",
+"F187": "unknown Team with a bad mapping",
+"F188": "No mapping set the rules refuse reaches the unit from a save",
+"F189": "Charts and category reads misjudge states",
+"F19": "EF and schema: columns, JSON converters and DTOs unchanged; the value objects are not mapped by EF. The unit keeps its stored members and gains read members (Staleness, Mappings, CycleTimes) built with Stored, plus TakeStaleness, TakeStateMappings, TakeCycleTimes. StalenessPolicy.For(owner) reads owner.Staleness. No migration.",
+"F190": "The sent mapping DTOs, the lists and wait states sent, the stored unit values",
+"F191": "Status and list body of the four save actions",
+"F192": "Stored, settable list, reflection, EF load",
+"F193": "StateMappings",
+"F194": "Private constructor: Taking is the only way to build from a sent value and refuses; Stored is the lenient reader of a stored row. C# compiler strength; reflection and the settable stored members stay open bypasses.",
+"F195": "Each admitted DTO value (boundary rows for each rule) builds through Taking and reaches the unit through the sequencer built values.",
+"F196": "DTO -> controller action -> sequencer -> Taking -> built values -> TakeX on the unit; a refusal -> InvalidValuesException -> InvalidValueExceptionFilter -> 400 list. Acyclic, every symbol is a named file in the targets.",
+"F197": "StateMappings has a catalogue row owned by OrganisationSetup; the baseline list is compared both ways",
+"F198": "New value object: Taking(sent, lists, held) collects name, end-after-start (changed definitions only) then duplicate names, throws InvalidValuesException once; Stored never refuses.",
+"F199": "Gains CycleTimes read member (Stored) and TakeCycleTimes; IsCycleTimeDefinitionValid stays for its other callers.",
+"F2": "A bad unit setting cannot be built anywhere in the code, and nothing changes for the user",
+"F20": "Out of this Story and left as they are: RuleSetValidation, OwnerSettingRefusals, ThroughputHistoryValidator, RefinementSettingsValidator, the baseline check. Whether rule sets and the throughput window leave the Story for good is an open question to the maintainer; this design takes no decision on it.",
+"F200": "The premium-only last step builds the value; a free license builds nothing and returns no cycle times.",
+"F201": "Carries the built CycleTimeDefinitions, absent without a premium license.",
+"F202": "SyncCycleTimeDefinitions takes the built value; the free-license replacement by the stored list stays in the controller.",
+"F203": "File is deleted with its result record: the rules live in CycleTimeDefinitions.",
+"F204": "Catalogue row for CycleTimeDefinitions.",
+"F205": "Cases move to CycleTimeDefinitions.Taking calls; same expected lists.",
+"F206": "Cycle time rows read the thrown list or the filter answer; same lists.",
+"F207": "Calls the sync with the built cycle times.",
+"F208": "Call UpdateTeam and CreateTeam on a Premium license with cycle times that have an empty name, an end before the start, an end equal to the start, a boundary naming no state, and duplicate names; unchanged stored definitions; several wrong at once. Call both on a free license with the same bad list. Pass the thrown exception to InvalidValueExceptionFilter. Load a stored Team with an unordered definition.",
+"F209": "BadRequest 400 with the list of texts in today order (name and end-after-start for changed definitions first, then duplicate names) on Premium; on a free license the sent list is ignored, the stored list is kept and the save is accepted; an unchanged stored definition saves; the stored unordered definition loads and charts.",
+"F21": "Formal checking: Quint covers the order claim (first failing step answers, no later step runs) on design/refusal-order.qnt. No model for the value rules themselves: they are stateless total functions with no protocol, concurrency or crash window, covered by finite boundary rows in the oracles. Liveness: no claim, every step is a bounded synchronous function. TLA+ and Agda not needed. Property-based testing: not used, finite boundary rows per the repository test rule.",
+"F210": "Build it before OwnerSettingRefusals: a body with a refused owner setting and a bad cycle time answers the cycle time list. Or check on a free license: the bad list answers 400. Or let Stored refuse: the stored row throws on load.",
+"F211": "ValidateSettings and its rules move into CycleTimeDefinitions; same rules, same order, no second decider.",
+"F212": "DisplayStatesInWorkflowOrder and WorkflowEntryFor answer where a boundary sits in the workflow.",
+"F213": "Different question (do both boundaries name a state of the stored workflow), other callers; not merged.",
+"F214": "No Models type owns the cycle time rules; they were in an API helper.",
+"F215": "Free-license replacement of the sent list by the stored list stays; it runs after the checks as today.",
+"F216": "A Portfolio has no cycle time check today and gets none; its sync stays.",
+"F217": "JSON converter of the cycle time column is unchanged; the value is not mapped.",
+"F218": "Throws the list instead of returning it, still only when premium.",
+"F219": "CycleTimeDefinitionValidator.cs holds the validator and its result record and is deleted whole; KernelCatalogue.cs holds one catalogue record family and stays; every other touched file holds one type; nothing moves.",
+"F22": "Paradigm object_oriented (nw-code-design-oo): each rule has one cohesive owner (the value object), the unit is told the value (TakeX), no decision about one value data sits in a controller or an application service. The sequencer is connection policy plus ordering, not a decision about one value. Stated break: Taking takes the sent DTO lists as boundary input, and the values expose read-only lists because the unit and the charts read them.",
+"F220": "A cycle time rule is broken in a Premium save",
+"F221": "The answer to a Team save with cycle times: status and list body, per license",
+"F222": "The stored cycle time definitions of a Team as loaded",
+"F223": "Taking throws exactly today list: for each changed definition the name and end-after-start errors, then one text per duplicate name.",
+"F224": "empty name",
+"F225": "end before start",
+"F226": "end equal to start",
+"F227": "duplicate names listed after the order errors",
+"F228": "The cases of the validator test, moved.",
+"F229": "Forgiveness: a definition equal by id and boundaries to the stored one is not judged for order; a changed one is; held null judges all.",
+"F23": "Staleness bounds: each of the two fields is an int, inclusive 0 to 365 days; outside is refused; the time-in-state field is judged first, then the blocked field. Stored rows are not bounded: Stored accepts any int. Same as today, neither narrower nor wider.",
+"F230": "unchanged stored unordered definition",
+"F231": "changed definition",
+"F232": "Premium only: without a premium license no cycle time value is built, the sent list is ignored and the save is accepted; with one it is the last step after OwnerSettingRefusals.",
+"F233": "free license with a bad list",
+"F234": "premium with a bad list and a refused owner setting",
+"F235": "Two license states.",
+"F236": "stored unordered definition",
+"F237": "On a Premium license no cycle time list the rules refuse reaches the Team from a save",
+"F238": "Cycle time charts misjudge items",
+"F239": "The sent definition DTOs, the lists sent, the stored definitions",
+"F24": "Every route, status, text, body shape (plain text or list of texts), order of refusals, stored row, column and DTO stays. A stored bad unit keeps being forgiven where it is today. A free license ignores the sent cycle times and keeps the stored list, and cycle times are not checked without a premium license.",
+"F240": "Status and list body of the Team save actions",
+"F241": "Stored, settable list, reflection, EF load, free license path that keeps the stored list",
+"F242": "CycleTimeDefinitions",
+"F243": "CycleTimeDefinitions has a catalogue row owned by OrganisationSetup; the baseline list is compared both ways",
+"F25": "No new input bound: the DTO lists (mappings, states, cycle times, wait states) have no length bound today and none is added. A Portfolio gets no refinement, throughput or cycle-time check; POST Teams/validate checks none of the three.",
+"F26": "Slice order S1, S2, S3 as in the product graph: S1 brings the exception pair, the filter and the built-values carrier; S2 and S3 extend them. Not run beside Story 6783: both edit TeamSettingsChecks.cs.",
+"F27": "Test substrate: NUnit 4.6 on Lighthouse.Backend.Tests, in-process controller and filter calls, no host, no container, finite boundary rows. The oracle author reads .claude/skills/test-writing/SKILL.md and references/backend.md first.",
+"F28": "Pattern and registration site (Program.cs:299) for the new filter; not extended: it answers a different exception with a different body.",
+"F29": "Already the one owner of reading category lists and mappings; StateMappings and CycleTimeDefinitions read lists through it, no second reader.",
+"F3": "Saving or creating a Team or Portfolio with a staleness threshold outside 0 to 365 days is refused with the same status and text as before, and the code offers no way to build such a threshold except when reading a stored row.",
+"F30": "Connection policy; stays in its place in the order.",
+"F31": "Asks the connection; not a fact about the value; unchanged.",
+"F32": "Out of the Story; unchanged.",
+"F33": "Producer and consumer of the 400 body change in the same deployable and the same commit; the body is unchanged and each slice primary oracle observes it. No persisted data changes shape: reading the existing columns with Stored is observed by each slice.",
+"F34": "Create and edit actions of the four controllers (TeamsController.CreateTeam, TeamController.UpdateTeam, PortfoliosController.CreatePortfolio, PortfolioController.UpdatePortfolio), plus InvalidValueExceptionFilter.OnException for the wire answer",
+"F35": "IUnitReader (stored unit), license service, OwnerSettingRefusals, RuleSetValidation: unchanged",
+"F36": "API/Helpers sequencer -> Models value objects and exceptions; API/Filters filter -> Models exceptions; Models depends on nothing in API. The unit and StalenessPolicy depend on the value objects only.",
+"F37": "A staleness pair with both fields 0 to 365; mappings and cycle times the rules accept; any stored row, built with Stored",
+"F38": "A staleness pair outside 0 to 365, mappings the rules refuse, cycle times the rules refuse, built with Taking",
+"F39": "Writers of the unit settings beyond the four controllers and DemoDataFactory: grep found none (no import, restore or sync writer); the ints keep public setters for EF and DemoDataFactory",
+"F4": "Saving or creating a Team or Portfolio with state mappings the rules refuse is refused with the same status and the same list of texts in the same order as before.",
+"F40": "The answer is the lowest failing step, or accepted when none fails",
+"F41": "No step after the answering step has run",
+"F42": "one check of the sequencer",
+"F43": "Seven fixed steps in the Team order; each step independently fails or not; a failing step answers and no later step runs",
+"F44": "Order [3,0,1,2,4,5,6]: staleness runs before the state mappings",
+"F45": "The ints on Team and Portfolio stay settable (EF, DemoDataFactory) and Stored never refuses, so a bad value can still enter through a stored row or a direct setter",
+"F46": "Stored bad rows load, list and chart; a save of them is forgiven as today",
+"F47": "A stored bad value stays readable",
+"F48": "A controller save that builds a refused value without refusing",
+"F49": "Direct setter writes are not blocked by types; only the four controllers and DemoDataFactory write, checked by grep",
+"F5": "Saving or creating a Team with cycle times the rules refuse is refused with the same status and list as before on a Premium license, and is not checked without one.",
+"F50": "The sequencer decides the order; moving one step changes which refusal wins",
+"F51": "First refusal as today",
+"F52": "None",
+"F53": "A different first refusal when several settings are wrong",
+"F54": "Order is modelled in refusal-order.qnt and observed by oracle rows that pair two errors",
+"F55": "Negated assumption: the stored unit exists on edit. An edit of an unknown Team has a null stored unit",
+"F56": "Checks run with nothing forgiven, the 404 follows them",
+"F57": "A 404 before a value refusal",
+"F58": "None: held is null and the 404 stays after the checks",
+"F59": "Second stressor set: a stored row holds a value the rules now refuse (400 days, repeated mapping name, end before start), or the same bad value is sent back unchanged",
+"F6": "When several settings are wrong at once, the first refusal is the same as before; a stored Team or Portfolio that breaks a rule still loads, and saving it keeps being forgiven exactly where it was.",
+"F60": "Load, list and chart; unchanged save passes where forgiven today",
+"F61": "A refusal of an unchanged stored mapping or cycle time, or a throw while loading",
+"F62": "Staleness has no forgiveness today, so a stored 400 is refused on save and stays loadable",
+"F63": "Every Models type this Story adds has a catalogue row owned by OrganisationSetup; the catalogue list is compared both ways",
+"F64": "New value object: two day counts, Taking refuses outside 0 to 365 with today two texts in today order, Stored never refuses.",
+"F65": "New refusal carrier with the one text.",
+"F66": "New refusal carrier with the list of texts; used by S2 and S3.",
+"F67": "New filter: BadRequest with the plain text or the list, byte for byte today body.",
+"F68": "New outcome record carrying the built values the sequencer returns for a Team; S2 and S3 add members.",
+"F69": "New outcome record for a Portfolio; S2 adds the mappings.",
+"F7": "The staleness thresholds, state mappings and cycle-time definitions of a Team or Portfolio",
+"F70": "Gains Staleness read member (Stored) and TakeStaleness; the two int columns and the Team and Portfolio overrides stay.",
+"F71": "For(owner) reads owner.Staleness instead of the two ints.",
+"F72": "The staleness step builds the value in the same position and returns the built values or the refusal.",
+"F73": "Same for a Portfolio.",
+"F74": "The sync takes the built staleness instead of the two DTO ints.",
+"F75": "Passes the built values from the sequencer to the sync.",
+"F76": "Same on create.",
+"F77": "Same for a Portfolio edit.",
+"F78": "Same for a Portfolio create.",
+"F79": "Registers InvalidValueExceptionFilter beside DeliveryArchivedExceptionFilter.",
+"F8": "Any change of a route, status, text, order of refusals, schema, DTO or screen",
+"F80": "File is deleted: the rule lives in StalenessThresholds.",
+"F81": "Catalogue rows for the new Models types (owner OrganisationSetup).",
+"F82": "Only if an ArchUnit pattern names Models types by name; otherwise unchanged compatible.",
+"F83": "Staleness rows that read a returned BadRequest now read the thrown exception or the filter answer; same observation, same texts.",
+"F84": "Calls the sync with the built values.",
+"F85": "Call UpdateTeam, CreateTeam, UpdatePortfolio and CreatePortfolio with a DTO whose staleness is 366, -1, or whose blocked staleness is 366, -1; with both fields bad; with a bad staleness and a refused state mapping; with 0 and 365; then pass the thrown exception to InvalidValueExceptionFilter. Separately load a stored Team and Portfolio holding 400 days and read StalenessPolicy.For(unit).",
+"F86": "BadRequest 400 with the plain text Staleness threshold must be between 0 and 365 days. (or Blocked staleness threshold must be between 0 and 365 days.), time-in-state first when both are bad; the state mapping list answers when a mapping is also refused; 0 and 365 are accepted; the stored 400 loads and the policy reads 400.",
+"F87": "Build the staleness value before the state mapping step: a body with both errors answers the staleness text. Or let Taking accept 366: the 366 row is accepted. Or make Stored refuse: the stored 400 row throws on load.",
+"F88": "The rule (0 to 365, two texts, time-in-state first) moves into StalenessThresholds; no second decider remains.",
+"F89": "Reads the unit staleness; the only reader, now reads the value.",
+"F9": "Refinement settings and the baseline window (Story 6783)",
+"F90": "The one place that decides the order; extended, not replaced.",
+"F91": "Owner of the staleness data; told the value through TakeStaleness.",
+"F92": "Grep found no type that carries a value refusal to a filter; Story 6784 designs the same pair, whichever lands first owns it.",
+"F93": "New file for a new type with one responsibility; no existing owner for it.",
+"F94": "Extended in place as the slice target reason says; the file owns this responsibility today.",
+"F95": "Writes 5 and 5 to the ints, which stay settable; 5 is in range.",
+"F96": "Was produced by the sequencer BadRequest, now by the filter; same text, same status.",
+"F97": "No longer returns it; throws.",
+"F98": "Reads the 400 body; body unchanged.",
+"F99": "Reads the thrown exception or the filter answer, same text."
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+}
+],
+"scope_in": [
+"F7"
+],
+"scope_out": [
+"F8",
+"F9",
+"F10"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F11",
+"promises": [
+"P1",
+"P4"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F12",
+"promises": [
+"P2",
+"P4"
+]
+},
+{
+"depends_on": [
+"S2"
+],
+"id": "S3",
+"observation": "F13",
+"promises": [
+"P3",
+"P4"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6782-s08-f1-unit-settings",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}
