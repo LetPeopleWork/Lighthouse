@@ -141,7 +141,6 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
             }
         }
 
-        // L2
         [Test]
         public void Give_the_same_refusals_as_the_mapping_list_and_leave_the_mappings_alone_when_a_connection_is_asked_twice()
         {
@@ -170,7 +169,6 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
             }
         }
 
-        // T2
         [TestCase("Lighthouse.Backend.API.Helpers.WriteBackMappingValidator")]
         [TestCase("Lighthouse.Backend.API.Helpers.WriteBackMappingValidationResult")]
         public void Keep_the_rule_on_the_connection_and_not_in_a_second_helper(string retiredHelperType)

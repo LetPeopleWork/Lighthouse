@@ -153,7 +153,7 @@ default states, with unit overrides. The write-back mapping rule (row 17) travel
 | 17 | A write-back mapping targets a field of this connection; date format required and valid for formatted text; one mapping per field and scope | `Models/WriteBack/WriteBackMappings.cs`, asked as `WorkTrackingSystemConnection.WriteBackMappingRefusals()` | Aggregate: today's connection, which holds both lists. Epic 6349 moves the lists, rule included | #6786, done |
 | 18 | Secrets must be readable before save | `WorkTrackingSystemConnectionsController.cs:151` | Policy (needs the key ring) | stays |
 | 19 | The connection works against the tracker | `WorkTrackingSystemConnectionsController.cs:160` | Policy (remote call) | stays |
-| 20 | A connection used by a unit cannot be deleted | `Modules/TrackerIntegration/Application/ConnectionInUsePolicy.cs` | Policy `ConnectionInUsePolicy`, reading unit usage through Organisation set-up's port. The check and the delete are two steps that nothing ties together: a unit put on the connection in between goes with it | #6786, done |
+| 20 | A connection used by a unit cannot be deleted | `Modules/TrackerIntegration/Application/ConnectionInUsePolicy.cs` | Policy `ConnectionInUsePolicy`, reading unit usage through Organisation set-up's port. The check and the delete are two steps that nothing ties together: by the cascading key, a unit put on the connection in between goes with it (read from the mapping, not measured) | #6786, done |
 
 **Cross-aggregate references:** `WriteBackMappingDefinition.AdditionalFieldDefinition`
 (`LighthouseAppContext.cs:565-570`) is inside the connection aggregate and stays. S10 #6384 records the target owner

@@ -34,7 +34,6 @@ namespace Lighthouse.Backend.Tests.API
             reader.Setup(r => r.Exists(UnknownConnectionId)).Returns(false);
         }
 
-        // L6
         [Test]
         public async Task Answer_not_found_without_asking_who_uses_it_when_the_connection_does_not_exist()
         {
@@ -51,7 +50,6 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
-        // L6
         [Test]
         public async Task Refuse_with_the_in_use_text_and_remove_nothing_when_a_team_or_portfolio_uses_the_connection()
         {
@@ -68,7 +66,6 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
-        // L6
         [Test]
         public async Task Remove_the_connection_once_and_save_once_when_no_team_or_portfolio_uses_it()
         {
@@ -84,7 +81,6 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
-        // L5
         [TestCase(true, InUseText)]
         [TestCase(false, null)]
         public void Give_the_in_use_text_only_when_units_use_the_connection(bool inUse, string? expectedRefusal)
@@ -100,7 +96,6 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
-        // T4
         [Test]
         public void Hold_the_policy_and_not_the_unit_reader_in_the_delete_controller()
         {
