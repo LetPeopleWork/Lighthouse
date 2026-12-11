@@ -435,6 +435,290 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Read Deliveries that hold three Features: those of a Portfolio, those to record or publish, one by its id
+</code></pre>
+
+<pre><code>The Deliveries come back and no Feature work is loaded with them
+</code></pre>
+
+<pre><code>Reading Deliveries fetches no Feature work nobody asked for
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveriesReadTheirFeaturesByIdTest.cs</p>
+
+<p>ReadingDeliveriesLoadsNoneOfTheWorkOfTheirFeatures</p>
+
+<pre><code>The plain Feature rows still come with the Delivery; they go when the Delivery stores ids
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<p>P5</p>
+
+<pre><code>Show the Deliveries of a Portfolio whose Deliveries are all archived
+</code></pre>
+
+<pre><code>No Feature work is loaded
+</code></pre>
+
+<pre><code>An archived Delivery shows what was kept, with no look at its Features of today
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveriesReadTheirFeaturesByIdTest.cs</p>
+
+<p>ShowingAPortfolioWhoseDeliveriesAreAllArchivedLoadsNoneOfTheWorkOfTheirFeatures</p>
+
+<pre><code>The plain Feature rows still come with the Delivery
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Show the Deliveries of a Portfolio: one Delivery with 2 Features, and five with 30 in all
+</code></pre>
+
+<pre><code>Both take the same number of database statements
+</code></pre>
+
+<pre><code>The Deliveries screen does not slow down by a read per Delivery or per Feature
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveriesReadTheirFeaturesByIdTest.cs</p>
+
+<p>ShowingFiveDeliveriesWithThirtyFeaturesTakesAsManyDatabaseStatementsAsShowingOneWithTwo</p>
+
+<pre><code>A fixed number of reads more than today
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Record the day for one Delivery with 2 Features, and for five with 30 in all
+</code></pre>
+
+<pre><code>Both read the Deliveries, Features, work and forecasts with the same number of statements
+</code></pre>
+
+<pre><code>Recording the day does not slow down by a read per Delivery or per Feature
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveriesReadTheirFeaturesByIdTest.cs</p>
+
+<p>RecordingFiveDeliveriesWithThirtyFeaturesReadsDeliveriesFeaturesAndForecastsAsOftenAsRecordingOneWithTwo</p>
+
+<pre><code>The lookup and write of the row of the day, one per Delivery today and left as it is
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Show a Delivery whose Features rank opposite to their ids
+</code></pre>
+
+<pre><code>The Feature ids come back ascending
+</code></pre>
+
+<pre><code>The Features of a Delivery are listed in the same order as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveriesReadTheirFeaturesByIdTest.cs</p>
+
+<p>ShowingADeliveryListsItsFeatureIdsAscendingThoughTheirRankIsTheOpposite</p>
+
+<pre><code>The reader sorts nothing and the database returns ascending ids by itself
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Archive a Delivery whose Features rank opposite to their ids, then show it
+</code></pre>
+
+<pre><code>The kept Features are all three, by ascending id
+</code></pre>
+
+<pre><code>An archived Delivery lists its Features in the same order as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveriesReadTheirFeaturesByIdTest.cs</p>
+
+<p>ArchivingADeliveryKeepsItsFeaturesByAscendingIdThoughTheirRankIsTheOpposite</p>
+
+<pre><code>The reader sorts nothing and the database returns ascending ids by itself
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A Delivery holds three Features, one of which has left the Portfolio; show it and record the day
+</code></pre>
+
+<pre><code>10 of 25 left, on the screen and in the recorded day
+</code></pre>
+
+<pre><code>Work of a Feature that left the Portfolio still counts
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveriesReadTheirFeaturesByIdTest.cs</p>
+
+<p>ADeliveryStillCountsTheWorkOfAFeatureThatLeftThePortfolioOnTheScreenAndInTheRecordedDay</p>
+
+<pre><code>Features that no Delivery holds were loaded too but not counted
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Show and record a Delivery that holds no Feature, beside one that does
+</code></pre>
+
+<pre><code>It is shown with no Feature and no work, and its day is recorded with no work
+</code></pre>
+
+<pre><code>An empty Delivery stays visible
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveriesReadTheirFeaturesByIdTest.cs</p>
+
+<p>ADeliveryWithoutFeaturesIsStillShownAndRecordedWithNoWork</p>
+
+<pre><code>Its recorded likelihood or dates changed
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A day was recorded yesterday; record today
+</code></pre>
+
+<pre><code>Every column of the row of yesterday is the same, and today has a row of its own
+</code></pre>
+
+<pre><code>The past of a Delivery never changes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveriesReadTheirFeaturesByIdTest.cs</p>
+
+<p>RecordingTodayLeavesEveryColumnOfYesterdaysRecordedDayAsItWas</p>
+
+<pre><code>A row older than yesterday changed
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Check which types of other contexts Promises reaches
+</code></pre>
+
+<pre><code>Features are reached through a contract of Work Items, with no new tolerated edge
+</code></pre>
+
+<pre><code>Nothing a user sees changes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesModuleBoundariesArchUnitTest.cs</p>
+
+<p>PromisesModuleBoundariesArchUnitTest</p>
+
+<pre><code>Promises calls a Work Items contract that is not the new one
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

@@ -166,12 +166,162 @@
 "stimulus": "F210",
 "user_result": "F212"
 }
+],
+"S3": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F217",
+"test": "ReadingDeliveriesLoadsNoneOfTheWorkOfTheirFeatures",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveriesReadTheirFeaturesByIdTest.cs"
+},
+"expected": "F215",
+"stimulus": "F214",
+"user_result": "F216"
+},
+{
+"covers": [
+"P3",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F221",
+"test": "ShowingAPortfolioWhoseDeliveriesAreAllArchivedLoadsNoneOfTheWorkOfTheirFeatures",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveriesReadTheirFeaturesByIdTest.cs"
+},
+"expected": "F219",
+"stimulus": "F218",
+"user_result": "F220"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F225",
+"test": "ShowingFiveDeliveriesWithThirtyFeaturesTakesAsManyDatabaseStatementsAsShowingOneWithTwo",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveriesReadTheirFeaturesByIdTest.cs"
+},
+"expected": "F223",
+"stimulus": "F222",
+"user_result": "F224"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F229",
+"test": "RecordingFiveDeliveriesWithThirtyFeaturesReadsDeliveriesFeaturesAndForecastsAsOftenAsRecordingOneWithTwo",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveriesReadTheirFeaturesByIdTest.cs"
+},
+"expected": "F227",
+"stimulus": "F226",
+"user_result": "F228"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F233",
+"test": "ShowingADeliveryListsItsFeatureIdsAscendingThoughTheirRankIsTheOpposite",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveriesReadTheirFeaturesByIdTest.cs"
+},
+"expected": "F231",
+"stimulus": "F230",
+"user_result": "F232"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F233",
+"test": "ArchivingADeliveryKeepsItsFeaturesByAscendingIdThoughTheirRankIsTheOpposite",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveriesReadTheirFeaturesByIdTest.cs"
+},
+"expected": "F235",
+"stimulus": "F234",
+"user_result": "F236"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F240",
+"test": "ADeliveryStillCountsTheWorkOfAFeatureThatLeftThePortfolioOnTheScreenAndInTheRecordedDay",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveriesReadTheirFeaturesByIdTest.cs"
+},
+"expected": "F238",
+"stimulus": "F237",
+"user_result": "F239"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F244",
+"test": "ADeliveryWithoutFeaturesIsStillShownAndRecordedWithNoWork",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveriesReadTheirFeaturesByIdTest.cs"
+},
+"expected": "F242",
+"stimulus": "F241",
+"user_result": "F243"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F108"
+],
+"still_passes_if": "F248",
+"test": "RecordingTodayLeavesEveryColumnOfYesterdaysRecordedDayAsItWas",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveriesReadTheirFeaturesByIdTest.cs"
+},
+"expected": "F246",
+"stimulus": "F245",
+"user_result": "F247"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F252",
+"test": "PromisesModuleBoundariesArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F250",
+"stimulus": "F249",
+"user_result": "F251"
+}
 ]
 },
 "counters": {
 "D": 5,
 "E": 5,
-"F": 213,
+"F": 252,
 "K": 5,
 "L": 4,
 "P": 5,
@@ -3746,10 +3896,49 @@
 "F211": "The first is recorded at 72 percent with its four dates, 8 done and 8 left of 16, 6 of them estimated, and one Feature marked as default size; the second without a likelihood and dates, 11 done and 8 left of 19",
 "F212": "The metrics history of a Delivery goes on with the same numbers",
 "F213": "An earlier day was changed as well. That belongs to the promise of the slice that changes the reads.",
+"F214": "Read Deliveries that hold three Features: those of a Portfolio, those to record or publish, one by its id",
+"F215": "The Deliveries come back and no Feature work is loaded with them",
+"F216": "Reading Deliveries fetches no Feature work nobody asked for",
+"F217": "The plain Feature rows still come with the Delivery; they go when the Delivery stores ids",
+"F218": "Show the Deliveries of a Portfolio whose Deliveries are all archived",
+"F219": "No Feature work is loaded",
 "F22": "Every ratchet lands in the slice that shrinks its list; a baseline line is deleted by craft, never in the frozen oracle.",
+"F220": "An archived Delivery shows what was kept, with no look at its Features of today",
+"F221": "The plain Feature rows still come with the Delivery",
+"F222": "Show the Deliveries of a Portfolio: one Delivery with 2 Features, and five with 30 in all",
+"F223": "Both take the same number of database statements",
+"F224": "The Deliveries screen does not slow down by a read per Delivery or per Feature",
+"F225": "A fixed number of reads more than today",
+"F226": "Record the day for one Delivery with 2 Features, and for five with 30 in all",
+"F227": "Both read the Deliveries, Features, work and forecasts with the same number of statements",
+"F228": "Recording the day does not slow down by a read per Delivery or per Feature",
+"F229": "The lookup and write of the row of the day, one per Delivery today and left as it is",
 "F23": "An approved oracle must still compile and mean the same after later slices. So the S3 and S4 oracles use no member a later slice removes or changes: not Delivery.Features, ReplaceFeatures, SyncFromSource or GetFeaturesByIds, and no constructor of DeliveriesController or the snapshot handler. They resolve services from the in-process SQLite harness, arrange links with rows in the table DeliveryFeature, and act through the controller actions, IDeliveryRuleService and the repository reads.",
+"F230": "Show a Delivery whose Features rank opposite to their ids",
+"F231": "The Feature ids come back ascending",
+"F232": "The Features of a Delivery are listed in the same order as before",
+"F233": "The reader sorts nothing and the database returns ascending ids by itself",
+"F234": "Archive a Delivery whose Features rank opposite to their ids, then show it",
+"F235": "The kept Features are all three, by ascending id",
+"F236": "An archived Delivery lists its Features in the same order as before",
+"F237": "A Delivery holds three Features, one of which has left the Portfolio; show it and record the day",
+"F238": "10 of 25 left, on the screen and in the recorded day",
+"F239": "Work of a Feature that left the Portfolio still counts",
 "F24": "No bound on the number of Features or Deliveries is given or added; a count-of-statements check is constant in both.",
+"F240": "Features that no Delivery holds were loaded too but not counted",
+"F241": "Show and record a Delivery that holds no Feature, beside one that does",
+"F242": "It is shown with no Feature and no work, and its day is recorded with no work",
+"F243": "An empty Delivery stays visible",
+"F244": "Its recorded likelihood or dates changed",
+"F245": "A day was recorded yesterday; record today",
+"F246": "Every column of the row of yesterday is the same, and today has a row of its own",
+"F247": "The past of a Delivery never changes",
+"F248": "A row older than yesterday changed",
+"F249": "Check which types of other contexts Promises reaches",
 "F25": "BlackoutPeriodsFor keeps getting all Deliveries of the round, not only those being published. Reviewer check in S2 and S3.",
+"F250": "Features are reached through a contract of Work Items, with no new tolerated edge",
+"F251": "Nothing a user sees changes",
+"F252": "Promises calls a Work Items contract that is not the new one",
 "F26": "Producers and consumers ship in one deployable and one commit. The stored tables and the wire bodies do not change and are held by NoPendingModelChangesTest, JoinTablesArePinnedTest and the DTO tests.",
 "F27": "No shared contract changes: routes, DTOs, tables, columns and events stay; only in-process members change, with every caller in the same slice.",
 "F28": "DeliveriesController actions, the snapshot and publishing handlers, and IDeliveryRuleService, all without a web host",

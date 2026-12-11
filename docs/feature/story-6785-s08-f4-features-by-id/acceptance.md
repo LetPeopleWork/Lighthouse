@@ -321,6 +321,330 @@ An earlier day was changed as well. That belongs to the promise of the slice tha
 
 
 
+### S3
+
+##### Covers
+
+P5
+
+```text
+Read Deliveries that hold three Features: those of a Portfolio, those to record or publish, one by its id
+```
+
+```text
+The Deliveries come back and no Feature work is loaded with them
+```
+
+```text
+Reading Deliveries fetches no Feature work nobody asked for
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveriesReadTheirFeaturesByIdTest\.cs
+
+ReadingDeliveriesLoadsNoneOfTheWorkOfTheirFeatures
+
+```text
+The plain Feature rows still come with the Delivery; they go when the Delivery stores ids
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+P5
+
+```text
+Show the Deliveries of a Portfolio whose Deliveries are all archived
+```
+
+```text
+No Feature work is loaded
+```
+
+```text
+An archived Delivery shows what was kept, with no look at its Features of today
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveriesReadTheirFeaturesByIdTest\.cs
+
+ShowingAPortfolioWhoseDeliveriesAreAllArchivedLoadsNoneOfTheWorkOfTheirFeatures
+
+```text
+The plain Feature rows still come with the Delivery
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Show the Deliveries of a Portfolio: one Delivery with 2 Features, and five with 30 in all
+```
+
+```text
+Both take the same number of database statements
+```
+
+```text
+The Deliveries screen does not slow down by a read per Delivery or per Feature
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveriesReadTheirFeaturesByIdTest\.cs
+
+ShowingFiveDeliveriesWithThirtyFeaturesTakesAsManyDatabaseStatementsAsShowingOneWithTwo
+
+```text
+A fixed number of reads more than today
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Record the day for one Delivery with 2 Features, and for five with 30 in all
+```
+
+```text
+Both read the Deliveries, Features, work and forecasts with the same number of statements
+```
+
+```text
+Recording the day does not slow down by a read per Delivery or per Feature
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveriesReadTheirFeaturesByIdTest\.cs
+
+RecordingFiveDeliveriesWithThirtyFeaturesReadsDeliveriesFeaturesAndForecastsAsOftenAsRecordingOneWithTwo
+
+```text
+The lookup and write of the row of the day, one per Delivery today and left as it is
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Show a Delivery whose Features rank opposite to their ids
+```
+
+```text
+The Feature ids come back ascending
+```
+
+```text
+The Features of a Delivery are listed in the same order as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveriesReadTheirFeaturesByIdTest\.cs
+
+ShowingADeliveryListsItsFeatureIdsAscendingThoughTheirRankIsTheOpposite
+
+```text
+The reader sorts nothing and the database returns ascending ids by itself
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Archive a Delivery whose Features rank opposite to their ids, then show it
+```
+
+```text
+The kept Features are all three, by ascending id
+```
+
+```text
+An archived Delivery lists its Features in the same order as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveriesReadTheirFeaturesByIdTest\.cs
+
+ArchivingADeliveryKeepsItsFeaturesByAscendingIdThoughTheirRankIsTheOpposite
+
+```text
+The reader sorts nothing and the database returns ascending ids by itself
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A Delivery holds three Features, one of which has left the Portfolio; show it and record the day
+```
+
+```text
+10 of 25 left, on the screen and in the recorded day
+```
+
+```text
+Work of a Feature that left the Portfolio still counts
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveriesReadTheirFeaturesByIdTest\.cs
+
+ADeliveryStillCountsTheWorkOfAFeatureThatLeftThePortfolioOnTheScreenAndInTheRecordedDay
+
+```text
+Features that no Delivery holds were loaded too but not counted
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Show and record a Delivery that holds no Feature, beside one that does
+```
+
+```text
+It is shown with no Feature and no work, and its day is recorded with no work
+```
+
+```text
+An empty Delivery stays visible
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveriesReadTheirFeaturesByIdTest\.cs
+
+ADeliveryWithoutFeaturesIsStillShownAndRecordedWithNoWork
+
+```text
+Its recorded likelihood or dates changed
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+A day was recorded yesterday; record today
+```
+
+```text
+Every column of the row of yesterday is the same, and today has a row of its own
+```
+
+```text
+The past of a Delivery never changes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveriesReadTheirFeaturesByIdTest\.cs
+
+RecordingTodayLeavesEveryColumnOfYesterdaysRecordedDayAsItWas
+
+```text
+A row older than yesterday changed
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Check which types of other contexts Promises reaches
+```
+
+```text
+Features are reached through a contract of Work Items, with no new tolerated edge
+```
+
+```text
+Nothing a user sees changes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PromisesModuleBoundariesArchUnitTest\.cs
+
+PromisesModuleBoundariesArchUnitTest
+
+```text
+Promises calls a Work Items contract that is not the new one
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
