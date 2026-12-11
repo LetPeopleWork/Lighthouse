@@ -1,0 +1,36 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/FlowMetrics/Contracts/Throughput.cs",
+      "**/Modules/Forecasting/Application/ForecastThroughput.cs",
+      "**/Modules/Forecasting/Application/ForecastFilterRuleService.cs",
+      "**/Modules/Forecasting/Application/ForecastingAnswersToFlowMetrics.cs",
+      "**/Modules/Forecasting/Domain/ForecastRunPlan.cs",
+      "**/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs",
+      "**/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriter.cs",
+      "**/API/DTO/RunChartWorkItemDto.cs",
+      "**/API/DTO/PortfolioRunChartWorkItemDto.cs",
+      "**/API/DTO/RunChartDataDto.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "FullyQualifiedName~Tests.Modules.FlowMetrics.Contracts.ThroughputTest|FullyQualifiedName~ForecastRunPlanTest|FullyQualifiedName~ForecastRunThatCannotEndTest|FullyQualifiedName~ForecastServiceStartDayTest|FullyQualifiedName~ForecastFilterRuleService|FullyQualifiedName~LeafCapacityStoreTest|FullyQualifiedName~ForecastingAnswersToFlowMetricsTest|FullyQualifiedName~ProcessBehaviorSnapshotWriterTest|FullyQualifiedName~RunChartPayloadContractDtoTest",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

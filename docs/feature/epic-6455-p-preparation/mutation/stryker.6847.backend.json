@@ -1,0 +1,41 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/FlowMetrics/Contracts/Throughput.cs",
+      "**/Modules/Forecasting/Domain/ForecastSample.cs",
+      "**/Modules/Forecasting/Application/ForecastThroughput.cs",
+      "**/Modules/Forecasting/Application/ForecastFilterRuleService.cs",
+      "**/Modules/Forecasting/Application/ForecastInputs.cs",
+      "**/Modules/Forecasting/Application/ForecastInputFingerprint.cs",
+      "**/Modules/Forecasting/Application/ForecastingAnswersToFlowMetrics.cs",
+      "**/Modules/Forecasting/Domain/ForecastRunPlan.cs",
+      "**/Modules/Forecasting/Domain/ForecastDataSufficiencyPolicy.cs",
+      "**/Modules/Forecasting/Contracts/LeafCapacityView.cs",
+      "**/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs",
+      "**/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriter.cs",
+      "**/API/DTO/RunChartWorkItemDto.cs",
+      "**/API/DTO/PortfolioRunChartWorkItemDto.cs",
+      "**/API/DTO/RunChartDataDto.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "FullyQualifiedName~ThroughputIsAValueOfItsOwnArchUnitTest|FullyQualifiedName~Tests.Modules.Forecasting.|FullyQualifiedName~ProcessBehaviorSnapshotWriterTest|FullyQualifiedName~ForecastInputFingerprint|FullyQualifiedName~Tests.API.DTO.|FullyQualifiedName~TeamMetricsControllerTest|FullyQualifiedName~PortfolioMetricsControllerTest|FullyQualifiedName~SeededForecastsStayTheSameTest",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

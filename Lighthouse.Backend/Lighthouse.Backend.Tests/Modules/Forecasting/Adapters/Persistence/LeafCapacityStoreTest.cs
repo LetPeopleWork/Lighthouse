@@ -198,6 +198,17 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
         }
 
         [Test]
+        public void A_caller_that_cannot_wait_is_told_the_same_when_the_Team_is_not_stored()
+        {
+            using var scope = harness.NewScope();
+            var store = new LeafCapacityStore(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>());
+
+            var failure = Assert.Throws<InvalidOperationException>(() => store.ForTeam(UnitId.ForTeam(4711)));
+
+            Assert.That(failure?.Message, Does.Contain("no Team 4711 is stored"));
+        }
+
+        [Test]
         public async Task All_capacities_are_read_in_the_order_of_their_Team()
         {
             var first = await AStoredTeam("Payments", 1);

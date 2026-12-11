@@ -204,6 +204,61 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             Assert.That(StoredRows(), Is.Empty);
         }
 
+        [Test]
+        public async Task LimitsRecordedAgainOnTheSameDay_ReplaceTheOnesStoredThatDay()
+        {
+            context.ProcessBehaviorSnapshots.Add(new ProcessBehaviorSnapshot
+            {
+                OwnerId = OwnerId,
+                OwnerType = OwnerType.Team,
+                MetricType = ProcessBehaviorMetricType.Throughput,
+                RecordedAt = Day,
+                Average = 42,
+            });
+            await context.SaveChangesAsync();
+
+            WriterOver(repository, ClockOn(Day)).RecordToday(OwnerId, OwnerType.Team, FamilyReading());
+            await repository.Save();
+
+            var rows = StoredRows();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(rows, Has.Count.EqualTo(1));
+                Assert.That((rows[0].Average, rows[0].Unpl, rows[0].Lnpl), Is.EqualTo((3, 8, 1)));
+            }
+        }
+
+        [TestCase(0, 8)]
+        [TestCase(3, 0)]
+        public async Task ADayWhoseReadyLimitsAreFlatOnOnlyOneOfAverageAndUpperLimit_GetsARow(int average, int upper)
+        {
+            var oneSideAtZero = new ProcessBehaviourChart
+            {
+                Status = BaselineStatus.Ready,
+                Average = average,
+                UpperNaturalProcessLimit = upper,
+                LowerNaturalProcessLimit = 0,
+            };
+
+            subject.FillDayIfAbsent(OwnerId, OwnerType.Team, FamilyReading(oneSideAtZero), Day);
+            await repository.Save();
+
+            Assert.That(StoredRows(), Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void ATeamsRollingWindowIsReadOverItsSpanLessTheDayItEndsOn_AndAFixedWindowOverThirtyDays()
+        {
+            var rolling = subject.FamiliesFor(new Team { ThroughputHistory = 30, UseFixedDatesForThroughput = false });
+            var fixedDates = subject.FamiliesFor(new Team { ThroughputHistory = 30, UseFixedDatesForThroughput = true });
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(rolling.Select(family => family.LookbackDays), Is.All.EqualTo(29));
+                Assert.That(fixedDates.Select(family => family.LookbackDays), Is.All.EqualTo(30));
+            }
+        }
+
         /// <summary>
         /// The watched day is worked out in a second writer whose own today is later, as it is when a
         /// day is filled in afterwards. Its answer is a function of the window and the day it is judged
