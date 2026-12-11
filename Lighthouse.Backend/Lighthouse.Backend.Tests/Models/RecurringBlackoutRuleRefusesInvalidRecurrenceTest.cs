@@ -1,4 +1,3 @@
-using System.Reflection;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
@@ -77,12 +76,10 @@ namespace Lighthouse.Backend.Tests.Models
         [Test]
         public void ChangingARuleToAReplacement_TakesOverEveryValueKeepsItsIdAndDoesNotShareTheWeekdayList()
         {
-            var existing = new RecurringBlackoutRule { Id = 7, Weekdays = [DayOfWeek.Monday], IntervalWeeks = 1, Start = EarlierDay, End = EarlierDay, Description = "Old" };
+            var existing = new RecurringBlackoutRule([DayOfWeek.Monday], 1, EarlierDay, EarlierDay, "Old") { Id = 7 };
             var replacement = Build([DayOfWeek.Tuesday, DayOfWeek.Thursday], 3, Monday, new DateOnly(2026, 6, 1), "New");
 
-            var become = typeof(RecurringBlackoutRule).GetMethod("Become", BindingFlags.Public | BindingFlags.Instance, [typeof(RecurringBlackoutRule)]);
-            Assert.That(become, Is.Not.Null, "RecurringBlackoutRule must offer a public Become(RecurringBlackoutRule replacement) that takes over weekdays, interval, start, end and description.");
-            become!.Invoke(existing, [replacement]);
+            existing.Become(replacement);
             replacement.Weekdays.Add(DayOfWeek.Sunday);
 
             using (Assert.EnterMultipleScope())
@@ -116,19 +113,6 @@ namespace Lighthouse.Backend.Tests.Models
         private static List<DayOfWeek> WeekdaysOf(int count) => [.. Enum.GetValues<DayOfWeek>().Take(count)];
 
         private static RecurringBlackoutRule Build(IEnumerable<DayOfWeek> weekdays, int interval, DateOnly start, DateOnly? end, string description)
-        {
-            var constructor = typeof(RecurringBlackoutRule).GetConstructor([typeof(IEnumerable<DayOfWeek>), typeof(int), typeof(DateOnly), typeof(DateOnly?), typeof(string)]);
-            Assert.That(constructor, Is.Not.Null, "RecurringBlackoutRule must offer a public constructor (IEnumerable<DayOfWeek> weekdays, int intervalWeeks, DateOnly start, DateOnly? end, string description) that refuses no weekday, an interval below one and an end before the start.");
-
-            try
-            {
-                return (RecurringBlackoutRule)constructor!.Invoke([weekdays, interval, start, end, description]);
-            }
-            catch (TargetInvocationException wrapped) when (wrapped.InnerException is not null)
-            {
-                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(wrapped.InnerException).Throw();
-                throw;
-            }
-        }
+            => new(weekdays, interval, start, end, description);
     }
 }

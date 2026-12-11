@@ -230,6 +230,167 @@
 "stimulus": "F311",
 "user_result": "F313"
 }
+],
+"S3": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F213",
+"T1"
+],
+"still_passes_if": "F332",
+"test": "ABlackoutPeriod_OffersNoPublicWayToSetItsStartItsEndOrItsDescription",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs"
+},
+"expected": "F330",
+"stimulus": "F329",
+"user_result": "F331"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F213",
+"T1"
+],
+"still_passes_if": "F336",
+"test": "ABlackoutPeriod_CanOnlyBeBuiltByGivingItsStartItsEndAndItsDescription",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs"
+},
+"expected": "F334",
+"stimulus": "F333",
+"user_result": "F335"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F214",
+"T1"
+],
+"still_passes_if": "F340",
+"test": "ARecurringBlackoutRule_OffersNoPublicWayToSetItsWeekdaysItsIntervalItsStartItsEndOrItsDescription",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs"
+},
+"expected": "F338",
+"stimulus": "F337",
+"user_result": "F339"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F214",
+"T1"
+],
+"still_passes_if": "F336",
+"test": "ARecurringBlackoutRule_CanOnlyBeBuiltByGivingItsWeekdaysItsIntervalItsStartItsEndAndItsDescription",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs"
+},
+"expected": "F342",
+"stimulus": "F341",
+"user_result": "F343"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F215"
+],
+"still_passes_if": "F347",
+"test": "ABlackoutEntity_StillLetsTheStoreSetItsId",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs"
+},
+"expected": "F345",
+"stimulus": "F344",
+"user_result": "F346"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F351",
+"test": "TheClosedCheck_NamesTheTypeAndTheMemberOfAMadeUpTypeThatStaysOpen",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs"
+},
+"expected": "F349",
+"stimulus": "F348",
+"user_result": "F350"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F355",
+"test": "TheClosedCheck_FindsNothingToReportOnAMadeUpTypeThatIsClosed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs"
+},
+"expected": "F353",
+"stimulus": "F352",
+"user_result": "F354"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F218"
+],
+"still_passes_if": "F359",
+"test": "AStoredPeriodThatStartsAfterItsEnd_StillLoadsWithTheStartAndEndAsStored",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs"
+},
+"expected": "F357",
+"stimulus": "F356",
+"user_result": "F358"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F219"
+],
+"still_passes_if": "F363",
+"test": "AStoredRuleWithNoWeekdayAnIntervalOfZeroAndAnEndBeforeItsStart_StillLoadsWithEveryValueAsStored",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs"
+},
+"expected": "F361",
+"stimulus": "F360",
+"user_result": "F362"
+}
 ]
 },
 "counters": {
@@ -237,7 +398,7 @@
 "C": 3,
 "D": 7,
 "E": 6,
-"F": 328,
+"F": 363,
 "K": 4,
 "L": 9,
 "P": 3,
@@ -2073,9 +2234,44 @@
 "F326": "Each update is refused with its own text (end text, interval text) before the id is looked up: the id is never looked up, nothing is saved and no change is announced",
 "F327": "A bad update answers 400 with the right text, not 404",
 "F328": "The end or the interval check runs after the id lookup, giving not found",
+"F329": "Read the public setters and public constructors of a blackout period",
 "F33": "Create builds through the constructor; Update builds the replacement first, then finds the id, then Become. Remove ValidateDateRange.",
+"F330": "No public setter for start, end or description",
+"F331": "No caller can set a blackout period to a start after its end once it has passed the check",
+"F332": "Start or End keeps a public setter, or init",
+"F333": "Read the public constructors of a blackout period",
+"F334": "Only the constructor taking start, end and description is public; no parameterless one",
+"F335": "A blackout period cannot be built without the range check",
+"F336": "A public parameterless constructor stays but the setters are closed",
+"F337": "Read the public setters of a recurring blackout rule",
+"F338": "No public setter for weekdays, interval, start, end or description",
+"F339": "No caller can set a rule to no weekday, an interval below one or an end before its start after the check",
 "F34": "ExpandToBlackoutDays builds its one-day periods through the new constructor.",
+"F340": "One property, such as the interval, keeps a public setter",
+"F341": "Read the public constructors of a recurring blackout rule",
+"F342": "Only the constructor taking weekdays, interval, start, end and description is public",
+"F343": "A recurring blackout rule cannot be built without the recurrence check",
+"F344": "Read the setter of the id on both blackout types",
+"F345": "Id keeps a public setter on both",
+"F346": "Stores still save and update blackouts",
+"F347": "Id is closed together with the other setters",
+"F348": "Run the closed check on a made-up open type",
+"F349": "The open type is reported by type and member name for each open setter and constructor",
+"F350": "The closed check can fail and names what is open",
+"F351": "The check ignores init setters or public constructors",
+"F352": "Run the closed check on a made-up closed type",
+"F353": "Nothing reported",
+"F354": "The check does not flag a closed type",
+"F355": "The check reports every type",
+"F356": "Store a period with start after end in the database, then load it in a new scope",
+"F357": "It loads with the start, end and description as stored",
+"F358": "Stored rows from before the check still load",
+"F359": "Loading refuses the row or repairs it",
 "F36": "Start after End throws ArgumentException whose Message is exactly \"Start date must be on or before end date.\"; the same day and Start before End return a period holding the given Start, End and Description. Service Create and Update with a bad range throw that same ArgumentException, save nothing and publish nothing; Update with a bad body for an unknown id throws that ArgumentException (400), not KeyNotFoundException, and never asks the store for the id.",
+"F360": "Store a rule with no weekday, interval 0 and end before start, then load it in a new scope",
+"F361": "It loads with every value as stored",
+"F362": "Stored rules from before the check still load",
+"F363": "Loading repairs the interval or refuses the row",
 "F37": "Change > to >= in the constructor and the same-day row fails; look the id up before building the replacement and the unknown-id row fails; edit the message text and the text rows fail. Today the constructor rows fail on the assertion that the constructor exists; the service text and order rows pass today and guard the move.",
 "F38": "No structural move; each touched file (BlackoutPeriod.cs, BlackoutPeriodService.cs, RecurringBlackoutRuleExtensions.cs) holds one type. Follow-up change it would make easier: none.",
 "F39": "Existing period service, controller and extension tests stay green and unedited",

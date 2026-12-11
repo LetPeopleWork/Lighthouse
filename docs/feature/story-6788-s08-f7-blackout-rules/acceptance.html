@@ -521,6 +521,259 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read the public setters and public constructors of a blackout period
+</code></pre>
+
+<pre><code>No public setter for start, end or description
+</code></pre>
+
+<pre><code>No caller can set a blackout period to a start after its end once it has passed the check
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs</p>
+
+<p>ABlackoutPeriod_OffersNoPublicWayToSetItsStartItsEndOrItsDescription</p>
+
+<pre><code>Start or End keeps a public setter, or init
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read the public constructors of a blackout period
+</code></pre>
+
+<pre><code>Only the constructor taking start, end and description is public; no parameterless one
+</code></pre>
+
+<pre><code>A blackout period cannot be built without the range check
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs</p>
+
+<p>ABlackoutPeriod_CanOnlyBeBuiltByGivingItsStartItsEndAndItsDescription</p>
+
+<pre><code>A public parameterless constructor stays but the setters are closed
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Read the public setters of a recurring blackout rule
+</code></pre>
+
+<pre><code>No public setter for weekdays, interval, start, end or description
+</code></pre>
+
+<pre><code>No caller can set a rule to no weekday, an interval below one or an end before its start after the check
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs</p>
+
+<p>ARecurringBlackoutRule_OffersNoPublicWayToSetItsWeekdaysItsIntervalItsStartItsEndOrItsDescription</p>
+
+<pre><code>One property, such as the interval, keeps a public setter
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Read the public constructors of a recurring blackout rule
+</code></pre>
+
+<pre><code>Only the constructor taking weekdays, interval, start, end and description is public
+</code></pre>
+
+<pre><code>A recurring blackout rule cannot be built without the recurrence check
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs</p>
+
+<p>ARecurringBlackoutRule_CanOnlyBeBuiltByGivingItsWeekdaysItsIntervalItsStartItsEndAndItsDescription</p>
+
+<pre><code>A public parameterless constructor stays but the setters are closed
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Read the setter of the id on both blackout types
+</code></pre>
+
+<pre><code>Id keeps a public setter on both
+</code></pre>
+
+<pre><code>Stores still save and update blackouts
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs</p>
+
+<p>ABlackoutEntity_StillLetsTheStoreSetItsId</p>
+
+<pre><code>Id is closed together with the other setters
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>Run the closed check on a made-up open type
+</code></pre>
+
+<pre><code>The open type is reported by type and member name for each open setter and constructor
+</code></pre>
+
+<pre><code>The closed check can fail and names what is open
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs</p>
+
+<p>TheClosedCheck_NamesTheTypeAndTheMemberOfAMadeUpTypeThatStaysOpen</p>
+
+<pre><code>The check ignores init setters or public constructors
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>Run the closed check on a made-up closed type
+</code></pre>
+
+<pre><code>Nothing reported
+</code></pre>
+
+<pre><code>The check does not flag a closed type
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs</p>
+
+<p>TheClosedCheck_FindsNothingToReportOnAMadeUpTypeThatIsClosed</p>
+
+<pre><code>The check reports every type
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Store a period with start after end in the database, then load it in a new scope
+</code></pre>
+
+<pre><code>It loads with the start, end and description as stored
+</code></pre>
+
+<pre><code>Stored rows from before the check still load
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs</p>
+
+<p>AStoredPeriodThatStartsAfterItsEnd_StillLoadsWithTheStartAndEndAsStored</p>
+
+<pre><code>Loading refuses the row or repairs it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Store a rule with no weekday, interval 0 and end before start, then load it in a new scope
+</code></pre>
+
+<pre><code>It loads with every value as stored
+</code></pre>
+
+<pre><code>Stored rules from before the check still load
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs</p>
+
+<p>AStoredRuleWithNoWeekdayAnIntervalOfZeroAndAnEndBeforeItsStart_StillLoadsWithEveryValueAsStored</p>
+
+<pre><code>Loading repairs the interval or refuses the row
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

@@ -1,4 +1,3 @@
-using System.Reflection;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
@@ -64,12 +63,10 @@ namespace Lighthouse.Backend.Tests.Models
         [Test]
         public void ChangingAPeriodToAReplacement_TakesOverStartEndAndDescriptionAndKeepsItsId()
         {
-            var existing = new BlackoutPeriod { Id = 7, Start = EarlierDay, End = EarlierDay, Description = "Old" };
+            var existing = new BlackoutPeriod(EarlierDay, EarlierDay, "Old") { Id = 7 };
             var replacement = Build(new DateOnly(2026, 6, 1), new DateOnly(2026, 6, 5), "New");
 
-            var become = typeof(BlackoutPeriod).GetMethod("Become", BindingFlags.Public | BindingFlags.Instance, [typeof(BlackoutPeriod)]);
-            Assert.That(become, Is.Not.Null, "BlackoutPeriod must offer a public Become(BlackoutPeriod replacement) that takes over start, end and description.");
-            become!.Invoke(existing, [replacement]);
+            existing.Become(replacement);
 
             using (Assert.EnterMultipleScope())
             {
@@ -97,7 +94,7 @@ namespace Lighthouse.Backend.Tests.Models
         [Test]
         public async Task ChangingAnExistingPeriodToAStartAfterItsEnd_IsRefusedWithTheRangeTextAndTheStoredPeriodStaysAsItWas()
         {
-            var stored = new BlackoutPeriod { Id = 3, Start = EarlierDay, End = LaterDay, Description = "Stored" };
+            var stored = new BlackoutPeriod(EarlierDay, LaterDay, "Stored") { Id = 3 };
             store.Setup(s => s.FindById(3)).Returns(stored);
 
             var refusal = await Assert.ThrowsAsync<ArgumentException>(async () => await service.Update(3, BadBody()));
@@ -128,20 +125,6 @@ namespace Lighthouse.Backend.Tests.Models
 
         private static BlackoutPeriodDto BadBody() => new() { Start = LaterDay, End = EarlierDay, Description = "Invalid" };
 
-        private static BlackoutPeriod Build(DateOnly start, DateOnly end, string description)
-        {
-            var constructor = typeof(BlackoutPeriod).GetConstructor([typeof(DateOnly), typeof(DateOnly), typeof(string)]);
-            Assert.That(constructor, Is.Not.Null, "BlackoutPeriod must offer a public constructor (DateOnly start, DateOnly end, string description) that refuses a start after the end.");
-
-            try
-            {
-                return (BlackoutPeriod)constructor!.Invoke([start, end, description]);
-            }
-            catch (TargetInvocationException wrapped) when (wrapped.InnerException is not null)
-            {
-                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(wrapped.InnerException).Throw();
-                throw;
-            }
-        }
+        private static BlackoutPeriod Build(DateOnly start, DateOnly end, string description) => new(start, end, description);
     }
 }
