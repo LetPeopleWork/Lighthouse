@@ -9,7 +9,7 @@ namespace Lighthouse.Backend.API.Helpers
 {
     /// <summary>
     /// The checks a Team's settings pass before they are stored, in the edit's order; create and edit both run them.
-    /// The baseline check stays in the controllers: only types on the Flow metrics list may use its Domain.
+    /// The baseline check stays in the controllers: an architecture rule lists the types that may call the metrics code it needs.
     /// </summary>
     public static class TeamSettingsChecks
     {
