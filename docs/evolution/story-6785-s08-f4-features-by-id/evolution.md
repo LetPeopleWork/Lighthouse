@@ -38,7 +38,7 @@ now lets go of both.
 | Clients (CLI, MCP) | N/A, because no route, status or text changed. |
 | Context map, `ARCHITECTURE.md` | ADR-291 (the Delivery), ADR-113 (where the code lives now) and `ARCHITECTURE.md` section 8. The edge from Work Items to Promises existed; it has one more port. |
 | Usage-data event | N/A, because the Story adds no user action to count. |
-| Mutation | Pending. |
+| Mutation | Done: 83 % on the changed lines (`mutation/results.md`). |
 | Release notes | N/A; written at /release. |
 
 ## Knowingly left open
