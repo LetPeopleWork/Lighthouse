@@ -156,9 +156,214 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Read the database model EF builds and the members of a Delivery
+</code></pre>
+
+<pre><code>Nothing on a Delivery leads to a Portfolio; today its Portfolio member does
+</code></pre>
+
+<pre><code>Nothing changes on screen; a Delivery is tied to its Portfolio by id alone
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryKnowsItsPortfolioByIdTest.cs</p>
+
+<p>ADeliveryHoldsTheIdOfItsPortfolioAndCannotLoadThePortfolioItself</p>
+
+<pre><code>The Delivery reached its Portfolio through a list or another entity; the rule on navigations between contexts catches that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>On SQLite, store a Portfolio with two Deliveries and another with one, and delete the first Portfolio
+</code></pre>
+
+<pre><code>Only the other Portfolio&#x27;s Delivery is left
+</code></pre>
+
+<pre><code>Deleting a Portfolio removes its Deliveries and touches no other Portfolio&#x27;s
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryKnowsItsPortfolioByIdTest.cs</p>
+
+<p>DeletingAPortfolioDeletesItsDeliveriesAndKeepsThoseOfAnotherPortfolio</p>
+
+<pre><code>The cascade were lost on PostgreSQL only; the check that the model needs no migration covers both databases
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Read the Deliveries of one of two Portfolios
+</code></pre>
+
+<pre><code>Exactly that Portfolio&#x27;s Deliveries, each with its Portfolio id
+</code></pre>
+
+<pre><code>A Portfolio shows its own Deliveries and no others
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryKnowsItsPortfolioByIdTest.cs</p>
+
+<p>ReadingTheDeliveriesOfAPortfolioBringsOnlyItsOwnEachWithThatPortfoliosId</p>
+
+<pre><code>The Deliveries came back in another order, which is not promised here
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Read one Delivery by its id
+</code></pre>
+
+<pre><code>That Delivery, with the id of the Portfolio it was stored with
+</code></pre>
+
+<pre><code>A Delivery opens under the Portfolio it belongs to
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryKnowsItsPortfolioByIdTest.cs</p>
+
+<p>ReadingOneDeliveryByItsIdSaysWhichPortfolioItBelongsTo</p>
+
+<pre><code>Its Features were missing; that belongs to the slices about Features
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
 
 <h2>Expectations</h2>
+
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Showing Deliveries gives the same likelihood, dates, sizes, work left, Feature order and set of Teams lacking a forecast, in the Deliveries view, its metrics history and what is published to the source: named scenarios show each number, the order and the lacking Teams unchanged.
+</code></pre>
+
+<pre><code>Wire status codes, stored data read back and any comparison with the code before the change are not seen; only named scenario lines are.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Putting Features into a Delivery by hand, by rule, from its source and at a refresh gives the same Features and the same refusals; a Feature that left the Portfolio stays in the Delivery: named scenarios show the resulting Feature set and each refusal for each of the four ways.
+</code></pre>
+
+<pre><code>Refusal status codes and messages on the wire and stored links are not seen; only named scenario lines are.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>An archived Delivery never changes its Features or numbers, also when a refresh is under way while it is archived, and earlier recorded days never change: named scenarios show the archived Features and numbers unchanged after a refresh and the earlier days unchanged.
+</code></pre>
+
+<pre><code>A true race between archive and refresh and stored history read back are not seen; only named scenario lines are.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>Deleting a Feature, a Delivery or a Portfolio removes and leaves the same things, and no stored table changes: named scenarios show what each delete removes and what it leaves, and the model-unchanged probe shows no table change.
+</code></pre>
+
+<pre><code>Stored rows read back and comparison with the code before the change are not seen; the model-unchanged probe sees schema only, not data.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>Showing Deliveries takes the same number of database reads however many Deliveries and Features there are: named scenarios show the read count with few and with many Deliveries and Features is equal.
+</code></pre>
+
+<pre><code>Read counts on the real database and real load times are not seen; only the scenario&#x27;s counted reads are.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
 
 <p>None.</p>
 

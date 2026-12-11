@@ -1,7 +1,71 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F177",
+"test": "ADeliveryHoldsTheIdOfItsPortfolioAndCannotLoadThePortfolioItself",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryKnowsItsPortfolioByIdTest.cs"
+},
+"expected": "F175",
+"stimulus": "F174",
+"user_result": "F176"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F181",
+"test": "DeletingAPortfolioDeletesItsDeliveriesAndKeepsThoseOfAnotherPortfolio",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryKnowsItsPortfolioByIdTest.cs"
+},
+"expected": "F179",
+"stimulus": "F178",
+"user_result": "F180"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F185",
+"test": "ReadingTheDeliveriesOfAPortfolioBringsOnlyItsOwnEachWithThatPortfoliosId",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryKnowsItsPortfolioByIdTest.cs"
+},
+"expected": "F183",
+"stimulus": "F182",
+"user_result": "F184"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F189",
+"test": "ReadingOneDeliveryByItsIdSaysWhichPortfolioItBelongsTo",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryKnowsItsPortfolioByIdTest.cs"
+},
+"expected": "F187",
+"stimulus": "F186",
+"user_result": "F188"
+}
+]
+},
 "counters": {
 "D": 5,
-"F": 163,
+"E": 5,
+"F": 189,
 "K": 5,
 "L": 4,
 "P": 5,
@@ -3403,6 +3467,50 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F165",
+"promises": [
+"P1"
+],
+"text": "F164"
+},
+{
+"id": "E2",
+"lacuna": "F167",
+"promises": [
+"P2"
+],
+"text": "F166"
+},
+{
+"id": "E3",
+"lacuna": "F169",
+"promises": [
+"P3"
+],
+"text": "F168"
+},
+{
+"id": "E4",
+"lacuna": "F171",
+"promises": [
+"P4"
+],
+"text": "F170"
+},
+{
+"id": "E5",
+"lacuna": "F173",
+"promises": [
+"P5"
+],
+"text": "F172"
+}
+]
+},
 "facts": {
 "F1": "Story 6785 (S08-F4): a Delivery refers to its Features, and to its Portfolio, by id. Promises asks Work Items for the Features it needs instead of holding and loading them. Behaviour-free.",
 "F10": "The references to Team and Portfolio left for Epic 6455",
@@ -3476,8 +3584,34 @@
 "F161": "A Delivery read as empty and saved as empty",
 "F162": "Every new read must include the links",
 "F163": "No entity of Promises navigates into Work Items; the list of cross-context navigations loses Delivery.Features; the table DeliveryFeature keeps its one owner and its schema",
+"F164": "Showing Deliveries gives the same likelihood, dates, sizes, work left, Feature order and set of Teams lacking a forecast, in the Deliveries view, its metrics history and what is published to the source: named scenarios show each number, the order and the lacking Teams unchanged.",
+"F165": "Wire status codes, stored data read back and any comparison with the code before the change are not seen; only named scenario lines are.",
+"F166": "Putting Features into a Delivery by hand, by rule, from its source and at a refresh gives the same Features and the same refusals; a Feature that left the Portfolio stays in the Delivery: named scenarios show the resulting Feature set and each refusal for each of the four ways.",
+"F167": "Refusal status codes and messages on the wire and stored links are not seen; only named scenario lines are.",
+"F168": "An archived Delivery never changes its Features or numbers, also when a refresh is under way while it is archived, and earlier recorded days never change: named scenarios show the archived Features and numbers unchanged after a refresh and the earlier days unchanged.",
+"F169": "A true race between archive and refresh and stored history read back are not seen; only named scenario lines are.",
 "F17": "Owners. Delivery (Models): which Feature ids it holds, the refusals, the concurrency token. DeliveryMetrics (Promises Domain, pure domain service because the sum spans the Delivery, its Features and their forecasts): the numbers. DeliveryContents (Promises Application): one Delivery with its Features and their forecasts; it sits in Application because the API may not reach Promises Domain. DeliveryContentsReader (Promises Application): asks each port once for all Deliveries of a call. IFeatureWorkReader (Work Items Contracts; adapter in its Adapters/Persistence): the Features with given ids and their work, untracked, ascending id, an unknown id left out. IItemForecastReader: unchanged.",
+"F170": "Deleting a Feature, a Delivery or a Portfolio removes and leaves the same things, and no stored table changes: named scenarios show what each delete removes and what it leaves, and the model-unchanged probe shows no table change.",
+"F171": "Stored rows read back and comparison with the code before the change are not seen; the model-unchanged probe sees schema only, not data.",
+"F172": "Showing Deliveries takes the same number of database reads however many Deliveries and Features there are: named scenarios show the read count with few and with many Deliveries and Features is equal.",
+"F173": "Read counts on the real database and real load times are not seen; only the scenario's counted reads are.",
+"F174": "Read the database model EF builds and the members of a Delivery",
+"F175": "Nothing on a Delivery leads to a Portfolio; today its Portfolio member does",
+"F176": "Nothing changes on screen; a Delivery is tied to its Portfolio by id alone",
+"F177": "The Delivery reached its Portfolio through a list or another entity; the rule on navigations between contexts catches that",
+"F178": "On SQLite, store a Portfolio with two Deliveries and another with one, and delete the first Portfolio",
+"F179": "Only the other Portfolio's Delivery is left",
 "F18": "Features reach the numbers by id, never as the Features of the Portfolio: a Feature that left the Portfolio still counts.",
+"F180": "Deleting a Portfolio removes its Deliveries and touches no other Portfolio's",
+"F181": "The cascade were lost on PostgreSQL only; the check that the model needs no migration covers both databases",
+"F182": "Read the Deliveries of one of two Portfolios",
+"F183": "Exactly that Portfolio's Deliveries, each with its Portfolio id",
+"F184": "A Portfolio shows its own Deliveries and no others",
+"F185": "The Deliveries came back in another order, which is not promised here",
+"F186": "Read one Delivery by its id",
+"F187": "That Delivery, with the id of the Portfolio it was stored with",
+"F188": "A Delivery opens under the Portfolio it belongs to",
+"F189": "Its Features were missing; that belongs to the slices about Features",
 "F19": "Mapping: DeliveryFeature { DeliveryId, FeatureId } is a plain mapped entity in Models owned by the Delivery through a private list, with no property pointing at Feature; FeatureId keeps the column FeaturesId. Rejected: owned collection (loads and deletes with the Delivery), private navigation (the ratchet sees it), a column of ids (migration, loses the cascade).",
 "F2": "A Delivery can be loaded, locked and saved on its own, and nothing changes for the user",
 "F20": "No model for the id list, the numbers and the reads: each is a pure or stateless function with no protocol, retry or crash window. No model for the archive/refresh race: the protocol is the existing concurrency token, which this Story does not change; the pins and the race tests check it on a real database. No formal result is claimed. A property test of replace/sync/archive sequences is the choice of the S4 oracle author. Liveness: not applicable, nothing here must eventually happen.",
