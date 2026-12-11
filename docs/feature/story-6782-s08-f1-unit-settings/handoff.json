@@ -3,7 +3,8 @@
 "B": 3,
 "C": 3,
 "D": 9,
-"F": 243,
+"E": 5,
+"F": 253,
 "K": 5,
 "L": 12,
 "N": 1,
@@ -1866,6 +1867,50 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F245",
+"promises": [
+"P1"
+],
+"text": "F244"
+},
+{
+"id": "E2",
+"lacuna": "F247",
+"promises": [
+"P2"
+],
+"text": "F246"
+},
+{
+"id": "E3",
+"lacuna": "F249",
+"promises": [
+"P3"
+],
+"text": "F248"
+},
+{
+"id": "E4",
+"lacuna": "F251",
+"promises": [
+"P4"
+],
+"text": "F250"
+},
+{
+"id": "E5",
+"lacuna": "F253",
+"promises": [
+"P4"
+],
+"text": "F252"
+}
+]
+},
 "facts": {
 "F1": "Story 6782 (S08-F1): the staleness thresholds, the state mappings and the cycle-time definitions of a Team or Portfolio refuse a bad value themselves, when they are built, instead of in helper classes of the API. Behaviour-free.",
 "F10": "Rule sets and the throughput window: left as they are here; whether they leave the Story for good is an open question to the maintainer",
@@ -2028,7 +2073,17 @@
 "F241": "Stored, settable list, reflection, EF load, free license path that keeps the stored list",
 "F242": "CycleTimeDefinitions",
 "F243": "CycleTimeDefinitions has a catalogue row owned by OrganisationSetup; the baseline list is compared both ways",
+"F244": "A Team or Portfolio save or create with a staleness threshold below 0 days or above 365 days is refused with the staleness refusal text. A threshold of 0 days and a threshold of 365 days are accepted.",
+"F245": "Not observed: the HTTP status code on the wire, the stored row read back after an accepted save, and any before-change comparison. That no code path can build an out-of-range threshold except from a stored row is architectural, referred to candidate review, not judged here. Probe output shows refusal text only for the boundary values the named tests exercise.",
+"F246": "A Team or Portfolio save or create whose state mappings the rules refuse is refused, and the refusal lists the same texts in the same fixed order each time the same bad mappings are sent. A valid set of state mappings is accepted.",
+"F247": "Not observed: the HTTP status code, the stored mapping row read back, and the list order before this change. Probe output shows the list only through named test scenarios, so an order defect in a rule combination no scenario names is not visible.",
+"F248": "On a Premium license, a Team save or create with cycle times the rules refuse is refused with the cycle-time refusal list. Without a Premium license the same cycle times are accepted and not checked. Portfolio is not claimed here.",
+"F249": "Not observed: the HTTP status code, the before-change comparison, and any Portfolio behaviour. The license state is set by the test fixture, not by a public purchase path, so a live-license probe is not shown here.",
 "F25": "No new input bound: the DTO lists (mappings, states, cycle times, wait states) have no length bound today and none is added. A Portfolio gets no refinement, throughput or cycle-time check; POST Teams/validate checks none of the three.",
+"F250": "When several settings of one save are wrong at once, the refusal shown is the first one in the rules fixed order, and that order does not change between saves of the same input.",
+"F251": "Not observed: the HTTP status code, the full order of rules beyond the scenarios named in probe output, and any before-change comparison. The promise does not name the order itself, so this row does not define it.",
+"F252": "A stored Team or Portfolio whose setting breaks a rule still loads, is still listed, and still charts. Saving it keeps the forgiveness it had before this change: a save that was accepted without the rule being checked stays accepted, and a save that was refused stays refused.",
+"F253": "Not observed: the stored row read back, the HTTP status code, and any before-change comparison. The promise does not say exactly which bad values are forgiven on save, so this row does not define that boundary; it is a question for the maintainer and design, not a probe result.",
 "F26": "Slice order S1, S2, S3 as in the product graph: S1 brings the exception pair, the filter and the built-values carrier; S2 and S3 extend them. Not run beside Story 6783: both edit TeamSettingsChecks.cs.",
 "F27": "Test substrate: NUnit 4.6 on Lighthouse.Backend.Tests, in-process controller and filter calls, no host, no container, finite boundary rows. The oracle author reads .claude/skills/test-writing/SKILL.md and references/backend.md first.",
 "F28": "Pattern and registration site (Program.cs:299) for the new filter; not extended: it answers a different exception with a different body.",
