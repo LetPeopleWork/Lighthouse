@@ -431,6 +431,521 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>State mappings are built from a body that breaks every rule at once: a blank name, a mapping with no state, a repeated name, a state in two mappings, a mapping shadowing a listed state, a chain, mixed categories and a wait state naming a mapping.
+</code></pre>
+
+<pre><code>One refusal carries all eight texts, in the order name and duplicates, shadowing, chain, category, wait state; the refusal filter answers 400 with that whole list.
+</code></pre>
+
+<pre><code>The person saving sees every problem of the mappings at once, in the order the save always showed them.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs</p>
+
+<p>RefuseWithEveryTextInTheOrderOfTheSave_WhenEveryRuleIsBrokenAtOnce</p>
+
+<pre><code>A build that throws at the first error, or lists the later rules before the earlier ones, would still pass a check on one rule alone.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>State mappings are built from a body that repeats a mapping name and has a mapping shadowing a listed Doing state.
+</code></pre>
+
+<pre><code>The refusal carries the repeated-name text and then the shadowing text, answered as a 400 list of two.
+</code></pre>
+
+<pre><code>The person sees both problems, not only the first.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs</p>
+
+<p>RefuseWithTheRepeatedNameAndTheShadowingTogether_WhenTheBodyBreaksBoth</p>
+
+<pre><code>A build that stops after the first rule would show one line only.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The same shadowing mapping the stored Team already holds is sent back unchanged with the same lists.
+</code></pre>
+
+<pre><code>The mappings are taken with no refusal.
+</code></pre>
+
+<pre><code>A stored Team that already breaks a rule keeps saving.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs</p>
+
+<p>TakeTheMappings_WhenTheStoredUnitHoldsTheSameMappingThatBreaksTheRules</p>
+
+<pre><code>A build that ignores the stored unit would refuse every unrelated save of an old Team.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A mapping of the same name but other states than the stored one is sent, and it shadows a listed state.
+</code></pre>
+
+<pre><code>It is refused with the shadowing text.
+</code></pre>
+
+<pre><code>A mapping the person changed is judged again.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs</p>
+
+<p>RefuseTheMapping_WhenTheStoredUnitHoldsADifferentMappingOfTheSameName</p>
+
+<pre><code>A build that forgives by name alone would accept the changed mapping.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The shadowing mapping is sent when creating, with no stored unit.
+</code></pre>
+
+<pre><code>It is refused with the shadowing text.
+</code></pre>
+
+<pre><code>A new Team or Portfolio gets no forgiveness.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs</p>
+
+<p>RefuseTheMapping_WhenNoStoredUnitHoldsIt</p>
+
+<pre><code>A build that treats a missing stored unit as forgiving everything would accept it.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A stored Team holds one shadowing mapping; the save sends it back unchanged and adds a second shadowing mapping.
+</code></pre>
+
+<pre><code>Only the added mapping is refused; the unchanged one adds no text.
+</code></pre>
+
+<pre><code>Only what the person just added is judged.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs</p>
+
+<p>RefuseOnlyTheMappingThisSaveAdds_WhenTheStoredUnitHoldsAnotherBrokenOne</p>
+
+<pre><code>A build that forgives or refuses everything as a block would show both texts or none.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Stored mappings with a repeated name, a mapping with no state and a blank name are read from a row.
+</code></pre>
+
+<pre><code>They are read and handed to a unit untouched, with no refusal.
+</code></pre>
+
+<pre><code>A stored unit that breaks a rule still loads.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs</p>
+
+<p>KeepStoredMappingsThatBreakTheRules_WhenTheyAreReadFromARow</p>
+
+<pre><code>A read that refuses would make an old unit fail to load.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A stored Team or Portfolio holding a repeated-name shadowing mapping is read for its mappings and its Doing states.
+</code></pre>
+
+<pre><code>The mappings are handed on unchanged and the Doing states still chart.
+</code></pre>
+
+<pre><code>A stored Team or Portfolio that breaks a rule still loads and charts.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs</p>
+
+<p>LetAUnitHandItsStoredMappingsOnUnchanged_WhenTheyBreakTheRules</p>
+
+<pre><code>A read member that checks the rules would throw on load.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A valid mapping body is built for a Team and for a Portfolio and handed to it.
+</code></pre>
+
+<pre><code>The unit then holds exactly the mappings sent.
+</code></pre>
+
+<pre><code>A valid save stores what was sent.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs</p>
+
+<p>TakeCheckedMappingsIntoAUnit_WhenTheyAreBuiltFromAValidBody</p>
+
+<pre><code>A unit that drops or alters the mappings it takes would still pass the refusal rows.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The state mappings type is inspected for any other way to build or change it.
+</code></pre>
+
+<pre><code>None exists except the checked build and the lenient read of a stored row.
+</code></pre>
+
+<pre><code>No caller can skip the mapping rules.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs</p>
+
+<p>OfferNoWayToBuildStateMappings_ExceptByTakingOrByReadingARow</p>
+
+<pre><code>A public constructor or setter would let a caller skip every rule.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A Team is edited and a Team is created with a body that breaks every mapping rule.
+</code></pre>
+
+<pre><code>Each answers 400 with the whole list of eight texts in today&#x27;s order.
+</code></pre>
+
+<pre><code>The settings page shows every problem line.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs</p>
+
+<p>AnswerTheWholeListOfTexts_WhenATeamIsEditedOrCreatedWithSeveralBrokenMappings</p>
+
+<pre><code>An answer that carries one line would pass a check of the first text alone.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A Portfolio is edited and a Portfolio is created with a body that breaks every mapping rule.
+</code></pre>
+
+<pre><code>Each answers 400 with the whole list of eight texts in today&#x27;s order.
+</code></pre>
+
+<pre><code>The settings page shows every problem line.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs</p>
+
+<p>AnswerTheWholeListOfTexts_WhenAPortfolioIsEditedOrCreatedWithSeveralBrokenMappings</p>
+
+<pre><code>An answer that carries one line would pass a check of the first text alone.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A Team that is not stored is edited with broken mappings.
+</code></pre>
+
+<pre><code>The answer is 400 with the list of texts, not 404.
+</code></pre>
+
+<pre><code>The refusal is shown first, as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs</p>
+
+<p>AnswerTheListOfTextsAndNotNotFound_WhenATeamThatDoesNotExistIsEditedWithBrokenMappings</p>
+
+<pre><code>A build that looks the Team up first would answer 404.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A Portfolio that is not stored is edited with broken mappings.
+</code></pre>
+
+<pre><code>The answer is 400 with the list of texts, not 404.
+</code></pre>
+
+<pre><code>The refusal is shown first, as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs</p>
+
+<p>AnswerTheListOfTextsAndNotNotFound_WhenAPortfolioThatDoesNotExistIsEditedWithBrokenMappings</p>
+
+<pre><code>A build that looks the Portfolio up first would answer 404.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A Team that is not stored is edited with mappings that pass the rules.
+</code></pre>
+
+<pre><code>The answer is 404.
+</code></pre>
+
+<pre><code>An unknown Team is still reported as not found.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs</p>
+
+<p>AnswerNotFound_WhenATeamThatDoesNotExistIsEditedWithMappingsThatPass</p>
+
+<pre><code>A build that answers 400 for an unknown Team with good mappings would pass the refusal rows only.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A stored Team holds a shadowing mapping and an edit sends the same mapping back.
+</code></pre>
+
+<pre><code>The edit is not refused.
+</code></pre>
+
+<pre><code>A stored Team that breaks a rule keeps saving through the real edit.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs</p>
+
+<p>NotRefuseTheEdit_WhenTheStoredTeamHoldsTheBrokenMappingAndItComesBackUnchanged</p>
+
+<pre><code>A controller that does not hand the stored Team to the check would refuse it.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Each state mapping rule is broken alone: a blank name, a mapping with no state, a repeated name, a state in two mappings, shadowing, a chain, mixed categories, a wait state naming a mapping.
+</code></pre>
+
+<pre><code>Each is refused with its own text; the craft moves these cases onto the new value with the same lists.
+</code></pre>
+
+<pre><code>Every rule keeps its own wording.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/StateMappingValidatorTest.cs</p>
+
+<p>Validate_SourceStateInMultipleMappings_NamesTheStateAndEachMappingOnce</p>
+
+<pre><code>A rule dropped from the value would still pass until the four existing files are moved onto it.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A Team is edited with bad state mappings and an out-of-range staleness threshold at once.
+</code></pre>
+
+<pre><code>The mappings refusal is answered; the threshold is not reached.
+</code></pre>
+
+<pre><code>The first refusal is the same as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs</p>
+
+<p>AnswerTheEarlierRefusalOfTheEdit_WhenStateMappingsAndStalenessAreBothRefused</p>
+
+<pre><code>Throwing the staleness refusal first would fail it.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The catalogue of model types is compared with the compiled model types, both ways.
+</code></pre>
+
+<pre><code>State mappings has exactly one catalogue row owned by the organisation setup.
+</code></pre>
+
+<pre><code>The new rules sit in the model, in the catalogue.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs</p>
+
+<p>EveryModelsType_HasExactlyOneCatalogueRow_AndEveryRowNamesAModelsType</p>
+
+<pre><code>A catalogue row added with no type, or the type without a row, would fail it.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

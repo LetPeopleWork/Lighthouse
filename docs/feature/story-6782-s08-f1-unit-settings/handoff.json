@@ -170,6 +170,331 @@
 "stimulus": "F290",
 "user_result": "F292"
 }
+],
+"S2": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F176"
+],
+"still_passes_if": "F297",
+"test": "RefuseWithEveryTextInTheOrderOfTheSave_WhenEveryRuleIsBrokenAtOnce",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
+},
+"expected": "F295",
+"stimulus": "F294",
+"user_result": "F296"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F175"
+],
+"still_passes_if": "F301",
+"test": "RefuseWithTheRepeatedNameAndTheShadowingTogether_WhenTheBodyBreaksBoth",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
+},
+"expected": "F299",
+"stimulus": "F298",
+"user_result": "F300"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F179"
+],
+"still_passes_if": "F305",
+"test": "TakeTheMappings_WhenTheStoredUnitHoldsTheSameMappingThatBreaksTheRules",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
+},
+"expected": "F303",
+"stimulus": "F302",
+"user_result": "F304"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F180"
+],
+"still_passes_if": "F309",
+"test": "RefuseTheMapping_WhenTheStoredUnitHoldsADifferentMappingOfTheSameName",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
+},
+"expected": "F307",
+"stimulus": "F306",
+"user_result": "F308"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F181"
+],
+"still_passes_if": "F312",
+"test": "RefuseTheMapping_WhenNoStoredUnitHoldsIt",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
+},
+"expected": "F307",
+"stimulus": "F310",
+"user_result": "F311"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F180"
+],
+"still_passes_if": "F316",
+"test": "RefuseOnlyTheMappingThisSaveAdds_WhenTheStoredUnitHoldsAnotherBrokenOne",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
+},
+"expected": "F314",
+"stimulus": "F313",
+"user_result": "F315"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F184"
+],
+"still_passes_if": "F320",
+"test": "KeepStoredMappingsThatBreakTheRules_WhenTheyAreReadFromARow",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
+},
+"expected": "F318",
+"stimulus": "F317",
+"user_result": "F319"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F184"
+],
+"still_passes_if": "F324",
+"test": "LetAUnitHandItsStoredMappingsOnUnchanged_WhenTheyBreakTheRules",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
+},
+"expected": "F322",
+"stimulus": "F321",
+"user_result": "F323"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F176"
+],
+"still_passes_if": "F328",
+"test": "TakeCheckedMappingsIntoAUnit_WhenTheyAreBuiltFromAValidBody",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
+},
+"expected": "F326",
+"stimulus": "F325",
+"user_result": "F327"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F176"
+],
+"still_passes_if": "F332",
+"test": "OfferNoWayToBuildStateMappings_ExceptByTakingOrByReadingARow",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
+},
+"expected": "F330",
+"stimulus": "F329",
+"user_result": "F331"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F176"
+],
+"still_passes_if": "F336",
+"test": "AnswerTheWholeListOfTexts_WhenATeamIsEditedOrCreatedWithSeveralBrokenMappings",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
+},
+"expected": "F334",
+"stimulus": "F333",
+"user_result": "F335"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F176"
+],
+"still_passes_if": "F336",
+"test": "AnswerTheWholeListOfTexts_WhenAPortfolioIsEditedOrCreatedWithSeveralBrokenMappings",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
+},
+"expected": "F334",
+"stimulus": "F337",
+"user_result": "F335"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F187"
+],
+"still_passes_if": "F341",
+"test": "AnswerTheListOfTextsAndNotNotFound_WhenATeamThatDoesNotExistIsEditedWithBrokenMappings",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
+},
+"expected": "F339",
+"stimulus": "F338",
+"user_result": "F340"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F187"
+],
+"still_passes_if": "F343",
+"test": "AnswerTheListOfTextsAndNotNotFound_WhenAPortfolioThatDoesNotExistIsEditedWithBrokenMappings",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
+},
+"expected": "F339",
+"stimulus": "F342",
+"user_result": "F340"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F187"
+],
+"still_passes_if": "F347",
+"test": "AnswerNotFound_WhenATeamThatDoesNotExistIsEditedWithMappingsThatPass",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
+},
+"expected": "F345",
+"stimulus": "F344",
+"user_result": "F346"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F179"
+],
+"still_passes_if": "F351",
+"test": "NotRefuseTheEdit_WhenTheStoredTeamHoldsTheBrokenMappingAndItComesBackUnchanged",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
+},
+"expected": "F349",
+"stimulus": "F348",
+"user_result": "F350"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F174"
+],
+"still_passes_if": "F355",
+"test": "Validate_SourceStateInMultipleMappings_NamesTheStateAndEachMappingOnce",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/StateMappingValidatorTest.cs"
+},
+"expected": "F353",
+"stimulus": "F352",
+"user_result": "F354"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F122"
+],
+"still_passes_if": "F359",
+"test": "AnswerTheEarlierRefusalOfTheEdit_WhenStateMappingsAndStalenessAreBothRefused",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs"
+},
+"expected": "F357",
+"stimulus": "F356",
+"user_result": "F358"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F363",
+"test": "EveryModelsType_HasExactlyOneCatalogueRow_AndEveryRowNamesAModelsType",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs"
+},
+"expected": "F361",
+"stimulus": "F360",
+"user_result": "F362"
+}
 ]
 },
 "counters": {
@@ -177,7 +502,7 @@
 "C": 3,
 "D": 9,
 "E": 5,
-"F": 293,
+"F": 363,
 "K": 5,
 "L": 12,
 "N": 1,
@@ -2301,14 +2626,84 @@
 "F291": "Each new model type has exactly one catalogue row owned by OrganisationSetup and the baseline list matches both ways",
 "F292": "The model's ownership list stays complete",
 "F293": "A new type is left off the catalogue (this existing rule fails then)",
+"F294": "State mappings are built from a body that breaks every rule at once: a blank name, a mapping with no state, a repeated name, a state in two mappings, a mapping shadowing a listed state, a chain, mixed categories and a wait state naming a mapping.",
+"F295": "One refusal carries all eight texts, in the order name and duplicates, shadowing, chain, category, wait state; the refusal filter answers 400 with that whole list.",
+"F296": "The person saving sees every problem of the mappings at once, in the order the save always showed them.",
+"F297": "A build that throws at the first error, or lists the later rules before the earlier ones, would still pass a check on one rule alone.",
+"F298": "State mappings are built from a body that repeats a mapping name and has a mapping shadowing a listed Doing state.",
+"F299": "The refusal carries the repeated-name text and then the shadowing text, answered as a 400 list of two.",
 "F3": "Saving or creating a Team or Portfolio with a staleness threshold outside 0 to 365 days is refused with the same status and text as before, and the code offers no way to build such a threshold except when reading a stored row.",
 "F30": "Connection policy; stays in its place in the order.",
+"F300": "The person sees both problems, not only the first.",
+"F301": "A build that stops after the first rule would show one line only.",
+"F302": "The same shadowing mapping the stored Team already holds is sent back unchanged with the same lists.",
+"F303": "The mappings are taken with no refusal.",
+"F304": "A stored Team that already breaks a rule keeps saving.",
+"F305": "A build that ignores the stored unit would refuse every unrelated save of an old Team.",
+"F306": "A mapping of the same name but other states than the stored one is sent, and it shadows a listed state.",
+"F307": "It is refused with the shadowing text.",
+"F308": "A mapping the person changed is judged again.",
+"F309": "A build that forgives by name alone would accept the changed mapping.",
 "F31": "Asks the connection; not a fact about the value; unchanged.",
+"F310": "The shadowing mapping is sent when creating, with no stored unit.",
+"F311": "A new Team or Portfolio gets no forgiveness.",
+"F312": "A build that treats a missing stored unit as forgiving everything would accept it.",
+"F313": "A stored Team holds one shadowing mapping; the save sends it back unchanged and adds a second shadowing mapping.",
+"F314": "Only the added mapping is refused; the unchanged one adds no text.",
+"F315": "Only what the person just added is judged.",
+"F316": "A build that forgives or refuses everything as a block would show both texts or none.",
+"F317": "Stored mappings with a repeated name, a mapping with no state and a blank name are read from a row.",
+"F318": "They are read and handed to a unit untouched, with no refusal.",
+"F319": "A stored unit that breaks a rule still loads.",
 "F32": "Out of the Story; unchanged.",
+"F320": "A read that refuses would make an old unit fail to load.",
+"F321": "A stored Team or Portfolio holding a repeated-name shadowing mapping is read for its mappings and its Doing states.",
+"F322": "The mappings are handed on unchanged and the Doing states still chart.",
+"F323": "A stored Team or Portfolio that breaks a rule still loads and charts.",
+"F324": "A read member that checks the rules would throw on load.",
+"F325": "A valid mapping body is built for a Team and for a Portfolio and handed to it.",
+"F326": "The unit then holds exactly the mappings sent.",
+"F327": "A valid save stores what was sent.",
+"F328": "A unit that drops or alters the mappings it takes would still pass the refusal rows.",
+"F329": "The state mappings type is inspected for any other way to build or change it.",
 "F33": "Producer and consumer of the 400 body change in the same deployable and the same commit; the body is unchanged and each slice primary oracle observes it. No persisted data changes shape: reading the existing columns with Stored is observed by each slice.",
+"F330": "None exists except the checked build and the lenient read of a stored row.",
+"F331": "No caller can skip the mapping rules.",
+"F332": "A public constructor or setter would let a caller skip every rule.",
+"F333": "A Team is edited and a Team is created with a body that breaks every mapping rule.",
+"F334": "Each answers 400 with the whole list of eight texts in today's order.",
+"F335": "The settings page shows every problem line.",
+"F336": "An answer that carries one line would pass a check of the first text alone.",
+"F337": "A Portfolio is edited and a Portfolio is created with a body that breaks every mapping rule.",
+"F338": "A Team that is not stored is edited with broken mappings.",
+"F339": "The answer is 400 with the list of texts, not 404.",
 "F34": "Create and edit actions of the four controllers (TeamsController.CreateTeam, TeamController.UpdateTeam, PortfoliosController.CreatePortfolio, PortfolioController.UpdatePortfolio), plus InvalidValueExceptionFilter.OnException for the wire answer",
+"F340": "The refusal is shown first, as before.",
+"F341": "A build that looks the Team up first would answer 404.",
+"F342": "A Portfolio that is not stored is edited with broken mappings.",
+"F343": "A build that looks the Portfolio up first would answer 404.",
+"F344": "A Team that is not stored is edited with mappings that pass the rules.",
+"F345": "The answer is 404.",
+"F346": "An unknown Team is still reported as not found.",
+"F347": "A build that answers 400 for an unknown Team with good mappings would pass the refusal rows only.",
+"F348": "A stored Team holds a shadowing mapping and an edit sends the same mapping back.",
+"F349": "The edit is not refused.",
 "F35": "IUnitReader (stored unit), license service, OwnerSettingRefusals, RuleSetValidation: unchanged",
+"F350": "A stored Team that breaks a rule keeps saving through the real edit.",
+"F351": "A controller that does not hand the stored Team to the check would refuse it.",
+"F352": "Each state mapping rule is broken alone: a blank name, a mapping with no state, a repeated name, a state in two mappings, shadowing, a chain, mixed categories, a wait state naming a mapping.",
+"F353": "Each is refused with its own text; the craft moves these cases onto the new value with the same lists.",
+"F354": "Every rule keeps its own wording.",
+"F355": "A rule dropped from the value would still pass until the four existing files are moved onto it.",
+"F356": "A Team is edited with bad state mappings and an out-of-range staleness threshold at once.",
+"F357": "The mappings refusal is answered; the threshold is not reached.",
+"F358": "The first refusal is the same as before.",
+"F359": "Throwing the staleness refusal first would fail it.",
 "F36": "API/Helpers sequencer -> Models value objects and exceptions; API/Filters filter -> Models exceptions; Models depends on nothing in API. The unit and StalenessPolicy depend on the value objects only.",
+"F360": "The catalogue of model types is compared with the compiled model types, both ways.",
+"F361": "State mappings has exactly one catalogue row owned by the organisation setup.",
+"F362": "The new rules sit in the model, in the catalogue.",
+"F363": "A catalogue row added with no type, or the type without a row, would fail it.",
 "F37": "A staleness pair with both fields 0 to 365; mappings and cycle times the rules accept; any stored row, built with Stored",
 "F38": "A staleness pair outside 0 to 365, mappings the rules refuse, cycle times the rules refuse, built with Taking",
 "F39": "Writers of the unit settings beyond the four controllers and DemoDataFactory: grep found none (no import, restore or sync writer); the ints keep public setters for EF and DemoDataFactory",
