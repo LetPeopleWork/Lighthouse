@@ -2,6 +2,9 @@
 
 - **Status**: Accepted (2026-07-29, DESIGN wave for ADO #5587). Interaction mode = **guide**; every
   decision point below was answered by the maintainer in session and is recorded, not proposed.
+  Since Story #6785 (2026-12-11) the code lives in Promises: `DeliveryMetrics`, `DeliveryCompletionForecast` and
+  `ComonotonicCompletionDistribution` are in `Modules/Promises/Domain`, and the Delivery computes nothing itself.
+  The decision is unchanged.
 - **Date**: 2026-07-29
 - **Feature**: delivery-joint-likelihood (ADO User Story **#5587**, parent Epic **#5459**)
 - **Deciders**: Benjamin Huser-Berta (maintainer)

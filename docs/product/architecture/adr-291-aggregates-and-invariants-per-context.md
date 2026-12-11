@@ -214,7 +214,7 @@ No aggregate. The four snapshot tables (`BlockedCountSnapshot`, `PercentilesOver
 
 | Root | Consistency boundary | Today / target |
 |---|---|---|
-| Delivery | One Delivery: name, dates, selection (by hand or by rule set), source binding, forecast publishing | Today rich and tokened; holds Feature objects. **Target**: holds Feature ids only; a Promises domain service computes its metrics through the forecast read port S13 builds |
+| Delivery | One Delivery: name, dates, selection (by hand or by rule set), source binding, forecast publishing | Today rich and tokened; holds the ids of its Features and of its Portfolio. Promises works its numbers out outside it (`DeliveryMetrics`), from Features and forecasts it asks Work Items and Forecasting for (#6785) |
 | DeliveryNote, DeliveryClosureRecord, DeliveryMetricSnapshot | Separate records keyed by `DeliveryId` | Today (FK-only, `LighthouseAppContext.cs:612-655`); the closure record and metric snapshot are value records under the guardrail |
 
 Rules already in the Delivery: refuses writes when archived (`Delivery.cs:522-528`) and when source-bound (`535-541`);
@@ -234,8 +234,8 @@ Rules already in the Delivery: refuses writes when archived (`Delivery.cs:522-52
 
 | Reference today | Where | Target | Removed by |
 |---|---|---|---|
-| `Delivery.Features`, `TeamsWithoutForecast`, `CalculateMetrics` reading Feature forecasts | `Delivery.cs:556-681`; `LighthouseAppContext.cs:603-610` | Feature ids; metrics from a Promises domain service over the forecast read port | #6785 (after S13 #6395) |
-| `Delivery.Portfolio` | `Delivery.cs:56`; `LighthouseAppContext.cs:597-601` | Unit id (general rule 1) | #6785, which reworks the same Delivery code (maintainer, 2026-12-10) |
+| `Delivery.Features`, `TeamsWithoutForecast`, `CalculateMetrics` reading Feature forecasts | Gone. The Delivery holds link rows (`Models/DeliveryFeature.cs`) | Feature ids; metrics from a Promises domain service over the forecast read port | #6785, done |
+| `Delivery.Portfolio` | Gone | Unit id (general rule 1) | #6785, done |
 
 ### Signals
 

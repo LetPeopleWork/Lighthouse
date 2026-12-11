@@ -374,7 +374,7 @@ Every table has one owning context (ADR-292). The authority is the code: `Archit
 | | `RefreshLogs`, `DefaultSizeGuess` | own records |
 | Forecasting | `ForecastBase` (`WhenForecast`, `StartForecast`), `IndividualSimulationResult` | forecast of an item |
 | | `LeafCapacities`, `ForecastFingerprints` | one row per unit |
-| Promises | `Deliveries`, join `DeliveryFeature` | Delivery |
+| Promises | `Deliveries`, `DeliveryFeature` (which Features a Delivery holds, by id) | Delivery |
 | | `DeliveryClosureRecords`, `DeliveryNotes`, `DeliveryMetricSnapshots` | records by Delivery id |
 | Flow metrics | the four daily snapshot tables (blocked count, percentiles over time, process behaviour, within SLE) | append-only read models |
 | Access | `UserProfiles`, `UserPermissions`, `ApiKeys`, `ApiKeyPermissions`, `RbacGroupMappings`, `EveryoneSignedInSettings`, `EmbedSessionTokens` | the Access roots |
@@ -396,6 +396,8 @@ Two rules keep the ownership true, both read from the compiled code and the EF m
   its Features: readers ask Work Items (`FeaturesOfPortfolio`), which also holds the rules over them
   (`PortfolioFeatures`). A Feature's work holds only its Team's id; names come from `IUnitReader`. A Team and
   a Portfolio hold only their connection's id; whoever needs the connection reads it once through `IConnectionReader`.
+  A Delivery holds the ids of its Features and of its Portfolio: Promises reads the Features of all the Deliveries it
+  shows in one go, through the Work Items port `IFeatureWorkReader`, and works the numbers out itself.
 
 Neither rule sees raw SQL, or a method on another context's entity that changes that entity's own fields.
 
