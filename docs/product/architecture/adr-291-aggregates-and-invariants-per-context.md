@@ -120,11 +120,9 @@ UpgradeNoteDismissal) are single-row roots. No follow-up.
 
 The controller and `API/Helpers` checks for rows 8-14 go when their value objects land.
 
-**Create checks fewer rules than update (today).** Team create (`TeamsController.cs:103-133`) skips the staleness range,
-rule-set and cycle-time checks that Team update runs. Portfolio create (`PortfoliosController.cs:94-107`) skips the
-staleness range and the blocked rule-set check. API, CLI and MCP callers can therefore store settings that a later edit
-refuses (the UI shares the edit forms). Closing the gap is a behaviour change, so it is its own Story, #6781, and it
-runs before #6782 so that the value-object moves stay behaviour-free.
+**Create checks what update checks (since #6781).** Creating a Team or Portfolio runs the same checks as editing it, in the
+same order and with the same texts (`API/Helpers/TeamSettingsChecks.cs`, `PortfolioSettingsChecks.cs`). Before that, API,
+CLI and MCP callers could store settings that a later edit refused. The value-object moves of #6782 and #6783 build on it.
 
 **Cross-aggregate references, today → target**
 
