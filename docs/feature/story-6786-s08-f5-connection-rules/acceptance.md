@@ -277,6 +277,196 @@ A catalogue row for the new type with a false owner would pass this row but fail
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P3
+
+```text
+A system administrator deletes a connection that does not exist, while the units double would claim every connection is in use
+```
+
+```text
+Not found is answered; nobody is asked who uses the connection; nothing is removed or saved
+```
+
+```text
+Deleting an unknown connection still says not found, in the same order as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionInUseRefusalTest\.cs
+
+Answer\_not\_found\_without\_asking\_who\_uses\_it\_when\_the\_connection\_does\_not\_exist
+
+```text
+The in-use rule moves into the policy and is still asked after the existence check
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A system administrator deletes a connection a team or portfolio uses
+```
+
+```text
+A conflict whose body is exactly the in-use text is answered, and nothing is removed or saved
+```
+
+```text
+The settings screen and the clients show the same refusal text and the connection stays
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionInUseRefusalTest\.cs
+
+Refuse\_with\_the\_in\_use\_text\_and\_remove\_nothing\_when\_a\_team\_or\_portfolio\_uses\_the\_connection
+
+```text
+The refusal is produced by the controller rather than by the policy
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A system administrator deletes a connection no team or portfolio uses
+```
+
+```text
+Ok is answered, the connection is removed once and saved once
+```
+
+```text
+An unused connection is deleted
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionInUseRefusalTest\.cs
+
+Remove\_the\_connection\_once\_and\_save\_once\_when\_no\_team\_or\_portfolio\_uses\_it
+
+```text
+The delete asks a different reader than the one the policy owns
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The in-use policy is asked about a connection while units use it (team or portfolio, the reader answers one flag for both), and while none do
+```
+
+```text
+It returns the in-use text when units use it and nothing otherwise, reading usage exactly once
+```
+
+```text
+One named policy answers whether a connection in use may be deleted
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionInUseRefusalTest\.cs
+
+Give\_the\_in\_use\_text\_only\_when\_units\_use\_the\_connection
+
+```text
+A policy that ignores the units reader but is never wired into delete
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P2
+
+```text
+The parameter types of the delete controller constructor are listed
+```
+
+```text
+The policy is among them and the units reader is not
+```
+
+```text
+The delete rule has one owner that maintainers and CI can find by name
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionInUseRefusalTest\.cs
+
+Hold\_the\_policy\_and\_not\_the\_unit\_reader\_in\_the\_delete\_controller
+
+```text
+The policy exists and is injected but the controller also keeps its own unit reader and asks it
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The policy lives in Tracker integration Application and reaches set-up only through its Contracts, and the API calls it
+```
+
+```text
+The module boundary rules hold in both directions with the policy present
+```
+
+```text
+Maintainers and CI see the delete rule inside Tracker integration, with no new edge into another context
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TrackerIntegrationModuleBoundariesArchUnitTest\.cs
+
+TrackerIntegration\_ReachesNoOtherContext
+
+```text
+The policy reads set-up internals instead of its Contracts and the rule list is edited to match
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

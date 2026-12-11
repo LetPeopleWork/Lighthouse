@@ -160,6 +160,112 @@
 "stimulus": "F270",
 "user_result": "F272"
 }
+],
+"S2": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F208"
+],
+"still_passes_if": "F277",
+"test": "Answer_not_found_without_asking_who_uses_it_when_the_connection_does_not_exist",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionInUseRefusalTest.cs"
+},
+"expected": "F275",
+"stimulus": "F274",
+"user_result": "F276"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F209"
+],
+"still_passes_if": "F281",
+"test": "Refuse_with_the_in_use_text_and_remove_nothing_when_a_team_or_portfolio_uses_the_connection",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionInUseRefusalTest.cs"
+},
+"expected": "F279",
+"stimulus": "F278",
+"user_result": "F280"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F210"
+],
+"still_passes_if": "F285",
+"test": "Remove_the_connection_once_and_save_once_when_no_team_or_portfolio_uses_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionInUseRefusalTest.cs"
+},
+"expected": "F283",
+"stimulus": "F282",
+"user_result": "F284"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F204",
+"L5/F205",
+"L5/F206"
+],
+"still_passes_if": "F289",
+"test": "Give_the_in_use_text_only_when_units_use_the_connection",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionInUseRefusalTest.cs"
+},
+"expected": "F287",
+"stimulus": "F286",
+"user_result": "F288"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F293",
+"test": "Hold_the_policy_and_not_the_unit_reader_in_the_delete_controller",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionInUseRefusalTest.cs"
+},
+"expected": "F291",
+"stimulus": "F290",
+"user_result": "F292"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F297",
+"test": "TrackerIntegration_ReachesNoOtherContext",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F295",
+"stimulus": "F294",
+"user_result": "F296"
+}
 ]
 },
 "counters": {
@@ -167,7 +273,7 @@
 "C": 3,
 "D": 6,
 "E": 6,
-"F": 273,
+"F": 297,
 "K": 3,
 "L": 7,
 "P": 3,
@@ -1380,8 +1486,32 @@
 "F271": "Every Models type has exactly one catalogue row with its measured blockers, so the new collection type needs its row and no deleted type stays listed",
 "F272": "The build tells maintainers when the catalogue and the code drift",
 "F273": "A catalogue row for the new type with a false owner would pass this row but fail the blocker row of the same class",
+"F274": "A system administrator deletes a connection that does not exist, while the units double would claim every connection is in use",
+"F275": "Not found is answered; nobody is asked who uses the connection; nothing is removed or saved",
+"F276": "Deleting an unknown connection still says not found, in the same order as before",
+"F277": "The in-use rule moves into the policy and is still asked after the existence check",
+"F278": "A system administrator deletes a connection a team or portfolio uses",
+"F279": "A conflict whose body is exactly the in-use text is answered, and nothing is removed or saved",
 "F28": "The public List can be filled by EF, the DTO mapper or a new caller that never asks; the validate endpoint deliberately never asks; the delete race window is unchanged",
+"F280": "The settings screen and the clients show the same refusal text and the connection stays",
+"F281": "The refusal is produced by the controller rather than by the policy",
+"F282": "A system administrator deletes a connection no team or portfolio uses",
+"F283": "Ok is answered, the connection is removed once and saved once",
+"F284": "An unused connection is deleted",
+"F285": "The delete asks a different reader than the one the policy owns",
+"F286": "The in-use policy is asked about a connection while units use it (team or portfolio, the reader answers one flag for both), and while none do",
+"F287": "It returns the in-use text when units use it and nothing otherwise, reading usage exactly once",
+"F288": "One named policy answers whether a connection in use may be deleted",
+"F289": "A policy that ignores the units reader but is never wired into delete",
 "F29": "Any stored or submitted mapping list, including ones that break the rule, until a save asks",
+"F290": "The parameter types of the delete controller constructor are listed",
+"F291": "The policy is among them and the units reader is not",
+"F292": "The delete rule has one owner that maintainers and CI can find by name",
+"F293": "The policy exists and is injected but the controller also keeps its own unit reader and asks it",
+"F294": "The policy lives in Tracker integration Application and reaches set-up only through its Contracts, and the API calls it",
+"F295": "The module boundary rules hold in both directions with the policy present",
+"F296": "Maintainers and CI see the delete rule inside Tracker integration, with no new edge into another context",
+"F297": "The policy reads set-up internals instead of its Contracts and the rule list is edited to match",
 "F3": "The Lighthouse maintainer and the CI build find the rule that a write-back mapping is complete and unique on the connection itself: creating and updating a connection both ask it, and the old helper is gone.",
 "F30": "A refusal expressed as an HTTP type inside the Models or the policy",
 "F31": "Whether a unit stored between the in-use check and the delete is lost to the cascade (read, not run)",

@@ -399,6 +399,172 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A system administrator deletes a connection that does not exist, while the units double would claim every connection is in use
+</code></pre>
+
+<pre><code>Not found is answered; nobody is asked who uses the connection; nothing is removed or saved
+</code></pre>
+
+<pre><code>Deleting an unknown connection still says not found, in the same order as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionInUseRefusalTest.cs</p>
+
+<p>Answer_not_found_without_asking_who_uses_it_when_the_connection_does_not_exist</p>
+
+<pre><code>The in-use rule moves into the policy and is still asked after the existence check
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A system administrator deletes a connection a team or portfolio uses
+</code></pre>
+
+<pre><code>A conflict whose body is exactly the in-use text is answered, and nothing is removed or saved
+</code></pre>
+
+<pre><code>The settings screen and the clients show the same refusal text and the connection stays
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionInUseRefusalTest.cs</p>
+
+<p>Refuse_with_the_in_use_text_and_remove_nothing_when_a_team_or_portfolio_uses_the_connection</p>
+
+<pre><code>The refusal is produced by the controller rather than by the policy
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A system administrator deletes a connection no team or portfolio uses
+</code></pre>
+
+<pre><code>Ok is answered, the connection is removed once and saved once
+</code></pre>
+
+<pre><code>An unused connection is deleted
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionInUseRefusalTest.cs</p>
+
+<p>Remove_the_connection_once_and_save_once_when_no_team_or_portfolio_uses_it</p>
+
+<pre><code>The delete asks a different reader than the one the policy owns
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The in-use policy is asked about a connection while units use it (team or portfolio, the reader answers one flag for both), and while none do
+</code></pre>
+
+<pre><code>It returns the in-use text when units use it and nothing otherwise, reading usage exactly once
+</code></pre>
+
+<pre><code>One named policy answers whether a connection in use may be deleted
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionInUseRefusalTest.cs</p>
+
+<p>Give_the_in_use_text_only_when_units_use_the_connection</p>
+
+<pre><code>A policy that ignores the units reader but is never wired into delete
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The parameter types of the delete controller constructor are listed
+</code></pre>
+
+<pre><code>The policy is among them and the units reader is not
+</code></pre>
+
+<pre><code>The delete rule has one owner that maintainers and CI can find by name
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionInUseRefusalTest.cs</p>
+
+<p>Hold_the_policy_and_not_the_unit_reader_in_the_delete_controller</p>
+
+<pre><code>The policy exists and is injected but the controller also keeps its own unit reader and asks it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The policy lives in Tracker integration Application and reaches set-up only through its Contracts, and the API calls it
+</code></pre>
+
+<pre><code>The module boundary rules hold in both directions with the policy present
+</code></pre>
+
+<pre><code>Maintainers and CI see the delete rule inside Tracker integration, with no new edge into another context
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs</p>
+
+<p>TrackerIntegration_ReachesNoOtherContext</p>
+
+<pre><code>The policy reads set-up internals instead of its Contracts and the rule list is edited to match
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
