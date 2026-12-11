@@ -273,7 +273,7 @@
 "C": 3,
 "D": 6,
 "E": 6,
-"F": 304,
+"F": 305,
 "K": 3,
 "L": 7,
 "P": 3,
@@ -1240,6 +1240,32 @@
 }
 }
 },
+"examination": {
+"E1": {
+"reason": "F305",
+"verdict": "not_examined"
+},
+"E2": {
+"reason": "F305",
+"verdict": "not_examined"
+},
+"E3": {
+"reason": "F305",
+"verdict": "not_examined"
+},
+"E4": {
+"reason": "F305",
+"verdict": "not_examined"
+},
+"E5": {
+"reason": "F305",
+"verdict": "not_examined"
+},
+"E6": {
+"reason": "F305",
+"verdict": "not_examined"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -1509,6 +1535,7 @@
 "F302": "Duplicate rule rows: two mappings on the same field and scope are refused once; same field in another scope, or another field in the same scope, are not refused; two mappings on the same new field in one scope are refused once; two separate new fields, even with one reference, are not refused (identity of the field object decides)",
 "F303": "two mappings on the same new field, same scope",
 "F304": "two separate new fields, same reference, same scope",
+"F305": "No public stimulus or response captured by the examiner: only producer NUnit test-name outcomes were available via backend-tests and architecture-rules probes (O1-O3), which are producer verification and not examiner observation. Public read surface empty (O4). Evidence-capture owner: the examination operator, who must declare a public console script or route for the candidate that the examiner can probe; then the examiner re-examines this row.",
 "F31": "Whether a unit stored between the in-use check and the delete is lost to the cascade (read, not run)",
 "F32": "both rules, all layers",
 "F33": "Not applicable: each rule is one synchronous total computation inside one request; no progress, retry or fairness claim exists to check.",

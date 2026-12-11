@@ -601,4 +601,50 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+not_examined
+
+```text
+No public stimulus or response captured by the examiner: only producer NUnit test-name outcomes were available via backend-tests and architecture-rules probes (O1-O3), which are producer verification and not examiner observation. Public read surface empty (O4). Evidence-capture owner: the examination operator, who must declare a public console script or route for the candidate that the examiner can probe; then the examiner re-examines this row.
+```
+
+### E2
+
+not_examined
+
+```text
+No public stimulus or response captured by the examiner: only producer NUnit test-name outcomes were available via backend-tests and architecture-rules probes (O1-O3), which are producer verification and not examiner observation. Public read surface empty (O4). Evidence-capture owner: the examination operator, who must declare a public console script or route for the candidate that the examiner can probe; then the examiner re-examines this row.
+```
+
+### E3
+
+not_examined
+
+```text
+No public stimulus or response captured by the examiner: only producer NUnit test-name outcomes were available via backend-tests and architecture-rules probes (O1-O3), which are producer verification and not examiner observation. Public read surface empty (O4). Evidence-capture owner: the examination operator, who must declare a public console script or route for the candidate that the examiner can probe; then the examiner re-examines this row.
+```
+
+### E4
+
+not_examined
+
+```text
+No public stimulus or response captured by the examiner: only producer NUnit test-name outcomes were available via backend-tests and architecture-rules probes (O1-O3), which are producer verification and not examiner observation. Public read surface empty (O4). Evidence-capture owner: the examination operator, who must declare a public console script or route for the candidate that the examiner can probe; then the examiner re-examines this row.
+```
+
+### E5
+
+not_examined
+
+```text
+No public stimulus or response captured by the examiner: only producer NUnit test-name outcomes were available via backend-tests and architecture-rules probes (O1-O3), which are producer verification and not examiner observation. Public read surface empty (O4). Evidence-capture owner: the examination operator, who must declare a public console script or route for the candidate that the examiner can probe; then the examiner re-examines this row.
+```
+
+### E6
+
+not_examined
+
+```text
+No public stimulus or response captured by the examiner: only producer NUnit test-name outcomes were available via backend-tests and architecture-rules probes (O1-O3), which are producer verification and not examiner observation. Public read surface empty (O4). Evidence-capture owner: the examination operator, who must declare a public console script or route for the candidate that the examiner can probe; then the examiner re-examines this row.
+```
