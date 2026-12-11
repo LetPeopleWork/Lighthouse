@@ -70,9 +70,9 @@ namespace Lighthouse.Backend.Tests.Models
             var clock = new FakeLighthouseClock(LateEveningInZurich, Zurich);
             var delivery = new Delivery("Zone boundary", TestToday.AFutureDate, 1);
             var team = ContributingTeam();
-            var feature = new Feature(team, 10);
+            var feature = new Feature(team, 10) { Id = 1 };
             ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(ForecastFrom(team, new Dictionary<int, int> { { 10, 100 } }));
-            delivery.ReplaceFeatures([feature]);
+            delivery.Hold([feature]);
 
             var metrics = ContentsOfADelivery.Of(delivery).Metrics(clock.Today, [], 85);
 

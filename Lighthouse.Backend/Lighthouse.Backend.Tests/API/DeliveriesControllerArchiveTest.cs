@@ -2,6 +2,7 @@ using Lighthouse.Backend.Tests.TestDoubles;
 using System.Security.Claims;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
+using Lighthouse.Backend.API.DTO.Archived;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Models.Forecast;
@@ -275,6 +276,28 @@ namespace Lighthouse.Backend.Tests.API
             deliveryRepositoryMock.Verify(x => x.ApplyConcurrencyTokenForEdit(delivery, clientToken), Times.Once);
         }
 
+        [Test]
+        public async Task GetByPortfolio_ArchivedDelivery_IsListedAmongTheArchivedAndNotAmongTheActive()
+        {
+            var delivery = GivenArchivedDelivery();
+            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(PortfolioId)).Returns([delivery]);
+            deliveryRepositoryMock.Setup(x => x.GetClosureRecordsByDelivery(It.IsAny<IEnumerable<int>>()))
+                .Returns(new Dictionary<int, DeliveryClosureRecord> { [DeliveryId] = new() { DeliveryId = DeliveryId, ArchivedOn = TestToday.AmbientAsUtcMidnight } });
+            deliveryMetricSnapshotRepositoryMock.Setup(x => x.GetSnapshotCountsByDelivery(It.IsAny<IEnumerable<int>>())).Returns(new Dictionary<int, int>());
+
+            var result = await CreateSubject().GetByPortfolio(PortfolioId);
+            var listed = (PortfolioDeliveriesDto)((OkObjectResult)result).Value!;
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(listed.Active, Is.Empty);
+                Assert.That(listed.Archived, Has.Count.EqualTo(1));
+                Assert.That(listed.Archived[0].Id, Is.EqualTo(DeliveryId));
+                Assert.That(listed.Archived[0].Name, Is.EqualTo("Q1 Release"));
+                Assert.That(listed.Archived[0].ArchivedOn, Is.EqualTo(TestToday.AmbientAsUtcMidnight));
+            }
+        }
+
         private void GivenNoWriteAccess()
         {
             rbacAdministrationServiceMock
@@ -323,7 +346,7 @@ namespace Lighthouse.Backend.Tests.API
             feature.FeatureWork.Add(new FeatureWork { TeamId = team.Id, TotalWorkItems = 10, RemainingWorkItems = 4 });
 
             var delivery = new Delivery("Q1 Release", TestToday.AFutureDate, PortfolioId) { Id = DeliveryId };
-            delivery.ReplaceFeatures([feature]);
+            delivery.Hold([feature]);
             return delivery;
         }
 

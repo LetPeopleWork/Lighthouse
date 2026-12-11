@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Tests.Models
@@ -29,20 +30,20 @@ namespace Lighthouse.Backend.Tests.Models
 
         private static readonly string[] TheSameNumberOfDifferentFeatures = ["Checkout", "Payments"];
 
-        private static readonly string[] EveryFeatureInThisFixture = ["Checkout", "Search", "Payments"];
+        private static readonly NamedFeatures Features = new("Checkout", "Search", "Payments");
 
         [Test]
         public void A_Delivery_following_a_Release_takes_the_name_date_and_Features_the_Release_now_has()
         {
             var delivery = ADeliveryFollowingARelease();
 
-            delivery.SyncFromSource(TheNameTheReleaseNowHas, TheDateTheReleaseNowHas, FeaturesNamed(TheFeaturesTheReleaseNowNames), HeardFromTheReleaseAt);
+            delivery.SyncFromSource(TheNameTheReleaseNowHas, TheDateTheReleaseNowHas, Features.Named(TheFeaturesTheReleaseNowNames), HeardFromTheReleaseAt);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(delivery.Name, Is.EqualTo(TheNameTheReleaseNowHas));
                 Assert.That(delivery.Date, Is.EqualTo(TheDateTheReleaseNowHas));
-                Assert.That(delivery.Features.Select(feature => feature.Name), Is.EqualTo(TheFeaturesTheReleaseNowNames));
+                Assert.That(Features.HeldBy(delivery), Is.EqualTo(TheFeaturesTheReleaseNowNames));
             }
         }
 
@@ -58,7 +59,7 @@ namespace Lighthouse.Backend.Tests.Models
             var delivery = ADeliveryFollowingARelease();
             var aDateThatHasBeenAndGone = TestToday.AmbientAsUtcMidnight.AddDays(-3);
 
-            delivery.SyncFromSource(ReleaseName, aDateThatHasBeenAndGone, FeaturesNamed(FeaturesTheReleaseNames), HeardFromTheReleaseAt);
+            delivery.SyncFromSource(ReleaseName, aDateThatHasBeenAndGone, Features.Named(FeaturesTheReleaseNames), HeardFromTheReleaseAt);
 
             Assert.That(delivery.Date, Is.EqualTo(aDateThatHasBeenAndGone));
         }
@@ -69,7 +70,7 @@ namespace Lighthouse.Backend.Tests.Models
             var delivery = ADeliveryFollowingARelease();
             var versionAnOpenEditorHolds = delivery.ConcurrencyToken;
 
-            delivery.SyncFromSource(ReleaseName, ReleaseDate, TheFeaturesItAlreadyHolds(delivery), HeardFromTheReleaseAt);
+            delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.Named(FeaturesTheReleaseNames), HeardFromTheReleaseAt);
 
             Assert.That(delivery.ConcurrencyToken, Is.EqualTo(versionAnOpenEditorHolds));
         }
@@ -86,7 +87,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var delivery = ADeliveryFollowingARelease();
 
-            delivery.SyncFromSource(ReleaseName, ReleaseDate, TheFeaturesItAlreadyHolds(delivery), HeardFromTheReleaseAt);
+            delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.Named(FeaturesTheReleaseNames), HeardFromTheReleaseAt);
 
             Assert.That(delivery.SourceLastSyncedOn, Is.EqualTo(HeardFromTheReleaseAt));
         }
@@ -106,19 +107,19 @@ namespace Lighthouse.Backend.Tests.Models
         private static IEnumerable<TestCaseData> EachThingTheReleaseCanMoveOnItsOwn()
         {
             yield return new TestCaseData((Action<Delivery>)(delivery =>
-                    delivery.SyncFromSource(TheNameTheReleaseNowHas, ReleaseDate, TheFeaturesItAlreadyHolds(delivery), HeardFromTheReleaseAt)))
+                    delivery.SyncFromSource(TheNameTheReleaseNowHas, ReleaseDate, Features.Named(FeaturesTheReleaseNames), HeardFromTheReleaseAt)))
                 .SetName("Only the name moved");
 
             yield return new TestCaseData((Action<Delivery>)(delivery =>
-                    delivery.SyncFromSource(ReleaseName, TheDateTheReleaseNowHas, TheFeaturesItAlreadyHolds(delivery), HeardFromTheReleaseAt)))
+                    delivery.SyncFromSource(ReleaseName, TheDateTheReleaseNowHas, Features.Named(FeaturesTheReleaseNames), HeardFromTheReleaseAt)))
                 .SetName("Only the date moved");
 
             yield return new TestCaseData((Action<Delivery>)(delivery =>
-                    delivery.SyncFromSource(ReleaseName, ReleaseDate, FeaturesNamed(TheFeaturesTheReleaseNowNames), HeardFromTheReleaseAt)))
+                    delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.Named(TheFeaturesTheReleaseNowNames), HeardFromTheReleaseAt)))
                 .SetName("Only the Features moved");
 
             yield return new TestCaseData((Action<Delivery>)(delivery =>
-                    delivery.SyncFromSource(ReleaseName, ReleaseDate, FeaturesNamed(TheSameNumberOfDifferentFeatures), HeardFromTheReleaseAt)))
+                    delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.Named(TheSameNumberOfDifferentFeatures), HeardFromTheReleaseAt)))
                 .SetName("The Features were swapped one for one");
         }
 
@@ -133,9 +134,9 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var delivery = ADeliveryFollowingARelease();
 
-            delivery.SyncFromSource(ReleaseName, ReleaseDate, FeaturesNamed(TheSameNumberOfDifferentFeatures), HeardFromTheReleaseAt);
+            delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.Named(TheSameNumberOfDifferentFeatures), HeardFromTheReleaseAt);
 
-            Assert.That(delivery.Features.Select(feature => feature.Name), Is.EqualTo(TheSameNumberOfDifferentFeatures));
+            Assert.That(Features.HeldBy(delivery), Is.EqualTo(TheSameNumberOfDifferentFeatures));
         }
 
         /// <summary>
@@ -152,13 +153,13 @@ namespace Lighthouse.Backend.Tests.Models
             var versionAnOpenEditorHolds = delivery.ConcurrencyToken;
 
             Assert.Throws<DeliveryArchivedException>(() =>
-                delivery.SyncFromSource(TheNameTheReleaseNowHas, TheDateTheReleaseNowHas, FeaturesNamed(TheFeaturesTheReleaseNowNames), HeardFromTheReleaseAt));
+                delivery.SyncFromSource(TheNameTheReleaseNowHas, TheDateTheReleaseNowHas, Features.Named(TheFeaturesTheReleaseNowNames), HeardFromTheReleaseAt));
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(delivery.Name, Is.EqualTo(ReleaseName));
                 Assert.That(delivery.Date, Is.EqualTo(ReleaseDate));
-                Assert.That(delivery.Features.Select(feature => feature.Name), Is.EqualTo(FeaturesTheReleaseNames));
+                Assert.That(Features.HeldBy(delivery), Is.EqualTo(FeaturesTheReleaseNames));
                 Assert.That(delivery.SourceLastSyncedOn, Is.Null);
                 Assert.That(delivery.ConcurrencyToken, Is.EqualTo(versionAnOpenEditorHolds));
             }
@@ -175,7 +176,7 @@ namespace Lighthouse.Backend.Tests.Models
             delivery.Id = TheDeliveryOnScreen;
 
             var refusal = Assert.Throws<DeliverySourceBoundException>(() =>
-                delivery.SyncFromSource(TheNameTheReleaseNowHas, TheDateTheReleaseNowHas, FeaturesNamed(TheFeaturesTheReleaseNowNames), HeardFromTheReleaseAt));
+                delivery.SyncFromSource(TheNameTheReleaseNowHas, TheDateTheReleaseNowHas, Features.Named(TheFeaturesTheReleaseNowNames), HeardFromTheReleaseAt));
 
             using (Assert.EnterMultipleScope())
             {
@@ -196,7 +197,7 @@ namespace Lighthouse.Backend.Tests.Models
             var delivery = ADeliveryFollowingARelease();
 
             Assert.Catch<ArgumentException>(() =>
-                delivery.SyncFromSource(nothingAtAll!, TheDateTheReleaseNowHas, FeaturesNamed(TheFeaturesTheReleaseNowNames), HeardFromTheReleaseAt));
+                delivery.SyncFromSource(nothingAtAll!, TheDateTheReleaseNowHas, Features.Named(TheFeaturesTheReleaseNowNames), HeardFromTheReleaseAt));
 
             using (Assert.EnterMultipleScope())
             {
@@ -213,30 +214,13 @@ namespace Lighthouse.Backend.Tests.Models
 
             delivery.SyncFromSource(ReleaseName, ReleaseDate, [], HeardFromTheReleaseAt);
 
-            Assert.That(delivery.Features, Is.Empty);
-        }
-
-        /// <summary>
-        /// A name always maps to the same id, because the Delivery tells one Feature set from another
-        /// by id. Numbering by position instead would give the swapped set the same ids as the one it
-        /// replaced, and the test for a one-for-one swap would be comparing a set with itself.
-        /// </summary>
-        private static List<Feature> FeaturesNamed(IEnumerable<string> names)
-        {
-            return names
-                .Select(name => new Feature { Id = Array.IndexOf(EveryFeatureInThisFixture, name) + 1, Name = name })
-                .ToList();
-        }
-
-        private static List<Feature> TheFeaturesItAlreadyHolds(Delivery delivery)
-        {
-            return [.. delivery.Features];
+            Assert.That(delivery.FeatureIds, Is.Empty);
         }
 
         private static Delivery ADeliveryChosenByHand()
         {
             var delivery = new Delivery(ReleaseName, ReleaseDate, 1);
-            delivery.ReplaceFeatures(FeaturesNamed(FeaturesTheReleaseNames));
+            delivery.ReplaceFeatures(Features.Named(FeaturesTheReleaseNames));
 
             return delivery;
         }

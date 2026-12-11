@@ -416,8 +416,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         {
             using var scope = factory.Services.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            var delivery = await context.Deliveries.Include(d => d.Features).SingleAsync(d => d.Id == deliveryId);
-            return delivery.Features.Count;
+            return await context.Set<DeliveryFeature>().CountAsync(link => link.DeliveryId == deliveryId);
         }
 
         private async Task<int> NoteCountOf(int deliveryId)

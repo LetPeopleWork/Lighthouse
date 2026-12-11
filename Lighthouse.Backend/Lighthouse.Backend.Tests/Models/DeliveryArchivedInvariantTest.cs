@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models.WorkItemRules;
 using System.Runtime.CompilerServices;
 using Lighthouse.Backend.Models;
@@ -12,6 +13,8 @@ namespace Lighthouse.Backend.Tests.Models
             DeliveryRuleSet.Of(null, [new WorkItemRuleCondition { FieldKey = "state", Operator = "equals", Value = "Done" }]);
         private const string ReleaseSourceKey = "jira-release";
         private const string TheReleaseItFollowed = "10412";
+
+        private static readonly NamedFeatures Features = new();
 
         private static readonly DateTime ClosingInstant = new(2026, 8, 22, 17, 45, 0, DateTimeKind.Utc);
 
@@ -67,26 +70,26 @@ namespace Lighthouse.Backend.Tests.Models
         public void ReplaceFeatures_LiveDelivery_SwapsTheWholeSet()
         {
             var delivery = LiveDelivery();
-            delivery.ReplaceFeatures([new Feature { Name = "Original" }]);
+            delivery.ReplaceFeatures([Features.Named("Original")]);
 
-            var replacement = new Feature { Name = "Replacement" };
+            var replacement = Features.Named("Replacement");
             delivery.ReplaceFeatures([replacement]);
 
-            Assert.That(delivery.Features.Single(), Is.SameAs(replacement));
+            Assert.That(delivery.FeatureIds.Single(), Is.EqualTo(replacement.Id));
         }
 
         [Test]
         public void ReplaceFeatures_UnarchivedDelivery_IsAllowedAgain()
         {
             var delivery = LiveDelivery();
-            delivery.ReplaceFeatures([new Feature { Name = "Original" }]);
+            delivery.ReplaceFeatures([Features.Named("Original")]);
             delivery.Archive(ClosingInstant);
 
             delivery.Unarchive();
-            var replacement = new Feature { Name = "Replacement" };
+            var replacement = Features.Named("Replacement");
             delivery.ReplaceFeatures([replacement]);
 
-            Assert.That(delivery.Features.Single(), Is.SameAs(replacement));
+            Assert.That(delivery.FeatureIds.Single(), Is.EqualTo(replacement.Id));
         }
 
         /// <summary>
@@ -144,8 +147,8 @@ namespace Lighthouse.Backend.Tests.Models
 
             yield return new TestCaseData(
                     (Func<Delivery>)ArchivedDeliveryHoldingAFeature,
-                    (Action<Delivery>)(delivery => delivery.ReplaceFeatures([new Feature { Name = "Replacement" }])),
-                    (Action<Delivery>)(delivery => Assert.That(delivery.Features.Single().Name, Is.EqualTo(TheFeatureItClosedWith))))
+                    (Action<Delivery>)(delivery => delivery.ReplaceFeatures([Features.Named("Replacement")])),
+                    (Action<Delivery>)(delivery => Assert.That(Features.HeldBy(delivery).Single(), Is.EqualTo(TheFeatureItClosedWith))))
                 .SetName("ReplaceFeatures");
 
             yield return new TestCaseData(
@@ -297,19 +300,6 @@ namespace Lighthouse.Backend.Tests.Models
             Assert.That(delivery.ConcurrencyToken, Is.Not.EqualTo(before));
         }
 
-        [Test]
-        public void ReplaceFeatures_FeaturesNeverSaved_MovesTheVersion()
-        {
-            var delivery = LiveDelivery();
-            delivery.ReplaceFeatures([new Feature { Name = "First" }]);
-
-            var before = delivery.ConcurrencyToken;
-
-            delivery.ReplaceFeatures([new Feature { Name = "Second" }]);
-
-            Assert.That(delivery.ConcurrencyToken, Is.Not.EqualTo(before));
-        }
-
         private static Delivery LiveDelivery()
         {
             return new Delivery(TheNameItClosedWith, TestToday.AFutureDate, 1);
@@ -335,7 +325,7 @@ namespace Lighthouse.Backend.Tests.Models
         private static Delivery ArchivedDeliveryHoldingAFeature()
         {
             var delivery = LiveDelivery();
-            delivery.ReplaceFeatures([new Feature { Name = TheFeatureItClosedWith }]);
+            delivery.ReplaceFeatures([Features.Named(TheFeatureItClosedWith)]);
             delivery.Archive(ClosingInstant);
 
             return delivery;

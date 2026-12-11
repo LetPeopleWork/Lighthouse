@@ -507,7 +507,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
         private static Delivery DeliveryOfAFeatureOfUnit(int unitId)
         {
             var delivery = new Delivery($"Release {unitId}", DateTime.UtcNow.AddDays(10), portfolioId: 1);
-            delivery.ReplaceFeatures([new Feature([(new Team { Id = unitId, Name = $"Team {unitId}" }, 1, 2)]) { Id = unitId, Name = $"Feature {unitId}", Order = "1" }]);
+            delivery.Hold([new Feature([(new Team { Id = unitId, Name = $"Team {unitId}" }, 1, 2)]) { Id = unitId, Name = $"Feature {unitId}", Order = "1" }]);
             return delivery;
         }
 

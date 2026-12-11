@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
         }
 
         [TestCase("FeaturePortfolio")]
-        [TestCase("DeliveryFeature")]
+        [TestCase("Lighthouse.Backend.Models.DeliveryFeature")]
         [TestCase("Lighthouse.Backend.Models.FeatureWork")]
         public void TheTablesTheCheckReads_IncludeTheJoinTablesAndTheTableWithoutASet(string key)
         {

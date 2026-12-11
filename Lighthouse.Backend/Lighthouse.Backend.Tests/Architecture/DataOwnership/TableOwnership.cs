@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
 
             // Promises
             TableOwnershipEntry.Of<Delivery>(Promises, "Delivery"),
-            TableOwnershipEntry.OfJoin("DeliveryFeature", Promises, "Delivery"),
+            TableOwnershipEntry.Of<DeliveryFeature>(Promises, "Delivery"),
             TableOwnershipEntry.Of<DeliveryClosureRecord>(Promises, "Delivery record (by delivery id)"),
             TableOwnershipEntry.Of<DeliveryNote>(Promises, "Delivery record (by delivery id)"),
             TableOwnershipEntry.Of<DeliveryMetricSnapshot>(Promises, "Delivery metric snapshot (append-only)"),

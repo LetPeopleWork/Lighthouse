@@ -131,7 +131,7 @@ namespace Lighthouse.Backend.Tests.API
             var team = new Team { Id = 1, Name = "Team" };
             forecast.TeamId = team.Id;
 
-            var feature = new Feature();
+            var feature = new Feature { Id = 1 };
             ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(forecast);
             feature.FeatureWork.Add(new FeatureWork { TeamId = team.Id, RemainingWorkItems = 12 });
 
@@ -141,7 +141,7 @@ namespace Lighthouse.Backend.Tests.API
                 Name = "Q1 Release",
                 Date = deliveryDate
             };
-            delivery.ReplaceFeatures([feature]);
+            delivery.Hold([feature]);
 
             deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
                 .Returns(Shown([delivery]));
@@ -534,7 +534,7 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Id = 1
             };
-            delivery.ReplaceFeatures([feature]);
+            delivery.Hold([feature]);
 
             deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
                 .Returns(Shown([delivery]));
@@ -693,7 +693,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(result, Is.TypeOf<OkResult>());
                 Assert.That(existingDelivery.Name, Is.EqualTo("Updated Delivery"));
                 Assert.That(existingDelivery.Date, Is.EqualTo(request.Date));
-                Assert.That(existingDelivery.Features, Has.Count.EqualTo(2));
+                Assert.That(existingDelivery.FeatureIds, Has.Count.EqualTo(2));
             }
             deliveryRepositoryMock.Verify(x => x.Save(), Times.Once);
         }
@@ -966,8 +966,8 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(result, Is.TypeOf<OkResult>());
                 Assert.That(savedDelivery, Is.Not.Null);
 
-                Assert.That(savedDelivery.Features, Has.Count.EqualTo(1));
-                Assert.That(savedDelivery.Features.Single().Id, Is.EqualTo(12));
+                Assert.That(savedDelivery.FeatureIds, Has.Count.EqualTo(1));
+                Assert.That(savedDelivery.FeatureIds.Single(), Is.EqualTo(12));
             }
         }
 
@@ -1014,7 +1014,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(result, Is.TypeOf<OkResult>());
                 Assert.That(savedDelivery, Is.Not.Null);
 
-                Assert.That(savedDelivery.Features, Has.Count.EqualTo(0));
+                Assert.That(savedDelivery.FeatureIds, Has.Count.EqualTo(0));
             }
         }
 
@@ -1054,7 +1054,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(savedDelivery, Is.Not.Null);
                 Assert.That(savedDelivery!.SelectionMode, Is.EqualTo(DeliverySelectionMode.Manual));
                 Assert.That(savedDelivery.RuleDefinitionJson, Is.Null);
-                Assert.That(savedDelivery.Features, Has.Count.EqualTo(1));
+                Assert.That(savedDelivery.FeatureIds, Has.Count.EqualTo(1));
             }
         }
 
@@ -1163,7 +1163,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(existingDelivery.SelectionMode, Is.EqualTo(DeliverySelectionMode.Manual));
                 Assert.That(existingDelivery.RuleDefinitionJson, Is.Null);
                 Assert.That(existingDelivery.RuleSchemaVersion, Is.Null);
-                Assert.That(existingDelivery.Features, Has.Count.EqualTo(1));
+                Assert.That(existingDelivery.FeatureIds, Has.Count.EqualTo(1));
             }
         }
 
@@ -1917,7 +1917,7 @@ namespace Lighthouse.Backend.Tests.API
                 delivery.SourceKey,
                 delivery.SourceReference,
                 delivery.RuleDefinitionJson != null,
-                delivery.Features.Count);
+                delivery.FeatureIds.Count);
         }
 
         private const string TheKeyOneLetterOut = "jira-relase";

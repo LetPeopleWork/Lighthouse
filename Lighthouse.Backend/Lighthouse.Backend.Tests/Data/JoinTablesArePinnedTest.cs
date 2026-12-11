@@ -47,7 +47,14 @@ namespace Lighthouse.Backend.Tests.StoredData
             ThenTheColumnGoesWithItsRowWhenTheRowIsDeleted(join, table, firstColumn, firstOwner);
             ThenTheColumnGoesWithItsRowWhenTheRowIsDeleted(join, table, secondColumn, secondOwner);
             ThenTheSecondKeyColumnIsIndexed(join, table, secondColumn);
-            ThenAManyToManyNavigationStillGoesThroughIt(join, table);
+        }
+
+        [Test]
+        public void AFeatureAndItsPortfoliosStillMeetThroughTheirJoinTable()
+        {
+            const string table = "FeaturePortfolio";
+
+            ThenAManyToManyNavigationStillGoesThroughIt(JoinEntity(table), table);
         }
 
         [TestCase("FeaturePortfolio", "FeaturesId", "PortfoliosId")]
@@ -108,9 +115,9 @@ namespace Lighthouse.Backend.Tests.StoredData
 
         private IEntityType JoinEntity(string table)
         {
-            var join = model.FindEntityType(table);
+            var join = model.GetEntityTypes().SingleOrDefault(entity => entity.GetTableName() == table);
             Assert.That(join, Is.Not.Null,
-                $"The model has no entity {table}. It is today's many-to-many table, and losing it drops or renames that table. Map the join as {table}.");
+                $"The model has no table {table}. It links two entities today, and losing it drops or renames that table. Map the link as {table}.");
             return join!;
         }
 

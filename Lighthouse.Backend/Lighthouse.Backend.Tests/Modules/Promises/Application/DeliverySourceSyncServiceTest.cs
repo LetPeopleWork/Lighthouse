@@ -108,7 +108,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             {
                 Assert.That(delivery.Name, Is.EqualTo(TheNameItHasNow));
                 Assert.That(delivery.Date, Is.EqualTo(TheDateItHasNow));
-                Assert.That(delivery.Features, Is.EqualTo(theWorkTheReleaseNowCarries));
+                Assert.That(delivery.FeatureIds, Is.EqualTo(theWorkTheReleaseNowCarries.Select(feature => feature.Id)));
             }
         }
 

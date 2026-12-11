@@ -16,7 +16,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.ApiKeyControllerHttpSmokeTests",
             "Lighthouse.Backend.Tests.API.Integration.ApiVersioningRoutingTests",
             "Lighthouse.Backend.Tests.API.Integration.ArchivedDeliveryReadStabilityIntegrationTest",
-            "Lighthouse.Backend.Tests.API.Integration.ArchivedDeliveryStaleAggregateRaceIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.ArchivedDeliveryWriteRefusalIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.BehaviourSettings.Slice01PremiumRefusalTest",
             "Lighthouse.Backend.Tests.API.Integration.BehaviourSettings.Slice02OneListOfSwitchesTest",

@@ -283,9 +283,10 @@ namespace Lighthouse.Backend.Tests.API.Integration
         {
             using var scope = factory.Services.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            var delivery = await context.Deliveries.Include(d => d.Features).SingleAsync(d => d.Id == deliveryId);
-
-            return [.. delivery.Features.Select(feature => feature.Name)];
+            return await context.Features
+                .Where(feature => context.Set<DeliveryFeature>().Any(link => link.DeliveryId == deliveryId && link.FeatureId == feature.Id))
+                .Select(feature => feature.Name)
+                .ToListAsync();
         }
 
         private async Task<List<string>> PortfolioFeatureNames()

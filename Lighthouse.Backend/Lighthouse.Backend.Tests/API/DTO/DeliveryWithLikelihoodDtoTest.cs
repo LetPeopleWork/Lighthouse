@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             teamsOfTheTest.Add(team);
             forecast.TeamId = team.Id;
 
-            var feature = new Feature();
+            var feature = new Feature { Id = 1 };
             ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(forecast);
             feature.FeatureWork.Add(new FeatureWork { TeamId = team.Id, RemainingWorkItems = 12 });
 
@@ -50,7 +50,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 Name = "Q1 Release",
                 Date = deliveryDate
             };
-            delivery.ReplaceFeatures([feature]);
+            delivery.Hold([feature]);
 
             // Act
             var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
@@ -72,7 +72,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             // Arrange
             var deliveryDate = TestToday.FrozenNow.UtcDateTime.AddDays(30);
 
-            var feature = new Feature();
+            var feature = new Feature { Id = 1 };
 
             var delivery = new Delivery
             {
@@ -80,7 +80,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 Name = "Q1 Release",
                 Date = deliveryDate
             };
-            delivery.ReplaceFeatures([feature]);
+            delivery.Hold([feature]);
 
             // Act
             var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
@@ -147,7 +147,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 Name = "Q1 Release",
                 Date = deliveryDate
             };
-            delivery.ReplaceFeatures([feature1, feature2]);
+            delivery.Hold([feature1, feature2]);
 
             // Act
             var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
@@ -215,7 +215,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 Name = "Q1 Release",
                 Date = deliveryDate
             };
-            delivery.ReplaceFeatures([feature1, feature2, feature3]);
+            delivery.Hold([feature1, feature2, feature3]);
 
             // Act
             var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
@@ -254,7 +254,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             governingFeature.FeatureWork.Add(new FeatureWork { RemainingWorkItems = 12 });
 
             var delivery = new Delivery { Id = 1, Name = "Q1 Release", Date = deliveryDate };
-            delivery.ReplaceFeatures([sufficientFeature, governingFeature]);
+            delivery.Hold([sufficientFeature, governingFeature]);
 
             var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
 

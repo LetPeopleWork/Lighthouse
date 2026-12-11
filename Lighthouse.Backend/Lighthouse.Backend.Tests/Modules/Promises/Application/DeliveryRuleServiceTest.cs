@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Services.Implementation;
@@ -10,6 +11,8 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
     [TestFixture]
     public class DeliveryRuleServiceTest
     {
+        private static readonly NamedFeatures Features = new();
+
         private readonly List<Feature> arrangedFeatures = [];
 
         private void Hold(Portfolio portfolio, Feature feature)
@@ -551,7 +554,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
 
             RecomputeReadingTheFeaturesOf(portfolio, new RecordableDeliveries([delivery]));
 
-            Assert.That(delivery.Features.Select(f => f.Name), Is.EquivalentTo(["OriginalFeature"]));
+            Assert.That(Features.HeldBy(delivery), Is.EquivalentTo(["OriginalFeature"]));
         }
 
         [Test]
@@ -579,7 +582,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
 
             RecomputeReadingTheFeaturesOf(portfolio, new RecordableDeliveries([delivery]));
 
-            Assert.That(delivery.Features.Select(f => f.Name), Is.EquivalentTo(["OriginalFeature"]));
+            Assert.That(Features.HeldBy(delivery), Is.EquivalentTo(["OriginalFeature"]));
         }
 
         private static Feature CreateFeature(
@@ -593,6 +596,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var feature = new Feature
             {
+                Id = Features.IdOf(name),
                 Name = name,
                 Type = type,
                 State = state,
@@ -659,8 +663,11 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
 
             RecomputeReadingTheFeaturesOf(portfolio, new RecordableDeliveries([delivery]));
 
-            Assert.That(delivery.Features, Has.Count.EqualTo(1));
-            Assert.That(delivery.Features[0].Name, Is.EqualTo("OriginalFeature"));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(delivery.FeatureIds, Has.Count.EqualTo(1));
+                Assert.That(Features.HeldBy(delivery)[0], Is.EqualTo("OriginalFeature"));
+            }
         }
 
         [Test]
@@ -679,7 +686,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
 
             RecomputeReadingTheFeaturesOf(portfolio, new RecordableDeliveries([delivery]));
 
-            Assert.That(delivery.Features.Select(f => f.Name), Is.EquivalentTo(["Epic1"]));
+            Assert.That(Features.HeldBy(delivery), Is.EquivalentTo(["Epic1"]));
         }
 
         [Test]
@@ -705,8 +712,11 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
 
             RecomputeReadingTheFeaturesOf(portfolio, new RecordableDeliveries([delivery]));
 
-            Assert.That(delivery.Features, Has.Count.EqualTo(2));
-            Assert.That(delivery.Features.Select(f => f.Name), Is.EquivalentTo(["Epic1", "Epic2"]));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(delivery.FeatureIds, Has.Count.EqualTo(2));
+                Assert.That(Features.HeldBy(delivery), Is.EquivalentTo(["Epic1", "Epic2"]));
+            }
         }
 
         [Test]
@@ -723,7 +733,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
 
             RecomputeReadingTheFeaturesOf(portfolio, new RecordableDeliveries([delivery]));
 
-            Assert.That(delivery.Features, Is.Empty);
+            Assert.That(delivery.FeatureIds, Is.Empty);
         }
 
         [Test]
@@ -748,8 +758,11 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
 
             RecomputeReadingTheFeaturesOf(portfolio, new RecordableDeliveries([delivery]));
 
-            Assert.That(delivery.Features, Has.Count.EqualTo(1));
-            Assert.That(delivery.Features[0].Name, Is.EqualTo("NewFeature"));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(delivery.FeatureIds, Has.Count.EqualTo(1));
+                Assert.That(Features.HeldBy(delivery)[0], Is.EqualTo("NewFeature"));
+            }
         }
 
         [Test]
@@ -787,10 +800,10 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(delivery1.Features, Has.Count.EqualTo(1));
-                Assert.That(delivery1.Features[0].Name, Is.EqualTo("Epic1"));
-                Assert.That(delivery2.Features, Has.Count.EqualTo(1));
-                Assert.That(delivery2.Features[0].Name, Is.EqualTo("Bug1"));
+                Assert.That(delivery1.FeatureIds, Has.Count.EqualTo(1));
+                Assert.That(Features.HeldBy(delivery1)[0], Is.EqualTo("Epic1"));
+                Assert.That(delivery2.FeatureIds, Has.Count.EqualTo(1));
+                Assert.That(Features.HeldBy(delivery2)[0], Is.EqualTo("Bug1"));
             }
         }
     }

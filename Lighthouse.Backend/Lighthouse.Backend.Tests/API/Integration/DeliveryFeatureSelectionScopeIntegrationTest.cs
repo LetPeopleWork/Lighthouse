@@ -425,8 +425,9 @@ namespace Lighthouse.Backend.Tests.API.Integration
         {
             using var scope = factory.Services.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            var delivery = await context.Deliveries.Include(d => d.Features).SingleAsync(d => d.Id == deliveryId);
-            return new DeliveryAsStored(delivery.Name, delivery.Date, [.. delivery.Features.Select(feature => feature.Id)]);
+            var delivery = await context.Deliveries.SingleAsync(d => d.Id == deliveryId);
+            var featureIds = await context.Set<DeliveryFeature>().Where(link => link.DeliveryId == deliveryId).Select(link => link.FeatureId).ToListAsync();
+            return new DeliveryAsStored(delivery.Name, delivery.Date, [.. featureIds]);
         }
     }
 }

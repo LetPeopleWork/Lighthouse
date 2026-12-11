@@ -151,6 +151,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Owned("Delivery", "Promises", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.InfraReached),
             CatalogueRow.Owned("DeliveryArchivedException", "Promises", Held, KernelBlocker.HeldBy),
             CatalogueRow.Owned("DeliveryClosureRecord", "Promises", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.InfraReached),
+            CatalogueRow.Owned("DeliveryFeature", "Promises", Entity, KernelBlocker.Entity, KernelBlocker.HeldBy, KernelBlocker.InfraReached),
             CatalogueRow.Owned("DeliveryFeatureMetric", "Promises", Held, KernelBlocker.HeldBy),
             CatalogueRow.Owned("DeliveryMetricSnapshot", "Promises", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.InfraReached),
             CatalogueRow.Owned("DeliveryMetricsProjection", "Promises", Reached, KernelBlocker.ReachedFromOutsideItsModule),

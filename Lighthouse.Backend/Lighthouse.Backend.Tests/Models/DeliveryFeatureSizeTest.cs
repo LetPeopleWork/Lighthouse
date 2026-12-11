@@ -63,6 +63,7 @@ namespace Lighthouse.Backend.Tests.Models
             var beta = new Team { Id = 2, Name = "Beta" };
             var shared = new Feature([(alpha, 2, 5), (beta, 3, 7)])
             {
+                Id = 1,
                 ReferenceId = "EPIC-9",
                 Name = "Shared",
             };
@@ -93,15 +94,17 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var delivery = new Delivery { Id = 1, Name = "Q3 Launch", Date = Clock.TodayAsUtcMidnight.AddDays(30) };
 
-            delivery.ReplaceFeatures(features);
+            delivery.Hold(features);
 
             return delivery;
         }
 
+        private static int lastFeatureId;
+
         private static Feature FeatureNamed(string referenceId, string name, int remaining, int total)
         {
             var team = new Team { Id = 1, Name = "Alpha" };
-            var feature = new Feature([(team, remaining, total)]);
+            var feature = new Feature([(team, remaining, total)]) { Id = Interlocked.Increment(ref lastFeatureId) };
             feature.ReferenceId = referenceId;
             feature.Name = name;
 

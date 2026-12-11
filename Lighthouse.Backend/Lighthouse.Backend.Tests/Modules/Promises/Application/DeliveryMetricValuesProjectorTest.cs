@@ -188,7 +188,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var sized = new Feature([(team, 4, 10)]) { Id = 11, ReferenceId = "FTR-11", Name = "Checkout", Order = "1" };
             var estimated = new Feature([(team, 3, 5)]) { Id = 12, ReferenceId = "FTR-12", Name = "Refunds", Order = "2", IsUsingDefaultFeatureSize = true };
             var delivery = new Delivery { Id = 3, Name = "Q1 Release", PortfolioId = PortfolioId, Date = clock.TodayAsUtcMidnight.AddDays(ForecastDays * 2) };
-            delivery.ReplaceFeatures([sized, estimated]);
+            delivery.Hold([sized, estimated]);
 
             var projected = subject.Project(ContentsOfADelivery.Of(delivery), clock.Today, NamesOfTheTeams.Of(teamsCreated));
 
@@ -210,7 +210,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             simulationResult.SimulationResults[40] = 100;
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast(simulationResult, DateTime.UtcNow) { TeamId = team.Id, HasSufficientData = true }]);
             var delivery = new Delivery { Id = 3, Name = "Q1 Release", PortfolioId = PortfolioId, Date = clock.TodayAsUtcMidnight.AddDays(1) };
-            delivery.ReplaceFeatures([feature]);
+            delivery.Hold([feature]);
 
             subject.BlackoutPeriodsFor(ContentsOfADelivery.OfEach(delivery), clock.Today);
 
@@ -227,7 +227,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var first = FeatureOfATeamWithALongTail(teamId: 7, referenceId: "FTR-11");
             var second = FeatureOfATeamWithALongTail(teamId: 8, referenceId: "FTR-12");
             var delivery = new Delivery { Id = 3, Name = "Q1 Release", PortfolioId = PortfolioId, Date = clock.TodayAsUtcMidnight.AddDays(1) };
-            delivery.ReplaceFeatures([first, second]);
+            delivery.Hold([first, second]);
 
             subject.BlackoutPeriodsFor(ContentsOfADelivery.OfEach(delivery), clock.Today);
 
@@ -243,7 +243,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         public void BlackoutPeriodsFor_TwoTeamsDeliveryAlongsideOneWithoutAForecast_ReadsAsFarAsTheFurthestDelivery()
         {
             var longTailed = new Delivery { Id = 3, Name = "Q1 Release", PortfolioId = PortfolioId, Date = clock.TodayAsUtcMidnight.AddDays(1) };
-            longTailed.ReplaceFeatures([FeatureOfATeamWithALongTail(teamId: 7, referenceId: "FTR-11"), FeatureOfATeamWithALongTail(teamId: 8, referenceId: "FTR-12")]);
+            longTailed.Hold([FeatureOfATeamWithALongTail(teamId: 7, referenceId: "FTR-11"), FeatureOfATeamWithALongTail(teamId: 8, referenceId: "FTR-12")]);
             var unforecast = UnforecastDeliveryDue(daysOut: 1, id: 4);
 
             subject.BlackoutPeriodsFor(ContentsOfADelivery.OfEach(unforecast, longTailed), clock.Today);
@@ -286,7 +286,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             teamsCreated.Add(team);
             var feature = new Feature([(team, 4, 10)]) { Id = 20 + id, ReferenceId = $"FTR-{20 + id}", Name = "Unforecast", Order = "9" };
             var delivery = new Delivery { Id = id, Name = $"Release {id}", PortfolioId = PortfolioId, Date = clock.TodayAsUtcMidnight.AddDays(daysOut) };
-            delivery.ReplaceFeatures([feature]);
+            delivery.Hold([feature]);
 
             return delivery;
         }
@@ -357,7 +357,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 Date = clock.TodayAsUtcMidnight.AddDays(ForecastDays * 2),
             };
 
-            delivery.ReplaceFeatures([feature]);
+            delivery.Hold([feature]);
 
             return delivery;
         }

@@ -43,7 +43,7 @@ namespace Lighthouse.Backend.Tests.Repository
 
             using var scope = harness.NewScope();
 
-            Assert.That(Deliveries(scope).GetById(id)!.Features.Select(feature => feature.Id), Is.EqualTo(new[] { Checkout }));
+            Assert.That(Deliveries(scope).GetById(id)!.FeatureIds, Is.EqualTo(new[] { Checkout }));
         }
 
         [Test]
@@ -62,6 +62,36 @@ namespace Lighthouse.Backend.Tests.Repository
             using var afterwards = harness.NewScope();
 
             Assert.That(Deliveries(afterwards).GetByPortfolioAsync(Payments).Select(delivery => delivery.Id), Is.EqualTo(new[] { kept }));
+        }
+
+        [Test]
+        public async Task GetRecordableByPortfolio_ArchivedDelivery_LeavesItOutWhileThePlainReadKeepsIt()
+        {
+            var archived = await AStoredDeliveryHoldingCheckout("Spring Launch");
+            using (var scope = harness.NewScope())
+            {
+                var repository = Deliveries(scope);
+                repository.GetByIdForUpdate(archived)!.Archive(TestToday.FrozenNow.UtcDateTime);
+                await repository.Save();
+            }
+
+            using var afterwards = harness.NewScope();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(Deliveries(afterwards).GetRecordableByPortfolio(Payments), Is.Empty);
+                Assert.That(Deliveries(afterwards).GetByPortfolioAsync(Payments).Select(delivery => delivery.Id), Is.EqualTo(new[] { archived }),
+                    "The Portfolio screen still has to be able to list an archived Delivery, so the plain read must keep returning it.");
+            }
+        }
+
+        [Test]
+        public void RecordableDeliveries_ArchivedDelivery_CannotBeAmongThem()
+        {
+            var archived = new Delivery("Spring Launch", TestToday.FrozenNow.UtcDateTime.AddDays(30), Payments) { Id = 7 };
+            archived.Archive(TestToday.FrozenNow.UtcDateTime);
+
+            Assert.Throws<ArgumentException>(() => new RecordableDeliveries([archived]));
         }
 
         private async Task<int> AStoredDeliveryHoldingCheckout(string name)

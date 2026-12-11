@@ -621,23 +621,23 @@ namespace Lighthouse.Backend.Data
             modelBuilder.Entity<Delivery>().Ignore(d => d.FeatureIds);
 
             modelBuilder.Entity<Delivery>()
-                .HasMany(d => d.Features)
-                .WithMany()
-                .UsingEntity(
-                    "DeliveryFeature",
-                    toFeature => toFeature.HasOne(typeof(Feature)).WithMany().HasForeignKey("FeaturesId").OnDelete(DeleteBehavior.Cascade),
-                    toDelivery => toDelivery.HasOne(typeof(Delivery)).WithMany().HasForeignKey("DeliveryId").OnDelete(DeleteBehavior.Cascade),
-                    join =>
-                    {
-                        join.ToTable("DeliveryFeature");
-                        join.HasKey("DeliveryId", "FeaturesId");
-                        join.HasIndex("FeaturesId");
-                    });
+                .HasMany<DeliveryFeature>(Delivery.FeatureLinks)
+                .WithOne()
+                .HasForeignKey(link => link.DeliveryId)
+                .OnDelete(DeleteBehavior.Cascade);
 
-            // The navigation hands out a read-only view, so EF has to reach the list behind it to fill it.
-            modelBuilder.Entity<Delivery>()
-                .Navigation(d => d.Features)
-                .UsePropertyAccessMode(PropertyAccessMode.Field);
+            modelBuilder.Entity<DeliveryFeature>(link =>
+            {
+                link.ToTable("DeliveryFeature");
+                link.HasKey(l => new { l.DeliveryId, l.FeatureId });
+                link.Property(l => l.FeatureId).HasColumnName("FeaturesId");
+                link.HasIndex(l => l.FeatureId);
+
+                link.HasOne<Feature>()
+                    .WithMany()
+                    .HasForeignKey(l => l.FeatureId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
 
             modelBuilder.Entity<DeliveryMetricSnapshot>(entity =>
             {

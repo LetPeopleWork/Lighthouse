@@ -2,6 +2,7 @@ using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace Lighthouse.Backend.Services.Implementation.Repositories
 {
@@ -10,7 +11,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
     {
         public override Delivery? GetById(int id)
         {
-            return GetAllDeliveriesWithIncludes()
+            return DeliveriesWithTheirFeatureLinks()
                     .SingleOrDefault(x => x.Id == id);
         }
         
@@ -18,13 +19,13 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         {
             logger.LogDebug("Get All Deliveries");
 
-            return GetAllDeliveriesWithIncludes()
+            return DeliveriesWithTheirFeatureLinks()
                     .ToList();
         }
 
         public IEnumerable<Delivery> GetByPortfolioAsync(int portfolioId)
         {
-            return GetAllDeliveriesWithIncludes()
+            return DeliveriesWithTheirFeatureLinks()
                     .Where(x => x.PortfolioId == portfolioId)
                     .ToList();
         }
@@ -38,7 +39,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         public RecordableDeliveries GetRecordableByPortfolio(int portfolioId)
         {
             return new RecordableDeliveries(
-                [.. GetAllDeliveriesWithIncludes().Where(x => x.PortfolioId == portfolioId && x.ArchivedOn == null)]);
+                [.. DeliveriesWithTheirFeatureLinks().Where(x => x.PortfolioId == portfolioId && x.ArchivedOn == null)]);
         }
 
         /// <summary>
@@ -70,11 +71,25 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
 
                 foreach (var entry in exception.Entries)
                 {
-                    entry.State = EntityState.Detached;
+                    LetGoOf(entry);
                 }
 
                 return false;
             }
+        }
+
+        // The Features taken out of it and put into it are pending changes of their own. Left behind, the next save
+        // in this session would write them into the Delivery somebody else changed.
+        private void LetGoOf(EntityEntry delivery)
+        {
+            var deliveryId = ((Delivery)delivery.Entity).Id;
+
+            foreach (var link in Context.ChangeTracker.Entries<DeliveryFeature>().Where(link => link.Entity.DeliveryId == deliveryId).ToList())
+            {
+                link.State = EntityState.Detached;
+            }
+
+            delivery.State = EntityState.Detached;
         }
 
         private static bool EveryConflictIsADelivery(DbUpdateConcurrencyException exception)
@@ -84,8 +99,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
 
         public Delivery? GetByIdForUpdate(int id)
         {
-            return Context.Deliveries
-                    .Include(d => d.Features)
+            return DeliveriesWithTheirFeatureLinks()
                     .SingleOrDefault(x => x.Id == id);
         }
 
@@ -140,9 +154,9 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 .ToDictionary(record => record.DeliveryId);
         }
 
-        private IQueryable<Delivery> GetAllDeliveriesWithIncludes()
+        private IQueryable<Delivery> DeliveriesWithTheirFeatureLinks()
         {
-            return Context.Deliveries.Include(d => d.Features);
+            return Context.Deliveries.Include(Delivery.FeatureLinks);
         }
     }
 }

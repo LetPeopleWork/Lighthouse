@@ -33,9 +33,9 @@ namespace Lighthouse.Backend.Tests.Models
                 Assert.That(delivery.Name, Is.EqualTo(name));
                 Assert.That(delivery.Date, Is.EqualTo(date));
                 Assert.That(delivery.PortfolioId, Is.EqualTo(portfolioId));
-                Assert.That(delivery.Features, Is.Not.Null);
+                Assert.That(delivery.FeatureIds, Is.Not.Null);
                 
-                Assert.That(delivery.Features, Has.Count.EqualTo(0));
+                Assert.That(delivery.FeatureIds, Has.Count.EqualTo(0));
             }
         }
 
@@ -96,14 +96,14 @@ namespace Lighthouse.Backend.Tests.Models
         {
             // Arrange
             var delivery = new Delivery("Test Delivery", DateTime.UtcNow.AddDays(30), 1);
-            var feature = new Feature();
+            var feature = new Feature { Id = 1 };
 
             // Act
             delivery.ReplaceFeatures([feature]);
 
             // Assert
-            Assert.That(delivery.Features, Has.Count.EqualTo(1));
-            Assert.That(delivery.Features, Does.Contain(feature));
+            Assert.That(delivery.FeatureIds, Has.Count.EqualTo(1));
+            Assert.That(delivery.FeatureIds, Does.Contain(feature.Id));
         }
 
         #region SelectionMode Tests

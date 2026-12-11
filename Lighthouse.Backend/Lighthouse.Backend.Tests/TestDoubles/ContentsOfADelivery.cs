@@ -11,15 +11,15 @@ namespace Lighthouse.Backend.Tests.TestDoubles
 
         public static List<DeliveryContents> OfEach(params Delivery[] deliveries)
         {
-            var forecasts = ForecastsArrangedForTheFeatures.OfEach(deliveries.SelectMany(delivery => delivery.Features));
+            var forecasts = ForecastsArrangedForTheFeatures.OfEach(deliveries.SelectMany(delivery => delivery.FeaturesItHolds()));
 
-            return [.. deliveries.Select(delivery => new DeliveryContents(delivery, delivery.Features, forecasts))];
+            return [.. deliveries.Select(delivery => new DeliveryContents(delivery, delivery.FeaturesItHolds(), forecasts))];
         }
 
         /// <summary>A reader that finds the Features of whichever Deliveries the source holds when it is asked, for a test that builds them later.</summary>
         public static DeliveryContentsReader ReadFrom(Func<IEnumerable<Delivery>> deliveries)
         {
-            IEnumerable<Feature> TheirFeatures() => deliveries().SelectMany(delivery => delivery.Features);
+            IEnumerable<Feature> TheirFeatures() => deliveries().SelectMany(delivery => delivery.FeaturesItHolds());
 
             return new(new FeaturesHeldInMemory(TheirFeatures), ForecastsArrangedForTheFeatures.AnsweringFrom(TheirFeatures));
         }

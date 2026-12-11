@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Models;
 
@@ -26,6 +27,8 @@ namespace Lighthouse.Backend.Tests.Models
         private static readonly DateTime ReleaseDate = TestToday.AFutureDate;
 
         private static readonly string[] FeaturesTheReleaseNames = ["Checkout", "Search"];
+
+        private static readonly NamedFeatures Features = new(FeaturesTheReleaseNames);
 
         private static readonly string[] JustTheFeatureAddedByHand = [FeatureAddedByHand];
 
@@ -83,7 +86,7 @@ namespace Lighthouse.Backend.Tests.Models
             {
                 Assert.That(delivery.Name, Is.EqualTo(ReleaseName));
                 Assert.That(delivery.Date, Is.EqualTo(ReleaseDate));
-                Assert.That(delivery.Features.Select(feature => feature.Name), Is.EqualTo(FeaturesTheReleaseNames));
+                Assert.That(Features.HeldBy(delivery), Is.EqualTo(FeaturesTheReleaseNames));
                 Assert.That(delivery.SelectionMode, Is.EqualTo(DeliverySelectionMode.SourceBound));
                 Assert.That(delivery.SourceKey, Is.EqualTo(ReleaseSourceKey));
                 Assert.That(delivery.SourceReference, Is.EqualTo(ReleaseId));
@@ -150,7 +153,7 @@ namespace Lighthouse.Backend.Tests.Models
                 Assert.That(delivery.SelectionMode, Is.EqualTo(DeliverySelectionMode.Manual));
                 Assert.That(delivery.Name, Is.EqualTo(ReleaseName));
                 Assert.That(delivery.Date, Is.EqualTo(ReleaseDate));
-                Assert.That(delivery.Features.Select(feature => feature.Name), Is.EqualTo(FeaturesTheReleaseNames));
+                Assert.That(Features.HeldBy(delivery), Is.EqualTo(FeaturesTheReleaseNames));
             }
         }
 
@@ -200,7 +203,7 @@ namespace Lighthouse.Backend.Tests.Models
         public void A_released_Delivery_claims_nothing_about_the_Release_it_used_to_hear_from()
         {
             var delivery = ADeliveryFollowingARelease();
-            delivery.SyncFromSource(ReleaseName, ReleaseDate, delivery.Features.ToList(), TestToday.AmbientAsUtcMidnight);
+            delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.Named(FeaturesTheReleaseNames), TestToday.AmbientAsUtcMidnight);
 
             delivery.Unbind();
 
@@ -244,7 +247,7 @@ namespace Lighthouse.Backend.Tests.Models
                 Assert.That(delivery.SelectionMode, Is.EqualTo(DeliverySelectionMode.Manual));
                 Assert.That(delivery.Name, Is.EqualTo(ReleaseName));
                 Assert.That(delivery.Date, Is.EqualTo(ReleaseDate));
-                Assert.That(delivery.Features.Select(feature => feature.Name), Is.EqualTo(FeaturesTheReleaseNames));
+                Assert.That(Features.HeldBy(delivery), Is.EqualTo(FeaturesTheReleaseNames));
                 Assert.That(delivery.SourceKey, Is.Null);
                 Assert.That(delivery.SourceReference, Is.Null);
                 Assert.That(delivery.ConcurrencyToken, Is.EqualTo(versionAnOpenEditorHolds),
@@ -268,7 +271,7 @@ namespace Lighthouse.Backend.Tests.Models
                     "half a re-point - the second Release recorded while the first is still what the Delivery says it follows - is the state a refresh pass cannot recover from.");
                 Assert.That(delivery.Name, Is.EqualTo(ReleaseName));
                 Assert.That(delivery.Date, Is.EqualTo(ReleaseDate));
-                Assert.That(delivery.Features.Select(feature => feature.Name), Is.EqualTo(FeaturesTheReleaseNames));
+                Assert.That(Features.HeldBy(delivery), Is.EqualTo(FeaturesTheReleaseNames));
                 Assert.That(delivery.ConcurrencyToken, Is.EqualTo(versionAnOpenEditorHolds));
             }
         }
@@ -328,8 +331,8 @@ namespace Lighthouse.Backend.Tests.Models
 
             yield return (
                 "ReplaceFeatures",
-                delivery => delivery.ReplaceFeatures([new Feature { Id = 99, Name = FeatureAddedByHand }]),
-                delivery => Assert.That(delivery.Features.Select(feature => feature.Name), Is.EqualTo(JustTheFeatureAddedByHand)));
+                delivery => delivery.ReplaceFeatures([Features.Named(FeatureAddedByHand)]),
+                delivery => Assert.That(Features.HeldBy(delivery), Is.EqualTo(JustTheFeatureAddedByHand)));
 
             yield return (
                 "SelectFeaturesByRule",
@@ -362,7 +365,7 @@ namespace Lighthouse.Backend.Tests.Models
         private static Delivery ADeliveryChosenByHand()
         {
             var delivery = new Delivery(ReleaseName, ReleaseDate, 1);
-            delivery.ReplaceFeatures(FeaturesTheReleaseNames.Select(name => new Feature { Name = name }).ToList());
+            delivery.ReplaceFeatures(Features.Named(FeaturesTheReleaseNames));
 
             return delivery;
         }

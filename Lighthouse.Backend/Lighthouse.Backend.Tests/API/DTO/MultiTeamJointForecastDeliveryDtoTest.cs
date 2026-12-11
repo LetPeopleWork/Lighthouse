@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([forecastTeamA, forecastTeamB]);
 
             var delivery = new Delivery { Id = 1, Name = "Release 1", Date = TodayAtMidnight.AddDays(MedianDays) };
-            delivery.ReplaceFeatures([feature]);
+            delivery.Hold([feature]);
 
             var dto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
 

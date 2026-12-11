@@ -546,7 +546,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         private static Delivery ADeliveryChosenByHand(params Feature[] features)
         {
             var delivery = new Delivery("2026 Q4", TheRoundRanAt.UtcDateTime.Date.AddDays(30), 1) { Id = 4711 };
-            delivery.ReplaceFeatures(features);
+            delivery.Hold(features);
 
             return delivery;
         }
@@ -567,7 +567,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         private static Delivery ABoundDeliveryNobodySwitchedOn()
         {
             var delivery = ABoundDelivery(TheRelease);
-            delivery.SyncFromSource(delivery.Name, delivery.Date, delivery.Features, TheRoundRanAt.UtcDateTime.Date);
+            delivery.SyncFromSource(delivery.Name, delivery.Date, delivery.FeaturesItHolds(), TheRoundRanAt.UtcDateTime.Date);
 
             return delivery;
         }

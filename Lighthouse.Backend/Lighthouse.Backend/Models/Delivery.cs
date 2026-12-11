@@ -6,7 +6,9 @@ namespace Lighthouse.Backend.Models
 {
     public class Delivery : IConcurrencyTokenEntity
     {
-        private readonly List<Feature> features = [];
+        internal const string FeatureLinks = nameof(featureLinks);
+
+        private readonly List<DeliveryFeature> featureLinks = [];
 
         private string name;
         private DateTime date;
@@ -53,14 +55,11 @@ namespace Lighthouse.Backend.Models
         // touch the version either, so nobody editing it at the time would be told.
         public int PortfolioId { get; init; }
 
-        // Handed out read-only so that archiving a Delivery is the end of its Feature set, not merely
-        // an instruction not to touch it. Every write goes through ReplaceFeatures, which is the one
-        // place that can refuse.
-        public IReadOnlyList<Feature> Features => features;
-
         /// <summary>The Features of this Delivery by ascending id, each once.</summary>
+        // Handed out read-only so that archiving a Delivery is the end of its Feature set, not merely
+        // an instruction not to touch it. Every write goes through a method that can refuse.
 #pragma warning disable S2365 // A new list each time, so that no reader sees the ids change while it goes through them.
-        public IReadOnlyList<int> FeatureIds => [.. features.Select(feature => feature.Id).Distinct().Order()];
+        public IReadOnlyList<int> FeatureIds => [.. featureLinks.Select(link => link.FeatureId).Order()];
 #pragma warning restore S2365
 
 #pragma warning disable S2292 // An auto-property is exactly what these must not be: the field has to be reachable from the methods that refuse when the Delivery is archived, while callers may only set it as the Delivery is created.
@@ -342,7 +341,7 @@ namespace Lighthouse.Backend.Models
             var theNoticeWasStanding = sourceUnavailableReason is not null;
             sourceUnavailableReason = null;
 
-            if (ApplyWhatTheSourceNowSays(name, date, [.. members]) || theNoticeWasStanding)
+            if (ApplyWhatTheSourceNowSays(name, date, members) || theNoticeWasStanding)
             {
                 MarkAsChanged();
             }
@@ -350,7 +349,7 @@ namespace Lighthouse.Backend.Models
             sourceLastSyncedOn = syncedOn;
         }
 
-        private bool ApplyWhatTheSourceNowSays(string newName, DateTime newDate, List<Feature> members)
+        private bool ApplyWhatTheSourceNowSays(string newName, DateTime newDate, IEnumerable<Feature> members)
         {
             var somethingMoved = false;
 
@@ -366,14 +365,7 @@ namespace Lighthouse.Backend.Models
                 somethingMoved = true;
             }
 
-            if (!AlreadyHolds(members))
-            {
-                features.Clear();
-                features.AddRange(members);
-                somethingMoved = true;
-            }
-
-            return somethingMoved;
+            return HoldExactly(members) || somethingMoved;
         }
 
         /// <summary>
@@ -471,38 +463,29 @@ namespace Lighthouse.Backend.Models
             RefuseWhenArchived();
             RefuseWhenSourceBound();
 
-            var replacement = newFeatures.ToList();
-
             // A rule re-match runs on every portfolio sync and usually finds exactly what it found
             // last time. Moving the token for that would expire the version an open browser is
             // holding on a timer, so archiving or saving would fail with "somebody else changed
             // this" when nobody had.
-            if (AlreadyHolds(replacement))
+            if (HoldExactly(newFeatures))
             {
-                return;
+                MarkAsChanged();
             }
-
-            features.Clear();
-            features.AddRange(replacement);
-            MarkAsChanged();
         }
 
-        private bool AlreadyHolds(List<Feature> replacement)
+        /// <summary>
+        /// Says whether the set changed. A link that stays keeps its instance: a second one for the same Feature
+        /// would be a second row with the same key.
+        /// </summary>
+        private bool HoldExactly(IEnumerable<Feature> features)
         {
-            if (features.Count != replacement.Count)
-            {
-                return false;
-            }
+            var wanted = features.Select(feature => feature.Id).ToHashSet();
 
-            // A Feature that has never been saved has no id yet, and several of them would collapse
-            // into one another when compared by id. Nothing is claimed to be unchanged in that case.
-            if (features.Exists(feature => feature.Id == 0) || replacement.Exists(feature => feature.Id == 0))
-            {
-                return false;
-            }
+            var removed = featureLinks.RemoveAll(link => !wanted.Contains(link.FeatureId));
+            var missing = wanted.Except(FeatureIds).ToList();
+            featureLinks.AddRange(missing.Select(id => new DeliveryFeature(id)));
 
-            return features.Select(feature => feature.Id).ToHashSet()
-                .SetEquals(replacement.Select(feature => feature.Id));
+            return removed > 0 || missing.Count > 0;
         }
 
         private void RefuseWhenArchived()

@@ -9,7 +9,6 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
     {
         public static IEnumerable<string> Offenders => [
             "DefaultSizeGuess.Portfolio",
-            "Delivery.Features",
             "Feature.Portfolios",
             "LeafCapacity.Team",
             "WorkItem.Team",

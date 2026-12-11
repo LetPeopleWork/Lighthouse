@@ -107,7 +107,7 @@ namespace Lighthouse.Backend.Tests.Models
             // never reaches ForecastBase.GetLikelihood's trialCounter == 0 branch (ADO Bug #5586): a
             // 100 % that is MEANT is returned by an explicit rule, never fallen into.
             var team = TeamNamed(1, "Alpha");
-            var finished = new Feature([(team, 0, 5)]);
+            var finished = new Feature([(team, 0, 5)]) { Id = Interlocked.Increment(ref lastFeatureId) };
             ForecastsArrangedForTheFeatures.Of(finished).ReplaceCompletion([new WhenForecast(new Dictionary<int, int> { { 0, 0 } })]);
 
             var delivery = DeliveryOn(Clock.TodayAsUtcMidnight.AddDays(TargetDay), finished);
@@ -131,7 +131,7 @@ namespace Lighthouse.Backend.Tests.Models
             // reports 100 % against FUTURE percentile dates - the Feature.GetLikelhoodForDate
             // short-circuit fires but nothing touches the histogram. Guard 3 moves them to today.
             var team = TeamNamed(1, "Alpha");
-            var finished = new Feature([(team, 0, 5)]);
+            var finished = new Feature([(team, 0, 5)]) { Id = Interlocked.Increment(ref lastFeatureId) };
             ForecastsArrangedForTheFeatures.Of(finished).ReplaceCompletion([
                 new WhenForecast(new Dictionary<int, int> { { 50, 10000 } }) { TeamId = team.Id, HasSufficientData = true },
             ]);
@@ -369,7 +369,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var delivery = new Delivery { Id = 1, Name = "Q3 Launch", Date = date };
 
-            delivery.ReplaceFeatures(features);
+            delivery.Hold(features);
 
             return delivery;
         }
@@ -385,7 +385,7 @@ namespace Lighthouse.Backend.Tests.Models
         private Feature UnforecastableFeature(int teamId, string teamName)
         {
             var team = TeamNamed(teamId, teamName);
-            var feature = new Feature([(team, 3, 3)]);
+            var feature = new Feature([(team, 3, 3)]) { Id = Interlocked.Increment(ref lastFeatureId) };
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast([]) { TeamId = team.Id, HasSufficientData = true }]);
 
             return feature;

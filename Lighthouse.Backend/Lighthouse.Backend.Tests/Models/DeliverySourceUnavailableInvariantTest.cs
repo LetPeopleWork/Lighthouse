@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.DeliverySources;
 
@@ -26,6 +27,8 @@ namespace Lighthouse.Backend.Tests.Models
 
         private static readonly string[] FeaturesTheReleaseNames = ["Checkout", "Search"];
 
+        private static readonly NamedFeatures Features = new(FeaturesTheReleaseNames);
+
         [TestCaseSource(nameof(EveryReasonASourceIsFinished))]
         public void A_Delivery_whose_source_is_finished_says_so_and_keeps_everything_the_source_gave_it(
             DeliverySourceUnavailableReason reason)
@@ -39,7 +42,7 @@ namespace Lighthouse.Backend.Tests.Models
                 Assert.That(delivery.SourceUnavailableReason, Is.EqualTo(reason));
                 Assert.That(delivery.Name, Is.EqualTo(ReleaseName));
                 Assert.That(delivery.Date, Is.EqualTo(ReleaseDate));
-                Assert.That(delivery.Features.Select(feature => feature.Name), Is.EqualTo(FeaturesTheReleaseNames));
+                Assert.That(Features.HeldBy(delivery), Is.EqualTo(FeaturesTheReleaseNames));
                 Assert.That(delivery.SelectionMode, Is.EqualTo(DeliverySelectionMode.SourceBound),
                     "nothing unbinds on its own - the way off is a person asking for it.");
                 Assert.That(delivery.SourceReference, Is.EqualTo(ReleaseId));
@@ -133,7 +136,7 @@ namespace Lighthouse.Backend.Tests.Models
             var delivery = ADeliveryThatHasHeardFromItsRelease();
             delivery.MarkSourceUnavailable(DeliverySourceUnavailableReason.SourceNotFound);
 
-            delivery.SyncFromSource(ReleaseName, ReleaseDate, delivery.Features.ToList(), HeardFromTheReleaseAt);
+            delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.Named(FeaturesTheReleaseNames), HeardFromTheReleaseAt);
 
             Assert.That(delivery.SourceUnavailableReason, Is.Null);
         }
@@ -149,7 +152,7 @@ namespace Lighthouse.Backend.Tests.Models
             delivery.MarkSourceUnavailable(DeliverySourceUnavailableReason.SourceNotFound);
             var versionAnOpenEditorHolds = delivery.ConcurrencyToken;
 
-            delivery.SyncFromSource(ReleaseName, ReleaseDate, delivery.Features.ToList(), HeardFromTheReleaseAt);
+            delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.Named(FeaturesTheReleaseNames), HeardFromTheReleaseAt);
 
             Assert.That(delivery.ConcurrencyToken, Is.Not.EqualTo(versionAnOpenEditorHolds));
         }
@@ -201,14 +204,14 @@ namespace Lighthouse.Backend.Tests.Models
                 Assert.That(delivery.SelectionMode, Is.EqualTo(DeliverySelectionMode.Manual));
                 Assert.That(delivery.Name, Is.EqualTo(ReleaseName));
                 Assert.That(delivery.Date, Is.EqualTo(ReleaseDate));
-                Assert.That(delivery.Features.Select(feature => feature.Name), Is.EqualTo(FeaturesTheReleaseNames));
+                Assert.That(Features.HeldBy(delivery), Is.EqualTo(FeaturesTheReleaseNames));
             }
         }
 
         private static Delivery ADeliveryChosenByHand()
         {
             var delivery = new Delivery(ReleaseName, ReleaseDate, 1);
-            delivery.ReplaceFeatures(FeaturesTheReleaseNames.Select((name, index) => new Feature { Id = index + 1, Name = name }).ToList());
+            delivery.ReplaceFeatures(Features.Named(FeaturesTheReleaseNames));
 
             return delivery;
         }
@@ -217,7 +220,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var delivery = ADeliveryChosenByHand();
             delivery.BindToSource(DeliverySource.Named(ReleaseSourceKey, ReleaseId));
-            delivery.SyncFromSource(ReleaseName, ReleaseDate, delivery.Features.ToList(), HeardFromTheReleaseAt);
+            delivery.SyncFromSource(ReleaseName, ReleaseDate, Features.Named(FeaturesTheReleaseNames), HeardFromTheReleaseAt);
 
             return delivery;
         }

@@ -265,7 +265,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             public void ADeliveryHoldingTheFeatureIsExpectedToCompleteToday()
             {
                 var delivery = new Delivery("Ocean release", Today.ToDateTime(TimeOnly.MinValue), portfolio.Id);
-                delivery.ReplaceFeatures([TheRefreshedFeature()]);
+                var feature = TheRefreshedFeature();
+                feature.Id = 1;
+                delivery.Hold([feature]);
 
                 var metrics = ContentsOfADelivery.Of(delivery).Metrics(Today, [], 85);
 

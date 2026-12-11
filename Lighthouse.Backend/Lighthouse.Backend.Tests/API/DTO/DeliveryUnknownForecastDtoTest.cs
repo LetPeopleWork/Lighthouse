@@ -142,7 +142,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var voyager = new Team { Id = 12, Name = "Team Voyager" };
             teamsOfTheTest.Add(voyager);
 
-            var feature = new Feature([(voyager, 3, 3), (pulsar, 2, 2)]);
+            var feature = new Feature([(voyager, 3, 3), (pulsar, 2, 2)]) { Id = 1 };
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([
                 new WhenForecast([]) { TeamId = voyager.Id },
                 new WhenForecast([]) { TeamId = pulsar.Id },
@@ -167,7 +167,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var newlySynced = new Team { Id = 22, Name = "Team Pulsar" };
             teamsOfTheTest.Add(newlySynced);
 
-            var feature = new Feature([(forecasting, 3, 3), (newlySynced, 2, 2)]);
+            var feature = new Feature([(forecasting, 3, 3), (newlySynced, 2, 2)]) { Id = 1 };
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([
                 new WhenForecast(new Dictionary<int, int> { { 10, 100 } }) { TeamId = forecasting.Id, HasSufficientData = true },
             ]);
@@ -191,16 +191,18 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 Date = TestToday.FrozenNow.UtcDateTime.AddDays(30),
             };
 
-            delivery.ReplaceFeatures(features);
+            delivery.Hold(features);
 
             return delivery;
         }
+
+        private static int lastFeatureId;
 
         private Feature ForecastableFeature()
         {
             var team = new Team { Id = 1, Name = "Team Gravity" };
             teamsOfTheTest.Add(team);
-            var feature = new Feature([(team, 5, 5)]) { Id = 1 };
+            var feature = new Feature([(team, 5, 5)]) { Id = Interlocked.Increment(ref lastFeatureId) };
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast(new Dictionary<int, int> { { 10, 100 } }) { TeamId = team.Id, HasSufficientData = true }]);
 
             return feature;
@@ -210,7 +212,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var team = new Team { Id = teamName.GetHashCode(StringComparison.Ordinal), Name = teamName };
             teamsOfTheTest.Add(team);
-            var feature = new Feature([(team, 3, 3)]) { Id = 2 };
+            var feature = new Feature([(team, 3, 3)]) { Id = Interlocked.Increment(ref lastFeatureId) };
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast([]) { TeamId = team.Id, HasSufficientData = hasSufficientData }]);
 
             return feature;

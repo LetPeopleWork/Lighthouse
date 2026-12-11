@@ -228,7 +228,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
                 EveryFeatureById => features.FeaturesWithIds(AllFourItems()),
                 TheFeaturesOfThePortfolioForTheList => features.FeaturesOfPortfolio(portfolioId),
                 TheFeaturesOfThePortfolio => features.FeaturesOfPortfolio(portfolioId),
-                TheFeaturesOfTheDelivery => [.. new DeliveryRepository(context, NullLogger<DeliveryRepository>.Instance).GetById(deliveryId)!.Features],
+                TheFeaturesOfTheDelivery => features.FeaturesWithIds(new DeliveryRepository(context, NullLogger<DeliveryRepository>.Instance).GetById(deliveryId)!.FeatureIds),
                 TheWholeGraphWithoutHistograms => features.WholeGraphWithoutHistograms(),
                 _ => throw new ArgumentOutOfRangeException(nameof(oldRead), oldRead, "No such read."),
             };
@@ -286,10 +286,12 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
             var features = new[] { checkout, search, planning, empty };
             Array.ForEach(features, feature => feature.Portfolios.Add(portfolio));
 
+            context.Features.AddRange(features);
+            await context.SaveChangesAsync();
+
             var delivery = new Delivery("Release", WhenItWasSimulated.AddDays(60), portfolio.Id);
             delivery.ReplaceFeatures([checkout, search]);
 
-            context.Features.AddRange(features);
             context.Deliveries.Add(delivery);
             await context.SaveChangesAsync();
 

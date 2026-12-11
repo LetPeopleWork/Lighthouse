@@ -14,7 +14,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
     // subject as "DeliveryWithLikelihoodDto.HasSufficientData", and the DTO is where the value is
     // genuinely computed TODAY - so every fixture below discriminates the old rule from the new one.
     // DDD-2 routes the value through DeliveryMetricsProjection, which is the internal carrier DESIGN
-    // chose to reach delivery.Features from FromDelivery; a field with no behaviour and no wire
+    // chose to reach the Features of the Delivery from FromDelivery; a field with no behaviour and no wire
     // surface is not a separate observable, and pinning the route rather than the answer would be an
     // AST-shape test (same reasoning as slice-01's DT-10 on the deleted selectors).
     //
@@ -200,7 +200,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var beta = new Team { Id = 2, Name = "Beta" };
             teamsOfTheTest.Add(beta);
 
-            var feature = new Feature([(alpha, 5, 8), (beta, 0, 3)]);
+            var feature = new Feature([(alpha, 5, 8), (beta, 0, 3)]) { Id = 1 };
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([
                 new WhenForecast(EightyPercentByTargetDay) { TeamId = alpha.Id, NumberOfItems = 5, HasSufficientData = true },
                 new WhenForecast(NinetyFivePercentByTargetDay) { TeamId = beta.Id, NumberOfItems = 0, HasSufficientData = false },
@@ -220,7 +220,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 Date = Clock.TodayAsUtcMidnight.AddDays(TargetDay),
             };
 
-            delivery.ReplaceFeatures(features);
+            delivery.Hold(features);
 
             return delivery;
         }

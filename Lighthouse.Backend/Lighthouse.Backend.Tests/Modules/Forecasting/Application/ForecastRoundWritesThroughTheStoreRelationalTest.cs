@@ -170,10 +170,12 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             checkout.Portfolios.Add(portfolio);
             refunds.Portfolios.Add(portfolio);
 
+            context.Features.AddRange(checkout, refunds);
+            await context.SaveChangesAsync();
+
             var delivery = new Delivery("Spring release", FirstRoundStartsAt.UtcDateTime.AddDays(45), portfolio.Id);
             delivery.ReplaceFeatures([checkout, refunds]);
 
-            context.Features.AddRange(checkout, refunds);
             context.Deliveries.Add(delivery);
             await context.SaveChangesAsync();
 

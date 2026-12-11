@@ -10,7 +10,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
     /// <summary>
     /// Reading a Delivery, as the delivery routes do, leaves the forecast rows of its Features where they are: none of
     /// them, and none of their histogram rows, ends up in the change tracker. Runs on a relational database, so the
-    /// rows really are stored next to the Features the read loads.
+    /// rows really are stored next to the Features the Delivery holds.
     /// </summary>
     [TestFixture]
     public class DeliveryReadTracksNoForecastRowsRelationalTest
@@ -67,7 +67,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             var read = deliveries.GetByPortfolioAsync(portfolioId).ToList();
 
-            Assert.That(read.Single().Features, Has.Count.EqualTo(2), "the Delivery was read without its Features, so this check proves nothing");
+            Assert.That(read.Single().FeatureIds, Has.Count.EqualTo(2), "the Delivery was read without its Features, so this check proves nothing");
             AssertNoForecastRowIsTracked(scope);
         }
 
@@ -79,7 +79,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             var read = deliveries.GetById(deliveryId);
 
-            Assert.That(read?.Features, Has.Count.EqualTo(2), "the Delivery was read without its Features, so this check proves nothing");
+            Assert.That(read?.FeatureIds, Has.Count.EqualTo(2), "the Delivery was read without its Features, so this check proves nothing");
             AssertNoForecastRowIsTracked(scope);
         }
 
