@@ -530,7 +530,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             using var scope = harness.NewScope();
             var readable = EveryTeam(scope.ServiceProvider);
             return scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetAll()
-                .ToDictionary(portfolio => portfolio.Name, portfolio => JsonSerializer.Serialize(new PortfolioSettingDto(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf(scope.ServiceProvider.GetRequiredService<IFeatureRepository>().EveryFeatureOfPortfolio(portfolio.Id)), UnitNames.None, readable), JsonSerializerOptions.Web));
+                .ToDictionary(portfolio => portfolio.Name, portfolio => JsonSerializer.Serialize(UnitSettingsForms.PortfolioSetting(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf(scope.ServiceProvider.GetRequiredService<IFeatureRepository>().EveryFeatureOfPortfolio(portfolio.Id)), UnitNames.None, readable), JsonSerializerOptions.Web));
         }
 
         private static HashSet<int> EveryTeam(IServiceProvider services)

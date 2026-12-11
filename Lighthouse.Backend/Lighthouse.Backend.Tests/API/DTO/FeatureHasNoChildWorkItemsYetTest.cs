@@ -88,6 +88,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             featureRepository.HoldsWhatTheRefreshAdds();
             var service = new WorkItemServiceTestBuilder()
                 .WithConnector(connector.Object)
+                .WithDefaultSizeGuessStore(new Lighthouse.Backend.Tests.TestDoubles.SizeGuessFromTheColumns(_ => portfolio))
                 .WithFeatureRepository(featureRepository.Object)
                 .WithTeamRepository(teamRepository.Object)
                 .Build();

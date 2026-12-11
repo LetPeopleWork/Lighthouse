@@ -20,5 +20,8 @@ namespace Lighthouse.Backend.Modules.Forecasting.Contracts
 
         /// <summary>Keyed through the Team itself, so the capacity gets the Team's id in the same save that creates the Team.</summary>
         Task<CapacityStaging> StageForNewTeam(Team team, LeafCapacityValues capacity, CancellationToken cancellationToken);
+
+        /// <summary>For a Team stored without going through its settings: the capacity its own columns hold.</summary>
+        Task StageForNewTeamFromItsColumns(Team team, CancellationToken cancellationToken);
     }
 }

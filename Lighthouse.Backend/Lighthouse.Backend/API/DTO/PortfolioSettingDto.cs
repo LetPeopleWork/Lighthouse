@@ -1,5 +1,6 @@
 ﻿using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using System.Text.Json.Serialization;
 
 namespace Lighthouse.Backend.API.DTO
@@ -10,15 +11,15 @@ namespace Lighthouse.Backend.API.DTO
         {            
         }
 
-        public PortfolioSettingDto(PortfolioOnItsConnection portfolioOnItsConnection, IEnumerable<int> leafUnitIds, UnitNames unitNames, ISet<int>? readableTeamIds = null) : base(portfolioOnItsConnection)
+        public PortfolioSettingDto(PortfolioOnItsConnection portfolioOnItsConnection, DefaultSizeGuessValues sizeGuess, IEnumerable<int> leafUnitIds, UnitNames unitNames, ISet<int>? readableTeamIds = null) : base(portfolioOnItsConnection)
         {
             var portfolio = portfolioOnItsConnection.Portfolio;
-            UsePercentileToCalculateDefaultAmountOfWorkItems = portfolio.UsePercentileToCalculateDefaultAmountOfWorkItems;
-            DefaultAmountOfWorkItemsPerFeature = portfolio.DefaultAmountOfWorkItemsPerFeature;
-            InfersDefaultFeatureSize = portfolio.InfersDefaultFeatureSize;
-            DefaultWorkItemPercentile = portfolio.DefaultWorkItemPercentile;
-            PercentileHistoryInDays = portfolio.PercentileHistoryInDays;
-            OverrideRealChildCountStates = portfolio.OverrideRealChildCountStates;
+            UsePercentileToCalculateDefaultAmountOfWorkItems = sizeGuess.UsePercentileToCalculateDefaultAmountOfWorkItems;
+            DefaultAmountOfWorkItemsPerFeature = sizeGuess.DefaultAmountOfWorkItemsPerFeature;
+            InfersDefaultFeatureSize = sizeGuess.InfersDefaultFeatureSize;
+            DefaultWorkItemPercentile = sizeGuess.DefaultWorkItemPercentile;
+            PercentileHistoryInDays = sizeGuess.PercentileHistoryInDays;
+            OverrideRealChildCountStates = [.. sizeGuess.OverrideRealChildCountStates];
             DoneItemsCutoffDays = portfolio.DoneItemsCutoffDays;
             ConcurrencyToken = portfolio.ConcurrencyToken;
 

@@ -266,7 +266,7 @@ namespace Lighthouse.Backend.Tests.API
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: []);
             var subject = CreateSubject();
 
-            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
+            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), UnitSettingsForms.SizeGuessOf(portfolio), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
             await subject.UpdatePortfolio(42, settings);
 
             using (Assert.EnterMultipleScope())
@@ -284,7 +284,7 @@ namespace Lighthouse.Backend.Tests.API
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: [owner.Id]);
             var subject = CreateSubject();
 
-            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
+            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), UnitSettingsForms.SizeGuessOf(portfolio), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
             await subject.UpdatePortfolio(42, settings);
 
             using (Assert.EnterMultipleScope())
@@ -351,7 +351,7 @@ namespace Lighthouse.Backend.Tests.API
             var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeamId = owner.Id, StoredOn = new WorkTrackingSystemConnection() };
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: []);
 
-            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
+            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), UnitSettingsForms.SizeGuessOf(portfolio), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
             await CreateSubject().UpdatePortfolio(42, settings);
 
             using (Assert.EnterMultipleScope())
@@ -369,7 +369,7 @@ namespace Lighthouse.Backend.Tests.API
             ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: []);
             unitReaderMock.Setup(x => x.FindTeam(owner.Id)).Returns((Team?)null);
 
-            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
+            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), UnitSettingsForms.SizeGuessOf(portfolio), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { OwningTeam = null };
             await CreateSubject().UpdatePortfolio(42, settings);
 
             using (Assert.EnterMultipleScope())
@@ -594,6 +594,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             unitReaderMock.Setup(x => x.FindPortfolio(132)).Returns(new Portfolio { Id = 132, StoredOn = new WorkTrackingSystemConnection() });
             var storeMock = new Mock<IDefaultSizeGuessStore>();
+            storeMock.Setup(x => x.For(It.IsAny<UnitId>(), It.IsAny<CancellationToken>())).ReturnsAsync(Lighthouse.Backend.Tests.TestDoubles.SizeGuessFromTheColumns.ColumnsOf(new Portfolio()));
             defaultSizeGuessStore = storeMock.Object;
             var request = new PortfolioSettingDto
             {

@@ -83,7 +83,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
             var measurement = MeasureOnAFreshDatabase(closedItemsToSeed, teamSamplingWindowDays, (team, metrics, forecasts) =>
             {
                 var result = new ForecastRealityCheckService(forecasts, metrics, NoBlackoutPeriods(), TestToday.Clock)
-                    .Run(team, ThroughputFilterMode.SkipFilter);
+                    .Run(team, UnitSettingsForms.CapacityOf(team), ThroughputFilterMode.SkipFilter);
                 cellsChecked = result.Denominator.RunsAttempted;
                 cellsEvaluated = result.Denominator.RunsEvaluated;
             });

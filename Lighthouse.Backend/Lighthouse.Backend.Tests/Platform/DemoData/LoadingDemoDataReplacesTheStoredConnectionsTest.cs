@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Modules.Forecasting;
+using Lighthouse.Backend.Modules.WorkItems;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Factories;
 using Lighthouse.Backend.Models;
@@ -59,6 +61,8 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
             services.AddScoped<ISizingLogRepository, SizingLogRepository>();
             services.AddScoped<IWorkTrackingSystemFactory, WorkTrackingSystemFactory>();
             services.AddScoped<IDemoDataFactory, DemoDataFactory>();
+            services.AddLeafCapacity();
+            services.AddDefaultSizeGuess();
             services.AddScoped<IDemoDataService, DemoDataService>();
         }
     }

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestHelpers;
 using System.Collections;
 using System.Globalization;
 using System.Net;
@@ -154,7 +155,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Refinement
                 var team = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(teamId)
                     ?? throw new InvalidOperationException($"no Team {teamId} is stored to save settings for");
                 var today = scope.ServiceProvider.GetRequiredService<ILighthouseClock>().Today;
-                form = new TeamSettingDto(team.OnItsConnection(), today) { Refinement = new RefinementSettingsDto(howItRefines) };
+                form = new TeamSettingDto(team.OnItsConnection(), UnitSettingsForms.CapacityOf(team), today) { Refinement = new RefinementSettingsDto(howItRefines) };
                 alsoFilledIn(form);
             }
 

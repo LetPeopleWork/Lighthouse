@@ -141,7 +141,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var team = AStoredTeam(1, AStoredDefinition(5, "Reversed", "Done", "Implementation"));
 
-            var settings = new TeamSettingDto(new TeamOnItsConnection(team, new WorkTrackingSystemConnection { Id = StoredConnectionId }), new DateOnly(2026, 1, 15));
+            var settings = UnitSettingsForms.TeamSetting(new TeamOnItsConnection(team, new WorkTrackingSystemConnection { Id = StoredConnectionId }), new DateOnly(2026, 1, 15));
 
             using (Assert.EnterMultipleScope())
             {

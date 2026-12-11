@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestHelpers;
 using System.Text.Json.Serialization;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using System.Text.Json.Nodes;
@@ -39,7 +40,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var team = new Team();
 
             team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(sent);
-            var received = new TeamSettingDto(team.OnAConnectionWithoutDefaults(), Today);
+            var received = UnitSettingsForms.TeamSetting(team.OnAConnectionWithoutDefaults(), Today);
 
             AssertEverySettingCameBack(sent, received);
         }
@@ -55,7 +56,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var portfolio = new Portfolio();
 
             portfolio.OnAConnectionWithoutDefaults().SyncWithPortfolioSettings(sent, teamRepository.Object);
-            var received = new PortfolioSettingDto(portfolio.OnAConnectionWithoutDefaults(), Feature.LeafUnitIdsOf([]), UnitNames.None);
+            var received = UnitSettingsForms.PortfolioSetting(portfolio.OnAConnectionWithoutDefaults(), Feature.LeafUnitIdsOf([]), UnitNames.None);
 
             AssertEverySettingCameBack(sent, received);
         }
@@ -210,7 +211,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         [TestCase(true, "featureOwner", "Product Lead", TheOwnFeatureOwnerField, "Own")]
         public void A_Portfolios_settings_page_names_the_default_of_each_field_setting_and_not_a_neighbours(bool owning, string member, string defaultName, int reads, string source)
         {
-            var page = JsonSerializer.SerializeToNode(new PortfolioSettingDto(APortfolioOnAConnectionWithAFieldDefaultForEverySetting(owning).OnItsConnection(), [], UnitNames.None), AsTheWireSendsIt).AsObject();
+            var page = JsonSerializer.SerializeToNode(UnitSettingsForms.PortfolioSetting(APortfolioOnAConnectionWithAFieldDefaultForEverySetting(owning).OnItsConnection(), [], UnitNames.None), AsTheWireSendsIt).AsObject();
             var effectiveId = member == "dependencyField" ? "dependencyOverrideAdditionalFieldDefinitionId" : $"{member}AdditionalFieldDefinitionId";
 
             using (Assert.EnterMultipleScope())
@@ -242,7 +243,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 portfolio.OwnParentOverride(TheOwnParentField);
             }
 
-            var page = JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheWireSendsIt)!.AsObject();
+            var page = JsonSerializer.SerializeToNode(UnitSettingsForms.PortfolioSetting(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheWireSendsIt)!.AsObject();
 
             using (Assert.EnterMultipleScope())
             {

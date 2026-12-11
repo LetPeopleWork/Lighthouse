@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
@@ -419,7 +420,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 blackoutPeriodService.Object,
                 clock);
 
-            return subject.Run(team, Mode);
+            return subject.Run(team, UnitSettingsForms.CapacityOf(team), Mode);
         }
 
         private static DateTime AsDateTime(DateOnly day) => day.ToDateTime(TimeOnly.MinValue);

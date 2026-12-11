@@ -14,9 +14,14 @@ namespace Lighthouse.Backend.Tests.TestDoubles
         public Task<DefaultSizeGuessValues> For(UnitId portfolio, CancellationToken cancellationToken)
             => Task.FromResult(ColumnsOf(portfolioWithId(portfolio.Number) ?? new Portfolio()));
 
-        private static DefaultSizeGuessValues ColumnsOf(Portfolio portfolio)
+        public static DefaultSizeGuessValues ColumnsOf(Portfolio portfolio)
             => new(portfolio.DefaultAmountOfWorkItemsPerFeature, portfolio.UsePercentileToCalculateDefaultAmountOfWorkItems, portfolio.PercentileHistoryInDays,
-                portfolio.DefaultWorkItemPercentile, [.. portfolio.OverrideRealChildCountStates]);
+                portfolio.DefaultWorkItemPercentile, [.. portfolio.OverrideRealChildCountStates], portfolio.InfersDefaultFeatureSize);
+
+        public Task<IReadOnlyDictionary<UnitId, DefaultSizeGuessValues>> All(CancellationToken cancellationToken)
+            => Task.FromResult<IReadOnlyDictionary<UnitId, DefaultSizeGuessValues>>(new Dictionary<UnitId, DefaultSizeGuessValues>());
+
+        public Task StageForNewPortfolioFromItsColumns(Portfolio portfolio, CancellationToken cancellationToken) => Task.CompletedTask;
 
         public Task Stage(UnitId portfolio, DefaultSizeGuessValues values, CancellationToken cancellationToken) => Task.CompletedTask;
 

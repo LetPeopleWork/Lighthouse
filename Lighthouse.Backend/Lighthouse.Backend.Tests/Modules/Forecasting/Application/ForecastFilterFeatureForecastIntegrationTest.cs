@@ -60,7 +60,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var forecastFilterRuleService = new ForecastFilterRuleService(
                 new RuleEvaluator<WorkItem>(),
                 new WorkItemFieldProvider(),
-                licenseServiceMock.Object);
+                licenseServiceMock.Object,
+                Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam);
 
             var serviceProvider = new Mock<IServiceProvider>();
             serviceProvider.Setup(sp => sp.GetService(typeof(Lighthouse.Backend.Cache.Cache<string, object>)))

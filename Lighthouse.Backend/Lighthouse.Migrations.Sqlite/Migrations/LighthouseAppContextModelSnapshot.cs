@@ -15,27 +15,12 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261201083435_AddUpgradeNoteDismissals";
+    public override string LastMigrationId => "20261211201611_AddInfersDefaultFeatureSizeToDefaultSizeGuesses";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder.HasAnnotation("ProductVersion", "11.0.0");
-
-        modelBuilder.Entity("DeliveryFeature", b =>
-            {
-                b.Property<int>("DeliveryId")
-                    .HasColumnType("INTEGER");
-
-                b.Property<int>("FeaturesId")
-                    .HasColumnType("INTEGER");
-
-                b.HasKey("DeliveryId", "FeaturesId");
-
-                b.HasIndex("FeaturesId");
-
-                b.ToTable("DeliveryFeature");
-            });
 
         modelBuilder.Entity("FeaturePortfolio", b =>
             {
@@ -543,6 +528,22 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.HasKey("DeliveryId");
 
                 b.ToTable("DeliveryClosureRecords");
+            });
+
+        modelBuilder.Entity("Lighthouse.Backend.Models.DeliveryFeature", b =>
+            {
+                b.Property<int>("DeliveryId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("FeatureId")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("FeaturesId");
+
+                b.HasKey("DeliveryId", "FeatureId");
+
+                b.HasIndex("FeatureId");
+
+                b.ToTable("DeliveryFeature");
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.DeliveryMetricSnapshot", b =>
@@ -2176,6 +2177,9 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<int>("DefaultWorkItemPercentile")
                     .HasColumnType("INTEGER");
 
+                b.Property<bool>("InfersDefaultFeatureSize")
+                    .HasColumnType("INTEGER");
+
                 b.PrimitiveCollection<string>("OverrideRealChildCountStates")
                     .IsRequired()
                     .HasColumnType("TEXT");
@@ -2237,21 +2241,6 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TeamId");
 
                 b.HasDiscriminator().HasValue("WhenForecast");
-            });
-
-        modelBuilder.Entity("DeliveryFeature", b =>
-            {
-                b.HasOne("Lighthouse.Backend.Models.Delivery", null)
-                    .WithMany()
-                    .HasForeignKey("DeliveryId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.HasOne("Lighthouse.Backend.Models.Feature", null)
-                    .WithMany()
-                    .HasForeignKey("FeaturesId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
             });
 
         modelBuilder.Entity("FeaturePortfolio", b =>
@@ -2325,13 +2314,11 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Lighthouse.Backend.Models.Delivery", b =>
             {
-                b.HasOne("Lighthouse.Backend.Models.Portfolio", "Portfolio")
+                b.HasOne("Lighthouse.Backend.Models.Portfolio", null)
                     .WithMany()
                     .HasForeignKey("PortfolioId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
-
-                b.Navigation("Portfolio");
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.DeliveryClosureRecord", b =>
@@ -2339,6 +2326,21 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.HasOne("Lighthouse.Backend.Models.Delivery", null)
                     .WithOne()
                     .HasForeignKey("Lighthouse.Backend.Models.DeliveryClosureRecord", "DeliveryId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Lighthouse.Backend.Models.DeliveryFeature", b =>
+            {
+                b.HasOne("Lighthouse.Backend.Models.Delivery", null)
+                    .WithMany("featureLinks")
+                    .HasForeignKey("DeliveryId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Lighthouse.Backend.Models.Feature", null)
+                    .WithMany()
+                    .HasForeignKey("FeatureId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
@@ -2407,15 +2409,13 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("Lighthouse.Backend.Models.Team", "Team")
+                b.HasOne("Lighthouse.Backend.Models.Team", null)
                     .WithMany()
                     .HasForeignKey("TeamId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
                 b.Navigation("Feature");
-
-                b.Navigation("Team");
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.Forecast.IndividualSimulationResult", b =>
@@ -2445,15 +2445,13 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("OwningTeamId")
                     .OnDelete(DeleteBehavior.SetNull);
 
-                b.HasOne("Lighthouse.Backend.Models.WorkTrackingSystemConnection", "WorkTrackingSystemConnection")
+                b.HasOne("Lighthouse.Backend.Models.WorkTrackingSystemConnection", null)
                     .WithMany()
                     .HasForeignKey("WorkTrackingSystemConnectionId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
                 b.Navigation("OwningTeam");
-
-                b.Navigation("WorkTrackingSystemConnection");
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.Refinement.SizingLogEntry", b =>
@@ -2499,19 +2497,17 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Lighthouse.Backend.Models.Team", b =>
             {
-                b.HasOne("Lighthouse.Backend.Models.WorkTrackingSystemConnection", "WorkTrackingSystemConnection")
+                b.HasOne("Lighthouse.Backend.Models.WorkTrackingSystemConnection", null)
                     .WithMany()
                     .HasForeignKey("WorkTrackingSystemConnectionId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
-
-                b.Navigation("WorkTrackingSystemConnection");
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.WorkItem", b =>
             {
                 b.HasOne("Lighthouse.Backend.Models.Team", "Team")
-                    .WithMany("WorkItems")
+                    .WithMany()
                     .HasForeignKey("TeamId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
@@ -2568,13 +2564,11 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Lighthouse.Backend.Modules.Forecasting.Domain.ForecastFingerprint", b =>
             {
-                b.HasOne("Lighthouse.Backend.Models.Portfolio", "Portfolio")
+                b.HasOne("Lighthouse.Backend.Models.Portfolio", null)
                     .WithOne()
                     .HasForeignKey("Lighthouse.Backend.Modules.Forecasting.Domain.ForecastFingerprint", "PortfolioId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
-
-                b.Navigation("Portfolio");
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Modules.Forecasting.Domain.LeafCapacity", b =>
@@ -2628,38 +2622,35 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Lighthouse.Backend.Models.Forecast.StartForecast", b =>
             {
-                b.HasOne("Lighthouse.Backend.Models.Feature", "Feature")
-                    .WithMany("StartForecasts")
+                b.HasOne("Lighthouse.Backend.Models.Feature", null)
+                    .WithMany()
                     .HasForeignKey("FeatureId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("Lighthouse.Backend.Models.Team", "Team")
+                b.HasOne("Lighthouse.Backend.Models.Team", null)
                     .WithMany()
                     .HasForeignKey("TeamId")
                     .OnDelete(DeleteBehavior.Cascade);
-
-                b.Navigation("Feature");
-
-                b.Navigation("Team");
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.Forecast.WhenForecast", b =>
             {
-                b.HasOne("Lighthouse.Backend.Models.Feature", "Feature")
-                    .WithMany("Forecasts")
+                b.HasOne("Lighthouse.Backend.Models.Feature", null)
+                    .WithMany()
                     .HasForeignKey("FeatureId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("Lighthouse.Backend.Models.Team", "Team")
+                b.HasOne("Lighthouse.Backend.Models.Team", null)
                     .WithMany()
                     .HasForeignKey("TeamId")
                     .OnDelete(DeleteBehavior.SetNull);
+            });
 
-                b.Navigation("Feature");
-
-                b.Navigation("Team");
+        modelBuilder.Entity("Lighthouse.Backend.Models.Delivery", b =>
+            {
+                b.Navigation("featureLinks");
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.Feature", b =>
@@ -2667,20 +2658,11 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Navigation("DependsOnReferences");
 
                 b.Navigation("FeatureWork");
-
-                b.Navigation("Forecasts");
-
-                b.Navigation("StartForecasts");
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.Forecast.ForecastBase", b =>
             {
                 b.Navigation("SimulationResults");
-            });
-
-        modelBuilder.Entity("Lighthouse.Backend.Models.Team", b =>
-            {
-                b.Navigation("WorkItems");
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.WorkTrackingSystemConnection", b =>

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestHelpers;
 using System.Data.Common;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
@@ -90,7 +91,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
         {
             var sweep = new ForecastRealityCheckService(forecasts, metrics, NoBlackoutPeriods(), TestToday.Clock);
 
-            sweep.Run(team, ThroughputFilterMode.SkipFilter);
+            sweep.Run(team, UnitSettingsForms.CapacityOf(team), ThroughputFilterMode.SkipFilter);
         }
 
         private static Team GivenATeamThatFinishedWorkEveryDay(LighthouseAppContext context, int samplingWindowDays)

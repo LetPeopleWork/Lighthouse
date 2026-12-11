@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Models.Refinement;
@@ -13,6 +14,8 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
     {
         private static readonly DateOnly Today = new(2026, 10, 3);
 
+        private Team? stored;
+
         private Mock<ITeamMetricsService> teamMetricsServiceMock;
         private SleYardstickResolver subject;
 
@@ -23,7 +26,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             var clockMock = new Mock<ILighthouseClock>();
             clockMock.Setup(clock => clock.Today).Returns(Today);
 
-            subject = new SleYardstickResolver(teamMetricsServiceMock.Object, clockMock.Object);
+            subject = new SleYardstickResolver(teamMetricsServiceMock.Object, new LeafCapacityFromTheTeam(_ => Task.FromResult(stored)), clockMock.Object);
         }
 
         [TestCase(85, 7)]
@@ -33,6 +36,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         public void ATeamWithAnSleAnswersItsOwnNumbers(int probability, int days)
         {
             var team = new Team { ServiceLevelExpectationProbability = probability, ServiceLevelExpectationRange = days };
+            stored = team;
 
             var yardstick = subject.For(team);
 
@@ -45,6 +49,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         public void ATeamWithoutAWholeSleFallsBackToThe85thPercentileOfItsDefaultCycleTimeNotANamedDefinition(int probability, int days)
         {
             var team = new Team { ServiceLevelExpectationProbability = probability, ServiceLevelExpectationRange = days };
+            stored = team;
             GivenTheCycleTimePercentiles(new PercentileValue(50, 5), new PercentileValue(70, 8), new PercentileValue(85, 12), new PercentileValue(95, 20));
             GivenANamedCycleTimeDefinitionWhose85thPercentileIs(99);
 
@@ -98,6 +103,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         public void TheFallbackSamplesTheTeamsRollingThroughputWindow()
         {
             var team = new Team { ThroughputHistory = 30 };
+            stored = team;
             GivenTheCycleTimePercentiles(new PercentileValue(85, 12));
 
             subject.For(team);
@@ -113,6 +119,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             var start = new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc);
             var end = new DateTime(2026, 4, 15, 0, 0, 0, DateTimeKind.Utc);
             var team = new Team { UseFixedDatesForThroughput = true, ThroughputHistoryStartDate = start, ThroughputHistoryEndDate = end };
+            stored = team;
             GivenTheCycleTimePercentiles(new PercentileValue(85, 12));
 
             subject.For(team);
@@ -124,6 +131,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         public void ATeamWithAnSleDoesNotAskForItsCycleTime()
         {
             var team = new Team { ServiceLevelExpectationProbability = 85, ServiceLevelExpectationRange = 7 };
+            stored = team;
 
             subject.For(team);
 

@@ -106,7 +106,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
             Assert.That(team, Is.Not.Null, $"no Team {teamId} is stored to run the check for");
 
             var result = scope.ServiceProvider.GetRequiredService<IForecastRealityCheckService>()
-                .Run(team!, ThroughputFilterMode.RespectTeamSetting);
+                .Run(team!, UnitSettingsForms.CapacityOf(team!), ThroughputFilterMode.RespectTeamSetting);
 
             return RealityCheckPortAnswer.ReadFrom(result, Forecasts);
         }

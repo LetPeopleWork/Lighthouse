@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
@@ -68,7 +69,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             subject = new SizingLogCommands(
                 unitReaderMock.Object,
                 new RefinementList(workItemRepositoryMock.Object),
-                new SleYardstickResolver(teamMetricsServiceMock.Object, clockMock.Object),
+                new SleYardstickResolver(teamMetricsServiceMock.Object, LeafCapacityFromTheTeam.OfNoTeam, clockMock.Object),
                 sizingLogMock.Object,
                 clockMock.Object,
                 loggerMock.Object);

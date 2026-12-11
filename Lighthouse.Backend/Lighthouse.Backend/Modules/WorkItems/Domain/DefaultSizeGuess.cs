@@ -23,6 +23,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain
 
         public List<string> OverrideRealChildCountStates { get; private set; } = [];
 
+        public bool InfersDefaultFeatureSize { get; private set; }
+
         public static DefaultSizeGuess FromValues(int portfolioId, DefaultSizeGuessSettings settings)
         {
             var guess = new DefaultSizeGuess { PortfolioId = portfolioId };
@@ -55,11 +57,12 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain
             PercentileHistoryInDays = settings.PercentileHistoryInDays;
             DefaultWorkItemPercentile = settings.DefaultWorkItemPercentile;
             OverrideRealChildCountStates = [.. settings.OverrideRealChildCountStates];
+            InfersDefaultFeatureSize = settings.InfersDefaultFeatureSize ?? InfersDefaultFeatureSize;
         }
 
         public DefaultSizeGuessSettings Settings()
             => new(DefaultAmountOfWorkItemsPerFeature, UsePercentileToCalculateDefaultAmountOfWorkItems, PercentileHistoryInDays,
-                DefaultWorkItemPercentile, [.. OverrideRealChildCountStates]);
+                DefaultWorkItemPercentile, [.. OverrideRealChildCountStates], InfersDefaultFeatureSize);
 
         /// <summary>
         /// A rolled-back release saved the Portfolio's columns without this record, so on the next start the columns
@@ -67,6 +70,14 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain
         /// </summary>
         public void TakeTheColumnsOf(Portfolio portfolio)
             => Take(new DefaultSizeGuessSettings(portfolio.DefaultAmountOfWorkItemsPerFeature, portfolio.UsePercentileToCalculateDefaultAmountOfWorkItems,
-                portfolio.PercentileHistoryInDays, portfolio.DefaultWorkItemPercentile, portfolio.OverrideRealChildCountStates));
+                portfolio.PercentileHistoryInDays, portfolio.DefaultWorkItemPercentile, portfolio.OverrideRealChildCountStates, portfolio.InfersDefaultFeatureSize));
+
+        /// <summary>Keyed through the Portfolio itself, with the values its columns hold, for a Portfolio stored without going through its settings.</summary>
+        public static DefaultSizeGuess CopiedForNewPortfolio(Portfolio portfolio)
+        {
+            var guess = new DefaultSizeGuess { Portfolio = portfolio };
+            guess.TakeTheColumnsOf(portfolio);
+            return guess;
+        }
     }
 }

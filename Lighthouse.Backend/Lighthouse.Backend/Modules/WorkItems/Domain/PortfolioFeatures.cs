@@ -6,17 +6,17 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain
     /// The Features one Portfolio holds, read from Work Items rather than through the Portfolio, and the rules
     /// the Portfolio keeps over them.
     /// </summary>
-    public sealed class PortfolioFeatures(Portfolio portfolio, IReadOnlyList<Feature> features)
+    public sealed class PortfolioFeatures(Portfolio portfolio, IReadOnlyList<Feature> features, bool infersDefaultFeatureSize)
     {
         public IReadOnlyList<Feature> All => features;
 
         public IReadOnlyCollection<int> LeafUnitIds => Feature.LeafUnitIdsOf(features);
 
         public IEnumerable<Feature> ToExtrapolate()
-            => portfolio.InfersDefaultFeatureSize ? features.Where(feature => feature.IsOpenWithoutChildWorkItems) : [];
+            => infersDefaultFeatureSize ? features.Where(feature => feature.IsOpenWithoutChildWorkItems) : [];
 
         public IEnumerable<Feature> ToOverrideWithDefaultSize(IReadOnlyCollection<string> overrideRealChildCountStates)
-            => portfolio.InfersDefaultFeatureSize ? features.Where(feature => overrideRealChildCountStates.Contains(feature.State)) : [];
+            => infersDefaultFeatureSize ? features.Where(feature => overrideRealChildCountStates.Contains(feature.State)) : [];
 
         /// <summary>
         /// Makes <paramref name="next"/> the Portfolio's Features, writing the join rows from the Feature side:

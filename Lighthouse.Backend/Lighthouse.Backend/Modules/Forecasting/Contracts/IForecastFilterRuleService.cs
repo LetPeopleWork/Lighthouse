@@ -10,14 +10,15 @@ namespace Lighthouse.Backend.Modules.Forecasting.Contracts
     {
         WorkItemRuleSchema GetSchema(WorkTrackingSystemConnection connection);
 
-        WorkItemRuleSet? GetEffectiveRuleSet(Team team);
+        /// <summary>The rules that apply to the forecast, from the rules a Team's record holds.</summary>
+        WorkItemRuleSet? GetEffectiveRuleSet(string? storedRuleSetJson);
 
         /// <summary>
         /// The stored filter as the settings screen should see it: conditions naming a field the
         /// connection no longer defines are dropped, so the editor never shows a row that would
         /// fail validation on the way back. Null when the team has no filter left to show.
         /// </summary>
-        string? GetStoredRuleSetJsonForEditing(Team team, WorkTrackingSystemConnection? connection);
+        string? GetStoredRuleSetJsonForEditing(string? storedRuleSetJson, WorkTrackingSystemConnection? connection);
 
         /// <summary>
         /// The throughput without the Work Items the stored rules leave out. Rules that would leave out every Work Item

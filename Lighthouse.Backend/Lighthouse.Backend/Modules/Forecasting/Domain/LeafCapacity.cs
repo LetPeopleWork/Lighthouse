@@ -46,6 +46,11 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
             => Create(team.Id, Domain.FeatureWip.CarriedOverFrom(team.FeatureWIP), team.UseFixedDatesForThroughput, team.ThroughputHistory,
                 team.ThroughputHistoryStartDate, team.ThroughputHistoryEndDate, team.ForecastFilterRuleSetJson);
 
+        /// <summary>Keyed through the Team itself, so the save that gives the Team its id gives the capacity the same one.</summary>
+        public static LeafCapacity CopiedForNewTeam(Team team)
+            => CreateForNewTeam(team, Domain.FeatureWip.CarriedOverFrom(team.FeatureWIP), team.UseFixedDatesForThroughput, team.ThroughputHistory,
+                team.ThroughputHistoryStartDate, team.ThroughputHistoryEndDate, team.ForecastFilterRuleSetJson);
+
         /// <remarks>
         /// The auto-adjust is gone, so its column is always written off: a rollback to the previous release must not
         /// start adjusting the Feature WIP again.

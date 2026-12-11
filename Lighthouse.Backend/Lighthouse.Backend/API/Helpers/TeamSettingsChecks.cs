@@ -36,9 +36,9 @@ namespace Lighthouse.Backend.API.Helpers
 
             // An edit of a Team that is not stored has no Team to check; the caller answers not found.
             var throughputHistoryValid = teamToCheck.Unit == null
-                || (stored == null
+                || (teamToCheck.StoredThroughputHistoryDays is not { } storedDays
                     ? ThroughputHistoryValidator.IsValid(teamSetting)
-                    : ThroughputHistoryValidator.IsValid(teamSetting, stored.ThroughputHistory));
+                    : ThroughputHistoryValidator.IsValid(teamSetting, storedDays));
             if (!throughputHistoryValid)
             {
                 return controller.BadRequest(ThroughputHistoryValidator.ErrorMessage);

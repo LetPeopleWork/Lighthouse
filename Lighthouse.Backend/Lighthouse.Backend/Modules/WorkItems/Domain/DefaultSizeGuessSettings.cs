@@ -6,5 +6,6 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain
         bool UsePercentileToCalculateDefaultAmountOfWorkItems,
         int? PercentileHistoryInDays,
         int DefaultWorkItemPercentile,
-        IReadOnlyList<string> OverrideRealChildCountStates);
+        IReadOnlyList<string> OverrideRealChildCountStates,
+        bool? InfersDefaultFeatureSize = null);
 }

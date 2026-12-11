@@ -1,4 +1,5 @@
 ﻿using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using System.Text.Json.Serialization;
 
 namespace Lighthouse.Backend.API.DTO
@@ -9,12 +10,12 @@ namespace Lighthouse.Backend.API.DTO
         {            
         }
 
-        public TeamDto(Team team, DateOnly today) : base(team)
+        public TeamDto(Team team, LeafCapacityView capacity, DateOnly today) : base(team)
         {
-            FeatureWip = team.FeatureWIP;
-            UseFixedDatesForThroughput = team.UseFixedDatesForThroughput;
+            FeatureWip = capacity.FeatureWip;
+            UseFixedDatesForThroughput = capacity.UseFixedDatesForThroughput;
 
-            var throughputSettings = team.GetThroughputSettings(today);
+            var throughputSettings = capacity.ForecastWindowOn(today).Days;
             ThroughputStartDate = throughputSettings.StartDate;
             ThroughputEndDate = throughputSettings.EndDate;
 

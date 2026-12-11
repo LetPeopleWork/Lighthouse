@@ -58,7 +58,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         private ForecastThroughput Subject()
             => new(
                 teamMetrics.Object,
-                new ForecastFilterRuleService(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider(), Mock.Of<ILicenseService>()),
+                new ForecastFilterRuleService(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider(), Mock.Of<ILicenseService>(), LeafCapacityFromTheTeam.OfNoTeam),
                 LeafCapacityFromTheTeam.OfTheTeams(new Dictionary<int, Team> { [TheTeam.Id] = TheTeam }),
                 TestToday.Clock);
     }

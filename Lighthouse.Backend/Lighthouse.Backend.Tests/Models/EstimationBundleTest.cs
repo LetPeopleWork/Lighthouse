@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.API.DTO;
 using System.Text.Json.Nodes;
@@ -233,7 +234,7 @@ namespace Lighthouse.Backend.Tests.Models
         public void A_script_saving_back_what_a_following_Team_read_leaves_it_following_whether_or_not_it_echoes_every_property(bool echoesEveryProperty)
         {
             var team = AFollowingTeam();
-            var read = JsonSerializer.SerializeToNode(new TeamSettingDto(team.OnItsConnection(), new DateOnly(2026, 5, 1)), AsTheApiWritesIt)!.AsObject();
+            var read = JsonSerializer.SerializeToNode(UnitSettingsForms.TeamSetting(team.OnItsConnection(), new DateOnly(2026, 5, 1)), AsTheApiWritesIt)!.AsObject();
             if (!echoesEveryProperty)
             {
                 read.Remove("estimationSource");

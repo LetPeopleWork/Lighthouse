@@ -65,9 +65,11 @@ namespace Lighthouse.Backend.API
             var effectiveReadableTeamIds = (readableTeamIdSet ?? teamIds)
                 .ToHashSet();
 
+            var sizeGuesses = await defaultSizeGuessStore.All(HttpContext?.RequestAborted ?? default);
+
             foreach (var portfolio in allPortfolios.Where(portfolio => readablePortfolioIdSet.Contains(portfolio.Id)))
             {
-                var portfolioDto = new PortfolioDto(portfolio, featuresByPortfolio[portfolio.Id], featureOrdering, unitNames, effectiveReadableTeamIds);
+                var portfolioDto = new PortfolioDto(portfolio, featuresByPortfolio[portfolio.Id], featureOrdering, unitNames, sizeGuesses.TryGetValue(UnitId.ForPortfolio(portfolio.Id), out var sizeGuess) ? sizeGuess : await defaultSizeGuessStore.For(UnitId.ForPortfolio(portfolio.Id), HttpContext?.RequestAborted ?? default), effectiveReadableTeamIds);
                 portfolioDtos.Add(portfolioDto);
             }
 
@@ -109,10 +111,7 @@ namespace Lighthouse.Backend.API
 
             var newPortfolio = new Portfolio { WorkTrackingSystemConnectionId = portfolioSetting.WorkTrackingSystemConnectionId };
             var connection = connectionReader.Find(portfolioSetting.WorkTrackingSystemConnectionId);
-            if (connection is not null)
-            {
-                newPortfolio.StartOnConnection(connection);
-            }
+            var startsGuessingTheSize = connection is not null && newPortfolio.StartOnConnection(connection);
 
             // A connection that is not stored holds no default.
             var newPortfolioOnItsConnection = new PortfolioOnItsConnection(newPortfolio, connection ?? new WorkTrackingSystemConnection { Id = newPortfolio.WorkTrackingSystemConnectionId });
@@ -123,7 +122,7 @@ namespace Lighthouse.Backend.API
             }
 
             newPortfolioOnItsConnection.SyncWithPortfolioSettings(portfolioSetting, unitReader, built!);
-            var sizeGuess = portfolioSetting.ToDefaultSizeGuess();
+            var sizeGuess = portfolioSetting.ToDefaultSizeGuess(startsGuessingTheSize);
             await defaultSizeGuessStore.StageForNewPortfolio(newPortfolio, sizeGuess, cancellationToken);
 
             var outcome = await unitLifecycle.CreatePortfolio(newPortfolio, cancellationToken);

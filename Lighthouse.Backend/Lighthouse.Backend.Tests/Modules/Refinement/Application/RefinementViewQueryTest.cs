@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Microsoft.AspNetCore.Http;
@@ -82,13 +83,13 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             subject = new RefinementViewQuery(
                 unitReaderMock.Object,
                 new RefinementList(workItemRepositoryMock.Object),
-                new SleYardstickResolver(teamMetricsServiceMock.Object, clockMock.Object),
+                new SleYardstickResolver(teamMetricsServiceMock.Object, LeafCapacityFromTheTeam.OfNoTeam, clockMock.Object),
                 sizingLogMock.Object,
                 new VoterIdentityResolver(Mock.Of<IAuthModeResolver>(resolver => resolver.Resolve() == new RuntimeAuthStatus { Mode = AuthMode.Disabled }), Mock.Of<IHttpContextAccessor>()),
                 new StageRuleMatcher(
                     new RuleEvaluator<WorkItem>(),
                     new WorkItemFieldProvider(),
-                    new ForecastFilterRuleService(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider(), Mock.Of<ILicenseService>())),
+                    new ForecastFilterRuleService(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider(), Mock.Of<ILicenseService>(), LeafCapacityFromTheTeam.OfNoTeam)),
                 new RefinementNeedCalculator(
                     new RefinementCalendar(clockMock.Object, blackoutPeriodService),
                     blackoutPeriodService,

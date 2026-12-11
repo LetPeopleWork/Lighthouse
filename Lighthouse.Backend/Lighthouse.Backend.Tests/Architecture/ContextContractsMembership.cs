@@ -123,7 +123,11 @@ namespace Lighthouse.Backend.Tests.Architecture
             InPlace("FilteredThroughput", "FlowMetrics", ContractAdmission.Seed),
             InPlace("ITeamForecastWindow", "FlowMetrics", ContractAdmission.Seed),
             InPlace("ForecastThroughputStatus", "Forecasting", ContractAdmission.Seed),
-            InPlace("ForecastWindow", "Forecasting", ContractAdmission.Closure),
+            InPlace("ForecastWindow", "Forecasting", ContractAdmission.Seed),
+            InPlace("ILeafCapacityStore", "Forecasting", ContractAdmission.Seed),
+            InPlace("LeafCapacityView", "Forecasting", ContractAdmission.Seed),
+            InPlace("LeafCapacityValues", "Forecasting", ContractAdmission.Closure),
+            InPlace("CapacityStaging", "Forecasting", ContractAdmission.Closure),
             InPlace("IForecastThroughput", "Forecasting", ContractAdmission.Seed),
         ];
 

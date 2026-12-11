@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.API;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Models.Metrics;
@@ -15,7 +16,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
     public class ForecastFilterRuleServiceTest
     {
         private static ForecastFilterRuleService Subject()
-            => new(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider(), Mock.Of<ILicenseService>(license => license.CanUsePremiumFeatures()));
+            => new(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider(), Mock.Of<ILicenseService>(license => license.CanUsePremiumFeatures()), LeafCapacityFromTheTeam.OfNoTeam);
 
         [TestCase(null)]
         [TestCase("")]
@@ -84,7 +85,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         [Test]
         public void A_Team_without_stored_rules_has_nothing_to_edit()
         {
-            var stored = Subject().GetStoredRuleSetJsonForEditing(new Team { Name = "Payments", ForecastFilterRuleSetJson = null }, null);
+            var stored = Subject().GetStoredRuleSetJsonForEditing(null, null);
 
             Assert.That(stored, Is.Null);
         }

@@ -12,10 +12,12 @@ namespace Lighthouse.Backend.Models
 
         public bool InfersDefaultFeatureSize { get; set; }
 
-        public void StartOnConnection(WorkTrackingSystemConnection connection)
+        /// <returns>Whether the size of a Feature is guessed from the start, which the connection decides.</returns>
+        public bool StartOnConnection(WorkTrackingSystemConnection connection)
         {
             WorkTrackingSystemConnectionId = connection.Id;
             InfersDefaultFeatureSize = connection.SizeEstimateFieldForPortfolios.HasValue;
+            return InfersDefaultFeatureSize;
         }
 
         public int? OwningTeamId { get; set; }

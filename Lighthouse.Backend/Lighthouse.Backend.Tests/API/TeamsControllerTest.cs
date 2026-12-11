@@ -675,7 +675,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var team = CreateTeam(1, "Team 1");
             forecastFilterRuleServiceMock
-                .Setup(x => x.GetEffectiveRuleSet(team))
+                .Setup(x => x.GetEffectiveRuleSet(team.ForecastFilterRuleSetJson))
                 .Returns(new WorkItemRuleSet());
 
             var subject = CreateSubject([team]);
@@ -689,7 +689,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var team = CreateTeam(1, "Team 1");
             forecastFilterRuleServiceMock
-                .Setup(x => x.GetEffectiveRuleSet(team))
+                .Setup(x => x.GetEffectiveRuleSet(team.ForecastFilterRuleSetJson))
                 .Returns((WorkItemRuleSet?)null);
 
             var subject = CreateSubject([team]);
@@ -790,7 +790,7 @@ namespace Lighthouse.Backend.Tests.API
                 Mock.Of<IUnitItemTypes>(),
                 new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow),
                 new OwnerSettingRefusals(connectionReaderMock.Object, terminologyServiceMock.Object),
-                Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam,
+                new Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam(id => Task.FromResult<Team?>(unitReaderMock.Object.AllTeams().FirstOrDefault(candidate => candidate.Id == id))),
                 fingerprintStoreMock.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id)));
         }

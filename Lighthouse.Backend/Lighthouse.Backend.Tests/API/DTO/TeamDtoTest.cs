@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.API.DTO;
+﻿using Lighthouse.Backend.Tests.TestHelpers;
+using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Tests.API.DTO
@@ -25,7 +26,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
 
         private TeamDto CreateSubject(Team team)
         {
-            return new TeamDto(team, TestToday.Ambient);
+            return UnitSettingsForms.TeamOverview(team, TestToday.Ambient);
         }
     }
 }

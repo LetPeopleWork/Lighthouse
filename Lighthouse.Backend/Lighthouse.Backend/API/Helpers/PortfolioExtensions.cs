@@ -9,18 +9,13 @@ namespace Lighthouse.Backend.API.Helpers
     public static class PortfolioExtensions
     {
         public static PortfolioSettingDto ToPortfolioSettingDto(this PortfolioOnItsConnection portfolio, DefaultSizeGuessValues sizeGuess, IEnumerable<int> leafUnitIds, UnitNames unitNames, ISet<int>? readableTeamIds = null)
-            => new(portfolio, leafUnitIds, unitNames, readableTeamIds)
-            {
-                DefaultAmountOfWorkItemsPerFeature = sizeGuess.DefaultAmountOfWorkItemsPerFeature,
-                UsePercentileToCalculateDefaultAmountOfWorkItems = sizeGuess.UsePercentileToCalculateDefaultAmountOfWorkItems,
-                PercentileHistoryInDays = sizeGuess.PercentileHistoryInDays,
-                DefaultWorkItemPercentile = sizeGuess.DefaultWorkItemPercentile,
-                OverrideRealChildCountStates = [.. sizeGuess.OverrideRealChildCountStates],
-            };
+            => new(portfolio, sizeGuess, leafUnitIds, unitNames, readableTeamIds);
 
-        public static DefaultSizeGuessValues ToDefaultSizeGuess(this PortfolioSettingDto portfolioSetting)
+        /// <param name="inferredWhenNotSent">Whether the size of a Feature is guessed when the settings do not say; null leaves what the Portfolio's record holds.</param>
+        public static DefaultSizeGuessValues ToDefaultSizeGuess(this PortfolioSettingDto portfolioSetting, bool? inferredWhenNotSent)
             => new(portfolioSetting.DefaultAmountOfWorkItemsPerFeature, portfolioSetting.UsePercentileToCalculateDefaultAmountOfWorkItems,
-                portfolioSetting.PercentileHistoryInDays, portfolioSetting.DefaultWorkItemPercentile, [.. portfolioSetting.OverrideRealChildCountStates]);
+                portfolioSetting.PercentileHistoryInDays, portfolioSetting.DefaultWorkItemPercentile, [.. portfolioSetting.OverrideRealChildCountStates],
+                portfolioSetting.InfersDefaultFeatureSize ?? inferredWhenNotSent);
 
         /// <summary>For a sync that did not pass the settings checks: the days come from the sent settings as stored.</summary>
         public static void SyncWithPortfolioSettings(this PortfolioOnItsConnection portfolioOnItsConnection, PortfolioSettingDto portfolioSetting, IUnitReader units)
@@ -49,7 +44,10 @@ namespace Lighthouse.Backend.API.Helpers
 
             project.WorkTrackingSystemConnectionId = portfolioSetting.WorkTrackingSystemConnectionId;
             project.IgnoreDependencies = portfolioSetting.IgnoreDependencies ?? project.IgnoreDependencies;
-            project.InfersDefaultFeatureSize = portfolioSetting.InfersDefaultFeatureSize ?? project.InfersDefaultFeatureSize;
+            if (portfolioSetting.InfersDefaultFeatureSize is { } inferred)
+            {
+                project.InfersDefaultFeatureSize = inferred;
+            }
             project.SystemWIPLimit = portfolioSetting.SystemWIPLimit;
             project.ProcessBehaviourChartBaselineStartDate = portfolioSetting.ProcessBehaviourChartBaselineStartDate.HasValue ? DateTime.SpecifyKind(portfolioSetting.ProcessBehaviourChartBaselineStartDate.Value, DateTimeKind.Utc) : null;
             project.ProcessBehaviourChartBaselineEndDate = portfolioSetting.ProcessBehaviourChartBaselineEndDate.HasValue ? DateTime.SpecifyKind(portfolioSetting.ProcessBehaviourChartBaselineEndDate.Value, DateTimeKind.Utc) : null;

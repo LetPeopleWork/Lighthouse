@@ -283,7 +283,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                 var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
                 var repository = new PortfolioRepository(context, NullLogger<PortfolioRepository>.Instance);
 
-                return new PortfolioSettingDto(repository.GetById(id)!.OnItsConnection(), [], UnitNames.None);
+                return UnitSettingsForms.PortfolioSetting(repository.GetById(id)!.OnItsConnection(), [], UnitNames.None);
             }
 
             private static PortfolioSettingDto Read(JsonObject payload)

@@ -62,7 +62,8 @@ namespace Lighthouse.Backend.API
                 var readableTeamIdSet = (readableTeamIds ?? teamIds)
                     .ToHashSet();
 
-                return new PortfolioDto(portfolio, features, featureOrdering, unitReader.NamesOf(teamIds), readableTeamIdSet);
+                var sizeGuess = await defaultSizeGuessStore.For(UnitId.ForPortfolio(portfolio.Id), HttpContext?.RequestAborted ?? default);
+                return new PortfolioDto(portfolio, features, featureOrdering, unitReader.NamesOf(teamIds), sizeGuess, readableTeamIdSet);
             });
         }
 
@@ -125,7 +126,7 @@ namespace Lighthouse.Backend.API
 
             await KeepOwningTeamTheCallerCannotRead(storedPortfolio.Portfolio, portfolioSetting);
 
-            var sizeGuess = portfolioSetting.ToDefaultSizeGuess();
+            var sizeGuess = portfolioSetting.ToDefaultSizeGuess(null);
             await defaultSizeGuessStore.Stage(UnitId.ForPortfolio(portfolioId), sizeGuess, HttpContext?.RequestAborted ?? default);
 
             Portfolio? savedPortfolio = null;

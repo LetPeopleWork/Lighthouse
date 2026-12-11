@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.API.Helpers;
@@ -115,7 +116,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             }
 
             var before = (portfolio.DependencyFieldSource, portfolio.OnItsConnection().DependencyOverrideAdditionalFieldDefinitionId);
-            var read = JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheApiWritesIt)!.AsObject();
+            var read = JsonSerializer.SerializeToNode(UnitSettingsForms.PortfolioSetting(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheApiWritesIt)!.AsObject();
             if (!echoesEveryProperty)
             {
                 read.Remove("dependencyFieldSource");
@@ -170,7 +171,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             }
 
             var before = (portfolio.SizeEstimateFieldSource, portfolio.OnItsConnection().SizeEstimateAdditionalFieldDefinitionId);
-            var read = JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheApiWritesIt)!.AsObject();
+            var read = JsonSerializer.SerializeToNode(UnitSettingsForms.PortfolioSetting(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheApiWritesIt)!.AsObject();
             if (!echoesEveryProperty)
             {
                 read.Remove("sizeEstimateSource");
@@ -226,7 +227,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             }
 
             var before = (portfolio.FeatureOwnerFieldSource, portfolio.OnItsConnection().FeatureOwnerAdditionalFieldDefinitionId);
-            var read = JsonSerializer.SerializeToNode(new PortfolioSettingDto(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheApiWritesIt)!.AsObject();
+            var read = JsonSerializer.SerializeToNode(UnitSettingsForms.PortfolioSetting(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf([]), UnitNames.None), AsTheApiWritesIt)!.AsObject();
             if (!echoesEveryProperty)
             {
                 read.Remove("featureOwnerSource");

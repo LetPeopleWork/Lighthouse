@@ -3,6 +3,7 @@ using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
@@ -12,7 +13,8 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
     public sealed class ForecastFilterRuleService(
         IRuleEvaluator<WorkItem> ruleEvaluator,
         IRuleFieldProvider<WorkItem> fieldProvider,
-        ILicenseService licenseService)
+        ILicenseService licenseService,
+        ILeafCapacityStore leafCapacityStore)
         : IForecastFilterRuleService, IThroughputFilter
     {
         private const string EmptyFilteredSampleWarning = "Filter excluded all throughput; showing unfiltered forecast";
@@ -40,9 +42,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             };
         }
 
-        public WorkItemRuleSet? GetEffectiveRuleSet(Team team) => GetEffectiveRuleSet(team.ForecastFilterRuleSetJson);
-
-        private WorkItemRuleSet? GetEffectiveRuleSet(string? storedRuleSetJson)
+        public WorkItemRuleSet? GetEffectiveRuleSet(string? storedRuleSetJson)
         {
             if (!licenseService.CanUsePremiumFeatures())
             {
@@ -59,12 +59,12 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             return ruleSet == null || ruleSet.Conditions.Count == 0 ? null : ruleSet;
         }
 
-        public string? GetStoredRuleSetJsonForEditing(Team team, WorkTrackingSystemConnection? connection)
+        public string? GetStoredRuleSetJsonForEditing(string? storedRuleSetJson, WorkTrackingSystemConnection? connection)
         {
             // Deliberately not routed through GetEffectiveRuleSet: that one answers "does this
             // filter apply", which is false on a free licence, and a downgraded tenant must still
             // see the rules it configured rather than an empty editor.
-            var stored = WorkItemRuleSetJson.Deserialize(team.ForecastFilterRuleSetJson);
+            var stored = WorkItemRuleSetJson.Deserialize(storedRuleSetJson);
             if (stored == null)
             {
                 return null;
@@ -78,7 +78,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         }
 
         public FilteredThroughput Filter(Throughput throughput, Team team, ThroughputFilterMode mode)
-            => Filter(throughput, team.ForecastFilterRuleSetJson, mode);
+            => Filter(throughput, leafCapacityStore.ForTeam(UnitId.ForTeam(team.Id)).ForecastFilterRuleSetJson, mode);
 
         public FilteredThroughput Filter(Throughput throughput, string? storedRuleSetJson, ThroughputFilterMode mode)
         {

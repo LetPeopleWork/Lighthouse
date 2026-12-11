@@ -563,7 +563,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             using var scope = harness.NewScope();
             var stored = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(team)!;
-            return JsonSerializer.Serialize(new TeamSettingDto(stored.OnItsConnection(), Today), JsonSerializerOptions.Web);
+            return JsonSerializer.Serialize(UnitSettingsForms.TeamSetting(stored.OnItsConnection(), Today), JsonSerializerOptions.Web);
         }
 
         private async Task<string> TheForecastingInputsOfTeam(int team)

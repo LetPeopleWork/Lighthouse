@@ -1,6 +1,8 @@
 ﻿using System.Text.Json;
 using Lighthouse.Backend.Factories;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Models.DemoData;
@@ -78,10 +80,12 @@ namespace Lighthouse.Backend.Platform.DemoData
         private readonly IDemoDataFactory demoDataFactory;
         private readonly ILighthouseClock clock;
         private readonly ISizingLogRepository sizingLog;
+        private readonly ILeafCapacityStore leafCapacityStore;
+        private readonly IDefaultSizeGuessStore defaultSizeGuessStore;
 
 #pragma warning disable S107 // Loading demo data writes every store a demo shows - configuration, deliveries with their history, and the sizing log - and those stores share no concept that grouping them would name.
         public DemoDataService(
-            IUnitReader units, IUnitStore unitStore, IConnectionReader connectionReader, IConnectionStore connectionStore, IDeliveryRepository deliveryRepository, IDeliveryMetricSnapshotRepository deliveryMetricSnapshotRepository, IDemoDataFactory demoDataFactory, ILighthouseClock clock, ISizingLogRepository sizingLog)
+            IUnitReader units, IUnitStore unitStore, IConnectionReader connectionReader, IConnectionStore connectionStore, IDeliveryRepository deliveryRepository, IDeliveryMetricSnapshotRepository deliveryMetricSnapshotRepository, IDemoDataFactory demoDataFactory, ILighthouseClock clock, ISizingLogRepository sizingLog, ILeafCapacityStore leafCapacityStore, IDefaultSizeGuessStore defaultSizeGuessStore)
 #pragma warning restore S107
         {
             this.units = units;
@@ -93,6 +97,8 @@ namespace Lighthouse.Backend.Platform.DemoData
             this.demoDataFactory = demoDataFactory;
             this.clock = clock;
             this.sizingLog = sizingLog;
+            this.leafCapacityStore = leafCapacityStore;
+            this.defaultSizeGuessStore = defaultSizeGuessStore;
 
             scenarios.AddRange(GetFreeScenarios());
             scenarios.AddRange(GetPremiumScenarios());
@@ -151,7 +157,7 @@ namespace Lighthouse.Backend.Platform.DemoData
 
             foreach (var scenario in scenariosToLoad)
             {
-                AddPortfoliosForScenario(workTrackingSystemConnection, addedProjects, scenario);
+                await AddPortfoliosForScenario(workTrackingSystemConnection, addedProjects, scenario);
             }
 
             await unitStore.SaveChanges();
@@ -159,7 +165,7 @@ namespace Lighthouse.Backend.Platform.DemoData
             return addedProjects;
         }
 
-        private void AddPortfoliosForScenario(WorkTrackingSystemConnection workTrackingSystemConnection, Dictionary<string, Portfolio> addedProjects, DemoDataScenario scenario)
+        private async Task AddPortfoliosForScenario(WorkTrackingSystemConnection workTrackingSystemConnection, Dictionary<string, Portfolio> addedProjects, DemoDataScenario scenario)
         {
             var projectNames = scenario.Projects.Distinct();
 
@@ -171,6 +177,7 @@ namespace Lighthouse.Backend.Platform.DemoData
                 project.WorkTrackingSystemConnectionId = workTrackingSystemConnection.Id;
 
                 unitStore.Add(project);
+                await defaultSizeGuessStore.StageForNewPortfolioFromItsColumns(project, CancellationToken.None);
 
                 addedProjects.Add(projectName, project);
             }
@@ -340,6 +347,7 @@ namespace Lighthouse.Backend.Platform.DemoData
                 team.WorkTrackingSystemConnectionId = workTrackingSystemConnection.Id;
 
                 unitStore.Add(team);
+                await leafCapacityStore.StageForNewTeamFromItsColumns(team, CancellationToken.None);
                 addedTeams.Add(teamName, team);
             }
 

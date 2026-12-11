@@ -19,9 +19,9 @@ namespace Lighthouse.Backend.API.Helpers
 
         extension(Team team)
         {
-            public TeamDto CreateTeamDto(List<Portfolio> allPortfolios, IReadOnlyDictionary<int, IReadOnlyList<Feature>> featuresByPortfolio, DateOnly today, ISet<int>? readablePortfolioIds = null)
+            public TeamDto CreateTeamDto(List<Portfolio> allPortfolios, IReadOnlyDictionary<int, IReadOnlyList<Feature>> featuresByPortfolio, LeafCapacityView capacity, DateOnly today, ISet<int>? readablePortfolioIds = null)
             {
-                var teamDto = new TeamDto(team, today);
+                var teamDto = new TeamDto(team, capacity, today);
 
                 var portfolios = allPortfolios.Where(p => Feature.LeafUnitIdsOf(featuresByPortfolio[p.Id]).Contains(team.Id));
                 if (readablePortfolioIds is not null)
@@ -46,17 +46,7 @@ namespace Lighthouse.Backend.API.Helpers
         {
             public TeamSettingDto ToTeamSettingDto(LeafCapacityView capacity, DateOnly today)
             {
-                var window = capacity.ForecastWindowOn(today).Days;
-
-                return new TeamSettingDto(teamOnItsConnection, today)
-                {
-                    ThroughputHistory = capacity.ThroughputHistoryDays,
-                    UseFixedDatesForThroughput = capacity.UseFixedDatesForThroughput,
-                    ThroughputHistoryStartDate = window.StartDate,
-                    ThroughputHistoryEndDate = window.EndDate,
-                    FeatureWIP = capacity.FeatureWip,
-                    ForecastFilterRuleSetJson = capacity.ForecastFilterRuleSetJson,
-                };
+                return new TeamSettingDto(teamOnItsConnection, capacity, today);
             }
 
             /// <summary>For a sync that did not pass the settings checks: the days come from the sent settings as stored.</summary>

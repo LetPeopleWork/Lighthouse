@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestHelpers;
 using System.Text.Json;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.WorkItemRules;
@@ -30,7 +31,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var team = CreateTeam(forecastFilterRuleSetJson: SerializeRuleSet(CreateNonEmptyRuleSet()));
             var subject = CreateSubject();
 
-            var result = subject.GetEffectiveRuleSet(team);
+            var result = subject.GetEffectiveRuleSet(team.ForecastFilterRuleSetJson);
 
             Assert.That(result, Is.Null);
         }
@@ -42,7 +43,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var team = CreateTeam(forecastFilterRuleSetJson: null);
             var subject = CreateSubject();
 
-            var result = subject.GetEffectiveRuleSet(team);
+            var result = subject.GetEffectiveRuleSet(team.ForecastFilterRuleSetJson);
 
             Assert.That(result, Is.Null);
         }
@@ -55,7 +56,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var team = CreateTeam(forecastFilterRuleSetJson: SerializeRuleSet(emptyRuleSet));
             var subject = CreateSubject();
 
-            var result = subject.GetEffectiveRuleSet(team);
+            var result = subject.GetEffectiveRuleSet(team.ForecastFilterRuleSetJson);
 
             Assert.That(result, Is.Null);
         }
@@ -68,7 +69,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var team = CreateTeam(forecastFilterRuleSetJson: SerializeRuleSet(ruleSet));
             var subject = CreateSubject();
 
-            var result = subject.GetEffectiveRuleSet(team);
+            var result = subject.GetEffectiveRuleSet(team.ForecastFilterRuleSetJson);
 
             Assert.That(result, Is.Not.Null);
             using (Assert.EnterMultipleScope())
@@ -172,10 +173,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var subject = CreateSubject();
 
             licenseServiceMock.Setup(s => s.CanUsePremiumFeatures()).Returns(true);
-            var beforeDowngrade = subject.GetEffectiveRuleSet(team);
+            var beforeDowngrade = subject.GetEffectiveRuleSet(team.ForecastFilterRuleSetJson);
 
             licenseServiceMock.Setup(s => s.CanUsePremiumFeatures()).Returns(false);
-            var afterDowngrade = subject.GetEffectiveRuleSet(team);
+            var afterDowngrade = subject.GetEffectiveRuleSet(team.ForecastFilterRuleSetJson);
 
             using (Assert.EnterMultipleScope())
             {
@@ -193,10 +194,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var subject = CreateSubject();
 
             licenseServiceMock.Setup(s => s.CanUsePremiumFeatures()).Returns(false);
-            var duringDowngrade = subject.GetEffectiveRuleSet(team);
+            var duringDowngrade = subject.GetEffectiveRuleSet(team.ForecastFilterRuleSetJson);
 
             licenseServiceMock.Setup(s => s.CanUsePremiumFeatures()).Returns(true);
-            var afterReUpgrade = subject.GetEffectiveRuleSet(team);
+            var afterReUpgrade = subject.GetEffectiveRuleSet(team.ForecastFilterRuleSetJson);
 
             using (Assert.EnterMultipleScope())
             {
@@ -217,7 +218,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var team = CreateTeam(forecastFilterRuleSetJson: camelCaseJson);
             var subject = CreateSubject();
 
-            var result = subject.GetEffectiveRuleSet(team);
+            var result = subject.GetEffectiveRuleSet(team.ForecastFilterRuleSetJson);
 
             Assert.That(result, Is.Not.Null);
         }
@@ -227,7 +228,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             return new ForecastFilterRuleService(
                 new RuleEvaluator<WorkItem>(),
                 new WorkItemFieldProvider(),
-                licenseServiceMock.Object);
+                licenseServiceMock.Object,
+                Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam);
         }
 
         [Test]
@@ -244,7 +246,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             });
             var subject = CreateSubject();
 
-            var result = WorkItemRuleSetJson.Deserialize(subject.GetStoredRuleSetJsonForEditing(team, team.StoredOn));
+            var result = WorkItemRuleSetJson.Deserialize(subject.GetStoredRuleSetJsonForEditing(team.ForecastFilterRuleSetJson, team.StoredOn));
 
             using (Assert.EnterMultipleScope())
             {
@@ -263,7 +265,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             });
             var subject = CreateSubject();
 
-            Assert.That(subject.GetStoredRuleSetJsonForEditing(team, team.StoredOn), Is.Null);
+            Assert.That(subject.GetStoredRuleSetJsonForEditing(team.ForecastFilterRuleSetJson, team.StoredOn), Is.Null);
         }
 
         [Test]
@@ -275,7 +277,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var team = CreateTeam(forecastFilterRuleSetJson: SerializeRuleSet(CreateNonEmptyRuleSet()));
             var subject = CreateSubject();
 
-            var result = WorkItemRuleSetJson.Deserialize(subject.GetStoredRuleSetJsonForEditing(team, team.StoredOn));
+            var result = WorkItemRuleSetJson.Deserialize(subject.GetStoredRuleSetJsonForEditing(team.ForecastFilterRuleSetJson, team.StoredOn));
 
             Assert.That(result.Conditions, Has.Count.EqualTo(1));
         }
@@ -293,7 +295,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             });
             var subject = CreateSubject();
 
-            Assert.That(subject.GetEffectiveRuleSet(team)!.Conditions, Has.Count.EqualTo(1));
+            Assert.That(subject.GetEffectiveRuleSet(team.ForecastFilterRuleSetJson)!.Conditions, Has.Count.EqualTo(1));
         }
 
         [Test]
@@ -311,7 +313,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             };
             var subject = CreateSubject();
 
-            var result = WorkItemRuleSetJson.Deserialize(subject.GetStoredRuleSetJsonForEditing(team, team.StoredOn));
+            var result = WorkItemRuleSetJson.Deserialize(subject.GetStoredRuleSetJsonForEditing(team.ForecastFilterRuleSetJson, team.StoredOn));
 
             Assert.That(result.Conditions, Has.Count.EqualTo(1));
         }

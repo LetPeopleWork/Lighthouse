@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.ServiceNow;
@@ -87,7 +88,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         [Test]
         public void AServiceNowTeam_IsAskedWhichKindsOfWorkAreItsOwn()
         {
-            var schema = new TeamSettingDto(ATeamOnAConnectionWithNoOptions().OnItsConnection(), Today).DataRetrievalSchema;
+            var schema = UnitSettingsForms.TeamSetting(ATeamOnAConnectionWithNoOptions().OnItsConnection(), Today).DataRetrievalSchema;
 
             using (Assert.EnterMultipleScope())
             {

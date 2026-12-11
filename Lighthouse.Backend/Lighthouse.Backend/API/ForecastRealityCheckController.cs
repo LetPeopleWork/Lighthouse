@@ -23,6 +23,7 @@ namespace Lighthouse.Backend.API
         IForecastRealityCheckService realityCheckService,
         IUnitReader unitReader,
         IForecastThroughput forecastThroughput,
+        ILeafCapacityStore leafCapacityStore,
         ILogger<ForecastRealityCheckController> logger)
         : ControllerBase
     {
@@ -36,7 +37,7 @@ namespace Lighthouse.Backend.API
                 logger.LogInformation("Reality check run for Team {TeamId} (filter override: {FilterOverride:l})", team.Id, filterOverride);
 
                 var mode = ThroughputFilterOverride.ToFilterMode(input.ApplyFilterOverride);
-                var result = realityCheckService.Run(team, mode);
+                var result = realityCheckService.Run(team, leafCapacityStore.ForTeam(UnitId.ForTeam(team.Id)), mode);
                 var status = forecastThroughput.StatusOf(team, mode);
 
                 return result with { FilterApplied = status.FilterApplied, ExcludedSummary = status.ExcludedSummary };

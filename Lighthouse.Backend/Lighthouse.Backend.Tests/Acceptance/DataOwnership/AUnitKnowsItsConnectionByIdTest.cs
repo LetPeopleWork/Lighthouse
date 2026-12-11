@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting;
 using System.Data.Common;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
@@ -622,7 +623,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
         private async Task<SettingsOwnerDtoBase> WhenTheTeamsSettingsAreSaved(IServiceScope scope, WorkTrackingSystemConnection stored, WorkTrackingSystemConnection requested)
         {
             var teamId = Read(context => context.Teams.Single(team => team.WorkTrackingSystemConnectionId == stored.Id).Id);
-            var settings = new TeamSettingDto(ATeam(requested).OnItsConnection(), DateOnly.FromDateTime(Now.UtcDateTime)) { Id = teamId, Name = "Renamed", WorkTrackingSystemConnectionId = requested.Id, ConcurrencyToken = null };
+            var settings = new TeamSettingDto(ATeam(requested).OnItsConnection(), UnitSettingsForms.CapacityOf(ATeam(requested)), DateOnly.FromDateTime(Now.UtcDateTime)) { Id = teamId, Name = "Renamed", WorkTrackingSystemConnectionId = requested.Id, ConcurrencyToken = null };
             var controller = ActivatorUtilities.CreateInstance<TeamController>(scope.ServiceProvider);
 
             reads.StartAfresh();
@@ -635,7 +636,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
         private async Task<SettingsOwnerDtoBase> WhenThePortfoliosSettingsAreSaved(IServiceScope scope, WorkTrackingSystemConnection stored, WorkTrackingSystemConnection requested)
         {
             var portfolioId = Read(context => context.Portfolios.Single(portfolio => portfolio.WorkTrackingSystemConnectionId == stored.Id).Id);
-            var settings = new PortfolioSettingDto(APortfolio(requested).OnItsConnection(), [], UnitNames.None) { Id = portfolioId, Name = "Renamed", WorkTrackingSystemConnectionId = requested.Id, ConcurrencyToken = null };
+            var settings = new PortfolioSettingDto(APortfolio(requested).OnItsConnection(), UnitSettingsForms.SizeGuessOf(APortfolio(requested)), [], UnitNames.None) { Id = portfolioId, Name = "Renamed", WorkTrackingSystemConnectionId = requested.Id, ConcurrencyToken = null };
             var controller = ActivatorUtilities.CreateInstance<PortfolioController>(scope.ServiceProvider);
 
             reads.StartAfresh();
@@ -837,7 +838,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             services.AddSingleton(Mock.Of<IForecastUpdater>());
             services.AddSingleton(Mock.Of<IItemForecastReader>());
             services.AddSingleton(Mock.Of<IItemForecastStore>());
-            services.AddSingleton(Mock.Of<ILeafCapacityStore>());
+            services.AddLeafCapacity();
             services.AddSingleton(Mock.Of<IOrphanedFeatureCleanupService>());
             services.AddSingleton(Mock.Of<IPercentilesOverTimeSeriesQuery>());
             services.AddSingleton(Mock.Of<IPortfolioMetricsService>());

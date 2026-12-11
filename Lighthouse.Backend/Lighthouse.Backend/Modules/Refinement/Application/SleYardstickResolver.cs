@@ -1,11 +1,13 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Refinement;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.Modules.Refinement.Application
 {
-    public sealed class SleYardstickResolver(ITeamMetricsService teamMetricsService, ILighthouseClock clock)
+    public sealed class SleYardstickResolver(ITeamMetricsService teamMetricsService, ILeafCapacityStore leafCapacityStore, ILighthouseClock clock)
     {
         private const int FallbackPercentile = 85;
 
@@ -22,7 +24,7 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
 
         private Yardstick CycleTimeFallbackFor(Team team)
         {
-            var window = team.GetThroughputSettings(clock.Today);
+            var window = leafCapacityStore.ForTeam(UnitId.ForTeam(team.Id)).ForecastWindowOn(clock.Today).Days;
             var fallback = teamMetricsService
                 .GetCycleTimePercentilesForTeam(team, window.StartDate, window.EndDate)
                 .FirstOrDefault(percentile => percentile.Percentile == FallbackPercentile);

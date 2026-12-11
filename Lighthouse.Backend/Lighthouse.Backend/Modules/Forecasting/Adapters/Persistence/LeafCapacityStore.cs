@@ -58,6 +58,12 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence
                 _ => throw UnknownAnswerTo(capacity),
             });
 
+        public Task StageForNewTeamFromItsColumns(Team team, CancellationToken cancellationToken)
+        {
+            context.LeafCapacities.Add(LeafCapacity.CopiedForNewTeam(team));
+            return Task.CompletedTask;
+        }
+
         private async Task<CapacityStaging> StageFor(UnitId team, FeatureWip featureWip, LeafCapacityValues capacity, CancellationToken cancellationToken)
         {
             if (await context.LeafCapacities.FindAsync([team.Number], cancellationToken) is { } held)

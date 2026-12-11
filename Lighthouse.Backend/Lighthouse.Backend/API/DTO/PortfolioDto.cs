@@ -1,5 +1,6 @@
 ﻿using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 
 namespace Lighthouse.Backend.API.DTO
@@ -10,7 +11,7 @@ namespace Lighthouse.Backend.API.DTO
         {
         }
 
-        public PortfolioDto(Portfolio portfolio, IReadOnlyList<Feature> features, IFeatureOrdering featureOrdering, UnitNames unitNames, ISet<int>? readableTeamIds = null) : base(portfolio)
+        public PortfolioDto(Portfolio portfolio, IReadOnlyList<Feature> features, IFeatureOrdering featureOrdering, UnitNames unitNames, DefaultSizeGuessValues sizeGuess, ISet<int>? readableTeamIds = null) : base(portfolio)
         {
             InvolvedTeams.AddRange(DtoExtensions.CreateInvolvedTeamDtos(Feature.LeafUnitIdsOf(features), unitNames, readableTeamIds));
 
@@ -19,10 +20,10 @@ namespace Lighthouse.Backend.API.DTO
                 Features.Add(new EntityReferenceDto(feature.Id, feature.Name));
             }
 
-            if (portfolio.UsePercentileToCalculateDefaultAmountOfWorkItems)
+            if (sizeGuess.UsePercentileToCalculateDefaultAmountOfWorkItems)
             {
-                FeatureSizeTargetProbability = portfolio.DefaultWorkItemPercentile;
-                FeatureSizeTargetRange = portfolio.PercentileHistoryInDays ?? 0;
+                FeatureSizeTargetProbability = sizeGuess.DefaultWorkItemPercentile;
+                FeatureSizeTargetRange = sizeGuess.PercentileHistoryInDays ?? 0;
             }
         }
 

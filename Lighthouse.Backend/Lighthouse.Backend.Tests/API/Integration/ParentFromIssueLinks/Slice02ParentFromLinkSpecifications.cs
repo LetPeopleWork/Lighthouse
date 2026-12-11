@@ -437,6 +437,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
         private WorkItemService TheUpdateAsOneRefreshRunsIt()
             => new WorkItemServiceTestBuilder()
                 .WithConnector(JiraConnectorTestSetup.AConnectorOver(AJiraAnsweringForThatInstance(), whatTheRefreshWroteToTheLog.Object))
+                .WithDefaultSizeGuessStore(new Lighthouse.Backend.Tests.TestDoubles.SizeGuessFromTheColumns(_ => ThePortfolioBeingSized()))
                 .WithFeatureRepository(StorageForTheFeatures())
                 .WithWorkItemRepository(StorageForTheWorkItems())
                 .WithTeamRepository(TheOnlyTeamOnTheInstance())

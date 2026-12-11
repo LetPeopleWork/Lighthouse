@@ -67,13 +67,18 @@ namespace Lighthouse.Backend.API
             var readablePortfolioIdsSet = effectiveReadablePortfolioIds
                 .ToHashSet();
 
+            var capacities = (await leafCapacityStore.All(HttpContext?.RequestAborted ?? default)).ToDictionary(held => held.Team.Number);
+
             foreach (var team in allTeams.Where(team => readableTeamIdSet.Contains(team.Id)))
             {
-                var teamDto = team.CreateTeamDto(allPortfolios, featuresByPortfolio, clock.Today, readablePortfolioIdsSet);
-                var throughputSettings = team.GetThroughputSettings(clock.Today);
+                var capacity = capacities.TryGetValue(team.Id, out var held)
+                    ? held
+                    : await leafCapacityStore.ForTeam(UnitId.ForTeam(team.Id), HttpContext?.RequestAborted ?? default);
+                var teamDto = team.CreateTeamDto(allPortfolios, featuresByPortfolio, capacity, clock.Today, readablePortfolioIdsSet);
+                var throughputSettings = capacity.ForecastWindowOn(clock.Today).Days;
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(throughputSettings.StartDate, throughputSettings.EndDate);
                 teamDto.HasThroughputBlackoutOverlap = blackoutPeriods.HasOverlapWithDateRange(throughputSettings.StartDate, throughputSettings.EndDate);
-                teamDto.HasForecastFilter = forecastFilterRuleService.GetEffectiveRuleSet(team) != null;
+                teamDto.HasForecastFilter = forecastFilterRuleService.GetEffectiveRuleSet(capacity.ForecastFilterRuleSetJson) != null;
 
                 teamDtos.Add(teamDto);
             }
@@ -158,7 +163,8 @@ namespace Lighthouse.Backend.API
 
             await rbacAdministrationService.EnsureCreatorTeamAdminAsync(User, newTeam.Id, cancellationToken);
 
-            var teamSettingDto = new TeamSettingDto(newTeamOnItsConnection, clock.Today);
+            var capacity = await leafCapacityStore.ForTeam(UnitId.ForTeam(newTeam.Id), cancellationToken);
+            var teamSettingDto = new TeamSettingDto(newTeamOnItsConnection, capacity, clock.Today);
             return Ok(teamSettingDto);
         }
 

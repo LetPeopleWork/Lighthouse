@@ -769,7 +769,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             logger.LogDebug("Done Updating Remaining Work for Portfolio {PortfolioName}", portfolio.Name);
         }
 
-        private PortfolioFeatures HeldBy(Portfolio portfolio) => new(portfolio, featureRepository.EveryFeatureOfPortfolio(portfolio.Id));
+        private PortfolioFeatures HeldBy(Portfolio portfolio)
+            => new(portfolio, featureRepository.EveryFeatureOfPortfolio(portfolio.Id),
+                defaultSizeGuesses.TryGetValue(portfolio.Id, out var guess) && guess.InfersDefaultFeatureSize == true);
 
         private void RefreshRemainingWork(PortfolioFeatures portfolioFeatures)
         {

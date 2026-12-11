@@ -23,10 +23,10 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
 
         private static readonly int[] ConfidenceLevels = [50, 70, 85, 95];
 
-        public RealityCheckResultDto Run(Team team, ThroughputFilterMode mode)
+        public RealityCheckResultDto Run(Team team, LeafCapacityView capacity, ThroughputFilterMode mode)
         {
             var anchorDate = clock.Today;
-            var sampledWindowDays = WindowsToSample(team);
+            var sampledWindowDays = WindowsToSample(capacity);
             var periods = HorizonDays
                 .Select(horizonDays => ScorePeriod(team, mode, anchorDate, horizonDays))
                 .ToList();
@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
                 ConfidenceLevels,
                 ForecastDataSufficiencyPolicy.MinimumActiveDays,
                 denominator,
-                RealityCheckVerdictPolicy.SoundWindows(sampledWindowDays, cells, team.ThroughputHistory, team.UseFixedDatesForThroughput),
+                RealityCheckVerdictPolicy.SoundWindows(sampledWindowDays, cells, capacity.ThroughputHistoryDays, capacity.UseFixedDatesForThroughput),
                 CoverageOfEachLevel(cells, denominator.RunsEvaluated),
                 cells,
                 [.. periods.Select(period => period.AsDto())]);
@@ -53,14 +53,14 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
 
         // The Team's own setting is the window its forecasts actually use, so it is always among those checked,
         // even when it is not one of the standard lengths. A Team with no rolling window of its own adds nothing.
-        private static List<int> WindowsToSample(Team team)
+        private static List<int> WindowsToSample(LeafCapacityView capacity)
         {
-            if (RealityCheckVerdictPolicy.WhyNotTested(team.ThroughputHistory, team.UseFixedDatesForThroughput) is not null)
+            if (RealityCheckVerdictPolicy.WhyNotTested(capacity.ThroughputHistoryDays, capacity.UseFixedDatesForThroughput) is not null)
             {
                 return [.. StandardWindowDays];
             }
 
-            return [.. StandardWindowDays.Append(team.ThroughputHistory).Distinct().Order()];
+            return [.. StandardWindowDays.Append(capacity.ThroughputHistoryDays).Distinct().Order()];
         }
 
         private ScoredPeriod ScorePeriod(Team team, ThroughputFilterMode mode, DateOnly anchorDate, int horizonDays)
