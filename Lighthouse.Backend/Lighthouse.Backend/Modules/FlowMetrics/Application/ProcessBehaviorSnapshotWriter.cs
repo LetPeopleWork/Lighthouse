@@ -148,7 +148,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             // Only the SPAN of the rolling window is wanted, never its position on the calendar: every
             // day's window is placed to end on that day, which is one of the days the window covers.
-            return teamForecastWindow.RollingDaysOf(team) - 1 ?? FixedDatesTeamLookbackDays;
+            return teamForecastWindow.RollingDaysOf(team) is { } rollingDays ? rollingDays - 1 : FixedDatesTeamLookbackDays;
         }
 
         private ProcessBehaviorSnapshot? StoredRow(

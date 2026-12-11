@@ -12,7 +12,8 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
     /// <remarks>
     /// The forecast service is looked up on the first How-many question, not taken in the constructor: the forecast
     /// service needs the team metrics service, which needs this answer, so taking it eagerly would make building
-    /// either of them recurse until the process runs out of stack.
+    /// either of them recurse until the process runs out of stack. The forecast window needs no such care: the leaf
+    /// capacity store depends on nothing in Flow metrics, so it is taken in the constructor.
     /// </remarks>
     public sealed class ForecastingAnswersToFlowMetrics(IServiceProvider serviceProvider, ILeafCapacityStore leafCapacityStore) : IHowManyForecaster, ITeamForecastWindow
     {
