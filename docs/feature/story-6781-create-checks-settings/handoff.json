@@ -414,7 +414,7 @@
 "obligations": [
 "T1"
 ],
-"still_passes_if": "F337",
+"still_passes_if": "F341",
 "test": "No_team_portfolio_demo_forecast_suggestion_or_metrics_controller_reads_a_team_or_portfolio_through_a_repository",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ApiReadsUnitsThroughThePortsArchUnitTest.cs"
 },
@@ -433,12 +433,48 @@
 "L5/F205"
 ],
 "still_passes_if": "F340",
-"test": "A refused create of a Team in the create form shows the words of a refused clone of a Portfolio",
+"test": "A refused create of a Portfolio shows the sentence in the form of a refused clone and keeps the name",
 "test_path": "Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx"
 },
 "expected": "F315",
-"stimulus": "F338",
+"stimulus": "F342",
 "user_result": "F339"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"L5/F202"
+],
+"still_passes_if": "F346",
+"test": "A refused create of a Portfolio shows the sentence in the create wizard and keeps the name",
+"test_path": "Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx"
+},
+"expected": "F344",
+"stimulus": "F343",
+"user_result": "F345"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7",
+"L7/F226"
+],
+"still_passes_if": "F349",
+"test": "A refused create of a Portfolio shows no new words when an existing Portfolio is refused on an edit",
+"test_path": "Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx"
+},
+"expected": "F319",
+"stimulus": "F347",
+"user_result": "F348"
 }
 ]
 },
@@ -446,7 +482,7 @@
 "C": 3,
 "D": 12,
 "E": 8,
-"F": 340,
+"F": 349,
 "K": 5,
 "L": 7,
 "P": 4,
@@ -1820,11 +1856,18 @@
 "F334": "The existing architecture rules over the API run against the candidate",
 "F335": "No controller reads a Team or Portfolio through a repository; no new dependency or boundary law is broken",
 "F336": "None directly; the create screens are unaffected by backend layering",
-"F337": "A helper outside API/Helpers or a new module reading it (not observed by this existing rule; existing rule only, not authored here)",
-"F338": "A Portfolio is cloned on the edit Portfolio page and the create is refused with a sentence",
 "F339": "A person cloning a Portfolio sees why the copy was refused",
 "F34": "IForecastFilterRuleService.ValidateRuleSet",
 "F340": "Refusal shown for Team clones only, with the Portfolio page not passing isNew",
+"F341": "A helper outside API/Helpers or a new module reading it (existing rule only, not authored here)",
+"F342": "A Portfolio is cloned on the edit Portfolio page and the create is refused with a Portfolio sentence",
+"F343": "A new Portfolio is created through the create wizard on the edit Portfolio page and the server refuses with a sentence",
+"F344": "The sentence shows in the wizard error box and the typed name stays",
+"F345": "A person creating a Portfolio sees why it was refused and loses nothing",
+"F346": "Wizard fix wired for the Team save callback only, or the box shown only on the Configure step",
+"F347": "An existing Portfolio is edited and the update is refused with a 400",
+"F348": "Editing a Portfolio behaves as it did before",
+"F349": "Refusal text shown on every refused Portfolio save, edits included",
 "F35": "Controllers (driving adapters) depend on API/Helpers static checks; the checks depend on existing validators, Models and the two rule services; nothing in Models or a module depends on API/Helpers. Frontend: screens depend on hooks, hooks on services, services on ApiError.",
 "F36": "Outcome of a create: HTTP status plus body text (string, list of strings or ProblemDetails) and whether the unit store was called",
 "F37": "Which check refused when two texts are equal; the order of checks when a request has one defect only",

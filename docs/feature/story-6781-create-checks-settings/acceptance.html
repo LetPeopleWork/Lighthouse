@@ -803,7 +803,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>No_team_portfolio_demo_forecast_suggestion_or_metrics_controller_reads_a_team_or_portfolio_through_a_repository</p>
 
-<pre><code>A helper outside API/Helpers or a new module reading it (not observed by this existing rule; existing rule only, not authored here)
+<pre><code>A helper outside API/Helpers or a new module reading it (existing rule only, not authored here)
 </code></pre>
 
 <h6>Obligations</h6>
@@ -813,7 +813,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P3</p>
 
-<pre><code>A Portfolio is cloned on the edit Portfolio page and the create is refused with a sentence
+<pre><code>A Portfolio is cloned on the edit Portfolio page and the create is refused with a Portfolio sentence
 </code></pre>
 
 <pre><code>The sentence shows in the form error box and the typed name stays
@@ -828,9 +828,65 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx</p>
 
-<p>A refused create of a Team in the create form shows the words of a refused clone of a Portfolio</p>
+<p>A refused create of a Portfolio shows the sentence in the form of a refused clone and keeps the name</p>
 
 <pre><code>Refusal shown for Team clones only, with the Portfolio page not passing isNew
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A new Portfolio is created through the create wizard on the edit Portfolio page and the server refuses with a sentence
+</code></pre>
+
+<pre><code>The sentence shows in the wizard error box and the typed name stays
+</code></pre>
+
+<pre><code>A person creating a Portfolio sees why it was refused and loses nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx</p>
+
+<p>A refused create of a Portfolio shows the sentence in the create wizard and keeps the name</p>
+
+<pre><code>Wizard fix wired for the Team save callback only, or the box shown only on the Configure step
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An existing Portfolio is edited and the update is refused with a 400
+</code></pre>
+
+<pre><code>No new refusal text appears in the form
+</code></pre>
+
+<pre><code>Editing a Portfolio behaves as it did before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx</p>
+
+<p>A refused create of a Portfolio shows no new words when an existing Portfolio is refused on an edit</p>
+
+<pre><code>Refusal text shown on every refused Portfolio save, edits included
 </code></pre>
 
 <h6>Obligations</h6>

@@ -57,6 +57,7 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 		canCreateTeam: true,
 		canUpdateTeamData: true,
 		canCreatePortfolio: true,
+		canUpdatePortfolioData: true,
 	}),
 }));
 
@@ -90,6 +91,8 @@ const aRefusalWithBody = (body: unknown) => ({
 const FIRST_ENTRY = "Doing state 'Active' is also a to do state";
 const SECOND_ENTRY = "The query must not be empty";
 const PLAIN_WORDS = "A Team named 'Platform Crew' already exists.";
+const PORTFOLIO_WORDS =
+	"A Portfolio named 'Platform Programme' already exists.";
 const DETAIL_WORDS = "The throughput history must be at least 1 day.";
 
 const aConnection = (id: number, name: string) =>
@@ -425,51 +428,6 @@ describe("A refused create of a Team", () => {
 			expect(screen.getByLabelText("Name")).toHaveValue("Platform Crew Clone");
 			globalThis.history.pushState({}, "", "/");
 		});
-
-		it("shows the words of a refused clone of a Portfolio", async () => {
-			vi.useFakeTimers({ shouldAdvanceTime: true });
-			refusedCreateWith(PLAIN_WORDS);
-			const portfolioService = Object.assign(new PortfolioService(), {
-				getPortfolioSettings: vi.fn().mockResolvedValue({
-					...createMockProjectSettings(),
-					id: 3,
-					name: "Platform Portfolio",
-					workTrackingSystemConnectionId: 7,
-				}),
-			});
-			const context = createMockApiServiceContext({
-				portfolioService,
-				workTrackingSystemService: {
-					getConfiguredWorkTrackingSystems: vi
-						.fn()
-						.mockResolvedValue([
-							aConnection(7, "Summary Jira"),
-							aConnection(8, "Other Jira"),
-						]),
-				} as never,
-			});
-			globalThis.history.pushState({}, "", "/portfolios/new?cloneFrom=3");
-			render(
-				<QueryClientProvider client={new QueryClient()}>
-					<MemoryRouter initialEntries={["/portfolios/new?cloneFrom=3"]}>
-						<ApiServiceContext.Provider value={context}>
-							<Routes>
-								<Route path="/portfolios/new" element={<EditPortfolioPage />} />
-							</Routes>
-						</ApiServiceContext.Provider>
-					</MemoryRouter>
-				</QueryClientProvider>,
-			);
-
-			await typeANameAndSave("Platform Portfolio Clone");
-			await waitFor(() => expect(mockedAxios.client.post).toHaveBeenCalled());
-
-			expect(await screen.findByText(PLAIN_WORDS)).toBeInTheDocument();
-			expect(screen.getByLabelText("Name")).toHaveValue(
-				"Platform Portfolio Clone",
-			);
-			globalThis.history.pushState({}, "", "/");
-		});
 	});
 
 	describe("when something other than the server refused", () => {
@@ -495,5 +453,144 @@ describe("A refused create of a Team", () => {
 
 			expect(result.current.validationError).toBeNull();
 		});
+	});
+});
+
+describe("A refused create of a Portfolio", () => {
+	beforeEach(() => {
+		vi.mocked(getWizardsForSystem).mockReturnValue([]);
+	});
+
+	afterEach(() => {
+		mockedAxios.client.post.mockReset();
+		mockedAxios.client.put.mockReset();
+		vi.useRealTimers();
+		globalThis.history.pushState({}, "", "/");
+	});
+
+	const aPortfolioPage = (path: string, route: string, extra: object = {}) => {
+		const portfolioService = Object.assign(new PortfolioService(), {
+			getPortfolioSettings: vi.fn().mockResolvedValue({
+				...createMockProjectSettings(),
+				id: 3,
+				name: "Platform Programme",
+				workTrackingSystemConnectionId: 7,
+			}),
+			...extra,
+		});
+		const context = createMockApiServiceContext({
+			portfolioService,
+			workTrackingSystemService: {
+				getConfiguredWorkTrackingSystems: vi
+					.fn()
+					.mockResolvedValue([
+						aConnection(7, "Summary Jira"),
+						aConnection(8, "Other Jira"),
+					]),
+			} as never,
+			connectionMappingService: {
+				getMapping: vi.fn().mockResolvedValue({
+					connectionId: 7,
+					usesItemTypes: true,
+					version: "v1",
+					levels: [
+						{
+							level: "Portfolio",
+							unitCount: 0,
+							types: [{ name: "User Story", onBothLevels: false }],
+						},
+					],
+				}),
+			},
+		});
+		globalThis.history.pushState({}, "", path);
+		render(
+			<QueryClientProvider client={new QueryClient()}>
+				<MemoryRouter initialEntries={[path]}>
+					<ApiServiceContext.Provider value={context}>
+						<TerminologyProvider>
+							<Routes>
+								<Route path={route} element={<EditPortfolioPage />} />
+							</Routes>
+						</TerminologyProvider>
+					</ApiServiceContext.Provider>
+				</MemoryRouter>
+			</QueryClientProvider>,
+		);
+	};
+
+	const nameAndSave = async (name: string) => {
+		fireEvent.change(await screen.findByLabelText("Name"), {
+			target: { value: name },
+		});
+		await pastTheAutosaveDelay();
+	};
+
+	it("shows the sentence in the create wizard and keeps the name", async () => {
+		const user = userEvent.setup();
+		vi.mocked(getWizardsForSystem).mockReturnValue([
+			{
+				id: "mock.board",
+				name: "Select Board",
+				applicableSystemTypes: ["Jira"],
+				applicableSettingsContexts: ["portfolio"],
+				component: ({ onComplete }: DataRetrievalWizardProps) => (
+					<button type="button" onClick={() => onComplete(boardInfo)}>
+						Complete Wizard
+					</button>
+				),
+			},
+		]);
+		mockedAxios.client.post.mockImplementation((url: string) =>
+			url === "/portfolios/validate"
+				? Promise.resolve({ data: true })
+				: Promise.reject(aRefusalWithBody(PORTFOLIO_WORDS)),
+		);
+		aPortfolioPage("/portfolios/new", "/portfolios/new");
+		await user.click(
+			await screen.findByRole("button", { name: /Summary Jira/ }),
+		);
+		await user.click(
+			await screen.findByRole("button", { name: /Select Board/ }),
+		);
+		await user.click(await screen.findByText("Complete Wizard"));
+		const nameInput = await screen.findByLabelText("Portfolio Name");
+		await user.clear(nameInput);
+		await user.type(nameInput, "Platform Programme");
+
+		await user.click(screen.getByRole("button", { name: /Create/ }));
+
+		expect(await screen.findByText(PORTFOLIO_WORDS)).toBeInTheDocument();
+		expect(screen.getByLabelText("Portfolio Name")).toHaveValue(
+			"Platform Programme",
+		);
+	});
+
+	it("shows the sentence in the form of a refused clone and keeps the name", async () => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		refusedCreateWith(PORTFOLIO_WORDS);
+		aPortfolioPage("/portfolios/new?cloneFrom=3", "/portfolios/new");
+
+		await nameAndSave("Platform Programme Clone");
+		await waitFor(() => expect(mockedAxios.client.post).toHaveBeenCalled());
+
+		expect(await screen.findByText(PORTFOLIO_WORDS)).toBeInTheDocument();
+		expect(screen.getByLabelText("Name")).toHaveValue(
+			"Platform Programme Clone",
+		);
+	});
+
+	it("shows no new words when an existing Portfolio is refused on an edit", async () => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		mockedAxios.client.put.mockRejectedValueOnce(
+			aRefusalWithBody(PORTFOLIO_WORDS),
+		);
+		aPortfolioPage("/portfolios/3", "/portfolios/:id");
+
+		await nameAndSave("Renamed Programme");
+		await waitFor(() => expect(mockedAxios.client.put).toHaveBeenCalled());
+		await screen.findByRole("button", { name: /Retry/ });
+
+		expect(screen.queryByText(PORTFOLIO_WORDS)).not.toBeInTheDocument();
 	});
 });

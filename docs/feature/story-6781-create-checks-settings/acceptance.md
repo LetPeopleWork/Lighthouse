@@ -741,7 +741,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ApiReadsUnitsThro
 No\_team\_portfolio\_demo\_forecast\_suggestion\_or\_metrics\_controller\_reads\_a\_team\_or\_portfolio\_through\_a\_repository
 
 ```text
-A helper outside API/Helpers or a new module reading it (not observed by this existing rule; existing rule only, not authored here)
+A helper outside API/Helpers or a new module reading it (existing rule only, not authored here)
 ```
 
 ###### Obligations
@@ -752,7 +752,7 @@ A helper outside API/Helpers or a new module reading it (not observed by this ex
 P3
 
 ```text
-A Portfolio is cloned on the edit Portfolio page and the create is refused with a sentence
+A Portfolio is cloned on the edit Portfolio page and the create is refused with a Portfolio sentence
 ```
 
 ```text
@@ -769,10 +769,74 @@ Tested
 
 Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/RefusedCreateShowsServerWords\.test\.tsx
 
-A refused create of a Team in the create form shows the words of a refused clone of a Portfolio
+A refused create of a Portfolio shows the sentence in the form of a refused clone and keeps the name
 
 ```text
 Refusal shown for Team clones only, with the Portfolio page not passing isNew
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+A new Portfolio is created through the create wizard on the edit Portfolio page and the server refuses with a sentence
+```
+
+```text
+The sentence shows in the wizard error box and the typed name stays
+```
+
+```text
+A person creating a Portfolio sees why it was refused and loses nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/RefusedCreateShowsServerWords\.test\.tsx
+
+A refused create of a Portfolio shows the sentence in the create wizard and keeps the name
+
+```text
+Wizard fix wired for the Team save callback only, or the box shown only on the Configure step
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+An existing Portfolio is edited and the update is refused with a 400
+```
+
+```text
+No new refusal text appears in the form
+```
+
+```text
+Editing a Portfolio behaves as it did before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/RefusedCreateShowsServerWords\.test\.tsx
+
+A refused create of a Portfolio shows no new words when an existing Portfolio is refused on an edit
+
+```text
+Refusal text shown on every refused Portfolio save, edits included
 ```
 
 ###### Obligations
