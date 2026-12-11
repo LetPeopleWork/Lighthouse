@@ -19,6 +19,9 @@ Backend only, behaviour-free, with no migration.
   after the check. The slice review found it. The closed check now names any property that hands out a changeable
   collection.
 - The design asked for a test of the column names. `NoPendingModelChangesTest` already proves that, so none was added.
+- EXAMINE proved little here: its probes show test names only, so all six expectations were observation gaps. The host
+  waived them under the maintainer's permission, each naming the tests that cover it. The review and the full test suite
+  are what vouch for this Story.
 
 ## Finalize checklist
 
