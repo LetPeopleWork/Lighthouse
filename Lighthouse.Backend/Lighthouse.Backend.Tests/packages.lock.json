@@ -1079,12 +1079,12 @@
       },
       "Serilog.Settings.Configuration": {
         "type": "Transitive",
-        "resolved": "11.0.0",
-        "contentHash": "2fFL1FwT+711DmAGwmbG8V6Z+qinxQgjhg5T+fb3dC7yYwMs4CvOFMZENXyBVHg3/EJecsyWqw7x5vTdQ07xdg==",
+        "resolved": "11.0.1",
+        "contentHash": "8tWxCjN8dxRhYAcM0XSIVldSroleNAj9lssuK8MyFJwWRDYSZp0cnsavuR/KoGDy4+xN0y5k4AxEWuEi/pvvuw==",
         "dependencies": {
           "Microsoft.Extensions.Configuration.Binder": "11.0.0",
           "Microsoft.Extensions.DependencyModel": "11.0.0",
-          "Serilog": "4.4.0"
+          "Serilog": "4.4.2"
         }
       },
       "Serilog.Sinks.Console": {
@@ -1347,7 +1347,7 @@
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.21.0, )",
           "Serilog.AspNetCore": "[11.0.0, )",
           "Serilog.Expressions": "[5.1.1, )",
-          "Serilog.Settings.Configuration": "[11.0.0, )",
+          "Serilog.Settings.Configuration": "[11.0.1, )",
           "Serilog.Sinks.File": "[7.0.0, )",
           "StackExchange.Redis": "[3.5.0, )",
           "Swashbuckle.AspNetCore": "[11.0.1, )",
