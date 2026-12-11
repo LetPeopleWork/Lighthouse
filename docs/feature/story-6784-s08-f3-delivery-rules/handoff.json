@@ -1,0 +1,1927 @@
+{
+"counters": {
+"B": 3,
+"C": 3,
+"D": 6,
+"F": 279,
+"K": 4,
+"L": 13,
+"P": 4,
+"S": 3,
+"T": 7,
+"Y": 5
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~KernelCatalogueArchUnitTest",
+"id": "T1",
+"obligation": "F60",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F29",
+"driven_ports": [
+"F28"
+],
+"driving_port": "F27"
+},
+"constraints": [
+{
+"id": "K1",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F19"
+},
+{
+"id": "K2",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F20"
+},
+{
+"id": "K3",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F21"
+},
+{
+"id": "K4",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F22"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F13"
+},
+{
+"id": "D2",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F14"
+},
+{
+"id": "D3",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F15"
+},
+{
+"id": "D4",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F16"
+},
+{
+"id": "D5",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F17"
+},
+{
+"id": "D6",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F18"
+}
+],
+"equality": [
+{
+"definition": "F32",
+"under": "all three values"
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F26"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F31",
+"description": "F30",
+"result_type": "value or InvalidValueException; ActionResult"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/InvalidValueException.cs:4",
+"reason": "F23",
+"symbol": "InvalidValueException"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Filters/InvalidValueExceptionFilter.cs:11",
+"reason": "F24",
+"symbol": "InvalidValueExceptionFilter"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkItemRules/WorkItemRuleSetJson.cs:14",
+"reason": "F25",
+"symbol": "WorkItemRuleSetJson"
+}
+],
+"risks": [
+{
+"allowed": "F38",
+"forbidden": "F39",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "Promises context; crafter keeps lenient reads, oracle pins loading",
+"preserved": "F37",
+"residue": "F40",
+"source": "F36"
+},
+{
+"allowed": "F43",
+"forbidden": "F44",
+"id": "Y2",
+"kind": "Bypass",
+"owner": "Crafter keeps public surface value-only; slice shape tests pin it",
+"preserved": "F42",
+"residue": "F45",
+"source": "F41"
+},
+{
+"allowed": "F48",
+"forbidden": "F49",
+"id": "Y3",
+"kind": "Bypass",
+"owner": "Crafter (DemoDataService edit in S2)",
+"preserved": "F47",
+"residue": "F50",
+"source": "F46"
+},
+{
+"allowed": "F53",
+"forbidden": "F54",
+"id": "Y4",
+"kind": "SinglePointOfFailure",
+"owner": "Existing InvalidValueExceptionFilter tests",
+"preserved": "F52",
+"residue": "F55",
+"source": "F51"
+},
+{
+"allowed": "F53",
+"forbidden": "F58",
+"id": "Y5",
+"kind": "Stressor",
+"owner": "Slice oracles S1 to S3",
+"preserved": "F57",
+"residue": "F59",
+"source": "F56"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "DeliveryNoteText, DeliveryRuleSet, DeliverySource",
+"state": "F33"
+},
+{
+"kind": "Excluded",
+"owner": "DeliveryNoteText, DeliveryRuleSet, DeliverySource",
+"state": "F34"
+},
+{
+"kind": "Unknown",
+"owner": "Promises context (stored data), no migration",
+"state": "F35"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteTextRefusalTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs",
+"move": "F212",
+"preserved": "F213",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~KernelCatalogueArchUnitTest"
+]
+},
+"public_oracle": {
+"expected": "F210",
+"falsifier": "F211",
+"promises": [
+"P1",
+"P4"
+],
+"stimulus": "F209"
+},
+"records": {
+"agreement": [
+{
+"contract": "Blank note text on add or edit answers 400 with the plain string: A note needs some text.",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryNotesController.cs:60",
+"party": "Producer",
+"reason": "F238"
+},
+{
+"contract": "Blank note text on add or edit answers 400 with the plain string: A note needs some text.",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Frontend/src/services/Api/DeliveryService.ts:1",
+"party": "Consumer",
+"reason": "F239"
+},
+{
+"contract": "DeliveryNote table columns and EF mapping",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryNote.cs:3",
+"party": "Producer",
+"reason": "F240"
+},
+{
+"contract": "DeliveryNote table columns and EF mapping",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:656",
+"party": "Consumer",
+"reason": "F241"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~DeliveryNoteTextRefusalTest",
+"id": "T6",
+"obligation": "F278",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteTextRefusalTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~KernelCatalogueArchUnitTest|FullyQualifiedName~PromisesMembershipArchUnitTest",
+"id": "T7",
+"obligation": "F279",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F245",
+"driven_ports": [
+"F244"
+],
+"driving_port": "F243",
+"failures": [
+{
+"condition": "F246",
+"id": "B3",
+"observation": "F247",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F271",
+"bypass": "F273",
+"constructor": "DeliveryNoteText.Of",
+"consumer": "DeliveryNote.Write, DeliveryNote.Edit, DeliveryNotesController",
+"harm": "F270",
+"id": "C3",
+"owner": "DeliveryNoteText",
+"proposition": "F269",
+"public_observation": "F272"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F275",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F274"
+},
+{
+"axis": "Inhabitation",
+"basis": "F276",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F274"
+},
+{
+"axis": "PublicReachability",
+"basis": "F277",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F274"
+},
+{
+"axis": "Liveness",
+"basis": "F139",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F274"
+}
+],
+"constructors": [
+{
+"name": "DeliveryNoteText.Of",
+"signature": "Of(string? raw) -> DeliveryNoteText; trims raw, refuses null or blank with InvalidValueException(A note needs some text.)"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "production-model",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryNote.cs:3",
+"reason": "F222"
+},
+{
+"decision": "Changed",
+"kind": "production-controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryNotesController.cs:60",
+"reason": "F223"
+},
+{
+"decision": "Changed",
+"kind": "production-value",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryNoteText.cs:1",
+"reason": "F224"
+},
+{
+"decision": "Changed",
+"kind": "test-row",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNotesControllerTest.cs:252",
+"reason": "F225"
+},
+{
+"decision": "Migrated",
+"kind": "test-support",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteAuthorshipTest.cs:245",
+"reason": "F226"
+},
+{
+"decision": "Changed",
+"kind": "ratchet-baseline",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:152",
+"reason": "F227"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "ratchet-membership",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesMembershipArchUnitTest.cs:92",
+"reason": "F228"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "ef-model",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:656",
+"reason": "F229"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "wire-consumer",
+"locator": "Lighthouse.Frontend/src/services/Api/DeliveryService.ts:1",
+"reason": "F230"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "host-guard-list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs:68",
+"reason": "F231"
+},
+{
+"decision": "Changed",
+"kind": "test-support-split",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:4",
+"reason": "F232"
+},
+{
+"decision": "Changed",
+"kind": "test-support-split",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:14",
+"reason": "F233"
+},
+{
+"decision": "Changed",
+"kind": "test-support-split",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:52",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "test-support-split",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelStanding.cs:1",
+"reason": "F235"
+},
+{
+"decision": "Changed",
+"kind": "test-support-split",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelBlocker.cs:1",
+"reason": "F236"
+},
+{
+"decision": "Changed",
+"kind": "test-support-split",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CatalogueRow.cs:1",
+"reason": "F237"
+}
+],
+"laws": [
+{
+"id": "L10",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "DeliveryNoteText",
+"statement": "F250",
+"treatment": {
+"cases": [
+"F251",
+"F252",
+"F253",
+"F254",
+"F255",
+"F256"
+],
+"kind": "Finite",
+"reason": "F257"
+}
+},
+{
+"id": "L11",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "DeliveryNotesController",
+"statement": "F258",
+"treatment": {
+"cases": [
+"F259",
+"F260"
+],
+"kind": "Finite",
+"reason": "F261"
+}
+},
+{
+"id": "L12",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "DeliveryNotesController",
+"statement": "F262",
+"treatment": {
+"cases": [
+"F263",
+"F264",
+"F265"
+],
+"kind": "Finite",
+"reason": "F266"
+}
+},
+{
+"id": "L13",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "DeliveryNote and ToDto",
+"statement": "F267",
+"treatment": {
+"cases": [
+"F268"
+],
+"kind": "Finite",
+"reason": "F129"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F242"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F249",
+"description": "F248",
+"result_type": "string"
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryNoteText.cs:1",
+"reason": "F214",
+"symbol": "DeliveryNoteText"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryNote.cs:3",
+"reason": "F215",
+"symbol": "DeliveryNote"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryNotesController.cs:60",
+"reason": "F216",
+"symbol": "DeliveryNotesController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:70",
+"reason": "F78",
+"symbol": "KernelCatalogue"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:4",
+"reason": "F217",
+"symbol": "KernelStanding"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:14",
+"reason": "F218",
+"symbol": "KernelBlocker"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:52",
+"reason": "F218",
+"symbol": "CatalogueRow"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNotesControllerTest.cs:22",
+"reason": "F219",
+"symbol": "DeliveryNotesControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteAuthorshipTest.cs:25",
+"reason": "F220",
+"symbol": "DeliveryNoteAuthorshipTest"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelStanding.cs:1",
+"reason": "F221",
+"symbol": "KernelStanding"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelBlocker.cs:1",
+"reason": "F221",
+"symbol": "KernelBlocker"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CatalogueRow.cs:1",
+"reason": "F221",
+"symbol": "CatalogueRow"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryNoteText.cs",
+"reason": "F61"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryNote.cs",
+"reason": "F203"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryNotesController.cs",
+"reason": "F204"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs",
+"reason": "F205"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelStanding.cs",
+"reason": "F206"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelBlocker.cs",
+"reason": "F206"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CatalogueRow.cs",
+"reason": "F206"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNotesControllerTest.cs",
+"reason": "F207"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteAuthorshipTest.cs",
+"reason": "F208"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~DeliveryNoteTextRefusalTest",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~DeliveryNotesControllerTest|FullyQualifiedName~DeliveryNoteAuthorshipTest|FullyQualifiedName~KernelCatalogueArchUnitTest|FullyQualifiedName~PromisesMembershipArchUnitTest|FullyQualifiedName~InvalidValueExceptionFilter",
+"pwsh Lighthouse.Backend/Test-Fast.ps1"
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs",
+"public_oracle": {
+"expected": "F70",
+"falsifier": "F71",
+"promises": [
+"P2",
+"P4"
+],
+"stimulus": "F69"
+},
+"records": {
+"agreement": [
+{
+"contract": "Rule-based Delivery without a condition answers 400 with the plain string: At least one rule condition is required for rule-based selection",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:743",
+"party": "Producer",
+"reason": "F94"
+},
+{
+"contract": "Rule-based Delivery without a condition answers 400 with the plain string: At least one rule condition is required for rule-based selection",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Frontend/src/services/Api/DeliveryService.ts:1",
+"party": "Consumer",
+"reason": "F95"
+},
+{
+"contract": "Delivery.RuleDefinitionJson content",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:142",
+"party": "Producer",
+"reason": "F96"
+},
+{
+"contract": "Delivery.RuleDefinitionJson content",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryRuleService.cs:66",
+"party": "Consumer",
+"reason": "F97"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~DeliveryRuleSetRefusalTest",
+"id": "T2",
+"obligation": "F140",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~KernelCatalogueArchUnitTest|FullyQualifiedName~PromisesMembershipArchUnitTest",
+"id": "T3",
+"obligation": "F141",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F102",
+"driven_ports": [
+"F101"
+],
+"driving_port": "F100",
+"failures": [
+{
+"condition": "F103",
+"id": "B1",
+"observation": "F104",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F132",
+"bypass": "F134",
+"constructor": "DeliveryRuleSet.Of",
+"consumer": "Delivery.SelectFeaturesByRule, DeliveriesController, DemoDataService",
+"harm": "F131",
+"id": "C1",
+"owner": "DeliveryRuleSet",
+"proposition": "F130",
+"public_observation": "F133"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F136",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F135"
+},
+{
+"axis": "Inhabitation",
+"basis": "F137",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F135"
+},
+{
+"axis": "PublicReachability",
+"basis": "F138",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F135"
+},
+{
+"axis": "Liveness",
+"basis": "F139",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F135"
+}
+],
+"constructors": [
+{
+"name": "DeliveryRuleSet.Of",
+"signature": "Of(string? mode, IEnumerable<WorkItemRuleCondition> conditions) -> DeliveryRuleSet; mode or (case-insensitive) gives or, anything else gives and; zero conditions refused with InvalidValueException(At least one rule condition is required for rule-based selection)"
+},
+{
+"name": "DeliveryRuleSet.ModeFor",
+"signature": "ModeFor(string? mode) -> string (and or or); static, the one mode normaliser"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "production-value",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryRuleSet.cs:1",
+"reason": "F82"
+},
+{
+"decision": "Changed",
+"kind": "production-model",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:142",
+"reason": "F83"
+},
+{
+"decision": "Changed",
+"kind": "production-controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:743",
+"reason": "F84"
+},
+{
+"decision": "Changed",
+"kind": "production-controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:97",
+"reason": "F85"
+},
+{
+"decision": "Changed",
+"kind": "production-seed",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs:187",
+"reason": "F86"
+},
+{
+"decision": "Migrated",
+"kind": "test-call-site",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:1978",
+"reason": "F87"
+},
+{
+"decision": "Migrated",
+"kind": "test-call-site",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryArchivedInvariantTest.cs:126",
+"reason": "F88"
+},
+{
+"decision": "Migrated",
+"kind": "test-call-site",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingInvariantTest.cs:359",
+"reason": "F89"
+},
+{
+"decision": "Migrated",
+"kind": "test-call-site",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryMetricValuesProjectorTest.cs:148",
+"reason": "F90"
+},
+{
+"decision": "Migrated",
+"kind": "test-call-site",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceSyncServiceTest.cs:232",
+"reason": "F90"
+},
+{
+"decision": "Changed",
+"kind": "ratchet-baseline",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:152",
+"reason": "F91"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer-signature",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/IDeliveryRuleService.cs:7",
+"reason": "F92"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "stored-read",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryRuleService.cs:66",
+"reason": "F93"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "DeliveryRuleSet",
+"statement": "F107",
+"treatment": {
+"cases": [
+"F108",
+"F109",
+"F110",
+"F111"
+],
+"kind": "Finite",
+"reason": "F112"
+}
+},
+{
+"id": "L2",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "DeliveryRuleSet",
+"statement": "F113",
+"treatment": {
+"cases": [
+"F114",
+"F115"
+],
+"kind": "Finite",
+"reason": "F112"
+}
+},
+{
+"id": "L3",
+"kind": "RoundTrip",
+"layer": "Domain",
+"owner": "Delivery",
+"statement": "F116",
+"treatment": {
+"cases": [
+"F117",
+"F118"
+],
+"kind": "Finite",
+"reason": "F119"
+}
+},
+{
+"id": "L4",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "DeliveriesController",
+"statement": "F120",
+"treatment": {
+"cases": [
+"F121",
+"F122",
+"F123",
+"F124",
+"F125"
+],
+"kind": "Finite",
+"reason": "F126"
+}
+},
+{
+"id": "L5",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "DeliveryRuleService and the DTO projections",
+"statement": "F127",
+"treatment": {
+"cases": [
+"F128"
+],
+"kind": "Finite",
+"reason": "F129"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F98"
+},
+{
+"analysis": "prefactoring",
+"reason": "F99"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F106",
+"description": "F105",
+"result_type": "WorkItemRuleSet; string"
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryRuleSet.cs:1",
+"reason": "F72",
+"symbol": "DeliveryRuleSet"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkItemRules/WorkItemRuleSet.cs:3",
+"reason": "F73",
+"symbol": "WorkItemRuleSet"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:142",
+"reason": "F74",
+"symbol": "SelectFeaturesByRule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:743",
+"reason": "F75",
+"symbol": "DeliveriesController"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:97",
+"reason": "F76",
+"symbol": "NormaliseMode"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs:251",
+"reason": "F77",
+"symbol": "DemoDataService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:70",
+"reason": "F78",
+"symbol": "KernelCatalogue"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:29",
+"reason": "F79",
+"symbol": "DeliveriesControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryArchivedInvariantTest.cs:6",
+"reason": "F80",
+"symbol": "DeliveryArchivedInvariantTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingInvariantTest.cs:11",
+"reason": "F80",
+"symbol": "DeliverySourceBindingInvariantTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryMetricValuesProjectorTest.cs:19",
+"reason": "F81",
+"symbol": "DeliveryMetricValuesProjectorTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceSyncServiceTest.cs:23",
+"reason": "F81",
+"symbol": "DeliverySourceSyncServiceTest"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryRuleSet.cs",
+"reason": "F61"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs",
+"reason": "F62"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs",
+"reason": "F63"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs",
+"reason": "F64"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs",
+"reason": "F65"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs",
+"reason": "F66"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs",
+"reason": "F67"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryArchivedInvariantTest.cs",
+"reason": "F68"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingInvariantTest.cs",
+"reason": "F68"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryMetricValuesProjectorTest.cs",
+"reason": "F67"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceSyncServiceTest.cs",
+"reason": "F67"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~DeliveryRuleSetRefusalTest",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~DeliveriesControllerTest|FullyQualifiedName~DeliveryArchivedInvariantTest|FullyQualifiedName~DeliverySourceBindingInvariantTest|FullyQualifiedName~DeliveryMetricValuesProjectorTest|FullyQualifiedName~DeliverySourceSyncServiceTest|FullyQualifiedName~DeliveryRuleServiceApiPreservationTest|FullyQualifiedName~DemoData|FullyQualifiedName~KernelCatalogueArchUnitTest|FullyQualifiedName~PromisesMembershipArchUnitTest",
+"pwsh Lighthouse.Backend/Test-Fast.ps1"
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs",
+"public_oracle": {
+"expected": "F146",
+"falsifier": "F147",
+"promises": [
+"P3",
+"P4"
+],
+"stimulus": "F145"
+},
+"records": {
+"agreement": [
+{
+"contract": "Source-bound Delivery naming no source answers 400 with the plain string: A source-bound delivery must name the source it follows",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:609",
+"party": "Producer",
+"reason": "F161"
+},
+{
+"contract": "Source-bound Delivery naming no source answers 400 with the plain string: A source-bound delivery must name the source it follows",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Frontend/src/services/Api/DeliveryService.ts:1",
+"party": "Consumer",
+"reason": "F95"
+},
+{
+"contract": "Delivery.SourceKey and SourceReference columns",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:159",
+"party": "Producer",
+"reason": "F162"
+},
+{
+"contract": "Delivery.SourceKey and SourceReference columns",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:656",
+"party": "Consumer",
+"reason": "F163"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~DeliverySourceRefusalTest",
+"id": "T4",
+"obligation": "F201",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~KernelCatalogueArchUnitTest|FullyQualifiedName~PromisesMembershipArchUnitTest",
+"id": "T5",
+"obligation": "F202",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F168",
+"driven_ports": [
+"F167"
+],
+"driving_port": "F166",
+"failures": [
+{
+"condition": "F169",
+"id": "B2",
+"observation": "F170",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F194",
+"bypass": "F196",
+"constructor": "DeliverySource.Named",
+"consumer": "Delivery.BindToSource, DeliveriesController",
+"harm": "F193",
+"id": "C2",
+"owner": "DeliverySource",
+"proposition": "F192",
+"public_observation": "F195"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F198",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F197"
+},
+{
+"axis": "Inhabitation",
+"basis": "F199",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F197"
+},
+{
+"axis": "PublicReachability",
+"basis": "F200",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F197"
+},
+{
+"axis": "Liveness",
+"basis": "F139",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F197"
+}
+],
+"constructors": [
+{
+"name": "DeliverySource.Named",
+"signature": "Named(string? key, string? reference) -> DeliverySource; refuses null or empty on either with InvalidValueException(A source-bound delivery must name the source it follows); whitespace-only is accepted as today"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "production-value",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/DeliverySource.cs:1",
+"reason": "F152"
+},
+{
+"decision": "Changed",
+"kind": "production-model",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:159",
+"reason": "F153"
+},
+{
+"decision": "Changed",
+"kind": "production-controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:609",
+"reason": "F154"
+},
+{
+"decision": "Migrated",
+"kind": "test-call-site",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:1989",
+"reason": "F155"
+},
+{
+"decision": "Migrated",
+"kind": "test-call-site",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryArchivedInvariantTest.cs:151",
+"reason": "F156"
+},
+{
+"decision": "Migrated",
+"kind": "test-call-site",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingInvariantTest.cs:35",
+"reason": "F157"
+},
+{
+"decision": "Migrated",
+"kind": "test-call-site",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceSyncInvariantTest.cs:247",
+"reason": "F90"
+},
+{
+"decision": "Migrated",
+"kind": "test-call-site",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceUnavailableInvariantTest.cs:219",
+"reason": "F90"
+},
+{
+"decision": "Migrated",
+"kind": "test-call-site",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryForecastPublishingInvariantTest.cs:92",
+"reason": "F158"
+},
+{
+"decision": "Migrated",
+"kind": "test-call-site",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryPublishRefusalInvariantTest.cs:214",
+"reason": "F158"
+},
+{
+"decision": "Migrated",
+"kind": "test-call-site",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingPersistenceTest.cs:151",
+"reason": "F158"
+},
+{
+"decision": "Migrated",
+"kind": "test-call-site",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs:562",
+"reason": "F158"
+},
+{
+"decision": "Migrated",
+"kind": "test-call-site",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceSyncServiceTest.cs:588",
+"reason": "F90"
+},
+{
+"decision": "Changed",
+"kind": "ratchet-baseline",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:152",
+"reason": "F159"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "ef-model",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:656",
+"reason": "F160"
+}
+],
+"laws": [
+{
+"id": "L6",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "DeliverySource",
+"statement": "F173",
+"treatment": {
+"cases": [
+"F174",
+"F175",
+"F176",
+"F177",
+"F178",
+"F179"
+],
+"kind": "Finite",
+"reason": "F112"
+}
+},
+{
+"id": "L7",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "DeliveriesController",
+"statement": "F180",
+"treatment": {
+"cases": [
+"F181",
+"F182",
+"F183",
+"F184"
+],
+"kind": "Finite",
+"reason": "F185"
+}
+},
+{
+"id": "L8",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "DeliveriesController",
+"statement": "F186",
+"treatment": {
+"cases": [
+"F187",
+"F188"
+],
+"kind": "Finite",
+"reason": "F189"
+}
+},
+{
+"id": "L9",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "Delivery and its DTO",
+"statement": "F190",
+"treatment": {
+"cases": [
+"F191"
+],
+"kind": "Finite",
+"reason": "F129"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F164"
+},
+{
+"analysis": "prefactoring",
+"reason": "F165"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F172",
+"description": "F171",
+"result_type": "string, string"
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/DeliverySource.cs:1",
+"reason": "F148",
+"symbol": "DeliverySource"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:159",
+"reason": "F149",
+"symbol": "BindToSource"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:609",
+"reason": "F150",
+"symbol": "DeliveriesController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:70",
+"reason": "F78",
+"symbol": "KernelCatalogue"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:29",
+"reason": "F151",
+"symbol": "DeliveriesControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryArchivedInvariantTest.cs:6",
+"reason": "F80",
+"symbol": "DeliveryArchivedInvariantTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingInvariantTest.cs:11",
+"reason": "F80",
+"symbol": "DeliverySourceBindingInvariantTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceSyncInvariantTest.cs:12",
+"reason": "F81",
+"symbol": "DeliverySourceSyncInvariantTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceUnavailableInvariantTest.cs:16",
+"reason": "F81",
+"symbol": "DeliverySourceUnavailableInvariantTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryForecastPublishingInvariantTest.cs:16",
+"reason": "F80",
+"symbol": "DeliveryForecastPublishingInvariantTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryPublishRefusalInvariantTest.cs:17",
+"reason": "F80",
+"symbol": "DeliveryPublishRefusalInvariantTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingPersistenceTest.cs:19",
+"reason": "F80",
+"symbol": "DeliverySourceBindingPersistenceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs:32",
+"reason": "F80",
+"symbol": "DeliveryForecastPublishingServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceSyncServiceTest.cs:23",
+"reason": "F81",
+"symbol": "DeliverySourceSyncServiceTest"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/DeliverySource.cs",
+"reason": "F61"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs",
+"reason": "F142"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs",
+"reason": "F143"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs",
+"reason": "F66"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryArchivedInvariantTest.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingInvariantTest.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceSyncInvariantTest.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceUnavailableInvariantTest.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryForecastPublishingInvariantTest.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryPublishRefusalInvariantTest.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingPersistenceTest.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceSyncServiceTest.cs",
+"reason": "F144"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~DeliverySourceRefusalTest",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~DeliveriesControllerTest|FullyQualifiedName~DeliveryArchivedInvariantTest|FullyQualifiedName~DeliverySourceBindingInvariantTest|FullyQualifiedName~DeliverySourceSyncInvariantTest|FullyQualifiedName~DeliverySourceUnavailableInvariantTest|FullyQualifiedName~DeliveryForecastPublishingInvariantTest|FullyQualifiedName~DeliveryPublishRefusalInvariantTest|FullyQualifiedName~DeliverySourceBindingPersistenceTest|FullyQualifiedName~DeliveryForecastPublishingServiceTest|FullyQualifiedName~DeliverySourceSyncServiceTest|FullyQualifiedName~KernelCatalogueArchUnitTest|FullyQualifiedName~PromisesMembershipArchUnitTest",
+"pwsh Lighthouse.Backend/Test-Fast.ps1"
+]
+}
+}
+},
+"facts": {
+"F1": "Story 6784 (S08-F3): a note without text, a rule-based Delivery without a condition and a source-bound Delivery without its source are refused by the note and the Delivery themselves, instead of by checks in the controllers. Behaviour-free.",
+"F10": "A note without text is refused by the note itself, with today's answer and in today's order",
+"F100": "DeliveriesController.CreateDelivery(portfolioId, UpdateDeliveryRequest) and UpdateDelivery(deliveryId, UpdateDeliveryRequest) with SelectionMode RuleBased, through InvalidValueExceptionFilter, no host",
+"F101": "ILicenseService, IDeliveryRepository, IUnitReader, IDeliveryRuleService (signature unchanged), DemoDataService seeding",
+"F102": "DeliveriesController -> Delivery.SelectFeaturesByRule(DeliveryRuleSet) -> WorkItemRuleSetJson; DeliveryRuleSet (Models) depends on Models.WorkItemRules only; DeliveryRulesController -> DeliveryRuleSet.ModeFor",
+"F103": "Rule-based create or update with null or zero conditions on a premium instance",
+"F104": "400 plain string At least one rule condition is required for rule-based selection; nothing saved",
+"F105": "DeliveryRuleSet.ToWorkItemRuleSet gives Version SchemaVersion, the normalised Mode and the conditions in order; Delivery.RuleDefinitionJson equals WorkItemRuleSetJson.Serialize of it",
+"F106": "whether the caller mutated its own condition list afterwards",
+"F107": "DeliveryRuleSet.Of refuses an empty or null condition list with the exact text and accepts one or more conditions",
+"F108": "null conditions -> refused",
+"F109": "empty list -> refused",
+"F11": "A rule-based Delivery without a condition is refused by its rule set, with today's answer and in today's order",
+"F110": "one condition -> accepted",
+"F111": "two conditions keep their order",
+"F112": "Finite boundary.",
+"F113": "Mode normalisation is as before: or in any letter case gives or; and, null, empty and any other text give and",
+"F114": "OR, or, Or -> or",
+"F115": "and, AND, null, empty, xor -> and",
+"F116": "The stored JSON written by SelectFeaturesByRule(DeliveryRuleSet) equals WorkItemRuleSetJson.Serialize of the hand-built old rule set with Version SchemaVersion",
+"F117": "one condition, mode and",
+"F118": "two conditions, mode or",
+"F119": "Independent oracle is the old construction written out in the test.",
+"F12": "A source-bound Delivery that names no source is refused by the Delivery itself, with today's answer and in today's order",
+"F120": "Order of refusals: free license with no rules is 403 (license first); premium with no rules is 400; empty rules with an unknown portfolio is 400 on create (portfolio 404 later); a name or date error on a rule-based request comes before the rules check; update releasing a source-bound Delivery to rule-based with no rules is 400 and leaves it bound and its version token unmoved",
+"F121": "free plus no rules -> 403",
+"F122": "premium plus null rules -> 400",
+"F123": "premium plus empty rules plus unknown portfolio -> 400",
+"F124": "blank name plus no rules -> Name is required",
+"F125": "bound Delivery released to rules with none -> 400, still bound",
+"F126": "Five ordering rows.",
+"F127": "A stored rule-based Delivery with zero conditions still loads and its DTO reads",
+"F128": "RuleDefinitionJson null or empty-set JSON",
+"F129": "One row pinning lenient read.",
+"F13": "Three immutable Models values sit beside Delivery, each built only through a refusing factory: DeliveryNoteText.Of(raw), DeliveryRuleSet.Of(mode, conditions), DeliverySource.Named(key, reference). DeliveryNote, Delivery.SelectFeaturesByRule and Delivery.BindToSource accept only these values, so a note without text, a rule-based Delivery without a condition and a source-bound Delivery without a source cannot be made in code. A factory refusal throws the existing InvalidValueException carrying today's message; the registered InvalidValueExceptionFilter answers 400 with that plain string, exactly as the controller if did. Carriers: decision = the value (owner: its Models type); error = InvalidValueException (owner: Models, exists); HTTP answer = BadRequestObjectResult string (owner: InvalidValueExceptionFilter, exists); per-process state = none.",
+"F130": "No rule-based Delivery with zero conditions can be made by code",
+"F131": "A Delivery that selects every Feature or none by accident",
+"F132": "mode string and a condition list from the request or demo data",
+"F133": "400 with the exact text, Delivery unchanged",
+"F134": "EF materialisation, reflection, WorkItemRuleSet itself stays permissive for other contexts",
+"F135": "Rule set refusal",
+"F136": "SelectFeaturesByRule accepts only DeliveryRuleSet; no string overload remains; shape row and finite rows falsify it.",
+"F137": "mode plus one or more conditions -> DeliveryRuleSet.Of -> SelectFeaturesByRule -> CreateDelivery or UpdateDelivery -> 200 with the same JSON; demo seeds build the same sets.",
+"F138": "UpdateDeliveryRequest.Rules and Mode -> DeliveryRuleSet.Of in CheckRuleBasedDeliveryPrerequisites (create and update) -> filter -> 400",
+"F139": "Non-applicable: synchronous total function, no progress or fairness claim.",
+"F14": "Order of refusals is kept by building each value in the controller at the step where the removed check stood: note text after the archived check and before CurrentAuthorAsync on add, after MayModify on update; rule set right after the license check inside CheckRuleBasedDeliveryPrerequisites; source first inside VerifyClientSuppliedFields. Values are pure over request fields; a controller may build the same value twice (once to refuse, once to write) and no value captures state read before the save.",
+"F140": "Delivery exposes no member that accepts rule JSON as a string: SelectFeaturesByRule takes DeliveryRuleSet only; DeliveryRuleSet has no public constructor",
+"F141": "New Models type DeliveryRuleSet has a catalogue row; ModelsTypesThatMove unchanged",
+"F142": "BindToSource(DeliverySource)",
+"F143": "Build the value; drop the source if",
+"F144": "Migrate BindToSource call sites",
+"F145": "Call DeliveriesController.CreateDelivery and UpdateDelivery with SelectionMode SourceBound through InvalidValueExceptionFilter, no host, resolver mocked: null or empty key, null or empty reference, both; with a free license; with a blank name; an existing source-bound Delivery updated with a blank key; a source-bound Delivery released to manual with blank source fields; a rule-based request with blank name; a whitespace-only key and reference; a stored Delivery with a blank SourceKey read through its DTO",
+"F146": "Each blank case answers 400 with A source-bound delivery must name the source it follows, before the license 403 and with the resolver never called; the bound Delivery is unchanged with the same version token after a refused update; release to manual succeeds; blank name on rule-based answers Name is required; whitespace-only source passes the check as today; the stored blank-key Delivery loads; Delivery has no string-taking BindToSource",
+"F147": "A mutant moving the source check after the license check answers 403 on free; one running Unbind before the check leaves the Delivery released after a 400; one testing IsNullOrWhiteSpace refuses the whitespace row; a restored string overload fails the shape row",
+"F148": "The rule lives twice, as a controller if (DeliveriesController.cs:609) and as ArgumentException guards in BindToSource (Delivery.cs:159) that would answer 500; no type owns the pair key plus reference. Not in the DeliverySources namespace: that holds tracker-side types, owned by another context.",
+"F149": "Takes a DeliverySource; the two ThrowIfNullOrEmpty guards go because the value guarantees them; archived and already-bound refusals stay in place.",
+"F15": "Stored rows are never validated: columns RuleDefinitionJson, SourceKey, SourceReference and Text stay strings, the values are not mapped by EF, and reads keep the lenient WorkItemRuleSetJson.Deserialize and ToDto. A stored blank note, a stored zero-condition rule-based Delivery and a stored source-bound Delivery with a blank key still load, list and chart.",
+"F150": "VerifyClientSuppliedFields builds the value for the SourceBound branch and drops the IsNullOrEmpty if (name and date branch unchanged); BindDeliveryToSource builds it for the write.",
+"F151": "Existing class: call site migrated, source-message pin deleted (the oracle proves it).",
+"F152": "New file with the refusing factory; the only reader is Delivery.BindToSource and the columns SourceKey and SourceReference stay strings.",
+"F153": "Signature change; remaining behaviour and exceptions unchanged.",
+"F154": "Source branch of VerifyClientSuppliedFields replaced by the value, still first, still skipped when releasing from a source; BindToSource call at 493 passes the value.",
+"F155": "One BindToSource call; the pin at 1453 (source message) is deleted from here and proven by the oracle.",
+"F156": "Four call sites (151 and others) take DeliverySource.Named.",
+"F157": "Nine call sites; any row that pins ArgumentException on a blank key or reference is replaced by the oracle rows on the value.",
+"F158": "Two call sites.",
+"F159": "Adds row DeliverySource, Promises, Held, HeldBy.",
+"F16": "Claim-to-checker map: Quint, TLA+/TLC and Agda are not applicable because each claim is a stateless total refusal over one string or list (no state machine, concurrency, fairness, temporal law, recovery); nothing is left INDETERMINATE for lack of a tool. Each claim is checked by finite NUnit boundary rows through the public controller action plus a public-surface shape test; no generated property test (finite rule, per the host). Liveness is non-applicable for the same reason. Type strength is that of C# with no checker for predicates: construction centralised in a private-constructor value, predicate not proved; named bypasses are EF materialisation, reflection and private setters EF fills.",
+"F160": "Delivery columns SourceKey and SourceReference are untouched; the value is not mapped.",
+"F161": "Now produced by DeliverySource through the filter; same step, same text.",
+"F162": "Same strings written as before.",
+"F163": "Same mapping.",
+"F164": "Same deployable and commit for producer and consumer; wire answer pinned by this slice oracle.",
+"F165": "Per file: Delivery.cs, DeliveriesController.cs and each migrated test file hold one top-level type, so nothing to move; KernelCatalogue.cs holds only KernelCatalogue after the S1 split.",
+"F166": "DeliveriesController.CreateDelivery and UpdateDelivery with SelectionMode SourceBound, through InvalidValueExceptionFilter, no host",
+"F167": "IDeliverySourceResolver (must not be called on a refusal), ILicenseService, IConnectionRepository, IDeliveryRepository",
+"F168": "DeliveriesController -> DeliverySource.Named -> Delivery.BindToSource(DeliverySource); DeliverySource depends on nothing",
+"F169": "Source-bound create or update with a null or empty key or reference, other than a release from a source",
+"F17": "Rejected: refusing inside WorkItemRuleSet (shared with teams, whose empty sets are legal); a result type returned to the controller (leaves an if in the controller); a ProblemDetails body (changes the response shape); validating on load (breaks stored rows); one generic RuleSet type for Delivery and refinement (different rule, owned by another Story); keeping string overloads beside the values (leaves a path that builds the forbidden state). Chosen: smart-constructor values reusing the existing exception and filter.",
+"F170": "400 plain string A source-bound delivery must name the source it follows; before any license or source lookup; nothing saved, Delivery as it was",
+"F171": "Delivery.SourceKey and SourceReference equal the value's key and reference after BindToSource",
+"F172": "nothing: the value carries no extra state",
+"F173": "DeliverySource.Named refuses null and empty for the key and for the reference with the exact text and accepts any other pair, whitespace included",
+"F174": "null key -> refused",
+"F175": "empty key -> refused",
+"F176": "null reference -> refused",
+"F177": "empty reference -> refused",
+"F178": "both blank -> refused",
+"F179": "space key and space reference -> accepted",
+"F18": "Cohesive owners (object_oriented, no catalogue of procedural smells applies): the text rule is owned by DeliveryNoteText and held by DeliveryNote; the condition rule and the mode normaliser are owned by DeliveryRuleSet and held by Delivery; the source rule is owned by DeliverySource and held by Delivery. No decision about one object's data sits in a controller or service. Parts that pay: all three (each removes a controller if and, for the rule set, the duplicate mode normaliser). Parts that do not pay: none dropped; the split of KernelCatalogue.cs in S1 is only the per-file layout step and moves no behaviour.",
+"F180": "Order of refusals on create: source 400 precedes name and date 400, the license 403 and every resolver call; with a good source the license 403, offers-source 404, 503 and bad-source answers are unchanged; name check on non-bound modes is still Name is required",
+"F181": "blank key plus free license -> 400 not 403",
+"F182": "blank reference plus blank name -> source text",
+"F183": "blank key -> resolver never called",
+"F184": "rule-based blank name -> Name is required",
+"F185": "Four ordering rows.",
+"F186": "A refused update changes nothing: a source-bound Delivery updated with a blank source is unchanged and its version token unmoved (refusal happens before Unbind); releasing from a source with blank source fields still works",
+"F187": "bound Delivery plus blank key update -> 400, still bound, same token",
+"F188": "bound Delivery released to manual with blank fields -> 200",
+"F189": "Two stateful rows.",
+"F19": "Behaviour-free: every route, status, message text, body shape (plain string), order of refusals, stored row, column, DTO and screen stays; no migration; EF model unchanged (ef-model-unchanged probe).",
+"F190": "A stored source-bound Delivery with a blank key still loads",
+"F191": "blank SourceKey row read",
+"F192": "No source-bound Delivery without a key and a reference can be made by code",
+"F193": "A refresh pass looking for a Release with no name and answering that it is gone; today a direct caller of BindToSource would get a 500",
+"F194": "SourceKey and SourceReference strings from the request",
+"F195": "400 with the exact text, Delivery unchanged, no resolver call",
+"F196": "EF materialisation, reflection, Delivery init setters used by EF",
+"F197": "Source refusal",
+"F198": "BindToSource accepts only DeliverySource; no string overload remains.",
+"F199": "key plus reference -> DeliverySource.Named -> BindToSource -> Create or UpdateDelivery -> 200 as before",
+"F2": "A Delivery or note in a state the rules forbid cannot be made anywhere in the code, and nothing changes for the user",
+"F20": "Input bounds carried from authority: note text has no maximum length and is trimmed before the blank test; source key and reference are refused only when null or empty, a whitespace-only value is accepted as today; rule conditions have no count limit and no value-length limit in create (MaxRules 20 and MaxValueLength 500 live only in the schema DTO and are deliberately not added); mode is any string, equal to or case-insensitively gives or, anything else gives and, version is the constant WorkItemRuleSet.SchemaVersion. No deviation from today's bounds.",
+"F200": "UpdateDeliveryRequest.SourceKey and SourceReference -> DeliverySource.Named in VerifyClientSuppliedFields (create and update) -> filter -> 400",
+"F201": "Delivery exposes no BindToSource taking raw strings; DeliverySource has no public constructor",
+"F202": "New Models type DeliverySource has a catalogue row; ModelsTypesThatMove unchanged",
+"F203": "Write, Edit, private setters",
+"F204": "Build the value; drop two ifs",
+"F205": "New row; type split",
+"F206": "Prefactoring split",
+"F207": "Delete the two refusal rows now proven by the oracle",
+"F208": "Build notes through DeliveryNote.Write",
+"F209": "Call DeliveryNotesController.AddNote and UpdateNote (author edits own note) with text null, empty, spaces and tab/CR/LF/NBSP, through InvalidValueExceptionFilter, on in-memory EF with no host; also: blank text on an archived Delivery, blank update by a non-author, blank update of a missing note, a stored note with blank text read through GetNotes, and a text of two-spaces-padded words",
+"F21": "Unchanged and out of scope: name-required, future-date, license 403, 404, 503 and 409 checks; Delivery.Rename; the free-tier cap; the RBAC scope check stays first; Models values see no API DTO (the controller maps request fields to WorkItemRuleCondition and strings); InvalidValueException, InvalidValuesException and InvalidValueExceptionFilter are reused unchanged and the filter's own behaviour is already tested.",
+"F210": "Each blank case answers BadRequestObjectResult with value A note needs some text.; refused add leaves zero notes and zero profiles; refused edit leaves Text and LastEditedAt; archived gives 409, non-author 403, missing note 404 before the text check; the stored blank note is listed; the padded text is stored trimmed; DeliveryNote has no public Text setter",
+"F211": "A mutant without Trim accepts spaces; a mutant that looks up the author before the text creates a profile on a refused add; a mutant that checks text before MayModify answers 400 instead of 403; a public Text setter fails the shape row",
+"F212": "L2 move in its own commit before the behaviour change, naming the follow-up (adding the DeliveryNoteText row): KernelCatalogue.cs holds KernelStanding, KernelBlocker, CatalogueRow and KernelCatalogue (not variants of one sum type), so split-now: each of KernelStanding, KernelBlocker and CatalogueRow goes to its own file of that name beside KernelCatalogue.cs, KernelCatalogue stays. Other touched files each hold one top-level type (DeliveryNote.cs, DeliveryNotesController.cs, DeliveryNotesControllerTest.cs, DeliveryNoteAuthorshipTest.cs), not-applicable: nothing to move.",
+"F213": "Every catalogue row, enum member and the record shape; KernelCatalogueArchUnitTest results identical before and after",
+"F214": "No type owns the note-text rule: it lives only as two controller ifs (DeliveryNotesController.cs:60 and :107). DeliveryNote cannot own it alone because the trim-then-refuse must happen before the author lookup, so the value is built first.",
+"F215": "Owns the note: adds Write(deliveryId, text, createdAt, author) and Edit(text, at) taking DeliveryNoteText; setters become private (EF still fills them). The only creator is DeliveryNotesController.cs:68.",
+"F216": "Drops the two Trim-and-BadRequest ifs; builds DeliveryNoteText.Of at the same steps.",
+"F217": "Moved unchanged to its own file by the prefactoring step; no second definition.",
+"F218": "Moved unchanged to its own file by the prefactoring step.",
+"F219": "Existing controller test class: its two blank-text rows are deleted, the rest stays.",
+"F22": "No load changes: no read path, query or include changes, so the FastWithManyFeatures classes are not owed. Default test budgets apply; every oracle is a fast-lane test with no web host and no container; no derogation requested. Code facts were read with ctx_search and grep because code-fact is forbidden here.",
+"F220": "Existing class: GivenNote builds through DeliveryNote.Write.",
+"F221": "Per-file layout move of the existing type, unchanged; the owner stays the catalogue, only its file changes.",
+"F222": "Text and the other fields get private setters; Write and Edit added; column mapping untouched.",
+"F223": "Two blank-text ifs replaced by the value; order kept (text before CurrentAuthorAsync on add, after MayModify on update).",
+"F224": "New file with the refusing factory; the only reader is DeliveryNote.Write and Edit.",
+"F225": "AddNote_WithoutAnyText and UpdateNote_EmptyingTheText assert a returned BadRequestObjectResult; the action now throws and the filter answers, so the two rows move to the new oracle (value level plus filter) and are deleted here.",
+"F226": "GivenNote builds new DeliveryNote with an initializer; it builds through DeliveryNote.Write with DeliveryNoteText.Of instead.",
+"F227": "Adds row DeliveryNoteText, Promises, Held, HeldBy (reached by the stored DeliveryNote). The InvalidValueException row (:238) may gain Shared once Promises types use it: the KernelCatalogueArchUnitTest failure names the measured blockers, apply exactly those.",
+"F228": "DeliveryNoteText is reached by the stored DeliveryNote that stays in Models, so it is not admitted and ModelsTypesThatMove is unchanged; the optional TestCase rows are not needed.",
+"F229": "Convention mapping reads private setters; columns and both migration snapshots unchanged.",
+"F23": "Already the one exception for a value refused when built; message is the HTTP text. A second exception would duplicate the fact.",
+"F230": "Same route, status and 400 plain-string text.",
+"F231": "DeliveryNotesControllerTest and DeliveryNoteAuthorshipTest are not on the list (they start no host); nothing comes off it.",
+"F232": "KernelStanding moves unchanged to Architecture/KernelStanding.cs.",
+"F233": "KernelBlocker moves unchanged to Architecture/KernelBlocker.cs.",
+"F234": "CatalogueRow moves unchanged to Architecture/CatalogueRow.cs; same namespace, so every user of the three types compiles unchanged.",
+"F235": "New file holding the moved KernelStanding, same namespace.",
+"F236": "New file holding the moved KernelBlocker, same namespace.",
+"F237": "New file holding the moved CatalogueRow, same namespace.",
+"F238": "Now produced by DeliveryNoteText through the filter; same status and text.",
+"F239": "Displays the 400 text; nothing changes.",
+"F24": "Already registered at Program.cs:300 and already answers BadRequestObjectResult with the plain message; no new filter or registration.",
+"F240": "Same properties and types; only setter accessibility changes.",
+"F241": "Reads and writes the same columns.",
+"F242": "Same deployable and commit for producer and consumer; the wire answer is pinned by this slice oracle.",
+"F243": "DeliveryNotesController.AddNote(deliveryId, DeliveryNoteRequest) and UpdateNote(deliveryId, noteId, DeliveryNoteRequest) through InvalidValueExceptionFilter, no host",
+"F244": "LighthouseAppContext.DeliveryNotes, current-user profile lookup (CurrentAuthorAsync), ILighthouseClock",
+"F245": "DeliveryNotesController -> DeliveryNote.Write/Edit -> DeliveryNoteText (Models); DeliveryNoteText depends on nothing",
+"F246": "Note text null, empty or whitespace-only on add or edit",
+"F247": "400 with the plain string A note needs some text.; nothing saved",
+"F248": "DeliveryNoteText.Text equals the trimmed input; DeliveryNote.Text after Write or Edit equals it",
+"F249": "inner whitespace is kept; leading and trailing whitespace of the input",
+"F25": "Serialises the rule set exactly as the controller does today; the stored JSON stays byte-identical.",
+"F250": "DeliveryNoteText.Of refuses null and every whitespace-only string with the exact text A note needs some text. and accepts any other text, stored trimmed",
+"F251": "null -> refused",
+"F252": "empty string -> refused",
+"F253": "single space -> refused",
+"F254": "tab, CR, LF and NBSP mix -> refused",
+"F255": "a -> a",
+"F256": "  a b  -> a b",
+"F257": "Finite rule: a handful of boundary rows covers it; a generated property adds no distinct failure.",
+"F258": "A refused add leaves nothing behind: no DeliveryNote row and no profile created by CurrentAuthorAsync; a refused edit leaves Text and LastEditedAt as they were",
+"F259": "add with blank text -> 400, zero notes, zero profiles",
+"F26": "Producer and consumer of every touched contract change in one deployable and one commit (controller, Models, tests); the HTTP answer and the stored columns are covered by the slice oracles and the EF model probe, so a separate contract test adds nothing.",
+"F260": "edit by the author with blank text -> 400, note unchanged",
+"F261": "Two stateful rows through the real action on in-memory EF.",
+"F262": "Order of refusals is unchanged: archived Delivery 409 precedes the text 400 on add and update; a non-author gets 403 before the text 400 on update; a missing note 404 precedes the text 400",
+"F263": "archived plus blank -> 409",
+"F264": "non-author plus blank update -> 403",
+"F265": "missing note plus blank update -> 404",
+"F266": "Three ordering rows.",
+"F267": "A stored note with blank text still loads and is listed",
+"F268": "blank stored text listed by GetNotes",
+"F269": "No DeliveryNote with blank text can be created or edited by code",
+"F27": "DeliveriesController.CreateDelivery and UpdateDelivery, DeliveryNotesController.AddNote and UpdateNote, called outside the web host with InvalidValueExceptionFilter applied as the host applies it",
+"F270": "A blank note shown to users or stored by a caller that forgot the controller check",
+"F271": "any string or null from the request body",
+"F272": "400 with A note needs some text. and no row written",
+"F273": "EF materialisation, reflection, private setters EF fills",
+"F274": "Note text refusal",
+"F275": "Excluded state is unbuildable through the only public members (value-only Write and Edit, private setters); finite oracle rows falsify it. Typed at C# strength: predicate not proved.",
+"F276": "a non-blank string -> DeliveryNoteText.Of -> DeliveryNote.Write or Edit -> AddNote or UpdateNote -> 200 with the trimmed text",
+"F277": "DeliveryNoteRequest.Text -> DeliveryNoteText.Of in DeliveryNotesController.AddNote and UpdateNote -> InvalidValueExceptionFilter -> 400 (Program.cs:300 registration exists)",
+"F278": "Public surface only takes the value: DeliveryNote has no public setter for Text and DeliveryNoteText has no public constructor",
+"F279": "New Models type DeliveryNoteText has a catalogue row and ModelsTypesThatMove stays as is",
+"F28": "LighthouseAppContext DeliveryNotes and Deliveries, IDeliveryRepository, IUserProfile lookup (CurrentAuthorAsync), IDeliverySourceResolver, ILicenseService: all unchanged",
+"F29": "API depends on Models; Models values depend on Models.WorkItemRules and on nothing in API; InvalidValueExceptionFilter in API depends on Models.InvalidValueException; no Models type sees a DTO",
+"F3": "Adding or editing a Delivery note without text is refused with the same status and text as before, and a refused note leaves nothing behind.",
+"F30": "A factory call returns the value or throws InvalidValueException whose Message is the exact HTTP text; a controller action returns BadRequestObjectResult(string) through the filter or the normal answer",
+"F31": "which controller step threw (order is pinned by separate rows); the trimmed-away whitespace of an accepted note",
+"F32": "Equal when the normalised content is equal: trimmed text; normalised mode plus the ordered condition list; key plus reference. Representation (record or class) is not observed.",
+"F33": "A note with non-blank trimmed text; a rule set with at least one condition; a source naming a non-empty key and non-empty reference",
+"F34": "A note whose text is blank, a rule-based Delivery with zero conditions and a source-bound Delivery with a null or empty key or reference, when built by code through the value-taking members",
+"F35": "Stored rows from before the rules (blank note, zero-condition rule-based Delivery, blank source key) that EF materialises without the values; they stay readable and are not repaired",
+"F36": "Assumption: stored data already satisfies the rules; negated: a stored blank note, empty rule JSON or blank source key exists",
+"F37": "The row loads, lists, charts and is read by ToDto and DeliveryRuleService unchanged",
+"F38": "A later edit of that row is refused when it is saved with the same blank",
+"F39": "Validation on load, a 500 on read, a repaired or deleted row",
+"F4": "Creating or editing a rule-based Delivery without a condition is refused with the same status and text as before.",
+"F40": "Stored invalid rows persist until a user edits them",
+"F41": "EF materialisation, reflection and the private setters EF fills can build a DeliveryNote or Delivery the factories would refuse",
+"F42": "Every code path that writes goes through Write, Edit, SelectFeaturesByRule(DeliveryRuleSet) and BindToSource(DeliverySource)",
+"F43": "EF reads of stored rows",
+"F44": "Any public member that accepts a raw blank string for the three facts",
+"F45": "Reflection and EF remain open by design",
+"F46": "A caller outside the MVC pipeline (DemoDataService, tests) sees a raw InvalidValueException instead of a 400",
+"F47": "Demo data builds fixed valid values and seeds as before",
+"F48": "Exception in a non-HTTP caller",
+"F49": "A silent success with a forbidden state",
+"F5": "Creating or editing a source-bound Delivery that does not name its source is refused with the same status and text as before, and a refused edit leaves the Delivery as it was.",
+"F50": "Any new non-HTTP caller must build valid values",
+"F51": "InvalidValueExceptionFilter is the only translation of the refusal into HTTP 400; if it were unregistered the answer would be 500",
+"F52": "400 with the plain message",
+"F53": "None",
+"F54": "A 500 for a blank note, empty rule set or blank source",
+"F55": "Registration at Program.cs:300 is relied on, exercised by the existing filter test and by each oracle applying the filter",
+"F56": "Second stressor set (walked over the finished design): request body null, Rules null, Mode null, SourceKey null; concurrent edit of the same note or Delivery; whitespace-only source; update that releases from a source with blank source fields",
+"F57": "Null body or field is refused like blank with the same text; a refused request writes nothing and moves no version token; releasing from a source never reads the source fields",
+"F58": "A refusal after Unbind or after a profile write; a refused update that moves the concurrency token",
+"F59": "Concurrent saves are decided by the existing concurrency token, not by this change",
+"F6": "When one request breaks several rules, the first refusal is the same as before; a stored Delivery or note that breaks a rule still loads and is still listed.",
+"F60": "Every top-level Models type (the three new values included) has a catalogue row with its owner and blockers measured from the compiled code; the catalogue is an inline list compared both ways",
+"F61": "The value",
+"F62": "SelectFeaturesByRule(DeliveryRuleSet)",
+"F63": "Build the value; drop the rules if and the inline normalisation",
+"F64": "Use DeliveryRuleSet.ModeFor",
+"F65": "Seed through the value",
+"F66": "New row",
+"F67": "Migrate the call site",
+"F68": "Migrate call sites",
+"F69": "Call DeliveriesController.CreateDelivery and UpdateDelivery with SelectionMode RuleBased through InvalidValueExceptionFilter, no host: premium with Rules null and with an empty list; free license with no rules; empty rules with an unknown portfolio; blank name with no rules; a source-bound Delivery updated to rule-based with no rules; modes OR, or, and, null and xor with one rule; a stored rule-based Delivery with zero conditions read through its DTO",
+"F7": "The text of a Delivery note, the rule set of a rule-based Delivery and the source of a source-bound Delivery",
+"F70": "Premium no rules answers 400 with At least one rule condition is required for rule-based selection; free license 403; unknown portfolio with empty rules 400; blank name answers Name is required; the bound Delivery stays bound with the same version token; stored RuleDefinitionJson equals the old hand-built serialisation with normalised mode; the stored zero-condition Delivery loads; Delivery has no string-taking SelectFeaturesByRule",
+"F71": "A mutant that checks rules before the license answers 400 on free; one that drops the null case answers 500 or accepts; one that normalises mode differently stores another JSON; a restored string overload fails the shape row",
+"F72": "WorkItemRuleSet is shared by blocked rules, forecast filter and refinement Ready where an empty set is legal, so the refusal cannot live there; no Delivery type owns the one-condition rule or the mode normaliser, which exists twice (DeliveriesController.cs:661 and DeliveryRulesController.cs:97).",
+"F73": "Stays the carrier handed to IDeliveryRuleService (signature pinned by DeliveryRuleServiceApiPreservationTest) and to the JSON serialiser; DeliveryRuleSet.ToWorkItemRuleSet builds it.",
+"F74": "Takes a DeliveryRuleSet instead of (json, version); serialises through WorkItemRuleSetJson with version WorkItemRuleSet.SchemaVersion, both of which every caller passes today.",
+"F75": "CheckRuleBasedDeliveryPrerequisites builds the rule set after the license check, replacing the Rules null-or-empty if; CreateRuleBasedDelivery builds it for the write.",
+"F76": "Second copy of the mode normaliser; the validate endpoint calls DeliveryRuleSet.ModeFor so one type owns the fact. The endpoint still accepts empty rules.",
+"F77": "Seeds two rule-based Deliveries from fixed condition lists: builds DeliveryRuleSet.Of(and, conditions) in place of the serialised JSON string; data identical.",
+"F78": "The inline ratchet baseline owns every Models type row; the slice adds its new value row.",
+"F79": "Existing class: one call site migrated.",
+"F8": "Any change of a route, status, text, order of refusals, schema, DTO or screen",
+"F80": "Existing class: call sites migrated.",
+"F81": "Existing class: call site migrated.",
+"F82": "New file: Of, ModeFor, ToWorkItemRuleSet; copies the condition list so a caller cannot alias it. ToDefinitionJson is not a public member: its only reader is Delivery, which calls WorkItemRuleSetJson.Serialize.",
+"F83": "Signature change; version constant replaces the parameter.",
+"F84": "Rules if replaced by the value (after the license 403, so free license with no rules stays 403); line 661 mode normalisation and rule-set construction replaced by the value.",
+"F85": "NormaliseMode removed; ConvertToRuleSet keeps its output.",
+"F86": "Two SelectFeaturesByRule calls and the two JSON builders (lines 212 to 259) use the value.",
+"F87": "SelectFeaturesByRule(ARuleThatMatchesNothing, SchemaVersion) gets a DeliveryRuleSet with one condition.",
+"F88": "Four call sites (lines 126, 221, 327 and the case at 135) pass a one-condition DeliveryRuleSet; the refusals they pin are unchanged.",
+"F89": "Calls at 359 and 396 pass a one-condition DeliveryRuleSet.",
+"F9": "The name, date, license and archived checks, and how a stored Delivery or note is read",
+"F90": "One call site.",
+"F91": "Adds row DeliveryRuleSet, Promises, Held, HeldBy.",
+"F92": "Still takes WorkItemRuleSet; DeliveryRuleServiceApiPreservationTest unaffected.",
+"F93": "Lenient read of RuleDefinitionJson (null or empty gives an empty set) is untouched; a stored zero-condition Delivery still loads.",
+"F94": "Now produced by DeliveryRuleSet through the filter; after the license 403, same text.",
+"F95": "Displays the 400 text; unchanged.",
+"F96": "Same serialiser, same Version, same normalised mode, same condition order: stored JSON byte-identical.",
+"F97": "Reads the same JSON.",
+"F98": "Same deployable and commit for producer and consumer; wire answer and stored JSON pinned by this slice oracle.",
+"F99": "Per file: Delivery.cs, DeliveriesController.cs, DeliveryRulesController.cs, DemoDataService.cs and each migrated test file hold one top-level type, so nothing to move; KernelCatalogue.cs holds only KernelCatalogue after the S1 split."
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+}
+],
+"scope_in": [
+"F7"
+],
+"scope_out": [
+"F8",
+"F9"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F10",
+"promises": [
+"P1",
+"P4"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F11",
+"promises": [
+"P2",
+"P4"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S3",
+"observation": "F12",
+"promises": [
+"P3",
+"P4"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6784-s08-f3-delivery-rules",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}

@@ -1,0 +1,2778 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
+     this stylesheet; the nwave_ai page builder takes the same stack from
+     manifest.json. Both carriers are pinned by tests. */
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
+   so the chips stay aligned regardless of name length --- */
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
+   and the full row is a click away instead of a table to search */
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
+
+<h1>Architecture brief: story-6784-s08-f3-delivery-rules</h1>
+
+<h2>Paradigm</h2>
+
+<p>object_oriented</p>
+
+<h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Three immutable Models values sit beside Delivery, each built only through a refusing factory: DeliveryNoteText.Of(raw), DeliveryRuleSet.Of(mode, conditions), DeliverySource.Named(key, reference). DeliveryNote, Delivery.SelectFeaturesByRule and Delivery.BindToSource accept only these values, so a note without text, a rule-based Delivery without a condition and a source-bound Delivery without a source cannot be made in code. A factory refusal throws the existing InvalidValueException carrying today&#x27;s message; the registered InvalidValueExceptionFilter answers 400 with that plain string, exactly as the controller if did. Carriers: decision = the value (owner: its Models type); error = InvalidValueException (owner: Models, exists); HTTP answer = BadRequestObjectResult string (owner: InvalidValueExceptionFilter, exists); per-process state = none.
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h4>D2</h4>
+
+<pre><code>Order of refusals is kept by building each value in the controller at the step where the removed check stood: note text after the archived check and before CurrentAuthorAsync on add, after MayModify on update; rule set right after the license check inside CheckRuleBasedDeliveryPrerequisites; source first inside VerifyClientSuppliedFields. Values are pure over request fields; a controller may build the same value twice (once to refuse, once to write) and no value captures state read before the save.
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h4>D3</h4>
+
+<pre><code>Stored rows are never validated: columns RuleDefinitionJson, SourceKey, SourceReference and Text stay strings, the values are not mapped by EF, and reads keep the lenient WorkItemRuleSetJson.Deserialize and ToDto. A stored blank note, a stored zero-condition rule-based Delivery and a stored source-bound Delivery with a blank key still load, list and chart.
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h4>D4</h4>
+
+<pre><code>Claim-to-checker map: Quint, TLA+/TLC and Agda are not applicable because each claim is a stateless total refusal over one string or list (no state machine, concurrency, fairness, temporal law, recovery); nothing is left INDETERMINATE for lack of a tool. Each claim is checked by finite NUnit boundary rows through the public controller action plus a public-surface shape test; no generated property test (finite rule, per the host). Liveness is non-applicable for the same reason. Type strength is that of C# with no checker for predicates: construction centralised in a private-constructor value, predicate not proved; named bypasses are EF materialisation, reflection and private setters EF fills.
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h4>D5</h4>
+
+<pre><code>Rejected: refusing inside WorkItemRuleSet (shared with teams, whose empty sets are legal); a result type returned to the controller (leaves an if in the controller); a ProblemDetails body (changes the response shape); validating on load (breaks stored rows); one generic RuleSet type for Delivery and refinement (different rule, owned by another Story); keeping string overloads beside the values (leaves a path that builds the forbidden state). Chosen: smart-constructor values reusing the existing exception and filter.
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h4>D6</h4>
+
+<pre><code>Cohesive owners (object_oriented, no catalogue of procedural smells applies): the text rule is owned by DeliveryNoteText and held by DeliveryNote; the condition rule and the mode normaliser are owned by DeliveryRuleSet and held by Delivery; the source rule is owned by DeliverySource and held by Delivery. No decision about one object&#x27;s data sits in a controller or service. Parts that pay: all three (each removes a controller if and, for the rule set, the duplicate mode normaliser). Parts that do not pay: none dropped; the split of KernelCatalogue.cs in S1 is only the per-file layout step and moves no behaviour.
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>Behaviour-free: every route, status, message text, body shape (plain string), order of refusals, stored row, column, DTO and screen stays; no migration; EF model unchanged (ef-model-unchanged probe).
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h4>K2</h4>
+
+<pre><code>Input bounds carried from authority: note text has no maximum length and is trimmed before the blank test; source key and reference are refused only when null or empty, a whitespace-only value is accepted as today; rule conditions have no count limit and no value-length limit in create (MaxRules 20 and MaxValueLength 500 live only in the schema DTO and are deliberately not added); mode is any string, equal to or case-insensitively gives or, anything else gives and, version is the constant WorkItemRuleSet.SchemaVersion. No deviation from today&#x27;s bounds.
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h4>K3</h4>
+
+<pre><code>Unchanged and out of scope: name-required, future-date, license 403, 404, 503 and 409 checks; Delivery.Rename; the free-tier cap; the RBAC scope check stays first; Models values see no API DTO (the controller maps request fields to WorkItemRuleCondition and strings); InvalidValueException, InvalidValuesException and InvalidValueExceptionFilter are reused unchanged and the filter&#x27;s own behaviour is already tested.
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h4>K4</h4>
+
+<pre><code>No load changes: no read path, query or include changes, so the FastWithManyFeatures classes are not owed. Default test budgets apply; every oracle is a fast-lane test with no web host and no container; no derogation requested. Code facts were read with ctx_search and grep because code-fact is forbidden here.
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h3>Reuse</h3>
+
+<p>InvalidValueException</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/InvalidValueException.cs:4</p>
+
+<p>Reuse</p>
+
+<pre><code>Already the one exception for a value refused when built; message is the HTTP text. A second exception would duplicate the fact.
+</code></pre>
+
+<p>InvalidValueExceptionFilter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Filters/InvalidValueExceptionFilter.cs:11</p>
+
+<p>Reuse</p>
+
+<pre><code>Already registered at Program.cs:300 and already answers BadRequestObjectResult with the plain message; no new filter or registration.
+</code></pre>
+
+<p>WorkItemRuleSetJson</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/WorkItemRules/WorkItemRuleSetJson.cs:14</p>
+
+<p>Reuse</p>
+
+<pre><code>Serialises the rule set exactly as the controller does today; the stored JSON stays byte-identical.
+</code></pre>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>None.</p>
+
+<h3>Not applicable</h3>
+
+<p>contract_tests</p>
+
+<pre><code>Producer and consumer of every touched contract change in one deployable and one commit (controller, Models, tests); the HTTP answer and the stored columns are covered by the slice oracles and the EF model probe, so a separate contract test adds nothing.
+</code></pre>
+
+<h3>Boundaries</h3>
+
+<pre><code>DeliveriesController.CreateDelivery and UpdateDelivery, DeliveryNotesController.AddNote and UpdateNote, called outside the web host with InvalidValueExceptionFilter applied as the host applies it
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>LighthouseAppContext DeliveryNotes and Deliveries, IDeliveryRepository, IUserProfile lookup (CurrentAuthorAsync), IDeliverySourceResolver, ILicenseService: all unchanged
+</code></pre>
+
+<pre><code>API depends on Models; Models values depend on Models.WorkItemRules and on nothing in API; InvalidValueExceptionFilter in API depends on Models.InvalidValueException; no Models type sees a DTO
+</code></pre>
+
+<h4>Failures</h4>
+
+<p>None.</p>
+
+<h3>Observations</h3>
+
+<pre><code>A factory call returns the value or throws InvalidValueException whose Message is the exact HTTP text; a controller action returns BadRequestObjectResult(string) through the filter or the normal answer
+</code></pre>
+
+<p>value or InvalidValueException; ActionResult</p>
+
+<pre><code>which controller step threw (order is pinned by separate rows); the trimmed-away whitespace of an accepted note
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>all three values</p>
+
+<pre><code>Equal when the normalised content is equal: trimmed text; normalised mode plus the ordered condition list; key plus reference. Representation (record or class) is not observed.
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>None.</p>
+
+<h3>Laws</h3>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<p>None.</p>
+
+<h3>States</h3>
+
+<p>Admitted</p>
+
+<pre><code>A note with non-blank trimmed text; a rule set with at least one condition; a source naming a non-empty key and non-empty reference
+</code></pre>
+
+<p>DeliveryNoteText, DeliveryRuleSet, DeliverySource</p>
+
+<p>Excluded</p>
+
+<pre><code>A note whose text is blank, a rule-based Delivery with zero conditions and a source-bound Delivery with a null or empty key or reference, when built by code through the value-taking members
+</code></pre>
+
+<p>DeliveryNoteText, DeliveryRuleSet, DeliverySource</p>
+
+<p>Unknown</p>
+
+<pre><code>Stored rows from before the rules (blank note, zero-condition rule-based Delivery, blank source key) that EF materialises without the values; they stay readable and are not repaired
+</code></pre>
+
+<p>Promises context (stored data), no migration</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: stored data already satisfies the rules; negated: a stored blank note, empty rule JSON or blank source key exists
+</code></pre>
+
+<pre><code>The row loads, lists, charts and is read by ToDto and DeliveryRuleService unchanged
+</code></pre>
+
+<pre><code>A later edit of that row is refused when it is saved with the same blank
+</code></pre>
+
+<pre><code>Validation on load, a 500 on read, a repaired or deleted row
+</code></pre>
+
+<pre><code>Stored invalid rows persist until a user edits them
+</code></pre>
+
+<p>Promises context; crafter keeps lenient reads, oracle pins loading</p>
+
+<h4>Y2</h4>
+
+<p>Bypass</p>
+
+<pre><code>EF materialisation, reflection and the private setters EF fills can build a DeliveryNote or Delivery the factories would refuse
+</code></pre>
+
+<pre><code>Every code path that writes goes through Write, Edit, SelectFeaturesByRule(DeliveryRuleSet) and BindToSource(DeliverySource)
+</code></pre>
+
+<pre><code>EF reads of stored rows
+</code></pre>
+
+<pre><code>Any public member that accepts a raw blank string for the three facts
+</code></pre>
+
+<pre><code>Reflection and EF remain open by design
+</code></pre>
+
+<p>Crafter keeps public surface value-only; slice shape tests pin it</p>
+
+<h4>Y3</h4>
+
+<p>Bypass</p>
+
+<pre><code>A caller outside the MVC pipeline (DemoDataService, tests) sees a raw InvalidValueException instead of a 400
+</code></pre>
+
+<pre><code>Demo data builds fixed valid values and seeds as before
+</code></pre>
+
+<pre><code>Exception in a non-HTTP caller
+</code></pre>
+
+<pre><code>A silent success with a forbidden state
+</code></pre>
+
+<pre><code>Any new non-HTTP caller must build valid values
+</code></pre>
+
+<p>Crafter (DemoDataService edit in S2)</p>
+
+<h4>Y4</h4>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>InvalidValueExceptionFilter is the only translation of the refusal into HTTP 400; if it were unregistered the answer would be 500
+</code></pre>
+
+<pre><code>400 with the plain message
+</code></pre>
+
+<pre><code>None
+</code></pre>
+
+<pre><code>A 500 for a blank note, empty rule set or blank source
+</code></pre>
+
+<pre><code>Registration at Program.cs:300 is relied on, exercised by the existing filter test and by each oracle applying the filter
+</code></pre>
+
+<p>Existing InvalidValueExceptionFilter tests</p>
+
+<h4>Y5</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second stressor set (walked over the finished design): request body null, Rules null, Mode null, SourceKey null; concurrent edit of the same note or Delivery; whitespace-only source; update that releases from a source with blank source fields
+</code></pre>
+
+<pre><code>Null body or field is refused like blank with the same text; a refused request writes nothing and moves no version token; releasing from a source never reads the source fields
+</code></pre>
+
+<pre><code>None
+</code></pre>
+
+<pre><code>A refusal after Unbind or after a profile write; a refused update that moves the concurrency token
+</code></pre>
+
+<pre><code>Concurrent saves are decided by the existing concurrency token, not by this change
+</code></pre>
+
+<p>Slice oracles S1 to S3</p>
+
+<h3>Architectural tests</h3>
+
+<h4>T1</h4>
+
+<pre><code>Every top-level Models type (the three new values included) has a catalogue row with its owner and blockers measured from the compiled code; the catalogue is an inline list compared both ways
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~KernelCatalogueArchUnitTest
+</code></pre>
+
+<h3>Contract tests</h3>
+
+<p>None.</p>
+
+<h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryNoteText.cs</p>
+
+<p>Create</p>
+
+<pre><code>The value
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryNote.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Write, Edit, private setters
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryNotesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Build the value; drop two ifs
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New row; type split
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelStanding.cs</p>
+
+<p>Create</p>
+
+<pre><code>Prefactoring split
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelBlocker.cs</p>
+
+<p>Create</p>
+
+<pre><code>Prefactoring split
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CatalogueRow.cs</p>
+
+<p>Create</p>
+
+<pre><code>Prefactoring split
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNotesControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Delete the two refusal rows now proven by the oracle
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteAuthorshipTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Build notes through DeliveryNote.Write
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteTextRefusalTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~DeliveryNoteTextRefusalTest
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~DeliveryNotesControllerTest|FullyQualifiedName~DeliveryNoteAuthorshipTest|FullyQualifiedName~KernelCatalogueArchUnitTest|FullyQualifiedName~PromisesMembershipArchUnitTest|FullyQualifiedName~InvalidValueExceptionFilter
+pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Call DeliveryNotesController.AddNote and UpdateNote (author edits own note) with text null, empty, spaces and tab/CR/LF/NBSP, through InvalidValueExceptionFilter, on in-memory EF with no host; also: blank text on an archived Delivery, blank update by a non-author, blank update of a missing note, a stored note with blank text read through GetNotes, and a text of two-spaces-padded words
+</code></pre>
+
+<pre><code>Each blank case answers BadRequestObjectResult with value A note needs some text.; refused add leaves zero notes and zero profiles; refused edit leaves Text and LastEditedAt; archived gives 409, non-author 403, missing note 404 before the text check; the stored blank note is listed; the padded text is stored trimmed; DeliveryNote has no public Text setter
+</code></pre>
+
+<pre><code>A mutant without Trim accepts spaces; a mutant that looks up the author before the text creates a profile on a refused add; a mutant that checks text before MayModify answers 400 instead of 403; a public Text setter fails the shape row
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P4</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>L2 move in its own commit before the behaviour change, naming the follow-up (adding the DeliveryNoteText row): KernelCatalogue.cs holds KernelStanding, KernelBlocker, CatalogueRow and KernelCatalogue (not variants of one sum type), so split-now: each of KernelStanding, KernelBlocker and CatalogueRow goes to its own file of that name beside KernelCatalogue.cs, KernelCatalogue stays. Other touched files each hold one top-level type (DeliveryNote.cs, DeliveryNotesController.cs, DeliveryNotesControllerTest.cs, DeliveryNoteAuthorshipTest.cs), not-applicable: nothing to move.
+</code></pre>
+
+<pre><code>Every catalogue row, enum member and the record shape; KernelCatalogueArchUnitTest results identical before and after
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~KernelCatalogueArchUnitTest
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>DeliveryNoteText</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryNoteText.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No type owns the note-text rule: it lives only as two controller ifs (DeliveryNotesController.cs:60 and :107). DeliveryNote cannot own it alone because the trim-then-refuse must happen before the author lookup, so the value is built first.
+</code></pre>
+
+<p>DeliveryNote</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryNote.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the note: adds Write(deliveryId, text, createdAt, author) and Edit(text, at) taking DeliveryNoteText; setters become private (EF still fills them). The only creator is DeliveryNotesController.cs:68.
+</code></pre>
+
+<p>DeliveryNotesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryNotesController.cs:60</p>
+
+<p>Extend</p>
+
+<pre><code>Drops the two Trim-and-BadRequest ifs; builds DeliveryNoteText.Of at the same steps.
+</code></pre>
+
+<p>KernelCatalogue</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:70</p>
+
+<p>Extend</p>
+
+<pre><code>The inline ratchet baseline owns every Models type row; the slice adds its new value row.
+</code></pre>
+
+<p>KernelStanding</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:4</p>
+
+<p>Extend</p>
+
+<pre><code>Moved unchanged to its own file by the prefactoring step; no second definition.
+</code></pre>
+
+<p>KernelBlocker</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:14</p>
+
+<p>Extend</p>
+
+<pre><code>Moved unchanged to its own file by the prefactoring step.
+</code></pre>
+
+<p>CatalogueRow</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:52</p>
+
+<p>Extend</p>
+
+<pre><code>Moved unchanged to its own file by the prefactoring step.
+</code></pre>
+
+<p>DeliveryNotesControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNotesControllerTest.cs:22</p>
+
+<p>Extend</p>
+
+<pre><code>Existing controller test class: its two blank-text rows are deleted, the rest stays.
+</code></pre>
+
+<p>DeliveryNoteAuthorshipTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteAuthorshipTest.cs:25</p>
+
+<p>Extend</p>
+
+<pre><code>Existing class: GivenNote builds through DeliveryNote.Write.
+</code></pre>
+
+<p>KernelStanding</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelStanding.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Per-file layout move of the existing type, unchanged; the owner stays the catalogue, only its file changes.
+</code></pre>
+
+<p>KernelBlocker</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelBlocker.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Per-file layout move of the existing type, unchanged; the owner stays the catalogue, only its file changes.
+</code></pre>
+
+<p>CatalogueRow</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CatalogueRow.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Per-file layout move of the existing type, unchanged; the owner stays the catalogue, only its file changes.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>production-model</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryNote.cs:3</p>
+
+<p>Changed</p>
+
+<pre><code>Text and the other fields get private setters; Write and Edit added; column mapping untouched.
+</code></pre>
+
+<p>production-controller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryNotesController.cs:60</p>
+
+<p>Changed</p>
+
+<pre><code>Two blank-text ifs replaced by the value; order kept (text before CurrentAuthorAsync on add, after MayModify on update).
+</code></pre>
+
+<p>production-value</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryNoteText.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file with the refusing factory; the only reader is DeliveryNote.Write and Edit.
+</code></pre>
+
+<p>test-row</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNotesControllerTest.cs:252</p>
+
+<p>Changed</p>
+
+<pre><code>AddNote_WithoutAnyText and UpdateNote_EmptyingTheText assert a returned BadRequestObjectResult; the action now throws and the filter answers, so the two rows move to the new oracle (value level plus filter) and are deleted here.
+</code></pre>
+
+<p>test-support</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteAuthorshipTest.cs:245</p>
+
+<p>Migrated</p>
+
+<pre><code>GivenNote builds new DeliveryNote with an initializer; it builds through DeliveryNote.Write with DeliveryNoteText.Of instead.
+</code></pre>
+
+<p>ratchet-baseline</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:152</p>
+
+<p>Changed</p>
+
+<pre><code>Adds row DeliveryNoteText, Promises, Held, HeldBy (reached by the stored DeliveryNote). The InvalidValueException row (:238) may gain Shared once Promises types use it: the KernelCatalogueArchUnitTest failure names the measured blockers, apply exactly those.
+</code></pre>
+
+<p>ratchet-membership</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesMembershipArchUnitTest.cs:92</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>DeliveryNoteText is reached by the stored DeliveryNote that stays in Models, so it is not admitted and ModelsTypesThatMove is unchanged; the optional TestCase rows are not needed.
+</code></pre>
+
+<p>ef-model</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:656</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Convention mapping reads private setters; columns and both migration snapshots unchanged.
+</code></pre>
+
+<p>wire-consumer</p>
+
+<p>Lighthouse.Frontend/src/services/Api/DeliveryService.ts:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Same route, status and 400 plain-string text.
+</code></pre>
+
+<p>host-guard-list</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs:68</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>DeliveryNotesControllerTest and DeliveryNoteAuthorshipTest are not on the list (they start no host); nothing comes off it.
+</code></pre>
+
+<p>test-support-split</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:4</p>
+
+<p>Changed</p>
+
+<pre><code>KernelStanding moves unchanged to Architecture/KernelStanding.cs.
+</code></pre>
+
+<p>test-support-split</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:14</p>
+
+<p>Changed</p>
+
+<pre><code>KernelBlocker moves unchanged to Architecture/KernelBlocker.cs.
+</code></pre>
+
+<p>test-support-split</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:52</p>
+
+<p>Changed</p>
+
+<pre><code>CatalogueRow moves unchanged to Architecture/CatalogueRow.cs; same namespace, so every user of the three types compiles unchanged.
+</code></pre>
+
+<p>test-support-split</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelStanding.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file holding the moved KernelStanding, same namespace.
+</code></pre>
+
+<p>test-support-split</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelBlocker.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file holding the moved KernelBlocker, same namespace.
+</code></pre>
+
+<p>test-support-split</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CatalogueRow.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file holding the moved CatalogueRow, same namespace.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>Blank note text on add or edit answers 400 with the plain string: A note needs some text.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryNotesController.cs:60</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Now produced by DeliveryNoteText through the filter; same status and text.
+</code></pre>
+
+<p>Blank note text on add or edit answers 400 with the plain string: A note needs some text.</p>
+
+<p>Lighthouse.Frontend/src/services/Api/DeliveryService.ts:1</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Displays the 400 text; nothing changes.
+</code></pre>
+
+<p>DeliveryNote table columns and EF mapping</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryNote.cs:3</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Same properties and types; only setter accessibility changes.
+</code></pre>
+
+<p>DeliveryNote table columns and EF mapping</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:656</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Reads and writes the same columns.
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>contract_tests</p>
+
+<pre><code>Same deployable and commit for producer and consumer; the wire answer is pinned by this slice oracle.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>DeliveryNotesController.AddNote(deliveryId, DeliveryNoteRequest) and UpdateNote(deliveryId, noteId, DeliveryNoteRequest) through InvalidValueExceptionFilter, no host
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>LighthouseAppContext.DeliveryNotes, current-user profile lookup (CurrentAuthorAsync), ILighthouseClock
+</code></pre>
+
+<pre><code>DeliveryNotesController -&gt; DeliveryNote.Write/Edit -&gt; DeliveryNoteText (Models); DeliveryNoteText depends on nothing
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B3</p>
+
+<pre><code>Note text null, empty or whitespace-only on add or edit
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>400 with the plain string A note needs some text.; nothing saved
+</code></pre>
+
+<h5>Observations</h5>
+
+<pre><code>DeliveryNoteText.Text equals the trimmed input; DeliveryNote.Text after Write or Edit equals it
+</code></pre>
+
+<p>string</p>
+
+<pre><code>inner whitespace is kept; leading and trailing whitespace of the input
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>DeliveryNoteText.Of</p>
+
+<p>Of(string? raw) -&gt; DeliveryNoteText; trims raw, refuses null or blank with InvalidValueException(A note needs some text.)</p>
+
+<h5>Laws</h5>
+
+<h6>L10</h6>
+
+<pre><code>DeliveryNoteText.Of refuses null and every whitespace-only string with the exact text A note needs some text. and accepts any other text, stored trimmed
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>DeliveryNoteText</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>null -&gt; refused
+</code></pre>
+
+<pre><code>empty string -&gt; refused
+</code></pre>
+
+<pre><code>single space -&gt; refused
+</code></pre>
+
+<pre><code>tab, CR, LF and NBSP mix -&gt; refused
+</code></pre>
+
+<pre><code>a -&gt; a
+</code></pre>
+
+<pre><code>  a b  -&gt; a b
+</code></pre>
+
+<pre><code>Finite rule: a handful of boundary rows covers it; a generated property adds no distinct failure.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L11</h6>
+
+<pre><code>A refused add leaves nothing behind: no DeliveryNote row and no profile created by CurrentAuthorAsync; a refused edit leaves Text and LastEditedAt as they were
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>DeliveryNotesController</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>add with blank text -&gt; 400, zero notes, zero profiles
+</code></pre>
+
+<pre><code>edit by the author with blank text -&gt; 400, note unchanged
+</code></pre>
+
+<pre><code>Two stateful rows through the real action on in-memory EF.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L12</h6>
+
+<pre><code>Order of refusals is unchanged: archived Delivery 409 precedes the text 400 on add and update; a non-author gets 403 before the text 400 on update; a missing note 404 precedes the text 400
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>DeliveryNotesController</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>archived plus blank -&gt; 409
+</code></pre>
+
+<pre><code>non-author plus blank update -&gt; 403
+</code></pre>
+
+<pre><code>missing note plus blank update -&gt; 404
+</code></pre>
+
+<pre><code>Three ordering rows.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L13</h6>
+
+<pre><code>A stored note with blank text still loads and is listed
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>DeliveryNote and ToDto</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>blank stored text listed by GetNotes
+</code></pre>
+
+<pre><code>One row pinning lenient read.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<h6>C3</h6>
+
+<pre><code>No DeliveryNote with blank text can be created or edited by code
+</code></pre>
+
+<pre><code>A blank note shown to users or stored by a caller that forgot the controller check
+</code></pre>
+
+<p>DeliveryNoteText</p>
+
+<pre><code>any string or null from the request body
+</code></pre>
+
+<p>DeliveryNoteText.Of</p>
+
+<p>DeliveryNote.Write, DeliveryNote.Edit, DeliveryNotesController</p>
+
+<pre><code>400 with A note needs some text. and no row written
+</code></pre>
+
+<pre><code>EF materialisation, reflection, private setters EF fills
+</code></pre>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>Note text refusal
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Excluded state is unbuildable through the only public members (value-only Write and Edit, private setters); finite oracle rows falsify it. Typed at C# strength: predicate not proved.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Note text refusal
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>a non-blank string -&gt; DeliveryNoteText.Of -&gt; DeliveryNote.Write or Edit -&gt; AddNote or UpdateNote -&gt; 200 with the trimmed text
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Note text refusal
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>DeliveryNoteRequest.Text -&gt; DeliveryNoteText.Of in DeliveryNotesController.AddNote and UpdateNote -&gt; InvalidValueExceptionFilter -&gt; 400 (Program.cs:300 registration exists)
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Note text refusal
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Non-applicable: synchronous total function, no progress or fairness claim.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T6</h6>
+
+<pre><code>Public surface only takes the value: DeliveryNote has no public setter for Text and DeliveryNoteText has no public constructor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteTextRefusalTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~DeliveryNoteTextRefusalTest
+</code></pre>
+
+<h6>T7</h6>
+
+<pre><code>New Models type DeliveryNoteText has a catalogue row and ModelsTypesThatMove stays as is
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~KernelCatalogueArchUnitTest|FullyQualifiedName~PromisesMembershipArchUnitTest
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryRuleSet.cs</p>
+
+<p>Create</p>
+
+<pre><code>The value
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs</p>
+
+<p>Extend</p>
+
+<pre><code>SelectFeaturesByRule(DeliveryRuleSet)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Build the value; drop the rules if and the inline normalisation
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Use DeliveryRuleSet.ModeFor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Seed through the value
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New row
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the call site
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryArchivedInvariantTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate call sites
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingInvariantTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate call sites
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryMetricValuesProjectorTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the call site
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceSyncServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the call site
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~DeliveryRuleSetRefusalTest
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~DeliveriesControllerTest|FullyQualifiedName~DeliveryArchivedInvariantTest|FullyQualifiedName~DeliverySourceBindingInvariantTest|FullyQualifiedName~DeliveryMetricValuesProjectorTest|FullyQualifiedName~DeliverySourceSyncServiceTest|FullyQualifiedName~DeliveryRuleServiceApiPreservationTest|FullyQualifiedName~DemoData|FullyQualifiedName~KernelCatalogueArchUnitTest|FullyQualifiedName~PromisesMembershipArchUnitTest
+pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Call DeliveriesController.CreateDelivery and UpdateDelivery with SelectionMode RuleBased through InvalidValueExceptionFilter, no host: premium with Rules null and with an empty list; free license with no rules; empty rules with an unknown portfolio; blank name with no rules; a source-bound Delivery updated to rule-based with no rules; modes OR, or, and, null and xor with one rule; a stored rule-based Delivery with zero conditions read through its DTO
+</code></pre>
+
+<pre><code>Premium no rules answers 400 with At least one rule condition is required for rule-based selection; free license 403; unknown portfolio with empty rules 400; blank name answers Name is required; the bound Delivery stays bound with the same version token; stored RuleDefinitionJson equals the old hand-built serialisation with normalised mode; the stored zero-condition Delivery loads; Delivery has no string-taking SelectFeaturesByRule
+</code></pre>
+
+<pre><code>A mutant that checks rules before the license answers 400 on free; one that drops the null case answers 500 or accepts; one that normalises mode differently stores another JSON; a restored string overload fails the shape row
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<p>P4</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>DeliveryRuleSet</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryRuleSet.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>WorkItemRuleSet is shared by blocked rules, forecast filter and refinement Ready where an empty set is legal, so the refusal cannot live there; no Delivery type owns the one-condition rule or the mode normaliser, which exists twice (DeliveriesController.cs:661 and DeliveryRulesController.cs:97).
+</code></pre>
+
+<p>WorkItemRuleSet</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/WorkItemRules/WorkItemRuleSet.cs:3</p>
+
+<p>Reuse</p>
+
+<pre><code>Stays the carrier handed to IDeliveryRuleService (signature pinned by DeliveryRuleServiceApiPreservationTest) and to the JSON serialiser; DeliveryRuleSet.ToWorkItemRuleSet builds it.
+</code></pre>
+
+<p>SelectFeaturesByRule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:142</p>
+
+<p>Extend</p>
+
+<pre><code>Takes a DeliveryRuleSet instead of (json, version); serialises through WorkItemRuleSetJson with version WorkItemRuleSet.SchemaVersion, both of which every caller passes today.
+</code></pre>
+
+<p>DeliveriesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:743</p>
+
+<p>Extend</p>
+
+<pre><code>CheckRuleBasedDeliveryPrerequisites builds the rule set after the license check, replacing the Rules null-or-empty if; CreateRuleBasedDelivery builds it for the write.
+</code></pre>
+
+<p>NormaliseMode</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:97</p>
+
+<p>Replace</p>
+
+<pre><code>Second copy of the mode normaliser; the validate endpoint calls DeliveryRuleSet.ModeFor so one type owns the fact. The endpoint still accepts empty rules.
+</code></pre>
+
+<p>DemoDataService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs:251</p>
+
+<p>Extend</p>
+
+<pre><code>Seeds two rule-based Deliveries from fixed condition lists: builds DeliveryRuleSet.Of(and, conditions) in place of the serialised JSON string; data identical.
+</code></pre>
+
+<p>KernelCatalogue</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:70</p>
+
+<p>Extend</p>
+
+<pre><code>The inline ratchet baseline owns every Models type row; the slice adds its new value row.
+</code></pre>
+
+<p>DeliveriesControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:29</p>
+
+<p>Extend</p>
+
+<pre><code>Existing class: one call site migrated.
+</code></pre>
+
+<p>DeliveryArchivedInvariantTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryArchivedInvariantTest.cs:6</p>
+
+<p>Extend</p>
+
+<pre><code>Existing class: call sites migrated.
+</code></pre>
+
+<p>DeliverySourceBindingInvariantTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingInvariantTest.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>Existing class: call sites migrated.
+</code></pre>
+
+<p>DeliveryMetricValuesProjectorTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryMetricValuesProjectorTest.cs:19</p>
+
+<p>Extend</p>
+
+<pre><code>Existing class: call site migrated.
+</code></pre>
+
+<p>DeliverySourceSyncServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceSyncServiceTest.cs:23</p>
+
+<p>Extend</p>
+
+<pre><code>Existing class: call site migrated.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>production-value</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryRuleSet.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file: Of, ModeFor, ToWorkItemRuleSet; copies the condition list so a caller cannot alias it. ToDefinitionJson is not a public member: its only reader is Delivery, which calls WorkItemRuleSetJson.Serialize.
+</code></pre>
+
+<p>production-model</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:142</p>
+
+<p>Changed</p>
+
+<pre><code>Signature change; version constant replaces the parameter.
+</code></pre>
+
+<p>production-controller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:743</p>
+
+<p>Changed</p>
+
+<pre><code>Rules if replaced by the value (after the license 403, so free license with no rules stays 403); line 661 mode normalisation and rule-set construction replaced by the value.
+</code></pre>
+
+<p>production-controller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:97</p>
+
+<p>Changed</p>
+
+<pre><code>NormaliseMode removed; ConvertToRuleSet keeps its output.
+</code></pre>
+
+<p>production-seed</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs:187</p>
+
+<p>Changed</p>
+
+<pre><code>Two SelectFeaturesByRule calls and the two JSON builders (lines 212 to 259) use the value.
+</code></pre>
+
+<p>test-call-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:1978</p>
+
+<p>Migrated</p>
+
+<pre><code>SelectFeaturesByRule(ARuleThatMatchesNothing, SchemaVersion) gets a DeliveryRuleSet with one condition.
+</code></pre>
+
+<p>test-call-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryArchivedInvariantTest.cs:126</p>
+
+<p>Migrated</p>
+
+<pre><code>Four call sites (lines 126, 221, 327 and the case at 135) pass a one-condition DeliveryRuleSet; the refusals they pin are unchanged.
+</code></pre>
+
+<p>test-call-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingInvariantTest.cs:359</p>
+
+<p>Migrated</p>
+
+<pre><code>Calls at 359 and 396 pass a one-condition DeliveryRuleSet.
+</code></pre>
+
+<p>test-call-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryMetricValuesProjectorTest.cs:148</p>
+
+<p>Migrated</p>
+
+<pre><code>One call site.
+</code></pre>
+
+<p>test-call-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceSyncServiceTest.cs:232</p>
+
+<p>Migrated</p>
+
+<pre><code>One call site.
+</code></pre>
+
+<p>ratchet-baseline</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:152</p>
+
+<p>Changed</p>
+
+<pre><code>Adds row DeliveryRuleSet, Promises, Held, HeldBy.
+</code></pre>
+
+<p>consumer-signature</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/IDeliveryRuleService.cs:7</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Still takes WorkItemRuleSet; DeliveryRuleServiceApiPreservationTest unaffected.
+</code></pre>
+
+<p>stored-read</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryRuleService.cs:66</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Lenient read of RuleDefinitionJson (null or empty gives an empty set) is untouched; a stored zero-condition Delivery still loads.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>Rule-based Delivery without a condition answers 400 with the plain string: At least one rule condition is required for rule-based selection</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:743</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Now produced by DeliveryRuleSet through the filter; after the license 403, same text.
+</code></pre>
+
+<p>Rule-based Delivery without a condition answers 400 with the plain string: At least one rule condition is required for rule-based selection</p>
+
+<p>Lighthouse.Frontend/src/services/Api/DeliveryService.ts:1</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Displays the 400 text; unchanged.
+</code></pre>
+
+<p>Delivery.RuleDefinitionJson content</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:142</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Same serialiser, same Version, same normalised mode, same condition order: stored JSON byte-identical.
+</code></pre>
+
+<p>Delivery.RuleDefinitionJson content</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryRuleService.cs:66</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Reads the same JSON.
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>contract_tests</p>
+
+<pre><code>Same deployable and commit for producer and consumer; wire answer and stored JSON pinned by this slice oracle.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Per file: Delivery.cs, DeliveriesController.cs, DeliveryRulesController.cs, DemoDataService.cs and each migrated test file hold one top-level type, so nothing to move; KernelCatalogue.cs holds only KernelCatalogue after the S1 split.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>DeliveriesController.CreateDelivery(portfolioId, UpdateDeliveryRequest) and UpdateDelivery(deliveryId, UpdateDeliveryRequest) with SelectionMode RuleBased, through InvalidValueExceptionFilter, no host
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>ILicenseService, IDeliveryRepository, IUnitReader, IDeliveryRuleService (signature unchanged), DemoDataService seeding
+</code></pre>
+
+<pre><code>DeliveriesController -&gt; Delivery.SelectFeaturesByRule(DeliveryRuleSet) -&gt; WorkItemRuleSetJson; DeliveryRuleSet (Models) depends on Models.WorkItemRules only; DeliveryRulesController -&gt; DeliveryRuleSet.ModeFor
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B1</p>
+
+<pre><code>Rule-based create or update with null or zero conditions on a premium instance
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>400 plain string At least one rule condition is required for rule-based selection; nothing saved
+</code></pre>
+
+<h5>Observations</h5>
+
+<pre><code>DeliveryRuleSet.ToWorkItemRuleSet gives Version SchemaVersion, the normalised Mode and the conditions in order; Delivery.RuleDefinitionJson equals WorkItemRuleSetJson.Serialize of it
+</code></pre>
+
+<p>WorkItemRuleSet; string</p>
+
+<pre><code>whether the caller mutated its own condition list afterwards
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>DeliveryRuleSet.Of</p>
+
+<p>Of(string? mode, IEnumerable&lt;WorkItemRuleCondition&gt; conditions) -&gt; DeliveryRuleSet; mode or (case-insensitive) gives or, anything else gives and; zero conditions refused with InvalidValueException(At least one rule condition is required for rule-based selection)</p>
+
+<p>DeliveryRuleSet.ModeFor</p>
+
+<p>ModeFor(string? mode) -&gt; string (and or or); static, the one mode normaliser</p>
+
+<h5>Laws</h5>
+
+<h6>L1</h6>
+
+<pre><code>DeliveryRuleSet.Of refuses an empty or null condition list with the exact text and accepts one or more conditions
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>DeliveryRuleSet</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>null conditions -&gt; refused
+</code></pre>
+
+<pre><code>empty list -&gt; refused
+</code></pre>
+
+<pre><code>one condition -&gt; accepted
+</code></pre>
+
+<pre><code>two conditions keep their order
+</code></pre>
+
+<pre><code>Finite boundary.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L2</h6>
+
+<pre><code>Mode normalisation is as before: or in any letter case gives or; and, null, empty and any other text give and
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>DeliveryRuleSet</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>OR, or, Or -&gt; or
+</code></pre>
+
+<pre><code>and, AND, null, empty, xor -&gt; and
+</code></pre>
+
+<pre><code>Finite boundary.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L3</h6>
+
+<pre><code>The stored JSON written by SelectFeaturesByRule(DeliveryRuleSet) equals WorkItemRuleSetJson.Serialize of the hand-built old rule set with Version SchemaVersion
+</code></pre>
+
+<p>RoundTrip</p>
+
+<p>Domain</p>
+
+<p>Delivery</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>one condition, mode and
+</code></pre>
+
+<pre><code>two conditions, mode or
+</code></pre>
+
+<pre><code>Independent oracle is the old construction written out in the test.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L4</h6>
+
+<pre><code>Order of refusals: free license with no rules is 403 (license first); premium with no rules is 400; empty rules with an unknown portfolio is 400 on create (portfolio 404 later); a name or date error on a rule-based request comes before the rules check; update releasing a source-bound Delivery to rule-based with no rules is 400 and leaves it bound and its version token unmoved
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>DeliveriesController</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>free plus no rules -&gt; 403
+</code></pre>
+
+<pre><code>premium plus null rules -&gt; 400
+</code></pre>
+
+<pre><code>premium plus empty rules plus unknown portfolio -&gt; 400
+</code></pre>
+
+<pre><code>blank name plus no rules -&gt; Name is required
+</code></pre>
+
+<pre><code>bound Delivery released to rules with none -&gt; 400, still bound
+</code></pre>
+
+<pre><code>Five ordering rows.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L5</h6>
+
+<pre><code>A stored rule-based Delivery with zero conditions still loads and its DTO reads
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>DeliveryRuleService and the DTO projections</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>RuleDefinitionJson null or empty-set JSON
+</code></pre>
+
+<pre><code>One row pinning lenient read.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<h6>C1</h6>
+
+<pre><code>No rule-based Delivery with zero conditions can be made by code
+</code></pre>
+
+<pre><code>A Delivery that selects every Feature or none by accident
+</code></pre>
+
+<p>DeliveryRuleSet</p>
+
+<pre><code>mode string and a condition list from the request or demo data
+</code></pre>
+
+<p>DeliveryRuleSet.Of</p>
+
+<p>Delivery.SelectFeaturesByRule, DeliveriesController, DemoDataService</p>
+
+<pre><code>400 with the exact text, Delivery unchanged
+</code></pre>
+
+<pre><code>EF materialisation, reflection, WorkItemRuleSet itself stays permissive for other contexts
+</code></pre>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>Rule set refusal
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>SelectFeaturesByRule accepts only DeliveryRuleSet; no string overload remains; shape row and finite rows falsify it.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Rule set refusal
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>mode plus one or more conditions -&gt; DeliveryRuleSet.Of -&gt; SelectFeaturesByRule -&gt; CreateDelivery or UpdateDelivery -&gt; 200 with the same JSON; demo seeds build the same sets.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Rule set refusal
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>UpdateDeliveryRequest.Rules and Mode -&gt; DeliveryRuleSet.Of in CheckRuleBasedDeliveryPrerequisites (create and update) -&gt; filter -&gt; 400
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Rule set refusal
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Non-applicable: synchronous total function, no progress or fairness claim.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T2</h6>
+
+<pre><code>Delivery exposes no member that accepts rule JSON as a string: SelectFeaturesByRule takes DeliveryRuleSet only; DeliveryRuleSet has no public constructor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~DeliveryRuleSetRefusalTest
+</code></pre>
+
+<h6>T3</h6>
+
+<pre><code>New Models type DeliveryRuleSet has a catalogue row; ModelsTypesThatMove unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~KernelCatalogueArchUnitTest|FullyQualifiedName~PromisesMembershipArchUnitTest
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/DeliverySource.cs</p>
+
+<p>Create</p>
+
+<pre><code>The value
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs</p>
+
+<p>Extend</p>
+
+<pre><code>BindToSource(DeliverySource)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Build the value; drop the source if
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New row
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate BindToSource call sites
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryArchivedInvariantTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate BindToSource call sites
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingInvariantTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate BindToSource call sites
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceSyncInvariantTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate BindToSource call sites
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceUnavailableInvariantTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate BindToSource call sites
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryForecastPublishingInvariantTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate BindToSource call sites
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryPublishRefusalInvariantTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate BindToSource call sites
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingPersistenceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate BindToSource call sites
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate BindToSource call sites
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceSyncServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate BindToSource call sites
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~DeliverySourceRefusalTest
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~DeliveriesControllerTest|FullyQualifiedName~DeliveryArchivedInvariantTest|FullyQualifiedName~DeliverySourceBindingInvariantTest|FullyQualifiedName~DeliverySourceSyncInvariantTest|FullyQualifiedName~DeliverySourceUnavailableInvariantTest|FullyQualifiedName~DeliveryForecastPublishingInvariantTest|FullyQualifiedName~DeliveryPublishRefusalInvariantTest|FullyQualifiedName~DeliverySourceBindingPersistenceTest|FullyQualifiedName~DeliveryForecastPublishingServiceTest|FullyQualifiedName~DeliverySourceSyncServiceTest|FullyQualifiedName~KernelCatalogueArchUnitTest|FullyQualifiedName~PromisesMembershipArchUnitTest
+pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Call DeliveriesController.CreateDelivery and UpdateDelivery with SelectionMode SourceBound through InvalidValueExceptionFilter, no host, resolver mocked: null or empty key, null or empty reference, both; with a free license; with a blank name; an existing source-bound Delivery updated with a blank key; a source-bound Delivery released to manual with blank source fields; a rule-based request with blank name; a whitespace-only key and reference; a stored Delivery with a blank SourceKey read through its DTO
+</code></pre>
+
+<pre><code>Each blank case answers 400 with A source-bound delivery must name the source it follows, before the license 403 and with the resolver never called; the bound Delivery is unchanged with the same version token after a refused update; release to manual succeeds; blank name on rule-based answers Name is required; whitespace-only source passes the check as today; the stored blank-key Delivery loads; Delivery has no string-taking BindToSource
+</code></pre>
+
+<pre><code>A mutant moving the source check after the license check answers 403 on free; one running Unbind before the check leaves the Delivery released after a 400; one testing IsNullOrWhiteSpace refuses the whitespace row; a restored string overload fails the shape row
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<p>P4</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>DeliverySource</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/DeliverySource.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>The rule lives twice, as a controller if (DeliveriesController.cs:609) and as ArgumentException guards in BindToSource (Delivery.cs:159) that would answer 500; no type owns the pair key plus reference. Not in the DeliverySources namespace: that holds tracker-side types, owned by another context.
+</code></pre>
+
+<p>BindToSource</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:159</p>
+
+<p>Extend</p>
+
+<pre><code>Takes a DeliverySource; the two ThrowIfNullOrEmpty guards go because the value guarantees them; archived and already-bound refusals stay in place.
+</code></pre>
+
+<p>DeliveriesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:609</p>
+
+<p>Extend</p>
+
+<pre><code>VerifyClientSuppliedFields builds the value for the SourceBound branch and drops the IsNullOrEmpty if (name and date branch unchanged); BindDeliveryToSource builds it for the write.
+</code></pre>
+
+<p>KernelCatalogue</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:70</p>
+
+<p>Extend</p>
+
+<pre><code>The inline ratchet baseline owns every Models type row; the slice adds its new value row.
+</code></pre>
+
+<p>DeliveriesControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:29</p>
+
+<p>Extend</p>
+
+<pre><code>Existing class: call site migrated, source-message pin deleted (the oracle proves it).
+</code></pre>
+
+<p>DeliveryArchivedInvariantTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryArchivedInvariantTest.cs:6</p>
+
+<p>Extend</p>
+
+<pre><code>Existing class: call sites migrated.
+</code></pre>
+
+<p>DeliverySourceBindingInvariantTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingInvariantTest.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>Existing class: call sites migrated.
+</code></pre>
+
+<p>DeliverySourceSyncInvariantTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceSyncInvariantTest.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>Existing class: call site migrated.
+</code></pre>
+
+<p>DeliverySourceUnavailableInvariantTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceUnavailableInvariantTest.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>Existing class: call site migrated.
+</code></pre>
+
+<p>DeliveryForecastPublishingInvariantTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryForecastPublishingInvariantTest.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>Existing class: call sites migrated.
+</code></pre>
+
+<p>DeliveryPublishRefusalInvariantTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryPublishRefusalInvariantTest.cs:17</p>
+
+<p>Extend</p>
+
+<pre><code>Existing class: call sites migrated.
+</code></pre>
+
+<p>DeliverySourceBindingPersistenceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingPersistenceTest.cs:19</p>
+
+<p>Extend</p>
+
+<pre><code>Existing class: call sites migrated.
+</code></pre>
+
+<p>DeliveryForecastPublishingServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs:32</p>
+
+<p>Extend</p>
+
+<pre><code>Existing class: call sites migrated.
+</code></pre>
+
+<p>DeliverySourceSyncServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceSyncServiceTest.cs:23</p>
+
+<p>Extend</p>
+
+<pre><code>Existing class: call site migrated.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>production-value</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/DeliverySource.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file with the refusing factory; the only reader is Delivery.BindToSource and the columns SourceKey and SourceReference stay strings.
+</code></pre>
+
+<p>production-model</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:159</p>
+
+<p>Changed</p>
+
+<pre><code>Signature change; remaining behaviour and exceptions unchanged.
+</code></pre>
+
+<p>production-controller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:609</p>
+
+<p>Changed</p>
+
+<pre><code>Source branch of VerifyClientSuppliedFields replaced by the value, still first, still skipped when releasing from a source; BindToSource call at 493 passes the value.
+</code></pre>
+
+<p>test-call-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:1989</p>
+
+<p>Migrated</p>
+
+<pre><code>One BindToSource call; the pin at 1453 (source message) is deleted from here and proven by the oracle.
+</code></pre>
+
+<p>test-call-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryArchivedInvariantTest.cs:151</p>
+
+<p>Migrated</p>
+
+<pre><code>Four call sites (151 and others) take DeliverySource.Named.
+</code></pre>
+
+<p>test-call-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingInvariantTest.cs:35</p>
+
+<p>Migrated</p>
+
+<pre><code>Nine call sites; any row that pins ArgumentException on a blank key or reference is replaced by the oracle rows on the value.
+</code></pre>
+
+<p>test-call-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceSyncInvariantTest.cs:247</p>
+
+<p>Migrated</p>
+
+<pre><code>One call site.
+</code></pre>
+
+<p>test-call-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceUnavailableInvariantTest.cs:219</p>
+
+<p>Migrated</p>
+
+<pre><code>One call site.
+</code></pre>
+
+<p>test-call-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryForecastPublishingInvariantTest.cs:92</p>
+
+<p>Migrated</p>
+
+<pre><code>Two call sites.
+</code></pre>
+
+<p>test-call-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryPublishRefusalInvariantTest.cs:214</p>
+
+<p>Migrated</p>
+
+<pre><code>Two call sites.
+</code></pre>
+
+<p>test-call-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingPersistenceTest.cs:151</p>
+
+<p>Migrated</p>
+
+<pre><code>Two call sites.
+</code></pre>
+
+<p>test-call-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs:562</p>
+
+<p>Migrated</p>
+
+<pre><code>Two call sites.
+</code></pre>
+
+<p>test-call-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceSyncServiceTest.cs:588</p>
+
+<p>Migrated</p>
+
+<pre><code>One call site.
+</code></pre>
+
+<p>ratchet-baseline</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:152</p>
+
+<p>Changed</p>
+
+<pre><code>Adds row DeliverySource, Promises, Held, HeldBy.
+</code></pre>
+
+<p>ef-model</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:656</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Delivery columns SourceKey and SourceReference are untouched; the value is not mapped.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>Source-bound Delivery naming no source answers 400 with the plain string: A source-bound delivery must name the source it follows</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:609</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Now produced by DeliverySource through the filter; same step, same text.
+</code></pre>
+
+<p>Source-bound Delivery naming no source answers 400 with the plain string: A source-bound delivery must name the source it follows</p>
+
+<p>Lighthouse.Frontend/src/services/Api/DeliveryService.ts:1</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Displays the 400 text; unchanged.
+</code></pre>
+
+<p>Delivery.SourceKey and SourceReference columns</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:159</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Same strings written as before.
+</code></pre>
+
+<p>Delivery.SourceKey and SourceReference columns</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:656</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Same mapping.
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>contract_tests</p>
+
+<pre><code>Same deployable and commit for producer and consumer; wire answer pinned by this slice oracle.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Per file: Delivery.cs, DeliveriesController.cs and each migrated test file hold one top-level type, so nothing to move; KernelCatalogue.cs holds only KernelCatalogue after the S1 split.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>DeliveriesController.CreateDelivery and UpdateDelivery with SelectionMode SourceBound, through InvalidValueExceptionFilter, no host
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IDeliverySourceResolver (must not be called on a refusal), ILicenseService, IConnectionRepository, IDeliveryRepository
+</code></pre>
+
+<pre><code>DeliveriesController -&gt; DeliverySource.Named -&gt; Delivery.BindToSource(DeliverySource); DeliverySource depends on nothing
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B2</p>
+
+<pre><code>Source-bound create or update with a null or empty key or reference, other than a release from a source
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>400 plain string A source-bound delivery must name the source it follows; before any license or source lookup; nothing saved, Delivery as it was
+</code></pre>
+
+<h5>Observations</h5>
+
+<pre><code>Delivery.SourceKey and SourceReference equal the value&#x27;s key and reference after BindToSource
+</code></pre>
+
+<p>string, string</p>
+
+<pre><code>nothing: the value carries no extra state
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>DeliverySource.Named</p>
+
+<p>Named(string? key, string? reference) -&gt; DeliverySource; refuses null or empty on either with InvalidValueException(A source-bound delivery must name the source it follows); whitespace-only is accepted as today</p>
+
+<h5>Laws</h5>
+
+<h6>L6</h6>
+
+<pre><code>DeliverySource.Named refuses null and empty for the key and for the reference with the exact text and accepts any other pair, whitespace included
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>DeliverySource</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>null key -&gt; refused
+</code></pre>
+
+<pre><code>empty key -&gt; refused
+</code></pre>
+
+<pre><code>null reference -&gt; refused
+</code></pre>
+
+<pre><code>empty reference -&gt; refused
+</code></pre>
+
+<pre><code>both blank -&gt; refused
+</code></pre>
+
+<pre><code>space key and space reference -&gt; accepted
+</code></pre>
+
+<pre><code>Finite boundary.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L7</h6>
+
+<pre><code>Order of refusals on create: source 400 precedes name and date 400, the license 403 and every resolver call; with a good source the license 403, offers-source 404, 503 and bad-source answers are unchanged; name check on non-bound modes is still Name is required
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>DeliveriesController</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>blank key plus free license -&gt; 400 not 403
+</code></pre>
+
+<pre><code>blank reference plus blank name -&gt; source text
+</code></pre>
+
+<pre><code>blank key -&gt; resolver never called
+</code></pre>
+
+<pre><code>rule-based blank name -&gt; Name is required
+</code></pre>
+
+<pre><code>Four ordering rows.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L8</h6>
+
+<pre><code>A refused update changes nothing: a source-bound Delivery updated with a blank source is unchanged and its version token unmoved (refusal happens before Unbind); releasing from a source with blank source fields still works
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>DeliveriesController</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>bound Delivery plus blank key update -&gt; 400, still bound, same token
+</code></pre>
+
+<pre><code>bound Delivery released to manual with blank fields -&gt; 200
+</code></pre>
+
+<pre><code>Two stateful rows.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L9</h6>
+
+<pre><code>A stored source-bound Delivery with a blank key still loads
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>Delivery and its DTO</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>blank SourceKey row read
+</code></pre>
+
+<pre><code>One row pinning lenient read.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<h6>C2</h6>
+
+<pre><code>No source-bound Delivery without a key and a reference can be made by code
+</code></pre>
+
+<pre><code>A refresh pass looking for a Release with no name and answering that it is gone; today a direct caller of BindToSource would get a 500
+</code></pre>
+
+<p>DeliverySource</p>
+
+<pre><code>SourceKey and SourceReference strings from the request
+</code></pre>
+
+<p>DeliverySource.Named</p>
+
+<p>Delivery.BindToSource, DeliveriesController</p>
+
+<pre><code>400 with the exact text, Delivery unchanged, no resolver call
+</code></pre>
+
+<pre><code>EF materialisation, reflection, Delivery init setters used by EF
+</code></pre>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>Source refusal
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>BindToSource accepts only DeliverySource; no string overload remains.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Source refusal
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>key plus reference -&gt; DeliverySource.Named -&gt; BindToSource -&gt; Create or UpdateDelivery -&gt; 200 as before
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Source refusal
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>UpdateDeliveryRequest.SourceKey and SourceReference -&gt; DeliverySource.Named in VerifyClientSuppliedFields (create and update) -&gt; filter -&gt; 400
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Source refusal
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Non-applicable: synchronous total function, no progress or fairness claim.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T4</h6>
+
+<pre><code>Delivery exposes no BindToSource taking raw strings; DeliverySource has no public constructor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~DeliverySourceRefusalTest
+</code></pre>
+
+<h6>T5</h6>
+
+<pre><code>New Models type DeliverySource has a catalogue row; ModelsTypesThatMove unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~KernelCatalogueArchUnitTest|FullyQualifiedName~PromisesMembershipArchUnitTest
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h2>ADRs</h2>
+
+<p>None.</p>
+
+</body></html>
