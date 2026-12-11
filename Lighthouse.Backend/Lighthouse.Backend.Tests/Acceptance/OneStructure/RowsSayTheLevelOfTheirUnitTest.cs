@@ -134,6 +134,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             using var connection = new SqliteConnection($"Data Source={databasePath};Pooling=False");
             connection.Open();
+            StoreByPlainSql(connection, "UserProfiles", ("Id", 1), ("ConcurrencyToken", Guid.NewGuid().ToString()), ("Subject", "ada@letpeoplework.com"), ("SubjectClaimType", "email"), ("CreatedAt", "2026-11-28 08:00:00"), ("LastSeenAt", "2026-11-28 08:00:00"));
+            StoreByPlainSql(connection, "ApiKeys", ("Id", 1), ("ConcurrencyToken", Guid.NewGuid().ToString()), ("Name", "Reads"), ("Description", string.Empty), ("KeyHash", "hash"), ("Salt", "salt"), ("CreatedByUser", "Ada"), ("CreatedAt", "2026-11-28 08:00:00"));
             StoreByPlainSql(connection, "BlockedCountSnapshots", ("OwnerId", 7), ("OwnerType", 0), ("RecordedAt", "2026-11-27"), ("BlockedCount", 2));
             StoreByPlainSql(connection, "BlockedCountSnapshots", ("OwnerId", 5), ("OwnerType", 1), ("RecordedAt", "2026-11-27"), ("BlockedCount", 2));
             foreach (var owner in new[] { (Id: 7, Kind: 0), (Id: 5, Kind: 1) })
