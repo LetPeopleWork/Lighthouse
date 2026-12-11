@@ -1,9 +1,136 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F68"
+],
+"still_passes_if": "F266",
+"test": "BuildingAPeriodWithItsStartOneDayAfterItsEnd_IsRefusedWithTheRangeText",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutPeriodRefusesInvalidRangeTest.cs"
+},
+"expected": "F264",
+"stimulus": "F263",
+"user_result": "F265"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F68"
+],
+"still_passes_if": "F270",
+"test": "BuildingAPeriodWhoseStartIsOnOrBeforeItsEnd_KeepsTheStartTheEndAndTheDescription",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutPeriodRefusesInvalidRangeTest.cs"
+},
+"expected": "F268",
+"stimulus": "F267",
+"user_result": "F269"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F274",
+"test": "ChangingAPeriodToAReplacement_TakesOverStartEndAndDescriptionAndKeepsItsId",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutPeriodRefusesInvalidRangeTest.cs"
+},
+"expected": "F272",
+"stimulus": "F271",
+"user_result": "F273"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"L2/F73"
+],
+"still_passes_if": "F278",
+"test": "CreatingAPeriodWithItsStartAfterItsEnd_IsRefusedWithTheRangeTextAndNothingIsSavedOrAnnounced",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutPeriodRefusesInvalidRangeTest.cs"
+},
+"expected": "F276",
+"stimulus": "F275",
+"user_result": "F277"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"L2/F74"
+],
+"still_passes_if": "F282",
+"test": "ChangingAnExistingPeriodToAStartAfterItsEnd_IsRefusedWithTheRangeTextAndTheStoredPeriodStaysAsItWas",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutPeriodRefusesInvalidRangeTest.cs"
+},
+"expected": "F280",
+"stimulus": "F279",
+"user_result": "F281"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"L2/F75"
+],
+"still_passes_if": "F286",
+"test": "ChangingAPeriodNoStoreHoldsToAStartAfterItsEnd_IsRefusedForTheRangeAndNotAsNotFound",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutPeriodRefusesInvalidRangeTest.cs"
+},
+"expected": "F284",
+"stimulus": "F283",
+"user_result": "F285"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L3/F78"
+],
+"still_passes_if": "F290",
+"test": "ExpandToBlackoutDays_EveryFourthFriday_MatchesAnchoredFridaysAndSkipsOffWeekFridays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/RecurringBlackoutRuleExtensionsTest.cs"
+},
+"expected": "F288",
+"stimulus": "F287",
+"user_result": "F289"
+}
+]
+},
 "counters": {
 "B": 5,
 "C": 3,
 "D": 7,
-"F": 250,
+"E": 6,
+"F": 290,
 "K": 4,
 "L": 9,
 "P": 3,
@@ -1553,6 +1680,58 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F252",
+"promises": [
+"P1"
+],
+"text": "F251"
+},
+{
+"id": "E2",
+"lacuna": "F254",
+"promises": [
+"P1"
+],
+"text": "F253"
+},
+{
+"id": "E3",
+"lacuna": "F256",
+"promises": [
+"P2"
+],
+"text": "F255"
+},
+{
+"id": "E4",
+"lacuna": "F258",
+"promises": [
+"P2"
+],
+"text": "F257"
+},
+{
+"id": "E5",
+"lacuna": "F260",
+"promises": [
+"P3"
+],
+"text": "F259"
+},
+{
+"id": "E6",
+"lacuna": "F262",
+"promises": [
+"P3"
+],
+"text": "F261"
+}
+]
+},
 "facts": {
 "F1": "Story 6788 S08-F7: the blackout period and the recurring blackout rule refuse invalid values themselves (design/design.md)",
 "F10": "Nothing can set the values of a stored blackout past those checks",
@@ -1723,10 +1902,50 @@
 "F249": "Reviewer reads the diff of the 27 files; the rows are their own evidence",
 "F25": "The throw moves from the service into the BlackoutPeriod constructor; same type, same text, same position in the Create and Update flow.",
 "F250": "Ownership law: only the constructors, Become and EF materialisation set a blackout value; no public setter and no public parameterless constructor on BlackoutPeriod or RecurringBlackoutRule.",
+"F251": "Creating a blackout period whose start day is after its end day is refused and nothing is saved.",
+"F252": "backend-tests shows scenario names only, so the refusal status and message text are not seen; no check that a later listing lacks the period.",
+"F253": "Updating an existing blackout period so its start day is after its end day is refused and the period keeps its previous dates.",
+"F254": "backend-tests shows scenario names only, so the refusal status and message text are not seen; the period's dates are seen only if a scenario name states them.",
+"F255": "Creating or updating a recurring blackout rule that has no weekday is refused and nothing is saved.",
+"F256": "backend-tests shows scenario names only, so the refusal status and message text are not seen; no check of the rule as shown to a user afterwards.",
+"F257": "Creating or updating a recurring blackout rule whose repeat interval is below one week, or whose end is before its start, is refused and nothing is saved.",
+"F258": "backend-tests shows scenario names only, so the refusal status and message text are not seen; each sub-case is seen only if its own scenario runs.",
+"F259": "A valid blackout period and a valid recurring blackout rule can be created, read back with the same dates, and take effect on the days they cover.",
 "F26": "The three checks move from the service into the RecurringBlackoutRule constructor, reached through RecurringBlackoutRuleDto.ToEntity on Create and through the replacement on Update; order weekday, interval, end kept.",
+"F260": "backend-tests shows scenario names only, so response bodies and stored values are not seen; the effect on covered days is seen only if a scenario names it.",
+"F261": "Blackout data stored before this change still loads, and the database model matches the last migration so no schema change is pending.",
+"F262": "ef-model-unchanged compares the model with the last migration only; it does not show that earlier stored rows load, and routes and response shapes are not visible to any probe.",
+"F263": "Build a blackout period whose start is one day after its end, and one whose start is the latest day and end the earliest day",
+"F264": "Both builds are refused with the text: Start date must be on or before end date.",
+"F265": "A period that ends before it starts is never accepted, and the person sees the same text as today",
+"F266": "The refusal text is changed, or a refusal comes only for the widest gap, or a same-day period is refused too",
+"F267": "Build periods with the same day, a multi-day range, the earliest day, the latest day, and an empty description",
+"F268": "Each build returns a period holding the given start, end and description",
+"F269": "Valid blackout periods, including single-day ones, are still accepted unchanged",
 "F27": "Catches ArgumentException on Create (line 36) and Update (line 56) and returns BadRequest(ex.Message); KeyNotFoundException stays 404.",
+"F270": "A same-day period is refused (start >= end), or a value is dropped or swapped",
+"F271": "Change an existing period with id 7 to a replacement period",
+"F272": "The existing period holds the replacement start, end and description and keeps id 7",
+"F273": "Changing a blackout period updates its dates and description in place",
+"F274": "Only some of the three values are copied, or the id is overwritten",
+"F275": "Create a blackout period with start after end",
+"F276": "ArgumentException with the exact range text; nothing added, saved or announced",
+"F277": "Creating an inverted period answers 400 with the same text and stores nothing",
+"F278": "The period is saved before the refusal, or the text changes",
+"F279": "Change a stored period to a start after its end",
 "F28": "Same catch on Create (line 36) and Update (line 56); no edit.",
+"F280": "ArgumentException with the exact range text; stored dates and description unchanged; nothing saved or announced",
+"F281": "A rejected change leaves the stored blackout period as it was",
+"F282": "The stored values are overwritten before the refusal",
+"F283": "Change a period with an id no store holds, with a start after its end",
+"F284": "ArgumentException with the exact range text; the store is never asked for the id or saved",
+"F285": "A bad range answers 400 even for an unknown id, not 404",
+"F286": "The id is looked up first and a not-found refusal wins",
+"F287": "Expand a recurring blackout rule into its one-day periods",
+"F288": "One period per matching day, each with start equal to end equal to that day and the rule description, as before",
+"F289": "Recurring blackout days still appear in the calendar exactly as before",
 "F29": "Mapping is by property; private setters and a private parameterless constructor need no mapping change. Risk: EF could pick the public constructor for BlackoutPeriod because its parameters match property names; the slice 3 stored-row load test falsifies it, and the existing persistence test runs in slices 1 and 2.",
+"F290": "The one-day periods are built with a start after the end or lose the description",
 "F3": "A blackout period whose start lies after its end is refused, on create and on update, with the same status and text as today",
 "F30": "Getters unchanged; ToEntity changes its body only. No consumer deserialises into the entities (grep finds none).",
 "F31": "Slice 3 migrates 102 object-initializer sites in 27 test files to the constructors. One row, ExpandToBlackoutDays_EmptyWeekdays_YieldsNoDays, builds a state the constructor refuses; it must build that stored state through a route that does not widen the production API (a row loaded through the SQLite harness, or reflection inside the test).",

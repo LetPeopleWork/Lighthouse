@@ -156,9 +156,317 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Build a blackout period whose start is one day after its end, and one whose start is the latest day and end the earliest day
+</code></pre>
+
+<pre><code>Both builds are refused with the text: Start date must be on or before end date.
+</code></pre>
+
+<pre><code>A period that ends before it starts is never accepted, and the person sees the same text as today
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutPeriodRefusesInvalidRangeTest.cs</p>
+
+<p>BuildingAPeriodWithItsStartOneDayAfterItsEnd_IsRefusedWithTheRangeText</p>
+
+<pre><code>The refusal text is changed, or a refusal comes only for the widest gap, or a same-day period is refused too
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Build periods with the same day, a multi-day range, the earliest day, the latest day, and an empty description
+</code></pre>
+
+<pre><code>Each build returns a period holding the given start, end and description
+</code></pre>
+
+<pre><code>Valid blackout periods, including single-day ones, are still accepted unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutPeriodRefusesInvalidRangeTest.cs</p>
+
+<p>BuildingAPeriodWhoseStartIsOnOrBeforeItsEnd_KeepsTheStartTheEndAndTheDescription</p>
+
+<pre><code>A same-day period is refused (start &gt;= end), or a value is dropped or swapped
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Change an existing period with id 7 to a replacement period
+</code></pre>
+
+<pre><code>The existing period holds the replacement start, end and description and keeps id 7
+</code></pre>
+
+<pre><code>Changing a blackout period updates its dates and description in place
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutPeriodRefusesInvalidRangeTest.cs</p>
+
+<p>ChangingAPeriodToAReplacement_TakesOverStartEndAndDescriptionAndKeepsItsId</p>
+
+<pre><code>Only some of the three values are copied, or the id is overwritten
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
 
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Create a blackout period with start after end
+</code></pre>
+
+<pre><code>ArgumentException with the exact range text; nothing added, saved or announced
+</code></pre>
+
+<pre><code>Creating an inverted period answers 400 with the same text and stores nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutPeriodRefusesInvalidRangeTest.cs</p>
+
+<p>CreatingAPeriodWithItsStartAfterItsEnd_IsRefusedWithTheRangeTextAndNothingIsSavedOrAnnounced</p>
+
+<pre><code>The period is saved before the refusal, or the text changes
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Change a stored period to a start after its end
+</code></pre>
+
+<pre><code>ArgumentException with the exact range text; stored dates and description unchanged; nothing saved or announced
+</code></pre>
+
+<pre><code>A rejected change leaves the stored blackout period as it was
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutPeriodRefusesInvalidRangeTest.cs</p>
+
+<p>ChangingAnExistingPeriodToAStartAfterItsEnd_IsRefusedWithTheRangeTextAndTheStoredPeriodStaysAsItWas</p>
+
+<pre><code>The stored values are overwritten before the refusal
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Change a period with an id no store holds, with a start after its end
+</code></pre>
+
+<pre><code>ArgumentException with the exact range text; the store is never asked for the id or saved
+</code></pre>
+
+<pre><code>A bad range answers 400 even for an unknown id, not 404
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutPeriodRefusesInvalidRangeTest.cs</p>
+
+<p>ChangingAPeriodNoStoreHoldsToAStartAfterItsEnd_IsRefusedForTheRangeAndNotAsNotFound</p>
+
+<pre><code>The id is looked up first and a not-found refusal wins
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Expand a recurring blackout rule into its one-day periods
+</code></pre>
+
+<pre><code>One period per matching day, each with start equal to end equal to that day and the rule description, as before
+</code></pre>
+
+<pre><code>Recurring blackout days still appear in the calendar exactly as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/RecurringBlackoutRuleExtensionsTest.cs</p>
+
+<p>ExpandToBlackoutDays_EveryFourthFriday_MatchesAnchoredFridaysAndSkipsOffWeekFridays</p>
+
+<pre><code>The one-day periods are built with a start after the end or lose the description
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
 <h2>Expectations</h2>
+
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Creating a blackout period whose start day is after its end day is refused and nothing is saved.
+</code></pre>
+
+<pre><code>backend-tests shows scenario names only, so the refusal status and message text are not seen; no check that a later listing lacks the period.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Updating an existing blackout period so its start day is after its end day is refused and the period keeps its previous dates.
+</code></pre>
+
+<pre><code>backend-tests shows scenario names only, so the refusal status and message text are not seen; the period&#x27;s dates are seen only if a scenario name states them.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Creating or updating a recurring blackout rule that has no weekday is refused and nothing is saved.
+</code></pre>
+
+<pre><code>backend-tests shows scenario names only, so the refusal status and message text are not seen; no check of the rule as shown to a user afterwards.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Creating or updating a recurring blackout rule whose repeat interval is below one week, or whose end is before its start, is refused and nothing is saved.
+</code></pre>
+
+<pre><code>backend-tests shows scenario names only, so the refusal status and message text are not seen; each sub-case is seen only if its own scenario runs.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>A valid blackout period and a valid recurring blackout rule can be created, read back with the same dates, and take effect on the days they cover.
+</code></pre>
+
+<pre><code>backend-tests shows scenario names only, so response bodies and stored values are not seen; the effect on covered days is seen only if a scenario names it.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>Blackout data stored before this change still loads, and the database model matches the last migration so no schema change is pending.
+</code></pre>
+
+<pre><code>ef-model-unchanged compares the model with the last migration only; it does not show that earlier stored rows load, and routes and response shapes are not visible to any probe.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
 
 <p>None.</p>
 
