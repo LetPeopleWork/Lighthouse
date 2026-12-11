@@ -83,7 +83,7 @@ namespace Lighthouse.Backend.Tests.Models
             // A pair loaded without its Team navigation cannot be named, so the new clause must drop it
             // exactly as the existing zero-trial clause drops unnameable teams - otherwise the
             // cannot-forecast tooltip renders a dangling "no throughput history for ". The delivery
-            // still refuses to guess: Delivery.CalculateMetrics guard 4 catches this shape at pair grain
+            // still refuses to guess: DeliveryMetrics catches this shape at pair grain
             // (see DeliveryJointForecastTest), which is precisely why that backstop is retained.
             var alpha = TeamNamed(1, "Alpha");
 

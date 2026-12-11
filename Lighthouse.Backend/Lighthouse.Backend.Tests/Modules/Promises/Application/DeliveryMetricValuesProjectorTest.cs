@@ -59,7 +59,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var delivery = ForecastableDelivery();
 
             var recorded = await WhatTheDailyRecorderWrites(delivery);
-            var projected = subject.Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, NamesOfTheTeams.Of(teamsCreated));
+            var projected = subject.Project(ContentsOfADelivery.Of(delivery), clock.Today, NamesOfTheTeams.Of(teamsCreated));
 
             using (Assert.EnterMultipleScope())
             {
@@ -99,7 +99,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var neverRecorded = ForecastableDelivery();
 
-            var projected = subject.Project(neverRecorded, ForecastsArrangedForTheFeatures.OfEach(neverRecorded.Features), clock.Today, NamesOfTheTeams.Of(teamsCreated));
+            var projected = subject.Project(ContentsOfADelivery.Of(neverRecorded), clock.Today, NamesOfTheTeams.Of(teamsCreated));
 
             using (Assert.EnterMultipleScope())
             {
@@ -116,7 +116,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var delivery = ForecastableDelivery(hasSufficientData: false);
 
-            var projected = subject.Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, NamesOfTheTeams.Of(teamsCreated));
+            var projected = subject.Project(ContentsOfADelivery.Of(delivery), clock.Today, NamesOfTheTeams.Of(teamsCreated));
 
             Assert.That(projected.HasSufficientData, Is.False);
         }
@@ -126,7 +126,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var delivery = ForecastableDelivery();
 
-            var projected = subject.Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, NamesOfTheTeams.Of(teamsCreated));
+            var projected = subject.Project(ContentsOfADelivery.Of(delivery), clock.Today, NamesOfTheTeams.Of(teamsCreated));
 
             Assert.That(projected.TeamsWithoutForecastJson, Is.Null);
         }
@@ -136,7 +136,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var delivery = DeliveryWithoutThroughput();
 
-            var projected = subject.Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, NamesOfTheTeams.Of(teamsCreated));
+            var projected = subject.Project(ContentsOfADelivery.Of(delivery), clock.Today, NamesOfTheTeams.Of(teamsCreated));
 
             var teams = JsonSerializer.Deserialize<List<string>>(projected.TeamsWithoutForecastJson!, ReadOptions);
             Assert.That(teams, Is.EquivalentTo(TeamNames));
@@ -148,7 +148,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var delivery = ForecastableDelivery();
             delivery.SelectFeaturesByRule(DeliveryRuleSet.Of("and", [new WorkItemRuleCondition { FieldKey = "state", Operator = "equals", Value = "Done" }]));
 
-            var projected = subject.Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, NamesOfTheTeams.Of(teamsCreated));
+            var projected = subject.Project(ContentsOfADelivery.Of(delivery), clock.Today, NamesOfTheTeams.Of(teamsCreated));
 
             using (Assert.EnterMultipleScope())
             {
@@ -163,7 +163,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var delivery = DeliveryWithoutThroughput();
 
-            var projected = subject.Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, NamesOfTheTeams.Of(teamsCreated));
+            var projected = subject.Project(ContentsOfADelivery.Of(delivery), clock.Today, NamesOfTheTeams.Of(teamsCreated));
 
             using (Assert.EnterMultipleScope())
             {
@@ -175,7 +175,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         [Test]
         public void Project_DeliveryWhoseFeaturesAreAllSized_RecordsNoEstimatedPortion()
         {
-            var projected = subject.Project(ForecastableDelivery(), ForecastsArrangedForTheFeatures.OfEach(ForecastableDelivery().Features), clock.Today, NamesOfTheTeams.Of(teamsCreated));
+            var projected = subject.Project(ContentsOfADelivery.Of(ForecastableDelivery()), clock.Today, NamesOfTheTeams.Of(teamsCreated));
 
             Assert.That(projected.EstimatedItemCount, Is.Null);
         }
@@ -190,7 +190,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var delivery = new Delivery { Id = 3, Name = "Q1 Release", PortfolioId = PortfolioId, Date = clock.TodayAsUtcMidnight.AddDays(ForecastDays * 2) };
             delivery.ReplaceFeatures([sized, estimated]);
 
-            var projected = subject.Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, NamesOfTheTeams.Of(teamsCreated));
+            var projected = subject.Project(ContentsOfADelivery.Of(delivery), clock.Today, NamesOfTheTeams.Of(teamsCreated));
 
             using (Assert.EnterMultipleScope())
             {
@@ -212,7 +212,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var delivery = new Delivery { Id = 3, Name = "Q1 Release", PortfolioId = PortfolioId, Date = clock.TodayAsUtcMidnight.AddDays(1) };
             delivery.ReplaceFeatures([feature]);
 
-            subject.BlackoutPeriodsFor([delivery], ForecastsArrangedForTheFeatures.OfEach(new[] { delivery }.SelectMany(delivery => delivery.Features)), clock.Today);
+            subject.BlackoutPeriodsFor(ContentsOfADelivery.OfEach(delivery), clock.Today);
 
             // Day 40, doubled for weekends and the like, plus two weeks: 94 days after 17 March.
             var forecastReach = new DateTime(2026, 6, 19, 0, 0, 0, DateTimeKind.Utc);
@@ -229,7 +229,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var delivery = new Delivery { Id = 3, Name = "Q1 Release", PortfolioId = PortfolioId, Date = clock.TodayAsUtcMidnight.AddDays(1) };
             delivery.ReplaceFeatures([first, second]);
 
-            subject.BlackoutPeriodsFor([delivery], ForecastsArrangedForTheFeatures.OfEach(new[] { delivery }.SelectMany(delivery => delivery.Features)), clock.Today);
+            subject.BlackoutPeriodsFor(ContentsOfADelivery.OfEach(delivery), clock.Today);
 
             // Each Feature is done by day 20 in 95% of runs, but both Teams must finish: the Delivery's
             // 95th is day 100, which reads 214 days after 17 March (each Feature alone would read 54).
@@ -246,7 +246,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             longTailed.ReplaceFeatures([FeatureOfATeamWithALongTail(teamId: 7, referenceId: "FTR-11"), FeatureOfATeamWithALongTail(teamId: 8, referenceId: "FTR-12")]);
             var unforecast = UnforecastDeliveryDue(daysOut: 1, id: 4);
 
-            subject.BlackoutPeriodsFor([unforecast, longTailed], ForecastsArrangedForTheFeatures.OfEach(new[] { unforecast, longTailed }.SelectMany(delivery => delivery.Features)), clock.Today);
+            subject.BlackoutPeriodsFor(ContentsOfADelivery.OfEach(unforecast, longTailed), clock.Today);
 
             var deliveryReach = new DateTime(2026, 10, 17, 0, 0, 0, DateTimeKind.Utc);
             blackoutPeriodServiceMock.Verify(
@@ -260,7 +260,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var sooner = UnforecastDeliveryDue(daysOut: 30, id: 3);
             var later = UnforecastDeliveryDue(daysOut: 60, id: 4);
 
-            subject.BlackoutPeriodsFor([later, sooner], ForecastsArrangedForTheFeatures.OfEach(new[] { later, sooner }.SelectMany(delivery => delivery.Features)), clock.Today);
+            subject.BlackoutPeriodsFor(ContentsOfADelivery.OfEach(later, sooner), clock.Today);
 
             // The later target date, 60 days after 17 March, plus two weeks.
             var targetReach = new DateTime(2026, 5, 30, 0, 0, 0, DateTimeKind.Utc);
@@ -272,7 +272,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         [Test]
         public void BlackoutPeriodsFor_NoDeliveries_ReadsTwoWeeksFromToday()
         {
-            subject.BlackoutPeriodsFor([], ForecastsArrangedForTheFeatures.OfEach([]), clock.Today);
+            subject.BlackoutPeriodsFor([], clock.Today);
 
             var twoWeeksOut = new DateTime(2026, 3, 31, 0, 0, 0, DateTimeKind.Utc);
             blackoutPeriodServiceMock.Verify(

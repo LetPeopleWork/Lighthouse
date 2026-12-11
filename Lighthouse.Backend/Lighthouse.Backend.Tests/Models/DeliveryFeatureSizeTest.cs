@@ -3,10 +3,8 @@ using Lighthouse.Backend.Tests.TestDoubles;
 
 namespace Lighthouse.Backend.Tests.Models
 {
-    // Epic #5585 slice 02 (US-02). Delivery.ToFeatureMetric already computes a feature's total child
-    // items to derive completion and then throws the number away; these pin it onto the breakdown so a
-    // backlog jump can be attributed to a named epic. The estimate flag rides along here (recorded in
-    // this slice, rendered in slice 03).
+    // The breakdown of a Delivery carries each Feature's total child items, so a backlog jump can be attributed to a
+    // named Feature, and whether that size is only the default guess.
     public class DeliveryFeatureSizeTest
     {
         private static readonly BlackoutPeriod[] NoBlackoutPeriods = [];
@@ -21,7 +19,7 @@ namespace Lighthouse.Backend.Tests.Models
                 FeatureNamed("EPIC-1", "Checkout", remaining: 5, total: 8),
                 FeatureNamed("EPIC-2", "Search", remaining: 1, total: 3));
 
-            var metrics = delivery.CalculateMetrics(ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods, 85);
+            var metrics = ContentsOfADelivery.Of(delivery).Metrics(Clock.Today, NoBlackoutPeriods, 85);
 
             using (Assert.EnterMultipleScope())
             {
@@ -35,7 +33,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var delivery = DeliveryWith(FeatureNamed("EPIC-1", "Checkout", remaining: 0, total: 8));
 
-            var metrics = delivery.CalculateMetrics(ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods, 85);
+            var metrics = ContentsOfADelivery.Of(delivery).Metrics(Clock.Today, NoBlackoutPeriods, 85);
 
             Assert.That(SizeOf(metrics, "EPIC-1"), Is.EqualTo(8));
         }
@@ -49,7 +47,7 @@ namespace Lighthouse.Backend.Tests.Models
 
             var delivery = DeliveryWith(guessed, brokenDown);
 
-            var metrics = delivery.CalculateMetrics(ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods, 85);
+            var metrics = ContentsOfADelivery.Of(delivery).Metrics(Clock.Today, NoBlackoutPeriods, 85);
 
             using (Assert.EnterMultipleScope())
             {
@@ -69,7 +67,7 @@ namespace Lighthouse.Backend.Tests.Models
                 Name = "Shared",
             };
 
-            var metrics = DeliveryWith(shared).CalculateMetrics(ForecastsArrangedForTheFeatures.OfEach(DeliveryWith(shared).Features), Clock.Today, NoBlackoutPeriods, 85);
+            var metrics = ContentsOfADelivery.Of(DeliveryWith(shared)).Metrics(Clock.Today, NoBlackoutPeriods, 85);
 
             using (Assert.EnterMultipleScope())
             {

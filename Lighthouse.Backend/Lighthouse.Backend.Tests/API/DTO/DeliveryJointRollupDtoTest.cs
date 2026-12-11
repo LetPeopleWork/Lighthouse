@@ -87,7 +87,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var delivery = new Delivery { Id = 1, Name = "Q3 Launch", Date = TodayAtMidnight.AddDays(TargetDays) };
             delivery.ReplaceFeatures([checkout, reporting]);
 
-            return DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of([TeamAlpha, TeamBeta]));
+            return DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of([TeamAlpha, TeamBeta]));
         }
 
         private static Feature FeatureForecastedBy(int id, Team team, string name)

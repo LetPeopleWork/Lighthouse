@@ -267,7 +267,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 var delivery = new Delivery("Ocean release", Today.ToDateTime(TimeOnly.MinValue), portfolio.Id);
                 delivery.ReplaceFeatures([TheRefreshedFeature()]);
 
-                var metrics = delivery.CalculateMetrics(ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Today, [], 85);
+                var metrics = ContentsOfADelivery.Of(delivery).Metrics(Today, [], 85);
 
                 using (Assert.EnterMultipleScope())
                 {

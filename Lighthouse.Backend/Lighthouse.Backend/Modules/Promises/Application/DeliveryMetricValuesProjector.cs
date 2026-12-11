@@ -22,30 +22,31 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         /// One lookup covers a whole set of Deliveries, so a caller reading several of them does not
         /// pay for the calendar once per Delivery.
         /// </summary>
-        public IReadOnlyList<BlackoutPeriod> BlackoutPeriodsFor(IReadOnlyList<Delivery> deliveries, IReadOnlyDictionary<int, ItemForecast> forecasts, DateOnly today)
+        public IReadOnlyList<BlackoutPeriod> BlackoutPeriodsFor(IReadOnlyList<DeliveryContents> deliveries, DateOnly today)
         {
             var windowStart = InstanceCalendar.AsUtcMidnight(today);
 
-            return blackoutPeriodService.GetEffectiveBlackoutDays(windowStart, ForecastWindowEnd(deliveries, forecasts, windowStart));
+            return blackoutPeriodService.GetEffectiveBlackoutDays(windowStart, ForecastWindowEnd(deliveries, windowStart));
         }
 
-        public DeliveryMetricValues Project(Delivery delivery, IReadOnlyDictionary<int, ItemForecast> forecasts, DateOnly today, UnitNames unitNames)
+        public DeliveryMetricValues Project(DeliveryContents contents, DateOnly today, UnitNames unitNames)
         {
-            return Project(delivery, forecasts, today, BlackoutPeriodsFor([delivery], forecasts, today), unitNames);
+            return Project(contents, today, BlackoutPeriodsFor([contents], today), unitNames);
         }
 
-        public DeliveryMetricValues Project(Delivery delivery, IReadOnlyDictionary<int, ItemForecast> forecasts, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods, UnitNames unitNames)
+        public DeliveryMetricValues Project(DeliveryContents contents, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods, UnitNames unitNames)
         {
-            var totalWork = delivery.Features.SelectMany(feature => feature.FeatureWork).Sum(work => work.TotalWorkItems);
-            var remainingWork = delivery.Features.SelectMany(feature => feature.FeatureWork).Sum(work => work.RemainingWorkItems);
-            var estimatedPortion = delivery.Features
+            var delivery = contents.Delivery;
+            var totalWork = contents.Features.SelectMany(feature => feature.FeatureWork).Sum(work => work.TotalWorkItems);
+            var remainingWork = contents.Features.SelectMany(feature => feature.FeatureWork).Sum(work => work.RemainingWorkItems);
+            var estimatedPortion = contents.Features
                 .Where(feature => feature.IsUsingDefaultFeatureSize)
                 .SelectMany(feature => feature.FeatureWork)
                 .Sum(work => work.TotalWorkItems);
 
-            var metrics = delivery.CalculateMetrics(forecasts, today, blackoutPeriods, MetricPercentiles);
+            var metrics = contents.Metrics(today, blackoutPeriods, MetricPercentiles);
             var hasForecast = metrics.WhenDistribution.Count > 0;
-            var teamsWithoutForecast = unitNames.NamesOf(delivery.LeafUnitsWithoutForecast(forecasts));
+            var teamsWithoutForecast = unitNames.NamesOf(contents.LeafUnitsWithoutForecast());
 
             return new DeliveryMetricValues
             {
@@ -73,11 +74,11 @@ namespace Lighthouse.Backend.Modules.Promises.Application
             };
         }
 
-        private static DateTime ForecastWindowEnd(IReadOnlyList<Delivery> deliveries, IReadOnlyDictionary<int, ItemForecast> forecasts, DateTime today)
+        private static DateTime ForecastWindowEnd(IReadOnlyList<DeliveryContents> deliveries, DateTime today)
         {
             var latestDeliveryDate = deliveries.Count == 0
                 ? today
-                : deliveries.Max(delivery => delivery.Date.Date);
+                : deliveries.Max(contents => contents.Delivery.Date.Date);
 
             var horizon = latestDeliveryDate > today ? latestDeliveryDate : today;
             var aroundTargetDates = horizon.AddDays(CalendarHeadroomDays);
@@ -86,12 +87,12 @@ namespace Lighthouse.Backend.Modules.Promises.Application
             // target date. Recurring rules are only expanded inside the window, so a shorter one would
             // count every weekend beyond it as a working day.
             var reachOfTheForecasts = FeatureForecastWindow.EndFor(
-                today, deliveries.SelectMany(delivery => delivery.Features).Select(feature => ItemForecast.Of(forecasts, feature.Id)));
+                today, deliveries.SelectMany(contents => contents.Features.Select(contents.ForecastOf)));
 
             // Across Teams a Delivery is done only when every Team is, so its own percentiles can lie
             // well beyond those of any single Feature.
             var reachOfTheDeliveries = deliveries
-                .Select(delivery => FeatureForecastWindow.EndFor(today, DeliveryCompletionForecast.Build(delivery.Features.ToList(), forecasts)))
+                .Select(contents => FeatureForecastWindow.EndFor(today, contents.Completion()))
                 .DefaultIfEmpty(today)
                 .Max();
 

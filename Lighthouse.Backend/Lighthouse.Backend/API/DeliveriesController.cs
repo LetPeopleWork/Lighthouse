@@ -64,11 +64,11 @@ namespace Lighthouse.Backend.API
         /// </summary>
         private async Task<List<DeliveryWithLikelihoodDto>> ActiveRows(List<Delivery> deliveries)
         {
-            var forecasts = await ForecastsOfTheFeaturesOf(deliveries);
-            var blackoutPeriods = deliveryMetricValuesProjector.BlackoutPeriodsFor(deliveries, forecasts, clock.Today);
-            var unitNames = units.NamesOf(Feature.LeafUnitIdsOf(deliveries.SelectMany(delivery => delivery.Features)));
-            var deliveryDtos = deliveries
-                .Select(delivery => DeliveryWithLikelihoodDto.FromDelivery(delivery, forecasts, clock.Today, blackoutPeriods, unitNames))
+            var contentsOfEach = await ContentsOfEach(deliveries);
+            var blackoutPeriods = deliveryMetricValuesProjector.BlackoutPeriodsFor(contentsOfEach, clock.Today);
+            var unitNames = units.NamesOf(Feature.LeafUnitIdsOf(contentsOfEach.SelectMany(contents => contents.Features)));
+            var deliveryDtos = contentsOfEach
+                .Select(contents => DeliveryWithLikelihoodDto.FromDelivery(contents, clock.Today, blackoutPeriods, unitNames))
                 .ToList();
 
             var snapshotCounts = deliveryMetricSnapshotRepository.GetSnapshotCountsByDelivery(deliveryDtos.Select(d => d.Id));
@@ -100,8 +100,12 @@ namespace Lighthouse.Backend.API
                 .OrderByDescending(archivedDelivery => archivedDelivery.ArchivedOn)];
         }
 
-        private Task<IReadOnlyDictionary<int, ItemForecast>> ForecastsOfTheFeaturesOf(IReadOnlyList<Delivery> deliveries)
-            => itemForecasts.ForecastsOf(Delivery.FeatureIdsOf(deliveries), ForecastParts.Completion);
+        private async Task<List<DeliveryContents>> ContentsOfEach(IReadOnlyList<Delivery> deliveries)
+        {
+            var forecasts = await itemForecasts.ForecastsOf(Delivery.FeatureIdsOf(deliveries), ForecastParts.Completion);
+
+            return [.. deliveries.Select(delivery => new DeliveryContents(delivery, delivery.Features, forecasts))];
+        }
 
         private static int DaysOfHistoryBehind(IReadOnlyDictionary<int, int> snapshotCounts, int deliveryId)
         {
@@ -399,8 +403,9 @@ namespace Lighthouse.Backend.API
         /// </summary>
         private async Task PinClosureRecord(Delivery delivery)
         {
-            var values = deliveryMetricValuesProjector.Project(delivery, await ForecastsOfTheFeaturesOf([delivery]), clock.Today,
-                units.NamesOf(Feature.LeafUnitIdsOf(delivery.Features)));
+            var contents = (await ContentsOfEach([delivery])).Single();
+            var values = deliveryMetricValuesProjector.Project(contents, clock.Today,
+                units.NamesOf(Feature.LeafUnitIdsOf(contents.Features)));
             var closureRecord = deliveryRepository.GetOrCreateClosureRecord(delivery.Id);
 
             closureRecord.ArchivedOn = delivery.ArchivedOn!.Value;

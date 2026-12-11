@@ -30,15 +30,16 @@ namespace Lighthouse.Backend.Modules.Promises.Application.Policies
                 // Bug #5567: the recorded day, the forecast window start and the snapshot key are
                 // all the same instance calendar day, read once.
                 var today = clock.Today;
-                var blackoutPeriods = projector.BlackoutPeriodsFor(deliveries, forecasts, today);
+                var contentsOfEach = deliveries.Select(delivery => new DeliveryContents(delivery, delivery.Features, forecasts)).ToList();
+                var blackoutPeriods = projector.BlackoutPeriodsFor(contentsOfEach, today);
 
-                var unitNames = unitReader.NamesOf(Feature.LeafUnitIdsOf(deliveries.SelectMany(delivery => delivery.Features)));
+                var unitNames = unitReader.NamesOf(Feature.LeafUnitIdsOf(contentsOfEach.SelectMany(contents => contents.Features)));
 
-                foreach (var delivery in deliveries)
+                foreach (var contents in contentsOfEach)
                 {
-                    var values = projector.Project(delivery, forecasts, today, blackoutPeriods, unitNames);
+                    var values = projector.Project(contents, today, blackoutPeriods, unitNames);
 
-                    var snapshot = snapshotRepository.GetOrCreateForDay(delivery.Id, today);
+                    var snapshot = snapshotRepository.GetOrCreateForDay(contents.Delivery.Id, today);
                     snapshot.TargetDateAtSnapshot = values.TargetDate;
                     snapshot.TotalWork = values.TotalWork;
                     snapshot.DoneWork = values.DoneWork;

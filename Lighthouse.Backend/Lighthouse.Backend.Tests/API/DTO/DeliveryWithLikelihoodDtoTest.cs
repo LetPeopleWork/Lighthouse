@@ -53,7 +53,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             delivery.ReplaceFeatures([feature]);
 
             // Act
-            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
+            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {
@@ -83,7 +83,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             delivery.ReplaceFeatures([feature]);
 
             // Act
-            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
+            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {
@@ -150,7 +150,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             delivery.ReplaceFeatures([feature1, feature2]);
 
             // Act
-            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
+            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {
@@ -218,7 +218,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             delivery.ReplaceFeatures([feature1, feature2, feature3]);
 
             // Act
-            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
+            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {
@@ -256,7 +256,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var delivery = new Delivery { Id = 1, Name = "Q1 Release", Date = deliveryDate };
             delivery.ReplaceFeatures([sufficientFeature, governingFeature]);
 
-            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
+            var deliveryDto = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), TestToday.Ambient, NoBlackoutPeriods, NamesOfTheTeams.Of(teamsOfTheTest));
 
             using (Assert.EnterMultipleScope())
             {

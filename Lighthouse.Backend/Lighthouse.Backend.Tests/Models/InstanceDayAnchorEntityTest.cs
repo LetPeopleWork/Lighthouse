@@ -74,7 +74,7 @@ namespace Lighthouse.Backend.Tests.Models
             ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(ForecastFrom(team, new Dictionary<int, int> { { 10, 100 } }));
             delivery.ReplaceFeatures([feature]);
 
-            var metrics = delivery.CalculateMetrics(ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, [], 85);
+            var metrics = ContentsOfADelivery.Of(delivery).Metrics(clock.Today, [], 85);
 
             Assert.That(
                 DateOnly.FromDateTime(metrics.WhenDistribution.Single().ExpectedDate),

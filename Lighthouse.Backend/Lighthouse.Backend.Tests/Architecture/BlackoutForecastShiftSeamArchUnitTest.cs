@@ -24,13 +24,13 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
-        public void FeatureAndDeliveryModels_DoNotDependOnRepositories()
+        public void FeatureAndDeliveryModelsAndTheDeliveryNumbers_DoNotDependOnRepositories()
         {
-            Classes().That().HaveFullName("Lighthouse.Backend.Models.Feature").Or().HaveFullName("Lighthouse.Backend.Models.Delivery")
+            Classes().That().HaveFullName("Lighthouse.Backend.Models.Feature").Or().HaveFullName("Lighthouse.Backend.Models.Delivery").Or().HaveFullName("Lighthouse.Backend.Modules.Promises.Domain.DeliveryMetrics")
                 .Should().NotDependOnAny(Types().That().HaveFullNameMatching(RepositoryRecognition.RepositoryContracts).Or().HaveFullName(BlackoutPeriodStoreFullName))
                 .Because(
-                    "ADR-058 enforcement: Feature.GetLikelhoodForDate and Delivery.CalculateMetrics receive the blackout periods " +
-                    "as a parameter (A1) and must not depend on a repository or the blackout period store (upholds the brief's Models ↛ Repositories invariant).")
+                    "a Feature, a Delivery and the calculation of a Delivery's numbers are handed the blackout periods " +
+                    "and must not fetch them from a repository or the blackout period store themselves.")
                 .Check(Architecture);
         }
     }

@@ -121,7 +121,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         public async Task What_reaches_the_Release_is_what_the_Lighthouse_screen_shows()
         {
             var (portfolio, delivery) = APortfolioBroadcastingOneDelivery();
-            var onScreen = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, NoBlackoutPeriods, NamesOfTheTeams.Of([Alpha]));
+            var onScreen = DeliveryWithLikelihoodDto.FromDelivery(ContentsOfADelivery.Of(delivery), clock.Today, NoBlackoutPeriods, NamesOfTheTeams.Of([Alpha]));
 
             await subject.PublishForPortfolio(portfolio, portfolio.StoredOn, Shown(new RecordableDeliveries([delivery])));
 
