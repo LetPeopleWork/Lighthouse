@@ -1074,12 +1074,15 @@ watches this; Lighthouse has no central monitoring of installations.
 
 | # | Decided |
 |---|---|
-| DO5 | **One new event, `LevelAdded` = 36, in slice B1**: a System Admin added a level and the server accepted it. One property, the new level's place counted from the Teams, as a closed list: `Second`, `Third`, `Fourth`, `FifthOrHigher`. Never the level's name or id. |
+| DO5 | **Levels being added and removed are counted, both in slice B1.** New event `LevelAdded` = 36; the existing `LevelRemoved` = 35, which carries nothing today, gains the same property: **the level's place as a plain number**, counted from the Teams (Teams are 1, so it is 2 or more). Sent when a System Admin did it and the server accepted it. Never the level's name or id. |
 
 - The place, not the id: ids are given in the order levels are added, so they do not say where a level is. Teams are always first and cannot be added.
-- A level inserted between two others reports the place it lands on: one put between Teams and Portfolios is `Second`.
-- It also counts adding the second level back, which `docs/settings/usagedata.md` says today is never reported. B1 lists the event there
-  and corrects that row and the counts.
+- A level inserted between two others reports the place it lands on: one put between Teams and Portfolios is 2.
+- A removed level reports the place it had. Until C5 only level 2 can be removed, so until then that is always 2.
+- **A plain number is the maintainer's exception** to "a property is a closed list, never a count". The server accepts only a whole number
+  from 2 up, and B1 has to teach the event shapes, which know only fixed words, to allow it.
+- It also counts adding the second level back, which `docs/settings/usagedata.md` says today is never reported. B1 lists the event there,
+  corrects the `LevelRemoved` row and the counts.
 - **What it cannot tell:** whether anyone creates units on the level, or comes back to them.
 - **The addresses sent stay** `/teams/:id/...` and `/portfolios/:id/...`, also after A5 changes the app's own addresses, so counts stay
   comparable. `PortfolioCreated` and the other Portfolio events then mean any unit above the Teams; A5 and B2 correct their wording in the docs.
