@@ -23,7 +23,7 @@ $JiraRegex   = '^Lighthouse\.Backend/(Lighthouse\.Backend|Lighthouse\.Backend\.T
 $AdoRegex    = '^Lighthouse\.Backend/(Lighthouse\.Backend|Lighthouse\.Backend\.Tests)/Modules/TrackerIntegration/Adapters/Connectors/AzureDevOps/'
 $LinearRegex = '^Lighthouse\.Backend/(Lighthouse\.Backend|Lighthouse\.Backend\.Tests)/Modules/TrackerIntegration/Adapters/Connectors/Linear/'
 $ServiceNowRegex = '^Lighthouse\.Backend/(Lighthouse\.Backend|Lighthouse\.Backend\.Tests)/Modules/TrackerIntegration/Adapters/Connectors/ServiceNow/'
-$GithubRegex = '^Lighthouse\.Backend/(Lighthouse\.Backend|Lighthouse\.Backend\.Tests)/Services/(Implementation|Interfaces)/[^/]*([Gg]it[Hh]ubService|LighthouseReleaseService)[^/]*\.cs$'
+$GithubRegex = '^Lighthouse\.Backend/(Lighthouse\.Backend|Lighthouse\.Backend\.Tests)/(Services/(Implementation|Interfaces)|Platform/Releases)/[^/]*([Gg]it[Hh]ubService|LighthouseReleaseService)[^/]*\.cs$'
 $SharedRegex = '^Lighthouse\.Backend/(Lighthouse\.Backend|Lighthouse\.Backend\.Tests)/Modules/TrackerIntegration/Adapters/Connectors/(Auth|OAuth)/|^Lighthouse\.Backend/Lighthouse\.Backend/Modules/TrackerIntegration/(Application|Domain)/|^Lighthouse\.Backend/Lighthouse\.Backend/Modules/TrackerIntegration/Adapters/OAuth/|^Lighthouse\.Backend/Lighthouse\.Backend/Models/(WorkTrackingSystemConnection|OAuth/)|^Lighthouse\.Backend/Lighthouse\.Backend/Program\.cs$|^Lighthouse\.Backend/Lighthouse\.sln$|^Lighthouse\.Backend/(Lighthouse\.Backend|Lighthouse\.Backend\.Tests)/[^/]*\.csproj$'
 
 function Test-AnyMatch {
@@ -48,11 +48,11 @@ if (-not $diffLines) { $diffLines = @() }
 $parts = @('Category!=Integration|(Category!=JiraIntegration&Category!=AdoIntegration&Category!=LinearIntegration&Category!=ServiceNowIntegration&Category!=GithubIntegration)')
 # The negative term is what keeps the [Explicit] probes from running: they sit in hosted classes,
 # and NUnit may run an explicit test that a filter selects directly.
-$guardedIntegration = '(Category=Integration&Category!=UsageDataCanary)'
+$guardedIntegration = '(Category=Integration&Category!=UsageDataCanary&Category!=GithubIntegration)'
 if ($UnitOnly) {
     # nothing to add
 } elseif ($Full) {
-    $parts += $guardedIntegration
+    $parts += $guardedIntegration, 'Category=GithubIntegration'
 } else {
     if (Test-AnyMatch $diffLines $SharedRegex) {
         $parts += $guardedIntegration
@@ -61,8 +61,8 @@ if ($UnitOnly) {
         if (Test-AnyMatch $diffLines $AdoRegex)    { $parts += 'Category=AdoIntegration' }
         if (Test-AnyMatch $diffLines $LinearRegex) { $parts += 'Category=LinearIntegration' }
         if (Test-AnyMatch $diffLines $ServiceNowRegex) { $parts += 'Category=ServiceNowIntegration' }
-        if (Test-AnyMatch $diffLines $GithubRegex) { $parts += 'Category=GithubIntegration' }
     }
+    if (Test-AnyMatch $diffLines $GithubRegex) { $parts += 'Category=GithubIntegration' }
 }
 
 $filter = $parts -join '|'

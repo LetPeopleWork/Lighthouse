@@ -123,14 +123,16 @@ jobs:
           # without the second clause a force-full run would pull it into every ordinary push that
           # touches a shared path — spending the vendor quota and handing its secrets to a job that
           # has no business holding them.
-          parts+=("(Category=Integration&Category!=UsageDataCanary)")
+          # The GitHub tests stay out too: they cover Lighthouse's own release lookup, which uses nothing
+          # on that whitelist, and each run spends a small hourly GitHub quota.
+          parts+=("(Category=Integration&Category!=UsageDataCanary&Category!=GithubIntegration)")
         else
           [ "${{ inputs.jira_connector }}"   == "true" ] && parts+=("Category=JiraIntegration")
           [ "${{ inputs.ado_connector }}"    == "true" ] && parts+=("Category=AdoIntegration")
           [ "${{ inputs.linear_connector }}" == "true" ] && parts+=("Category=LinearIntegration")
           [ "${{ inputs.servicenow_connector }}" == "true" ] && parts+=("Category=ServiceNowIntegration")
-          [ "${{ inputs.github_connector }}" == "true" ] && parts+=("Category=GithubIntegration")
         fi
+        [ "${{ inputs.github_connector }}" == "true" ] && parts+=("Category=GithubIntegration")
 
         filter=$(IFS='|'; echo "${parts[*]}")
         echo "force_full=$force_full"

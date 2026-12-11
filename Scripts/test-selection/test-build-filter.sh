@@ -13,21 +13,22 @@ build_filter() {
   #   JIRA_CONNECTOR, ADO_CONNECTOR, LINEAR_CONNECTOR, SERVICENOW_CONNECTOR, GITHUB_CONNECTOR, CONNECTOR_SHARED
   # Note: this project pushes directly to main; there is no PR-vs-push split.
   # Every trigger respects the per-connector inputs. Only CONNECTOR_SHARED=true
-  # forces a full run (because shared paths can affect every connector).
+  # forces a full run (because shared paths can affect every connector), and
+  # even then the GitHub tests run only when GITHUB_CONNECTOR=true.
   local parts=("Category!=Integration|(Category!=JiraIntegration&Category!=AdoIntegration&Category!=LinearIntegration&Category!=ServiceNowIntegration&Category!=GithubIntegration)")
   local force_full="false"
   if [ "${CONNECTOR_SHARED:-false}" == "true" ]; then
     force_full="true"
   fi
   if [ "$force_full" == "true" ]; then
-    parts+=("(Category=Integration&Category!=UsageDataCanary)")
+    parts+=("(Category=Integration&Category!=UsageDataCanary&Category!=GithubIntegration)")
   else
     [ "${JIRA_CONNECTOR:-false}"   == "true" ] && parts+=("Category=JiraIntegration")
     [ "${ADO_CONNECTOR:-false}"    == "true" ] && parts+=("Category=AdoIntegration")
     [ "${LINEAR_CONNECTOR:-false}" == "true" ] && parts+=("Category=LinearIntegration")
     [ "${SERVICENOW_CONNECTOR:-false}" == "true" ] && parts+=("Category=ServiceNowIntegration")
-    [ "${GITHUB_CONNECTOR:-false}" == "true" ] && parts+=("Category=GithubIntegration")
   fi
+  [ "${GITHUB_CONNECTOR:-false}" == "true" ] && parts+=("Category=GithubIntegration")
   ( IFS='|'; echo "${parts[*]}" )
 }
 
@@ -52,7 +53,7 @@ run_case() {
 }
 
 always_on='Category!=Integration|(Category!=JiraIntegration&Category!=AdoIntegration&Category!=LinearIntegration&Category!=ServiceNowIntegration&Category!=GithubIntegration)'
-guarded_integration='(Category=Integration&Category!=UsageDataCanary)'
+guarded_integration='(Category=Integration&Category!=UsageDataCanary&Category!=GithubIntegration)'
 
 # Scenario 1: nothing relevant changed -> the always-on clause alone (no live suite runs)
 JIRA_CONNECTOR=false ADO_CONNECTOR=false LINEAR_CONNECTOR=false SERVICENOW_CONNECTOR=false GITHUB_CONNECTOR=false CONNECTOR_SHARED=false
@@ -74,13 +75,13 @@ run_case "Linear only" "$always_on|Category=LinearIntegration"
 JIRA_CONNECTOR=true  ADO_CONNECTOR=true  LINEAR_CONNECTOR=false SERVICENOW_CONNECTOR=false GITHUB_CONNECTOR=false CONNECTOR_SHARED=false
 run_case "Jira + ADO" "$always_on|Category=JiraIntegration|Category=AdoIntegration"
 
-# Scenario 6: shared base touched -> forced full
+# Scenario 6: shared base touched -> forced full, without the GitHub tests
 JIRA_CONNECTOR=false ADO_CONNECTOR=false LINEAR_CONNECTOR=false SERVICENOW_CONNECTOR=false GITHUB_CONNECTOR=false CONNECTOR_SHARED=true
 run_case "shared -> forced full" "$always_on|$guarded_integration"
 
-# Scenario 7: shared touched + per-connector inputs ignored when shared is true
+# Scenario 7: shared touched + per-connector inputs ignored when shared is true, except GitHub's
 JIRA_CONNECTOR=true  ADO_CONNECTOR=true  LINEAR_CONNECTOR=true  SERVICENOW_CONNECTOR=true  GITHUB_CONNECTOR=true  CONNECTOR_SHARED=true
-run_case "shared overrides per-connector" "$always_on|$guarded_integration"
+run_case "shared overrides per-connector" "$always_on|$guarded_integration|Category=GithubIntegration"
 
 # Scenario 8: all connectors touched, no shared -> all five sub-categories
 JIRA_CONNECTOR=true  ADO_CONNECTOR=true  LINEAR_CONNECTOR=true  SERVICENOW_CONNECTOR=true GITHUB_CONNECTOR=true  CONNECTOR_SHARED=false

@@ -48,13 +48,13 @@ build_filter() {
   local parts=("Category!=Integration|(Category!=JiraIntegration&Category!=AdoIntegration&Category!=LinearIntegration&Category!=ServiceNowIntegration&Category!=GithubIntegration)")
   # The negative term is what keeps the [Explicit] probes from running: they sit in hosted classes,
   # and NUnit may run an explicit test that a filter selects directly.
-  local guarded_integration="(Category=Integration&Category!=UsageDataCanary)"
+  local guarded_integration="(Category=Integration&Category!=UsageDataCanary&Category!=GithubIntegration)"
   case "$mode" in
     unit-only)
       ( IFS='|'; echo "${parts[*]}" )
       return ;;
     full)
-      parts+=("$guarded_integration")
+      parts+=("$guarded_integration" "Category=GithubIntegration")
       ( IFS='|'; echo "${parts[*]}" )
       return ;;
   esac
@@ -69,8 +69,8 @@ build_filter() {
     [ "$(classify_ado    "$diff_list")" = "true" ] && parts+=("Category=AdoIntegration")
     [ "$(classify_linear "$diff_list")" = "true" ] && parts+=("Category=LinearIntegration")
     [ "$(classify_servicenow "$diff_list")" = "true" ] && parts+=("Category=ServiceNowIntegration")
-    [ "$(classify_github "$diff_list")" = "true" ] && parts+=("Category=GithubIntegration")
   fi
+  [ "$(classify_github "$diff_list")" = "true" ] && parts+=("Category=GithubIntegration")
   ( IFS='|'; echo "${parts[*]}" )
 }
 

@@ -18,7 +18,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string AlwaysOnClause = "Category!=Integration|(Category!=JiraIntegration&Category!=AdoIntegration&Category!=LinearIntegration&Category!=ServiceNowIntegration&Category!=GithubIntegration)";
 
-        private const string GuardedIntegrationClause = "(Category=Integration&Category!=UsageDataCanary)";
+        private const string GuardedIntegrationClause = "(Category=Integration&Category!=UsageDataCanary&Category!=GithubIntegration)";
 
         internal static readonly string[] Connectors = ["JiraIntegration", "AdoIntegration", "LinearIntegration", "ServiceNowIntegration", "GithubIntegration"];
 
@@ -28,10 +28,10 @@ namespace Lighthouse.Backend.Tests.Architecture
         [GeneratedRegex(@"\(Category=Integration[^""')]*\)", RegexOptions.CultureInvariant)]
         private static partial Regex ClauseThatAddsIntegrationTests();
 
-        [GeneratedRegex(@"(?:Test)?Category=Integration\b(?!&Category!=UsageDataCanary\))", RegexOptions.CultureInvariant)]
+        [GeneratedRegex(@"(?:Test)?Category=Integration\b(?!&Category!=UsageDataCanary&Category!=GithubIntegration\))", RegexOptions.CultureInvariant)]
         private static partial Regex BareIntegrationTerm();
 
-        [GeneratedRegex(@"parts\s*\+=\s*\(?""?(?:\$guarded_integration|\$guardedIntegration|\(Category=Integration&Category!=UsageDataCanary\))", RegexOptions.CultureInvariant)]
+        [GeneratedRegex(@"parts\s*\+=\s*\(?""?(?:\$guarded_integration|\$guardedIntegration|\(Category=Integration&Category!=UsageDataCanary&Category!=GithubIntegration\))", RegexOptions.CultureInvariant)]
         private static partial Regex AddsTheGuardedClause();
 
         [GeneratedRegex(@"parts\s*\+=\s*\(?[""']Category=(\w+)[""']", RegexOptions.CultureInvariant)]
@@ -98,7 +98,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
-        public void AForceFullRunTakesEverythingButTheCanary()
+        public void AForceFullRunTakesEverythingButTheCanaryAndTheLiveGithubTests()
         {
             var alwaysOn = AlwaysOnClauseInCi();
             var guarded = GuardedIntegrationClauseInCi();
@@ -110,6 +110,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 Assert.That(Clause.Selects(forceFull, "Integration"), Is.True, "A hosted test.");
                 Assert.That(Clause.Selects(forceFull, "JiraIntegration"), Is.True, "An offline test of a mixed class.");
                 Assert.That(Clause.Selects(forceFull, "Integration", "JiraIntegration"), Is.True, "A live test.");
+                Assert.That(Clause.Selects(forceFull, "Integration", "GithubIntegration"), Is.False, "A live GitHub test: a shared path says nothing about it.");
                 Assert.That(Clause.Selects(forceFull, "Integration", "UsageDataCanary", "JiraIntegration"), Is.False, "The canary, with its connector.");
                 Assert.That(Clause.Selects(guarded, "Integration", "UsageDataCanary"), Is.False, "The canary, by the second half.");
                 Assert.That(Clause.Selects(alwaysOn, "Integration", "UsageDataCanary"), Is.True, "Without a connector the first half keeps the canary, so the canary has to carry one.");
