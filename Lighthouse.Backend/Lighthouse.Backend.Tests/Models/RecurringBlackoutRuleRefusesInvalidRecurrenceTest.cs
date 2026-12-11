@@ -96,16 +96,17 @@ namespace Lighthouse.Backend.Tests.Models
             }
         }
 
-        [Test]
-        public async Task ChangingARuleNoStoreHoldsToAnEndBeforeItsStart_IsRefusedForTheEndAndNotAsNotFound()
+        [TestCase(1, "2026-04-01", EndText, TestName = "ChangingARule_IsRefusedBeforeTheRuleIsLookedUp_GivenAnEndBeforeItsStart")]
+        [TestCase(0, "2026-04-10", IntervalText, TestName = "ChangingARule_IsRefusedBeforeTheRuleIsLookedUp_GivenAnIntervalOfZero")]
+        public async Task ChangingARule_IsRefusedBeforeTheRuleIsLookedUp(int interval, string end, string expectedText)
         {
-            var body = new RecurringBlackoutRuleDto { Weekdays = [DayOfWeek.Monday], IntervalWeeks = 1, Start = Monday, End = EarlierDay, Description = "Invalid" };
+            var body = new RecurringBlackoutRuleDto { Weekdays = [DayOfWeek.Monday], IntervalWeeks = interval, Start = Monday, End = DateOnly.Parse(end), Description = "Invalid" };
 
             var refusal = await Assert.ThrowsAsync<ArgumentException>(async () => await service.Update(99, body));
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(refusal.Message, Is.EqualTo(EndText), "A bad end is refused before the id is looked up, so the API answers 400 and not 404.");
+                Assert.That(refusal.Message, Is.EqualTo(expectedText), "A bad body is refused before the id is looked up, so the API answers 400 and not 404.");
                 store.Verify(s => s.FindById(It.IsAny<int>()), Times.Never);
                 store.Verify(s => s.Save(), Times.Never);
                 dispatcher.Verify(d => d.PublishAsync(It.IsAny<BlackoutConfigurationChanged>(), It.IsAny<CancellationToken>()), Times.Never);

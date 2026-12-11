@@ -261,6 +261,8 @@ The checks run in another order, so a combination gives a later check's text
 ###### Obligations
 
 
+
+
 ##### Covers
 
 P3
@@ -328,15 +330,15 @@ Become copies all but one field, resets the id, or shares the weekday list
 P2
 
 ```text
-Update a rule with an end before its start for an id no store holds
+Update a rule for an id no store holds, once with an end before its start and once with an interval of zero
 ```
 
 ```text
-The update is refused for the end with the end text, the id is never looked up, nothing is saved and no change is announced
+Each update is refused with its own text (end text, interval text) before the id is looked up: the id is never looked up, nothing is saved and no change is announced
 ```
 
 ```text
-A bad update answers 400 with the end text, not 404
+A bad update answers 400 with the right text, not 404
 ```
 
 ##### Disposition
@@ -345,10 +347,10 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/RecurringBlackoutRuleRefusesInvalidRecurrenceTest\.cs
 
-ChangingARuleNoStoreHoldsToAnEndBeforeItsStart\_IsRefusedForTheEndAndNotAsNotFound
+ChangingARule\_IsRefusedBeforeTheRuleIsLookedUp
 
 ```text
-The id is looked up before the body is checked, giving not found
+The end or the interval check runs after the id lookup, giving not found
 ```
 
 ###### Obligations

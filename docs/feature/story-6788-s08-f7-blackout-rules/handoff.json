@@ -132,7 +132,9 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"L4/F141"
+"L4/F317",
+"L4/F318",
+"L4/F319"
 ],
 "still_passes_if": "F294",
 "test": "BuildingAnInvalidRule_IsRefusedWithTheTextOfTheFirstFailingCheck",
@@ -149,7 +151,7 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"L4/F141"
+"L4/F319"
 ],
 "still_passes_if": "F298",
 "test": "BuildingAValidRule_KeepsTheWeekdaysTheIntervalTheStartTheEndAndTheDescription",
@@ -186,13 +188,13 @@
 "L5/F147",
 "L5/F148"
 ],
-"still_passes_if": "F306",
-"test": "ChangingARuleNoStoreHoldsToAnEndBeforeItsStart_IsRefusedForTheEndAndNotAsNotFound",
+"still_passes_if": "F328",
+"test": "ChangingARule_IsRefusedBeforeTheRuleIsLookedUp",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/RecurringBlackoutRuleRefusesInvalidRecurrenceTest.cs"
 },
-"expected": "F304",
-"stimulus": "F303",
-"user_result": "F305"
+"expected": "F326",
+"stimulus": "F325",
+"user_result": "F327"
 },
 {
 "covers": [
@@ -235,7 +237,7 @@
 "C": 3,
 "D": 7,
 "E": 6,
-"F": 324,
+"F": 328,
 "K": 4,
 "L": 9,
 "P": 3,
@@ -2047,10 +2049,6 @@
 "F300": "The stored rule takes over weekdays, interval, start, end and description, keeps its id, and does not share the list with the replacement",
 "F301": "Updating a rule changes everything the user edited and nothing else",
 "F302": "Become copies all but one field, resets the id, or shares the weekday list",
-"F303": "Update a rule with an end before its start for an id no store holds",
-"F304": "The update is refused for the end with the end text, the id is never looked up, nothing is saved and no change is announced",
-"F305": "A bad update answers 400 with the end text, not 404",
-"F306": "The id is looked up before the body is checked, giving not found",
 "F307": "Create a recurring blackout rule with no weekday, with an interval of zero, or with an end before its start",
 "F308": "Each is refused with its own text; nothing is added or saved and no change is announced",
 "F309": "A bad new rule answers 400 with the same text as today and is not stored",
@@ -2071,6 +2069,10 @@
 "F322": "same day: accepted, values as given",
 "F323": "start before end, and the DateOnly extremes as bounds: accepted, values as given",
 "F324": "Finite: a single comparison; boundary rows decide it and a broad generator adds nothing a boundary row misses.",
+"F325": "Update a rule for an id no store holds, once with an end before its start and once with an interval of zero",
+"F326": "Each update is refused with its own text (end text, interval text) before the id is looked up: the id is never looked up, nothing is saved and no change is announced",
+"F327": "A bad update answers 400 with the right text, not 404",
+"F328": "The end or the interval check runs after the id lookup, giving not found",
 "F33": "Create builds through the constructor; Update builds the replacement first, then finds the id, then Become. Remove ValidateDateRange.",
 "F34": "ExpandToBlackoutDays builds its one-day periods through the new constructor.",
 "F36": "Start after End throws ArgumentException whose Message is exactly \"Start date must be on or before end date.\"; the same day and Start before End return a period holding the given Start, End and Description. Service Create and Update with a bad range throw that same ArgumentException, save nothing and publish nothing; Update with a bad body for an unknown id throws that ArgumentException (400), not KeyNotFoundException, and never asks the store for the id.",

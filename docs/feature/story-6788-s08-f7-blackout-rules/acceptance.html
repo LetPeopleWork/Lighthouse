@@ -383,6 +383,8 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+
+
 <h5>Covers</h5>
 
 <p>P3</p>
@@ -441,13 +443,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>Update a rule with an end before its start for an id no store holds
+<pre><code>Update a rule for an id no store holds, once with an end before its start and once with an interval of zero
 </code></pre>
 
-<pre><code>The update is refused for the end with the end text, the id is never looked up, nothing is saved and no change is announced
+<pre><code>Each update is refused with its own text (end text, interval text) before the id is looked up: the id is never looked up, nothing is saved and no change is announced
 </code></pre>
 
-<pre><code>A bad update answers 400 with the end text, not 404
+<pre><code>A bad update answers 400 with the right text, not 404
 </code></pre>
 
 <h5>Disposition</h5>
@@ -456,9 +458,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/RecurringBlackoutRuleRefusesInvalidRecurrenceTest.cs</p>
 
-<p>ChangingARuleNoStoreHoldsToAnEndBeforeItsStart_IsRefusedForTheEndAndNotAsNotFound</p>
+<p>ChangingARule_IsRefusedBeforeTheRuleIsLookedUp</p>
 
-<pre><code>The id is looked up before the body is checked, giving not found
+<pre><code>The end or the interval check runs after the id lookup, giving not found
 </code></pre>
 
 <h6>Obligations</h6>
