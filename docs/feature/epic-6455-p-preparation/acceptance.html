@@ -1050,6 +1050,253 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A Team&#x27;s record is stored with other values than its columns; the Team list and the Team overview are read
+</code></pre>
+
+<pre><code>Both show the Feature WIP, the throughput window and the forecast filter flag of the record
+</code></pre>
+
+<pre><code>The Team list and overview show the settings the Team has
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/SettingsAreReadFromTheirOwnerTest.cs</p>
+
+<p>The_Team_overview_and_the_Team_list_show_the_forecasting_inputs_the_Teams_record_holds</p>
+
+<pre><code>A list that follows the record while the overview follows the columns
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A Team&#x27;s record is stored with other values than its columns; the Team settings are read
+</code></pre>
+
+<pre><code>The settings show the record&#x27;s Feature WIP, window dates and forecast filter
+</code></pre>
+
+<pre><code>The settings screen shows what the Team forecasts with
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/SettingsAreReadFromTheirOwnerTest.cs</p>
+
+<p>The_Team_settings_show_the_forecasting_inputs_the_Teams_record_holds</p>
+
+<pre><code>Settings that read the filter from the column while the rest follows the record
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A blackout lies in the window of a Team&#x27;s record but outside the window of its columns; list and overview are read
+</code></pre>
+
+<pre><code>Both flag the overlap
+</code></pre>
+
+<pre><code>A Team&#x27;s blackout warning follows the window it forecasts with
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/SettingsAreReadFromTheirOwnerTest.cs</p>
+
+<p>The_Team_flags_a_blackout_in_the_window_of_the_Teams_record_and_not_in_the_window_of_its_columns</p>
+
+<pre><code>A flag judged on the window of the columns
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A Team&#x27;s record holds a longer window than its column; the reality check runs
+</code></pre>
+
+<pre><code>The check samples the record&#x27;s window among the standard ones
+</code></pre>
+
+<pre><code>The reality check judges the forecasts the Team really makes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/SettingsAreReadFromTheirOwnerTest.cs</p>
+
+<p>The_reality_check_samples_the_throughput_window_the_Teams_record_holds</p>
+
+<pre><code>A check that samples the standard windows and the column&#x27;s window only
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A Portfolio&#x27;s default size is stored with a percentile target its columns lack; the Portfolio list and overview are read
+</code></pre>
+
+<pre><code>Both show the target of the default size
+</code></pre>
+
+<pre><code>The Portfolio shows the target its Features are sized by
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/SettingsAreReadFromTheirOwnerTest.cs</p>
+
+<p>The_Portfolio_overview_and_the_Portfolio_list_show_the_feature_size_target_the_Portfolios_default_size_holds</p>
+
+<pre><code>A list that follows the record but an overview that follows the columns
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A Portfolio&#x27;s default size says the size of a Feature is guessed while its column says it is not; the settings are read
+</code></pre>
+
+<pre><code>The settings say guessed, with the record&#x27;s default size
+</code></pre>
+
+<pre><code>The settings screen shows whether the Portfolio guesses the size of a Feature
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/SettingsAreReadFromTheirOwnerTest.cs</p>
+
+<p>The_Portfolio_settings_show_whether_the_Portfolio_guesses_the_size_of_a_Feature_as_its_default_size_holds_it</p>
+
+<pre><code>Settings that follow the column for whether the size is guessed
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Demo data is loaded into an empty database
+</code></pre>
+
+<pre><code>Every demo Team and Portfolio has its record, equal to its columns
+</code></pre>
+
+<pre><code>Demo units behave as units set up by hand
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/SettingsAreReadFromTheirOwnerTest.cs</p>
+
+<p>Demo_data_gives_every_Team_and_every_Portfolio_the_record_that_holds_the_values_of_its_columns</p>
+
+<pre><code>Demo units stored without a record, or with a record that differs from the columns
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Every production class is checked for reads of the Team and Portfolio settings columns
+</code></pre>
+
+<pre><code>Only the three stores, the records&#x27; copy methods, the three start-up copies and the table mapping read them
+</code></pre>
+
+<pre><code>No new answer can follow a column that goes stale
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UnitColumnsKeptInTwoPlacesArchUnitTest.cs</p>
+
+<p>OnlyTheStoresTheirRecordsAndTheStartUpCopies_ReadTheSettingsColumnsAnotherModuleOwns</p>
+
+<pre><code>A new reader of a column in any class outside the list
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A Team with no service level expectation has a record that looks back 5 days while its column says 30; the refinement view is read
+</code></pre>
+
+<pre><code>The yardstick is the cycle time over the 5 days the record holds
+</code></pre>
+
+<pre><code>The refinement yardstick follows the window the Team forecasts with
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/SettingsAreReadFromTheirOwnerTest.cs</p>
+
+<p>The_refinement_yardstick_falls_back_to_the_cycle_time_over_the_throughput_window_the_Teams_record_holds</p>
+
+<pre><code>A yardstick measured over the column&#x27;s window
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

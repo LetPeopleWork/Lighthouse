@@ -494,6 +494,159 @@
 "stimulus": "F455",
 "user_result": "F408"
 }
+],
+"S3": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F276",
+"L7/F281"
+],
+"still_passes_if": "F461",
+"test": "The_Team_overview_and_the_Team_list_show_the_forecasting_inputs_the_Teams_record_holds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/SettingsAreReadFromTheirOwnerTest.cs"
+},
+"expected": "F459",
+"stimulus": "F458",
+"user_result": "F460"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F277"
+],
+"still_passes_if": "F465",
+"test": "The_Team_settings_show_the_forecasting_inputs_the_Teams_record_holds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/SettingsAreReadFromTheirOwnerTest.cs"
+},
+"expected": "F463",
+"stimulus": "F462",
+"user_result": "F464"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F278"
+],
+"still_passes_if": "F469",
+"test": "The_Team_flags_a_blackout_in_the_window_of_the_Teams_record_and_not_in_the_window_of_its_columns",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/SettingsAreReadFromTheirOwnerTest.cs"
+},
+"expected": "F467",
+"stimulus": "F466",
+"user_result": "F468"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F279"
+],
+"still_passes_if": "F473",
+"test": "The_reality_check_samples_the_throughput_window_the_Teams_record_holds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/SettingsAreReadFromTheirOwnerTest.cs"
+},
+"expected": "F471",
+"stimulus": "F470",
+"user_result": "F472"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F282"
+],
+"still_passes_if": "F477",
+"test": "The_Portfolio_overview_and_the_Portfolio_list_show_the_feature_size_target_the_Portfolios_default_size_holds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/SettingsAreReadFromTheirOwnerTest.cs"
+},
+"expected": "F475",
+"stimulus": "F474",
+"user_result": "F476"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F283"
+],
+"still_passes_if": "F481",
+"test": "The_Portfolio_settings_show_whether_the_Portfolio_guesses_the_size_of_a_Feature_as_its_default_size_holds_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/SettingsAreReadFromTheirOwnerTest.cs"
+},
+"expected": "F479",
+"stimulus": "F478",
+"user_result": "F480"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F485",
+"test": "Demo_data_gives_every_Team_and_every_Portfolio_the_record_that_holds_the_values_of_its_columns",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/SettingsAreReadFromTheirOwnerTest.cs"
+},
+"expected": "F483",
+"stimulus": "F482",
+"user_result": "F484"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F489",
+"test": "OnlyTheStoresTheirRecordsAndTheStartUpCopies_ReadTheSettingsColumnsAnotherModuleOwns",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UnitColumnsKeptInTwoPlacesArchUnitTest.cs"
+},
+"expected": "F487",
+"stimulus": "F486",
+"user_result": "F488"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F280"
+],
+"still_passes_if": "F493",
+"test": "The_refinement_yardstick_falls_back_to_the_cycle_time_over_the_throughput_window_the_Teams_record_holds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/SettingsAreReadFromTheirOwnerTest.cs"
+},
+"expected": "F491",
+"stimulus": "F490",
+"user_result": "F492"
+}
 ]
 },
 "counters": {
@@ -501,7 +654,7 @@
 "C": 1,
 "D": 3,
 "E": 7,
-"F": 457,
+"F": 493,
 "K": 3,
 "L": 8,
 "N": 3,
@@ -7142,10 +7295,46 @@
 "F455": "A Team with a history of no days, or of days without a finished item, is asked when twenty items are done",
 "F456": "There is not enough data and no date, as today",
 "F457": "A history of no days is read as one of only empty days",
+"F458": "A Team's record is stored with other values than its columns; the Team list and the Team overview are read",
+"F459": "Both show the Feature WIP, the throughput window and the forecast filter flag of the record",
 "F46": "Every slice",
+"F460": "The Team list and overview show the settings the Team has",
+"F461": "A list that follows the record while the overview follows the columns",
+"F462": "A Team's record is stored with other values than its columns; the Team settings are read",
+"F463": "The settings show the record's Feature WIP, window dates and forecast filter",
+"F464": "The settings screen shows what the Team forecasts with",
+"F465": "Settings that read the filter from the column while the rest follows the record",
+"F466": "A blackout lies in the window of a Team's record but outside the window of its columns; list and overview are read",
+"F467": "Both flag the overlap",
+"F468": "A Team's blackout warning follows the window it forecasts with",
+"F469": "A flag judged on the window of the columns",
 "F47": "Not applicable: no step must eventually happen; background work and its retries do not change",
+"F470": "A Team's record holds a longer window than its column; the reality check runs",
+"F471": "The check samples the record's window among the standard ones",
+"F472": "The reality check judges the forecasts the Team really makes",
+"F473": "A check that samples the standard windows and the column's window only",
+"F474": "A Portfolio's default size is stored with a percentile target its columns lack; the Portfolio list and overview are read",
+"F475": "Both show the target of the default size",
+"F476": "The Portfolio shows the target its Features are sized by",
+"F477": "A list that follows the record but an overview that follows the columns",
+"F478": "A Portfolio's default size says the size of a Feature is guessed while its column says it is not; the settings are read",
+"F479": "The settings say guessed, with the record's default size",
 "F48": "The assumption that nobody goes back a release is wrong: the previous release runs on the upgraded database",
+"F480": "The settings screen shows whether the Portfolio guesses the size of a Feature",
+"F481": "Settings that follow the column for whether the size is guessed",
+"F482": "Demo data is loaded into an empty database",
+"F483": "Every demo Team and Portfolio has its record, equal to its columns",
+"F484": "Demo units behave as units set up by hand",
+"F485": "Demo units stored without a record, or with a record that differs from the columns",
+"F486": "Every production class is checked for reads of the Team and Portfolio settings columns",
+"F487": "Only the three stores, the records' copy methods, the three start-up copies and the table mapping read them",
+"F488": "No new answer can follow a column that goes stale",
+"F489": "A new reader of a column in any class outside the list",
 "F49": "It starts and saves, because only columns that may stay empty or have a default were added",
+"F490": "A Team with no service level expectation has a record that looks back 5 days while its column says 30; the refinement view is read",
+"F491": "The yardstick is the cycle time over the 5 days the record holds",
+"F492": "The refinement yardstick follows the window the Team forecasts with",
+"F493": "A yardstick measured over the column's window",
 "F5": "Forecasts, throughput charts, predictability and process behavior charts show the same numbers as before for the same data, and no forecast is computed again because of the upgrade",
 "F50": "Rows it writes carry no level number, or 0; settings it saves are taken over at the next start, as today",
 "F51": "A failed insert, or a setting lost after coming back",

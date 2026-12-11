@@ -1020,6 +1020,289 @@ A history of no days is read as one of only empty days
 
 
 
+### S3
+
+##### Covers
+
+P4
+
+```text
+A Team's record is stored with other values than its columns; the Team list and the Team overview are read
+```
+
+```text
+Both show the Feature WIP, the throughput window and the forecast filter flag of the record
+```
+
+```text
+The Team list and overview show the settings the Team has
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/SettingsAreReadFromTheirOwnerTest\.cs
+
+The\_Team\_overview\_and\_the\_Team\_list\_show\_the\_forecasting\_inputs\_the\_Teams\_record\_holds
+
+```text
+A list that follows the record while the overview follows the columns
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P4
+
+```text
+A Team's record is stored with other values than its columns; the Team settings are read
+```
+
+```text
+The settings show the record's Feature WIP, window dates and forecast filter
+```
+
+```text
+The settings screen shows what the Team forecasts with
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/SettingsAreReadFromTheirOwnerTest\.cs
+
+The\_Team\_settings\_show\_the\_forecasting\_inputs\_the\_Teams\_record\_holds
+
+```text
+Settings that read the filter from the column while the rest follows the record
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A blackout lies in the window of a Team's record but outside the window of its columns; list and overview are read
+```
+
+```text
+Both flag the overlap
+```
+
+```text
+A Team's blackout warning follows the window it forecasts with
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/SettingsAreReadFromTheirOwnerTest\.cs
+
+The\_Team\_flags\_a\_blackout\_in\_the\_window\_of\_the\_Teams\_record\_and\_not\_in\_the\_window\_of\_its\_columns
+
+```text
+A flag judged on the window of the columns
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A Team's record holds a longer window than its column; the reality check runs
+```
+
+```text
+The check samples the record's window among the standard ones
+```
+
+```text
+The reality check judges the forecasts the Team really makes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/SettingsAreReadFromTheirOwnerTest\.cs
+
+The\_reality\_check\_samples\_the\_throughput\_window\_the\_Teams\_record\_holds
+
+```text
+A check that samples the standard windows and the column's window only
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A Portfolio's default size is stored with a percentile target its columns lack; the Portfolio list and overview are read
+```
+
+```text
+Both show the target of the default size
+```
+
+```text
+The Portfolio shows the target its Features are sized by
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/SettingsAreReadFromTheirOwnerTest\.cs
+
+The\_Portfolio\_overview\_and\_the\_Portfolio\_list\_show\_the\_feature\_size\_target\_the\_Portfolios\_default\_size\_holds
+
+```text
+A list that follows the record but an overview that follows the columns
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A Portfolio's default size says the size of a Feature is guessed while its column says it is not; the settings are read
+```
+
+```text
+The settings say guessed, with the record's default size
+```
+
+```text
+The settings screen shows whether the Portfolio guesses the size of a Feature
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/SettingsAreReadFromTheirOwnerTest\.cs
+
+The\_Portfolio\_settings\_show\_whether\_the\_Portfolio\_guesses\_the\_size\_of\_a\_Feature\_as\_its\_default\_size\_holds\_it
+
+```text
+Settings that follow the column for whether the size is guessed
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Demo data is loaded into an empty database
+```
+
+```text
+Every demo Team and Portfolio has its record, equal to its columns
+```
+
+```text
+Demo units behave as units set up by hand
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/SettingsAreReadFromTheirOwnerTest\.cs
+
+Demo\_data\_gives\_every\_Team\_and\_every\_Portfolio\_the\_record\_that\_holds\_the\_values\_of\_its\_columns
+
+```text
+Demo units stored without a record, or with a record that differs from the columns
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Every production class is checked for reads of the Team and Portfolio settings columns
+```
+
+```text
+Only the three stores, the records' copy methods, the three start-up copies and the table mapping read them
+```
+
+```text
+No new answer can follow a column that goes stale
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/UnitColumnsKeptInTwoPlacesArchUnitTest\.cs
+
+OnlyTheStoresTheirRecordsAndTheStartUpCopies\_ReadTheSettingsColumnsAnotherModuleOwns
+
+```text
+A new reader of a column in any class outside the list
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A Team with no service level expectation has a record that looks back 5 days while its column says 30; the refinement view is read
+```
+
+```text
+The yardstick is the cycle time over the 5 days the record holds
+```
+
+```text
+The refinement yardstick follows the window the Team forecasts with
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/SettingsAreReadFromTheirOwnerTest\.cs
+
+The\_refinement\_yardstick\_falls\_back\_to\_the\_cycle\_time\_over\_the\_throughput\_window\_the\_Teams\_record\_holds
+
+```text
+A yardstick measured over the column's window
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
