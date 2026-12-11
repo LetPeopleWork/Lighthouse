@@ -7,5 +7,5 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain
         int? PercentileHistoryInDays,
         int DefaultWorkItemPercentile,
         IReadOnlyList<string> OverrideRealChildCountStates,
-        bool? InfersDefaultFeatureSize = null);
+        bool InfersDefaultFeatureSize = false);
 }

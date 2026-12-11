@@ -91,7 +91,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         /// </summary>
         public static string WithoutTheEventsAndThePublishedTypes(string frontDoor, string context)
         {
-            var published = ContextContractsMembership.Entries
+            var published = ContextContractsMembership.Entries.Concat(ContextContractsMembership.PublishedInPlace)
                 .Where(entry => entry.Type.Area == context && !entry.Type.OldNamespace.EndsWith(".Models.Events", StringComparison.Ordinal))
                 .Select(entry => Regex.Escape($"{ContextContractsMembership.ContractsOf(context)}.{entry.Type.Name}"))
                 .Order(StringComparer.Ordinal);

@@ -16,7 +16,7 @@ namespace Lighthouse.Backend.API.DTO
             ThroughputHistory = capacity.ThroughputHistoryDays;
             UseFixedDatesForThroughput = capacity.UseFixedDatesForThroughput;
 
-            var throughputSettings = capacity.ForecastWindowOn(today).Days;
+            var throughputSettings = capacity.ThroughputWindowOn(today);
             ThroughputHistoryStartDate = throughputSettings.StartDate;
             ThroughputHistoryEndDate = throughputSettings.EndDate;
 

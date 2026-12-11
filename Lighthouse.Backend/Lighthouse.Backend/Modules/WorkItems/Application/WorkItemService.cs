@@ -771,7 +771,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
         private PortfolioFeatures HeldBy(Portfolio portfolio)
             => new(portfolio, featureRepository.EveryFeatureOfPortfolio(portfolio.Id),
-                defaultSizeGuesses.TryGetValue(portfolio.Id, out var guess) && guess.InfersDefaultFeatureSize == true);
+                defaultSizeGuesses.TryGetValue(portfolio.Id, out var guess) && guess.InfersDefaultFeatureSize);
 
         private void RefreshRemainingWork(PortfolioFeatures portfolioFeatures)
         {

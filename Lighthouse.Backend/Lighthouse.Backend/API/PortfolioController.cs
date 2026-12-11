@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.API
                 var readableTeamIdSet = (readableTeamIds ?? teamIds)
                     .ToHashSet();
 
-                var sizeGuess = await defaultSizeGuessStore.For(UnitId.ForPortfolio(portfolio.Id), HttpContext?.RequestAborted ?? default);
+                var sizeGuess = await defaultSizeGuessStore.For(portfolio, HttpContext?.RequestAborted ?? default);
                 return new PortfolioDto(portfolio, features, featureOrdering, unitReader.NamesOf(teamIds), sizeGuess, readableTeamIdSet);
             });
         }
@@ -126,8 +126,7 @@ namespace Lighthouse.Backend.API
 
             await KeepOwningTeamTheCallerCannotRead(storedPortfolio.Portfolio, portfolioSetting);
 
-            var sizeGuess = portfolioSetting.ToDefaultSizeGuess(null);
-            await defaultSizeGuessStore.Stage(UnitId.ForPortfolio(portfolioId), sizeGuess, HttpContext?.RequestAborted ?? default);
+            var sizeGuess = await defaultSizeGuessStore.Stage(UnitId.ForPortfolio(portfolioId), portfolioSetting.ToDefaultSizeGuess(), portfolioSetting.ToGuessedSizeUpdate(), HttpContext?.RequestAborted ?? default);
 
             Portfolio? savedPortfolio = null;
             var outcome = await unitSettings.SavePortfolio(portfolioId, portfolio =>
@@ -229,7 +228,7 @@ namespace Lighthouse.Backend.API
                 var readableTeamIdSet = (readableTeamIds ?? relatedTeamIdArray)
                     .ToHashSet();
 
-                var sizeGuess = await defaultSizeGuessStore.For(UnitId.ForPortfolio(portfolio.Id), HttpContext?.RequestAborted ?? default);
+                var sizeGuess = await defaultSizeGuessStore.For(portfolio, HttpContext?.RequestAborted ?? default);
                 var portfolioSettingDto = portfolioOnItsConnection.ToPortfolioSettingDto(sizeGuess, leafUnitIds, unitReader.NamesOf(leafUnitIds.ToArray()), readableTeamIdSet);
                 portfolioSettingDto.BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(portfolio, portfolioOnItsConnection.Connection);
                 return portfolioSettingDto;

@@ -594,7 +594,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             unitReaderMock.Setup(x => x.FindPortfolio(132)).Returns(new Portfolio { Id = 132, StoredOn = new WorkTrackingSystemConnection() });
             var storeMock = new Mock<IDefaultSizeGuessStore>();
-            storeMock.Setup(x => x.For(It.IsAny<UnitId>(), It.IsAny<CancellationToken>())).ReturnsAsync(Lighthouse.Backend.Tests.TestDoubles.SizeGuessFromTheColumns.ColumnsOf(new Portfolio()));
+            storeMock.Setup(x => x.Stage(It.IsAny<UnitId>(), It.IsAny<DefaultSizeGuessValues>(), It.IsAny<GuessedSizeUpdate>(), It.IsAny<CancellationToken>())).ReturnsAsync((UnitId _, DefaultSizeGuessValues values, GuessedSizeUpdate _, CancellationToken _) => values);
             defaultSizeGuessStore = storeMock.Object;
             var request = new PortfolioSettingDto
             {
@@ -616,6 +616,7 @@ namespace Lighthouse.Backend.Tests.API
                     && guess.PercentileHistoryInDays == 40
                     && guess.DefaultWorkItemPercentile == 80
                     && guess.OverrideRealChildCountStates.Count == 1 && guess.OverrideRealChildCountStates[0] == "Analysis"),
+                It.IsAny<GuessedSizeUpdate>(),
                 It.IsAny<CancellationToken>()), Times.Once);
         }
 
@@ -627,7 +628,7 @@ namespace Lighthouse.Backend.Tests.API
 
             await CreateSubject().UpdatePortfolio(1, new PortfolioSettingDto());
 
-            storeMock.Verify(x => x.Stage(It.IsAny<UnitId>(), It.IsAny<DefaultSizeGuessValues>(), It.IsAny<CancellationToken>()), Times.Never);
+            storeMock.Verify(x => x.Stage(It.IsAny<UnitId>(), It.IsAny<DefaultSizeGuessValues>(), It.IsAny<GuessedSizeUpdate>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Test]

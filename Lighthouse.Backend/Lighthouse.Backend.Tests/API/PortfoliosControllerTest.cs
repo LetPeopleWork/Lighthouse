@@ -60,7 +60,7 @@ namespace Lighthouse.Backend.Tests.API
 
             fingerprintStoreMock = new Mock<IForecastInputFingerprintStore>();
             defaultSizeGuessStoreMock = new Mock<IDefaultSizeGuessStore>();
-            defaultSizeGuessStoreMock.Setup(x => x.All(It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<UnitId, DefaultSizeGuessValues>());
+            defaultSizeGuessStoreMock.Setup(x => x.All(It.IsAny<CancellationToken>())).ReturnsAsync(new Lighthouse.Backend.Tests.TestDoubles.EveryPortfolioHoldsTheDefaults());
             defaultSizeGuessStoreMock.Setup(x => x.For(It.IsAny<UnitId>(), It.IsAny<CancellationToken>())).ReturnsAsync(Lighthouse.Backend.Tests.TestDoubles.SizeGuessFromTheColumns.ColumnsOf(new Portfolio()));
             portfolioRepoMock = new Mock<IPortfolioRepository>();
             unitReaderMock = new Mock<IUnitReader>();

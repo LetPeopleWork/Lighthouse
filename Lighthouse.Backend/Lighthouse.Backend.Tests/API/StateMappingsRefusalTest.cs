@@ -489,7 +489,7 @@ namespace Lighthouse.Backend.Tests.API
             var featureRepository = new Mock<IFeatureRepository>();
             featureRepository.Setup(x => x.FeaturesOfPortfolioWithoutTheirPortfolios(It.IsAny<int>())).Returns([]);
             services.AddSingleton(featureRepository.Object);
-            services.AddSingleton(Mock.Of<IDefaultSizeGuessStore>());
+            services.AddSingleton((IDefaultSizeGuessStore)new Lighthouse.Backend.Tests.TestDoubles.SizeGuessFromTheColumns(_ => null));
             services.AddSingleton(Mock.Of<IWorkTrackingConnectorFactory>());
             services.AddSingleton(Mock.Of<IRbacAdministrationService>());
             services.AddSingleton(Mock.Of<IForecastInputFingerprintStore>());

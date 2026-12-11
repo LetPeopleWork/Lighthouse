@@ -27,6 +27,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
             return ValuesOf(DefaultSizeGuess.CopiedFrom(stored));
         }
 
+        public async Task<DefaultSizeGuessValues> For(Portfolio loaded, CancellationToken cancellationToken)
+            => ValuesOf(await context.Set<DefaultSizeGuess>().AsNoTracking().SingleOrDefaultAsync(guess => guess.PortfolioId == loaded.Id, cancellationToken)
+                ?? DefaultSizeGuess.CopiedFrom(loaded));
+
         /// <remarks>A Portfolio without a record yet is answered from its own columns, as <see cref="For"/> does, in the one read of the Portfolios.</remarks>
         public async Task<IReadOnlyDictionary<UnitId, DefaultSizeGuessValues>> All(CancellationToken cancellationToken)
         {
@@ -39,22 +43,35 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
         }
 
         public async Task Stage(UnitId portfolio, DefaultSizeGuessValues values, CancellationToken cancellationToken)
+            => await Stage(portfolio, values, new GuessedSizeUpdate.Keep(), cancellationToken);
+
+        public async Task<DefaultSizeGuessValues> Stage(UnitId portfolio, DefaultSizeGuessValues values, GuessedSizeUpdate guessed, CancellationToken cancellationToken)
         {
             if (await context.Set<DefaultSizeGuess>().FindAsync([portfolio.Number], cancellationToken) is { } held)
             {
-                held.Take(SettingsOf(values));
-                return;
+                held.Take(SettingsOf(values with { InfersDefaultFeatureSize = Guessed(guessed, held.InfersDefaultFeatureSize) }));
+                return ValuesOf(held);
             }
 
             var stored = await context.Portfolios.AsNoTracking().SingleOrDefaultAsync(candidate => candidate.Id == portfolio.Number, cancellationToken)
                 ?? throw NoPortfolio(portfolio, "staged");
 
-            context.Set<DefaultSizeGuess>().Add(DefaultSizeGuess.FromValues(portfolio.Number, SettingsOf(values with { InfersDefaultFeatureSize = values.InfersDefaultFeatureSize ?? stored.InfersDefaultFeatureSize })));
+            var created = DefaultSizeGuess.FromValues(portfolio.Number, SettingsOf(values with { InfersDefaultFeatureSize = Guessed(guessed, stored.InfersDefaultFeatureSize) }));
+            context.Set<DefaultSizeGuess>().Add(created);
+            return ValuesOf(created);
         }
+
+        private static bool Guessed(GuessedSizeUpdate guessed, bool whenKept)
+            => guessed switch
+            {
+                GuessedSizeUpdate.Set set => set.Guessed,
+                GuessedSizeUpdate.Keep => whenKept,
+                _ => throw new InvalidOperationException($"A save of the default size asked for {guessed}, which is neither keeping nor setting whether the size is guessed. Handle the new update here."),
+            };
 
         public Task StageForNewPortfolio(Portfolio portfolio, DefaultSizeGuessValues values, CancellationToken cancellationToken)
         {
-            context.Set<DefaultSizeGuess>().Add(DefaultSizeGuess.ForNewPortfolio(portfolio, SettingsOf(values with { InfersDefaultFeatureSize = values.InfersDefaultFeatureSize ?? portfolio.InfersDefaultFeatureSize })));
+            context.Set<DefaultSizeGuess>().Add(DefaultSizeGuess.ForNewPortfolio(portfolio, SettingsOf(values with { InfersDefaultFeatureSize = portfolio.InfersDefaultFeatureSize })));
             return Task.CompletedTask;
         }
 

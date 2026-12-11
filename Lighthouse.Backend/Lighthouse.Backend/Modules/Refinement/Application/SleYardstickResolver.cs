@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
 
         private Yardstick CycleTimeFallbackFor(Team team)
         {
-            var window = leafCapacityStore.ForTeam(UnitId.ForTeam(team.Id)).ForecastWindowOn(clock.Today).Days;
+            var window = leafCapacityStore.ForTeam(UnitId.ForTeam(team.Id)).ThroughputWindowOn(clock.Today);
             var fallback = teamMetricsService
                 .GetCycleTimePercentilesForTeam(team, window.StartDate, window.EndDate)
                 .FirstOrDefault(percentile => percentile.Percentile == FallbackPercentile);

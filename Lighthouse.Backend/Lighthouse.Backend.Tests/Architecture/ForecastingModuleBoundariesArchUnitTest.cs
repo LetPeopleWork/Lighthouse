@@ -109,7 +109,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         // The list only shrinks.
         private static readonly string[] OtherOutsideTypesReachingTheApplication =
         [
-            "Lighthouse.Backend.Platform.DemoData.DemoDataService",
             "Lighthouse.Backend.Platform.UpdateQueue.UpdateQueueService",
             "Lighthouse.Backend.Platform.UpdateQueue.UpdateQueueService+HeldUpdate",
             "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.PortfolioUpdater",
@@ -210,7 +209,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             var verdict = ForecastingsApplicationRuleOverTheOutsideFixture("UnpublishedContractReader");
 
             ThenTheRuleFailsNamingOnlyTheNewcomer(
-                verdict, typeof(AReaderOfAnUnpublishedForecastingContract).FullName!, "Lighthouse.Backend.Modules.Forecasting.Contracts.ILeafCapacityStore");
+                verdict, typeof(AReaderOfAnUnpublishedForecastingContract).FullName!, "Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore");
         }
 
         [Test]
@@ -869,7 +868,7 @@ namespace Lighthouse.Backend.ForecastingModuleBoundariesFixtures.ApplicationNewc
 
 namespace Lighthouse.Backend.ForecastingModuleBoundariesFixtures.UnpublishedContractReader
 {
-    internal sealed class AReaderOfAnUnpublishedForecastingContract(global::Lighthouse.Backend.Modules.Forecasting.Contracts.ILeafCapacityStore store)
+    internal sealed class AReaderOfAnUnpublishedForecastingContract(global::Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore store)
     {
         public object Store { get; } = store;
     }

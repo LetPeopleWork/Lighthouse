@@ -69,7 +69,7 @@ namespace Lighthouse.Backend.API
 
                 var capacity = await leafCapacityStore.ForTeam(UnitId.ForTeam(team.Id), HttpContext?.RequestAborted ?? default);
                 var teamDto = team.CreateTeamDto(allPortfolios, featureListReader.FeaturesOfPortfolios([.. allPortfolios.Select(p => p.Id)]), capacity, clock.Today, readablePortfolioIdSet);
-                var throughputSettings = capacity.ForecastWindowOn(clock.Today).Days;
+                var throughputSettings = capacity.ThroughputWindowOn(clock.Today);
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(throughputSettings.StartDate, throughputSettings.EndDate);
                 teamDto.HasThroughputBlackoutOverlap = blackoutPeriods.HasOverlapWithDateRange(throughputSettings.StartDate, throughputSettings.EndDate);
                 teamDto.HasForecastFilter = forecastFilterRuleService.GetEffectiveRuleSet(capacity.ForecastFilterRuleSetJson) != null;
@@ -124,9 +124,9 @@ namespace Lighthouse.Backend.API
 
             var canUsePremiumFeatures = licenseService.CanUsePremiumFeatures();
             var storedTeam = unitReader.TeamOnItsConnection(connectionReader, teamId);
-            int? storedThroughputHistoryDays = storedTeam is null ? null : (await leafCapacityStore.ForTeam(UnitId.ForTeam(teamId), HttpContext?.RequestAborted ?? default)).ThroughputHistoryDays;
+            var stored = storedTeam is null ? null : new StoredTeam(storedTeam, (await leafCapacityStore.ForTeam(UnitId.ForTeam(teamId), HttpContext?.RequestAborted ?? default)).ThroughputHistoryDays);
             if (TeamSettingsChecks.RefusalOf(this, ownerSettingRefusals, forecastFilterRuleService, blockedItemService,
-                    new TeamToCheck(storedTeam, storedTeam, storedTeam?.Connection, canUsePremiumFeatures, storedThroughputHistoryDays), teamSetting, out var built) is { } refusal)
+                    new TeamToCheck(stored, storedTeam, storedTeam?.Connection, canUsePremiumFeatures), teamSetting, out var built) is { } refusal)
             {
                 return refusal;
             }

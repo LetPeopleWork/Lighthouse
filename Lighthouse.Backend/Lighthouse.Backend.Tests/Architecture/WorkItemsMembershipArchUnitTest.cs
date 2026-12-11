@@ -38,7 +38,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "RefreshLogService", "IRefreshLogService", "RefreshLogStore", "IRefreshLogStore",
             "WorkItemTransitioned", "WorkItemBlocked", "WorkItemUnblocked", "WorkItemBecameStale",
             "FeatureBlocked", "FeatureUnblocked", "TeamDataRefreshed", "PortfolioFeaturesRefreshed",
-            "DefaultSizeGuessValues", "IDefaultSizeGuessStore", "DefaultSizeGuessStore", "DefaultSizeGuessSeeder",
+            "DefaultSizeGuessValues", "GuessedSizeUpdate", "IDefaultSizeGuessStore", "DefaultSizeGuessStore", "DefaultSizeGuessSeeder",
             "DefaultSizeGuess", "DefaultSizeGuessSettings", "DefaultSizeGuessConfiguration", "ITrackedWorkItemCount", "TrackedWorkItemCount",
             "IManualFeatureOrder", "ManualFeatureOrder",
             "IFeatureWorkReader", "FeatureWorkReader",

@@ -57,7 +57,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain
             PercentileHistoryInDays = settings.PercentileHistoryInDays;
             DefaultWorkItemPercentile = settings.DefaultWorkItemPercentile;
             OverrideRealChildCountStates = [.. settings.OverrideRealChildCountStates];
-            InfersDefaultFeatureSize = settings.InfersDefaultFeatureSize ?? InfersDefaultFeatureSize;
+            InfersDefaultFeatureSize = settings.InfersDefaultFeatureSize;
         }
 
         public DefaultSizeGuessSettings Settings()

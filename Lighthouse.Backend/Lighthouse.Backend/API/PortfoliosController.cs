@@ -69,7 +69,7 @@ namespace Lighthouse.Backend.API
 
             foreach (var portfolio in allPortfolios.Where(portfolio => readablePortfolioIdSet.Contains(portfolio.Id)))
             {
-                var portfolioDto = new PortfolioDto(portfolio, featuresByPortfolio[portfolio.Id], featureOrdering, unitNames, sizeGuesses.TryGetValue(UnitId.ForPortfolio(portfolio.Id), out var sizeGuess) ? sizeGuess : await defaultSizeGuessStore.For(UnitId.ForPortfolio(portfolio.Id), HttpContext?.RequestAborted ?? default), effectiveReadableTeamIds);
+                var portfolioDto = new PortfolioDto(portfolio, featuresByPortfolio[portfolio.Id], featureOrdering, unitNames, sizeGuesses[UnitId.ForPortfolio(portfolio.Id)], effectiveReadableTeamIds);
                 portfolioDtos.Add(portfolioDto);
             }
 
@@ -122,7 +122,7 @@ namespace Lighthouse.Backend.API
             }
 
             newPortfolioOnItsConnection.SyncWithPortfolioSettings(portfolioSetting, unitReader, built!);
-            var sizeGuess = portfolioSetting.ToDefaultSizeGuess(startsGuessingTheSize);
+            var sizeGuess = portfolioSetting.ToDefaultSizeGuess() with { InfersDefaultFeatureSize = portfolioSetting.InfersDefaultFeatureSize ?? startsGuessingTheSize };
             await defaultSizeGuessStore.StageForNewPortfolio(newPortfolio, sizeGuess, cancellationToken);
 
             var outcome = await unitLifecycle.CreatePortfolio(newPortfolio, cancellationToken);

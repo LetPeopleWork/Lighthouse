@@ -75,7 +75,7 @@ namespace Lighthouse.Backend.API
                     ? held
                     : await leafCapacityStore.ForTeam(UnitId.ForTeam(team.Id), HttpContext?.RequestAborted ?? default);
                 var teamDto = team.CreateTeamDto(allPortfolios, featuresByPortfolio, capacity, clock.Today, readablePortfolioIdsSet);
-                var throughputSettings = capacity.ForecastWindowOn(clock.Today).Days;
+                var throughputSettings = capacity.ThroughputWindowOn(clock.Today);
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(throughputSettings.StartDate, throughputSettings.EndDate);
                 teamDto.HasThroughputBlackoutOverlap = blackoutPeriods.HasOverlapWithDateRange(throughputSettings.StartDate, throughputSettings.EndDate);
                 teamDto.HasForecastFilter = forecastFilterRuleService.GetEffectiveRuleSet(capacity.ForecastFilterRuleSetJson) != null;

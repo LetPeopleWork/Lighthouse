@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.API.Helpers
             out TeamSettingsBuilt? built)
         {
             built = null;
-            var stored = teamToCheck.Stored?.Team;
+            var stored = teamToCheck.Stored?.OnItsConnection.Team;
 
             var stateMappings = StateMappings.Taking(teamSetting.StateMappingsAsSent(), teamSetting.CategoryListsAsSent(), teamSetting.WaitStates ?? [], stored);
 
@@ -36,9 +36,9 @@ namespace Lighthouse.Backend.API.Helpers
 
             // An edit of a Team that is not stored has no Team to check; the caller answers not found.
             var throughputHistoryValid = teamToCheck.Unit == null
-                || (teamToCheck.StoredThroughputHistoryDays is not { } storedDays
+                || (teamToCheck.Stored is not { } storedTeam
                     ? ThroughputHistoryValidator.IsValid(teamSetting)
-                    : ThroughputHistoryValidator.IsValid(teamSetting, storedDays));
+                    : ThroughputHistoryValidator.IsValid(teamSetting, storedTeam.ThroughputHistoryDays));
             if (!throughputHistoryValid)
             {
                 return controller.BadRequest(ThroughputHistoryValidator.ErrorMessage);

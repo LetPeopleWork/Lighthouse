@@ -11,11 +11,13 @@ namespace Lighthouse.Backend.API.Helpers
         public static PortfolioSettingDto ToPortfolioSettingDto(this PortfolioOnItsConnection portfolio, DefaultSizeGuessValues sizeGuess, IEnumerable<int> leafUnitIds, UnitNames unitNames, ISet<int>? readableTeamIds = null)
             => new(portfolio, sizeGuess, leafUnitIds, unitNames, readableTeamIds);
 
-        /// <param name="inferredWhenNotSent">Whether the size of a Feature is guessed when the settings do not say; null leaves what the Portfolio's record holds.</param>
-        public static DefaultSizeGuessValues ToDefaultSizeGuess(this PortfolioSettingDto portfolioSetting, bool? inferredWhenNotSent)
+        public static DefaultSizeGuessValues ToDefaultSizeGuess(this PortfolioSettingDto portfolioSetting)
             => new(portfolioSetting.DefaultAmountOfWorkItemsPerFeature, portfolioSetting.UsePercentileToCalculateDefaultAmountOfWorkItems,
-                portfolioSetting.PercentileHistoryInDays, portfolioSetting.DefaultWorkItemPercentile, [.. portfolioSetting.OverrideRealChildCountStates],
-                portfolioSetting.InfersDefaultFeatureSize ?? inferredWhenNotSent);
+                portfolioSetting.PercentileHistoryInDays, portfolioSetting.DefaultWorkItemPercentile, [.. portfolioSetting.OverrideRealChildCountStates]);
+
+        /// <summary>A setting that is not sent leaves whether the size is guessed as it is, so a script that does not know it cannot switch it off.</summary>
+        public static GuessedSizeUpdate ToGuessedSizeUpdate(this PortfolioSettingDto portfolioSetting)
+            => portfolioSetting.InfersDefaultFeatureSize is { } guessed ? new GuessedSizeUpdate.Set(guessed) : new GuessedSizeUpdate.Keep();
 
         /// <summary>For a sync that did not pass the settings checks: the days come from the sent settings as stored.</summary>
         public static void SyncWithPortfolioSettings(this PortfolioOnItsConnection portfolioOnItsConnection, PortfolioSettingDto portfolioSetting, IUnitReader units)

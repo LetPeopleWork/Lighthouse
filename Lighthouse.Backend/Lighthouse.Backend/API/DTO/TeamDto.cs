@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.API.DTO
             FeatureWip = capacity.FeatureWip;
             UseFixedDatesForThroughput = capacity.UseFixedDatesForThroughput;
 
-            var throughputSettings = capacity.ForecastWindowOn(today).Days;
+            var throughputSettings = capacity.ThroughputWindowOn(today);
             ThroughputStartDate = throughputSettings.StartDate;
             ThroughputEndDate = throughputSettings.EndDate;
 
