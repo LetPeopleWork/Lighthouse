@@ -115,8 +115,8 @@ UpgradeNoteDismissal) are single-row roots. No follow-up.
 | 15 | Parent sources: known source, field exists on the connection, 1 to maximum sources | `API/Helpers/OwnerSettingRefusals.cs:22-111` | Partly in `ParentSources` already; the check against the connection's fields spans two aggregates, so it is a named policy for now. It moves with the per-connection-and-level settings | Epic 6349 |
 | 16 | Feature WIP at least 1 | `OwnerSettingRefusals.cs:126`, `Modules/Forecasting/Domain/FeatureWip.cs:15-18` | VO `FeatureWip` | — |
 | | Rows 17-20 are under Tracker integration | | | |
-| 21 | Blackout period starts on or before its end | `Modules/OrganisationSetup/Application/BlackoutPeriodService.cs:96` | Entity (or date-range VO) | #6788 |
-| 22 | Recurring rule: at least one weekday, interval at least 1 week, end on or after start | `Modules/OrganisationSetup/Application/RecurringBlackoutRuleService.cs:73, 78, 83` | Entity, with `WeeklyRecurrence` | #6788 |
+| 21 | Blackout period starts on or before its end | `Models/BlackoutPeriod.cs`, when it is built | Entity. A stored row that breaks the rule still loads | #6788, done |
+| 22 | Recurring rule: at least one weekday, interval at least 1 week, end on or after start | `Models/RecurringBlackoutRule.cs`, when it is built | Entity. A stored row that breaks the rule still loads | #6788, done |
 
 The controller and `API/Helpers` checks for rows 8-14 go when their value objects land.
 
