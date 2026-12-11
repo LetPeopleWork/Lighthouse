@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Tests.API
         [TestCase(-1, 366, StalenessText)]
         public void RefuseThresholdsOutsideZeroTo365Days_WithTheWordsOfTheFirstBadField_WhenTheyAreBuilt(int timeInState, int blocked, string expectedWords)
         {
-            Thresholds.ModelType("StalenessThresholds");
+            Thresholds.RequireFactory("Taking");
             var refusal = Assert.Catch(() => Thresholds.Taking(timeInState, blocked));
 
             var answer = Thresholds.FilterAnswerTo(refusal);
@@ -84,9 +84,16 @@ namespace Lighthouse.Backend.Tests.API
         public void OfferNoWayToBuildThresholds_ExceptByTakingOrByReadingARow()
         {
             var type = Thresholds.ModelType("StalenessThresholds");
+            var ways = type.GetConstructors().Select(c => $"public constructor {c}")
+                .Concat(type.GetProperties().Where(p => p.SetMethod is { IsPublic: true }).Select(p => $"public setter or init of {p.Name}"))
+                .Concat(type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
+                    .Where(m => m.ReturnType == type && m.Name is not ("Taking" or "Stored")).Select(m => $"public static method {m.Name}"))
+                .Concat(type.GetProperties(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
+                    .Where(p => p.PropertyType == type).Select(p => $"public static property {p.Name}"))
+                .ToList();
 
-            Assert.That(type.GetConstructors(), Is.Empty,
-                "WHAT: StalenessThresholds can be built with new. WHY: any outside caller could then skip the 0 to 365 rule. HOW: make the constructor private; only Taking and Stored build one.");
+            Assert.That(ways, Is.Empty,
+                $"WHAT: StalenessThresholds can be built or changed through: {string.Join("; ", ways)}. WHY: any outside caller could then skip the 0 to 365 rule. HOW: only Taking and Stored build one, and it is immutable.");
         }
 
         [Test]
@@ -209,10 +216,13 @@ namespace Lighthouse.Backend.Tests.API
                 return new ExceptionContext(actionContext, []) { Exception = exception };
             }
 
+            public static MethodInfo RequireFactory(string factory)
+                => ModelType("StalenessThresholds").GetMethod(factory, BindingFlags.Public | BindingFlags.Static, [typeof(int), typeof(int)])
+                   ?? throw new AssertionException($"WHAT: StalenessThresholds.{factory}(int, int) does not exist. WHY: it is the only way to build the value. HOW: add it.");
+
             private static object Build(string factory, int timeInState, int blocked)
             {
-                var method = ModelType("StalenessThresholds").GetMethod(factory, BindingFlags.Public | BindingFlags.Static, [typeof(int), typeof(int)])
-                             ?? throw new AssertionException($"WHAT: StalenessThresholds.{factory}(int, int) does not exist. WHY: it is the only way to build the value. HOW: add it.");
+                var method = RequireFactory(factory);
                 try
                 {
                     return method.Invoke(null, [timeInState, blocked])!;
