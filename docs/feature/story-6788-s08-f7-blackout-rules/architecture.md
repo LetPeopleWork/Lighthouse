@@ -305,7 +305,7 @@ None.
 #### Public oracle
 
 ```text
-Build a BlackoutPeriod through its public constructor (DateOnly, DateOnly, string), found by reflection so the file compiles before the craft: generated pairs, a start one day after the end, the same day, and the extremes; then call BlackoutPeriodService.Create and Update (stores mocked) with a start after the end, and Update with that body for an id no store holds.
+Build a BlackoutPeriod through its public constructor (DateOnly, DateOnly, string), found by reflection so the file compiles before the craft: boundary pairs (start one day after the end, the same day, start before end, the extremes); then call BlackoutPeriodService.Create and Update (stores mocked) with a start after the end, and Update with that body for an id no store holds.
 ```
 
 ```text
@@ -576,36 +576,24 @@ BlackoutPeriod
 
 ###### Treatment
 
-Broad
+Finite
 
-###### Generator
-
-```text
-DateOnly pairs: a case tag from {StartAfterEnd, SameDay, StartBeforeEnd} first, then dates built to satisfy it, over the whole DateOnly range; descriptions empty or short ASCII
-```
-
-200 cases per run
-
-fixed seed in the test\, printed on failure so a failing pair replays
-
-###### Must include
+###### Cases
 
 ```text
-same day; end one day before start; DateOnly.MinValue and DateOnly.MaxValue as either bound; empty description
-```
-
-single call\, no sequence
-
-```text
-seeded generator without a library: on a failure retry the same case with the gap between the dates halved until it stops failing and report the smallest failing pair
+start one day after end: refused with the exact text
 ```
 
 ```text
-Expected outcome follows from the case tag the generator chose, not from comparing the two dates with the production operator
+same day: accepted, values as given
 ```
 
 ```text
-Replace > with >= (same-day row), < or an inverted test (every row), or a changed message text
+start before end, and the DateOnly extremes as bounds: accepted, values as given
+```
+
+```text
+Finite: a single comparison; boundary rows decide it and a broad generator adds nothing a boundary row misses.
 ```
 
 ###### Evidence
@@ -965,7 +953,7 @@ None.
 #### Public oracle
 
 ```text
-Build a RecurringBlackoutRule through its public constructor (IEnumerable<DayOfWeek>, int, DateOnly, DateOnly?, string), found by reflection: generated inputs built from a case tag (valid, no weekday, interval below one, end before start, and their combinations), the same-day end, an open end and interval one; then call RecurringBlackoutRuleService.Update (store mocked) with an end before the start for an id no store holds.
+Build a RecurringBlackoutRule through its public constructor (IEnumerable<DayOfWeek>, int, DateOnly, DateOnly?, string), found by reflection: boundary rows (no weekday, interval 0 and 1, end one day before start, end equal to start, no end, and the defect combinations); then call RecurringBlackoutRuleService.Update (store mocked) with an end before the start for an id no store holds.
 ```
 
 ```text
@@ -1236,36 +1224,24 @@ RecurringBlackoutRule
 
 ###### Treatment
 
-Broad
+Finite
 
-###### Generator
-
-```text
-A defect set from the closed sum {none, NoWeekday, BadInterval, EndBeforeStart} subsets chosen first; then weekdays (1 to 7 distinct days, any order, or empty), interval (1 to 520 when valid; 0 and negative down to -520 when bad), start over the DateOnly range, end null, equal to start, or after start when valid and before start when bad
-```
-
-300 cases per run
-
-fixed seed in the test\, printed on failure so a failing input replays
-
-###### Must include
+###### Cases
 
 ```text
-empty weekdays with interval 0; interval 0 with end before start; all three defects at once; interval exactly 1; end equal to start; null end; a list the caller mutates after the call
-```
-
-single call\, no sequence
-
-```text
-seeded generator without a library: on a failure drop defects one at a time, then weekdays and the interval magnitude toward their smallest, and report the smallest failing input
+no weekday: weekday text; no weekday with interval 0: weekday text
 ```
 
 ```text
-The expected message follows from the defect subset the generator chose (first listed defect in the rule order), not from re-running the production checks
+interval 0 and interval below 0: interval text; interval 0 with end before start: interval text
 ```
 
 ```text
-Swap two checks; change >= to > on the interval; use > for the end check; store the caller list by reference
+end one day before start: end text; end equal to start, no end, interval 1: accepted, values as given, weekday list copied
+```
+
+```text
+Finite: three single comparisons in a fixed order; boundary rows decide them.
 ```
 
 ###### Evidence

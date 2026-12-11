@@ -123,6 +123,111 @@
 "stimulus": "F287",
 "user_result": "F289"
 }
+],
+"S2": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F141"
+],
+"still_passes_if": "F294",
+"test": "BuildingAnInvalidRule_IsRefusedWithTheTextOfTheFirstFailingCheck",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/RecurringBlackoutRuleRefusesInvalidRecurrenceTest.cs"
+},
+"expected": "F292",
+"stimulus": "F291",
+"user_result": "F293"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F141"
+],
+"still_passes_if": "F298",
+"test": "BuildingAValidRule_KeepsTheWeekdaysTheIntervalTheStartTheEndAndTheDescription",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/RecurringBlackoutRuleRefusesInvalidRecurrenceTest.cs"
+},
+"expected": "F296",
+"stimulus": "F295",
+"user_result": "F297"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"still_passes_if": "F302",
+"test": "ChangingARuleToAReplacement_TakesOverEveryValueKeepsItsIdAndDoesNotShareTheWeekdayList",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/RecurringBlackoutRuleRefusesInvalidRecurrenceTest.cs"
+},
+"expected": "F300",
+"stimulus": "F299",
+"user_result": "F301"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F147",
+"L5/F148"
+],
+"still_passes_if": "F306",
+"test": "ChangingARuleNoStoreHoldsToAnEndBeforeItsStart_IsRefusedForTheEndAndNotAsNotFound",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/RecurringBlackoutRuleRefusesInvalidRecurrenceTest.cs"
+},
+"expected": "F304",
+"stimulus": "F303",
+"user_result": "F305"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F146"
+],
+"still_passes_if": "F310",
+"test": "Create_InvalidDto_ThrowsArgumentExceptionAndDoesNotPersist",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/RecurringBlackoutRuleServiceTest.cs"
+},
+"expected": "F308",
+"stimulus": "F307",
+"user_result": "F309"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F151"
+],
+"still_passes_if": "F314",
+"test": "ToEntity_GivenDtoWithBoundedEnd_PreservesAllFields",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/RecurringBlackoutRuleDtoTest.cs"
+},
+"expected": "F312",
+"stimulus": "F311",
+"user_result": "F313"
+}
 ]
 },
 "counters": {
@@ -130,7 +235,7 @@
 "C": 3,
 "D": 7,
 "E": 6,
-"F": 290,
+"F": 324,
 "K": 4,
 "L": 9,
 "P": 3,
@@ -279,7 +384,7 @@
 "P1",
 "P3"
 ],
-"stimulus": "F35"
+"stimulus": "F315"
 },
 "records": {
 "boundaries": {
@@ -418,19 +523,13 @@
 "owner": "BlackoutPeriod",
 "statement": "F66",
 "treatment": {
-"falsifier": "F71",
-"generator": {
-"depth_bound": "single call, no sequence",
-"domain": "F67",
-"must_include": [
-"F68"
+"cases": [
+"F321",
+"F322",
+"F323"
 ],
-"seed_policy": "fixed seed in the test, printed on failure so a failing pair replays",
-"shrinking": "F69",
-"size_bound": "200 cases per run"
-},
-"independent_observation": "F70",
-"kind": "Broad"
+"kind": "Finite",
+"reason": "F324"
 }
 },
 {
@@ -608,7 +707,7 @@
 "P2",
 "P3"
 ],
-"stimulus": "F115"
+"stimulus": "F316"
 },
 "records": {
 "boundaries": {
@@ -747,19 +846,13 @@
 "owner": "RecurringBlackoutRule",
 "statement": "F139",
 "treatment": {
-"falsifier": "F144",
-"generator": {
-"depth_bound": "single call, no sequence",
-"domain": "F140",
-"must_include": [
-"F141"
+"cases": [
+"F317",
+"F318",
+"F319"
 ],
-"seed_policy": "fixed seed in the test, printed on failure so a failing input replays",
-"shrinking": "F142",
-"size_bound": "300 cases per run"
-},
-"independent_observation": "F143",
-"kind": "Broad"
+"kind": "Finite",
+"reason": "F320"
 }
 },
 {
@@ -1751,7 +1844,6 @@
 "F112": "Add the public constructor (IEnumerable<DayOfWeek>, int, DateOnly, DateOnly?, string) with the three checks in order, and Become(replacement) that copies the weekday list. Keep the public parameterless constructor and public setters until slice 3.",
 "F113": "ToEntity builds through the constructor.",
 "F114": "Create uses ToEntity; Update builds the replacement from the DTO first, then finds the id, then Become. Remove Validate.",
-"F115": "Build a RecurringBlackoutRule through its public constructor (IEnumerable<DayOfWeek>, int, DateOnly, DateOnly?, string), found by reflection: generated inputs built from a case tag (valid, no weekday, interval below one, end before start, and their combinations), the same-day end, an open end and interval one; then call RecurringBlackoutRuleService.Update (store mocked) with an end before the start for an id no store holds.",
 "F116": "The first failing check wins in this order and throws ArgumentException with its exact message: no weekday gives \"Select at least one weekday for the rule to repeat on.\"; else interval below one gives \"Repeat interval must be at least 1 week.\"; else an end before the start gives \"End date must be on or after the start date.\"; no weekday together with interval 0 gives the weekday message. A valid input returns a rule holding the arguments, with the weekday list copied (changing the caller list later does not change the rule); end equal to start and a null end are accepted. Service Update with a bad body for an unknown id throws that ArgumentException (400), FindById never called, nothing saved or published.",
 "F117": "Swap two checks and the combination rows fail; use > for the end check and the same-day end row fails; keep the caller list by reference and the copy row fails; look the id up first and the unknown-id row fails. Today the constructor rows fail on the assertion that the constructor exists; the service Update end-before-start row passes today and guards the move.",
 "F118": "No structural move; each touched file (RecurringBlackoutRule.cs, RecurringBlackoutRuleDto.cs, RecurringBlackoutRuleService.cs) holds one type. Follow-up change it would make easier: none.",
@@ -1779,11 +1871,6 @@
 "F138": "Two outcomes are equal when both refuse with the same message, or both succeed with the same weekday sequence, IntervalWeeks, Start, End and Description; Id is ignored; list identity is ignored.",
 "F139": "For every combination of weekdays (empty or non-empty), interval, start and end, building a RecurringBlackoutRule throws ArgumentException with the message of the FIRST failing check in the order weekday, interval, end, and otherwise returns a rule holding the arguments with a copied weekday list.",
 "F14": "Persistence carrier: EF materialises both entities through a private parameterless constructor and private setters, so a stored row that breaks a rule (written before the check or restored from a backup) still loads; no load path refuses it. Weekdays stays List<DayOfWeek> because of the JSON value converter, so Add on the list after build stays an open bypass, as in the code today. Id keeps its public setter (IEntity, stores and tests use it). No property, owned type or column is added or renamed: the model snapshot and migrations stay unchanged.",
-"F140": "A defect set from the closed sum {none, NoWeekday, BadInterval, EndBeforeStart} subsets chosen first; then weekdays (1 to 7 distinct days, any order, or empty), interval (1 to 520 when valid; 0 and negative down to -520 when bad), start over the DateOnly range, end null, equal to start, or after start when valid and before start when bad",
-"F141": "empty weekdays with interval 0; interval 0 with end before start; all three defects at once; interval exactly 1; end equal to start; null end; a list the caller mutates after the call",
-"F142": "seeded generator without a library: on a failure drop defects one at a time, then weekdays and the interval magnitude toward their smallest, and report the smallest failing input",
-"F143": "The expected message follows from the defect subset the generator chose (first listed defect in the rule order), not from re-running the production checks",
-"F144": "Swap two checks; change >= to > on the interval; use > for the end check; store the caller list by reference",
 "F145": "Service Create and Update refuse an invalid rule with the entity text, save nothing and publish nothing; Update checks the body before it looks the id up, so an invalid body for an unknown id is ArgumentException, not KeyNotFoundException.",
 "F146": "Create with no weekday, with interval 0 and with end before start: the three texts, Add and Save never called",
 "F147": "Update with an invalid body: ArgumentException, FindById never called",
@@ -1946,13 +2033,46 @@
 "F289": "Recurring blackout days still appear in the calendar exactly as before",
 "F29": "Mapping is by property; private setters and a private parameterless constructor need no mapping change. Risk: EF could pick the public constructor for BlackoutPeriod because its parameters match property names; the slice 3 stored-row load test falsifies it, and the existing persistence test runs in slices 1 and 2.",
 "F290": "The one-day periods are built with a start after the end or lose the description",
+"F291": "Build a recurring blackout rule with no weekday, with an interval of zero or below, or with an end before its start, alone and in combinations (all three together too)",
+"F292": "The build is refused with the text of the first failing check in the order weekday, interval, end: the weekday text, else the interval text, else the end text",
+"F293": "A rule that can never repeat, or never advance, is refused with the same message the API gives today",
+"F294": "The checks run in another order, so a combination gives a later check's text",
+"F295": "Build a recurring blackout rule with an interval of one, an end equal to its start, a later end, or no end, and change the caller's weekday list afterwards",
+"F296": "The rule is built holding the weekdays, interval, start, end and description given; the rule keeps its own copy of the weekdays",
+"F297": "Valid recurring rules are accepted as before and keep what the user entered",
+"F298": "The end check uses a strict comparison, or the caller's list is kept by reference",
+"F299": "Change a stored rule to a replacement rule, then change the replacement's weekday list",
 "F3": "A blackout period whose start lies after its end is refused, on create and on update, with the same status and text as today",
 "F30": "Getters unchanged; ToEntity changes its body only. No consumer deserialises into the entities (grep finds none).",
+"F300": "The stored rule takes over weekdays, interval, start, end and description, keeps its id, and does not share the list with the replacement",
+"F301": "Updating a rule changes everything the user edited and nothing else",
+"F302": "Become copies all but one field, resets the id, or shares the weekday list",
+"F303": "Update a rule with an end before its start for an id no store holds",
+"F304": "The update is refused for the end with the end text, the id is never looked up, nothing is saved and no change is announced",
+"F305": "A bad update answers 400 with the end text, not 404",
+"F306": "The id is looked up before the body is checked, giving not found",
+"F307": "Create a recurring blackout rule with no weekday, with an interval of zero, or with an end before its start",
+"F308": "Each is refused with its own text; nothing is added or saved and no change is announced",
+"F309": "A bad new rule answers 400 with the same text as today and is not stored",
 "F31": "Slice 3 migrates 102 object-initializer sites in 27 test files to the constructors. One row, ExpandToBlackoutDays_EmptyWeekdays_YieldsNoDays, builds a state the constructor refuses; it must build that stored state through a route that does not widen the production API (a row loaded through the SQLite harness, or reflection inside the test).",
+"F310": "The refusal is dropped from create, or the store is written before the check",
+"F311": "Turn a recurring blackout rule into its transfer form and back",
+"F312": "Every field survives the round trip",
+"F313": "Rules shown and saved through the API keep all their fields",
+"F314": "A field is dropped when the transfer form builds the rule",
+"F315": "Build a BlackoutPeriod through its public constructor (DateOnly, DateOnly, string), found by reflection so the file compiles before the craft: boundary pairs (start one day after the end, the same day, start before end, the extremes); then call BlackoutPeriodService.Create and Update (stores mocked) with a start after the end, and Update with that body for an id no store holds.",
+"F316": "Build a RecurringBlackoutRule through its public constructor (IEnumerable<DayOfWeek>, int, DateOnly, DateOnly?, string), found by reflection: boundary rows (no weekday, interval 0 and 1, end one day before start, end equal to start, no end, and the defect combinations); then call RecurringBlackoutRuleService.Update (store mocked) with an end before the start for an id no store holds.",
+"F317": "no weekday: weekday text; no weekday with interval 0: weekday text",
+"F318": "interval 0 and interval below 0: interval text; interval 0 with end before start: interval text",
+"F319": "end one day before start: end text; end equal to start, no end, interval 1: accepted, values as given, weekday list copied",
 "F32": "Add the public constructor (DateOnly start, DateOnly end, string description) that refuses start after end, and Become(replacement). Keep the public parameterless constructor and public setters until slice 3.",
+"F320": "Finite: three single comparisons in a fixed order; boundary rows decide them.",
+"F321": "start one day after end: refused with the exact text",
+"F322": "same day: accepted, values as given",
+"F323": "start before end, and the DateOnly extremes as bounds: accepted, values as given",
+"F324": "Finite: a single comparison; boundary rows decide it and a broad generator adds nothing a boundary row misses.",
 "F33": "Create builds through the constructor; Update builds the replacement first, then finds the id, then Become. Remove ValidateDateRange.",
 "F34": "ExpandToBlackoutDays builds its one-day periods through the new constructor.",
-"F35": "Build a BlackoutPeriod through its public constructor (DateOnly, DateOnly, string), found by reflection so the file compiles before the craft: generated pairs, a start one day after the end, the same day, and the extremes; then call BlackoutPeriodService.Create and Update (stores mocked) with a start after the end, and Update with that body for an id no store holds.",
 "F36": "Start after End throws ArgumentException whose Message is exactly \"Start date must be on or before end date.\"; the same day and Start before End return a period holding the given Start, End and Description. Service Create and Update with a bad range throw that same ArgumentException, save nothing and publish nothing; Update with a bad body for an unknown id throws that ArgumentException (400), not KeyNotFoundException, and never asks the store for the id.",
 "F37": "Change > to >= in the constructor and the same-day row fails; look the id up before building the replacement and the unknown-id row fails; edit the message text and the text rows fail. Today the constructor rows fail on the assertion that the constructor exists; the service text and order rows pass today and guard the move.",
 "F38": "No structural move; each touched file (BlackoutPeriod.cs, BlackoutPeriodService.cs, RecurringBlackoutRuleExtensions.cs) holds one type. Follow-up change it would make easier: none.",
@@ -1987,12 +2107,7 @@
 "F64": "Whether the refusal came from the constructor or from a check left in the service",
 "F65": "Two outcomes are equal when both refuse with the same message, or both succeed with equal Start, End and Description; Id is ignored.",
 "F66": "For every pair of dates and any description, building a BlackoutPeriod throws ArgumentException with message \"Start date must be on or before end date.\" exactly when start is later than end, and otherwise returns a period whose Start, End and Description equal the arguments.",
-"F67": "DateOnly pairs: a case tag from {StartAfterEnd, SameDay, StartBeforeEnd} first, then dates built to satisfy it, over the whole DateOnly range; descriptions empty or short ASCII",
-"F68": "same day; end one day before start; DateOnly.MinValue and DateOnly.MaxValue as either bound; empty description",
-"F69": "seeded generator without a library: on a failure retry the same case with the gap between the dates halved until it stops failing and report the smallest failing pair",
 "F7": "A stored rule with a repeat interval of zero, the frontend, the CLI and MCP, and where the entities live",
-"F70": "Expected outcome follows from the case tag the generator chose, not from comparing the two dates with the production operator",
-"F71": "Replace > with >= (same-day row), < or an inverted test (every row), or a changed message text",
 "F72": "Service Create and Update refuse a start after the end with the entity text, save nothing and publish nothing; Update checks the body before it looks the id up, so a bad body for an unknown id is ArgumentException, not KeyNotFoundException.",
 "F73": "Create with start after end: ArgumentException with the exact text, Save and PublishAsync never called",
 "F74": "Update with start after end for an existing id: ArgumentException with the exact text, stored period unchanged",

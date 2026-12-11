@@ -433,7 +433,7 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 
 <h4>Public oracle</h4>
 
-<pre><code>Build a BlackoutPeriod through its public constructor (DateOnly, DateOnly, string), found by reflection so the file compiles before the craft: generated pairs, a start one day after the end, the same day, and the extremes; then call BlackoutPeriodService.Create and Update (stores mocked) with a start after the end, and Update with that body for an id no store holds.
+<pre><code>Build a BlackoutPeriod through its public constructor (DateOnly, DateOnly, string), found by reflection so the file compiles before the craft: boundary pairs (start one day after the end, the same day, start before end, the extremes); then call BlackoutPeriodService.Create and Update (stores mocked) with a start after the end, and Update with that body for an id no store holds.
 </code></pre>
 
 <pre><code>Start after End throws ArgumentException whose Message is exactly &quot;Start date must be on or before end date.&quot;; the same day and Start before End return a period holding the given Start, End and Description. Service Create and Update with a bad range throw that same ArgumentException, save nothing and publish nothing; Update with a bad body for an unknown id throws that ArgumentException (400), not KeyNotFoundException, and never asks the store for the id.
@@ -672,31 +672,20 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 
 <h6>Treatment</h6>
 
-<p>Broad</p>
+<p>Finite</p>
 
-<h6>Generator</h6>
+<h6>Cases</h6>
 
-<pre><code>DateOnly pairs: a case tag from {StartAfterEnd, SameDay, StartBeforeEnd} first, then dates built to satisfy it, over the whole DateOnly range; descriptions empty or short ASCII
+<pre><code>start one day after end: refused with the exact text
 </code></pre>
 
-<p>200 cases per run</p>
-
-<p>fixed seed in the test, printed on failure so a failing pair replays</p>
-
-<h6>Must include</h6>
-
-<pre><code>same day; end one day before start; DateOnly.MinValue and DateOnly.MaxValue as either bound; empty description
+<pre><code>same day: accepted, values as given
 </code></pre>
 
-<p>single call, no sequence</p>
-
-<pre><code>seeded generator without a library: on a failure retry the same case with the gap between the dates halved until it stops failing and report the smallest failing pair
+<pre><code>start before end, and the DateOnly extremes as bounds: accepted, values as given
 </code></pre>
 
-<pre><code>Expected outcome follows from the case tag the generator chose, not from comparing the two dates with the production operator
-</code></pre>
-
-<pre><code>Replace &gt; with &gt;= (same-day row), &lt; or an inverted test (every row), or a changed message text
+<pre><code>Finite: a single comparison; boundary rows decide it and a broad generator adds nothing a boundary row misses.
 </code></pre>
 
 <h6>Evidence</h6>
@@ -1011,7 +1000,7 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 
 <h4>Public oracle</h4>
 
-<pre><code>Build a RecurringBlackoutRule through its public constructor (IEnumerable&lt;DayOfWeek&gt;, int, DateOnly, DateOnly?, string), found by reflection: generated inputs built from a case tag (valid, no weekday, interval below one, end before start, and their combinations), the same-day end, an open end and interval one; then call RecurringBlackoutRuleService.Update (store mocked) with an end before the start for an id no store holds.
+<pre><code>Build a RecurringBlackoutRule through its public constructor (IEnumerable&lt;DayOfWeek&gt;, int, DateOnly, DateOnly?, string), found by reflection: boundary rows (no weekday, interval 0 and 1, end one day before start, end equal to start, no end, and the defect combinations); then call RecurringBlackoutRuleService.Update (store mocked) with an end before the start for an id no store holds.
 </code></pre>
 
 <pre><code>The first failing check wins in this order and throws ArgumentException with its exact message: no weekday gives &quot;Select at least one weekday for the rule to repeat on.&quot;; else interval below one gives &quot;Repeat interval must be at least 1 week.&quot;; else an end before the start gives &quot;End date must be on or after the start date.&quot;; no weekday together with interval 0 gives the weekday message. A valid input returns a rule holding the arguments, with the weekday list copied (changing the caller list later does not change the rule); end equal to start and a null end are accepted. Service Update with a bad body for an unknown id throws that ArgumentException (400), FindById never called, nothing saved or published.
@@ -1250,31 +1239,20 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 
 <h6>Treatment</h6>
 
-<p>Broad</p>
+<p>Finite</p>
 
-<h6>Generator</h6>
+<h6>Cases</h6>
 
-<pre><code>A defect set from the closed sum {none, NoWeekday, BadInterval, EndBeforeStart} subsets chosen first; then weekdays (1 to 7 distinct days, any order, or empty), interval (1 to 520 when valid; 0 and negative down to -520 when bad), start over the DateOnly range, end null, equal to start, or after start when valid and before start when bad
+<pre><code>no weekday: weekday text; no weekday with interval 0: weekday text
 </code></pre>
 
-<p>300 cases per run</p>
-
-<p>fixed seed in the test, printed on failure so a failing input replays</p>
-
-<h6>Must include</h6>
-
-<pre><code>empty weekdays with interval 0; interval 0 with end before start; all three defects at once; interval exactly 1; end equal to start; null end; a list the caller mutates after the call
+<pre><code>interval 0 and interval below 0: interval text; interval 0 with end before start: interval text
 </code></pre>
 
-<p>single call, no sequence</p>
-
-<pre><code>seeded generator without a library: on a failure drop defects one at a time, then weekdays and the interval magnitude toward their smallest, and report the smallest failing input
+<pre><code>end one day before start: end text; end equal to start, no end, interval 1: accepted, values as given, weekday list copied
 </code></pre>
 
-<pre><code>The expected message follows from the defect subset the generator chose (first listed defect in the rule order), not from re-running the production checks
-</code></pre>
-
-<pre><code>Swap two checks; change &gt;= to &gt; on the interval; use &gt; for the end check; store the caller list by reference
+<pre><code>Finite: three single comparisons in a fixed order; boundary rows decide them.
 </code></pre>
 
 <h6>Evidence</h6>

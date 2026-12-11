@@ -228,6 +228,195 @@ The one-day periods are built with a start after the end or lose the description
 
 
 
+### S2
+
+##### Covers
+
+P2
+
+```text
+Build a recurring blackout rule with no weekday, with an interval of zero or below, or with an end before its start, alone and in combinations (all three together too)
+```
+
+```text
+The build is refused with the text of the first failing check in the order weekday, interval, end: the weekday text, else the interval text, else the end text
+```
+
+```text
+A rule that can never repeat, or never advance, is refused with the same message the API gives today
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/RecurringBlackoutRuleRefusesInvalidRecurrenceTest\.cs
+
+BuildingAnInvalidRule\_IsRefusedWithTheTextOfTheFirstFailingCheck
+
+```text
+The checks run in another order, so a combination gives a later check's text
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Build a recurring blackout rule with an interval of one, an end equal to its start, a later end, or no end, and change the caller's weekday list afterwards
+```
+
+```text
+The rule is built holding the weekdays, interval, start, end and description given; the rule keeps its own copy of the weekdays
+```
+
+```text
+Valid recurring rules are accepted as before and keep what the user entered
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/RecurringBlackoutRuleRefusesInvalidRecurrenceTest\.cs
+
+BuildingAValidRule\_KeepsTheWeekdaysTheIntervalTheStartTheEndAndTheDescription
+
+```text
+The end check uses a strict comparison, or the caller's list is kept by reference
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Change a stored rule to a replacement rule, then change the replacement's weekday list
+```
+
+```text
+The stored rule takes over weekdays, interval, start, end and description, keeps its id, and does not share the list with the replacement
+```
+
+```text
+Updating a rule changes everything the user edited and nothing else
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/RecurringBlackoutRuleRefusesInvalidRecurrenceTest\.cs
+
+ChangingARuleToAReplacement\_TakesOverEveryValueKeepsItsIdAndDoesNotShareTheWeekdayList
+
+```text
+Become copies all but one field, resets the id, or shares the weekday list
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Update a rule with an end before its start for an id no store holds
+```
+
+```text
+The update is refused for the end with the end text, the id is never looked up, nothing is saved and no change is announced
+```
+
+```text
+A bad update answers 400 with the end text, not 404
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/RecurringBlackoutRuleRefusesInvalidRecurrenceTest\.cs
+
+ChangingARuleNoStoreHoldsToAnEndBeforeItsStart\_IsRefusedForTheEndAndNotAsNotFound
+
+```text
+The id is looked up before the body is checked, giving not found
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+Create a recurring blackout rule with no weekday, with an interval of zero, or with an end before its start
+```
+
+```text
+Each is refused with its own text; nothing is added or saved and no change is announced
+```
+
+```text
+A bad new rule answers 400 with the same text as today and is not stored
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Application\/RecurringBlackoutRuleServiceTest\.cs
+
+Create\_InvalidDto\_ThrowsArgumentExceptionAndDoesNotPersist
+
+```text
+The refusal is dropped from create, or the store is written before the check
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Turn a recurring blackout rule into its transfer form and back
+```
+
+```text
+Every field survives the round trip
+```
+
+```text
+Rules shown and saved through the API keep all their fields
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/RecurringBlackoutRuleDtoTest\.cs
+
+ToEntity\_GivenDtoWithBoundedEnd\_PreservesAllFields
+
+```text
+A field is dropped when the transfer form builds the rule
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
