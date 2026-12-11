@@ -47,15 +47,15 @@ namespace Lighthouse.Backend.Tests.Architecture
     {
         private const string AnyNamespace = ".*";
 
-        private const string FlowMetricsContracts = "Lighthouse.Backend.Modules.FlowMetrics.Contracts";
+        private static string FlowMetricsContracts => $"{ContextContractsMembership.TheModulesRoot}.FlowMetrics.Contracts";
 
-        private const string ForecastingContracts = "Lighthouse.Backend.Modules.Forecasting.Contracts";
+        private static string ForecastingContracts => $"{ContextContractsMembership.TheModulesRoot}.Forecasting.Contracts";
 
-        private const string ForecastingApplication = "Lighthouse.Backend.Modules.Forecasting.Application";
+        private static string ForecastingApplication => $"{ContextContractsMembership.TheModulesRoot}.Forecasting.Application";
 
-        private const string Throughput = $"{FlowMetricsContracts}.Throughput";
+        private static string Throughput => $"{FlowMetricsContracts}.Throughput";
 
-        private const string FilteredThroughput = $"{FlowMetricsContracts}.FilteredThroughput";
+        private static string FilteredThroughput => $"{FlowMetricsContracts}.FilteredThroughput";
 
         private const string ForecastSample = "Lighthouse.Backend.Modules.Forecasting.Domain.ForecastSample";
 
@@ -685,9 +685,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static void RegisterThePortsForecastingAnswers(IServiceCollection services)
         {
             var answers = typeof(IForecastService).Assembly.GetTypes()
-                .Where(type => type is { IsClass: true, IsAbstract: false, Namespace: ForecastingApplication })
+                .Where(type => type is { IsClass: true, IsAbstract: false } && type.Namespace == ForecastingApplication)
                 .SelectMany(type => type.GetInterfaces().Select(port => (Port: port, Type: type)))
-                .Where(answer => answer.Port.Namespace is FlowMetricsContracts or ForecastingContracts);
+                .Where(answer => answer.Port.Namespace == FlowMetricsContracts || answer.Port.Namespace == ForecastingContracts);
 
             foreach (var (port, type) in answers)
             {
