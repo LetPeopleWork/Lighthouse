@@ -195,12 +195,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         [Test]
         public async Task Demo_data_gives_every_Team_and_every_Portfolio_the_record_that_holds_the_values_of_its_columns()
         {
-            var loaded = await WhenTheFirstFreeDemoScenarioIsLoaded();
+            await WhenTheFirstFreeDemoScenarioIsLoaded();
 
             var held = await TheRecordsOfTheDemoUnits();
 
             using var scope = Assert.EnterMultipleScope();
-            Assert.That(loaded, Is.EqualTo("loaded"), $"The demo scenario did not load: {loaded}.");
             Assert.That(held.TeamsWithoutARecord, Is.Empty,
                 $"The demo Teams [{string.Join(", ", held.TeamsWithoutARecord)}] hold no forecasting inputs of their own. Demo data stores each Team with its record, in the save that stores the Team.");
             Assert.That(held.PortfoliosWithoutARecord, Is.Empty,
@@ -302,11 +301,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         private static async Task<string> TheYardstickOfTeamPayments(ServicePortHarness installation)
         {
             using var scope = installation.NewScope();
-            return await Attempt(() =>
-            {
-                var view = Body(Controller<RefinementController>(scope).GetRefinement(Payments, null));
-                return Task.FromResult($"{view.Yardstick.Source}, {view.Yardstick.Days} days at {view.Yardstick.Probability}%");
-            });
+            var view = Body(Controller<RefinementController>(scope).GetRefinement(Payments, null));
+            return await Task.FromResult($"{view.Yardstick.Source}, {view.Yardstick.Days} days at {view.Yardstick.Probability}%");
         }
 
         private async Task GivenABlackoutOn(DateOnly start, DateOnly end)
@@ -333,12 +329,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             await context.SaveChangesAsync();
         }
 
-        private async Task<string> WhenTheFirstFreeDemoScenarioIsLoaded()
+        private async Task WhenTheFirstFreeDemoScenarioIsLoaded()
         {
             using var scope = harness.NewScope();
             var demo = scope.ServiceProvider.GetRequiredService<IDemoDataService>();
             await demo.LoadScenarios(demo.GetAllScenarios().First(scenario => !scenario.IsPremium));
-            return "loaded";
         }
 
         // --- Reading ---
@@ -363,21 +358,18 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private static async Task<TeamShown> Shown(Func<Task<TeamDto>> read)
         {
-                var dto = await read();
-                return new TeamShown(
-                    $"Feature WIP {dto.FeatureWip}, fixed dates {dto.UseFixedDatesForThroughput}, from {Day(dto.ThroughputStartDate)} to {Day(dto.ThroughputEndDate)}, filter {(dto.HasForecastFilter ? "on" : "off")}",
-                    dto.HasThroughputBlackoutOverlap);
-                    }
+            var dto = await read();
+            return new TeamShown(
+                $"Feature WIP {dto.FeatureWip}, fixed dates {dto.UseFixedDatesForThroughput}, from {Day(dto.ThroughputStartDate)} to {Day(dto.ThroughputEndDate)}, filter {(dto.HasForecastFilter ? "on" : "off")}",
+                dto.HasThroughputBlackoutOverlap);
+        }
 
         private async Task<string> TheSettingsOfTeam(int team)
         {
             using var scope = harness.NewScope();
-            return await Attempt(async () =>
-            {
-                var settings = Body(await Controller<TeamController>(scope).GetTeamSettings(team));
-                var filter = settings.ForecastFilterRuleSetJson;
-                return $"Feature WIP {settings.FeatureWIP}, fixed dates {settings.UseFixedDatesForThroughput}, from {Day(settings.ThroughputHistoryStartDate)} to {Day(settings.ThroughputHistoryEndDate)}, filter {(filter is null ? "none" : filter.Contains("Bug", StringComparison.Ordinal) ? "on Bug" : "on something else")}";
-            });
+            var settings = Body(await Controller<TeamController>(scope).GetTeamSettings(team));
+            var filter = settings.ForecastFilterRuleSetJson;
+            return $"Feature WIP {settings.FeatureWIP}, fixed dates {settings.UseFixedDatesForThroughput}, from {Day(settings.ThroughputHistoryStartDate)} to {Day(settings.ThroughputHistoryEndDate)}, filter {(filter is null ? "none" : filter.Contains("Bug", StringComparison.Ordinal) ? "on Bug" : "on something else")}";
         }
 
         private async Task<RealityCheckResultDto> TheRealityCheckOfTeam(int team)
@@ -390,27 +382,21 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         private async Task<string> ThePortfolioAsTheListShowsIt(int portfolio)
         {
             using var scope = harness.NewScope();
-            return await Attempt(async () =>
-            {
-                var portfolios = await Controller<PortfoliosController>(scope).GetPortfolios();
-                return Target(portfolios.Single(candidate => candidate.Id == portfolio));
-            });
+            var portfolios = await Controller<PortfoliosController>(scope).GetPortfolios();
+            return Target(portfolios.Single(candidate => candidate.Id == portfolio));
         }
 
         private async Task<string> ThePortfolioAsItsOverviewShowsIt(int portfolio)
         {
             using var scope = harness.NewScope();
-            return await Attempt(async () => Target(Body(await Controller<PortfolioController>(scope).Get(portfolio))));
+            return Target(Body(await Controller<PortfolioController>(scope).Get(portfolio)));
         }
 
         private async Task<string> TheSettingsOfPortfolio(int portfolio)
         {
             using var scope = harness.NewScope();
-            return await Attempt(async () =>
-            {
-                var settings = Body(await Controller<PortfolioController>(scope).GetPortfolioSettings(portfolio));
-                return $"guessed {settings.InfersDefaultFeatureSize}, {settings.DefaultAmountOfWorkItemsPerFeature} Work Items per Feature, percentile {(settings.UsePercentileToCalculateDefaultAmountOfWorkItems ? "on" : "off")} at {settings.DefaultWorkItemPercentile} over {settings.PercentileHistoryInDays} days, real child count overridden in [{string.Join(", ", settings.OverrideRealChildCountStates)}]";
-            });
+            var settings = Body(await Controller<PortfolioController>(scope).GetPortfolioSettings(portfolio));
+            return $"guessed {settings.InfersDefaultFeatureSize}, {settings.DefaultAmountOfWorkItemsPerFeature} Work Items per Feature, percentile {(settings.UsePercentileToCalculateDefaultAmountOfWorkItems ? "on" : "off")} at {settings.DefaultWorkItemPercentile} over {settings.PercentileHistoryInDays} days, real child count overridden in [{string.Join(", ", settings.OverrideRealChildCountStates)}]";
         }
 
         private sealed record DemoUnitsHeld(int TeamCount, int PortfolioCount, List<string> TeamsWithoutARecord, List<string> PortfoliosWithoutARecord, List<string> RecordsThatDifferFromTheirColumns);
@@ -477,7 +463,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private static string Day(DateTime? day) => day is { } value ? DateOnly.FromDateTime(value).ToString("yyyy-MM-dd") : "none";
 
-        private static Task<string> Attempt(Func<Task<string>> step) => step();
 
         private static ServicePortHarness NewInstallation()
         {
