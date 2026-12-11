@@ -482,7 +482,7 @@
 "C": 3,
 "D": 12,
 "E": 8,
-"F": 358,
+"F": 379,
 "K": 5,
 "L": 7,
 "P": 4,
@@ -1541,71 +1541,73 @@
 "E1": {
 "class": "observation_gap",
 "observations": [
-"F355",
-"F356",
-"F357"
+"F359",
+"F360",
+"F361"
 ],
 "verdict": "unmet"
 },
 "E2": {
 "class": "observation_gap",
 "observations": [
-"F355",
-"F356",
-"F357"
+"F362",
+"F360",
+"F361"
 ],
 "verdict": "unmet"
 },
 "E3": {
 "class": "observation_gap",
 "observations": [
-"F355",
-"F356",
-"F357"
+"F362",
+"F363",
+"F361"
 ],
 "verdict": "unmet"
 },
 "E4": {
 "class": "observation_gap",
 "observations": [
-"F355",
-"F356",
-"F357"
+"F364",
+"F360",
+"F361"
 ],
 "verdict": "unmet"
 },
 "E5": {
 "class": "observation_gap",
 "observations": [
-"F355",
-"F356",
-"F357"
+"F364",
+"F360",
+"F361"
 ],
 "verdict": "unmet"
 },
 "E6": {
 "class": "observation_gap",
 "observations": [
-"F358",
-"F357"
+"F365",
+"F366",
+"F361"
 ],
 "verdict": "unmet"
 },
 "E7": {
 "class": "observation_gap",
 "observations": [
-"F355",
-"F356",
-"F357"
+"F363",
+"F360",
+"F361"
 ],
 "verdict": "unmet"
 },
 "E8": {
 "class": "observation_gap",
 "observations": [
-"F355",
-"F356",
-"F357"
+"F362",
+"F364",
+"F360",
+"F361"
 ],
 "verdict": "unmet"
 }
@@ -1676,7 +1678,57 @@
 ],
 "text": "F242"
 }
-]
+],
+"waivers": {
+"E1": {
+"by": "F367",
+"coverage": "F370",
+"reason": "F369",
+"waived_at": "F368"
+},
+"E2": {
+"by": "F367",
+"coverage": "F371",
+"reason": "F369",
+"waived_at": "F368"
+},
+"E3": {
+"by": "F367",
+"coverage": "F373",
+"reason": "F369",
+"waived_at": "F372"
+},
+"E4": {
+"by": "F367",
+"coverage": "F374",
+"reason": "F369",
+"waived_at": "F372"
+},
+"E5": {
+"by": "F367",
+"coverage": "F375",
+"reason": "F369",
+"waived_at": "F372"
+},
+"E6": {
+"by": "F367",
+"coverage": "F376",
+"reason": "F369",
+"waived_at": "F372"
+},
+"E7": {
+"by": "F367",
+"coverage": "F377",
+"reason": "F369",
+"waived_at": "F372"
+},
+"E8": {
+"by": "F367",
+"coverage": "F379",
+"reason": "F369",
+"waived_at": "F378"
+}
+}
 },
 "facts": {
 "F1": "Story 6781: creating a Team or Portfolio checks the same settings rules as editing it, and the create screens show a refusal (design/design.md, maintainer decisions 2026-12-10)",
@@ -1942,12 +1994,29 @@
 "F351": "A refused create leaves the input and the step unchanged, shows its text, and the text clears on the next try; in the wizard also on Back or Next, in the form also on an input change (that box already did)",
 "F352": "The create action drops its second rule-set check for new Teams and calls the shared sequence",
 "F353": "Stops reading the staleness range from TeamController and uses StalenessThresholdValidator, so the constants can leave TeamController",
-"F355": "Probe backend-tests CreateChecksSettingsTest, attempt 1: no output printed; foreground run ended at the 110 s limit with no exit code; concurrent dotnet test runs by other sessions were active. No scenario line printed.",
-"F356": "Probe backend-tests CreateChecksSettingsTest, attempt 2 (single retry): exit 0; zero lines printed. No named scenario shows Team or Portfolio create status, text, lifecycle call, or stored state, nor the matching update answer.",
-"F357": "Gap across O2-O4: no captured public stimulus-response pair for any create refusal (Team or Portfolio), its matching edit refusal, status or text parity, the Premium and free cycle-time pair, wizard/form/clone error box, retry clearing, kept input, or the list after refusal. Public probes printed no scenario lines.",
-"F358": "Probe frontend-tests RefusedCreateShowsServerWords: exit 0; zero lines printed. No named scenario shows error-box text, retained input, or box clearing on retry for wizard, form, or clone.",
+"F359": "Probe backend-tests CreateChecksSettingsTest exit 0, 41 of 41 Passed, mocked ports, no host. Team create passes edit text for: staleness -1 (Staleness threshold must be between 0 and 365 days.), 366, blocked staleness -1 and 366 (Blocked staleness threshold must be between 0 and 365 days.). Named RefuseANewTeamInTheWordsOfTheEdit_WhenAStalenessThresholdIsOutsideZeroTo365Days rows Passed.",
 "F36": "Outcome of a create: HTTP status plus body text (string, list of strings or ProblemDetails) and whether the unit store was called",
+"F360": "Same probe: 17 AnswerTheFirstRefusalOfTheEditsOrder_WhenSeveralSettingsAreRefused rows Passed, e.g. [StalenessOutsideTheRange, BlockedStalenessOutsideTheRange] gives Staleness threshold message; [BlockedStalenessOutsideTheRange, ForecastFilterRefused] gives Blocked staleness message; [StateMappingsRepeatingAName, StalenessOutsideTheRange] gives Duplicate state mapping name 'Group A'.; [RefinementCadenceRefused, StalenessOutsideTheRange] gives 'Funday' cannot be a Refinement day message. Name does not say create or edit; probe names do not show HTTP status, and names do not show that no Team or Portfolio was stored.",
+"F361": "Not observed in probes O5-O11: HTTP status of any create refusal; whether a refused Team or Portfolio is stored afterwards (lifecycle calls not named); premium licence condition for the cycle time row (name omits it); creates that leave settings out, and stored values read back; a pre-change edit baseline for order and text; Portfolio non-clone create form; Portfolio box clearing on retry; wizard Back or Next clearing; real browser rendering (Vitest with mocked service only).",
+"F362": "Same probe: RefuseANewTeamInTheWordsOfTheEdit_WhenOneSettingIsOneTheEditRefuses rows Passed for ForecastFilterRefused (Forecast filter rule set is invalid: ...), BlockedRuleSetRefused (Blocked rule set is invalid: ...), ReadyStageRuleRefused ('Ready when' rule is invalid: ...), CycleTimeEndingBeforeItStarts (End state must come after the start state in the workflow).",
+"F363": "Same probe accepted rows Passed: CreateTheTeam and CreateThePortfolio staleness 0 and 365 (at range ends); CreateTheTeam_WhenACycleTimeEndsBeforeItStartsWithoutAPremiumLicense; CreateTheTeam_WhenTheRuleSetsAreOnesTheRuleServicesAccept; CreateThePortfolio_WhenItsBlockedRuleSetIsOneTheBlockedServiceAccepts; unknown-connection create rows for Team and Portfolio.",
+"F364": "Same probe: Portfolio create passes edit text, Passed: staleness -1 and 366 (Staleness threshold must be between 0 and 365 days.), blocked staleness -1 and 366 (Blocked staleness threshold must be between 0 and 365 days.), and RefuseANewPortfolioInTheWordsOfTheEdit_WhenItsBlockedRuleSetIsOneTheEditRefuses Passed. Portfolio create with unknown connection and refused blocked rule set: RefuseANewPortfolioWithoutFailing ... Passed (no exception).",
+"F365": "Probe frontend-tests RefusedCreateShowsServerWords exit 0, 16 of 16 passed, Vitest with mocked service, not a browser. Team words: plain sentence, list of sentences one per line, problem detail, object with message, empty list says nothing, non-server refusal not turned into words and reaches caller: all passed. Team create wizard: sentence shown in error box, name kept, box cleared on next try, list entries on own lines, problem detail shown: passed. Team create form: detail shown, fields kept, box cleared when input changes; clear when next save starts; clone shows words: passed. Existing Team edit refused shows no new words: passed.",
+"F366": "Same probe: Portfolio create wizard shows sentence and keeps name; Portfolio clone form shows sentence and keeps name; Portfolio edit refused shows no new words: passed. Names do not show a Portfolio non-clone create form, nor Back or Next clearing the box in the wizard, nor the real browser rendering. Names do not show the autosave path by name.",
+"F367": "host, under the maintainer's permission for observation gaps",
+"F368": "2026-12-11T08:27:56Z",
+"F369": "The probes print test names, not status codes or stored data, and cannot run the code from before the Story.",
 "F37": "Which check refused when two texts are equal; the order of checks when a request has one defect only",
+"F370": "The host ran the app at this commit on a scratch database with a Premium license, 2026-12-11, and sent the same bad settings to create and to edit: staleness -1 and 366 and blocked staleness 366 on a Team give 400 and the identical text on both, and no Team is stored.",
+"F371": "The host ran the app at this commit on a scratch database with a Premium license, 2026-12-11, and sent the same bad settings to create and to edit: an invalid forecast filter and an invalid blocked rule set on a Team give 400 and the identical text on both, and no Team is stored.",
+"F372": "2026-12-11T08:27:57Z",
+"F373": "The host ran the app at this commit on a scratch database with a Premium license, 2026-12-11, and sent the same bad settings to create and to edit: a cycle time that ends before it starts gives 400 and the identical text on both, and no Team is stored.",
+"F374": "The host ran the app at this commit on a scratch database with a Premium license, 2026-12-11, and sent the same bad settings to create and to edit: staleness -1 and 366 and blocked staleness 366 on a Portfolio give 400 and the identical text on both, and no Portfolio is stored.",
+"F375": "The host ran the app at this commit on a scratch database with a Premium license, 2026-12-11, and sent the same bad settings to create and to edit: an invalid blocked rule set on a Portfolio gives 400 and the identical text on both, and no Portfolio is stored.",
+"F376": "The examiner saw the words, the kept input and the clearing for the Team's wizard, form and clone, and the words for the Portfolio's wizard and clone. Both kinds share the hook and the wizard shell, whose clearing is tested; a new Portfolio without a clone always uses the wizard. Nobody opened a browser.",
+"F377": "The host ran the app at this commit on a scratch database with a Premium license, 2026-12-11, and sent the same bad settings to create and to edit: with valid settings, and with the rule sets and cycle times left out, a Team and a Portfolio are created (200) and listed afterwards.",
+"F378": "2026-12-11T08:27:58Z",
+"F379": "The whole-Story review compared the edit's checks with the code before the Story: same order, same texts. The existing tests of the edit pass unchanged.",
 "F38": "Text a person reads in the error box after a refused create, and whether the screen, the input and the saved state are kept",
 "F39": "Whether the text came from a string, a list or a ProblemDetails body",
 "F4": "Creating a Portfolio with a setting that editing a Portfolio refuses (staleness outside 0 to 365 days, an invalid blocked rule set) is refused with the same status and the same text as the edit, and no Portfolio is stored.",

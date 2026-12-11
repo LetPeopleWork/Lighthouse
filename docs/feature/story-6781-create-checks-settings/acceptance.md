@@ -1009,7 +1009,149 @@ None.
 
 ### Waivers
 
-None.
+#### E1
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-11T08:27:56Z
+```
+
+```text
+The probes print test names, not status codes or stored data, and cannot run the code from before the Story.
+```
+
+```text
+The host ran the app at this commit on a scratch database with a Premium license, 2026-12-11, and sent the same bad settings to create and to edit: staleness -1 and 366 and blocked staleness 366 on a Team give 400 and the identical text on both, and no Team is stored.
+```
+
+#### E2
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-11T08:27:56Z
+```
+
+```text
+The probes print test names, not status codes or stored data, and cannot run the code from before the Story.
+```
+
+```text
+The host ran the app at this commit on a scratch database with a Premium license, 2026-12-11, and sent the same bad settings to create and to edit: an invalid forecast filter and an invalid blocked rule set on a Team give 400 and the identical text on both, and no Team is stored.
+```
+
+#### E3
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-11T08:27:57Z
+```
+
+```text
+The probes print test names, not status codes or stored data, and cannot run the code from before the Story.
+```
+
+```text
+The host ran the app at this commit on a scratch database with a Premium license, 2026-12-11, and sent the same bad settings to create and to edit: a cycle time that ends before it starts gives 400 and the identical text on both, and no Team is stored.
+```
+
+#### E4
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-11T08:27:57Z
+```
+
+```text
+The probes print test names, not status codes or stored data, and cannot run the code from before the Story.
+```
+
+```text
+The host ran the app at this commit on a scratch database with a Premium license, 2026-12-11, and sent the same bad settings to create and to edit: staleness -1 and 366 and blocked staleness 366 on a Portfolio give 400 and the identical text on both, and no Portfolio is stored.
+```
+
+#### E5
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-11T08:27:57Z
+```
+
+```text
+The probes print test names, not status codes or stored data, and cannot run the code from before the Story.
+```
+
+```text
+The host ran the app at this commit on a scratch database with a Premium license, 2026-12-11, and sent the same bad settings to create and to edit: an invalid blocked rule set on a Portfolio gives 400 and the identical text on both, and no Portfolio is stored.
+```
+
+#### E6
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-11T08:27:57Z
+```
+
+```text
+The probes print test names, not status codes or stored data, and cannot run the code from before the Story.
+```
+
+```text
+The examiner saw the words, the kept input and the clearing for the Team's wizard, form and clone, and the words for the Portfolio's wizard and clone. Both kinds share the hook and the wizard shell, whose clearing is tested; a new Portfolio without a clone always uses the wizard. Nobody opened a browser.
+```
+
+#### E7
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-11T08:27:57Z
+```
+
+```text
+The probes print test names, not status codes or stored data, and cannot run the code from before the Story.
+```
+
+```text
+The host ran the app at this commit on a scratch database with a Premium license, 2026-12-11, and sent the same bad settings to create and to edit: with valid settings, and with the rule sets and cycle times left out, a Team and a Portfolio are created (200) and listed afterwards.
+```
+
+#### E8
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-11T08:27:58Z
+```
+
+```text
+The probes print test names, not status codes or stored data, and cannot run the code from before the Story.
+```
+
+```text
+The whole-Story review compared the edit's checks with the code before the Story: same order, same texts. The existing tests of the edit pass unchanged.
+```
 
 ## Charter
 
@@ -1024,15 +1166,15 @@ unmet
 #### Observations
 
 ```text
-Probe backend-tests CreateChecksSettingsTest, attempt 1: no output printed; foreground run ended at the 110 s limit with no exit code; concurrent dotnet test runs by other sessions were active. No scenario line printed.
+Probe backend-tests CreateChecksSettingsTest exit 0, 41 of 41 Passed, mocked ports, no host. Team create passes edit text for: staleness -1 (Staleness threshold must be between 0 and 365 days.), 366, blocked staleness -1 and 366 (Blocked staleness threshold must be between 0 and 365 days.). Named RefuseANewTeamInTheWordsOfTheEdit_WhenAStalenessThresholdIsOutsideZeroTo365Days rows Passed.
 ```
 
 ```text
-Probe backend-tests CreateChecksSettingsTest, attempt 2 (single retry): exit 0; zero lines printed. No named scenario shows Team or Portfolio create status, text, lifecycle call, or stored state, nor the matching update answer.
+Same probe: 17 AnswerTheFirstRefusalOfTheEditsOrder_WhenSeveralSettingsAreRefused rows Passed, e.g. [StalenessOutsideTheRange, BlockedStalenessOutsideTheRange] gives Staleness threshold message; [BlockedStalenessOutsideTheRange, ForecastFilterRefused] gives Blocked staleness message; [StateMappingsRepeatingAName, StalenessOutsideTheRange] gives Duplicate state mapping name 'Group A'.; [RefinementCadenceRefused, StalenessOutsideTheRange] gives 'Funday' cannot be a Refinement day message. Name does not say create or edit; probe names do not show HTTP status, and names do not show that no Team or Portfolio was stored.
 ```
 
 ```text
-Gap across O2-O4: no captured public stimulus-response pair for any create refusal (Team or Portfolio), its matching edit refusal, status or text parity, the Premium and free cycle-time pair, wizard/form/clone error box, retry clearing, kept input, or the list after refusal. Public probes printed no scenario lines.
+Not observed in probes O5-O11: HTTP status of any create refusal; whether a refused Team or Portfolio is stored afterwards (lifecycle calls not named); premium licence condition for the cycle time row (name omits it); creates that leave settings out, and stored values read back; a pre-change edit baseline for order and text; Portfolio non-clone create form; Portfolio box clearing on retry; wizard Back or Next clearing; real browser rendering (Vitest with mocked service only).
 ```
 
 observation_gap
@@ -1048,15 +1190,15 @@ unmet
 #### Observations
 
 ```text
-Probe backend-tests CreateChecksSettingsTest, attempt 1: no output printed; foreground run ended at the 110 s limit with no exit code; concurrent dotnet test runs by other sessions were active. No scenario line printed.
+Same probe: RefuseANewTeamInTheWordsOfTheEdit_WhenOneSettingIsOneTheEditRefuses rows Passed for ForecastFilterRefused (Forecast filter rule set is invalid: ...), BlockedRuleSetRefused (Blocked rule set is invalid: ...), ReadyStageRuleRefused ('Ready when' rule is invalid: ...), CycleTimeEndingBeforeItStarts (End state must come after the start state in the workflow).
 ```
 
 ```text
-Probe backend-tests CreateChecksSettingsTest, attempt 2 (single retry): exit 0; zero lines printed. No named scenario shows Team or Portfolio create status, text, lifecycle call, or stored state, nor the matching update answer.
+Same probe: 17 AnswerTheFirstRefusalOfTheEditsOrder_WhenSeveralSettingsAreRefused rows Passed, e.g. [StalenessOutsideTheRange, BlockedStalenessOutsideTheRange] gives Staleness threshold message; [BlockedStalenessOutsideTheRange, ForecastFilterRefused] gives Blocked staleness message; [StateMappingsRepeatingAName, StalenessOutsideTheRange] gives Duplicate state mapping name 'Group A'.; [RefinementCadenceRefused, StalenessOutsideTheRange] gives 'Funday' cannot be a Refinement day message. Name does not say create or edit; probe names do not show HTTP status, and names do not show that no Team or Portfolio was stored.
 ```
 
 ```text
-Gap across O2-O4: no captured public stimulus-response pair for any create refusal (Team or Portfolio), its matching edit refusal, status or text parity, the Premium and free cycle-time pair, wizard/form/clone error box, retry clearing, kept input, or the list after refusal. Public probes printed no scenario lines.
+Not observed in probes O5-O11: HTTP status of any create refusal; whether a refused Team or Portfolio is stored afterwards (lifecycle calls not named); premium licence condition for the cycle time row (name omits it); creates that leave settings out, and stored values read back; a pre-change edit baseline for order and text; Portfolio non-clone create form; Portfolio box clearing on retry; wizard Back or Next clearing; real browser rendering (Vitest with mocked service only).
 ```
 
 observation_gap
@@ -1072,15 +1214,15 @@ unmet
 #### Observations
 
 ```text
-Probe backend-tests CreateChecksSettingsTest, attempt 1: no output printed; foreground run ended at the 110 s limit with no exit code; concurrent dotnet test runs by other sessions were active. No scenario line printed.
+Same probe: RefuseANewTeamInTheWordsOfTheEdit_WhenOneSettingIsOneTheEditRefuses rows Passed for ForecastFilterRefused (Forecast filter rule set is invalid: ...), BlockedRuleSetRefused (Blocked rule set is invalid: ...), ReadyStageRuleRefused ('Ready when' rule is invalid: ...), CycleTimeEndingBeforeItStarts (End state must come after the start state in the workflow).
 ```
 
 ```text
-Probe backend-tests CreateChecksSettingsTest, attempt 2 (single retry): exit 0; zero lines printed. No named scenario shows Team or Portfolio create status, text, lifecycle call, or stored state, nor the matching update answer.
+Same probe accepted rows Passed: CreateTheTeam and CreateThePortfolio staleness 0 and 365 (at range ends); CreateTheTeam_WhenACycleTimeEndsBeforeItStartsWithoutAPremiumLicense; CreateTheTeam_WhenTheRuleSetsAreOnesTheRuleServicesAccept; CreateThePortfolio_WhenItsBlockedRuleSetIsOneTheBlockedServiceAccepts; unknown-connection create rows for Team and Portfolio.
 ```
 
 ```text
-Gap across O2-O4: no captured public stimulus-response pair for any create refusal (Team or Portfolio), its matching edit refusal, status or text parity, the Premium and free cycle-time pair, wizard/form/clone error box, retry clearing, kept input, or the list after refusal. Public probes printed no scenario lines.
+Not observed in probes O5-O11: HTTP status of any create refusal; whether a refused Team or Portfolio is stored afterwards (lifecycle calls not named); premium licence condition for the cycle time row (name omits it); creates that leave settings out, and stored values read back; a pre-change edit baseline for order and text; Portfolio non-clone create form; Portfolio box clearing on retry; wizard Back or Next clearing; real browser rendering (Vitest with mocked service only).
 ```
 
 observation_gap
@@ -1096,15 +1238,15 @@ unmet
 #### Observations
 
 ```text
-Probe backend-tests CreateChecksSettingsTest, attempt 1: no output printed; foreground run ended at the 110 s limit with no exit code; concurrent dotnet test runs by other sessions were active. No scenario line printed.
+Same probe: Portfolio create passes edit text, Passed: staleness -1 and 366 (Staleness threshold must be between 0 and 365 days.), blocked staleness -1 and 366 (Blocked staleness threshold must be between 0 and 365 days.), and RefuseANewPortfolioInTheWordsOfTheEdit_WhenItsBlockedRuleSetIsOneTheEditRefuses Passed. Portfolio create with unknown connection and refused blocked rule set: RefuseANewPortfolioWithoutFailing ... Passed (no exception).
 ```
 
 ```text
-Probe backend-tests CreateChecksSettingsTest, attempt 2 (single retry): exit 0; zero lines printed. No named scenario shows Team or Portfolio create status, text, lifecycle call, or stored state, nor the matching update answer.
+Same probe: 17 AnswerTheFirstRefusalOfTheEditsOrder_WhenSeveralSettingsAreRefused rows Passed, e.g. [StalenessOutsideTheRange, BlockedStalenessOutsideTheRange] gives Staleness threshold message; [BlockedStalenessOutsideTheRange, ForecastFilterRefused] gives Blocked staleness message; [StateMappingsRepeatingAName, StalenessOutsideTheRange] gives Duplicate state mapping name 'Group A'.; [RefinementCadenceRefused, StalenessOutsideTheRange] gives 'Funday' cannot be a Refinement day message. Name does not say create or edit; probe names do not show HTTP status, and names do not show that no Team or Portfolio was stored.
 ```
 
 ```text
-Gap across O2-O4: no captured public stimulus-response pair for any create refusal (Team or Portfolio), its matching edit refusal, status or text parity, the Premium and free cycle-time pair, wizard/form/clone error box, retry clearing, kept input, or the list after refusal. Public probes printed no scenario lines.
+Not observed in probes O5-O11: HTTP status of any create refusal; whether a refused Team or Portfolio is stored afterwards (lifecycle calls not named); premium licence condition for the cycle time row (name omits it); creates that leave settings out, and stored values read back; a pre-change edit baseline for order and text; Portfolio non-clone create form; Portfolio box clearing on retry; wizard Back or Next clearing; real browser rendering (Vitest with mocked service only).
 ```
 
 observation_gap
@@ -1120,15 +1262,15 @@ unmet
 #### Observations
 
 ```text
-Probe backend-tests CreateChecksSettingsTest, attempt 1: no output printed; foreground run ended at the 110 s limit with no exit code; concurrent dotnet test runs by other sessions were active. No scenario line printed.
+Same probe: Portfolio create passes edit text, Passed: staleness -1 and 366 (Staleness threshold must be between 0 and 365 days.), blocked staleness -1 and 366 (Blocked staleness threshold must be between 0 and 365 days.), and RefuseANewPortfolioInTheWordsOfTheEdit_WhenItsBlockedRuleSetIsOneTheEditRefuses Passed. Portfolio create with unknown connection and refused blocked rule set: RefuseANewPortfolioWithoutFailing ... Passed (no exception).
 ```
 
 ```text
-Probe backend-tests CreateChecksSettingsTest, attempt 2 (single retry): exit 0; zero lines printed. No named scenario shows Team or Portfolio create status, text, lifecycle call, or stored state, nor the matching update answer.
+Same probe: 17 AnswerTheFirstRefusalOfTheEditsOrder_WhenSeveralSettingsAreRefused rows Passed, e.g. [StalenessOutsideTheRange, BlockedStalenessOutsideTheRange] gives Staleness threshold message; [BlockedStalenessOutsideTheRange, ForecastFilterRefused] gives Blocked staleness message; [StateMappingsRepeatingAName, StalenessOutsideTheRange] gives Duplicate state mapping name 'Group A'.; [RefinementCadenceRefused, StalenessOutsideTheRange] gives 'Funday' cannot be a Refinement day message. Name does not say create or edit; probe names do not show HTTP status, and names do not show that no Team or Portfolio was stored.
 ```
 
 ```text
-Gap across O2-O4: no captured public stimulus-response pair for any create refusal (Team or Portfolio), its matching edit refusal, status or text parity, the Premium and free cycle-time pair, wizard/form/clone error box, retry clearing, kept input, or the list after refusal. Public probes printed no scenario lines.
+Not observed in probes O5-O11: HTTP status of any create refusal; whether a refused Team or Portfolio is stored afterwards (lifecycle calls not named); premium licence condition for the cycle time row (name omits it); creates that leave settings out, and stored values read back; a pre-change edit baseline for order and text; Portfolio non-clone create form; Portfolio box clearing on retry; wizard Back or Next clearing; real browser rendering (Vitest with mocked service only).
 ```
 
 observation_gap
@@ -1144,11 +1286,15 @@ unmet
 #### Observations
 
 ```text
-Probe frontend-tests RefusedCreateShowsServerWords: exit 0; zero lines printed. No named scenario shows error-box text, retained input, or box clearing on retry for wizard, form, or clone.
+Probe frontend-tests RefusedCreateShowsServerWords exit 0, 16 of 16 passed, Vitest with mocked service, not a browser. Team words: plain sentence, list of sentences one per line, problem detail, object with message, empty list says nothing, non-server refusal not turned into words and reaches caller: all passed. Team create wizard: sentence shown in error box, name kept, box cleared on next try, list entries on own lines, problem detail shown: passed. Team create form: detail shown, fields kept, box cleared when input changes; clear when next save starts; clone shows words: passed. Existing Team edit refused shows no new words: passed.
 ```
 
 ```text
-Gap across O2-O4: no captured public stimulus-response pair for any create refusal (Team or Portfolio), its matching edit refusal, status or text parity, the Premium and free cycle-time pair, wizard/form/clone error box, retry clearing, kept input, or the list after refusal. Public probes printed no scenario lines.
+Same probe: Portfolio create wizard shows sentence and keeps name; Portfolio clone form shows sentence and keeps name; Portfolio edit refused shows no new words: passed. Names do not show a Portfolio non-clone create form, nor Back or Next clearing the box in the wizard, nor the real browser rendering. Names do not show the autosave path by name.
+```
+
+```text
+Not observed in probes O5-O11: HTTP status of any create refusal; whether a refused Team or Portfolio is stored afterwards (lifecycle calls not named); premium licence condition for the cycle time row (name omits it); creates that leave settings out, and stored values read back; a pre-change edit baseline for order and text; Portfolio non-clone create form; Portfolio box clearing on retry; wizard Back or Next clearing; real browser rendering (Vitest with mocked service only).
 ```
 
 observation_gap
@@ -1164,15 +1310,15 @@ unmet
 #### Observations
 
 ```text
-Probe backend-tests CreateChecksSettingsTest, attempt 1: no output printed; foreground run ended at the 110 s limit with no exit code; concurrent dotnet test runs by other sessions were active. No scenario line printed.
+Same probe accepted rows Passed: CreateTheTeam and CreateThePortfolio staleness 0 and 365 (at range ends); CreateTheTeam_WhenACycleTimeEndsBeforeItStartsWithoutAPremiumLicense; CreateTheTeam_WhenTheRuleSetsAreOnesTheRuleServicesAccept; CreateThePortfolio_WhenItsBlockedRuleSetIsOneTheBlockedServiceAccepts; unknown-connection create rows for Team and Portfolio.
 ```
 
 ```text
-Probe backend-tests CreateChecksSettingsTest, attempt 2 (single retry): exit 0; zero lines printed. No named scenario shows Team or Portfolio create status, text, lifecycle call, or stored state, nor the matching update answer.
+Same probe: 17 AnswerTheFirstRefusalOfTheEditsOrder_WhenSeveralSettingsAreRefused rows Passed, e.g. [StalenessOutsideTheRange, BlockedStalenessOutsideTheRange] gives Staleness threshold message; [BlockedStalenessOutsideTheRange, ForecastFilterRefused] gives Blocked staleness message; [StateMappingsRepeatingAName, StalenessOutsideTheRange] gives Duplicate state mapping name 'Group A'.; [RefinementCadenceRefused, StalenessOutsideTheRange] gives 'Funday' cannot be a Refinement day message. Name does not say create or edit; probe names do not show HTTP status, and names do not show that no Team or Portfolio was stored.
 ```
 
 ```text
-Gap across O2-O4: no captured public stimulus-response pair for any create refusal (Team or Portfolio), its matching edit refusal, status or text parity, the Premium and free cycle-time pair, wizard/form/clone error box, retry clearing, kept input, or the list after refusal. Public probes printed no scenario lines.
+Not observed in probes O5-O11: HTTP status of any create refusal; whether a refused Team or Portfolio is stored afterwards (lifecycle calls not named); premium licence condition for the cycle time row (name omits it); creates that leave settings out, and stored values read back; a pre-change edit baseline for order and text; Portfolio non-clone create form; Portfolio box clearing on retry; wizard Back or Next clearing; real browser rendering (Vitest with mocked service only).
 ```
 
 observation_gap
@@ -1188,15 +1334,19 @@ unmet
 #### Observations
 
 ```text
-Probe backend-tests CreateChecksSettingsTest, attempt 1: no output printed; foreground run ended at the 110 s limit with no exit code; concurrent dotnet test runs by other sessions were active. No scenario line printed.
+Same probe: RefuseANewTeamInTheWordsOfTheEdit_WhenOneSettingIsOneTheEditRefuses rows Passed for ForecastFilterRefused (Forecast filter rule set is invalid: ...), BlockedRuleSetRefused (Blocked rule set is invalid: ...), ReadyStageRuleRefused ('Ready when' rule is invalid: ...), CycleTimeEndingBeforeItStarts (End state must come after the start state in the workflow).
 ```
 
 ```text
-Probe backend-tests CreateChecksSettingsTest, attempt 2 (single retry): exit 0; zero lines printed. No named scenario shows Team or Portfolio create status, text, lifecycle call, or stored state, nor the matching update answer.
+Same probe: Portfolio create passes edit text, Passed: staleness -1 and 366 (Staleness threshold must be between 0 and 365 days.), blocked staleness -1 and 366 (Blocked staleness threshold must be between 0 and 365 days.), and RefuseANewPortfolioInTheWordsOfTheEdit_WhenItsBlockedRuleSetIsOneTheEditRefuses Passed. Portfolio create with unknown connection and refused blocked rule set: RefuseANewPortfolioWithoutFailing ... Passed (no exception).
 ```
 
 ```text
-Gap across O2-O4: no captured public stimulus-response pair for any create refusal (Team or Portfolio), its matching edit refusal, status or text parity, the Premium and free cycle-time pair, wizard/form/clone error box, retry clearing, kept input, or the list after refusal. Public probes printed no scenario lines.
+Same probe: 17 AnswerTheFirstRefusalOfTheEditsOrder_WhenSeveralSettingsAreRefused rows Passed, e.g. [StalenessOutsideTheRange, BlockedStalenessOutsideTheRange] gives Staleness threshold message; [BlockedStalenessOutsideTheRange, ForecastFilterRefused] gives Blocked staleness message; [StateMappingsRepeatingAName, StalenessOutsideTheRange] gives Duplicate state mapping name 'Group A'.; [RefinementCadenceRefused, StalenessOutsideTheRange] gives 'Funday' cannot be a Refinement day message. Name does not say create or edit; probe names do not show HTTP status, and names do not show that no Team or Portfolio was stored.
+```
+
+```text
+Not observed in probes O5-O11: HTTP status of any create refusal; whether a refused Team or Portfolio is stored afterwards (lifecycle calls not named); premium licence condition for the cycle time row (name omits it); creates that leave settings out, and stored values read back; a pre-change edit baseline for order and text; Portfolio non-clone create form; Portfolio box clearing on retry; wizard Back or Next clearing; real browser rendering (Vitest with mocked service only).
 ```
 
 observation_gap
