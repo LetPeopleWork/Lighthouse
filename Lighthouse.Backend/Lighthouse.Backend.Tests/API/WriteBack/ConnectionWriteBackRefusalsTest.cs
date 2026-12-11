@@ -265,6 +265,11 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
                     return held;
                 }
 
+                if (serviceType is { IsClass: true, IsAbstract: false } && !serviceType.IsGenericTypeDefinition)
+                {
+                    return ActivatorUtilities.CreateInstance(this, serviceType);
+                }
+
                 if (!serviceType.IsInterface)
                 {
                     return null;
