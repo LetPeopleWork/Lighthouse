@@ -1,0 +1,28 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Models/BlackoutPeriod.cs",
+      "**/Models/RecurringBlackoutRule.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~BlackoutPeriodRefusesInvalidRangeTest|FullyQualifiedName~RecurringBlackoutRuleRefusesInvalidRecurrenceTest|FullyQualifiedName~BlackoutEntitiesAreClosedTest|FullyQualifiedName~RecurringBlackoutRuleDtoTest|FullyQualifiedName~RecurringBlackoutRulePersistenceTest|FullyQualifiedName~Application.BlackoutPeriodServiceTest|FullyQualifiedName~RecurringBlackoutRuleServiceTest|FullyQualifiedName~RecurringBlackoutRuleExtensionsTest|FullyQualifiedName~BlackoutDaysExtensionsTest)",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
