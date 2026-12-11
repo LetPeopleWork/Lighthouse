@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -76,8 +77,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
         private void StubHowManyEchoingTheDayCount()
         {
             ForecastServiceMock
-                .Setup(s => s.HowMany(It.IsAny<RunChartData>(), It.IsAny<int>()))
-                .Returns((RunChartData _, int days) =>
+                .Setup(s => s.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
+                .Returns((Throughput _, int days) =>
                 {
                     var simulation = new Dictionary<int, int> { [days] = 100 };
                     return new HowManyForecast(simulation, days, DateTime.UtcNow);

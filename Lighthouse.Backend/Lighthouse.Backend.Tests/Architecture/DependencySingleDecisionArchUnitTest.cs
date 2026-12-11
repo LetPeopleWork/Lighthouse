@@ -907,7 +907,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static async Task<int[]> TheDaysTheForecastLandsOn(bool storeDependencies)
         {
             var team = new Team { Id = 1, Name = "Team", FeatureWIP = 3 };
-            var throughput = new RunChartData(RunChartDataGenerator.GenerateRunChartData(TheThroughputBothRunsForecastFrom));
+            var throughput = RunChartDataGenerator.GenerateThroughput(TheThroughputBothRunsForecastFrom);
 
             var teamMetricsService = new Mock<ITeamMetricsService>();
             teamMetricsService

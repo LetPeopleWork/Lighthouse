@@ -1,5 +1,3 @@
-using Lighthouse.Backend.Models.Metrics;
-
 namespace Lighthouse.Backend.Modules.FlowMetrics.Contracts
 {
     /// <summary>
@@ -7,6 +5,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Contracts
     /// </summary>
     public interface IForecastDataSufficiency
     {
-        bool HasEnoughData(RunChartData throughput);
+        bool HasEnoughData(Throughput throughput);
     }
 }

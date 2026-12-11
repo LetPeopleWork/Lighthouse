@@ -1,6 +1,5 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
-using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using static Lighthouse.Backend.Modules.Reports.Domain.ReportSeriesReading;
@@ -23,13 +22,13 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             });
 
         public IReadOnlyList<int> DailyThroughput(ReportOwner owner, ReportWindow window)
-            => OverWindow(owner, window, (portfolio, start, end) => DailyCounts(metrics.GetThroughputForPortfolio(portfolio, start, end)));
+            => OverWindow(owner, window, (portfolio, start, end) => metrics.GetThroughputForPortfolio(portfolio, start, end).CountPerDay.ToArray());
 
         public IReadOnlyList<int> DailyArrivals(ReportOwner owner, ReportWindow window)
-            => OverWindow(owner, window, (portfolio, start, end) => DailyCounts(metrics.GetArrivalsForPortfolio(portfolio, start, end)));
+            => OverWindow(owner, window, (portfolio, start, end) => metrics.GetArrivalsForPortfolio(portfolio, start, end).CountPerDay.ToArray());
 
         public IReadOnlyList<int> DailyWorkInProgress(ReportOwner owner, ReportWindow window)
-            => OverWindow(owner, window, (portfolio, start, end) => DailyCounts(metrics.GetFeaturesInProgressOverTimeForPortfolio(portfolio, start, end)));
+            => OverWindow(owner, window, (portfolio, start, end) => metrics.GetFeaturesInProgressOverTimeForPortfolio(portfolio, start, end).CountPerDay.ToArray());
 
         public IReadOnlyList<int> DailyTotalWorkItemAge(ReportOwner owner, ReportWindow window)
             => OverWindow(owner, window, metrics.GetDailyTotalWorkItemAgeForPortfolio);

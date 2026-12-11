@@ -84,7 +84,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(result, Is.Not.Null);
-                Assert.That(result.WorkItemsPerUnitOfTime, Has.Count.EqualTo(10));
+                Assert.That(result.ItemsPerDay, Has.Count.EqualTo(10));
                 Assert.That(result.Total, Is.EqualTo(2));
             }
         }
@@ -395,7 +395,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var howManyForecast = new HowManyForecast();
             var expectedResult = new ForecastPredictabilityScore(howManyForecast);
 
-            forecastServiceMock.Setup(x => x.HowMany(It.IsAny<RunChartData>(), 30)).Returns(howManyForecast);
+            forecastServiceMock.Setup(x => x.HowMany(It.IsAny<Throughput>(), 30)).Returns(howManyForecast);
 
             var score = subject.GetMultiItemForecastPredictabilityScoreForPortfolio(portfolio, startDate, endDate);
 

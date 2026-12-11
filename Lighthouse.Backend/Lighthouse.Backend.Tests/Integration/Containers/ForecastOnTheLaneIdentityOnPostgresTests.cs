@@ -221,7 +221,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private static ForecastService AForecastService(LighthouseAppContext context)
         {
-            var throughput = new RunChartData(RunChartDataGenerator.GenerateRunChartData(OneItemThenNothing));
+            var throughput = RunChartDataGenerator.GenerateThroughput(OneItemThenNothing);
             var teamMetrics = new Mock<ITeamMetricsService>();
             teamMetrics
                 .Setup(metrics => metrics.GetForecastThroughputStatus(It.IsAny<Team>(), It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))

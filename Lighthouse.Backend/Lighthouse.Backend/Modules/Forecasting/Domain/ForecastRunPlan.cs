@@ -1,6 +1,5 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Dependencies;
-using Lighthouse.Backend.Models.Metrics;
 
 namespace Lighthouse.Backend.Modules.Forecasting.Domain
 {
@@ -31,7 +30,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
         private readonly int[][] blockersOfRow;
         private readonly int[][] rowsOfTeam;
         private readonly Team[] teams;
-        private readonly RunChartData[] throughputOfTeam;
+        private readonly ForecastSample[] sampleOfTeam;
         private readonly FeatureWip[] featureWipOfTeam;
 
 #pragma warning disable S107 // One immutable plan built once per forecast, from parts computed once each. Grouping them into a record would hide which of them the run reads on its hot path.
@@ -44,7 +43,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
             int[][] blockersOfRow,
             int[][] rowsOfTeam,
             Team[] teams,
-            RunChartData[] throughputOfTeam,
+            ForecastSample[] sampleOfTeam,
             FeatureWip[] featureWipOfTeam)
 #pragma warning restore S107
         {
@@ -56,7 +55,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
             this.blockersOfRow = blockersOfRow;
             this.rowsOfTeam = rowsOfTeam;
             this.teams = teams;
-            this.throughputOfTeam = throughputOfTeam;
+            this.sampleOfTeam = sampleOfTeam;
             this.featureWipOfTeam = featureWipOfTeam;
         }
 
@@ -78,11 +77,11 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
         /// </summary>
         public static ForecastRunPlan For(
             IReadOnlyList<SimulationResult> allRows,
-            IReadOnlyDictionary<int, RunChartData> throughputByTeam,
+            IReadOnlyDictionary<int, ForecastSample> sampleByTeam,
             IReadOnlyDictionary<int, FeatureWip> featureWipByTeam,
             ForecastWaits waits)
         {
-            var takingPart = allRows.Where(row => row.Team is not null && throughputByTeam.ContainsKey(row.Team.Id)).ToArray();
+            var takingPart = allRows.Where(row => row.Team is not null && sampleByTeam.ContainsKey(row.Team.Id)).ToArray();
 
             var teams = takingPart.Select(row => row.Team).Distinct().ToArray();
             var placeOfTeam = teams
@@ -105,7 +104,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
                 WhatEachRowWaitsFor(takingPart, waits),
                 TheRowsOfEachTeam(teamOfRow, teams.Length),
                 teams,
-                teams.Select(team => throughputByTeam[team.Id]).ToArray(),
+                teams.Select(team => sampleByTeam[team.Id]).ToArray(),
                 teams.Select(team => TheFeatureWipReadFor(team, featureWipByTeam)).ToArray())
             {
                 NobodyWaitsForAnything = waits.NobodyWaitsForAnything,
@@ -159,7 +158,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
 
         public Team TeamAt(int teamIndex) => teams[teamIndex];
 
-        public RunChartData ThroughputOf(int teamIndex) => throughputOfTeam[teamIndex];
+        public ForecastSample SampleOf(int teamIndex) => sampleOfTeam[teamIndex];
 
         /// <summary>How many Features the Team works on at once, as its leaf capacity in Forecasting holds it.</summary>
         public int FeatureWipOf(int teamIndex) => featureWipOfTeam[teamIndex].Value;

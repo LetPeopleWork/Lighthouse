@@ -45,16 +45,16 @@ namespace Lighthouse.Backend.Tests.API.Integration
             unitReaderMock.Setup(r => r.FindTeam(TeamId)).Returns(team);
 
             forecastServiceMock
-                .Setup(s => s.HowMany(It.IsAny<RunChartData>(), It.IsAny<int>()))
+                .Setup(s => s.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
                 .Returns(new HowManyForecast(new Dictionary<int, int> { { 10, 1 } }, 14, TestToday.FrozenNow.UtcDateTime));
 
             teamMetricsServiceMock
                 .Setup(s => s.GetThroughputForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
-                .Returns(new RunChartData(new Dictionary<int, List<WorkItemBase>>()));
+                .Returns(new Throughput([]));
 
             teamMetricsServiceMock
                 .Setup(s => s.GetThroughputForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
-                .Returns(new RunChartData(new Dictionary<int, List<WorkItemBase>>()));
+                .Returns(new Throughput([]));
 
             subject = new ForecastController(
                 forecastUpdaterMock.Object,
@@ -175,8 +175,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
         {
             var capturedHorizon = new StrongBox<int>(-1);
             forecastServiceMock
-                .Setup(s => s.HowMany(It.IsAny<RunChartData>(), It.IsAny<int>()))
-                .Callback<RunChartData, int>((_, days) => capturedHorizon.Value = days)
+                .Setup(s => s.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
+                .Callback<Throughput, int>((_, days) => capturedHorizon.Value = days)
                 .Returns(new HowManyForecast(new Dictionary<int, int> { { 10, 1 } }, 14, TestToday.FrozenNow.UtcDateTime));
             return capturedHorizon;
         }
@@ -192,12 +192,12 @@ namespace Lighthouse.Backend.Tests.API.Integration
         {
             teamMetricsServiceMock
                 .Setup(s => s.GetBlackoutAwareThroughputForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), mode))
-                .Returns(new RunChartData(new Dictionary<int, List<WorkItemBase>>()));
+                .Returns(new Throughput([]));
         }
 
         private void StubForecastStatus(ThroughputFilterMode mode, bool filterApplied, string? excludedSummary)
         {
-            var runChart = new RunChartData(new Dictionary<int, List<WorkItemBase>>());
+            var runChart = new Throughput([]);
             var status = new ForecastThroughputStatus(runChart, filterApplied, excludedSummary);
             teamMetricsServiceMock.Setup(s => s.GetForecastThroughputStatus(team, mode)).Returns(status);
         }

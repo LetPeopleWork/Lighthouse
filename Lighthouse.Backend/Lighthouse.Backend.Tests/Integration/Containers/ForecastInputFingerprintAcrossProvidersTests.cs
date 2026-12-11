@@ -139,7 +139,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private static ForecastService AForecastService(LighthouseAppContext context)
         {
-            var throughput = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 0, 2, 1, 0, 3]));
+            var throughput = RunChartDataGenerator.GenerateThroughput([1, 0, 2, 1, 0, 3]);
             var teamMetrics = new Mock<ITeamMetricsService>();
             teamMetrics
                 .Setup(metrics => metrics.GetForecastThroughputStatus(It.IsAny<Team>(), It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))

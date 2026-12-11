@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             teamMetrics = new Mock<ITeamMetricsService>();
             teamMetrics
                 .Setup(service => service.GetForecastThroughputStatus(It.IsAny<Team>(), It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))
-                .Returns(new ForecastThroughputStatus(new RunChartData(RunChartDataGenerator.GenerateRunChartData(AStableTenDays)), false, null));
+                .Returns(new ForecastThroughputStatus(RunChartDataGenerator.GenerateThroughput(AStableTenDays), false, null));
 
             harness = new ServicePortHarness(RegisterTheRoundAsTheProductBuildsIt);
             rounds.RunIn(harness);

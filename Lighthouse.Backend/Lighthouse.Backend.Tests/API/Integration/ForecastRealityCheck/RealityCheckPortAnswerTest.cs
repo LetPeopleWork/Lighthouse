@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
@@ -24,7 +25,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
 
         private static void GivenACheckThatLearnedFrom(RealityCheckForecastScript forecasts, int days)
         {
-            var history = new RunChartData(Enumerable.Range(0, days).ToDictionary(day => day, _ => new List<WorkItemBase>()));
+            var history = new Throughput([.. Enumerable.Range(0, days).Select(_ => new List<WorkItemBase>())]);
 
             forecasts.Over(Mock.Of<IForecastService>(MockBehavior.Strict)).HowMany(history, 7);
         }

@@ -104,7 +104,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var startDate = new DateTime(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var endDate = new DateTime(2023, 1, 10, 0, 0, 0, DateTimeKind.Utc);
-            var expectedResult = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 0, 0, 1, 0, 0, 0, 0, 0, 0]));
+            var expectedResult = RunChartDataGenerator.GenerateThroughput([1, 0, 0, 1, 0, 0, 0, 0, 0, 0]);
 
             projectMetricsService.Setup(x => x.GetThroughputForPortfolio(project, startDate, endDate))
                 .Returns(expectedResult);

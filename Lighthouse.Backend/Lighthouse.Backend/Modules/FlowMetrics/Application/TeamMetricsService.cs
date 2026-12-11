@@ -104,7 +104,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             };
         }
 
-        public RunChartData GetCurrentThroughputForTeamForecast(Team team, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting)
+        public Throughput GetCurrentThroughputForTeamForecast(Team team, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting)
         {
             return GetForecastThroughputStatus(team, mode).Throughput;
         }
@@ -127,7 +127,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             return ForecastThroughputStatusOver(team, window, $"{mode}_rules_{rules}", mode, unfiltered => ApplyRuleSet(unfiltered, ruleSet));
         }
 
-        private ForecastThroughputStatus ForecastThroughputStatusOver(Team team, ThroughputSettings window, string howItIsFiltered, ThroughputFilterMode mode, Func<RunChartData, ForecastThroughputStatus> filter)
+        private ForecastThroughputStatus ForecastThroughputStatusOver(Team team, ThroughputSettings window, string howItIsFiltered, ThroughputFilterMode mode, Func<Throughput, ForecastThroughputStatus> filter)
         {
             logger.LogDebug("Getting Forecast Throughput Status for Team {TeamName} (mode: {Mode})", team.Name, mode);
 
@@ -139,18 +139,18 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             }, logger);
         }
 
-        public RunChartData GetThroughputForTeam(Team team, DateTime startDate, DateTime endDate)
+        public Throughput GetThroughputForTeam(Team team, DateTime startDate, DateTime endDate)
         {
             logger.LogDebug("Getting Throughput for Team {TeamName} between {StartDate} and {EndDate}", team.Name, startDate.Date, endDate.Date);
 
             return GetFromCacheIfExists(team, $"Throughput_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
                 var closedItemsOfTeam = workItemRepository.DoneItemsOfTeam(team.Id);
-                return new RunChartData(GenerateThroughputRunChart(startDate, endDate, closedItemsOfTeam));
+                return GenerateThroughput(startDate, endDate, closedItemsOfTeam);
             }, logger);
         }
 
-        public RunChartData GetThroughputForTeam(Team team, DateTime startDate, DateTime endDate, ThroughputFilterMode mode)
+        public Throughput GetThroughputForTeam(Team team, DateTime startDate, DateTime endDate, ThroughputFilterMode mode)
         {
             var unfiltered = GetThroughputForTeam(team, startDate, endDate);
 
@@ -163,13 +163,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 ApplyForecastFilter(team, unfiltered, mode).Throughput, logger);
         }
 
-        public RunChartData GetBlackoutAwareThroughputForTeam(Team team, DateTime startDate, DateTime endDate, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting)
+        public Throughput GetBlackoutAwareThroughputForTeam(Team team, DateTime startDate, DateTime endDate, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting)
         {
             var unfiltered = GetFromCacheIfExists(team, $"BlackoutAwareThroughput_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
                 var throughput = GetThroughputForTeam(team, startDate, endDate);
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(startDate, endDate);
-                return FilterBlackoutDaysFromRunChart(throughput, startDate, endDate, blackoutPeriods);
+                return throughput.WithoutDays(blackoutPeriods.GetBlackoutDayIndices(startDate, endDate));
             }, logger);
 
             if (mode == ThroughputFilterMode.SkipFilter)
@@ -886,20 +886,20 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             return ClosedInDateRange(closedItemsOfTeam, startDate, endDate);
         }
 
-        private ForecastThroughputStatus ApplyForecastFilter(Team team, RunChartData unfiltered, ThroughputFilterMode mode)
+        private ForecastThroughputStatus ApplyForecastFilter(Team team, Throughput unfiltered, ThroughputFilterMode mode)
             => ApplyRuleSet(unfiltered, RulesUnder(mode, () => throughputFilter.GetEffectiveRuleSet(team)));
 
         private static WorkItemRuleSet? RulesUnder(ThroughputFilterMode mode, Func<WorkItemRuleSet?> effectiveRules)
             => mode == ThroughputFilterMode.SkipFilter ? null : effectiveRules();
 
-        private ForecastThroughputStatus ApplyRuleSet(RunChartData unfiltered, WorkItemRuleSet? effectiveRuleSet)
+        private ForecastThroughputStatus ApplyRuleSet(Throughput unfiltered, WorkItemRuleSet? effectiveRuleSet)
         {
             if (effectiveRuleSet == null)
             {
                 return new ForecastThroughputStatus(unfiltered, false, null);
             }
 
-            var allWorkItems = unfiltered.WorkItemsPerUnitOfTime.Values.SelectMany(items => items).OfType<WorkItem>().ToList();
+            var allWorkItems = unfiltered.ItemsPerDay.SelectMany(items => items).OfType<WorkItem>().ToList();
             var kept = throughputFilter.Filter(allWorkItems, effectiveRuleSet).ToList();
 
             if (kept.Count == 0 && allWorkItems.Count > 0)
@@ -907,52 +907,12 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 return new ForecastThroughputStatus(unfiltered, false, EmptyFilteredSampleWarning);
             }
 
-            var filteredRunChart = BuildFilteredRunChart(unfiltered, kept);
-            return new ForecastThroughputStatus(filteredRunChart, true, BuildExcludedSummary(allWorkItems.Count - kept.Count));
-        }
-
-        private static RunChartData BuildFilteredRunChart(RunChartData unfiltered, List<WorkItem> kept)
-        {
-            var keptIds = kept.Select(i => i.Id).ToHashSet();
-            var filteredData = new Dictionary<int, List<WorkItemBase>>();
-
-            for (var day = 0; day < unfiltered.History; day++)
-            {
-                filteredData[day] = unfiltered.WorkItemsPerUnitOfTime[day]
-                    .Where(item => keptIds.Contains(item.Id))
-                    .ToList();
-            }
-
-            return new RunChartData(filteredData);
+            return new ForecastThroughputStatus(unfiltered.Keeping(kept), true, BuildExcludedSummary(allWorkItems.Count - kept.Count));
         }
 
         private static string BuildExcludedSummary(int excludedCount)
         {
             return $"Excluded {excludedCount} work item{(excludedCount == 1 ? string.Empty : "s")} via team forecast filter";
         }
-
-        private static RunChartData FilterBlackoutDaysFromRunChart(RunChartData runChart, DateTime startDate, DateTime endDate, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
-        {
-            var blackoutDayIndices = blackoutPeriods.GetBlackoutDayIndices(startDate, endDate);
-            return FilterBlackoutDays(runChart, blackoutDayIndices);
-        }
-
-        internal static RunChartData FilterBlackoutDays(RunChartData runChart, HashSet<int> blackoutDayIndices)
-        {
-            var filteredData = new Dictionary<int, List<WorkItemBase>>();
-            var newIndex = 0;
-
-            for (var i = 0; i < runChart.History; i++)
-            {
-                if (!blackoutDayIndices.Contains(i))
-                {
-                    filteredData[newIndex] = runChart.WorkItemsPerUnitOfTime[i];
-                    newIndex++;
-                }
-            }
-
-            return new RunChartData(filteredData);
-        }
-
     }
 }

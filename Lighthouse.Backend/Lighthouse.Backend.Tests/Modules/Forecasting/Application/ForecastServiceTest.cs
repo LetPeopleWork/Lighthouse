@@ -65,7 +65,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         {
             var subject = CreateSubjectWithPersistentThroughput();
 
-            var forecast = subject.HowMany(new RunChartData([]), TimeSpan.FromHours(0).Days);
+            var forecast = subject.HowMany(new Throughput([]), TimeSpan.FromHours(0).Days);
 
             Assert.That(forecast, Is.InstanceOf<HowManyForecast>());
         }
@@ -79,7 +79,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         {
             var subject = CreateSubjectWithPersistentThroughput();
 
-            var forecast = subject.HowMany(new RunChartData(RunChartDataGenerator.GenerateRunChartData([1])), TimeSpan.FromDays(timespan).Days);
+            var forecast = subject.HowMany(RunChartDataGenerator.GenerateThroughput([1]), TimeSpan.FromDays(timespan).Days);
 
             using (Assert.EnterMultipleScope())
             {
@@ -97,7 +97,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         {
             var subject = CreateSubjectWithPersistentThroughput(new FakeTimeProvider(new DateTimeOffset(2026, 3, 14, 23, 30, 0, TimeSpan.Zero)));
 
-            var forecast = subject.HowMany(new RunChartData(RunChartDataGenerator.GenerateRunChartData([1])), days);
+            var forecast = subject.HowMany(RunChartDataGenerator.GenerateThroughput([1]), days);
 
             using (Assert.EnterMultipleScope())
             {
@@ -150,7 +150,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         public void HowMany_FixedThroughputAndSimulatedDays_ReturnsCorrectForecast()
         {
             var subject = CreateSubjectWithRealThroughput();
-            var throughput = new RunChartData(RunChartDataGenerator.GenerateRunChartData([2, 0, 0, 5, 1, 3, 2, 4, 0, 0, 1, 1, 2, 4, 0, 0, 0, 1, 0, 1, 2, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0]));
+            var throughput = RunChartDataGenerator.GenerateThroughput([2, 0, 0, 5, 1, 3, 2, 4, 0, 0, 1, 1, 2, 4, 0, 0, 0, 1, 0, 1, 2, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0]);
 
             var forecast = subject.HowMany(throughput, 10);
 
@@ -235,7 +235,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         public void HowMany_RealData_RunRealForecast_ExpectCorrectResults()
         {
             var subject = CreateSubjectWithPinnedDraws();
-            var throughput = new RunChartData(RunChartDataGenerator.GenerateRunChartData([2, 0, 0, 5, 1, 3, 2, 4, 0, 0, 1, 1, 2, 4, 0, 0, 0, 1, 0, 1, 2, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0]));
+            var throughput = RunChartDataGenerator.GenerateThroughput([2, 0, 0, 5, 1, 3, 2, 4, 0, 0, 1, 1, 2, 4, 0, 0, 0, 1, 0, 1, 2, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0]);
 
             var forecast = subject.HowMany(throughput, 30);
 
@@ -802,7 +802,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         public async Task When_TeamHasInsufficientData_FlagsForecastAsInsufficient()
         {
             var team = CreateTeam(1, [1, 0, 1, 0, 1, 0, 1]);
-            var thinThroughput = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 0, 1, 0, 1, 0, 1]));
+            var thinThroughput = RunChartDataGenerator.GenerateThroughput([1, 0, 1, 0, 1, 0, 1]);
             teamMetricsServiceMock
                 .Setup(x => x.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), ThroughputFilterMode.RespectTeamSetting))
                 .Returns(new ForecastThroughputStatus(thinThroughput, false, null, HasSufficientData: false));
@@ -898,7 +898,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         {
             var subject = CreateSubjectWithPersistentThroughput();
 
-            var forecast = subject.HowMany(new RunChartData(RunChartDataGenerator.GenerateRunChartData([1])), 7);
+            var forecast = subject.HowMany(RunChartDataGenerator.GenerateThroughput([1]), 7);
 
             Assert.That(forecast.TotalTrials, Is.EqualTo(ForecastSimulationLimits.Default.Trials));
         }
@@ -986,7 +986,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             };
             teamsCreated[team.Id] = team;
 
-            var runChart = new RunChartData(RunChartDataGenerator.GenerateRunChartData(throughput));
+            var runChart = RunChartDataGenerator.GenerateThroughput(throughput);
             teamMetricsServiceMock.Setup(x => x.GetCurrentThroughputForTeamForecast(team, ThroughputFilterMode.RespectTeamSetting)).Returns(runChart);
             teamMetricsServiceMock.Setup(x => x.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), ThroughputFilterMode.RespectTeamSetting)).Returns(new ForecastThroughputStatus(runChart, false, null));
 

@@ -43,10 +43,12 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
 
             var createdItemsRunChart = teamMetricsService.GetCreatedItemsForTeam(team, workItemTypes, startDate, endDate);
 
-            return HowMany(createdItemsRunChart, daysToForecast);
+            return HowMany(new ForecastSample(createdItemsRunChart.CountPerDay), daysToForecast);
         }
 
-        public HowManyForecast HowMany(RunChartData throughput, int days)
+        public HowManyForecast HowMany(Throughput throughput, int days) => HowMany(new ForecastSample(throughput.CountPerDay), days);
+
+        private HowManyForecast HowMany(ForecastSample sample, int days)
         {
             logger.LogDebug("Running Monte Carlo Forecast How Many for {Days} days.", days);
 
@@ -57,7 +59,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
                 var simulatedThroughput = 0;
                 for (var day = 0; day < days; day++)
                 {
-                    simulatedThroughput += GetSimulatedThroughput(throughput);
+                    simulatedThroughput += GetSimulatedThroughput(sample);
                 }
 
                 simulationResults[simulatedThroughput] = simulationResults.GetValueOrDefault(simulatedThroughput) + 1;
@@ -166,9 +168,9 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
 
         private async Task<GatheredInputs> Gather(List<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts, ThroughputFilterMode mode, IReadOnlyDictionary<int, Team> everyTeam, CancellationToken cancellationToken)
         {
-            var (throughputByTeam, chipStatusByTeam, featureWipByTeam) = await InitializeThroughputPerTeam(features, mode, everyTeam, cancellationToken);
+            var (sampleByTeam, chipStatusByTeam, featureWipByTeam) = await InitializeThroughputPerTeam(features, mode, everyTeam, cancellationToken);
 
-            return new GatheredInputs(features, throughputByTeam, chipStatusByTeam, featureWipByTeam, whatTheForecastWaitsFor.Of(features, forecasts));
+            return new GatheredInputs(features, sampleByTeam, chipStatusByTeam, featureWipByTeam, whatTheForecastWaitsFor.Of(features, forecasts));
         }
 
         private async Task Simulate(GatheredInputs gathered, IReadOnlyDictionary<int, ItemForecast> forecasts, IReadOnlyDictionary<int, Team> everyTeam, CancellationToken cancellationToken)
@@ -179,7 +181,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             // The runs follow whoever started the forecast: a background round keeps them on its own threads, and
             // a forecast asked for from a page hands them to the shared pool, so the request thread is let go.
             var startForecasts = await Task.Factory.StartNew(
-                () => RunMonteCarloSimulation(simulationResults, gathered.ThroughputByTeam, gathered.FeatureWipByTeam, gathered.Waits, draws, cancellationToken),
+                () => RunMonteCarloSimulation(simulationResults, gathered.SampleByTeam, gathered.FeatureWipByTeam, gathered.Waits, draws, cancellationToken),
                 cancellationToken,
                 TaskCreationOptions.DenyChildAttach,
                 TaskScheduler.Current);
@@ -189,7 +191,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
 
         private sealed record GatheredInputs(
             List<Feature> Features,
-            Dictionary<int, RunChartData> ThroughputByTeam,
+            Dictionary<int, ForecastSample> SampleByTeam,
             Dictionary<int, ForecastThroughputStatus> ChipStatusByTeam,
             Dictionary<int, FeatureWip> FeatureWipByTeam,
             ForecastWaits Waits);
@@ -198,11 +200,11 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         /// Every Team's window, filter rules and Feature WIP come from its leaf capacity in Forecasting, never from the
         /// Team's own columns, which are kept only for a rollback to the previous release.
         /// </summary>
-        private async Task<(Dictionary<int, RunChartData> ThroughputByTeam, Dictionary<int, ForecastThroughputStatus> ChipStatusByTeam, Dictionary<int, FeatureWip> FeatureWipByTeam)> InitializeThroughputPerTeam(
+        private async Task<(Dictionary<int, ForecastSample> SampleByTeam, Dictionary<int, ForecastThroughputStatus> ChipStatusByTeam, Dictionary<int, FeatureWip> FeatureWipByTeam)> InitializeThroughputPerTeam(
             IEnumerable<Feature> features, ThroughputFilterMode mode, IReadOnlyDictionary<int, Team> everyTeam, CancellationToken cancellationToken)
         {
             var teams = TeamsOfTheUnits(Feature.LeafUnitIdsOf(features), everyTeam);
-            var throughputByTeam = new Dictionary<int, RunChartData>();
+            var sampleByTeam = new Dictionary<int, ForecastSample>();
             var chipStatusByTeam = new Dictionary<int, ForecastThroughputStatus>();
             var featureWipByTeam = new Dictionary<int, FeatureWip>();
 
@@ -213,13 +215,15 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
                 chipStatusByTeam[team.Id] = status;
                 featureWipByTeam[team.Id] = FeatureWip.CarriedOverFrom(capacity.FeatureWip);
 
-                if (status.Throughput.Total > 0)
+                var sample = new ForecastSample(status.Throughput.CountPerDay);
+
+                if (sample.Total > 0)
                 {
-                    throughputByTeam[team.Id] = status.Throughput;
+                    sampleByTeam[team.Id] = sample;
                 }
             }
 
-            return (throughputByTeam, chipStatusByTeam, featureWipByTeam);
+            return (sampleByTeam, chipStatusByTeam, featureWipByTeam);
         }
 
         /// <summary>
@@ -230,13 +234,13 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         /// </summary>
         private Dictionary<Feature, List<StartForecast>> RunMonteCarloSimulation(
             List<SimulationResult> simulationResults,
-            Dictionary<int, RunChartData> throughputByTeam,
+            Dictionary<int, ForecastSample> sampleByTeam,
             Dictionary<int, FeatureWip> featureWipByTeam,
             ForecastWaits waits,
             IDrawStream draws,
             CancellationToken cancellationToken)
         {
-            var plan = ForecastRunPlan.For(simulationResults, throughputByTeam, featureWipByTeam, waits);
+            var plan = ForecastRunPlan.For(simulationResults, sampleByTeam, featureWipByTeam, waits);
 
             if (plan.RowCount == 0)
             {
@@ -454,10 +458,10 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             return simulationResults;
         }
 
-        private int GetSimulatedThroughput(RunChartData throughput)
+        private int GetSimulatedThroughput(ForecastSample sample)
         {
-            var randomDay = randomNumberService.GetRandomNumber(throughput.History);
-            return throughput.GetCountOnDay(randomDay);
+            var randomDay = randomNumberService.GetRandomNumber(sample.Days);
+            return sample.CountOnDay(randomDay);
         }
     }
 }

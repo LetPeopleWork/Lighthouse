@@ -17,10 +17,10 @@
 
         public int History => WorkItemsPerUnitOfTime.Count;
 
-        public int DaysWithThroughput => WorkItemsPerUnitOfTime.Values.Count(items => items.Count > 0);
-
         public int Total => GetValuePerUnitOfTime().Sum();
     
+        public IEnumerable<int> CountPerDay => WorkItemsPerUnitOfTime.OrderBy(day => day.Key).Select(day => day.Value.Count);
+
         public int GetCountOnDay(int day)
         {
             return WorkItemsPerUnitOfTime[day].Count;

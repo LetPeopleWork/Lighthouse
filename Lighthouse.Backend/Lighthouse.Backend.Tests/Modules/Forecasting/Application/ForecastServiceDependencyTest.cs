@@ -202,7 +202,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             ForecastWaits waits, Func<Team, List<Feature>> theFeatures, Mock<ILogger<ForecastService>> logger)
         {
             var team = new Team { Id = 1, Name = "Team", FeatureWIP = TheWorkInProgressLimit };
-            var throughput = new RunChartData(RunChartDataGenerator.GenerateRunChartData(TheThroughputEveryRunForecastsFrom));
+            var throughput = RunChartDataGenerator.GenerateThroughput(TheThroughputEveryRunForecastsFrom);
 
             teamMetricsServiceMock
                 .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), ThroughputFilterMode.RespectTeamSetting))

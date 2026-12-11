@@ -593,7 +593,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             var forecast = services.GetRequiredService<IForecastService>().When(team, 10).GetAwaiter().GetResult();
             return
             [
-                $"throughput per day {string.Join(",", throughput.WorkItemsPerUnitOfTime.OrderBy(day => day.Key).Select(day => day.Value.Count))}",
+                $"throughput per day {string.Join(",", throughput.CountPerDay)}",
                 $"total Work Item Age {metrics.GetTotalWorkItemAge(team, end)}",
                 $"Work Item Age percentiles {string.Join(",", metrics.GetWorkItemAgePercentilesForTeam(team, end).Select(value => $"{value.Percentile}:{value.Value}"))}",
                 $"cycle time percentiles {string.Join(",", metrics.GetCycleTimePercentilesForTeam(team, start, end).Select(value => $"{value.Percentile}:{value.Value}"))}",

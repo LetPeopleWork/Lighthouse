@@ -18,7 +18,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Contracts
 
         ProcessBehaviourChart GetFeatureSizeProcessBehaviourChart(Portfolio portfolio, DateTime startDate, DateTime endDate, DateOnly? asOf = null);
 
-        RunChartData GetThroughputForPortfolio(Portfolio portfolio, DateTime startDate, DateTime endDate);
+        Throughput GetThroughputForPortfolio(Portfolio portfolio, DateTime startDate, DateTime endDate);
 
         RunChartData GetFeaturesInProgressOverTimeForPortfolio(Portfolio portfolio, DateTime startDate, DateTime endDate);
 

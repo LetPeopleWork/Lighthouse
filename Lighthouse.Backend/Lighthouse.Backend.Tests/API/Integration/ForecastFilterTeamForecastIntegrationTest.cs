@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             unitReaderMock.Setup(r => r.FindTeam(TeamId)).Returns(team);
 
             forecastServiceMock
-                .Setup(s => s.HowMany(It.IsAny<RunChartData>(), It.IsAny<int>()))
+                .Setup(s => s.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
                 .Returns(new HowManyForecast(new Dictionary<int, int> { { 10, 1 } }, 7, TestToday.FrozenNow.UtcDateTime));
 
             forecastServiceMock
@@ -143,7 +143,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
         private void StubForecastStatus(ThroughputFilterMode mode, bool filterApplied, string? excludedSummary)
         {
-            var runChart = new RunChartData(new Dictionary<int, List<WorkItemBase>>());
+            var runChart = new Throughput([]);
             var status = new ForecastThroughputStatus(runChart, filterApplied, excludedSummary);
             teamMetricsServiceMock.Setup(s => s.GetForecastThroughputStatus(team, mode)).Returns(status);
         }

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using System.Net;
 using System.Net.Http.Json;
@@ -56,7 +57,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 .ReturnsAsync(ForecastWithUniformWorkingDayDistribution());
 
             ForecastServiceMock
-                .Setup(s => s.HowMany(It.IsAny<RunChartData>(), It.IsAny<int>()))
+                .Setup(s => s.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
                 .Returns(new HowManyForecast());
         }
 

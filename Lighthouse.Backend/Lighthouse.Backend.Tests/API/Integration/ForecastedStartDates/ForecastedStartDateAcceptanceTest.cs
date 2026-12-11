@@ -150,7 +150,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
 
         protected void GivenTheTeamDelivers(Team team, int[] deliversEachDay)
         {
-            var throughput = new RunChartData(RunChartDataGenerator.GenerateRunChartData(deliversEachDay));
+            var throughput = RunChartDataGenerator.GenerateThroughput(deliversEachDay);
 
             host.TeamMetrics
                 .Setup(service => service.GetForecastThroughputStatus(
@@ -169,7 +169,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
                 .Setup(service => service.GetForecastThroughputStatus(
                     It.Is<Team>(candidate => candidate.Id == team.Id),
                     It.IsAny<ThroughputFilterMode>()))
-                .Returns(new ForecastThroughputStatus(new RunChartData(), false, null, HasSufficientData: false));
+                .Returns(new ForecastThroughputStatus(new Throughput([]), false, null, HasSufficientData: false));
         }
 
         protected static Feature AFeature(string name, string order, params (Team team, int remaining)[] work)

@@ -251,7 +251,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             var plan = ForecastRunPlan.For(
                 [rowBelongingToNoFeature],
-                new Dictionary<int, RunChartData> { [team.Id] = TheThroughputOf(team) },
+                new Dictionary<int, ForecastSample> { [team.Id] = TheSampleOf(team) },
                 FeatureWipOfTheTeams.In([rowBelongingToNoFeature]),
                 ForecastWaits.Nothing);
 
@@ -290,7 +290,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             teamMetrics
                 .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))
-                .Returns(new ForecastThroughputStatus(new RunChartData(RunChartDataGenerator.GenerateRunChartData(history)), false, null));
+                .Returns(new ForecastThroughputStatus(RunChartDataGenerator.GenerateThroughput(history), false, null));
 
             teamsCreated.Add(team);
             return team;
@@ -336,15 +336,15 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 .SelectMany(feature => feature.FeatureWork.Select(work => new SimulationResult(teamsCreated.Last(team => team.Id == work.TeamId), feature, work.RemainingWorkItems)))
                 .ToList();
 
-            var throughput = rows
+            var samples = rows
                 .Select(row => row.Team)
                 .Distinct()
-                .ToDictionary(team => team.Id, TheThroughputOf);
+                .ToDictionary(team => team.Id, TheSampleOf);
 
-            return ForecastRunPlan.For(rows, throughput, FeatureWipOfTheTeams.In(rows), ForecastWaits.Nothing);
+            return ForecastRunPlan.For(rows, samples, FeatureWipOfTheTeams.In(rows), ForecastWaits.Nothing);
         }
 
-        private RunChartData TheThroughputOf(Team team) => teamMetrics.Object.GetForecastThroughputStatus(team, team.GetThroughputSettings, team.ForecastFilterRuleSetJson, ThroughputFilterMode.RespectTeamSetting).Throughput;
+        private ForecastSample TheSampleOf(Team team) => new(teamMetrics.Object.GetForecastThroughputStatus(team, team.GetThroughputSettings, team.ForecastFilterRuleSetJson, ThroughputFilterMode.RespectTeamSetting).Throughput.CountPerDay);
 
         private static StartForecast TheStartOf(Feature feature, Team? team = null)
             => ForecastsArrangedForTheFeatures.StartRowsOf(feature).Single(forecast => forecast.TeamId == team?.Id);

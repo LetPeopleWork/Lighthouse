@@ -65,16 +65,16 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         {
             forecastService = new Mock<IForecastService>();
             forecastService
-                .Setup(service => service.HowMany(It.IsAny<RunChartData>(), It.IsAny<int>()))
-                .Returns((RunChartData _, int days) => AForecastOfTenTwelveFourteenSixteen(days));
+                .Setup(service => service.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
+                .Returns((Throughput _, int days) => AForecastOfTenTwelveFourteenSixteen(days));
 
             teamMetricsService = new Mock<ITeamMetricsService>();
             teamMetricsService
                 .Setup(service => service.GetBlackoutAwareThroughputForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
-                .Returns(new RunChartData(RunChartDataGenerator.GenerateRunChartData(SevenDaysWithWorkFinishedOnFive)));
+                .Returns(RunChartDataGenerator.GenerateThroughput(SevenDaysWithWorkFinishedOnFive));
             teamMetricsService
                 .Setup(service => service.GetThroughputForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
-                .Returns(new RunChartData(RunChartDataGenerator.GenerateRunChartData(AllOfTheActualOnOneDay)));
+                .Returns(RunChartDataGenerator.GenerateThroughput(AllOfTheActualOnOneDay));
 
             blackoutPeriodService = new Mock<IBlackoutPeriodService>();
             blackoutPeriodService
@@ -204,7 +204,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             foreach (var horizon in HorizonDays)
             {
                 forecastService.Verify(
-                    service => service.HowMany(It.IsAny<RunChartData>(), horizon - OneBlackoutDayInsideEveryHorizon.Length),
+                    service => service.HowMany(It.IsAny<Throughput>(), horizon - OneBlackoutDayInsideEveryHorizon.Length),
                     Times.Exactly(StandardWindowDays.Length));
             }
         }
@@ -229,7 +229,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             Run();
 
             forecastService.Verify(
-                service => service.HowMany(It.IsAny<RunChartData>(), forecastDays),
+                service => service.HowMany(It.IsAny<Throughput>(), forecastDays),
                 Times.Exactly(StandardWindowDays.Length));
         }
 
@@ -282,7 +282,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             teamMetricsService
                 .Setup(service => service.GetThroughputForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns((Team _, DateTime start, DateTime end, ThroughputFilterMode _) =>
-                    new RunChartData(RunChartDataGenerator.GenerateRunChartData([ActualCompletedByHorizon[(end - start).Days + 1]])));
+                    RunChartDataGenerator.GenerateThroughput([ActualCompletedByHorizon[(end - start).Days + 1]]));
 
             var result = Run();
 
@@ -317,13 +317,13 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         {
             teamMetricsService
                 .Setup(service => service.GetBlackoutAwareThroughputForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
-                .Returns(new RunChartData(RunChartDataGenerator.GenerateRunChartData(SixDaysWithWorkFinishedOnFour)));
+                .Returns(RunChartDataGenerator.GenerateThroughput(SixDaysWithWorkFinishedOnFour));
 
             var result = Run();
 
             using (Assert.EnterMultipleScope())
             {
-                forecastService.Verify(service => service.HowMany(It.IsAny<RunChartData>(), It.IsAny<int>()), Times.Never);
+                forecastService.Verify(service => service.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()), Times.Never);
                 Assert.That(result.Cells, Has.Count.EqualTo(16), "a check that cannot run is still reported");
                 Assert.That(result.Cells.Select(cell => cell.Sufficiency),
                     Is.All.EqualTo(new RealityCheckSufficiencyDto(false, SufficiencyReason.TooFewActiveDays, 4)));
@@ -335,8 +335,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         public void A_cell_whose_forecast_has_no_reading_is_named_degenerate_and_counts_for_nothing()
         {
             forecastService
-                .Setup(service => service.HowMany(It.IsAny<RunChartData>(), It.IsAny<int>()))
-                .Returns((RunChartData _, int days) => new HowManyForecast([], days, TestToday.FrozenNow.UtcDateTime));
+                .Setup(service => service.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
+                .Returns((Throughput _, int days) => new HowManyForecast([], days, TestToday.FrozenNow.UtcDateTime));
 
             var result = Run();
 
@@ -357,7 +357,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             teamMetricsService
                 .Setup(service => service.GetThroughputForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns((Team _, DateTime start, DateTime end, ThroughputFilterMode _) =>
-                    new RunChartData(RunChartDataGenerator.GenerateRunChartData([ActualCompletedByHorizon[(end - start).Days + 1]])));
+                    RunChartDataGenerator.GenerateThroughput([ActualCompletedByHorizon[(end - start).Days + 1]]));
 
             var result = Run();
 
@@ -377,7 +377,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         {
             teamMetricsService
                 .Setup(service => service.GetThroughputForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
-                .Returns(new RunChartData(RunChartDataGenerator.GenerateRunChartData([0])));
+                .Returns(RunChartDataGenerator.GenerateThroughput([0]));
 
             var result = Run();
 
@@ -393,7 +393,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         {
             teamMetricsService
                 .Setup(service => service.GetBlackoutAwareThroughputForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
-                .Returns(new RunChartData(RunChartDataGenerator.GenerateRunChartData(SixDaysWithWorkFinishedOnFour)));
+                .Returns(RunChartDataGenerator.GenerateThroughput(SixDaysWithWorkFinishedOnFour));
 
             var result = Run();
 

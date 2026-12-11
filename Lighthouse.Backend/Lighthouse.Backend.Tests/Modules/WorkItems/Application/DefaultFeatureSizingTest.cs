@@ -235,7 +235,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     var theTeam = team;
                     teamMetrics
                         .Setup(metrics => metrics.GetForecastThroughputStatus(theTeam, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))
-                        .Returns(new ForecastThroughputStatus(new RunChartData(RunChartDataGenerator.GenerateRunChartData([3, 3, 3])), false, null));
+                        .Returns(new ForecastThroughputStatus(RunChartDataGenerator.GenerateThroughput([3, 3, 3]), false, null));
                     theTeam.FeatureWIP = 1;
                 }
 

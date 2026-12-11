@@ -184,7 +184,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ResponsiveDuringUpdates
 
         protected void GivenTheTeamDelivers(int teamId, int[] eachDay)
         {
-            var history = new RunChartData(RunChartDataGenerator.GenerateRunChartData(eachDay));
+            var history = RunChartDataGenerator.GenerateThroughput(eachDay);
 
             teamMetrics
                 .Setup(service => service.GetForecastThroughputStatus(It.Is<Team>(team => team.Id == teamId), It.IsAny<ThroughputFilterMode>()))

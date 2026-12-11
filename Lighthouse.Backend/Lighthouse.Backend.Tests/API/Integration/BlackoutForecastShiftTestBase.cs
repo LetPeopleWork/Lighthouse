@@ -69,7 +69,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             TeamMetricsServiceMock = new Mock<ITeamMetricsService>();
             TeamMetricsServiceMock
                 .Setup(s => s.GetForecastThroughputStatus(It.IsAny<Team>(), It.IsAny<ThroughputFilterMode>()))
-                .Returns(new ForecastThroughputStatus(new RunChartData(), false, null));
+                .Returns(new ForecastThroughputStatus(new Throughput([]), false, null));
 
             rootFactory.Clock.Reset();
             rootFactory.UseFreshDatabase();

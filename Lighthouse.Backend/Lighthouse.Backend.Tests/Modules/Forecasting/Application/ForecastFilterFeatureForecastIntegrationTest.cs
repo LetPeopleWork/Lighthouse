@@ -100,7 +100,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             var status = subject.GetForecastThroughputStatus(team);
 
-            var closedItems = status.Throughput.WorkItemsPerUnitOfTime.Values.SelectMany(items => items).ToList();
+            var closedItems = status.Throughput.ItemsPerDay.SelectMany(items => items).ToList();
             Assert.That(closedItems.Select(i => i.ReferenceId), Does.Not.Contain("BUG-1"));
             Assert.That(closedItems.Select(i => i.ReferenceId), Is.EquivalentTo(UserStoriesOnly));
         }
@@ -154,8 +154,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var statusFiltered = subject.GetForecastThroughputStatus(teamWithFilter);
             var statusUnfiltered = subject.GetForecastThroughputStatus(teamWithoutFilter);
 
-            var filteredRefs = statusFiltered.Throughput.WorkItemsPerUnitOfTime.Values.SelectMany(items => items).Select(i => i.ReferenceId).ToList();
-            var unfilteredRefs = statusUnfiltered.Throughput.WorkItemsPerUnitOfTime.Values.SelectMany(items => items).Select(i => i.ReferenceId).ToList();
+            var filteredRefs = statusFiltered.Throughput.ItemsPerDay.SelectMany(items => items).Select(i => i.ReferenceId).ToList();
+            var unfilteredRefs = statusUnfiltered.Throughput.ItemsPerDay.SelectMany(items => items).Select(i => i.ReferenceId).ToList();
 
             using (Assert.EnterMultipleScope())
             {
@@ -175,7 +175,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             var status = subject.GetForecastThroughputStatus(team);
 
-            var refs = status.Throughput.WorkItemsPerUnitOfTime.Values.SelectMany(items => items).Select(i => i.ReferenceId).ToList();
+            var refs = status.Throughput.ItemsPerDay.SelectMany(items => items).Select(i => i.ReferenceId).ToList();
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(status.FilterApplied, Is.False);
@@ -232,8 +232,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var teamSecondRun = BuildTeamWithBugExclusion(teamId: 9001);
             var secondRun = subject.GetForecastThroughputStatus(teamSecondRun);
 
-            var firstRefs = firstRun.Throughput.WorkItemsPerUnitOfTime.Values.SelectMany(items => items).Select(i => i.ReferenceId).OrderBy(r => r).ToList();
-            var secondRefs = secondRun.Throughput.WorkItemsPerUnitOfTime.Values.SelectMany(items => items).Select(i => i.ReferenceId).OrderBy(r => r).ToList();
+            var firstRefs = firstRun.Throughput.ItemsPerDay.SelectMany(items => items).Select(i => i.ReferenceId).OrderBy(r => r).ToList();
+            var secondRefs = secondRun.Throughput.ItemsPerDay.SelectMany(items => items).Select(i => i.ReferenceId).OrderBy(r => r).ToList();
 
             using (Assert.EnterMultipleScope())
             {

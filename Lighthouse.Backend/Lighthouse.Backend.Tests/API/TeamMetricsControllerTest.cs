@@ -122,7 +122,7 @@ namespace Lighthouse.Backend.Tests.API
             var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
-            var expectedThroughput = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 88, 6]));
+            var expectedThroughput = RunChartDataGenerator.GenerateThroughput([1, 88, 6]);
             teamMetricsServiceMock.Setup(service => service.GetThroughputForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedThroughput);
 
             var subject = CreateSubject();
@@ -152,7 +152,7 @@ namespace Lighthouse.Backend.Tests.API
             var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
-            var expectedThroughput = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 2, 3]));
+            var expectedThroughput = RunChartDataGenerator.GenerateThroughput([1, 2, 3]);
 
             var dateOnlyStart = DateTime.Parse("2026-03-28");
             var dateOnlyEnd = DateTime.Parse("2026-03-28");
@@ -1204,7 +1204,7 @@ namespace Lighthouse.Backend.Tests.API
             var startDate = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var endDate = new DateTime(2025, 1, 10, 0, 0, 0, DateTimeKind.Utc);
 
-            var throughputData = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]));
+            var throughputData = RunChartDataGenerator.GenerateThroughput([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
             teamMetricsServiceMock.Setup(s => s.GetThroughputForTeam(team, startDate, endDate)).Returns(throughputData);
 
             blackoutPeriodServiceMock.Setup(s => s.GetEffectiveBlackoutDays(startDate, endDate))
@@ -1232,7 +1232,7 @@ namespace Lighthouse.Backend.Tests.API
             var startDate = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var endDate = new DateTime(2025, 1, 10, 0, 0, 0, DateTimeKind.Utc);
 
-            var throughputData = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 2, 3]));
+            var throughputData = RunChartDataGenerator.GenerateThroughput([1, 2, 3]);
             teamMetricsServiceMock.Setup(s => s.GetThroughputForTeam(team, startDate, endDate)).Returns(throughputData);
 
             var subject = CreateSubject();

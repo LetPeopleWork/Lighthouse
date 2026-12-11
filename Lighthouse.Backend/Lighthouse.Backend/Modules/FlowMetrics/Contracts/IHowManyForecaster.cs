@@ -1,5 +1,4 @@
 using Lighthouse.Backend.Models.Forecast;
-using Lighthouse.Backend.Models.Metrics;
 
 namespace Lighthouse.Backend.Modules.FlowMetrics.Contracts
 {
@@ -8,6 +7,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Contracts
     /// </summary>
     public interface IHowManyForecaster
     {
-        HowManyForecast HowMany(RunChartData throughput, int days);
+        HowManyForecast HowMany(Throughput throughput, int days);
     }
 }

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using System.Globalization;
 using System.Net;
 using System.Text;
@@ -695,7 +696,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             public Task<ForecastRunOutcome> UpdateForecastsForPortfolio(Portfolio portfolio, DateOnly instanceDay, CancellationToken cancellationToken = default)
                 => shipped.UpdateForecastsForPortfolio(portfolio, instanceDay, cancellationToken);
 
-            public HowManyForecast HowMany(RunChartData throughput, int days)
+            public HowManyForecast HowMany(Throughput throughput, int days)
                 => script.ForecastFor(days) ?? shipped.HowMany(throughput, days);
 
             public HowManyForecast PredictWorkItemCreation(Team team, string[] workItemTypes, DateTime startDate, DateTime endDate, int daysToForecast)

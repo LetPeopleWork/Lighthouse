@@ -121,6 +121,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             InPlace("UnitNameAndCutoff", "OrganisationSetup", ContractAdmission.Seed),
             InPlace("UnitNames", "OrganisationSetup", ContractAdmission.Closure),
             InPlace("UnitOwnedFields", "OrganisationSetup", ContractAdmission.Closure),
+            InPlace("Throughput", "FlowMetrics", ContractAdmission.Closure),
         ];
 
         /// <summary>Types another context reaches that hold behaviour, so they are not published; each such edge is listed by the contracts rule with its owner.</summary>

@@ -122,7 +122,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
             };
 
             var history = Enumerable.Range(0, 30).Select(day => (day + index) % (2 + (index % 4))).ToArray();
-            var throughput = new RunChartData(RunChartDataGenerator.GenerateRunChartData(history));
+            var throughput = RunChartDataGenerator.GenerateThroughput(history);
 
             teamMetrics
                 .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))

@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 
 namespace Lighthouse.Backend.API.DTO
 {
@@ -32,6 +33,12 @@ namespace Lighthouse.Backend.API.DTO
         public int[] BlackoutDayIndices { get; }
 
         public static RunChartDataDto<TWorkItem> From(RunChartData runChartData, Func<WorkItemBase, bool> isBlocked, Func<WorkItemBase, bool, TWorkItem> toDto)
+            => OfDays(runChartData.WorkItemsPerUnitOfTime.Select(bucket => (bucket.Key, bucket.Value.AsEnumerable())), runChartData.BlackoutDayIndices, isBlocked, toDto);
+
+        public static RunChartDataDto<TWorkItem> From(Throughput throughput, int[] blackoutDayIndices, Func<WorkItemBase, bool> isBlocked, Func<WorkItemBase, bool, TWorkItem> toDto)
+            => OfDays(throughput.ItemsPerDay.Select((items, day) => (day, items.AsEnumerable())), blackoutDayIndices, isBlocked, toDto);
+
+        private static RunChartDataDto<TWorkItem> OfDays(IEnumerable<(int Day, IEnumerable<WorkItemBase> Items)> days, int[] blackoutDayIndices, Func<WorkItemBase, bool> isBlocked, Func<WorkItemBase, bool, TWorkItem> toDto)
         {
             // The same item occupies one bucket per day it was in progress, and answering "is it
             // blocked" means evaluating the owner's whole rule set, so a wide range would ask the
@@ -49,11 +56,11 @@ namespace Lighthouse.Backend.API.DTO
                 return blocked;
             }
 
-            var itemsPerUnitOfTime = runChartData.WorkItemsPerUnitOfTime.ToDictionary(
-                bucket => bucket.Key,
-                bucket => bucket.Value.Select(item => toDto(item, IsItemBlocked(item))).ToList());
+            var itemsPerUnitOfTime = days.ToDictionary(
+                bucket => bucket.Day,
+                bucket => bucket.Items.Select(item => toDto(item, IsItemBlocked(item))).ToList());
 
-            return new RunChartDataDto<TWorkItem>(itemsPerUnitOfTime, runChartData.BlackoutDayIndices);
+            return new RunChartDataDto<TWorkItem>(itemsPerUnitOfTime, blackoutDayIndices);
         }
     }
 }

@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         private static readonly IReadOnlyList<int> DefaultPacePercentiles = [50, 70, 85, 95];
         private readonly ICycleTimeOutlierDefinition cycleTimeOutlierDefinition = outlierDefinition ?? ICycleTimeOutlierDefinition.Default;
 
-        public RunChartData GetThroughputForPortfolio(Portfolio portfolio, DateTime startDate, DateTime endDate)
+        public Throughput GetThroughputForPortfolio(Portfolio portfolio, DateTime startDate, DateTime endDate)
         {
             logger.LogDebug("Getting Throughput for Portfolio {PortfolioName} between {StartDate} and {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
@@ -32,7 +32,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             {
                 var portfolioFeatures = featureRepository.DoneFeaturesOfPortfolio(portfolio.Id);
 
-                return new RunChartData(GenerateThroughputRunChart(startDate, endDate, portfolioFeatures));
+                return GenerateThroughput(startDate, endDate, portfolioFeatures);
             }, logger);
         }
 

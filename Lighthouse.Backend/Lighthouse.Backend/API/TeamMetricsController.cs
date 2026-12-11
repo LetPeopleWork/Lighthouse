@@ -77,13 +77,13 @@ namespace Lighthouse.Backend.API
             return this.GetTeamOnItsConnectionAndExecuteAction(unitReader, connectionReader, teamId, (teamOnItsConnection) =>
             {
                 var team = teamOnItsConnection.Team;
-                var data = GetThroughputForView(team, startDate, endDate, view);
-                data.BlackoutDayIndices = GetBlackoutDayIndicesArray(startDate, endDate);
-                return ToRunChartDataDto(data, teamOnItsConnection);
+                var throughput = GetThroughputForView(team, startDate, endDate, view);
+                return RunChartDataDto<RunChartWorkItemDto>.From(
+                    throughput, GetBlackoutDayIndicesArray(startDate, endDate), IsBlockedIn(team), RowsOf(teamOnItsConnection));
             });
         }
 
-        private RunChartData GetThroughputForView(Team team, DateTime startDate, DateTime endDate, string? view)
+        private Throughput GetThroughputForView(Team team, DateTime startDate, DateTime endDate, string? view)
         {
             if (string.Equals(view, "filtered", StringComparison.OrdinalIgnoreCase))
             {
@@ -132,16 +132,15 @@ namespace Lighthouse.Backend.API
         }
 
         private RunChartDataDto<RunChartWorkItemDto> ToRunChartDataDto(RunChartData data, TeamOnItsConnection teamOnItsConnection, DateTime? asOf = null)
-        {
-            var team = teamOnItsConnection.Team;
+            => RunChartDataDto<RunChartWorkItemDto>.From(data, IsBlockedIn(teamOnItsConnection.Team), RowsOf(teamOnItsConnection, asOf));
 
-            // The run chart is typed to the base entity, but a blocked rule set belongs to a team and
-            // is evaluated against that team's own work items.
-            return RunChartDataDto<RunChartWorkItemDto>.From(
-                data,
-                item => item is WorkItem workItem && blockedItemService.IsBlocked(workItem, team),
-                (item, isBlocked) => new RunChartWorkItemDto(item, clock, isBlocked, asOf) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, item) });
-        }
+        // The run chart is typed to the base entity, but a blocked rule set belongs to a team and
+        // is evaluated against that team's own work items.
+        private Func<WorkItemBase, bool> IsBlockedIn(Team team)
+            => item => item is WorkItem workItem && blockedItemService.IsBlocked(workItem, team);
+
+        private Func<WorkItemBase, bool, RunChartWorkItemDto> RowsOf(TeamOnItsConnection teamOnItsConnection, DateTime? asOf = null)
+            => (item, isBlocked) => new RunChartWorkItemDto(item, clock, isBlocked, asOf) { Estimate = WorkItemEstimateDto.For(teamOnItsConnection, item) };
 
         [HttpGet("featuresInProgress")]
         public async Task<ActionResult<IEnumerable<FeatureDto>>> GetFeaturesInProgress(int teamId, [FromQuery] DateTime asOfDate)

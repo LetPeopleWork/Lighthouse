@@ -1,5 +1,4 @@
 using Lighthouse.Backend.Models.Forecast;
-using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
@@ -18,8 +17,8 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
     {
         private IForecastService ForecastService => field ??= serviceProvider.GetRequiredService<IForecastService>();
 
-        public bool HasEnoughData(RunChartData throughput) => ForecastDataSufficiencyPolicy.HasEnoughData(throughput);
+        public bool HasEnoughData(Throughput throughput) => ForecastDataSufficiencyPolicy.HasEnoughData(new ForecastSample(throughput.CountPerDay));
 
-        public HowManyForecast HowMany(RunChartData throughput, int days) => ForecastService.HowMany(throughput, days);
+        public HowManyForecast HowMany(Throughput throughput, int days) => ForecastService.HowMany(throughput, days);
     }
 }

@@ -628,7 +628,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             return PercentileCalculator.CalculatePercentile(roundedDays, 50);
         }
 
-        protected ForecastPredictabilityScore GetMultiItemForecastPredictabilityScore(RunChartData throughput)
+        protected ForecastPredictabilityScore GetMultiItemForecastPredictabilityScore(Throughput throughput)
         {
             var numberOfDays = 30;
 
@@ -649,10 +649,20 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             WorkTrackingSystemOptionsOwner owner,
             DateTime displayStart,
             DateTime displayEnd,
-            Func<DateTime, DateTime, RunChartData> getThroughput,
+            Func<DateTime, DateTime, Throughput> getThroughput,
             DateOnly? asOf = null)
         {
-            return BuildDailyRunChartProcessBehaviourChart(owner, displayStart, displayEnd, getThroughput, asOf);
+            return BuildDailyProcessBehaviourChart(owner, displayStart, displayEnd, (start, end) => getThroughput(start, end).ItemsPerDay, asOf);
+        }
+
+        protected ProcessBehaviourChart BuildDailyRunChartProcessBehaviourChart(
+            WorkTrackingSystemOptionsOwner owner,
+            DateTime displayStart,
+            DateTime displayEnd,
+            Func<DateTime, DateTime, RunChartData> getRunChartData,
+            DateOnly? asOf = null)
+        {
+            return BuildDailyProcessBehaviourChart(owner, displayStart, displayEnd, (start, end) => ItemsPerDayOf(getRunChartData(start, end)), asOf);
         }
 
         protected sealed record ResolvedBaseline(DateTime? Start, DateTime? End, bool Configured, BaselineValidationResult Validation);
@@ -688,12 +698,12 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             };
         }
 
-        protected ProcessBehaviourChart BuildDailyRunChartProcessBehaviourChart(
+        private ProcessBehaviourChart BuildDailyProcessBehaviourChart(
             WorkTrackingSystemOptionsOwner owner,
             DateTime displayStart,
             DateTime displayEnd,
-            Func<DateTime, DateTime, RunChartData> getRunChartData,
-            DateOnly? asOf = null)
+            Func<DateTime, DateTime, IReadOnlyList<IReadOnlyList<WorkItemBase>>> getItemsPerDay,
+            DateOnly? asOf)
         {
             var baseline = ResolveBaseline(owner, displayStart, displayEnd, asOf);
             if (!baseline.Validation.IsValid)
@@ -701,15 +711,15 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 return InvalidBaselineChart(baseline, XAxisKind.Date);
             }
 
-            var baselineData = getRunChartData(baseline.Start!.Value, baseline.End!.Value);
-            var displayData = getRunChartData(displayStart, displayEnd);
+            var baselineDays = getItemsPerDay(baseline.Start!.Value, baseline.End!.Value);
+            var displayDays = getItemsPerDay(displayStart, displayEnd);
 
-            var baselineValues = ExtractDailyCounts(baselineData);
-            var displayValues = ExtractDailyCounts(displayData);
+            var baselineValues = ExtractDailyCounts(baselineDays);
+            var displayValues = ExtractDailyCounts(displayDays);
 
             var xmrResult = XmRCalculator.Calculate(baselineValues, displayValues);
 
-            var dataPoints = BuildDataPoints(displayData, displayStart, xmrResult);
+            var dataPoints = BuildDataPoints(displayDays, displayStart, xmrResult);
 
             return new ProcessBehaviourChart
             {
@@ -876,31 +886,24 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         private static IOrderedEnumerable<TItem> InClosingOrder<TItem>(IEnumerable<TItem> items) where TItem : WorkItemBase
             => items.OrderBy(item => item.ClosedDate).ThenBy(item => item.Id);
 
-        private static int[] ExtractDailyCounts(RunChartData runChartData)
-        {
-            var totalDays = runChartData.History;
-            var values = new int[totalDays];
+        private static IReadOnlyList<IReadOnlyList<WorkItemBase>> ItemsPerDayOf(RunChartData runChart)
+            => [.. Enumerable.Range(0, runChart.History).Select(day => runChart.WorkItemsPerUnitOfTime[day])];
 
-            for (var i = 0; i < totalDays; i++)
-            {
-                values[i] = runChartData.GetCountOnDay(i);
-            }
-
-            return values;
-        }
+        private static int[] ExtractDailyCounts(IReadOnlyList<IReadOnlyList<WorkItemBase>> itemsPerDay)
+            => [.. itemsPerDay.Select(items => items.Count)];
 
         private static ProcessBehaviourChartDataPoint[] BuildDataPoints(
-            RunChartData displayThroughput,
+            IReadOnlyList<IReadOnlyList<WorkItemBase>> displayDays,
             DateTime displayStart,
             XmRResult xmrResult)
         {
-            var totalDays = displayThroughput.History;
+            var totalDays = displayDays.Count;
             var dataPoints = new ProcessBehaviourChartDataPoint[totalDays];
 
             for (var i = 0; i < totalDays; i++)
             {
                 var date = displayStart.AddDays(i).ToString("yyyy-MM-dd");
-                var workItems = displayThroughput.WorkItemsPerUnitOfTime[i];
+                var workItems = displayDays[i];
                 var workItemIds = workItems.Select(w => w.Id).ToArray();
 
                 dataPoints[i] = new ProcessBehaviourChartDataPoint(
@@ -913,9 +916,11 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             return dataPoints;
         }
 
-        protected Dictionary<int, List<WorkItemBase>> GenerateThroughputRunChart(DateTime startDate, DateTime endDate, IEnumerable<WorkItemBase> items)
+        protected Throughput GenerateThroughput(DateTime startDate, DateTime endDate, IEnumerable<WorkItemBase> items)
         {
-            return GenerateRunChartByDay(startDate, endDate, items, GetClosedIndexForItem);
+            var itemsByDay = GenerateRunChartByDay(startDate, endDate, items, GetClosedIndexForItem);
+
+            return new Throughput([.. Enumerable.Range(0, itemsByDay.Count).Select(day => itemsByDay[day])]);
         }
 
         protected Dictionary<int, List<WorkItemBase>> GenerateCreationRunChart(DateTime startDate, DateTime endDate, IEnumerable<WorkItemBase> items)

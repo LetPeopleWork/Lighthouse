@@ -86,7 +86,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             var history = teamMetricsService.GetBlackoutAwareThroughputForTeam(
                 team, AsDateTime(window.HistoryStart), AsDateTime(window.HistoryEnd), mode);
 
-            if (!ForecastDataSufficiencyPolicy.HasEnoughData(history))
+            if (!ForecastDataSufficiencyPolicy.HasEnoughData(new ForecastSample(history.CountPerDay)))
             {
                 return window.Unevaluable(SufficiencyReason.TooFewActiveDays, history.DaysWithThroughput);
             }

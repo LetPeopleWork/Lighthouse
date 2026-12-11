@@ -100,8 +100,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
 
         // --- Given ---
 
-        private static RunChartData GivenAThroughputHistoryOf(int[] finishedPerDay)
-            => new(RunChartDataGenerator.GenerateRunChartData(finishedPerDay));
+        private static Throughput GivenAThroughputHistoryOf(int[] finishedPerDay)
+            => RunChartDataGenerator.GenerateThroughput(finishedPerDay);
 
         private Team GivenATeamThatFinished(int[] finishedPerDayOldestFirst)
         {
@@ -170,7 +170,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
 
         // --- When ---
 
-        private HowManyForecast WhenAskedHowManyWorkItemsFitIn(RunChartData history, int days)
+        private HowManyForecast WhenAskedHowManyWorkItemsFitIn(Throughput history, int days)
         {
             using var scope = harness.NewScope();
             return scope.ServiceProvider.GetRequiredService<IForecastService>().HowMany(history, days);

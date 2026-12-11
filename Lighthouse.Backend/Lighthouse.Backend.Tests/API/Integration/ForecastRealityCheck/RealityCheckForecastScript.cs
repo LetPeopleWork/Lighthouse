@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
@@ -119,7 +120,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
         /// </summary>
         public IForecastService Over(IForecastService shipped) => new ForecastWithScriptedChecks(shipped, this);
 
-        private HowManyForecast? ForecastFor(RunChartData history, int days)
+        private HowManyForecast? ForecastFor(Throughput history, int days)
         {
             lock (handingOver)
             {
@@ -174,7 +175,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
             public Task<ForecastRunOutcome> UpdateForecastsForPortfolio(Portfolio portfolio, DateOnly instanceDay, CancellationToken cancellationToken = default)
                 => shipped.UpdateForecastsForPortfolio(portfolio, instanceDay, cancellationToken);
 
-            public HowManyForecast HowMany(RunChartData throughput, int days)
+            public HowManyForecast HowMany(Throughput throughput, int days)
                 => script.ForecastFor(throughput, days) ?? shipped.HowMany(throughput, days);
 
             public HowManyForecast PredictWorkItemCreation(Team team, string[] workItemTypes, DateTime startDate, DateTime endDate, int daysToForecast)

@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         public Team ATeamThatDelivers(int id, int[] eachDay, int featureWip = 1)
         {
             var team = new Team { Id = id, Name = $"Team {id}", FeatureWIP = featureWip };
-            var history = new RunChartData(RunChartDataGenerator.GenerateRunChartData(eachDay));
+            var history = RunChartDataGenerator.GenerateThroughput(eachDay);
 
             teamMetrics
                 .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))
@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             teamMetrics
                 .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))
-                .Returns(new ForecastThroughputStatus(new RunChartData(), false, null, HasSufficientData: false));
+                .Returns(new ForecastThroughputStatus(new Throughput([]), false, null, HasSufficientData: false));
 
             teamsCreated.Add(team);
             return team;

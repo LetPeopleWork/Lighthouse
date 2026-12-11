@@ -55,11 +55,11 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
         /// </summary>
         private void WorkOneDayOf(int teamIndex, int trial, int day, TrialState state, TrialRecordings recordings)
         {
-            var throughput = plan.ThroughputOf(teamIndex);
+            var sample = plan.SampleOf(teamIndex);
             var teamId = plan.TeamAt(teamIndex).Id;
 
-            var delivered = throughput.GetCountOnDay(
-                draws.Draw(trial, teamId, day, TheDrawForHowMuchTheTeamDelivers, throughput.History));
+            var delivered = sample.CountOnDay(
+                draws.Draw(trial, teamId, day, TheDrawForHowMuchTheTeamDelivers, sample.Days));
 
             for (var closed = 0; closed < delivered && state.RemainingOf(teamIndex) > 0; closed++)
             {

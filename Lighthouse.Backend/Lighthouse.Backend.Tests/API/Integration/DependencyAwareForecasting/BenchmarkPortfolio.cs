@@ -109,7 +109,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
                 .Select(day => (day + index) % (2 + (index % 4)))
                 .ToArray();
 
-            var runChart = new RunChartData(RunChartDataGenerator.GenerateRunChartData(history));
+            var runChart = RunChartDataGenerator.GenerateThroughput(history);
 
             teamMetrics
                 .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), ThroughputFilterMode.RespectTeamSetting))

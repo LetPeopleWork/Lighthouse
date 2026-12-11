@@ -74,7 +74,7 @@ namespace Lighthouse.Backend.Tests.API
             var teamMetricsServiceMock = new Mock<ITeamMetricsService>();
             teamMetricsServiceMock
                 .Setup(s => s.GetForecastThroughputStatus(It.IsAny<Team>(), It.IsAny<ThroughputFilterMode>()))
-                .Returns(new ForecastThroughputStatus(new RunChartData(), false, null));
+                .Returns(new ForecastThroughputStatus(new Throughput([]), false, null));
 
             factory = TestWebApplicationFactory<Program>.WithTestAuthentication(rootFactory)
                 .WithWebHostBuilder(builder =>

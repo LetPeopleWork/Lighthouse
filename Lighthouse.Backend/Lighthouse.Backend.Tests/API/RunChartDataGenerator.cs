@@ -1,10 +1,11 @@
 ﻿using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 
 namespace Lighthouse.Backend.Tests.API
 {
     internal static class RunChartDataGenerator
     {
-
+        public static Throughput GenerateThroughput(int[] input) => new([.. GenerateRunChartData(input).Values]);
 
         public static Dictionary<int, List<WorkItemBase>> GenerateRunChartData(int[] input)
         {

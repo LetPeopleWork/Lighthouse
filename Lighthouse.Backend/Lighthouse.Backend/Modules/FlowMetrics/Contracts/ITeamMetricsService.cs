@@ -10,7 +10,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Contracts
 
         IEnumerable<PercentileValue> GetNamedCycleTimePercentilesForTeam(Team team, DateTime startDate, DateTime endDate, int definitionId);
 
-        RunChartData GetCurrentThroughputForTeamForecast(Team team, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting);
+        Throughput GetCurrentThroughputForTeamForecast(Team team, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting);
 
         ForecastThroughputStatus GetForecastThroughputStatus(Team team, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting);
 
@@ -32,11 +32,11 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Contracts
 
         OutlierVerdict GetCycleTimeOutliers(Team team, DateTime startDate, DateTime endDate, int? definitionId);
 
-        RunChartData GetThroughputForTeam(Team team, DateTime startDate, DateTime endDate);
+        Throughput GetThroughputForTeam(Team team, DateTime startDate, DateTime endDate);
 
-        RunChartData GetThroughputForTeam(Team team, DateTime startDate, DateTime endDate, ThroughputFilterMode mode);
+        Throughput GetThroughputForTeam(Team team, DateTime startDate, DateTime endDate, ThroughputFilterMode mode);
 
-        RunChartData GetBlackoutAwareThroughputForTeam(Team team, DateTime startDate, DateTime endDate, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting);
+        Throughput GetBlackoutAwareThroughputForTeam(Team team, DateTime startDate, DateTime endDate, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting);
 
         RunChartData GetStartedItemsForTeam(Team team, DateTime startDate, DateTime endDate);
 

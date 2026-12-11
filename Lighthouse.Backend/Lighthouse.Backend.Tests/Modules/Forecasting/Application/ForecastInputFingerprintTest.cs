@@ -400,7 +400,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 return forecast;
             }
 
-            private static RunChartData AsHanded(int[] eachDay) => new(RunChartDataGenerator.GenerateRunChartData(eachDay));
+            private static Throughput AsHanded(int[] eachDay) => RunChartDataGenerator.GenerateThroughput(eachDay);
 
             private static ForecastWaits WhatTheyWaitFor(IReadOnlyCollection<Feature> features, bool premiumLicence)
             {

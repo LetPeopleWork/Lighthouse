@@ -292,7 +292,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
 
         protected void TheTeamDelivers(int teamId, int[] eachDay, bool filterApplied = false, string? excludedSummary = null, bool hasSufficientData = true)
         {
-            var throughput = new RunChartData(RunChartDataGenerator.GenerateRunChartData(eachDay));
+            var throughput = RunChartDataGenerator.GenerateThroughput(eachDay);
 
             teamMetrics
                 .Setup(service => service.GetForecastThroughputStatus(It.Is<Team>(team => team.Id == teamId), It.IsAny<ThroughputFilterMode>()))

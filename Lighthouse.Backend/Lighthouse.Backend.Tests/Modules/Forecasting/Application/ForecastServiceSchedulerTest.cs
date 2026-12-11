@@ -104,7 +104,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         {
             var team = new Team { Name = "Team", FeatureWIP = 1, Id = 1 };
 
-            var runChart = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1]));
+            var runChart = RunChartDataGenerator.GenerateThroughput([1]);
             teamMetricsServiceMock.Setup(x => x.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), ThroughputFilterMode.RespectTeamSetting)).Returns(new ForecastThroughputStatus(runChart, false, null));
 
             teamsCreated.Add(team);

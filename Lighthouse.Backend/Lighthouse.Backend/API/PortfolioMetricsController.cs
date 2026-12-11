@@ -57,9 +57,9 @@ namespace Lighthouse.Backend.API
             return this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, (portfolioOnItsConnection) =>
             {
                 var portfolio = portfolioOnItsConnection.Portfolio;
-                var data = portfolioMetricsService.GetThroughputForPortfolio(portfolio, startDate, endDate);
-                data.BlackoutDayIndices = GetBlackoutDayIndicesArray(startDate, endDate);
-                return ToRunChartDataDto(data, portfolioOnItsConnection);
+                var throughput = portfolioMetricsService.GetThroughputForPortfolio(portfolio, startDate, endDate);
+                return RunChartDataDto<PortfolioRunChartWorkItemDto>.From(
+                    throughput, GetBlackoutDayIndicesArray(startDate, endDate), IsBlockedIn(portfolio), RowsOf(portfolioOnItsConnection));
             });
         }
 
@@ -119,16 +119,15 @@ namespace Lighthouse.Backend.API
         }
 
         private RunChartDataDto<PortfolioRunChartWorkItemDto> ToRunChartDataDto(RunChartData data, PortfolioOnItsConnection portfolioOnItsConnection, DateTime? asOf = null)
-        {
-            var portfolio = portfolioOnItsConnection.Portfolio;
+            => RunChartDataDto<PortfolioRunChartWorkItemDto>.From(data, IsBlockedIn(portfolioOnItsConnection.Portfolio), RowsOf(portfolioOnItsConnection, asOf));
 
-            // The run chart is typed to the base entity, but a blocked rule set belongs to a portfolio
-            // and is evaluated against that portfolio's own Features.
-            return RunChartDataDto<PortfolioRunChartWorkItemDto>.From(
-                data,
-                item => item is Feature feature && blockedItemService.IsBlocked(feature, portfolio),
-                (item, isBlocked) => new PortfolioRunChartWorkItemDto(item, clock, isBlocked, asOf) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, item) });
-        }
+        // The run chart is typed to the base entity, but a blocked rule set belongs to a portfolio
+        // and is evaluated against that portfolio's own Features.
+        private Func<WorkItemBase, bool> IsBlockedIn(Portfolio portfolio)
+            => item => item is Feature feature && blockedItemService.IsBlocked(feature, portfolio);
+
+        private Func<WorkItemBase, bool, PortfolioRunChartWorkItemDto> RowsOf(PortfolioOnItsConnection portfolioOnItsConnection, DateTime? asOf = null)
+            => (item, isBlocked) => new PortfolioRunChartWorkItemDto(item, clock, isBlocked, asOf) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, item) };
 
         [HttpGet("wip")]
         public async Task<ActionResult<IEnumerable<FeatureDto>>> GetInProgressFeatures(int portfolioId, [FromQuery] DateTime asOfDate)

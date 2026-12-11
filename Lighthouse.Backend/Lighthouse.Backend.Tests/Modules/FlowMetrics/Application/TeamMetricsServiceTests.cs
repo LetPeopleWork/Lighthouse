@@ -310,9 +310,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Assert.That(throughput.Total, Is.EqualTo(10));
                 Assert.That(throughput.History, Is.EqualTo(10));
 
-                foreach (var kvp in throughput.WorkItemsPerUnitOfTime)
+                foreach (var items in throughput.ItemsPerDay)
                 {
-                    Assert.That(kvp.Value, Has.Count.EqualTo(1));
+                    Assert.That(items, Has.Count.EqualTo(1));
                 }
             }
         }
@@ -909,7 +909,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var howManyForecast = new HowManyForecast();
             var expectedResult = new ForecastPredictabilityScore(howManyForecast);
 
-            forecastServiceMock.Setup(x => x.HowMany(It.IsAny<RunChartData>(), 30)).Returns(howManyForecast);
+            forecastServiceMock.Setup(x => x.HowMany(It.IsAny<Throughput>(), 30)).Returns(howManyForecast);
 
             var score = subject.GetMultiItemForecastPredictabilityScoreForTeam(testTeam, startDate, endDate);
 
@@ -2680,8 +2680,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             // Blackout Apr 4-6 (3 days)
             SetupEffectiveBlackoutDays(new BlackoutPeriod(new DateOnly(1991, 4, 4), new DateOnly(1991, 4, 6), string.Empty) { Id = 1 });
 
-            forecastServiceMock.Setup(x => x.HowMany(It.IsAny<RunChartData>(), It.IsAny<int>()))
-                .Returns((RunChartData throughput, int days) =>
+            forecastServiceMock.Setup(x => x.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
+                .Returns((Throughput throughput, int days) =>
                 {
                     // Verify the throughput passed to HowMany has blackout days excluded
                     Assert.That(throughput.History, Is.EqualTo(7));
@@ -2690,7 +2690,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             subject.GetMultiItemForecastPredictabilityScoreForTeam(testTeam, startDate, endDate);
 
-            forecastServiceMock.Verify(x => x.HowMany(It.Is<RunChartData>(t => t.History == 7), It.IsAny<int>()), Times.Once);
+            forecastServiceMock.Verify(x => x.HowMany(It.Is<Throughput>(t => t.History == 7), It.IsAny<int>()), Times.Once);
         }
 
         #endregion

@@ -4,7 +4,6 @@ using System.Text;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Dependencies;
 using Lighthouse.Backend.Models.Forecast;
-using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
 
@@ -95,12 +94,10 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         /// Day by day, in day order: the simulation draws a day by its position, so the same counts on other
         /// days are a different throughput.
         /// </summary>
-        private static string Render(RunChartData throughput)
+        private static string Render(Throughput throughput)
             => string.Join(
                 BetweenNestedItems,
-                throughput.WorkItemsPerUnitOfTime
-                    .OrderBy(day => day.Key)
-                    .Select(day => string.Join(WithinAnItem, Render(day.Key), Render(day.Value.Count))));
+                throughput.CountPerDay.Select((count, day) => string.Join(WithinAnItem, Render(day), Render(count))));
 
         private static string PerTeam(IReadOnlyDictionary<int, ForecastThroughputStatus> throughputByTeam, Func<ForecastThroughputStatus, string> render)
             => Unordered(throughputByTeam.Select(team => string.Join(WithinAnItem, Render(team.Key), render(team.Value))));
