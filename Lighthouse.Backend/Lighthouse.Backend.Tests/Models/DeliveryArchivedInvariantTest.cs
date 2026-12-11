@@ -285,15 +285,16 @@ namespace Lighthouse.Backend.Tests.Models
             Assert.That(delivery.ConcurrencyToken, Is.EqualTo(versionAnOpenEditorHolds));
         }
 
-        [Test]
-        public void ReplaceFeatures_ADifferentSet_MovesTheVersion()
+        [TestCase(new[] { 11 }, new[] { 11, 12 })]
+        [TestCase(new[] { 11, 12 }, new[] { 11 })]
+        public void ReplaceFeatures_ADifferentSet_MovesTheVersion(int[] held, int[] wanted)
         {
             var delivery = LiveDelivery();
-            delivery.ReplaceFeatures([11]);
+            delivery.ReplaceFeatures(held);
 
             var before = delivery.ConcurrencyToken;
 
-            delivery.ReplaceFeatures([11, 12]);
+            delivery.ReplaceFeatures(wanted);
 
             Assert.That(delivery.ConcurrencyToken, Is.Not.EqualTo(before));
         }
