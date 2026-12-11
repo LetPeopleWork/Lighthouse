@@ -1324,6 +1324,99 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>An installation on the schema of the release before holds, stored by plain SQL, a row of every kind in the nine unit-bound tables: Team and Portfolio history rows, permissions, group rules and key permissions for System, Team, Portfolio and all units, refresh logs for Team, Portfolio and Forecast, and type loss notices for both levels. The installation is upgraded and the level column of every row is read.
+</code></pre>
+
+<pre><code>Team rows say 1, Portfolio rows say 2, forecast refresh logs say 2, and system-wide and all-units rows say nothing; no table lacks the column.
+</code></pre>
+
+<pre><code>Nothing visible changes; every stored unit-bound row from before the upgrade now names the level of its unit.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RowsSayTheLevelOfTheirUnitTest.cs</p>
+
+<p>Rows_stored_before_the_upgrade_say_the_level_of_their_unit_once_upgraded</p>
+
+<pre><code>The column is added but left empty or 0 for old rows, or old Portfolio rows are filled with 1, or a system-wide row is given a level.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Rows of every kind are written afresh on a current database through the stored models: history rows, permissions, group rules, key permissions, refresh logs and type loss notices, for both levels, the whole system and all units. The level column of every row is read.
+</code></pre>
+
+<pre><code>Team rows say 1, Portfolio and forecast rows say 2, system-wide and all-units rows say nothing.
+</code></pre>
+
+<pre><code>Rows saved after the upgrade name the level of their unit without any writer having to remember it.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RowsSayTheLevelOfTheirUnitTest.cs</p>
+
+<p>Rows_written_after_the_upgrade_say_the_level_of_their_unit</p>
+
+<pre><code>A new row of one table is written without a level, or a forecast log says 1, or a system-wide row gets a level.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A Team&#x27;s history row for one day exists in each of the four daily history tables, and a second row for the same Team and day is saved.
+</code></pre>
+
+<pre><code>The second row is refused and the first row stays the only one.
+</code></pre>
+
+<pre><code>A unit still has one history row per day, so nothing is counted twice.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RowsSayTheLevelOfTheirUnitTest.cs</p>
+
+<p>A_unit_keeps_one_history_row_a_day</p>
+
+<pre><code>The new unique index drops the unit or the day, so a duplicate is accepted.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

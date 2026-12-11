@@ -664,6 +664,69 @@
 "stimulus": "F494",
 "user_result": "F496"
 }
+],
+"S4": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8",
+"L8/F326",
+"L8/F327",
+"L8/F328",
+"L8/F329",
+"L8/F330"
+],
+"still_passes_if": "F501",
+"test": "Rows_stored_before_the_upgrade_say_the_level_of_their_unit_once_upgraded",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RowsSayTheLevelOfTheirUnitTest.cs"
+},
+"expected": "F499",
+"stimulus": "F498",
+"user_result": "F500"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8",
+"L8/F326",
+"L8/F327",
+"L8/F328",
+"L8/F329",
+"L8/F330"
+],
+"still_passes_if": "F505",
+"test": "Rows_written_after_the_upgrade_say_the_level_of_their_unit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RowsSayTheLevelOfTheirUnitTest.cs"
+},
+"expected": "F503",
+"stimulus": "F502",
+"user_result": "F504"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8"
+],
+"still_passes_if": "F509",
+"test": "A_unit_keeps_one_history_row_a_day",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RowsSayTheLevelOfTheirUnitTest.cs"
+},
+"expected": "F507",
+"stimulus": "F506",
+"user_result": "F508"
+}
 ]
 },
 "counters": {
@@ -671,7 +734,7 @@
 "C": 1,
 "D": 3,
 "E": 7,
-"F": 497,
+"F": 509,
 "K": 3,
 "L": 8,
 "N": 3,
@@ -7356,8 +7419,20 @@
 "F495": "Each Feature without children is sized by the default size the record holds",
 "F496": "Features without Work Items yet are sized the way the Portfolio is set up to guess",
 "F497": "Sizing that follows the column, so no Feature gets the default size",
+"F498": "An installation on the schema of the release before holds, stored by plain SQL, a row of every kind in the nine unit-bound tables: Team and Portfolio history rows, permissions, group rules and key permissions for System, Team, Portfolio and all units, refresh logs for Team, Portfolio and Forecast, and type loss notices for both levels. The installation is upgraded and the level column of every row is read.",
+"F499": "Team rows say 1, Portfolio rows say 2, forecast refresh logs say 2, and system-wide and all-units rows say nothing; no table lacks the column.",
 "F5": "Forecasts, throughput charts, predictability and process behavior charts show the same numbers as before for the same data, and no forecast is computed again because of the upgrade",
 "F50": "Rows it writes carry no level number, or 0; settings it saves are taken over at the next start, as today",
+"F500": "Nothing visible changes; every stored unit-bound row from before the upgrade now names the level of its unit.",
+"F501": "The column is added but left empty or 0 for old rows, or old Portfolio rows are filled with 1, or a system-wide row is given a level.",
+"F502": "Rows of every kind are written afresh on a current database through the stored models: history rows, permissions, group rules, key permissions, refresh logs and type loss notices, for both levels, the whole system and all units. The level column of every row is read.",
+"F503": "Team rows say 1, Portfolio and forecast rows say 2, system-wide and all-units rows say nothing.",
+"F504": "Rows saved after the upgrade name the level of their unit without any writer having to remember it.",
+"F505": "A new row of one table is written without a level, or a forecast log says 1, or a system-wide row gets a level.",
+"F506": "A Team's history row for one day exists in each of the four daily history tables, and a second row for the same Team and day is saved.",
+"F507": "The second row is refused and the first row stays the only one.",
+"F508": "A unit still has one history row per day, so nothing is counted twice.",
+"F509": "The new unique index drops the unit or the day, so a duplicate is accepted.",
 "F51": "A failed insert, or a setting lost after coming back",
 "F52": "Rows without a level number",
 "F53": "Second set, walked through: a Team with no settings record, an organization without the level above, a Team with nothing finished, a connection or unit deleted while its settings are open",
