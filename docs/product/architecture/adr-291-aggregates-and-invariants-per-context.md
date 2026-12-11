@@ -224,11 +224,11 @@ Rules already in the Delivery: refuses writes when archived (`Delivery.cs:522-52
 |---|---|---|---|---|
 | 1 | A Delivery needs a name | `API/DeliveriesController.cs:606-608` (duplicate) | Aggregate (constructor already) | — |
 | 2 | A hand-entered Delivery date is in the future | `DeliveriesController.cs:612` | Boundary (a source-bound date is not the user's) | stays |
-| 3 | A source-bound Delivery names its source | `DeliveriesController.cs:599-602` | Aggregate (`BindToSource`) | #6784 |
+| 3 | A source-bound Delivery names its source | `Models/DeliverySource.cs`, when it is built | VO `DeliverySource`, which the Delivery is bound by. A stored row that breaks the rule still loads | #6784, done |
 | 4 | Follow only a source that resolved and carries a date | `DeliveriesController.cs:475-477, 592` | Policy (remote lookup) | stays |
-| 5 | Rule selection needs at least one condition | `DeliveriesController.cs:738-740` | VO (rule set) | #6784 |
+| 5 | Rule selection needs at least one condition | `Models/DeliveryRuleSet.cs`, when it is built | VO `DeliveryRuleSet`. A stored row that breaks the rule still loads | #6784, done |
 | 6 | Selection mode is a known value | `DeliveriesController.cs:281` | Boundary | stays |
-| 7 | A note needs text | `API/DeliveryNotesController.cs:61, 108` | The note | #6784 |
+| 7 | A note needs text | `Models/DeliveryNoteText.cs`, when it is built | VO `DeliveryNoteText`, which the note is written and edited with. A stored blank note still loads | #6784, done |
 
 **Cross-aggregate references, today → target**
 
