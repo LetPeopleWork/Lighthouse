@@ -156,6 +156,406 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A signed-in user reads the levels of an installation
+</code></pre>
+
+<pre><code>The levels answer 1 and 2 in order, with their names, and no word for a level
+</code></pre>
+
+<pre><code>The Organization pages list the two levels by number and keep showing their names
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs</p>
+
+<p>A_signed_in_user_who_is_no_admin_reads_the_two_levels_in_their_order</p>
+
+<pre><code>The level still answers as a word such as Team and Portfolio beside the number
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A System Admin renames level 1 by its number
+</code></pre>
+
+<pre><code>The rename answers no content and changes only the names of level 1
+</code></pre>
+
+<pre><code>Renaming a level in the Levels box works as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs</p>
+
+<p>A_System_Admin_renames_the_first_level_by_its_number_and_the_other_keeps_its_names</p>
+
+<pre><code>The rename addresses a level by its word, or renames both levels
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A System Admin removes the level above by its number
+</code></pre>
+
+<pre><code>The removal answers no content and only level 1 is left
+</code></pre>
+
+<pre><code>Removing the level above works as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs</p>
+
+<p>A_System_Admin_removes_the_level_above_by_its_number</p>
+
+<pre><code>The removal still addresses the level by its word
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A user reads a connection&#x27;s mapping and who reads a type on level 1
+</code></pre>
+
+<pre><code>The mapping names its levels 1 and 2 and each reader names level 1
+</code></pre>
+
+<pre><code>The Connection mapping tab lists its levels and readers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs</p>
+
+<p>A_connection_mapping_names_its_levels_by_number_and_its_readers_by_the_number_of_their_level</p>
+
+<pre><code>The mapping or the readers still name the level by its word
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A System Admin reads and saves the data freshness of level 2
+</code></pre>
+
+<pre><code>The read names levels 1 and 2 by number and the save changes only level 2
+</code></pre>
+
+<pre><code>The Refresh settings show and save the freshness per level as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs</p>
+
+<p>The_data_freshness_of_each_level_is_read_and_changed_by_the_number_of_the_level</p>
+
+<pre><code>The freshness still names its levels by word
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A System Admin reads the upgrade notes with a unit that reads no types
+</code></pre>
+
+<pre><code>The unit line names level 1 by number
+</code></pre>
+
+<pre><code>The After the upgrade box links to the unit settings as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs</p>
+
+<p>The_upgrade_notes_name_the_level_of_a_unit_that_reads_no_types_by_its_number</p>
+
+<pre><code>The line still names the unit kind as a word
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The app reads levels, a mapping, a copy preview, upgrade notes and data freshness answered with level numbers
+</code></pre>
+
+<pre><code>Each is accepted whole with its level numbers
+</code></pre>
+
+<pre><code>The Organization, Connection mapping, upgrade notes and Refresh pages work with numbers
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/services/Api/levelNumbers.test.ts</p>
+
+<p>reads $what when its levels are named by number</p>
+
+<pre><code>A reader still demands a word for a level
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The app is given each of those answers with the words Team and Portfolio as levels
+</code></pre>
+
+<pre><code>Each is refused as an unexpected answer
+</code></pre>
+
+<pre><code>An answer that names a level by word is not shown
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/services/Api/levelNumbers.test.ts</p>
+
+<p>refuses $what when a level is named by a word</p>
+
+<pre><code>A reader accepts any text as a level
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The app removes the level above
+</code></pre>
+
+<pre><code>It calls /levels/2
+</code></pre>
+
+<pre><code>Removing the level above works as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/services/Api/levelNumbers.test.ts</p>
+
+<p>removes level 2 at the address of its number</p>
+
+<pre><code>The call still uses the word Portfolio
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P6</p>
+
+<pre><code>A client renames a level with the address 0, 99, Team or Portfolio
+</code></pre>
+
+<pre><code>Every one answers 404 and no name changes
+</code></pre>
+
+<pre><code>A word or a level nobody has is never taken for a level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs</p>
+
+<p>Renaming_an_address_that_is_no_level_answers_404_and_changes_no_name</p>
+
+<pre><code>A word still renames the level it used to name, or the refusal is 400
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P6</p>
+
+<pre><code>A client removes a level with the address 0, 99, Team or Portfolio
+</code></pre>
+
+<pre><code>Every one answers 404 and both levels stay
+</code></pre>
+
+<pre><code>No level disappears through a wrong address
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs</p>
+
+<p>Removing_an_address_that_is_no_level_answers_404_and_keeps_both_levels</p>
+
+<pre><code>A word still removes the level it names, or the refusal is 400
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P6</p>
+
+<pre><code>A System Admin asks who reads a type on level 99 or on the word Team
+</code></pre>
+
+<pre><code>Both answer 404, not 400 and not an empty list
+</code></pre>
+
+<pre><code>A level nobody has is reported as not found
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs</p>
+
+<p>Asking_who_reads_a_type_on_an_address_that_is_no_level_answers_404</p>
+
+<pre><code>Level 99 still answers 400, or Team still answers the readers of the Team level
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P6</p>
+
+<pre><code>A System Admin adds a type on level 99 or on the word Team
+</code></pre>
+
+<pre><code>Both answer 404 and the mapping stays as it was
+</code></pre>
+
+<pre><code>A wrong address changes no mapping
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs</p>
+
+<p>Adding_a_type_on_an_address_that_is_no_level_answers_404_and_leaves_the_mapping_as_it_was</p>
+
+<pre><code>Team still adds the type or 99 still answers 400
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P6</p>
+
+<pre><code>A System Admin saves data freshness for the word Team or for level 99
+</code></pre>
+
+<pre><code>Both answer 400 and no value changes
+</code></pre>
+
+<pre><code>A word or a missing level saves nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs</p>
+
+<p>A_data_freshness_for_a_word_or_a_level_nobody_has_is_refused_with_400_and_changes_nothing</p>
+
+<pre><code>The word Team is still accepted as a level
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
 
 <h2>Expectations</h2>

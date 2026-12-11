@@ -1,10 +1,225 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F114"
+],
+"still_passes_if": "F354",
+"test": "A_signed_in_user_who_is_no_admin_reads_the_two_levels_in_their_order",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs"
+},
+"expected": "F352",
+"stimulus": "F351",
+"user_result": "F353"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F358",
+"test": "A_System_Admin_renames_the_first_level_by_its_number_and_the_other_keeps_its_names",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs"
+},
+"expected": "F356",
+"stimulus": "F355",
+"user_result": "F357"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F115"
+],
+"still_passes_if": "F362",
+"test": "A_System_Admin_removes_the_level_above_by_its_number",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs"
+},
+"expected": "F360",
+"stimulus": "F359",
+"user_result": "F361"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F366",
+"test": "A_connection_mapping_names_its_levels_by_number_and_its_readers_by_the_number_of_their_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs"
+},
+"expected": "F364",
+"stimulus": "F363",
+"user_result": "F365"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F370",
+"test": "The_data_freshness_of_each_level_is_read_and_changed_by_the_number_of_the_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs"
+},
+"expected": "F368",
+"stimulus": "F367",
+"user_result": "F369"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F374",
+"test": "The_upgrade_notes_name_the_level_of_a_unit_that_reads_no_types_by_its_number",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs"
+},
+"expected": "F372",
+"stimulus": "F371",
+"user_result": "F373"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F378",
+"test": "reads $what when its levels are named by number",
+"test_path": "Lighthouse.Frontend/src/services/Api/levelNumbers.test.ts"
+},
+"expected": "F376",
+"stimulus": "F375",
+"user_result": "F377"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F382",
+"test": "refuses $what when a level is named by a word",
+"test_path": "Lighthouse.Frontend/src/services/Api/levelNumbers.test.ts"
+},
+"expected": "F380",
+"stimulus": "F379",
+"user_result": "F381"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F385",
+"test": "removes level 2 at the address of its number",
+"test_path": "Lighthouse.Frontend/src/services/Api/levelNumbers.test.ts"
+},
+"expected": "F384",
+"stimulus": "F383",
+"user_result": "F361"
+},
+{
+"covers": [
+"P1",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F116",
+"L1/F117"
+],
+"still_passes_if": "F389",
+"test": "Renaming_an_address_that_is_no_level_answers_404_and_changes_no_name",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs"
+},
+"expected": "F387",
+"stimulus": "F386",
+"user_result": "F388"
+},
+{
+"covers": [
+"P1",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F393",
+"test": "Removing_an_address_that_is_no_level_answers_404_and_keeps_both_levels",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs"
+},
+"expected": "F391",
+"stimulus": "F390",
+"user_result": "F392"
+},
+{
+"covers": [
+"P1",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F397",
+"test": "Asking_who_reads_a_type_on_an_address_that_is_no_level_answers_404",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs"
+},
+"expected": "F395",
+"stimulus": "F394",
+"user_result": "F396"
+},
+{
+"covers": [
+"P1",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F401",
+"test": "Adding_a_type_on_an_address_that_is_no_level_answers_404_and_leaves_the_mapping_as_it_was",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs"
+},
+"expected": "F399",
+"stimulus": "F398",
+"user_result": "F400"
+},
+{
+"covers": [
+"P1",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F405",
+"test": "A_data_freshness_for_a_word_or_a_level_nobody_has_is_refused_with_400_and_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs"
+},
+"expected": "F403",
+"stimulus": "F402",
+"user_result": "F404"
+}
+]
+},
 "counters": {
 "B": 1,
 "C": 1,
 "D": 3,
 "E": 7,
-"F": 350,
+"F": 405,
 "K": 3,
 "L": 8,
 "N": 3,
@@ -6527,12 +6742,67 @@
 "F349": "Snapshots, refresh logs and type loss notices carry the level number of their unit, for rows created before the upgrade and for new rows.",
 "F35": "A row written by an older release after the upgrade: no level number, or 0 in the daily history",
 "F350": "The refresh and deliveries compares cover captured fixture rows only; snapshots and notices outside those fixtures are not seen.",
+"F351": "A signed-in user reads the levels of an installation",
+"F352": "The levels answer 1 and 2 in order, with their names, and no word for a level",
+"F353": "The Organization pages list the two levels by number and keep showing their names",
+"F354": "The level still answers as a word such as Team and Portfolio beside the number",
+"F355": "A System Admin renames level 1 by its number",
+"F356": "The rename answers no content and changes only the names of level 1",
+"F357": "Renaming a level in the Levels box works as before",
+"F358": "The rename addresses a level by its word, or renames both levels",
+"F359": "A System Admin removes the level above by its number",
 "F36": "Level numbers",
+"F360": "The removal answers no content and only level 1 is left",
+"F361": "Removing the level above works as before",
+"F362": "The removal still addresses the level by its word",
+"F363": "A user reads a connection's mapping and who reads a type on level 1",
+"F364": "The mapping names its levels 1 and 2 and each reader names level 1",
+"F365": "The Connection mapping tab lists its levels and readers as before",
+"F366": "The mapping or the readers still name the level by its word",
+"F367": "A System Admin reads and saves the data freshness of level 2",
+"F368": "The read names levels 1 and 2 by number and the save changes only level 2",
+"F369": "The Refresh settings show and save the freshness per level as before",
 "F37": "The word and any other number reach no level: the route takes a whole number only",
+"F370": "The freshness still names its levels by word",
+"F371": "A System Admin reads the upgrade notes with a unit that reads no types",
+"F372": "The unit line names level 1 by number",
+"F373": "The After the upgrade box links to the unit settings as before",
+"F374": "The line still names the unit kind as a word",
+"F375": "The app reads levels, a mapping, a copy preview, upgrade notes and data freshness answered with level numbers",
+"F376": "Each is accepted whole with its level numbers",
+"F377": "The Organization, Connection mapping, upgrade notes and Refresh pages work with numbers",
+"F378": "A reader still demands a word for a level",
+"F379": "The app is given each of those answers with the words Team and Portfolio as levels",
 "F38": "HTTP route -> LevelId -> today's application services -> answer with the number",
+"F380": "Each is refused as an unexpected answer",
+"F381": "An answer that names a level by word is not shown",
+"F382": "A reader accepts any text as a level",
+"F383": "The app removes the level above",
+"F384": "It calls /levels/2",
+"F385": "The call still uses the word Portfolio",
+"F386": "A client renames a level with the address 0, 99, Team or Portfolio",
+"F387": "Every one answers 404 and no name changes",
+"F388": "A word or a level nobody has is never taken for a level",
+"F389": "A word still renames the level it used to name, or the refusal is 400",
 "F39": "Throughput",
+"F390": "A client removes a level with the address 0, 99, Team or Portfolio",
+"F391": "Every one answers 404 and both levels stay",
+"F392": "No level disappears through a wrong address",
+"F393": "A word still removes the level it names, or the refusal is 400",
+"F394": "A System Admin asks who reads a type on level 99 or on the word Team",
+"F395": "Both answer 404, not 400 and not an empty list",
+"F396": "A level nobody has is reported as not found",
+"F397": "Level 99 still answers 400, or Team still answers the readers of the Team level",
+"F398": "A System Admin adds a type on level 99 or on the word Team",
+"F399": "Both answer 404 and the mapping stays as it was",
 "F4": "The Organization pages, Connection mapping, upgrade notes and data freshness settings of the app work as before with the numbers",
 "F40": "Immutable type; its laws are checked by the model and by generated tests",
+"F400": "A wrong address changes no mapping",
+"F401": "Team still adds the type or 99 still answers 400",
+"F402": "A System Admin saves data freshness for the word Team or for level 99",
+"F403": "Both answer 400 and no value changes",
+"F404": "A word or a missing level saves nothing",
+"F405": "The word Team is still accepted as a level",
 "F41": "Finished items of a Team -> TeamMetricsService -> Throughput -> forecasts and charts",
 "F42": "Settings read from their owner",
 "F43": "Stored record -> its module's store -> controllers, metrics and forecasts",
