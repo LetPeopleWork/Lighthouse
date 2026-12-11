@@ -558,6 +558,498 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Read how the finished items of a window are held
+</code></pre>
+
+<pre><code>They are a value that nobody can change after it is made
+</code></pre>
+
+<pre><code>Forecasts and charts read the same numbers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs</p>
+
+<p>Throughput_CannotBeChangedOnceItIsMade</p>
+
+<pre><code>The constructor keeps the caller&#x27;s own lists instead of a copy; the unit tests of the value see that
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Read what Flow metrics answers and what a forecast is asked with
+</code></pre>
+
+<pre><code>The finished items of a Team or a Portfolio travel as that value, never as a run chart
+</code></pre>
+
+<pre><code>Forecasts and charts read the same numbers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs</p>
+
+<p>TheFinishedItemsOfAUnit_AreAnsweredAndForecastAsAThroughput</p>
+
+<pre><code>A controller turns the value back into a run chart before it maps the answer
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Read what a simulated run draws from
+</code></pre>
+
+<pre><code>The plan of the runs and the rule for enough data read the sample, and only the prediction of created items names a run chart
+</code></pre>
+
+<pre><code>Forecasts and charts read the same numbers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs</p>
+
+<p>AForecast_DrawsFromAForecastSampleAndNeverFromARunChart</p>
+
+<pre><code>The forecast service takes a run chart for something other than created items
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Read who names the sample a forecast draws from
+</code></pre>
+
+<pre><code>Only Forecasting names it
+</code></pre>
+
+<pre><code>Forecasts and charts read the same numbers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs</p>
+
+<p>AForecastSample_IsNamedOnlyInForecasting</p>
+
+<pre><code>A type outside Forecasting counts the items of each day itself without naming the sample
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Read who answers what a forecast draws from
+</code></pre>
+
+<pre><code>Forecasting answers it through a port of its own, and Flow metrics no longer does
+</code></pre>
+
+<pre><code>Forecasts and charts read the same numbers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs</p>
+
+<p>TheStatusOfAForecastsThroughput_IsForecastingsOwnAnswer</p>
+
+<pre><code>A caller asks the port but ignores whether there is enough data
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Read every call Flow metrics makes
+</code></pre>
+
+<pre><code>None reads a Team&#x27;s forecast window or its rules
+</code></pre>
+
+<pre><code>Forecasts and charts read the same numbers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs</p>
+
+<p>FlowMetrics_NeverWorksOutATeamsForecastWindowOrRulesItself</p>
+
+<pre><code>Flow metrics hard-codes a number of days
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Read the questions Flow metrics asks Forecasting
+</code></pre>
+
+<pre><code>Three ports of Flow metrics that Forecasting answers, the window port included, and no question whether there is enough data
+</code></pre>
+
+<pre><code>Forecasts and charts read the same numbers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs</p>
+
+<p>EachQuestionFlowMetricsAsksForecasting_IsAPortOfItsOwnThatForecastingAnswers</p>
+
+<pre><code>A port answers the wrong days; the pins of the risk of missing the SLE and of the recorded limits see that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Read where the sentences about the forecast filter are written
+</code></pre>
+
+<pre><code>Each is written once, in Forecasting
+</code></pre>
+
+<pre><code>Forecasts and charts read the same numbers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs</p>
+
+<p>WhatTheForecastFilterDid_IsSaidInOnePlaceInForecasting</p>
+
+<pre><code>A second copy of the filter that says nothing
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A Team with an uneven fortnight and two Bugs its forecasts leave out is asked for its predictability, its throughput process behavior chart and when twenty items are done
+</code></pre>
+
+<pre><code>The numbers and the sentence that are read today
+</code></pre>
+
+<pre><code>Forecasts and charts read the same numbers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs</p>
+
+<p>ATeamsForecastsAndCharts_ReadTheSameNumbersAsBefore</p>
+
+<pre><code>Only the numbers of a Team with blackout days or of a Portfolio change
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Compare windows of finished items
+</code></pre>
+
+<pre><code>Only the same items on the same days are the same
+</code></pre>
+
+<pre><code>Forecasts and charts read the same numbers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs</p>
+
+<p>AThroughput_IsTheSameOnlyAsOneWithTheSameItemsOnTheSameDays</p>
+
+<pre><code>Equality ignores the order of the items within one day
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Clear the lists a window of finished items was made from
+</code></pre>
+
+<pre><code>The window still holds its items
+</code></pre>
+
+<pre><code>Forecasts and charts read the same numbers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs</p>
+
+<p>AThroughput_IsNotChangedThroughTheListsItWasMadeFrom</p>
+
+<pre><code>The items themselves change; they are stored records that anyone may edit
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A Team with an uneven fortnight of finished and of created items is asked when twenty items are done and how many items will be created
+</code></pre>
+
+<pre><code>The numbers that are read today
+</code></pre>
+
+<pre><code>Forecasts and charts read the same numbers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs</p>
+
+<p>ATeamsForecastsAndCharts_ReadTheSameNumbersAsBefore</p>
+
+<pre><code>The order of the items within one day
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Keep some of the finished items of a window
+</code></pre>
+
+<pre><code>The window has as many days as before, also the ones left without items
+</code></pre>
+
+<pre><code>Forecasts and charts read the same numbers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs</p>
+
+<p>KeepingSomeItems_NeverChangesTheNumberOfDays</p>
+
+<pre><code>The items of one day come back in another order and equality ignores that order
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Leave some days out of a window
+</code></pre>
+
+<pre><code>The other days hold the same items in the same order of days
+</code></pre>
+
+<pre><code>Forecasts and charts read the same numbers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs</p>
+
+<p>LeavingOutDays_NeverChangesTheItemsOfTheOtherDays</p>
+
+<pre><code>A day that does not exist is refused instead of ignored
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Keep some items and leave out some days, in both orders
+</code></pre>
+
+<pre><code>Both orders give the same window
+</code></pre>
+
+<pre><code>Forecasts and charts read the same numbers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs</p>
+
+<p>KeepingItemsAndLeavingOutDays_CanBeDoneInEitherOrder</p>
+
+<pre><code>Both orders make the same mistake; the two tests above see that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Cut a window in two and keep some items of each part
+</code></pre>
+
+<pre><code>The parts hold what one window over both holds
+</code></pre>
+
+<pre><code>Forecasts and charts read the same numbers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs</p>
+
+<p>TwoWindowsSideBySide_KeepTheSameItemsAsOneWindowOverBoth</p>
+
+<pre><code>A mistake on a day in the middle of both parts alike
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A Team with a history of no days, or of days without a finished item, is asked when twenty items are done
+</code></pre>
+
+<pre><code>There is not enough data and no date, as today
+</code></pre>
+
+<pre><code>Forecasts and charts read the same numbers as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs</p>
+
+<p>ATeamThatFinishedNothing_ForecastsTheSameAsBefore</p>
+
+<pre><code>A history of no days is read as one of only empty days
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

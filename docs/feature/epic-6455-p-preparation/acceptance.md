@@ -460,6 +460,566 @@ The word Team is still accepted as a level
 
 None.
 
+### S2
+
+##### Covers
+
+P3
+
+```text
+Read how the finished items of a window are held
+```
+
+```text
+They are a value that nobody can change after it is made
+```
+
+```text
+Forecasts and charts read the same numbers as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ThroughputIsAValueOfItsOwnArchUnitTest\.cs
+
+Throughput\_CannotBeChangedOnceItIsMade
+
+```text
+The constructor keeps the caller's own lists instead of a copy; the unit tests of the value see that
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Read what Flow metrics answers and what a forecast is asked with
+```
+
+```text
+The finished items of a Team or a Portfolio travel as that value, never as a run chart
+```
+
+```text
+Forecasts and charts read the same numbers as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ThroughputIsAValueOfItsOwnArchUnitTest\.cs
+
+TheFinishedItemsOfAUnit\_AreAnsweredAndForecastAsAThroughput
+
+```text
+A controller turns the value back into a run chart before it maps the answer
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Read what a simulated run draws from
+```
+
+```text
+The plan of the runs and the rule for enough data read the sample, and only the prediction of created items names a run chart
+```
+
+```text
+Forecasts and charts read the same numbers as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ThroughputIsAValueOfItsOwnArchUnitTest\.cs
+
+AForecast\_DrawsFromAForecastSampleAndNeverFromARunChart
+
+```text
+The forecast service takes a run chart for something other than created items
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Read who names the sample a forecast draws from
+```
+
+```text
+Only Forecasting names it
+```
+
+```text
+Forecasts and charts read the same numbers as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ThroughputIsAValueOfItsOwnArchUnitTest\.cs
+
+AForecastSample\_IsNamedOnlyInForecasting
+
+```text
+A type outside Forecasting counts the items of each day itself without naming the sample
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Read who answers what a forecast draws from
+```
+
+```text
+Forecasting answers it through a port of its own, and Flow metrics no longer does
+```
+
+```text
+Forecasts and charts read the same numbers as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ThroughputIsAValueOfItsOwnArchUnitTest\.cs
+
+TheStatusOfAForecastsThroughput\_IsForecastingsOwnAnswer
+
+```text
+A caller asks the port but ignores whether there is enough data
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Read every call Flow metrics makes
+```
+
+```text
+None reads a Team's forecast window or its rules
+```
+
+```text
+Forecasts and charts read the same numbers as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ThroughputIsAValueOfItsOwnArchUnitTest\.cs
+
+FlowMetrics\_NeverWorksOutATeamsForecastWindowOrRulesItself
+
+```text
+Flow metrics hard-codes a number of days
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Read the questions Flow metrics asks Forecasting
+```
+
+```text
+Three ports of Flow metrics that Forecasting answers, the window port included, and no question whether there is enough data
+```
+
+```text
+Forecasts and charts read the same numbers as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ThroughputIsAValueOfItsOwnArchUnitTest\.cs
+
+EachQuestionFlowMetricsAsksForecasting\_IsAPortOfItsOwnThatForecastingAnswers
+
+```text
+A port answers the wrong days; the pins of the risk of missing the SLE and of the recorded limits see that
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Read where the sentences about the forecast filter are written
+```
+
+```text
+Each is written once, in Forecasting
+```
+
+```text
+Forecasts and charts read the same numbers as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ThroughputIsAValueOfItsOwnArchUnitTest\.cs
+
+WhatTheForecastFilterDid\_IsSaidInOnePlaceInForecasting
+
+```text
+A second copy of the filter that says nothing
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+A Team with an uneven fortnight and two Bugs its forecasts leave out is asked for its predictability, its throughput process behavior chart and when twenty items are done
+```
+
+```text
+The numbers and the sentence that are read today
+```
+
+```text
+Forecasts and charts read the same numbers as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ThroughputIsAValueOfItsOwnArchUnitTest\.cs
+
+ATeamsForecastsAndCharts\_ReadTheSameNumbersAsBefore
+
+```text
+Only the numbers of a Team with blackout days or of a Portfolio change
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Compare windows of finished items
+```
+
+```text
+Only the same items on the same days are the same
+```
+
+```text
+Forecasts and charts read the same numbers as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ThroughputIsAValueOfItsOwnArchUnitTest\.cs
+
+AThroughput\_IsTheSameOnlyAsOneWithTheSameItemsOnTheSameDays
+
+```text
+Equality ignores the order of the items within one day
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Clear the lists a window of finished items was made from
+```
+
+```text
+The window still holds its items
+```
+
+```text
+Forecasts and charts read the same numbers as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ThroughputIsAValueOfItsOwnArchUnitTest\.cs
+
+AThroughput\_IsNotChangedThroughTheListsItWasMadeFrom
+
+```text
+The items themselves change; they are stored records that anyone may edit
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+A Team with an uneven fortnight of finished and of created items is asked when twenty items are done and how many items will be created
+```
+
+```text
+The numbers that are read today
+```
+
+```text
+Forecasts and charts read the same numbers as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ThroughputIsAValueOfItsOwnArchUnitTest\.cs
+
+ATeamsForecastsAndCharts\_ReadTheSameNumbersAsBefore
+
+```text
+The order of the items within one day
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Keep some of the finished items of a window
+```
+
+```text
+The window has as many days as before, also the ones left without items
+```
+
+```text
+Forecasts and charts read the same numbers as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ThroughputIsAValueOfItsOwnArchUnitTest\.cs
+
+KeepingSomeItems\_NeverChangesTheNumberOfDays
+
+```text
+The items of one day come back in another order and equality ignores that order
+```
+
+###### Obligations
+
+
+
+
+
+
+
+##### Covers
+
+P3
+
+```text
+Leave some days out of a window
+```
+
+```text
+The other days hold the same items in the same order of days
+```
+
+```text
+Forecasts and charts read the same numbers as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ThroughputIsAValueOfItsOwnArchUnitTest\.cs
+
+LeavingOutDays\_NeverChangesTheItemsOfTheOtherDays
+
+```text
+A day that does not exist is refused instead of ignored
+```
+
+###### Obligations
+
+
+
+
+
+
+
+##### Covers
+
+P3
+
+```text
+Keep some items and leave out some days, in both orders
+```
+
+```text
+Both orders give the same window
+```
+
+```text
+Forecasts and charts read the same numbers as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ThroughputIsAValueOfItsOwnArchUnitTest\.cs
+
+KeepingItemsAndLeavingOutDays\_CanBeDoneInEitherOrder
+
+```text
+Both orders make the same mistake; the two tests above see that
+```
+
+###### Obligations
+
+
+
+
+
+
+
+##### Covers
+
+P3
+
+```text
+Cut a window in two and keep some items of each part
+```
+
+```text
+The parts hold what one window over both holds
+```
+
+```text
+Forecasts and charts read the same numbers as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ThroughputIsAValueOfItsOwnArchUnitTest\.cs
+
+TwoWindowsSideBySide\_KeepTheSameItemsAsOneWindowOverBoth
+
+```text
+A mistake on a day in the middle of both parts alike
+```
+
+###### Obligations
+
+
+
+
+
+
+
+##### Covers
+
+P3
+
+```text
+A Team with a history of no days, or of days without a finished item, is asked when twenty items are done
+```
+
+```text
+There is not enough data and no date, as today
+```
+
+```text
+Forecasts and charts read the same numbers as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ThroughputIsAValueOfItsOwnArchUnitTest\.cs
+
+ATeamThatFinishedNothing\_ForecastsTheSameAsBefore
+
+```text
+A history of no days is read as one of only empty days
+```
+
+###### Obligations
+
+
+
 ## Expectations
 
 ### Rows

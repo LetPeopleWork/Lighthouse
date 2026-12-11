@@ -212,6 +212,288 @@
 "stimulus": "F402",
 "user_result": "F404"
 }
+],
+"S2": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F409",
+"test": "Throughput_CannotBeChangedOnceItIsMade",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs"
+},
+"expected": "F407",
+"stimulus": "F406",
+"user_result": "F408"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F412",
+"test": "TheFinishedItemsOfAUnit_AreAnsweredAndForecastAsAThroughput",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs"
+},
+"expected": "F411",
+"stimulus": "F410",
+"user_result": "F408"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F415",
+"test": "AForecast_DrawsFromAForecastSampleAndNeverFromARunChart",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs"
+},
+"expected": "F414",
+"stimulus": "F413",
+"user_result": "F408"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F418",
+"test": "AForecastSample_IsNamedOnlyInForecasting",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs"
+},
+"expected": "F417",
+"stimulus": "F416",
+"user_result": "F408"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F421",
+"test": "TheStatusOfAForecastsThroughput_IsForecastingsOwnAnswer",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs"
+},
+"expected": "F420",
+"stimulus": "F419",
+"user_result": "F408"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F424",
+"test": "FlowMetrics_NeverWorksOutATeamsForecastWindowOrRulesItself",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs"
+},
+"expected": "F423",
+"stimulus": "F422",
+"user_result": "F408"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F427",
+"test": "EachQuestionFlowMetricsAsksForecasting_IsAPortOfItsOwnThatForecastingAnswers",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs"
+},
+"expected": "F426",
+"stimulus": "F425",
+"user_result": "F408"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F430",
+"test": "WhatTheForecastFilterDid_IsSaidInOnePlaceInForecasting",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs"
+},
+"expected": "F429",
+"stimulus": "F428",
+"user_result": "F408"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F433",
+"test": "ATeamsForecastsAndCharts_ReadTheSameNumbersAsBefore",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs"
+},
+"expected": "F432",
+"stimulus": "F431",
+"user_result": "F408"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F436",
+"test": "AThroughput_IsTheSameOnlyAsOneWithTheSameItemsOnTheSameDays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs"
+},
+"expected": "F435",
+"stimulus": "F434",
+"user_result": "F408"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F439",
+"test": "AThroughput_IsNotChangedThroughTheListsItWasMadeFrom",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs"
+},
+"expected": "F438",
+"stimulus": "F437",
+"user_result": "F408"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F189"
+],
+"still_passes_if": "F442",
+"test": "ATeamsForecastsAndCharts_ReadTheSameNumbersAsBefore",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs"
+},
+"expected": "F441",
+"stimulus": "F440",
+"user_result": "F408"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L3/F190",
+"L3/F195",
+"L3/F196",
+"L3/F197",
+"L3/F198"
+],
+"still_passes_if": "F445",
+"test": "KeepingSomeItems_NeverChangesTheNumberOfDays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs"
+},
+"expected": "F444",
+"stimulus": "F443",
+"user_result": "F408"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F190",
+"L4/F195",
+"L4/F196",
+"L4/F197",
+"L4/F198"
+],
+"still_passes_if": "F448",
+"test": "LeavingOutDays_NeverChangesTheItemsOfTheOtherDays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs"
+},
+"expected": "F447",
+"stimulus": "F446",
+"user_result": "F408"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"L5/F190",
+"L5/F195",
+"L5/F196",
+"L5/F197",
+"L5/F198"
+],
+"still_passes_if": "F451",
+"test": "KeepingItemsAndLeavingOutDays_CanBeDoneInEitherOrder",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs"
+},
+"expected": "F450",
+"stimulus": "F449",
+"user_result": "F408"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6",
+"L6/F190",
+"L6/F195",
+"L6/F196",
+"L6/F197",
+"L6/F198"
+],
+"still_passes_if": "F454",
+"test": "TwoWindowsSideBySide_KeepTheSameItemsAsOneWindowOverBoth",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs"
+},
+"expected": "F453",
+"stimulus": "F452",
+"user_result": "F408"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F190",
+"L2/F191"
+],
+"still_passes_if": "F457",
+"test": "ATeamThatFinishedNothing_ForecastsTheSameAsBefore",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs"
+},
+"expected": "F456",
+"stimulus": "F455",
+"user_result": "F408"
+}
 ]
 },
 "counters": {
@@ -219,7 +501,7 @@
 "C": 1,
 "D": 3,
 "E": 7,
-"F": 405,
+"F": 457,
 "K": 3,
 "L": 8,
 "N": 3,
@@ -6803,11 +7085,63 @@
 "F403": "Both answer 400 and no value changes",
 "F404": "A word or a missing level saves nothing",
 "F405": "The word Team is still accepted as a level",
+"F406": "Read how the finished items of a window are held",
+"F407": "They are a value that nobody can change after it is made",
+"F408": "Forecasts and charts read the same numbers as before",
+"F409": "The constructor keeps the caller's own lists instead of a copy; the unit tests of the value see that",
 "F41": "Finished items of a Team -> TeamMetricsService -> Throughput -> forecasts and charts",
+"F410": "Read what Flow metrics answers and what a forecast is asked with",
+"F411": "The finished items of a Team or a Portfolio travel as that value, never as a run chart",
+"F412": "A controller turns the value back into a run chart before it maps the answer",
+"F413": "Read what a simulated run draws from",
+"F414": "The plan of the runs and the rule for enough data read the sample, and only the prediction of created items names a run chart",
+"F415": "The forecast service takes a run chart for something other than created items",
+"F416": "Read who names the sample a forecast draws from",
+"F417": "Only Forecasting names it",
+"F418": "A type outside Forecasting counts the items of each day itself without naming the sample",
+"F419": "Read who answers what a forecast draws from",
 "F42": "Settings read from their owner",
+"F420": "Forecasting answers it through a port of its own, and Flow metrics no longer does",
+"F421": "A caller asks the port but ignores whether there is enough data",
+"F422": "Read every call Flow metrics makes",
+"F423": "None reads a Team's forecast window or its rules",
+"F424": "Flow metrics hard-codes a number of days",
+"F425": "Read the questions Flow metrics asks Forecasting",
+"F426": "Three ports of Flow metrics that Forecasting answers, the window port included, and no question whether there is enough data",
+"F427": "A port answers the wrong days; the pins of the risk of missing the SLE and of the recorded limits see that",
+"F428": "Read where the sentences about the forecast filter are written",
+"F429": "Each is written once, in Forecasting",
 "F43": "Stored record -> its module's store -> controllers, metrics and forecasts",
+"F430": "A second copy of the filter that says nothing",
+"F431": "A Team with an uneven fortnight and two Bugs its forecasts leave out is asked for its predictability, its throughput process behavior chart and when twenty items are done",
+"F432": "The numbers and the sentence that are read today",
+"F433": "Only the numbers of a Team with blackout days or of a Portfolio change",
+"F434": "Compare windows of finished items",
+"F435": "Only the same items on the same days are the same",
+"F436": "Equality ignores the order of the items within one day",
+"F437": "Clear the lists a window of finished items was made from",
+"F438": "The window still holds its items",
+"F439": "The items themselves change; they are stored records that anyone may edit",
 "F44": "Level of a stored row",
+"F440": "A Team with an uneven fortnight of finished and of created items is asked when twenty items are done and how many items will be created",
+"F441": "The numbers that are read today",
+"F442": "The order of the items within one day",
+"F443": "Keep some of the finished items of a window",
+"F444": "The window has as many days as before, also the ones left without items",
+"F445": "The items of one day come back in another order and equality ignores that order",
+"F446": "Leave some days out of a window",
+"F447": "The other days hold the same items in the same order of days",
+"F448": "A day that does not exist is refused instead of ignored",
+"F449": "Keep some items and leave out some days, in both orders",
 "F45": "The kind sets the number; the migration fills the rows that exist",
+"F450": "Both orders give the same window",
+"F451": "Both orders make the same mistake; the two tests above see that",
+"F452": "Cut a window in two and keep some items of each part",
+"F453": "The parts hold what one window over both holds",
+"F454": "A mistake on a day in the middle of both parts alike",
+"F455": "A Team with a history of no days, or of days without a finished item, is asked when twenty items are done",
+"F456": "There is not enough data and no date, as today",
+"F457": "A history of no days is read as one of only empty days",
 "F46": "Every slice",
 "F47": "Not applicable: no step must eventually happen; background work and its retries do not change",
 "F48": "The assumption that nobody goes back a release is wrong: the previous release runs on the upgraded database",
