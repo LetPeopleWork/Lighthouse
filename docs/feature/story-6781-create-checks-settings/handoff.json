@@ -1,0 +1,1352 @@
+{
+"counters": {
+"C": 3,
+"D": 12,
+"F": 227,
+"K": 5,
+"L": 7,
+"P": 4,
+"S": 3,
+"T": 1,
+"Y": 4
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.ApiReadsUnitsThroughThePorts",
+"id": "T1",
+"obligation": "F89",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ApiReadsUnitsThroughThePortsArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F35",
+"driven_ports": [
+"F31",
+"F32",
+"F33",
+"F34"
+],
+"driving_port": "F30"
+},
+"claims": [
+{
+"admitted_input": "F43",
+"bypass": "F45",
+"constructor": "TeamSettingsChecks.RefusalOf",
+"consumer": "TeamsController.CreateTeam",
+"harm": "F42",
+"id": "C1",
+"owner": "TeamSettingsChecks",
+"proposition": "F41",
+"public_observation": "F44"
+},
+{
+"admitted_input": "F48",
+"bypass": "F50",
+"constructor": "PortfolioSettingsChecks.RefusalOf",
+"consumer": "PortfoliosController.CreatePortfolio",
+"harm": "F47",
+"id": "C2",
+"owner": "PortfolioSettingsChecks",
+"proposition": "F46",
+"public_observation": "F49"
+},
+{
+"admitted_input": "F53",
+"bypass": "F55",
+"constructor": "ApiError",
+"consumer": "useModifySettings.dispatchSave",
+"harm": "F52",
+"id": "C3",
+"owner": "BaseApiService.parseApiErrorPayload",
+"proposition": "F51",
+"public_observation": "F54"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F60",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F59"
+},
+{
+"axis": "Inhabitation",
+"basis": "F61",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F59"
+},
+{
+"axis": "PublicReachability",
+"basis": "F62",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F59"
+},
+{
+"axis": "Liveness",
+"basis": "F63",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F59"
+},
+{
+"axis": "Safety",
+"basis": "F65",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F64"
+},
+{
+"axis": "Inhabitation",
+"basis": "F66",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F64"
+},
+{
+"axis": "PublicReachability",
+"basis": "F67",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F64"
+},
+{
+"axis": "Liveness",
+"basis": "F68",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F64"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"text": "F25"
+},
+{
+"id": "K2",
+"text": "F26"
+},
+{
+"id": "K3",
+"text": "F27"
+},
+{
+"id": "K4",
+"slices": [
+"S3"
+],
+"text": "F28"
+},
+{
+"id": "K5",
+"text": "F9"
+}
+],
+"constructors": [
+{
+"name": "RefusalOf",
+"signature": "TeamSettingsChecks.RefusalOf(ControllerBase, OwnerSettingRefusals, rule services, DateOnly today, TeamSettingDto, TeamOnItsConnection? stored, TeamOnItsConnection unit, WorkTrackingSystemConnection? connection, bool premium) -> ObjectResult?; PortfolioSettingsChecks.RefusalOf with the Portfolio equivalents"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F13"
+},
+{
+"id": "D2",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F14"
+},
+{
+"id": "D3",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F15"
+},
+{
+"id": "D4",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F16"
+},
+{
+"id": "D5",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F17"
+},
+{
+"id": "D6",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F18"
+},
+{
+"id": "D7",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F19"
+},
+{
+"id": "D8",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F212"
+},
+{
+"id": "D9",
+"slices": [
+"S3"
+],
+"text": "F21"
+},
+{
+"id": "D10",
+"slices": [
+"S3"
+],
+"text": "F213"
+},
+{
+"id": "D11",
+"slices": [
+"S3"
+],
+"text": "F23"
+},
+{
+"id": "D12",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F24"
+}
+],
+"equality": [
+{
+"definition": "F40",
+"under": "Outcome of a create"
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F29"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F37",
+"description": "F36",
+"result_type": "ActionResult<TeamSettingDto> / ActionResult<PortfolioSettingDto>"
+},
+{
+"cannot_distinguish": "F39",
+"description": "F38",
+"result_type": "DOM text of the Alert / WizardStepperFrame error"
+}
+],
+"risks": [
+{
+"allowed": "F71",
+"forbidden": "F72",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "TeamsController",
+"preserved": "F70",
+"residue": "F73",
+"source": "F69"
+},
+{
+"allowed": "F76",
+"forbidden": "F77",
+"id": "Y2",
+"kind": "Bypass",
+"owner": "TeamSettingsChecks",
+"preserved": "F75",
+"residue": "F78",
+"source": "F74"
+},
+{
+"allowed": "F81",
+"forbidden": "F82",
+"id": "Y3",
+"kind": "SinglePointOfFailure",
+"owner": "TeamSettingsChecks",
+"preserved": "F80",
+"residue": "F83",
+"source": "F79"
+},
+{
+"allowed": "F86",
+"forbidden": "F87",
+"id": "Y4",
+"kind": "Stressor",
+"owner": "useModifySettings",
+"preserved": "F85",
+"residue": "F88",
+"source": "F84"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "StalenessThresholdValidator",
+"state": "F56"
+},
+{
+"kind": "Excluded",
+"owner": "TeamSettingsChecks",
+"state": "F57"
+},
+{
+"kind": "Unknown",
+"owner": "TeamsController",
+"state": "F58"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs",
+"public_oracle": {
+"expected": "F97",
+"falsifier": "F98",
+"promises": [
+"P1",
+"P4"
+],
+"stimulus": "F96"
+},
+"records": {
+"agreement": [
+{
+"contract": "Team create 400 body: string, list of strings or ProblemDetails",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:103",
+"party": "Producer",
+"reason": "F120"
+},
+{
+"contract": "Team create 400 body: string, list of strings or ProblemDetails",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:120",
+"party": "Producer",
+"reason": "F121"
+},
+{
+"contract": "Team create 400 body: string, list of strings or ProblemDetails",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/services/Api/TeamService.ts:87",
+"party": "Consumer",
+"reason": "F122"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "api-controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:103",
+"reason": "F112"
+},
+{
+"decision": "Changed",
+"kind": "api-controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:120",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "api-controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:123",
+"reason": "F114"
+},
+{
+"decision": "Changed",
+"kind": "test-construction",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamsControllerTest.cs:773",
+"reason": "F115"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamControllerTest.cs:994",
+"reason": "F116"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "architecture-catalogue",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupMembership.cs:157",
+"reason": "F117"
+},
+{
+"decision": "Changed",
+"kind": "api-helper",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsChecks.cs:1",
+"reason": "F118"
+},
+{
+"decision": "Changed",
+"kind": "api-helper",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/StalenessThresholdValidator.cs:1",
+"reason": "F119"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "TeamSettingsChecks",
+"statement": "F124",
+"treatment": {
+"cases": [
+"F125",
+"F126",
+"F127",
+"F128",
+"F129",
+"F130",
+"F131",
+"F132",
+"F133"
+],
+"kind": "Finite",
+"reason": "F134"
+}
+},
+{
+"id": "L6",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "StalenessThresholdValidator",
+"statement": "F207",
+"treatment": {
+"cases": [
+"F208",
+"F209",
+"F210"
+],
+"kind": "Finite",
+"reason": "F211"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F123"
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsChecks.cs:1",
+"reason": "F99",
+"symbol": "TeamSettingsChecks"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/StalenessThresholdValidator.cs:1",
+"reason": "F100",
+"symbol": "StalenessThresholdValidator"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:233",
+"reason": "F101",
+"symbol": "RefusalOf"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:187",
+"reason": "F102",
+"symbol": "ValidateStageRulesForNewTeam"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:123",
+"reason": "F103",
+"symbol": "TeamController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamsControllerTest.cs:773",
+"reason": "F104",
+"symbol": "TeamsController"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/RuleSetValidation.cs:20",
+"reason": "F105",
+"symbol": "RuleSetValidation"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/OwnerSettingRefusals.cs:22",
+"reason": "F106",
+"symbol": "OwnerSettingRefusals"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/StateMappingValidator.cs:12",
+"reason": "F107",
+"symbol": "StateMappingValidator"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/RefinementSettingsValidator.cs:15",
+"reason": "F108",
+"symbol": "RefinementSettingsValidator"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/ThroughputHistoryValidator.cs:10",
+"reason": "F109",
+"symbol": "ThroughputHistoryValidator"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/CycleTimeDefinitionValidator.cs:10",
+"reason": "F110",
+"symbol": "CycleTimeDefinitionValidator"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/TeamOnItsConnection.cs:4",
+"reason": "F111",
+"symbol": "TeamOnItsConnection"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsChecks.cs",
+"reason": "F90"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/StalenessThresholdValidator.cs",
+"reason": "F91"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs",
+"reason": "F92"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs",
+"reason": "F93"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs",
+"reason": "F94"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamsControllerTest.cs",
+"reason": "F95"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~TeamCreateChecksSettingsTest",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Lighthouse.Backend.Tests.API.TeamsControllerTest",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Lighthouse.Backend.Tests.API.TeamControllerTest"
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioCreateChecksSettingsTest.cs",
+"public_oracle": {
+"expected": "F147",
+"falsifier": "F148",
+"promises": [
+"P2",
+"P4"
+],
+"stimulus": "F146"
+},
+"records": {
+"agreement": [
+{
+"contract": "Portfolio create 400 body: string, list of strings or ProblemDetails",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:95",
+"party": "Producer",
+"reason": "F162"
+},
+{
+"contract": "Portfolio create 400 body: string, list of strings or ProblemDetails",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:102",
+"party": "Producer",
+"reason": "F121"
+},
+{
+"contract": "Portfolio create 400 body: string, list of strings or ProblemDetails",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/services/Api/PortfolioService.ts:111",
+"party": "Consumer",
+"reason": "F163"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "api-controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:95",
+"reason": "F157"
+},
+{
+"decision": "Changed",
+"kind": "api-controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:102",
+"reason": "F158"
+},
+{
+"decision": "Changed",
+"kind": "test-construction",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs:538",
+"reason": "F115"
+},
+{
+"decision": "Changed",
+"kind": "test-construction",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs:225",
+"reason": "F159"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioControllerTest.cs:1069",
+"reason": "F160"
+},
+{
+"decision": "Changed",
+"kind": "api-helper",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioSettingsChecks.cs:1",
+"reason": "F161"
+}
+],
+"laws": [
+{
+"id": "L3",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "PortfolioSettingsChecks",
+"statement": "F165",
+"treatment": {
+"cases": [
+"F125",
+"F166",
+"F167",
+"F128",
+"F168",
+"F169",
+"F170"
+],
+"kind": "Finite",
+"reason": "F134"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F164"
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioSettingsChecks.cs:1",
+"reason": "F149",
+"symbol": "PortfolioSettingsChecks"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:102",
+"reason": "F150",
+"symbol": "UpdatePortfolio"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:95",
+"reason": "F151",
+"symbol": "CreatePortfolio"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs:538",
+"reason": "F152",
+"symbol": "PortfoliosController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs:225",
+"reason": "F152",
+"symbol": "PortfoliosController"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/RuleSetValidation.cs:20",
+"reason": "F153",
+"symbol": "RuleSetValidation"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:123",
+"reason": "F154",
+"symbol": "PortfolioOnItsConnection"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/OwnerSettingRefusals.cs:22",
+"reason": "F155",
+"symbol": "OwnerSettingRefusals"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/StateMappingValidator.cs:12",
+"reason": "F156",
+"symbol": "StateMappingValidator"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioSettingsChecks.cs",
+"reason": "F141"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs",
+"reason": "F142"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs",
+"reason": "F143"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs",
+"reason": "F145"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~PortfolioCreateChecksSettingsTest",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Lighthouse.Backend.Tests.API.PortfoliosControllerTest",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Lighthouse.Backend.Tests.API.PortfolioControllerTest",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing"
+]
+},
+"S3": {
+"oracle": "Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx",
+"public_oracle": {
+"expected": "F218",
+"falsifier": "F219",
+"promises": [
+"P3"
+],
+"stimulus": "F217"
+},
+"records": {
+"agreement": [
+{
+"contract": "ApiError message from a 400 body: string, list of strings or ProblemDetails",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/services/Api/BaseApiService.ts:72",
+"party": "Producer",
+"reason": "F190"
+},
+{
+"contract": "ApiError message from a 400 body: string, list of strings or ProblemDetails",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/hooks/useCreateWizard.ts:318",
+"party": "Consumer",
+"reason": "F191"
+},
+{
+"contract": "ApiError message from a 400 body: string, list of strings or ProblemDetails",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/hooks/useModifySettings.ts:354",
+"party": "Consumer",
+"reason": "F192"
+},
+{
+"contract": "ApiError message from a 400 body: string, list of strings or ProblemDetails",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Frontend/src/hooks/useCreateWizard.ts:239",
+"party": "Consumer",
+"reason": "F193"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "api-client",
+"locator": "Lighthouse.Frontend/src/services/Api/BaseApiService.ts:72",
+"reason": "F184"
+},
+{
+"decision": "Changed",
+"kind": "hook",
+"locator": "Lighthouse.Frontend/src/hooks/useCreateWizard.ts:318",
+"reason": "F185"
+},
+{
+"decision": "Changed",
+"kind": "hook",
+"locator": "Lighthouse.Frontend/src/hooks/useModifySettings.ts:354",
+"reason": "F186"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx:168",
+"reason": "F187"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.tsx:314",
+"reason": "F188"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.tsx:352",
+"reason": "F188"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "page",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx:53",
+"reason": "F189"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.tsx:44",
+"reason": "F222"
+},
+{
+"decision": "Changed",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.tsx:50",
+"reason": "F223"
+},
+{
+"decision": "Changed",
+"kind": "page",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx:146",
+"reason": "F224"
+},
+{
+"decision": "Changed",
+"kind": "page",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.tsx:154",
+"reason": "F224"
+}
+],
+"laws": [
+{
+"id": "L4",
+"kind": "RoundTrip",
+"layer": "Adapter",
+"owner": "BaseApiService.parseApiErrorPayload",
+"statement": "F195",
+"treatment": {
+"cases": [
+"F196",
+"F197",
+"F198",
+"F199",
+"F200"
+],
+"kind": "Finite",
+"reason": "F134"
+}
+},
+{
+"id": "L5",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "useCreateWizard.handleCreate",
+"statement": "F201",
+"treatment": {
+"cases": [
+"F202",
+"F203",
+"F204",
+"F205",
+"F206"
+],
+"kind": "Finite",
+"reason": "F134"
+}
+},
+{
+"id": "L7",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "useModifySettings",
+"statement": "F225",
+"treatment": {
+"cases": [
+"F226"
+],
+"kind": "Finite",
+"reason": "F227"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F194"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/Api/BaseApiService.ts:72",
+"reason": "F178",
+"symbol": "BaseApiService.parseApiErrorPayload"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/services/Api/ApiError.ts:1",
+"reason": "F179",
+"symbol": "ApiError"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/hooks/useCreateWizard.ts:318",
+"reason": "F180",
+"symbol": "handleCreate"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/hooks/useModifySettings.ts:354",
+"reason": "F181",
+"symbol": "dispatchSave"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx:168",
+"reason": "F182",
+"symbol": "configureError"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.tsx:314",
+"reason": "F183",
+"symbol": "validationError"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.tsx:44",
+"reason": "F220",
+"symbol": "ModifyTeamSettingsProps"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.tsx:50",
+"reason": "F220",
+"symbol": "ModifyProjectSettingsProps"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx:24",
+"reason": "F221",
+"symbol": "isNewTeam"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.tsx:26",
+"reason": "F221",
+"symbol": "isNewPortfolio"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/BaseApiService.ts",
+"reason": "F171"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/useCreateWizard.ts",
+"reason": "F172"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/useModifySettings.ts",
+"reason": "F173"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx",
+"reason": "F174"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.tsx",
+"reason": "F214"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.tsx",
+"reason": "F214"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx",
+"reason": "F215"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.tsx",
+"reason": "F216"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend test src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx",
+"pnpm --dir Lighthouse.Frontend test src/components/Common/CreateWizards src/hooks src/services/Api src/components/Common/Team src/components/Common/ProjectSettings"
+]
+}
+}
+},
+"facts": {
+"F1": "Story 6781: creating a Team or Portfolio checks the same settings rules as editing it, and the create screens show a refusal (design/design.md, maintainer decisions 2026-12-10)",
+"F10": "Creating a Team with a setting an edit refuses answers 400 with the edit's text",
+"F100": "The range and texts live in TeamController (56-62, 293-306) and as an inline copy in PortfolioController (123-131); one owner replaces both",
+"F101": "The private TeamController.RefusalOf moves into TeamSettingsChecks unchanged in order and text; UpdateTeam calls it. ValidateStalenessThresholds and ValidateTeamRuleSets go with it",
+"F102": "A second rule-set check for new Teams; the shared sequence checks stage rules through the unit on its connection",
+"F103": "Reads the range from TeamController today (TeamController.IsStalenessThresholdInRange); switched to StalenessThresholdValidator so the constants can leave TeamController",
+"F104": "The only test construction of TeamsController; gains the IBlockedItemService argument",
+"F105": "Forecast filter, blocked and stage rule checks, texts unchanged",
+"F106": "Already shared by update and create; its RefusalOf is called inside the sequence at the update position",
+"F107": "Same call as today, stored owner null at create",
+"F108": "Same call as today, stored settings null at create",
+"F109": "Both IsValid overloads kept: with the stored value on update, without at create",
+"F11": "Creating a Portfolio with a setting an edit refuses answers 400 with the edit's text",
+"F110": "Called when premium, with null stored definitions at create",
+"F111": "The unit on its connection that the rule-set checks read; create builds it as TeamsController.cs:140 does today",
+"F112": "CreateTeam runs the shared sequence and answers 400 for staleness, rule sets and cycle times",
+"F113": "UpdateTeam calls the shared sequence instead of its private one; same order and text",
+"F114": "Reads the range from StalenessThresholdValidator; same text",
+"F115": "Constructor gains IBlockedItemService",
+"F116": "Update table keeps asserting the same status and text; no reference to the removed TeamController constants (searched all backend sources)",
+"F117": "The Staying list names two API helpers and not RuleSetValidation or StateMappingValidator, so new helpers need no row; not measured, the architecture-rules probe confirms",
+"F118": "New static helper holding the Team sequence",
+"F119": "New static helper owning the staleness range and texts",
+"F12": "The create wizard and the create form show a refused create in their error box, in the server's words",
+"F120": "Create now also emits the staleness, rule set and cycle-time refusals, same shapes as update",
+"F121": "Update emits the same bodies from the shared sequence",
+"F122": "createTeam forwards the axios error; its message is made by BaseApiService (S3)",
+"F123": "One decision per touched file: TeamController.cs holds one type (TeamController), TeamsController.cs one (TeamsController), PortfolioController.cs one (PortfolioController), TeamsControllerTest.cs one test class; none holds several types, so nothing is split. TeamSettingsChecks.cs and StalenessThresholdValidator.cs are new files with one type each. Behaviour-preserving extraction of the update sequence is part of the slice, guarded by the existing update table TeamControllerTest.cs:994-1040.",
+"F124": "For every spoiled DTO row of the update table, create answers the same status and body as update and stores no Team",
+"F125": "staleness 400",
+"F126": "blocked staleness -1",
+"F127": "forecast filter refused by the rule service",
+"F128": "blocked rule set refused",
+"F129": "stage rule refused",
+"F13": "Pattern: one shared check sequence per unit kind, an API-layer static helper in API/Helpers (TeamSettingsChecks, PortfolioSettingsChecks), called by the update action AND the create action (extract method). No interface and no validator service: one implementation, no second caller. The refusal carrier stays what it is today: a nullable ObjectResult (null means no refusal), a BadRequest with a string or a list of strings, or the ProblemDetails of OwnerSettingRefusals. The owning module stays API.Helpers.",
+"F130": "cycle time end before start, premium on",
+"F131": "cycle time invalid, free license: accepted",
+"F132": "baseline, state mapping, refinement rows still refused first, in the update order",
+"F133": "unknown connection id with a spoiled setting does not throw",
+"F134": "Finite table of the listed cases; the cases are the whole domain of the law",
+"F14": "Staleness owner: a new static StalenessThresholdValidator in API/Helpers owns the 0 to 365 range and the two texts (Staleness threshold must be between 0 and 365 days. / Blocked staleness threshold must be between 0 and 365 days.). It replaces the constants, IsStalenessThresholdInRange and ValidateStalenessThresholds in TeamController.cs:56-62 and :293-306 and the inline copy in PortfolioController.cs:123-131. Texts unchanged.",
+"F141": "The Portfolio check sequence in the update order, called by update and create",
+"F142": "UpdatePortfolio calls PortfolioSettingsChecks; the inline baseline, staleness and blocked checks go",
+"F143": "CreatePortfolio calls PortfolioSettingsChecks; gains IBlockedItemService",
+"F144": "Constructor site (line 538) passes IBlockedItemService",
+"F145": "Constructor site (line 225) passes IBlockedItemService",
+"F146": "POST create of a Portfolio (PortfoliosController.CreatePortfolio, mocked ports, no host) with otherwise valid settings and ONE spoiled setting: staleness 400, blocked staleness 366, a blocked rule set the blocked service refuses; and the same DTO through PortfolioController.UpdatePortfolio",
+"F147": "Create answers 400 with the exact text the update answers (Staleness threshold must be between 0 and 365 days. / Blocked staleness threshold must be between 0 and 365 days. / Blocked rule set is invalid: ...) and IUnitLifecycle.CreatePortfolio is never called; staleness 0 or 365, omitted rule set and an unknown connection id keep today behaviour (created, or today refusal, no exception)",
+"F148": "Delete the sequence call from CreatePortfolio: the rows answer Ok and call the lifecycle (RED today). A range off by one fails the 0, 365, 366 rows; an exception on the unknown connection id fails the stand-in row; a text that drifts from update fails the parity loop",
+"F149": "The sequence is inline in UpdatePortfolio and half-copied in CreatePortfolio; no candidate is callable by both",
+"F15": "Order: create runs the update order of today. Team (TeamController.cs:233-291): baseline, state mappings, refinement, throughput history, staleness, owner-setting refusals, forecast filter rule set, blocked rule set, stage rules, cycle time (only when CanUsePremiumFeatures). Portfolio (PortfolioController.cs:102-146): baseline, state mappings, staleness, blocked rule set, owner-setting refusals. Consequence for a create with two defects: Team stage rules now come after the owner-setting refusals (today before, TeamsController.cs:132-145). Update order and text are unchanged.",
+"F150": "Its inline baseline, staleness and blocked checks move into PortfolioSettingsChecks unchanged in order and text",
+"F151": "Calls the shared sequence in place of its partial checks; gains IBlockedItemService",
+"F152": "Construction site gains the IBlockedItemService argument",
+"F153": "ValidateBlockedRuleSet, same check as update, unit read from the new Portfolio on its connection",
+"F154": "Create already builds it, with a stand-in connection when the id is unknown",
+"F155": "Called inside the sequence at the update position with the found connection, null when unknown",
+"F156": "Same call as today",
+"F157": "CreatePortfolio runs the shared sequence and answers 400 for staleness and blocked rule set",
+"F158": "UpdatePortfolio calls the shared sequence; same order and text",
+"F159": "Constructor gains IBlockedItemService (Mock.Of); payload names no blocked rule set",
+"F16": "Stored versus new: the sequence takes the stored unit or null (null at create: state mappings, refinement, throughput and cycle times are compared with nothing, as today at TeamsController.cs:115-130), the unit the rule sets read (stored on update; the new unit on its connection on create), and the connection handed to OwnerSettingRefusals (stored one on update; the connection found by id, null when unknown, on create). The last must stay the found connection: a stand-in with the id would make OwnerSettingRefusals.NamesAFieldItsConnectionLacks (OwnerSettingRefusals.cs:146-154) refuse where today nothing refuses.",
+"F160": "PortfolioController constructor unchanged; update refusals unchanged",
+"F161": "New static helper holding the Portfolio sequence",
+"F162": "Create now also emits the staleness and blocked rule set refusals, same shapes as update",
+"F163": "createPortfolio forwards the axios error; its message is made by BaseApiService (S3)",
+"F164": "One decision per touched file: PortfolioController.cs, PortfoliosController.cs, PortfoliosControllerTest.cs and NewPortfolioStartingValueTest.cs each hold one type (verified for the two controllers; the two test files hold one test class each), so nothing is split; PortfolioSettingsChecks.cs is new with one type. Extraction of the inline update checks is part of the slice, guarded by PortfolioControllerTest.",
+"F165": "For every spoiled Portfolio DTO row, create answers the same status and body as update and stores no Portfolio; Portfolio create runs no refinement, throughput or cycle-time check, as update does not",
+"F166": "blocked staleness 366",
+"F167": "staleness 0 and 365 accepted",
+"F168": "omitted rule set accepted",
+"F169": "state mapping and baseline refused first, in the update order",
+"F17": "Unknown connection id: the create actions build the unit on its connection as today (TeamsController.cs:140, PortfoliosController.cs:123): the stored connection, or a stand-in new WorkTrackingSystemConnection with that id. The rule-set checks read that unit, so an unknown id never throws (no NullReference) and reaches today refusal path further on. The Team stage-rule fallback new WorkTrackingSystemConnection() in ValidateStageRulesForNewTeam (TeamsController.cs:187-199) goes: the stand-in unit serves it.",
+"F170": "unknown connection id does not throw and reaches today path",
+"F171": "parseApiErrorPayload: a body that is an array of strings becomes its entries joined with a new line",
+"F172": "handleCreate clears the box, catches an ApiError and sets the validation error and details; a non-ApiError is rethrown",
+"F173": "dispatchSave rejection handler sets the validation error and details from an ApiError other than a conflict; cleared on the next save when it holds a refusal",
+"F174": "configureError shows on the Name and Create step too",
+"F178": "The one place that turns a body into the ApiError message; the string, errors and detail cases exist, the array case is missing",
+"F179": "Carries message and technicalDetails to the screens; unchanged",
+"F18": "Constructors: TeamsController gains IBlockedItemService (it already holds IForecastFilterRuleService and ILicenseService); PortfoliosController gains IBlockedItemService. TeamController and PortfolioController already hold every service the sequence needs, so their constructors stay. CreateTeam reads licenseService.CanUsePremiumFeatures() once before the sequence and reuses it for the free-tier CSV check (TeamsController.cs:148). Three test files construct the two create controllers and gain the argument: TeamsControllerTest.cs:773, PortfoliosControllerTest.cs:538, Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs:225.",
+"F180": "Same ApiError to validationError mapping as runValidation (:239-243); a catch is added",
+"F181": "Same ApiError to validationError mapping as maybeValidateAfterSave (:289-295); the rejection handler gains it",
+"F182": "The existing box feeds WizardStepperFrame error; widened to the Name and Create step, no new component",
+"F183": "The form Alert for validationError, also ModifyProjectSettings.tsx:352; unchanged",
+"F184": "A list body now yields its entries as the message instead of the axios text; every service shares it",
+"F185": "handleCreate catches an ApiError; CreateTeamWizard and CreatePortfolioWizard share it",
+"F186": "Rejection handler shows the text; EditTeam and EditPortfolio forms, create and edit, share it",
+"F187": "Box also on the Name and Create step",
+"F188": "Reads validationError from the hook already",
+"F189": "saveTeamSettings and wizardSaveTeamSettings let the ApiError propagate; EditPortfolio.tsx:81 the same",
+"F19": "Cross-layer algebra. Domain: unchanged (no value object, no model change; Story 6782 owns those). Application and ports: unchanged (IUnitLifecycle.CreateTeam / CreatePortfolio are called only after the sequence answers no refusal; a refusal stores nothing). Adapter (API): states accepted or refused; one operation RefusalOf(dto, stored, unit, connection, premium) answering the first refusal; observation is status and body (string, list of strings, or ProblemDetails). Infrastructure: nothing changes; no recovery, no retry, no stored-row read ever validates.",
+"F190": "Gains the list-of-strings case",
+"F191": "Reads message and technicalDetails in a new catch",
+"F192": "Reads message and technicalDetails in the rejection handler",
+"F193": "The validate step already reads the message; a list body is not returned by the validate endpoints",
+"F194": "One decision per touched file: BaseApiService.ts holds one class, so nothing moves. useCreateWizard.ts holds one hook plus its option type and step constants, useModifySettings.ts one hook plus its option, base and save-state types, CreateWizardShell.tsx one component plus its props: each type serves only that hook or component, no split makes the change easier and a split would touch every importer, so no move is planned in this slice (open to the owner: the File layout rule would read these as several types).",
+"F195": "For a 400 body that is a string, a list of strings or a ProblemDetails, the ApiError message is the string, the entries joined with a new line, or the detail",
+"F196": "string body",
+"F197": "list of two strings",
+"F198": "ProblemDetails with detail",
+"F199": "object with message",
+"F2": "A setting an edit would refuse is refused at create too, and the person sees why",
+"F200": "empty list falls back to the axios text",
+"F201": "A refused create leaves the input and the step unchanged, shows its text, and the text clears on the next try or input change",
+"F202": "wizard: refused, text shown, step Name and Create, name kept",
+"F203": "wizard: second Create clears the text first",
+"F204": "form new unit: refused, text shown, fields kept",
+"F205": "form clone: same",
+"F206": "non-ApiError is not shown and is rethrown",
+"F207": "Team create refuses staleness and blocked staleness exactly outside 0 to 365, naming the field that is outside",
+"F208": "staleness -1, 0, 365, 366 (literal rows)",
+"F209": "blocked staleness -1, 0, 365, 366 (literal rows)",
+"F21": "Where the server words are lost today. (1) BaseApiService.parseApiErrorPayload (BaseApiService.ts:72-110): a plain string body already becomes the message and a ProblemDetails body uses detail, but a JSON array of strings (state mappings, refinement, cycle times, from BadRequest(list)) is an object without message, errors or detail, so the message becomes the axios text Request failed with status code 400. Fix: an array of strings becomes its entries joined with a new line, the same join the errors member already uses. (2) The callers drop the ApiError: useCreateWizard.handleCreate (useCreateWizard.ts:318-326) has try/finally and no catch, and useModifySettings.dispatchSave rejection handler (useModifySettings.ts:354-363) only sets saveState error.",
+"F210": "both outside: the staleness text first",
+"F211": "Literal rows at the boundaries; no generated property, per the test-writing skill",
+"F212": "Formal verification: no model. No model for create-equals-update parity: it names no shared state, multi-step protocol, concurrency, crash window or progress claim; it is a pure function of the request DTO and the stored unit, and holds by construction because both actions call one function. Checker per claim: literal example rows in the oracle (NUnit), including create-equals-update rows and the 0, 365 boundary rows; no generated property, no Quint, TLA+ or Agda. Liveness: not applicable, a synchronous pure check. Type strength: C# compiler with nullable analysis; invalid values stay representable in the DTO (int, string) and are refused at the API boundary; making them unrepresentable is Story 6782.",
+"F213": "Where the text shows, with no new component, for a refused CREATE only. Wizard: handleCreate clears validationError and technical details first, catches an ApiError and sets them from it, so the person stays on Name and Create with name and settings kept; a non-ApiError is rethrown as today. CreateWizardShell.configureError (CreateWizardShell.tsx:168-171) shows the box on STEP_CONFIGURE and STEP_NAME_CREATE. Form: useModifySettings gets an option showsRefusedSave (true when the page creates); only then does the dispatchSave rejection handler set validationError and details from an ApiError other than a concurrency conflict, so the existing Alert in ModifyTeamSettings.tsx:314 and ModifyProjectSettings.tsx:352 shows it. The option comes from where the page already knows it: EditTeam passes isNewTeam and EditPortfolio passes isNewPortfolio (a clone has no id, so it counts as new) through a new isNew prop of ModifyTeamSettings and ModifyProjectSettings. Without the option an edit save behaves exactly as today. The box clears in updateSettings (already) and at the start of the next save, only when it holds a refused save (kept in a ref).",
+"F214": "New isNew prop passed to useModifySettings as showsRefusedSave",
+"F215": "Passes isNew={isNewTeam} (true for a clone too)",
+"F216": "Passes isNew={isNewPortfolio} (true for a clone too)",
+"F217": "In the create wizard (CreateTeamWizard) press Create on Name and Create while teamService.createTeam is refused with a plain string, a list of strings and a ProblemDetails 400; in the create form (new unit and clone) have the autosave of a new unit refused; TeamService.createTeam over mocked axios with a list-of-strings body; then try again; and an EDIT of an existing Team whose update is refused with a 400",
+"F218": "The existing error box shows the server own words (string; list entries on separate lines; detail), the person stays with name and settings kept, and the box is empty once the next try starts or an input changes; the refused edit save shows no new text",
+"F219": "Today the wizard create is an unhandled rejection with no text, the form shows no text and a list body reads Request failed with status code 400 (RED). A box that is not cleared fails the retry row; reset input fails the kept-input row; a rewritten message fails the exact-text rows; text shown on the refused edit fails the edit row",
+"F220": "Gains the optional isNew prop beside disableSave",
+"F221": "The page already knows create versus edit; it hands it down",
+"F222": "Optional prop; other callers (default settings page) unchanged and compatible",
+"F223": "Optional prop; other callers unchanged and compatible",
+"F224": "Passes isNew",
+"F225": "A refused edit save shows no new text: without the create option the form box stays as it is today",
+"F226": "edit of an existing Team, update refused with a 400: no error box text",
+"F227": "One literal row; edit behaviour unchanged",
+"F23": "UI states: no new screen. Loading look unchanged (wizard Create button disabled while saving, form saveState saving). Failure look is the existing error box, severity error, in the server words, with technical details when the server sent any. No sketch beyond reuse of those two boxes: the create wizard WizardStepperFrame error prop and the Alert in the two Modify components.",
+"F24": "Test substrate and EXAMINE probes. Backend oracles build the controller through ActivatorUtilities.CreateInstance over a ServiceCollection of mocks (IBlockedItemService, IForecastFilterRuleService, ILicenseService, IUnitLifecycle, IConnectionReader, OwnerSettingRefusals and the others), so the oracle compiles and fails on its assertion before and after the constructor change; it needs no web host. Frontend oracle: vitest with React Testing Library and a real TeamService over mocked axios, run with pnpm test (a tsx file is invisible to test:fast). EXAMINE probes: S1 and S2 Scripts/examine/bin/backend-tests with fragment TeamCreateChecksSettingsTest and PortfolioCreateChecksSettingsTest (P1, P2, P4), plus architecture-rules (no new law broken); S3 Scripts/examine/bin/frontend-tests with fragment RefusedCreateShowsServerWords (P3). Budgets: default per-test and suite budgets; no derogation requested.",
+"F25": "Bounds: StalenessThresholdDays and BlockedStalenessThresholdDays are ints checked against 0 to 365 inclusive; the DTO bounds neither (SettingsOwnerDtoBase.cs:163,166) and omitted means 0, which passes. Rule set JSON that is null, empty, whitespace or has no conditions passes (RuleSetValidation.cs:56-70). An empty cycle-time list passes. The cycle-time check runs only when CanUsePremiumFeatures. No bound is narrowed or widened: the create gets exactly the update bound.",
+"F26": "Unchanged: every check message and the 400 status, the license and RBAC guards, the validate endpoints, demo data (adds to the store directly with in-range values, DemoDataFactory.cs:36,55), stored rows (reading never validates), schema, routes, DTO shapes, UsageData events. A stored unit that already breaks a rule loads and still refuses its next edit; cloning it is now refused at create (stated consequence).",
+"F27": "Out of scope and kept as is: free-tier create still stores the cycle-time definitions it was sent while free-tier update replaces them; Portfolio update (and so create) runs no refinement, throughput or cycle-time check. No release note. Each rule text is kept byte for byte, so the Lighthouse-Clients create calls forward the same body shapes as update.",
+"F28": "Server 400 bodies reach the screen as: plain string, list of strings (joined with a new line), or ProblemDetails (detail). The person stays on the screen, the input is kept, the box clears on the next try. Messages are the server words, not rewritten.",
+"F29": "Producer (API) and consumer (frontend, Lighthouse-Clients forwarding an untyped payload) change in one deployable and one commit; the 400 body shapes are unchanged, so no party changes apart; S3 oracle runs the real TeamService over mocked axios for the list shape.",
+"F3": "Creating a Team with a setting that editing a Team refuses (staleness outside 0 to 365 days, an invalid forecast filter or blocked rule set, an invalid cycle time on a Premium license) is refused with the same status and the same text as the edit, and no Team is stored.",
+"F30": "POST /api/latest/teams (TeamsController.CreateTeam) and POST /api/latest/portfolios (PortfoliosController.CreatePortfolio); screens: CreateWizardShell via useCreateWizard, ModifyTeamSettings and ModifyProjectSettings via useModifySettings",
+"F31": "IUnitLifecycle.CreateTeam / CreatePortfolio (not called on a refusal)",
+"F32": "IConnectionReader.Find",
+"F33": "IBlockedItemService.ValidateRuleSet",
+"F34": "IForecastFilterRuleService.ValidateRuleSet",
+"F35": "Controllers (driving adapters) depend on API/Helpers static checks; the checks depend on existing validators, Models and the two rule services; nothing in Models or a module depends on API/Helpers. Frontend: screens depend on hooks, hooks on services, services on ApiError.",
+"F36": "Outcome of a create: HTTP status plus body text (string, list of strings or ProblemDetails) and whether the unit store was called",
+"F37": "Which check refused when two texts are equal; the order of checks when a request has one defect only",
+"F38": "Text a person reads in the error box after a refused create, and whether the screen, the input and the saved state are kept",
+"F39": "Whether the text came from a string, a list or a ProblemDetails body",
+"F4": "Creating a Portfolio with a setting that editing a Portfolio refuses (staleness outside 0 to 365 days, an invalid blocked rule set) is refused with the same status and the same text as the edit, and no Portfolio is stored.",
+"F40": "Equal when status and body text equal those of the update of the same unit for the same DTO, and no unit was stored on a refusal",
+"F41": "Team create refuses exactly what Team update refuses, with the same status and text",
+"F42": "A Team stored with a setting an edit would refuse, which then blocks every later save of it",
+"F43": "TeamSettingDto from the POST body",
+"F44": "POST /api/latest/teams answers 400 with the update text and the lifecycle is not called",
+"F45": "Demo data adds Teams to the store directly with in-range values; a new create path must call the sequence; raw DTO binding admits any int",
+"F46": "Portfolio create refuses exactly what Portfolio update refuses (staleness, blocked rule set), with the same status and text",
+"F47": "A Portfolio stored with a setting an edit would refuse",
+"F48": "PortfolioSettingDto from the POST body",
+"F49": "POST /api/latest/portfolios answers 400 with the update text and the lifecycle is not called",
+"F5": "Somebody whose create of a Team or Portfolio is refused, in the create wizard or in the create form (also when cloning), sees the server's own words in the error box that screen already has, stays on the screen with what they entered, and the box clears when they try again.",
+"F50": "Demo data direct store writes; a new create path must call the sequence",
+"F51": "A refused create shows the server words in the existing error box and keeps the input",
+"F52": "A silent failure: an unhandled rejection or the axios text Request failed with status code 400",
+"F53": "A 400 body as string, list of strings or ProblemDetails",
+"F54": "Error box text on the create wizard and the create form",
+"F55": "A non-ApiError failure (network) is rethrown as today and shows no text",
+"F56": "Staleness and blocked staleness each 0 to 365 inclusive; omitted settings; valid rule sets; empty cycle times",
+"F57": "Staleness outside 0 to 365; an invalid forecast filter or blocked rule set or stage rule; an invalid cycle time on a premium license: refused at create exactly as at edit",
+"F58": "A connection id that is not stored: the checks do not throw and the create reaches today refusal; whether the free tier keeps its sent cycle times is out of scope",
+"F59": "Team and Portfolio create parity with update",
+"F6": "Everything else stays: a create that leaves the settings out or uses valid ones succeeds as today, and what an edit refuses, in which order and with which text is unchanged.",
+"F60": "One function per unit kind is called by update and create, so a refused setting cannot be stored by create; DESIGN-level by construction, observed only when the oracle goes GREEN",
+"F61": "A DTO that omits the settings or uses staleness 0 or 365, no rule sets and empty cycle times builds a created unit as today (TeamsController.cs:103-186)",
+"F62": "POST /api/latest/teams -> TeamsController.CreateTeam -> TeamSettingsChecks.RefusalOf -> BadRequest; POST /api/latest/portfolios -> PortfoliosController.CreatePortfolio -> PortfolioSettingsChecks.RefusalOf -> BadRequest",
+"F63": "Not applicable: a synchronous pure check with no eventual-progress claim, no retry and no fairness assumption",
+"F64": "Refused create shown on screen",
+"F65": "The refusal text is set only from an ApiError and cleared on the next try; input state is never reset on a refusal",
+"F66": "A string, a list and a ProblemDetails body each yield a non-empty message through ApiError",
+"F67": "CreateWizardShell Create button -> useCreateWizard.handleCreate -> TeamService.createTeam -> ApiError -> WizardStepperFrame error; ModifyTeamSettings autosave -> useModifySettings.dispatchSave -> ApiError -> Alert",
+"F68": "Not applicable: one request and one answer, no eventual-progress claim",
+"F69": "Assumption negated: the connection id exists",
+"F7": "Team create, Portfolio create, and how the create wizard and the create form (new and clone) show a refusal.",
+"F70": "An unknown id never throws and reaches the refusal it reaches today",
+"F71": "Rule-set checks run against a connection with no additional fields",
+"F72": "NullReferenceException or a 500; a refusal OwnerSettingRefusals does not raise today",
+"F73": "None beyond the stand-in unit",
+"F74": "Assumption negated: every unit is created through the create actions",
+"F75": "Created units pass the sequence",
+"F76": "Demo data and a database restore write in-range or stored rows without checks",
+"F77": "A new create path that skips the sequence",
+"F78": "A future create path must call the sequence; the oracle deletes-the-call falsifier catches the two actions only",
+"F79": "Assumption negated: the shared sequence is correct",
+"F8": "New rules; checks that a Portfolio edit does not run today; what a free-tier create does with cycle times; the validate endpoints; stored units; a new look for errors; the value objects of Story 6782; a release note.",
+"F80": "Update and create agree",
+"F81": "A wrong rule is wrong in both, as an edit is today",
+"F82": "Create and update diverging again",
+"F83": "Parity loop in the oracle compares both actions on the same DTO",
+"F84": "Second stressor set, walked over the finished design, not executed: a stored unit that breaks a rule is cloned; two defects in one request; a 400 list body with one entry; a refused create followed by a corrected one; a network failure",
+"F85": "Same first defect on create and update; the person stays with the input; a corrected retry succeeds",
+"F86": "The clone is refused with the rule text; a non-ApiError shows no text",
+"F87": "A stale box after a corrected retry; the unit stored on a refusal",
+"F88": "Edit saves now also show the server text (open point); non-ApiError failure stays silent as today",
+"F89": "No new dependency or boundary law is reachable: the helpers stay in API/Helpers, depend on existing validators and services only, and no module reads API/Helpers. The existing ArchUnit rules over API helpers and one-type-per-file stay in the run.",
+"F9": "Maintainer 2026-12-10: a refusal shows in the error box both the create wizard and the create form already have, in the server's words; while saving, as today; the person stays, the input is kept, the box clears on the next try. Rigor standard. No release note.",
+"F90": "The Team check sequence in the update order, called by update and create",
+"F91": "Owns the 0 to 365 range and the two staleness texts",
+"F92": "RefusalOf, ValidateStalenessThresholds, ValidateTeamRuleSets and the range constants move out; UpdateTeam calls TeamSettingsChecks",
+"F93": "CreateTeam calls TeamSettingsChecks; gains IBlockedItemService; ValidateStageRulesForNewTeam goes",
+"F94": "Reads the staleness range from StalenessThresholdValidator instead of TeamController, so removing the constants compiles; its own sequence moves in S2",
+"F95": "CreateSubject (line 773) passes the new IBlockedItemService argument",
+"F96": "POST create of a Team (TeamsController.CreateTeam, mocked ports, no host) with otherwise valid settings and ONE spoiled setting: staleness 400, blocked staleness -1, a forecast filter rule set the rule service refuses, a blocked rule set the blocked service refuses, a cycle time ending before it starts with premium on; and the same DTO through TeamController.UpdateTeam",
+"F97": "Create answers 400 with the exact text the update answers for the same DTO (Staleness threshold must be between 0 and 365 days. / Blocked staleness threshold must be between 0 and 365 days. / Forecast filter rule set is invalid: unknown field key, unsupported operator, value exceeds maximum length, or rule count exceeds the allowed maximum. / Blocked rule set is invalid: ... / End state must come after the start state in the workflow) and IUnitLifecycle.CreateTeam is never called; a DTO with staleness 0 or 365, no rule sets, empty cycle times, or cycle times on a free license, is created as today",
+"F98": "Delete the sequence call from CreateTeam: every spoiled row answers Ok and calls the lifecycle (RED today for the same reason). A check that refuses too much fails the accepted rows; an unconditional cycle-time check fails the free-license row; a copied message that drifts fails the create-equals-update loop; an unknown connection id that throws fails the stand-in row",
+"F99": "The sequence exists only as the private TeamController.RefusalOf plus a partial copy in TeamsController.CreateTeam; no candidate is callable from both controllers, and copying the missing checks would be a third copy"
+},
+"product": {
+"decisions": [
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F9"
+}
+],
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+}
+],
+"scope_in": [
+"F7"
+],
+"scope_out": [
+"F8"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F10",
+"promises": [
+"P1",
+"P4"
+]
+},
+{
+"id": "S2",
+"observation": "F11",
+"promises": [
+"P2",
+"P4"
+]
+},
+{
+"id": "S3",
+"observation": "F12",
+"promises": [
+"P3"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6781-create-checks-settings",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}

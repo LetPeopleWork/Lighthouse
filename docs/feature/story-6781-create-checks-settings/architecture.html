@@ -1,0 +1,2018 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
+     this stylesheet; the nwave_ai page builder takes the same stack from
+     manifest.json. Both carriers are pinned by tests. */
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
+   so the chips stay aligned regardless of name length --- */
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
+   and the full row is a click away instead of a table to search */
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
+
+<h1>Architecture brief: story-6781-create-checks-settings</h1>
+
+<h2>Paradigm</h2>
+
+<p>object_oriented</p>
+
+<h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Pattern: one shared check sequence per unit kind, an API-layer static helper in API/Helpers (TeamSettingsChecks, PortfolioSettingsChecks), called by the update action AND the create action (extract method). No interface and no validator service: one implementation, no second caller. The refusal carrier stays what it is today: a nullable ObjectResult (null means no refusal), a BadRequest with a string or a list of strings, or the ProblemDetails of OwnerSettingRefusals. The owning module stays API.Helpers.
+</code></pre>
+<p>Governed slices: S1, S2</p>
+
+<h4>D2</h4>
+
+<pre><code>Staleness owner: a new static StalenessThresholdValidator in API/Helpers owns the 0 to 365 range and the two texts (Staleness threshold must be between 0 and 365 days. / Blocked staleness threshold must be between 0 and 365 days.). It replaces the constants, IsStalenessThresholdInRange and ValidateStalenessThresholds in TeamController.cs:56-62 and :293-306 and the inline copy in PortfolioController.cs:123-131. Texts unchanged.
+</code></pre>
+<p>Governed slices: S1, S2</p>
+
+<h4>D3</h4>
+
+<pre><code>Order: create runs the update order of today. Team (TeamController.cs:233-291): baseline, state mappings, refinement, throughput history, staleness, owner-setting refusals, forecast filter rule set, blocked rule set, stage rules, cycle time (only when CanUsePremiumFeatures). Portfolio (PortfolioController.cs:102-146): baseline, state mappings, staleness, blocked rule set, owner-setting refusals. Consequence for a create with two defects: Team stage rules now come after the owner-setting refusals (today before, TeamsController.cs:132-145). Update order and text are unchanged.
+</code></pre>
+<p>Governed slices: S1, S2</p>
+
+<h4>D4</h4>
+
+<pre><code>Stored versus new: the sequence takes the stored unit or null (null at create: state mappings, refinement, throughput and cycle times are compared with nothing, as today at TeamsController.cs:115-130), the unit the rule sets read (stored on update; the new unit on its connection on create), and the connection handed to OwnerSettingRefusals (stored one on update; the connection found by id, null when unknown, on create). The last must stay the found connection: a stand-in with the id would make OwnerSettingRefusals.NamesAFieldItsConnectionLacks (OwnerSettingRefusals.cs:146-154) refuse where today nothing refuses.
+</code></pre>
+<p>Governed slices: S1, S2</p>
+
+<h4>D5</h4>
+
+<pre><code>Unknown connection id: the create actions build the unit on its connection as today (TeamsController.cs:140, PortfoliosController.cs:123): the stored connection, or a stand-in new WorkTrackingSystemConnection with that id. The rule-set checks read that unit, so an unknown id never throws (no NullReference) and reaches today refusal path further on. The Team stage-rule fallback new WorkTrackingSystemConnection() in ValidateStageRulesForNewTeam (TeamsController.cs:187-199) goes: the stand-in unit serves it.
+</code></pre>
+<p>Governed slices: S1, S2</p>
+
+<h4>D6</h4>
+
+<pre><code>Constructors: TeamsController gains IBlockedItemService (it already holds IForecastFilterRuleService and ILicenseService); PortfoliosController gains IBlockedItemService. TeamController and PortfolioController already hold every service the sequence needs, so their constructors stay. CreateTeam reads licenseService.CanUsePremiumFeatures() once before the sequence and reuses it for the free-tier CSV check (TeamsController.cs:148). Three test files construct the two create controllers and gain the argument: TeamsControllerTest.cs:773, PortfoliosControllerTest.cs:538, Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs:225.
+</code></pre>
+<p>Governed slices: S1, S2</p>
+
+<h4>D7</h4>
+
+<pre><code>Cross-layer algebra. Domain: unchanged (no value object, no model change; Story 6782 owns those). Application and ports: unchanged (IUnitLifecycle.CreateTeam / CreatePortfolio are called only after the sequence answers no refusal; a refusal stores nothing). Adapter (API): states accepted or refused; one operation RefusalOf(dto, stored, unit, connection, premium) answering the first refusal; observation is status and body (string, list of strings, or ProblemDetails). Infrastructure: nothing changes; no recovery, no retry, no stored-row read ever validates.
+</code></pre>
+<p>Governed slices: S1, S2</p>
+
+<h4>D8</h4>
+
+<pre><code>Formal verification: no model. No model for create-equals-update parity: it names no shared state, multi-step protocol, concurrency, crash window or progress claim; it is a pure function of the request DTO and the stored unit, and holds by construction because both actions call one function. Checker per claim: literal example rows in the oracle (NUnit), including create-equals-update rows and the 0, 365 boundary rows; no generated property, no Quint, TLA+ or Agda. Liveness: not applicable, a synchronous pure check. Type strength: C# compiler with nullable analysis; invalid values stay representable in the DTO (int, string) and are refused at the API boundary; making them unrepresentable is Story 6782.
+</code></pre>
+<p>Governed slices: S1, S2</p>
+
+<h4>D9</h4>
+
+<pre><code>Where the server words are lost today. (1) BaseApiService.parseApiErrorPayload (BaseApiService.ts:72-110): a plain string body already becomes the message and a ProblemDetails body uses detail, but a JSON array of strings (state mappings, refinement, cycle times, from BadRequest(list)) is an object without message, errors or detail, so the message becomes the axios text Request failed with status code 400. Fix: an array of strings becomes its entries joined with a new line, the same join the errors member already uses. (2) The callers drop the ApiError: useCreateWizard.handleCreate (useCreateWizard.ts:318-326) has try/finally and no catch, and useModifySettings.dispatchSave rejection handler (useModifySettings.ts:354-363) only sets saveState error.
+</code></pre>
+<p>Governed slices: S3</p>
+
+<h4>D10</h4>
+
+<pre><code>Where the text shows, with no new component, for a refused CREATE only. Wizard: handleCreate clears validationError and technical details first, catches an ApiError and sets them from it, so the person stays on Name and Create with name and settings kept; a non-ApiError is rethrown as today. CreateWizardShell.configureError (CreateWizardShell.tsx:168-171) shows the box on STEP_CONFIGURE and STEP_NAME_CREATE. Form: useModifySettings gets an option showsRefusedSave (true when the page creates); only then does the dispatchSave rejection handler set validationError and details from an ApiError other than a concurrency conflict, so the existing Alert in ModifyTeamSettings.tsx:314 and ModifyProjectSettings.tsx:352 shows it. The option comes from where the page already knows it: EditTeam passes isNewTeam and EditPortfolio passes isNewPortfolio (a clone has no id, so it counts as new) through a new isNew prop of ModifyTeamSettings and ModifyProjectSettings. Without the option an edit save behaves exactly as today. The box clears in updateSettings (already) and at the start of the next save, only when it holds a refused save (kept in a ref).
+</code></pre>
+<p>Governed slices: S3</p>
+
+<h4>D11</h4>
+
+<pre><code>UI states: no new screen. Loading look unchanged (wizard Create button disabled while saving, form saveState saving). Failure look is the existing error box, severity error, in the server words, with technical details when the server sent any. No sketch beyond reuse of those two boxes: the create wizard WizardStepperFrame error prop and the Alert in the two Modify components.
+</code></pre>
+<p>Governed slices: S3</p>
+
+<h4>D12</h4>
+
+<pre><code>Test substrate and EXAMINE probes. Backend oracles build the controller through ActivatorUtilities.CreateInstance over a ServiceCollection of mocks (IBlockedItemService, IForecastFilterRuleService, ILicenseService, IUnitLifecycle, IConnectionReader, OwnerSettingRefusals and the others), so the oracle compiles and fails on its assertion before and after the constructor change; it needs no web host. Frontend oracle: vitest with React Testing Library and a real TeamService over mocked axios, run with pnpm test (a tsx file is invisible to test:fast). EXAMINE probes: S1 and S2 Scripts/examine/bin/backend-tests with fragment TeamCreateChecksSettingsTest and PortfolioCreateChecksSettingsTest (P1, P2, P4), plus architecture-rules (no new law broken); S3 Scripts/examine/bin/frontend-tests with fragment RefusedCreateShowsServerWords (P3). Budgets: default per-test and suite budgets; no derogation requested.
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>Bounds: StalenessThresholdDays and BlockedStalenessThresholdDays are ints checked against 0 to 365 inclusive; the DTO bounds neither (SettingsOwnerDtoBase.cs:163,166) and omitted means 0, which passes. Rule set JSON that is null, empty, whitespace or has no conditions passes (RuleSetValidation.cs:56-70). An empty cycle-time list passes. The cycle-time check runs only when CanUsePremiumFeatures. No bound is narrowed or widened: the create gets exactly the update bound.
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>Unchanged: every check message and the 400 status, the license and RBAC guards, the validate endpoints, demo data (adds to the store directly with in-range values, DemoDataFactory.cs:36,55), stored rows (reading never validates), schema, routes, DTO shapes, UsageData events. A stored unit that already breaks a rule loads and still refuses its next edit; cloning it is now refused at create (stated consequence).
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>Out of scope and kept as is: free-tier create still stores the cycle-time definitions it was sent while free-tier update replaces them; Portfolio update (and so create) runs no refinement, throughput or cycle-time check. No release note. Each rule text is kept byte for byte, so the Lighthouse-Clients create calls forward the same body shapes as update.
+</code></pre>
+
+<h4>K4</h4>
+
+<pre><code>Server 400 bodies reach the screen as: plain string, list of strings (joined with a new line), or ProblemDetails (detail). The person stays on the screen, the input is kept, the box clears on the next try. Messages are the server words, not rewritten.
+</code></pre>
+<p>Governed slices: S3</p>
+
+<h4>K5</h4>
+
+<pre><code>Maintainer 2026-12-10: a refusal shows in the error box both the create wizard and the create form already have, in the server&#x27;s words; while saving, as today; the person stays, the input is kept, the box clears on the next try. Rigor standard. No release note.
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>None.</p>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>None.</p>
+
+<h3>Not applicable</h3>
+
+<p>contract_tests</p>
+
+<pre><code>Producer (API) and consumer (frontend, Lighthouse-Clients forwarding an untyped payload) change in one deployable and one commit; the 400 body shapes are unchanged, so no party changes apart; S3 oracle runs the real TeamService over mocked axios for the list shape.
+</code></pre>
+
+<h3>Boundaries</h3>
+
+<pre><code>POST /api/latest/teams (TeamsController.CreateTeam) and POST /api/latest/portfolios (PortfoliosController.CreatePortfolio); screens: CreateWizardShell via useCreateWizard, ModifyTeamSettings and ModifyProjectSettings via useModifySettings
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>IUnitLifecycle.CreateTeam / CreatePortfolio (not called on a refusal)
+</code></pre>
+
+<pre><code>IConnectionReader.Find
+</code></pre>
+
+<pre><code>IBlockedItemService.ValidateRuleSet
+</code></pre>
+
+<pre><code>IForecastFilterRuleService.ValidateRuleSet
+</code></pre>
+
+<pre><code>Controllers (driving adapters) depend on API/Helpers static checks; the checks depend on existing validators, Models and the two rule services; nothing in Models or a module depends on API/Helpers. Frontend: screens depend on hooks, hooks on services, services on ApiError.
+</code></pre>
+
+<h4>Failures</h4>
+
+<p>None.</p>
+
+<h3>Observations</h3>
+
+<pre><code>Outcome of a create: HTTP status plus body text (string, list of strings or ProblemDetails) and whether the unit store was called
+</code></pre>
+
+<p>ActionResult&lt;TeamSettingDto&gt; / ActionResult&lt;PortfolioSettingDto&gt;</p>
+
+<pre><code>Which check refused when two texts are equal; the order of checks when a request has one defect only
+</code></pre>
+
+<pre><code>Text a person reads in the error box after a refused create, and whether the screen, the input and the saved state are kept
+</code></pre>
+
+<p>DOM text of the Alert / WizardStepperFrame error</p>
+
+<pre><code>Whether the text came from a string, a list or a ProblemDetails body
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>Outcome of a create</p>
+
+<pre><code>Equal when status and body text equal those of the update of the same unit for the same DTO, and no unit was stored on a refusal
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>RefusalOf</p>
+
+<p>TeamSettingsChecks.RefusalOf(ControllerBase, OwnerSettingRefusals, rule services, DateOnly today, TeamSettingDto, TeamOnItsConnection? stored, TeamOnItsConnection unit, WorkTrackingSystemConnection? connection, bool premium) -&gt; ObjectResult?; PortfolioSettingsChecks.RefusalOf with the Portfolio equivalents</p>
+
+<h3>Laws</h3>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<h4>C1</h4>
+
+<pre><code>Team create refuses exactly what Team update refuses, with the same status and text
+</code></pre>
+
+<pre><code>A Team stored with a setting an edit would refuse, which then blocks every later save of it
+</code></pre>
+
+<p>TeamSettingsChecks</p>
+
+<pre><code>TeamSettingDto from the POST body
+</code></pre>
+
+<p>TeamSettingsChecks.RefusalOf</p>
+
+<p>TeamsController.CreateTeam</p>
+
+<pre><code>POST /api/latest/teams answers 400 with the update text and the lifecycle is not called
+</code></pre>
+
+<pre><code>Demo data adds Teams to the store directly with in-range values; a new create path must call the sequence; raw DTO binding admits any int
+</code></pre>
+
+<h4>C2</h4>
+
+<pre><code>Portfolio create refuses exactly what Portfolio update refuses (staleness, blocked rule set), with the same status and text
+</code></pre>
+
+<pre><code>A Portfolio stored with a setting an edit would refuse
+</code></pre>
+
+<p>PortfolioSettingsChecks</p>
+
+<pre><code>PortfolioSettingDto from the POST body
+</code></pre>
+
+<p>PortfolioSettingsChecks.RefusalOf</p>
+
+<p>PortfoliosController.CreatePortfolio</p>
+
+<pre><code>POST /api/latest/portfolios answers 400 with the update text and the lifecycle is not called
+</code></pre>
+
+<pre><code>Demo data direct store writes; a new create path must call the sequence
+</code></pre>
+
+<h4>C3</h4>
+
+<pre><code>A refused create shows the server words in the existing error box and keeps the input
+</code></pre>
+
+<pre><code>A silent failure: an unhandled rejection or the axios text Request failed with status code 400
+</code></pre>
+
+<p>BaseApiService.parseApiErrorPayload</p>
+
+<pre><code>A 400 body as string, list of strings or ProblemDetails
+</code></pre>
+
+<p>ApiError</p>
+
+<p>useModifySettings.dispatchSave</p>
+
+<pre><code>Error box text on the create wizard and the create form
+</code></pre>
+
+<pre><code>A non-ApiError failure (network) is rethrown as today and shows no text
+</code></pre>
+
+<h3>States</h3>
+
+<p>Admitted</p>
+
+<pre><code>Staleness and blocked staleness each 0 to 365 inclusive; omitted settings; valid rule sets; empty cycle times
+</code></pre>
+
+<p>StalenessThresholdValidator</p>
+
+<p>Excluded</p>
+
+<pre><code>Staleness outside 0 to 365; an invalid forecast filter or blocked rule set or stage rule; an invalid cycle time on a premium license: refused at create exactly as at edit
+</code></pre>
+
+<p>TeamSettingsChecks</p>
+
+<p>Unknown</p>
+
+<pre><code>A connection id that is not stored: the checks do not throw and the create reaches today refusal; whether the free tier keeps its sent cycle times is out of scope
+</code></pre>
+
+<p>TeamsController</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<pre><code>Team and Portfolio create parity with update
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>One function per unit kind is called by update and create, so a refused setting cannot be stored by create; DESIGN-level by construction, observed only when the oracle goes GREEN
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>Team and Portfolio create parity with update
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>A DTO that omits the settings or uses staleness 0 or 365, no rule sets and empty cycle times builds a created unit as today (TeamsController.cs:103-186)
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>Team and Portfolio create parity with update
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>POST /api/latest/teams -&gt; TeamsController.CreateTeam -&gt; TeamSettingsChecks.RefusalOf -&gt; BadRequest; POST /api/latest/portfolios -&gt; PortfoliosController.CreatePortfolio -&gt; PortfolioSettingsChecks.RefusalOf -&gt; BadRequest
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>Team and Portfolio create parity with update
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: a synchronous pure check with no eventual-progress claim, no retry and no fairness assumption
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>Refused create shown on screen
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>The refusal text is set only from an ApiError and cleared on the next try; input state is never reset on a refusal
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>Refused create shown on screen
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>A string, a list and a ProblemDetails body each yield a non-empty message through ApiError
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>Refused create shown on screen
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>CreateWizardShell Create button -&gt; useCreateWizard.handleCreate -&gt; TeamService.createTeam -&gt; ApiError -&gt; WizardStepperFrame error; ModifyTeamSettings autosave -&gt; useModifySettings.dispatchSave -&gt; ApiError -&gt; Alert
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>Refused create shown on screen
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: one request and one answer, no eventual-progress claim
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: the connection id exists
+</code></pre>
+
+<pre><code>An unknown id never throws and reaches the refusal it reaches today
+</code></pre>
+
+<pre><code>Rule-set checks run against a connection with no additional fields
+</code></pre>
+
+<pre><code>NullReferenceException or a 500; a refusal OwnerSettingRefusals does not raise today
+</code></pre>
+
+<pre><code>None beyond the stand-in unit
+</code></pre>
+
+<p>TeamsController</p>
+
+<h4>Y2</h4>
+
+<p>Bypass</p>
+
+<pre><code>Assumption negated: every unit is created through the create actions
+</code></pre>
+
+<pre><code>Created units pass the sequence
+</code></pre>
+
+<pre><code>Demo data and a database restore write in-range or stored rows without checks
+</code></pre>
+
+<pre><code>A new create path that skips the sequence
+</code></pre>
+
+<pre><code>A future create path must call the sequence; the oracle deletes-the-call falsifier catches the two actions only
+</code></pre>
+
+<p>TeamSettingsChecks</p>
+
+<h4>Y3</h4>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>Assumption negated: the shared sequence is correct
+</code></pre>
+
+<pre><code>Update and create agree
+</code></pre>
+
+<pre><code>A wrong rule is wrong in both, as an edit is today
+</code></pre>
+
+<pre><code>Create and update diverging again
+</code></pre>
+
+<pre><code>Parity loop in the oracle compares both actions on the same DTO
+</code></pre>
+
+<p>TeamSettingsChecks</p>
+
+<h4>Y4</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second stressor set, walked over the finished design, not executed: a stored unit that breaks a rule is cloned; two defects in one request; a 400 list body with one entry; a refused create followed by a corrected one; a network failure
+</code></pre>
+
+<pre><code>Same first defect on create and update; the person stays with the input; a corrected retry succeeds
+</code></pre>
+
+<pre><code>The clone is refused with the rule text; a non-ApiError shows no text
+</code></pre>
+
+<pre><code>A stale box after a corrected retry; the unit stored on a refusal
+</code></pre>
+
+<pre><code>Edit saves now also show the server text (open point); non-ApiError failure stays silent as today
+</code></pre>
+
+<p>useModifySettings</p>
+
+<h3>Architectural tests</h3>
+
+<h4>T1</h4>
+
+<pre><code>No new dependency or boundary law is reachable: the helpers stay in API/Helpers, depend on existing validators and services only, and no module reads API/Helpers. The existing ArchUnit rules over API helpers and one-type-per-file stay in the run.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ApiReadsUnitsThroughThePortsArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.ApiReadsUnitsThroughThePorts
+</code></pre>
+
+<h3>Contract tests</h3>
+
+<p>None.</p>
+
+<h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsChecks.cs</p>
+
+<p>Create</p>
+
+<pre><code>The Team check sequence in the update order, called by update and create
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/StalenessThresholdValidator.cs</p>
+
+<p>Create</p>
+
+<pre><code>Owns the 0 to 365 range and the two staleness texts
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>RefusalOf, ValidateStalenessThresholds, ValidateTeamRuleSets and the range constants move out; UpdateTeam calls TeamSettingsChecks
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>CreateTeam calls TeamSettingsChecks; gains IBlockedItemService; ValidateStageRulesForNewTeam goes
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Reads the staleness range from StalenessThresholdValidator instead of TeamController, so removing the constants compiles; its own sequence moves in S2
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamsControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>CreateSubject (line 773) passes the new IBlockedItemService argument
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~TeamCreateChecksSettingsTest
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Lighthouse.Backend.Tests.API.TeamsControllerTest
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Lighthouse.Backend.Tests.API.TeamControllerTest
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>POST create of a Team (TeamsController.CreateTeam, mocked ports, no host) with otherwise valid settings and ONE spoiled setting: staleness 400, blocked staleness -1, a forecast filter rule set the rule service refuses, a blocked rule set the blocked service refuses, a cycle time ending before it starts with premium on; and the same DTO through TeamController.UpdateTeam
+</code></pre>
+
+<pre><code>Create answers 400 with the exact text the update answers for the same DTO (Staleness threshold must be between 0 and 365 days. / Blocked staleness threshold must be between 0 and 365 days. / Forecast filter rule set is invalid: unknown field key, unsupported operator, value exceeds maximum length, or rule count exceeds the allowed maximum. / Blocked rule set is invalid: ... / End state must come after the start state in the workflow) and IUnitLifecycle.CreateTeam is never called; a DTO with staleness 0 or 365, no rule sets, empty cycle times, or cycle times on a free license, is created as today
+</code></pre>
+
+<pre><code>Delete the sequence call from CreateTeam: every spoiled row answers Ok and calls the lifecycle (RED today for the same reason). A check that refuses too much fails the accepted rows; an unconditional cycle-time check fails the free-license row; a copied message that drifts fails the create-equals-update loop; an unknown connection id that throws fails the stand-in row
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P4</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>TeamSettingsChecks</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsChecks.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>The sequence exists only as the private TeamController.RefusalOf plus a partial copy in TeamsController.CreateTeam; no candidate is callable from both controllers, and copying the missing checks would be a third copy
+</code></pre>
+
+<p>StalenessThresholdValidator</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/StalenessThresholdValidator.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>The range and texts live in TeamController (56-62, 293-306) and as an inline copy in PortfolioController (123-131); one owner replaces both
+</code></pre>
+
+<p>RefusalOf</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:233</p>
+
+<p>Replace</p>
+
+<pre><code>The private TeamController.RefusalOf moves into TeamSettingsChecks unchanged in order and text; UpdateTeam calls it. ValidateStalenessThresholds and ValidateTeamRuleSets go with it
+</code></pre>
+
+<p>ValidateStageRulesForNewTeam</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:187</p>
+
+<p>Replace</p>
+
+<pre><code>A second rule-set check for new Teams; the shared sequence checks stage rules through the unit on its connection
+</code></pre>
+
+<p>TeamController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:123</p>
+
+<p>Extend</p>
+
+<pre><code>Reads the range from TeamController today (TeamController.IsStalenessThresholdInRange); switched to StalenessThresholdValidator so the constants can leave TeamController
+</code></pre>
+
+<p>TeamsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamsControllerTest.cs:773</p>
+
+<p>Extend</p>
+
+<pre><code>The only test construction of TeamsController; gains the IBlockedItemService argument
+</code></pre>
+
+<p>RuleSetValidation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/RuleSetValidation.cs:20</p>
+
+<p>Reuse</p>
+
+<pre><code>Forecast filter, blocked and stage rule checks, texts unchanged
+</code></pre>
+
+<p>OwnerSettingRefusals</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/OwnerSettingRefusals.cs:22</p>
+
+<p>Reuse</p>
+
+<pre><code>Already shared by update and create; its RefusalOf is called inside the sequence at the update position
+</code></pre>
+
+<p>StateMappingValidator</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/StateMappingValidator.cs:12</p>
+
+<p>Reuse</p>
+
+<pre><code>Same call as today, stored owner null at create
+</code></pre>
+
+<p>RefinementSettingsValidator</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/RefinementSettingsValidator.cs:15</p>
+
+<p>Reuse</p>
+
+<pre><code>Same call as today, stored settings null at create
+</code></pre>
+
+<p>ThroughputHistoryValidator</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/ThroughputHistoryValidator.cs:10</p>
+
+<p>Reuse</p>
+
+<pre><code>Both IsValid overloads kept: with the stored value on update, without at create
+</code></pre>
+
+<p>CycleTimeDefinitionValidator</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/CycleTimeDefinitionValidator.cs:10</p>
+
+<p>Reuse</p>
+
+<pre><code>Called when premium, with null stored definitions at create
+</code></pre>
+
+<p>TeamOnItsConnection</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/TeamOnItsConnection.cs:4</p>
+
+<p>Reuse</p>
+
+<pre><code>The unit on its connection that the rule-set checks read; create builds it as TeamsController.cs:140 does today
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>api-controller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:103</p>
+
+<p>Changed</p>
+
+<pre><code>CreateTeam runs the shared sequence and answers 400 for staleness, rule sets and cycle times
+</code></pre>
+
+<p>api-controller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:120</p>
+
+<p>Changed</p>
+
+<pre><code>UpdateTeam calls the shared sequence instead of its private one; same order and text
+</code></pre>
+
+<p>api-controller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:123</p>
+
+<p>Changed</p>
+
+<pre><code>Reads the range from StalenessThresholdValidator; same text
+</code></pre>
+
+<p>test-construction</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamsControllerTest.cs:773</p>
+
+<p>Changed</p>
+
+<pre><code>Constructor gains IBlockedItemService
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamControllerTest.cs:994</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Update table keeps asserting the same status and text; no reference to the removed TeamController constants (searched all backend sources)
+</code></pre>
+
+<p>architecture-catalogue</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupMembership.cs:157</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>The Staying list names two API helpers and not RuleSetValidation or StateMappingValidator, so new helpers need no row; not measured, the architecture-rules probe confirms
+</code></pre>
+
+<p>api-helper</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamSettingsChecks.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New static helper holding the Team sequence
+</code></pre>
+
+<p>api-helper</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/StalenessThresholdValidator.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New static helper owning the staleness range and texts
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>Team create 400 body: string, list of strings or ProblemDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:103</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Create now also emits the staleness, rule set and cycle-time refusals, same shapes as update
+</code></pre>
+
+<p>Team create 400 body: string, list of strings or ProblemDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:120</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Update emits the same bodies from the shared sequence
+</code></pre>
+
+<p>Team create 400 body: string, list of strings or ProblemDetails</p>
+
+<p>Lighthouse.Frontend/src/services/Api/TeamService.ts:87</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>createTeam forwards the axios error; its message is made by BaseApiService (S3)
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>One decision per touched file: TeamController.cs holds one type (TeamController), TeamsController.cs one (TeamsController), PortfolioController.cs one (PortfolioController), TeamsControllerTest.cs one test class; none holds several types, so nothing is split. TeamSettingsChecks.cs and StalenessThresholdValidator.cs are new files with one type each. Behaviour-preserving extraction of the update sequence is part of the slice, guarded by the existing update table TeamControllerTest.cs:994-1040.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L1</h6>
+
+<pre><code>For every spoiled DTO row of the update table, create answers the same status and body as update and stores no Team
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>TeamSettingsChecks</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>staleness 400
+</code></pre>
+
+<pre><code>blocked staleness -1
+</code></pre>
+
+<pre><code>forecast filter refused by the rule service
+</code></pre>
+
+<pre><code>blocked rule set refused
+</code></pre>
+
+<pre><code>stage rule refused
+</code></pre>
+
+<pre><code>cycle time end before start, premium on
+</code></pre>
+
+<pre><code>cycle time invalid, free license: accepted
+</code></pre>
+
+<pre><code>baseline, state mapping, refinement rows still refused first, in the update order
+</code></pre>
+
+<pre><code>unknown connection id with a spoiled setting does not throw
+</code></pre>
+
+<pre><code>Finite table of the listed cases; the cases are the whole domain of the law
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L6</h6>
+
+<pre><code>Team create refuses staleness and blocked staleness exactly outside 0 to 365, naming the field that is outside
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>StalenessThresholdValidator</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>staleness -1, 0, 365, 366 (literal rows)
+</code></pre>
+
+<pre><code>blocked staleness -1, 0, 365, 366 (literal rows)
+</code></pre>
+
+<pre><code>both outside: the staleness text first
+</code></pre>
+
+<pre><code>Literal rows at the boundaries; no generated property, per the test-writing skill
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioSettingsChecks.cs</p>
+
+<p>Create</p>
+
+<pre><code>The Portfolio check sequence in the update order, called by update and create
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>UpdatePortfolio calls PortfolioSettingsChecks; the inline baseline, staleness and blocked checks go
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>CreatePortfolio calls PortfolioSettingsChecks; gains IBlockedItemService
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Constructor site (line 538) passes IBlockedItemService
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Constructor site (line 225) passes IBlockedItemService
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioCreateChecksSettingsTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~PortfolioCreateChecksSettingsTest
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Lighthouse.Backend.Tests.API.PortfoliosControllerTest
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Lighthouse.Backend.Tests.API.PortfolioControllerTest
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>POST create of a Portfolio (PortfoliosController.CreatePortfolio, mocked ports, no host) with otherwise valid settings and ONE spoiled setting: staleness 400, blocked staleness 366, a blocked rule set the blocked service refuses; and the same DTO through PortfolioController.UpdatePortfolio
+</code></pre>
+
+<pre><code>Create answers 400 with the exact text the update answers (Staleness threshold must be between 0 and 365 days. / Blocked staleness threshold must be between 0 and 365 days. / Blocked rule set is invalid: ...) and IUnitLifecycle.CreatePortfolio is never called; staleness 0 or 365, omitted rule set and an unknown connection id keep today behaviour (created, or today refusal, no exception)
+</code></pre>
+
+<pre><code>Delete the sequence call from CreatePortfolio: the rows answer Ok and call the lifecycle (RED today). A range off by one fails the 0, 365, 366 rows; an exception on the unknown connection id fails the stand-in row; a text that drifts from update fails the parity loop
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<p>P4</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>PortfolioSettingsChecks</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioSettingsChecks.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>The sequence is inline in UpdatePortfolio and half-copied in CreatePortfolio; no candidate is callable by both
+</code></pre>
+
+<p>UpdatePortfolio</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:102</p>
+
+<p>Replace</p>
+
+<pre><code>Its inline baseline, staleness and blocked checks move into PortfolioSettingsChecks unchanged in order and text
+</code></pre>
+
+<p>CreatePortfolio</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:95</p>
+
+<p>Extend</p>
+
+<pre><code>Calls the shared sequence in place of its partial checks; gains IBlockedItemService
+</code></pre>
+
+<p>PortfoliosController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs:538</p>
+
+<p>Extend</p>
+
+<pre><code>Construction site gains the IBlockedItemService argument
+</code></pre>
+
+<p>PortfoliosController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs:225</p>
+
+<p>Extend</p>
+
+<pre><code>Construction site gains the IBlockedItemService argument
+</code></pre>
+
+<p>RuleSetValidation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/RuleSetValidation.cs:20</p>
+
+<p>Reuse</p>
+
+<pre><code>ValidateBlockedRuleSet, same check as update, unit read from the new Portfolio on its connection
+</code></pre>
+
+<p>PortfolioOnItsConnection</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:123</p>
+
+<p>Reuse</p>
+
+<pre><code>Create already builds it, with a stand-in connection when the id is unknown
+</code></pre>
+
+<p>OwnerSettingRefusals</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/OwnerSettingRefusals.cs:22</p>
+
+<p>Reuse</p>
+
+<pre><code>Called inside the sequence at the update position with the found connection, null when unknown
+</code></pre>
+
+<p>StateMappingValidator</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/StateMappingValidator.cs:12</p>
+
+<p>Reuse</p>
+
+<pre><code>Same call as today
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>api-controller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:95</p>
+
+<p>Changed</p>
+
+<pre><code>CreatePortfolio runs the shared sequence and answers 400 for staleness and blocked rule set
+</code></pre>
+
+<p>api-controller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:102</p>
+
+<p>Changed</p>
+
+<pre><code>UpdatePortfolio calls the shared sequence; same order and text
+</code></pre>
+
+<p>test-construction</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs:538</p>
+
+<p>Changed</p>
+
+<pre><code>Constructor gains IBlockedItemService
+</code></pre>
+
+<p>test-construction</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs:225</p>
+
+<p>Changed</p>
+
+<pre><code>Constructor gains IBlockedItemService (Mock.Of); payload names no blocked rule set
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioControllerTest.cs:1069</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>PortfolioController constructor unchanged; update refusals unchanged
+</code></pre>
+
+<p>api-helper</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioSettingsChecks.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New static helper holding the Portfolio sequence
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>Portfolio create 400 body: string, list of strings or ProblemDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:95</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Create now also emits the staleness and blocked rule set refusals, same shapes as update
+</code></pre>
+
+<p>Portfolio create 400 body: string, list of strings or ProblemDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:102</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Update emits the same bodies from the shared sequence
+</code></pre>
+
+<p>Portfolio create 400 body: string, list of strings or ProblemDetails</p>
+
+<p>Lighthouse.Frontend/src/services/Api/PortfolioService.ts:111</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>createPortfolio forwards the axios error; its message is made by BaseApiService (S3)
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>One decision per touched file: PortfolioController.cs, PortfoliosController.cs, PortfoliosControllerTest.cs and NewPortfolioStartingValueTest.cs each hold one type (verified for the two controllers; the two test files hold one test class each), so nothing is split; PortfolioSettingsChecks.cs is new with one type. Extraction of the inline update checks is part of the slice, guarded by PortfolioControllerTest.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L3</h6>
+
+<pre><code>For every spoiled Portfolio DTO row, create answers the same status and body as update and stores no Portfolio; Portfolio create runs no refinement, throughput or cycle-time check, as update does not
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>PortfolioSettingsChecks</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>staleness 400
+</code></pre>
+
+<pre><code>blocked staleness 366
+</code></pre>
+
+<pre><code>staleness 0 and 365 accepted
+</code></pre>
+
+<pre><code>blocked rule set refused
+</code></pre>
+
+<pre><code>omitted rule set accepted
+</code></pre>
+
+<pre><code>state mapping and baseline refused first, in the update order
+</code></pre>
+
+<pre><code>unknown connection id does not throw and reaches today path
+</code></pre>
+
+<pre><code>Finite table of the listed cases; the cases are the whole domain of the law
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Frontend/src/services/Api/BaseApiService.ts</p>
+
+<p>Extend</p>
+
+<pre><code>parseApiErrorPayload: a body that is an array of strings becomes its entries joined with a new line
+</code></pre>
+
+<p>Lighthouse.Frontend/src/hooks/useCreateWizard.ts</p>
+
+<p>Extend</p>
+
+<pre><code>handleCreate clears the box, catches an ApiError and sets the validation error and details; a non-ApiError is rethrown
+</code></pre>
+
+<p>Lighthouse.Frontend/src/hooks/useModifySettings.ts</p>
+
+<p>Extend</p>
+
+<pre><code>dispatchSave rejection handler sets the validation error and details from an ApiError other than a conflict; cleared on the next save when it holds a refusal
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>configureError shows on the Name and Create step too
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>New isNew prop passed to useModifySettings as showsRefusedSave
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>New isNew prop passed to useModifySettings as showsRefusedSave
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Passes isNew={isNewTeam} (true for a clone too)
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Passes isNew={isNewPortfolio} (true for a clone too)
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx</p>
+
+<h4>Verification</h4>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx
+pnpm --dir Lighthouse.Frontend test src/components/Common/CreateWizards src/hooks src/services/Api src/components/Common/Team src/components/Common/ProjectSettings
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>In the create wizard (CreateTeamWizard) press Create on Name and Create while teamService.createTeam is refused with a plain string, a list of strings and a ProblemDetails 400; in the create form (new unit and clone) have the autosave of a new unit refused; TeamService.createTeam over mocked axios with a list-of-strings body; then try again; and an EDIT of an existing Team whose update is refused with a 400
+</code></pre>
+
+<pre><code>The existing error box shows the server own words (string; list entries on separate lines; detail), the person stays with name and settings kept, and the box is empty once the next try starts or an input changes; the refused edit save shows no new text
+</code></pre>
+
+<pre><code>Today the wizard create is an unhandled rejection with no text, the form shows no text and a list body reads Request failed with status code 400 (RED). A box that is not cleared fails the retry row; reset input fails the kept-input row; a rewritten message fails the exact-text rows; text shown on the refused edit fails the edit row
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>BaseApiService.parseApiErrorPayload</p>
+
+<p>Lighthouse.Frontend/src/services/Api/BaseApiService.ts:72</p>
+
+<p>Extend</p>
+
+<pre><code>The one place that turns a body into the ApiError message; the string, errors and detail cases exist, the array case is missing
+</code></pre>
+
+<p>ApiError</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ApiError.ts:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Carries message and technicalDetails to the screens; unchanged
+</code></pre>
+
+<p>handleCreate</p>
+
+<p>Lighthouse.Frontend/src/hooks/useCreateWizard.ts:318</p>
+
+<p>Extend</p>
+
+<pre><code>Same ApiError to validationError mapping as runValidation (:239-243); a catch is added
+</code></pre>
+
+<p>dispatchSave</p>
+
+<p>Lighthouse.Frontend/src/hooks/useModifySettings.ts:354</p>
+
+<p>Extend</p>
+
+<pre><code>Same ApiError to validationError mapping as maybeValidateAfterSave (:289-295); the rejection handler gains it
+</code></pre>
+
+<p>configureError</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx:168</p>
+
+<p>Extend</p>
+
+<pre><code>The existing box feeds WizardStepperFrame error; widened to the Name and Create step, no new component
+</code></pre>
+
+<p>validationError</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.tsx:314</p>
+
+<p>Reuse</p>
+
+<pre><code>The form Alert for validationError, also ModifyProjectSettings.tsx:352; unchanged
+</code></pre>
+
+<p>ModifyTeamSettingsProps</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.tsx:44</p>
+
+<p>Extend</p>
+
+<pre><code>Gains the optional isNew prop beside disableSave
+</code></pre>
+
+<p>ModifyProjectSettingsProps</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.tsx:50</p>
+
+<p>Extend</p>
+
+<pre><code>Gains the optional isNew prop beside disableSave
+</code></pre>
+
+<p>isNewTeam</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx:24</p>
+
+<p>Extend</p>
+
+<pre><code>The page already knows create versus edit; it hands it down
+</code></pre>
+
+<p>isNewPortfolio</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.tsx:26</p>
+
+<p>Extend</p>
+
+<pre><code>The page already knows create versus edit; it hands it down
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>api-client</p>
+
+<p>Lighthouse.Frontend/src/services/Api/BaseApiService.ts:72</p>
+
+<p>Changed</p>
+
+<pre><code>A list body now yields its entries as the message instead of the axios text; every service shares it
+</code></pre>
+
+<p>hook</p>
+
+<p>Lighthouse.Frontend/src/hooks/useCreateWizard.ts:318</p>
+
+<p>Changed</p>
+
+<pre><code>handleCreate catches an ApiError; CreateTeamWizard and CreatePortfolioWizard share it
+</code></pre>
+
+<p>hook</p>
+
+<p>Lighthouse.Frontend/src/hooks/useModifySettings.ts:354</p>
+
+<p>Changed</p>
+
+<pre><code>Rejection handler shows the text; EditTeam and EditPortfolio forms, create and edit, share it
+</code></pre>
+
+<p>component</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx:168</p>
+
+<p>Changed</p>
+
+<pre><code>Box also on the Name and Create step
+</code></pre>
+
+<p>component</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.tsx:314</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Reads validationError from the hook already
+</code></pre>
+
+<p>component</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.tsx:352</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Reads validationError from the hook already
+</code></pre>
+
+<p>page</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx:53</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>saveTeamSettings and wizardSaveTeamSettings let the ApiError propagate; EditPortfolio.tsx:81 the same
+</code></pre>
+
+<p>component</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.tsx:44</p>
+
+<p>Changed</p>
+
+<pre><code>Optional prop; other callers (default settings page) unchanged and compatible
+</code></pre>
+
+<p>component</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.tsx:50</p>
+
+<p>Changed</p>
+
+<pre><code>Optional prop; other callers unchanged and compatible
+</code></pre>
+
+<p>page</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx:146</p>
+
+<p>Changed</p>
+
+<pre><code>Passes isNew
+</code></pre>
+
+<p>page</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.tsx:154</p>
+
+<p>Changed</p>
+
+<pre><code>Passes isNew
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>ApiError message from a 400 body: string, list of strings or ProblemDetails</p>
+
+<p>Lighthouse.Frontend/src/services/Api/BaseApiService.ts:72</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Gains the list-of-strings case
+</code></pre>
+
+<p>ApiError message from a 400 body: string, list of strings or ProblemDetails</p>
+
+<p>Lighthouse.Frontend/src/hooks/useCreateWizard.ts:318</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads message and technicalDetails in a new catch
+</code></pre>
+
+<p>ApiError message from a 400 body: string, list of strings or ProblemDetails</p>
+
+<p>Lighthouse.Frontend/src/hooks/useModifySettings.ts:354</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads message and technicalDetails in the rejection handler
+</code></pre>
+
+<p>ApiError message from a 400 body: string, list of strings or ProblemDetails</p>
+
+<p>Lighthouse.Frontend/src/hooks/useCreateWizard.ts:239</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>The validate step already reads the message; a list body is not returned by the validate endpoints
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>One decision per touched file: BaseApiService.ts holds one class, so nothing moves. useCreateWizard.ts holds one hook plus its option type and step constants, useModifySettings.ts one hook plus its option, base and save-state types, CreateWizardShell.tsx one component plus its props: each type serves only that hook or component, no split makes the change easier and a split would touch every importer, so no move is planned in this slice (open to the owner: the File layout rule would read these as several types).
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L4</h6>
+
+<pre><code>For a 400 body that is a string, a list of strings or a ProblemDetails, the ApiError message is the string, the entries joined with a new line, or the detail
+</code></pre>
+
+<p>RoundTrip</p>
+
+<p>Adapter</p>
+
+<p>BaseApiService.parseApiErrorPayload</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>string body
+</code></pre>
+
+<pre><code>list of two strings
+</code></pre>
+
+<pre><code>ProblemDetails with detail
+</code></pre>
+
+<pre><code>object with message
+</code></pre>
+
+<pre><code>empty list falls back to the axios text
+</code></pre>
+
+<pre><code>Finite table of the listed cases; the cases are the whole domain of the law
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L5</h6>
+
+<pre><code>A refused create leaves the input and the step unchanged, shows its text, and the text clears on the next try or input change
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>useCreateWizard.handleCreate</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>wizard: refused, text shown, step Name and Create, name kept
+</code></pre>
+
+<pre><code>wizard: second Create clears the text first
+</code></pre>
+
+<pre><code>form new unit: refused, text shown, fields kept
+</code></pre>
+
+<pre><code>form clone: same
+</code></pre>
+
+<pre><code>non-ApiError is not shown and is rethrown
+</code></pre>
+
+<pre><code>Finite table of the listed cases; the cases are the whole domain of the law
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L7</h6>
+
+<pre><code>A refused edit save shows no new text: without the create option the form box stays as it is today
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>useModifySettings</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>edit of an existing Team, update refused with a 400: no error box text
+</code></pre>
+
+<pre><code>One literal row; edit behaviour unchanged
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h2>ADRs</h2>
+
+<p>None.</p>
+
+</body></html>
