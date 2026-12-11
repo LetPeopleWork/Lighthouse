@@ -415,7 +415,7 @@
 "C": 3,
 "D": 7,
 "E": 6,
-"F": 367,
+"F": 371,
 "K": 4,
 "L": 9,
 "P": 3,
@@ -1953,6 +1953,53 @@
 }
 }
 },
+"examination": {
+"E1": {
+"class": "observation_gap",
+"observations": [
+"F368"
+],
+"verdict": "unmet"
+},
+"E2": {
+"class": "observation_gap",
+"observations": [
+"F368"
+],
+"verdict": "unmet"
+},
+"E3": {
+"class": "observation_gap",
+"observations": [
+"F369"
+],
+"verdict": "unmet"
+},
+"E4": {
+"class": "observation_gap",
+"observations": [
+"F369"
+],
+"verdict": "unmet"
+},
+"E5": {
+"class": "observation_gap",
+"observations": [
+"F368",
+"F369",
+"F370"
+],
+"verdict": "unmet"
+},
+"E6": {
+"class": "observation_gap",
+"observations": [
+"F370",
+"F371"
+],
+"verdict": "unmet"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -2293,7 +2340,11 @@
 "F365": "No property hands out a collection its caller can change",
 "F366": "Clearing the weekdays of a rule cannot leave a rule without a weekday",
 "F367": "Weekdays is exposed as a live List",
+"F368": "Probe backend-tests BlackoutPeriod: 95 run, 95 passed, 0 failed (names only, no assertion text or response bodies shown). Names ran incl: CreatingAPeriodWithItsStartAfterItsEnd_IsRefusedWithTheRangeTextAndNothingIsSavedOrAnnounced; ChangingAnExistingPeriodToAStartAfterItsEnd_IsRefusedWithTheRangeTextAndTheStoredPeriodStaysAsItWas; ChangingAPeriodNoStoreHoldsToAStartAfterItsEnd_IsRefusedForTheRangeAndNotAsNotFound; BuildingAPeriodWithItsStartOneDayAfterItsEnd_IsRefusedWithTheRangeText; BuildingAPeriodWithTheLatestDayAsStartAndTheEarliestDayAsEnd_IsRefusedWithTheRangeText; BuildingAPeriodWhoseStartIsOnOrBeforeItsEnd_KeepsTheStartTheEndAndTheDescription (5 rows incl same-day, extremes); Create_StartAfterEnd_ThrowsArgumentException; Update_StartAfterEnd_ThrowsArgumentException; Create_InvalidDates_ReturnsBadRequest; Update_InvalidDates_ReturnsBadRequest; Update_NonExistingId_ReturnsNotFound; Update_NonExistingId_ThrowsKeyNotFoundException; Update_AsNonPremiumUser_Returns403; ABlackoutPeriod_OffersNoPublicWayToSetItsStartItsEndOrItsDescription; ABlackoutPeriod_CanOnlyBeBuiltByGivingItsStartItsEndAndItsDescription; GetAll_WithPeriods_ReturnsOrderedByStartThenEnd; Update_ValidDto_UpdatesExistingPeriod; Create_ValidDto_ReturnsCreatedWithPeriod; Sqlite and Postgres rows of BlackoutPeriods store tests (lookup, existence, reading all, removing) passed. Not shown: refusal HTTP status and message text on routes; stored values; effect on covered days.",
+"F369": "Probe backend-tests RecurringBlackoutRule: 116 run, 116 passed, 0 failed (names only, no assertion text or bodies). Names ran incl: CreateRule_WithNoWeekdays_RejectedWithWeekdayRequiredMessage; CreateRule_WithIntervalBelowOne_RejectedWithIntervalMessage; CreateRule_WithEndBeforeStart_RejectedWithDateRangeMessage; Create_ServiceThrowsArgumentException_ReturnsBadRequestWithMessage; Update_ServiceThrowsArgumentException_ReturnsBadRequest; Update_ServiceThrowsKeyNotFound_ReturnsNotFoundWithMessage; CreateEveryFourthFridayRule_AsPremiumSystemAdmin_RuleIsAcceptedAndListed; CreateWeekendsForeverRule_AsPremiumSystemAdmin_RuleIsAcceptedAndListedWithHumanReadableSummary; EditRule_ChangeWeekendsToFridayOnly_ListReflectsTheNewWeekday; BuildingARuleWithNoWeekday/AnIntervalOfZero/ANegativeInterval/EndOneDayBeforeStart/NoWeekdayAndIntervalZero/NoWeekdayAndEndBeforeStart/IntervalZeroAndEndBeforeStart/AllThreeDefects (weekday-first ordering rows); BuildingARuleWhoseEndIsItsStart / ALaterEnd / NoEnd KeepsAllValues; ChangingARule_IsRefusedBeforeTheRuleIsLookedUp_GivenAnEndBeforeItsStart; ChangingARule_IsRefusedBeforeTheRuleIsLookedUp_GivenAnIntervalOfZero; Create_InvalidDto_ThrowsArgumentExceptionAndDoesNotPersist (rows: 0 weekdays; interval 1 with True); Update_UnknownId_ThrowsKeyNotFoundWithId; Update_InvalidDto_ThrowsBeforeTouchingRepository; ExpandToBlackoutDays rows (bounds, every-Nth-Friday, open-ended); BecomingARuleWithAnotherWeekday_IsTracked_OnSaveAndReload; RecurringBlackoutRule_RoundTripsThroughContext_WithItsWeekdaySet; Sqlite and Postgres RecurringBlackoutRules store rows passed; GetDelivery_WeekendRuleWithoutEnd rows passed. Not shown: refusal HTTP status and message text on routes; no check that a refused rule is absent from listing; stored values beyond round-trip names.",
 "F37": "Change > to >= in the constructor and the same-day row fails; look the id up before building the replacement and the unknown-id row fails; edit the message text and the text rows fail. Today the constructor rows fail on the assertion that the constructor exists; the service text and order rows pass today and guard the move.",
+"F370": "Probe backend-tests BlackoutEntities: 13 run, 13 passed, 0 failed (names only). Names ran incl: ABlackoutPeriod_OffersNoPublicWayToSetItsStartItsEndOrItsDescription; ARecurringBlackoutRule_OffersNoPublicWayToSetItsWeekdaysItsIntervalItsStartItsEndOrItsDescription; ABlackoutPeriod_CanOnlyBeBuiltByGivingItsStartItsEndAndItsDescription; ARecurringBlackoutRule_CanOnlyBeBuiltByGivingItsWeekdaysItsIntervalItsStartItsEndAndItsDescription; AStoredPeriodThatStartsAfterItsEnd_StillLoadsWithTheStartAndEndAsStored; AStoredRuleWithNoWeekdayAnIntervalOfZeroAndAnEndBeforeItsStart_StillLoadsWithEveryValueAsStored; ABlackoutEntity_HandsOutNoCollectionItsCallerCanChange (both types); ABlackoutEntity_StillLetsTheStoreSetItsId (both types); TheClosedCheck rows. Names only: no reflection output, no stored values, no response bodies shown.",
+"F371": "Probe ef-model-unchanged: Sqlite and Postgres sections each print 'No changes have been made to the model since the last migration.' Model matches last migration for both providers. Shows nothing about stored-row loading, routes or response shapes.",
 "F38": "No structural move; each touched file (BlackoutPeriod.cs, BlackoutPeriodService.cs, RecurringBlackoutRuleExtensions.cs) holds one type. Follow-up change it would make easier: none.",
 "F39": "Existing period service, controller and extension tests stay green and unedited",
 "F4": "A recurring blackout rule without a weekday, with a repeat interval below one week, or with an end before its start is refused, on create and on update, with the same status and text as today",

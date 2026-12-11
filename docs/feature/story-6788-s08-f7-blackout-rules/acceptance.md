@@ -873,4 +873,110 @@ None.
 
 ## Examination
 
+### E1
+
+unmet
+
+#### Observations
+
+```text
+Probe backend-tests BlackoutPeriod: 95 run, 95 passed, 0 failed (names only, no assertion text or response bodies shown). Names ran incl: CreatingAPeriodWithItsStartAfterItsEnd_IsRefusedWithTheRangeTextAndNothingIsSavedOrAnnounced; ChangingAnExistingPeriodToAStartAfterItsEnd_IsRefusedWithTheRangeTextAndTheStoredPeriodStaysAsItWas; ChangingAPeriodNoStoreHoldsToAStartAfterItsEnd_IsRefusedForTheRangeAndNotAsNotFound; BuildingAPeriodWithItsStartOneDayAfterItsEnd_IsRefusedWithTheRangeText; BuildingAPeriodWithTheLatestDayAsStartAndTheEarliestDayAsEnd_IsRefusedWithTheRangeText; BuildingAPeriodWhoseStartIsOnOrBeforeItsEnd_KeepsTheStartTheEndAndTheDescription (5 rows incl same-day, extremes); Create_StartAfterEnd_ThrowsArgumentException; Update_StartAfterEnd_ThrowsArgumentException; Create_InvalidDates_ReturnsBadRequest; Update_InvalidDates_ReturnsBadRequest; Update_NonExistingId_ReturnsNotFound; Update_NonExistingId_ThrowsKeyNotFoundException; Update_AsNonPremiumUser_Returns403; ABlackoutPeriod_OffersNoPublicWayToSetItsStartItsEndOrItsDescription; ABlackoutPeriod_CanOnlyBeBuiltByGivingItsStartItsEndAndItsDescription; GetAll_WithPeriods_ReturnsOrderedByStartThenEnd; Update_ValidDto_UpdatesExistingPeriod; Create_ValidDto_ReturnsCreatedWithPeriod; Sqlite and Postgres rows of BlackoutPeriods store tests (lookup, existence, reading all, removing) passed. Not shown: refusal HTTP status and message text on routes; stored values; effect on covered days.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E2
+
+unmet
+
+#### Observations
+
+```text
+Probe backend-tests BlackoutPeriod: 95 run, 95 passed, 0 failed (names only, no assertion text or response bodies shown). Names ran incl: CreatingAPeriodWithItsStartAfterItsEnd_IsRefusedWithTheRangeTextAndNothingIsSavedOrAnnounced; ChangingAnExistingPeriodToAStartAfterItsEnd_IsRefusedWithTheRangeTextAndTheStoredPeriodStaysAsItWas; ChangingAPeriodNoStoreHoldsToAStartAfterItsEnd_IsRefusedForTheRangeAndNotAsNotFound; BuildingAPeriodWithItsStartOneDayAfterItsEnd_IsRefusedWithTheRangeText; BuildingAPeriodWithTheLatestDayAsStartAndTheEarliestDayAsEnd_IsRefusedWithTheRangeText; BuildingAPeriodWhoseStartIsOnOrBeforeItsEnd_KeepsTheStartTheEndAndTheDescription (5 rows incl same-day, extremes); Create_StartAfterEnd_ThrowsArgumentException; Update_StartAfterEnd_ThrowsArgumentException; Create_InvalidDates_ReturnsBadRequest; Update_InvalidDates_ReturnsBadRequest; Update_NonExistingId_ReturnsNotFound; Update_NonExistingId_ThrowsKeyNotFoundException; Update_AsNonPremiumUser_Returns403; ABlackoutPeriod_OffersNoPublicWayToSetItsStartItsEndOrItsDescription; ABlackoutPeriod_CanOnlyBeBuiltByGivingItsStartItsEndAndItsDescription; GetAll_WithPeriods_ReturnsOrderedByStartThenEnd; Update_ValidDto_UpdatesExistingPeriod; Create_ValidDto_ReturnsCreatedWithPeriod; Sqlite and Postgres rows of BlackoutPeriods store tests (lookup, existence, reading all, removing) passed. Not shown: refusal HTTP status and message text on routes; stored values; effect on covered days.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E3
+
+unmet
+
+#### Observations
+
+```text
+Probe backend-tests RecurringBlackoutRule: 116 run, 116 passed, 0 failed (names only, no assertion text or bodies). Names ran incl: CreateRule_WithNoWeekdays_RejectedWithWeekdayRequiredMessage; CreateRule_WithIntervalBelowOne_RejectedWithIntervalMessage; CreateRule_WithEndBeforeStart_RejectedWithDateRangeMessage; Create_ServiceThrowsArgumentException_ReturnsBadRequestWithMessage; Update_ServiceThrowsArgumentException_ReturnsBadRequest; Update_ServiceThrowsKeyNotFound_ReturnsNotFoundWithMessage; CreateEveryFourthFridayRule_AsPremiumSystemAdmin_RuleIsAcceptedAndListed; CreateWeekendsForeverRule_AsPremiumSystemAdmin_RuleIsAcceptedAndListedWithHumanReadableSummary; EditRule_ChangeWeekendsToFridayOnly_ListReflectsTheNewWeekday; BuildingARuleWithNoWeekday/AnIntervalOfZero/ANegativeInterval/EndOneDayBeforeStart/NoWeekdayAndIntervalZero/NoWeekdayAndEndBeforeStart/IntervalZeroAndEndBeforeStart/AllThreeDefects (weekday-first ordering rows); BuildingARuleWhoseEndIsItsStart / ALaterEnd / NoEnd KeepsAllValues; ChangingARule_IsRefusedBeforeTheRuleIsLookedUp_GivenAnEndBeforeItsStart; ChangingARule_IsRefusedBeforeTheRuleIsLookedUp_GivenAnIntervalOfZero; Create_InvalidDto_ThrowsArgumentExceptionAndDoesNotPersist (rows: 0 weekdays; interval 1 with True); Update_UnknownId_ThrowsKeyNotFoundWithId; Update_InvalidDto_ThrowsBeforeTouchingRepository; ExpandToBlackoutDays rows (bounds, every-Nth-Friday, open-ended); BecomingARuleWithAnotherWeekday_IsTracked_OnSaveAndReload; RecurringBlackoutRule_RoundTripsThroughContext_WithItsWeekdaySet; Sqlite and Postgres RecurringBlackoutRules store rows passed; GetDelivery_WeekendRuleWithoutEnd rows passed. Not shown: refusal HTTP status and message text on routes; no check that a refused rule is absent from listing; stored values beyond round-trip names.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E4
+
+unmet
+
+#### Observations
+
+```text
+Probe backend-tests RecurringBlackoutRule: 116 run, 116 passed, 0 failed (names only, no assertion text or bodies). Names ran incl: CreateRule_WithNoWeekdays_RejectedWithWeekdayRequiredMessage; CreateRule_WithIntervalBelowOne_RejectedWithIntervalMessage; CreateRule_WithEndBeforeStart_RejectedWithDateRangeMessage; Create_ServiceThrowsArgumentException_ReturnsBadRequestWithMessage; Update_ServiceThrowsArgumentException_ReturnsBadRequest; Update_ServiceThrowsKeyNotFound_ReturnsNotFoundWithMessage; CreateEveryFourthFridayRule_AsPremiumSystemAdmin_RuleIsAcceptedAndListed; CreateWeekendsForeverRule_AsPremiumSystemAdmin_RuleIsAcceptedAndListedWithHumanReadableSummary; EditRule_ChangeWeekendsToFridayOnly_ListReflectsTheNewWeekday; BuildingARuleWithNoWeekday/AnIntervalOfZero/ANegativeInterval/EndOneDayBeforeStart/NoWeekdayAndIntervalZero/NoWeekdayAndEndBeforeStart/IntervalZeroAndEndBeforeStart/AllThreeDefects (weekday-first ordering rows); BuildingARuleWhoseEndIsItsStart / ALaterEnd / NoEnd KeepsAllValues; ChangingARule_IsRefusedBeforeTheRuleIsLookedUp_GivenAnEndBeforeItsStart; ChangingARule_IsRefusedBeforeTheRuleIsLookedUp_GivenAnIntervalOfZero; Create_InvalidDto_ThrowsArgumentExceptionAndDoesNotPersist (rows: 0 weekdays; interval 1 with True); Update_UnknownId_ThrowsKeyNotFoundWithId; Update_InvalidDto_ThrowsBeforeTouchingRepository; ExpandToBlackoutDays rows (bounds, every-Nth-Friday, open-ended); BecomingARuleWithAnotherWeekday_IsTracked_OnSaveAndReload; RecurringBlackoutRule_RoundTripsThroughContext_WithItsWeekdaySet; Sqlite and Postgres RecurringBlackoutRules store rows passed; GetDelivery_WeekendRuleWithoutEnd rows passed. Not shown: refusal HTTP status and message text on routes; no check that a refused rule is absent from listing; stored values beyond round-trip names.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E5
+
+unmet
+
+#### Observations
+
+```text
+Probe backend-tests BlackoutPeriod: 95 run, 95 passed, 0 failed (names only, no assertion text or response bodies shown). Names ran incl: CreatingAPeriodWithItsStartAfterItsEnd_IsRefusedWithTheRangeTextAndNothingIsSavedOrAnnounced; ChangingAnExistingPeriodToAStartAfterItsEnd_IsRefusedWithTheRangeTextAndTheStoredPeriodStaysAsItWas; ChangingAPeriodNoStoreHoldsToAStartAfterItsEnd_IsRefusedForTheRangeAndNotAsNotFound; BuildingAPeriodWithItsStartOneDayAfterItsEnd_IsRefusedWithTheRangeText; BuildingAPeriodWithTheLatestDayAsStartAndTheEarliestDayAsEnd_IsRefusedWithTheRangeText; BuildingAPeriodWhoseStartIsOnOrBeforeItsEnd_KeepsTheStartTheEndAndTheDescription (5 rows incl same-day, extremes); Create_StartAfterEnd_ThrowsArgumentException; Update_StartAfterEnd_ThrowsArgumentException; Create_InvalidDates_ReturnsBadRequest; Update_InvalidDates_ReturnsBadRequest; Update_NonExistingId_ReturnsNotFound; Update_NonExistingId_ThrowsKeyNotFoundException; Update_AsNonPremiumUser_Returns403; ABlackoutPeriod_OffersNoPublicWayToSetItsStartItsEndOrItsDescription; ABlackoutPeriod_CanOnlyBeBuiltByGivingItsStartItsEndAndItsDescription; GetAll_WithPeriods_ReturnsOrderedByStartThenEnd; Update_ValidDto_UpdatesExistingPeriod; Create_ValidDto_ReturnsCreatedWithPeriod; Sqlite and Postgres rows of BlackoutPeriods store tests (lookup, existence, reading all, removing) passed. Not shown: refusal HTTP status and message text on routes; stored values; effect on covered days.
+```
+
+```text
+Probe backend-tests RecurringBlackoutRule: 116 run, 116 passed, 0 failed (names only, no assertion text or bodies). Names ran incl: CreateRule_WithNoWeekdays_RejectedWithWeekdayRequiredMessage; CreateRule_WithIntervalBelowOne_RejectedWithIntervalMessage; CreateRule_WithEndBeforeStart_RejectedWithDateRangeMessage; Create_ServiceThrowsArgumentException_ReturnsBadRequestWithMessage; Update_ServiceThrowsArgumentException_ReturnsBadRequest; Update_ServiceThrowsKeyNotFound_ReturnsNotFoundWithMessage; CreateEveryFourthFridayRule_AsPremiumSystemAdmin_RuleIsAcceptedAndListed; CreateWeekendsForeverRule_AsPremiumSystemAdmin_RuleIsAcceptedAndListedWithHumanReadableSummary; EditRule_ChangeWeekendsToFridayOnly_ListReflectsTheNewWeekday; BuildingARuleWithNoWeekday/AnIntervalOfZero/ANegativeInterval/EndOneDayBeforeStart/NoWeekdayAndIntervalZero/NoWeekdayAndEndBeforeStart/IntervalZeroAndEndBeforeStart/AllThreeDefects (weekday-first ordering rows); BuildingARuleWhoseEndIsItsStart / ALaterEnd / NoEnd KeepsAllValues; ChangingARule_IsRefusedBeforeTheRuleIsLookedUp_GivenAnEndBeforeItsStart; ChangingARule_IsRefusedBeforeTheRuleIsLookedUp_GivenAnIntervalOfZero; Create_InvalidDto_ThrowsArgumentExceptionAndDoesNotPersist (rows: 0 weekdays; interval 1 with True); Update_UnknownId_ThrowsKeyNotFoundWithId; Update_InvalidDto_ThrowsBeforeTouchingRepository; ExpandToBlackoutDays rows (bounds, every-Nth-Friday, open-ended); BecomingARuleWithAnotherWeekday_IsTracked_OnSaveAndReload; RecurringBlackoutRule_RoundTripsThroughContext_WithItsWeekdaySet; Sqlite and Postgres RecurringBlackoutRules store rows passed; GetDelivery_WeekendRuleWithoutEnd rows passed. Not shown: refusal HTTP status and message text on routes; no check that a refused rule is absent from listing; stored values beyond round-trip names.
+```
+
+```text
+Probe backend-tests BlackoutEntities: 13 run, 13 passed, 0 failed (names only). Names ran incl: ABlackoutPeriod_OffersNoPublicWayToSetItsStartItsEndOrItsDescription; ARecurringBlackoutRule_OffersNoPublicWayToSetItsWeekdaysItsIntervalItsStartItsEndOrItsDescription; ABlackoutPeriod_CanOnlyBeBuiltByGivingItsStartItsEndAndItsDescription; ARecurringBlackoutRule_CanOnlyBeBuiltByGivingItsWeekdaysItsIntervalItsStartItsEndAndItsDescription; AStoredPeriodThatStartsAfterItsEnd_StillLoadsWithTheStartAndEndAsStored; AStoredRuleWithNoWeekdayAnIntervalOfZeroAndAnEndBeforeItsStart_StillLoadsWithEveryValueAsStored; ABlackoutEntity_HandsOutNoCollectionItsCallerCanChange (both types); ABlackoutEntity_StillLetsTheStoreSetItsId (both types); TheClosedCheck rows. Names only: no reflection output, no stored values, no response bodies shown.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E6
+
+unmet
+
+#### Observations
+
+```text
+Probe backend-tests BlackoutEntities: 13 run, 13 passed, 0 failed (names only). Names ran incl: ABlackoutPeriod_OffersNoPublicWayToSetItsStartItsEndOrItsDescription; ARecurringBlackoutRule_OffersNoPublicWayToSetItsWeekdaysItsIntervalItsStartItsEndOrItsDescription; ABlackoutPeriod_CanOnlyBeBuiltByGivingItsStartItsEndAndItsDescription; ARecurringBlackoutRule_CanOnlyBeBuiltByGivingItsWeekdaysItsIntervalItsStartItsEndAndItsDescription; AStoredPeriodThatStartsAfterItsEnd_StillLoadsWithTheStartAndEndAsStored; AStoredRuleWithNoWeekdayAnIntervalOfZeroAndAnEndBeforeItsStart_StillLoadsWithEveryValueAsStored; ABlackoutEntity_HandsOutNoCollectionItsCallerCanChange (both types); ABlackoutEntity_StillLetsTheStoreSetItsId (both types); TheClosedCheck rows. Names only: no reflection output, no stored values, no response bodies shown.
+```
+
+```text
+Probe ef-model-unchanged: Sqlite and Postgres sections each print 'No changes have been made to the model since the last migration.' Model matches last migration for both providers. Shows nothing about stored-row loading, routes or response shapes.
+```
+
+observation_gap
+
+#### Waiver
+
 None.
