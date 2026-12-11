@@ -110,19 +110,26 @@ UpgradeNoteDismissal) are single-row roots. No follow-up.
 | 10 | Forecast-filter and blocked rule sets are valid JSON with known fields | `TeamController.cs:294`, `PortfolioController.cs:130` | Open: both checks ask whether a field exists on the connection, so they are not a value's own rule | not moved by #6782 |
 | 11 | Cycle-time end state after start state; names unique | `Models/CycleTimeDefinitions.cs`, when a save builds it | VO `CycleTimeDefinitions`, for a Team with a premium license. Stored definitions that break a rule still load | #6782, done |
 | 12 | A state mapping has a state, unique names, a state in one mapping only, one category per mapping, no clash with state names or wait states | `Models/StateMappings.cs`, when a save builds it | VO `StateMappings`. Stored mappings that break a rule still load | #6782, done |
-| 13 | Refinement days, cadence, refinement states, readiness votes, need band | `API/Helpers/RefinementSettingsValidator.cs:41-137` | VO `RefinementSettings`, held by the leaf unit | #6783 |
-| 14 | Baseline both or neither set, end not in the future, end after start, minimum length, inside the cutoff | `Modules/FlowMetrics/Domain/BaselineValidationService.cs:26-84` | VO `BaselineWindow`. The clock-free checks (both or neither, end after start, minimum length) are in the value object itself. The clock-dependent checks (end not in the future, inside the cutoff) run when the setting is set, through a factory that takes today's date; loading a stored value does not re-run them | #6783 |
+| 13 | Refinement days, cadence, refinement states, readiness votes, need band | `API/Helpers/RefinementSettingsValidator.cs:41-137` | Stays in the API validator, see "Refinement settings and baseline window stay" | — (#6783 removed) |
+| 14 | Baseline both or neither set, end not in the future, end after start, minimum length, inside the cutoff | `Modules/FlowMetrics/Domain/BaselineValidationService.cs:26-84` | Stays a Flow metrics check that the controllers call, see "Refinement settings and baseline window stay" | — (#6783 removed) |
 | 15 | Parent sources: known source, field exists on the connection, 1 to maximum sources | `API/Helpers/OwnerSettingRefusals.cs:22-111` | Partly in `ParentSources` already; the check against the connection's fields spans two aggregates, so it is a named policy for now. It moves with the per-connection-and-level settings | Epic 6349 |
 | 16 | Feature WIP at least 1 | `OwnerSettingRefusals.cs:126`, `Modules/Forecasting/Domain/FeatureWip.cs:15-18` | VO `FeatureWip` | — |
 | | Rows 17-20 are under Tracker integration | | | |
 | 21 | Blackout period starts on or before its end | `Models/BlackoutPeriod.cs`, when it is built | Entity. A stored row that breaks the rule still loads | #6788, done |
 | 22 | Recurring rule: at least one weekday, interval at least 1 week, end on or after start | `Models/RecurringBlackoutRule.cs`, when it is built | Entity. A stored row that breaks the rule still loads | #6788, done |
 
-The controller and `API/Helpers` checks for rows 8-14 go when their value objects land.
+The controller and `API/Helpers` checks go when their value objects land.
 
 **Create checks what update checks (since #6781).** Creating a Team or Portfolio runs the same checks as editing it, in the
 same order and with the same texts (`API/Helpers/TeamSettingsChecks.cs`, `PortfolioSettingsChecks.cs`). Before that, API,
-CLI and MCP callers could store settings that a later edit refused. The value-object moves of #6782 and #6783 build on it.
+CLI and MCP callers could store settings that a later edit refused. The value-object moves of #6782 build on it.
+
+**Refinement settings and baseline window stay (2026-12-11).** #6783 was to make both value objects. The maintainer
+removed it. A save may send only part of the refinement settings, and what is left out keeps what the Team holds. The
+sent values are merged over the Team twice: once to check them, and once over the Team being saved, which the save
+reloads. Neither merge can go, so a value object would only move the rules, at the cost of about six new types. We look
+at this again if something else starts saving these settings, such as units on levels (Epic 6455): one shared check in
+`Models` would then pay off.
 
 **Cross-aggregate references, today → target**
 
@@ -201,8 +208,7 @@ the forecast and start-forecast sets are replaced together in one pass.
 
 No aggregate. The four snapshot tables (`BlockedCountSnapshot`, `PercentilesOverTimeSnapshot`,
 `ProcessBehaviorSnapshot`, `WithinSleSnapshot`) are append-only read models; the snapshot guardrail applies.
-`BaselineValidationService` validates a unit setting but lives here; it becomes the `BaselineWindow` VO of Organisation
-set-up (row 14, #6783).
+`BaselineValidationService` validates a unit setting but lives here, and stays here (row 14).
 
 ### Promises
 
@@ -237,7 +243,7 @@ Target only. No aggregate today.
 
 ### Refinement
 
-`RefinementSettings` is a VO held by the leaf unit (row 13, #6783). `SizingLogEntry` is an append-only record keyed by
+The refinement settings are held by the leaf unit and checked by the API validator (row 13). `SizingLogEntry` is an append-only record keyed by
 unit id. No aggregate root of its own.
 
 ### Reports
@@ -286,7 +292,7 @@ against two concurrent "remove System Admin" requests; by maintainer decision it
 Story S07c (ADO #6379) proposed replacing the base class `WorkTrackingSystemOptionsOwner` with a `WorkTrackingOptions` value object.
 It is not adopted, for these reasons:
 
-- The unit-settings value objects of this ADR (#6782, #6783) already move the settings out of the base class into
+- The unit-settings value objects of this ADR (#6782) already move the settings out of the base class into
   value objects the unit holds.
 - Epic 6349 turns settings into defaults per level and connection with explicit overrides per unit; the connection
   keeps only URL, credentials and health. The unit-settings value objects serve both layers. A `WorkTrackingOptions`
@@ -304,7 +310,7 @@ Created under Epic 6511 on 2026-12-05. Each is behaviour-free (except #6781) and
 |---|---|---|---|---|
 | 1 | #6781 | Creating a Team or Portfolio checks the same settings rules as editing it (behaviour change) | — | Before: API, CLI and MCP callers could create a Team or Portfolio with settings a later edit refuses. After: create refuses them too. This is the one user-visible behaviour change. |
 | 2 | #6782 S08-F1 | Unit settings become value objects (rows 8-12) | #6781 | Before: each unit setting rule lived in controller helpers and was checked twice. After: each setting checks itself once when built, ready for units on levels. |
-| 3 | #6783 S08-F2 | Refinement settings and baseline window become value objects (rows 13-14); may join F1 | #6781 | Before: refinement and baseline rules lived in a helper and in Flow metrics. After: the setting checks itself, so every path applies the same rule. |
+| 3 | #6783 S08-F2 | Removed on 2026-12-11, see "Refinement settings and baseline window stay" | — | — |
 | 4 | #6784 S08-F3 | Delivery rules move onto the Delivery, its rule set and its note (rows 3, 5, 7) | — | Before: three Delivery rules were checked only by the controllers. After: the Delivery, its rule set and its note refuse invalid values wherever they are built. |
 | 5 | #6785 S08-F4 | A Delivery refers to its Features by id | S13 #6395 (the forecast read port) | Before: a Delivery loaded whole Features and their forecasts. After: it holds Feature ids and reads metrics through a port, so Promises no longer loads Work Items. |
 | 6 | #6786 S08-F5 | Write-back mapping rule onto the connection; `ConnectionInUsePolicy` (rows 17, 20) | — | Before: the write-back and connection-in-use rules lived in two controllers. After: the connection and a named policy hold them, unit-tested alone. |
