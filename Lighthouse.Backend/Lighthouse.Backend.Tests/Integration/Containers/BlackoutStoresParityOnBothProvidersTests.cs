@@ -186,13 +186,13 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 context.BlackoutPeriods.RemoveRange(context.BlackoutPeriods);
                 context.RecurringBlackoutRules.RemoveRange(context.RecurringBlackoutRules);
                 context.BlackoutPeriods.AddRange(
-                    new BlackoutPeriod { Start = new DateOnly(2026, 12, 24), End = new DateOnly(2026, 12, 26), Description = "Christmas" },
-                    new BlackoutPeriod { Start = new DateOnly(2027, 1, 1), End = new DateOnly(2027, 1, 1), Description = "New Year" },
-                    new BlackoutPeriod { Start = new DateOnly(2027, 4, 5), End = new DateOnly(2027, 4, 9), Description = "Spring break" });
+                    new BlackoutPeriod(new DateOnly(2026, 12, 24), new DateOnly(2026, 12, 26), "Christmas"),
+                    new BlackoutPeriod(new DateOnly(2027, 1, 1), new DateOnly(2027, 1, 1), "New Year"),
+                    new BlackoutPeriod(new DateOnly(2027, 4, 5), new DateOnly(2027, 4, 9), "Spring break"));
                 context.RecurringBlackoutRules.AddRange(
-                    new RecurringBlackoutRule { Weekdays = [DayOfWeek.Friday], IntervalWeeks = 1, Start = new DateOnly(2026, 11, 6), End = null, Description = "Every Friday" },
-                    new RecurringBlackoutRule { Weekdays = [DayOfWeek.Monday, DayOfWeek.Tuesday], IntervalWeeks = 2, Start = new DateOnly(2026, 11, 2), End = new DateOnly(2027, 3, 1), Description = "Alternate early week" },
-                    new RecurringBlackoutRule { Weekdays = [DayOfWeek.Wednesday], IntervalWeeks = 4, Start = new DateOnly(2027, 1, 6), End = null, Description = "Monthly Wednesday" });
+                    new RecurringBlackoutRule([DayOfWeek.Friday], 1, new DateOnly(2026, 11, 6), null, "Every Friday"),
+                    new RecurringBlackoutRule([DayOfWeek.Monday, DayOfWeek.Tuesday], 2, new DateOnly(2026, 11, 2), new DateOnly(2027, 3, 1), "Alternate early week"),
+                    new RecurringBlackoutRule([DayOfWeek.Wednesday], 4, new DateOnly(2027, 1, 6), null, "Monthly Wednesday"));
                 await context.SaveChangesAsync();
             }
 
@@ -332,8 +332,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             private object NewRow()
                 => table == Table.BlackoutPeriods
-                    ? new BlackoutPeriod { Start = new DateOnly(2027, 6, 1), End = new DateOnly(2027, 6, 3), Description = "Summer party" }
-                    : new RecurringBlackoutRule { Weekdays = [DayOfWeek.Thursday], IntervalWeeks = 3, Start = new DateOnly(2027, 2, 4), End = new DateOnly(2027, 8, 26), Description = "Every third Thursday" };
+                    ? new BlackoutPeriod(new DateOnly(2027, 6, 1), new DateOnly(2027, 6, 3), "Summer party")
+                    : new RecurringBlackoutRule([DayOfWeek.Thursday], 3, new DateOnly(2027, 2, 4), new DateOnly(2027, 8, 26), "Every third Thursday");
 
             private object PortOf(IServiceScope scope)
             {

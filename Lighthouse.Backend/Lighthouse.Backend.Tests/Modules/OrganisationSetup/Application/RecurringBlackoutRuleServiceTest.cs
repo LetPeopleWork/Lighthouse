@@ -221,15 +221,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
 
         private static RecurringBlackoutRule CreateRule(int id, DateOnly start)
         {
-            return new RecurringBlackoutRule
-            {
-                Id = id,
-                Weekdays = [DayOfWeek.Monday],
-                IntervalWeeks = 1,
-                Start = start,
-                End = null,
-                Description = $"Rule {id}",
-            };
+            return new RecurringBlackoutRule([DayOfWeek.Monday], 1, start, null, $"Rule {id}") { Id = id };
         }
 
         private static RecurringBlackoutRuleDto ValidDto()

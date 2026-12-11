@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         public void A_starting_week_years_ahead_is_found_without_asking_for_the_blackout_days_in_between()
         {
             var firstThursday = new DateOnly(3000, 1, 9);
-            var blackouts = new RecordingBlackoutPeriodService(new BlackoutPeriod { Start = firstThursday, End = firstThursday });
+            var blackouts = new RecordingBlackoutPeriodService(new BlackoutPeriod(firstThursday, firstThursday, string.Empty));
             var calendar = CalendarOn(new DateOnly(2026, 10, 2), blackouts);
 
             var facts = calendar.FactsFor(RefinementCadence.Of([DayOfWeek.Thursday], 2, new DateOnly(3000, 1, 6)));
@@ -73,7 +73,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         public void A_cadence_day_blacked_out_today_is_no_Refinement_day()
         {
             var today = new DateOnly(2026, 10, 8);
-            var calendar = CalendarOn(today, new RecordingBlackoutPeriodService(new BlackoutPeriod { Start = today, End = today }));
+            var calendar = CalendarOn(today, new RecordingBlackoutPeriodService(new BlackoutPeriod(today, today, string.Empty)));
 
             var facts = calendar.FactsFor(ThursdaysEveryWeek);
 
@@ -113,8 +113,8 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         public void A_blackout_day_on_the_Refinement_after_the_next_is_honoured_past_the_year_searched_for_the_next()
         {
             var blackouts = new RecordingBlackoutPeriodService(
-                new BlackoutPeriod { Start = new DateOnly(2026, 10, 3), End = new DateOnly(2027, 9, 29) },
-                new BlackoutPeriod { Start = new DateOnly(2027, 10, 7), End = new DateOnly(2027, 10, 7) });
+                new BlackoutPeriod(new DateOnly(2026, 10, 3), new DateOnly(2027, 9, 29), string.Empty),
+                new BlackoutPeriod(new DateOnly(2027, 10, 7), new DateOnly(2027, 10, 7), string.Empty));
             var calendar = CalendarOn(new DateOnly(2026, 10, 2), blackouts);
 
             var facts = calendar.FactsFor(ThursdaysEveryWeek);

@@ -149,12 +149,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DatabaseManagement
         {
             using var scope = harness.NewScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            context.BlackoutPeriods.Add(new BlackoutPeriod
-            {
-                Start = new DateOnly(2026, 12, 24),
-                End = new DateOnly(2026, 12, 26),
-                Description = description,
-            });
+            context.BlackoutPeriods.Add(new BlackoutPeriod(new DateOnly(2026, 12, 24), new DateOnly(2026, 12, 26), description));
             await context.SaveChangesAsync();
         }
 

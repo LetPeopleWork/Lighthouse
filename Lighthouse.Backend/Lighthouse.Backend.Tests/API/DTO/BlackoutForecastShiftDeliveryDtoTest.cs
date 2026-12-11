@@ -49,12 +49,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
 
         private BlackoutPeriod[] BlackoutFromDay(int first, int last) =>
         [
-            new BlackoutPeriod
-            {
-                Start = TestToday.Ambient.AddDays(first),
-                End = TestToday.Ambient.AddDays(last),
-                Description = "Company shutdown",
-            },
+            new BlackoutPeriod(TestToday.Ambient.AddDays(first), TestToday.Ambient.AddDays(last), "Company shutdown"),
         ];
 
         private DeliveryWithLikelihoodDto DeliveryRowOf(Feature feature, IReadOnlyList<BlackoutPeriod> blackoutPeriods)

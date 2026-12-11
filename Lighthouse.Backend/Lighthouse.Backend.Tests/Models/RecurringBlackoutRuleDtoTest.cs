@@ -11,15 +11,7 @@ namespace Lighthouse.Backend.Tests.Models
         [Test]
         public void Constructor_GivenEntityWithOpenEndedRule_PreservesAllFields()
         {
-            var entity = new RecurringBlackoutRule
-            {
-                Id = 7,
-                Weekdays = [.. FridayOnly],
-                IntervalWeeks = 4,
-                Start = new DateOnly(2026, 6, 12),
-                End = null,
-                Description = "Sprint review blackout",
-            };
+            var entity = new RecurringBlackoutRule([.. FridayOnly], 4, new DateOnly(2026, 6, 12), null, "Sprint review blackout") { Id = 7 };
 
             var subject = new RecurringBlackoutRuleDto(entity);
 

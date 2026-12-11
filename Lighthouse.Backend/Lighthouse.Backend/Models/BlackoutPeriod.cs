@@ -2,7 +2,8 @@ namespace Lighthouse.Backend.Models
 {
     public class BlackoutPeriod : IEntity
     {
-        public BlackoutPeriod()
+        // EF Core materialises stored rows through this constructor.
+        private BlackoutPeriod()
         {
         }
 
@@ -17,11 +18,11 @@ namespace Lighthouse.Backend.Models
 
         public int Id { get; set; }
 
-        public DateOnly Start { get; set; }
+        public DateOnly Start { get; private set; }
 
-        public DateOnly End { get; set; }
+        public DateOnly End { get; private set; }
 
-        public string Description { get; set; } = string.Empty;
+        public string Description { get; private set; } = string.Empty;
 
         public void Become(BlackoutPeriod replacement)
         {

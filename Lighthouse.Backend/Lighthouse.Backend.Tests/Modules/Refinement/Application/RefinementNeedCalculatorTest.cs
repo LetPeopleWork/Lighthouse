@@ -88,7 +88,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         [Test]
         public void A_blackout_day_inside_the_cycle_is_not_a_working_day()
         {
-            blackoutDays = [new BlackoutPeriod { Start = new DateOnly(2026, 10, 13), End = new DateOnly(2026, 10, 14) }];
+            blackoutDays = [new BlackoutPeriod(new DateOnly(2026, 10, 13), new DateOnly(2026, 10, 14), string.Empty)];
 
             var outlook = subject.For(ATeam(), 2);
 
@@ -99,7 +99,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         [Test]
         public void A_blackout_day_before_the_next_Refinement_no_longer_changes_the_number()
         {
-            blackoutDays = [new BlackoutPeriod { Start = new DateOnly(2026, 10, 5), End = new DateOnly(2026, 10, 5) }];
+            blackoutDays = [new BlackoutPeriod(new DateOnly(2026, 10, 5), new DateOnly(2026, 10, 5), string.Empty)];
 
             var outlook = subject.For(ATeam(), 2);
 

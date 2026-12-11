@@ -184,7 +184,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         private static List<BlackoutPeriod> BlackoutPeriods(params (DateOnly Start, DateOnly End)[] periods)
         {
             return periods
-                .Select(p => new BlackoutPeriod { Start = p.Start, End = p.End })
+                .Select(p => new BlackoutPeriod(p.Start, p.End, string.Empty))
                 .ToList();
         }
 

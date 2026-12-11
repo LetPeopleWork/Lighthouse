@@ -38,14 +38,7 @@ namespace Lighthouse.Backend.Tests
 
             using (var context = new LighthouseAppContext(options, cryptoService.Object, logger.Object))
             {
-                var rule = new RecurringBlackoutRule
-                {
-                    Weekdays = [DayOfWeek.Monday, DayOfWeek.Wednesday, DayOfWeek.Friday],
-                    IntervalWeeks = 2,
-                    Start = start,
-                    End = end,
-                    Description = "Sprint planning blackout",
-                };
+                var rule = new RecurringBlackoutRule([DayOfWeek.Monday, DayOfWeek.Wednesday, DayOfWeek.Friday], 2, start, end, "Sprint planning blackout");
                 context.Set<RecurringBlackoutRule>().Add(rule);
                 await context.SaveChangesAsync();
                 ruleId = rule.Id;
@@ -73,12 +66,7 @@ namespace Lighthouse.Backend.Tests
 
             using (var context = new LighthouseAppContext(options, cryptoService.Object, logger.Object))
             {
-                var rule = new RecurringBlackoutRule
-                {
-                    Weekdays = [DayOfWeek.Tuesday],
-                    Start = new DateOnly(2026, 2, 3),
-                    Description = "Initial",
-                };
+                var rule = new RecurringBlackoutRule([DayOfWeek.Tuesday], 1, new DateOnly(2026, 2, 3), null, "Initial");
                 context.Set<RecurringBlackoutRule>().Add(rule);
                 await context.SaveChangesAsync();
                 ruleId = rule.Id;

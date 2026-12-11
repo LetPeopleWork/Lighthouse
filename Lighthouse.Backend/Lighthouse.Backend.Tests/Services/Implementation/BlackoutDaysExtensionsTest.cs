@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var blackoutPeriods = new[]
             {
-                new BlackoutPeriod { Start = new DateOnly(2025, 1, 3), End = new DateOnly(2025, 1, 5) }
+                new BlackoutPeriod(new DateOnly(2025, 1, 3), new DateOnly(2025, 1, 5), string.Empty)
             };
 
             var result = blackoutPeriods.GetBlackoutDayIndices(
@@ -36,7 +36,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var blackoutPeriods = new[]
             {
-                new BlackoutPeriod { Start = new DateOnly(2024, 12, 29), End = new DateOnly(2025, 1, 2) }
+                new BlackoutPeriod(new DateOnly(2024, 12, 29), new DateOnly(2025, 1, 2), string.Empty)
             };
 
             var result = blackoutPeriods.GetBlackoutDayIndices(
@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var blackoutPeriods = new[]
             {
-                new BlackoutPeriod { Start = new DateOnly(2025, 1, 9), End = new DateOnly(2025, 1, 15) }
+                new BlackoutPeriod(new DateOnly(2025, 1, 9), new DateOnly(2025, 1, 15), string.Empty)
             };
 
             var result = blackoutPeriods.GetBlackoutDayIndices(
@@ -66,7 +66,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var blackoutPeriods = new[]
             {
-                new BlackoutPeriod { Start = new DateOnly(2025, 2, 1), End = new DateOnly(2025, 2, 5) }
+                new BlackoutPeriod(new DateOnly(2025, 2, 1), new DateOnly(2025, 2, 5), string.Empty)
             };
 
             var result = blackoutPeriods.GetBlackoutDayIndices(
@@ -81,8 +81,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var blackoutPeriods = new[]
             {
-                new BlackoutPeriod { Start = new DateOnly(2025, 1, 2), End = new DateOnly(2025, 1, 3) },
-                new BlackoutPeriod { Start = new DateOnly(2025, 1, 7), End = new DateOnly(2025, 1, 8) }
+                new BlackoutPeriod(new DateOnly(2025, 1, 2), new DateOnly(2025, 1, 3), string.Empty),
+                new BlackoutPeriod(new DateOnly(2025, 1, 7), new DateOnly(2025, 1, 8), string.Empty)
             };
 
             var result = blackoutPeriods.GetBlackoutDayIndices(
@@ -97,7 +97,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var blackoutPeriods = new[]
             {
-                new BlackoutPeriod { Start = new DateOnly(2025, 1, 3), End = new DateOnly(2025, 1, 5) }
+                new BlackoutPeriod(new DateOnly(2025, 1, 3), new DateOnly(2025, 1, 5), string.Empty)
             };
 
             Assert.That(blackoutPeriods.IsBlackoutDay(new DateOnly(2025, 1, 4)), Is.True);
@@ -108,7 +108,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var blackoutPeriods = new[]
             {
-                new BlackoutPeriod { Start = new DateOnly(2025, 1, 3), End = new DateOnly(2025, 1, 5) }
+                new BlackoutPeriod(new DateOnly(2025, 1, 3), new DateOnly(2025, 1, 5), string.Empty)
             };
 
             Assert.That(blackoutPeriods.IsBlackoutDay(new DateOnly(2025, 1, 6)), Is.False);
@@ -119,7 +119,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var blackoutPeriods = new[]
             {
-                new BlackoutPeriod { Start = new DateOnly(2025, 1, 3), End = new DateOnly(2025, 1, 5) }
+                new BlackoutPeriod(new DateOnly(2025, 1, 3), new DateOnly(2025, 1, 5), string.Empty)
             };
 
             using (Assert.EnterMultipleScope())
@@ -134,7 +134,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var blackoutPeriods = new[]
             {
-                new BlackoutPeriod { Start = new DateOnly(2025, 1, 3), End = new DateOnly(2025, 1, 5) }
+                new BlackoutPeriod(new DateOnly(2025, 1, 3), new DateOnly(2025, 1, 5), string.Empty)
             };
 
             Assert.That(blackoutPeriods.IsBlackoutDay(new DateTime(2025, 1, 4, 14, 30, 0, DateTimeKind.Utc)), Is.True);
@@ -161,7 +161,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var blackoutPeriods = new[]
             {
-                new BlackoutPeriod { Start = new DateOnly(2025, 1, 10), End = new DateOnly(2025, 1, 15) }
+                new BlackoutPeriod(new DateOnly(2025, 1, 10), new DateOnly(2025, 1, 15), string.Empty)
             };
 
             var result = blackoutPeriods.HasOverlapWithDateRange(
@@ -176,7 +176,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var blackoutPeriods = new[]
             {
-                new BlackoutPeriod { Start = new DateOnly(2024, 12, 28), End = new DateOnly(2025, 1, 3) }
+                new BlackoutPeriod(new DateOnly(2024, 12, 28), new DateOnly(2025, 1, 3), string.Empty)
             };
 
             var result = blackoutPeriods.HasOverlapWithDateRange(
@@ -191,7 +191,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var blackoutPeriods = new[]
             {
-                new BlackoutPeriod { Start = new DateOnly(2025, 1, 28), End = new DateOnly(2025, 2, 5) }
+                new BlackoutPeriod(new DateOnly(2025, 1, 28), new DateOnly(2025, 2, 5), string.Empty)
             };
 
             var result = blackoutPeriods.HasOverlapWithDateRange(
@@ -206,7 +206,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var blackoutPeriods = new[]
             {
-                new BlackoutPeriod { Start = new DateOnly(2025, 3, 1), End = new DateOnly(2025, 3, 10) }
+                new BlackoutPeriod(new DateOnly(2025, 3, 1), new DateOnly(2025, 3, 10), string.Empty)
             };
 
             var result = blackoutPeriods.HasOverlapWithDateRange(
@@ -221,7 +221,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var blackoutPeriods = new[]
             {
-                new BlackoutPeriod { Start = new DateOnly(2025, 1, 30), End = new DateOnly(2025, 1, 30) }
+                new BlackoutPeriod(new DateOnly(2025, 1, 30), new DateOnly(2025, 1, 30), string.Empty)
             };
 
             var result = blackoutPeriods.HasOverlapWithDateRange(
@@ -236,7 +236,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var blackoutPeriods = new[]
             {
-                new BlackoutPeriod { Start = new DateOnly(2024, 12, 25), End = new DateOnly(2025, 1, 1) }
+                new BlackoutPeriod(new DateOnly(2024, 12, 25), new DateOnly(2025, 1, 1), string.Empty)
             };
 
             var result = blackoutPeriods.HasOverlapWithDateRange(
@@ -260,7 +260,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
             var chart = new ProcessBehaviourChart();
             var blackoutPeriods = new[]
             {
-                new BlackoutPeriod { Start = new DateOnly(2025, 1, 1), End = new DateOnly(2025, 1, 5) }
+                new BlackoutPeriod(new DateOnly(2025, 1, 1), new DateOnly(2025, 1, 5), string.Empty)
             };
 
             Assert.That(blackoutPeriods.AnnotateBlackoutDays(chart), Is.SameAs(chart));
@@ -280,7 +280,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
             var chart = ChartWithPointsOn("2025-01-01", "2025-01-02", "2025-01-03");
             var blackoutPeriods = new[]
             {
-                new BlackoutPeriod { Start = new DateOnly(2025, 1, 2), End = new DateOnly(2025, 1, 2) }
+                new BlackoutPeriod(new DateOnly(2025, 1, 2), new DateOnly(2025, 1, 2), string.Empty)
             };
 
             var result = blackoutPeriods.AnnotateBlackoutDays(chart);
@@ -298,8 +298,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var blackoutPeriods = new[]
             {
-                new BlackoutPeriod { Start = new DateOnly(2025, 3, 1), End = new DateOnly(2025, 3, 5) },
-                new BlackoutPeriod { Start = new DateOnly(2025, 1, 10), End = new DateOnly(2025, 1, 12) }
+                new BlackoutPeriod(new DateOnly(2025, 3, 1), new DateOnly(2025, 3, 5), string.Empty),
+                new BlackoutPeriod(new DateOnly(2025, 1, 10), new DateOnly(2025, 1, 12), string.Empty)
             };
 
             var result = blackoutPeriods.HasOverlapWithDateRange(
@@ -314,11 +314,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         private static List<BlackoutPeriod> BlackoutPeriods(params (int StartOffset, int EndOffset)[] dayOffsets)
         {
             return dayOffsets
-                .Select(offset => new BlackoutPeriod
-                {
-                    Start = DateOnly.FromDateTime(ProjectionStart.AddDays(offset.StartOffset)),
-                    End = DateOnly.FromDateTime(ProjectionStart.AddDays(offset.EndOffset))
-                })
+                .Select(offset => new BlackoutPeriod(DateOnly.FromDateTime(ProjectionStart.AddDays(offset.StartOffset)), DateOnly.FromDateTime(ProjectionStart.AddDays(offset.EndOffset)), string.Empty))
                 .ToList();
         }
 

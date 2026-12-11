@@ -39,7 +39,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         private static readonly BlackoutPeriod[] OneBlackoutDayInsideEveryHorizon =
         [
-            new BlackoutPeriod { Start = Today.AddDays(-3), End = Today.AddDays(-3) },
+            new BlackoutPeriod(Today.AddDays(-3), Today.AddDays(-3), string.Empty),
         ];
 
         private static readonly (int, int)[] TheFourLevelsTheForecastReads = [(50, 16), (70, 14), (85, 12), (95, 10)];
@@ -220,7 +220,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         public void The_one_week_horizon_is_forecast_over_its_seven_days_less_the_blackout_days_among_them(int? blackoutDaysFromToday, int forecastDays)
         {
             BlackoutPeriod[] blackouts = blackoutDaysFromToday is { } offset
-                ? [new BlackoutPeriod { Start = Today.AddDays(offset), End = Today.AddDays(offset) }]
+                ? [new BlackoutPeriod(Today.AddDays(offset), Today.AddDays(offset), string.Empty)]
                 : [];
             blackoutPeriodService
                 .Setup(service => service.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()))

@@ -57,11 +57,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var feature = ForecastedFeature();
             var blackoutPeriods = new[]
             {
-                new BlackoutPeriod
-                {
-                    Start = DateOnly.FromDateTime(Today.AddDays(3)),
-                    End = DateOnly.FromDateTime(Today.AddDays(4)),
-                },
+                new BlackoutPeriod(DateOnly.FromDateTime(Today.AddDays(3)), DateOnly.FromDateTime(Today.AddDays(4)), string.Empty),
             };
 
             var subject = new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, blackoutPeriods, false, null, NamesOfTheTeams.Of(teamsOfTheTest));

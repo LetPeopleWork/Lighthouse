@@ -1208,7 +1208,7 @@ namespace Lighthouse.Backend.Tests.API
             teamMetricsServiceMock.Setup(s => s.GetThroughputForTeam(team, startDate, endDate)).Returns(throughputData);
 
             blackoutPeriodServiceMock.Setup(s => s.GetEffectiveBlackoutDays(startDate, endDate))
-                .Returns([new BlackoutPeriod { Start = new DateOnly(2025, 1, 3), End = new DateOnly(2025, 1, 5) }]);
+                .Returns([new BlackoutPeriod(new DateOnly(2025, 1, 3), new DateOnly(2025, 1, 5), string.Empty)]);
 
             var subject = CreateSubject();
             var response = subject.GetThroughput(team.Id, startDate, endDate);
@@ -1274,7 +1274,7 @@ namespace Lighthouse.Backend.Tests.API
             teamMetricsServiceMock.Setup(s => s.GetThroughputProcessBehaviourChart(team, startDate, endDate)).Returns(pbcChart);
 
             blackoutPeriodServiceMock.Setup(s => s.GetEffectiveBlackoutDays(startDate, endDate))
-                .Returns([new BlackoutPeriod { Start = new DateOnly(2025, 1, 2), End = new DateOnly(2025, 1, 2) }]);
+                .Returns([new BlackoutPeriod(new DateOnly(2025, 1, 2), new DateOnly(2025, 1, 2), string.Empty)]);
 
             var subject = CreateSubject();
             var response = subject.GetThroughputProcessBehaviourChart(team.Id, startDate, endDate);
@@ -1353,7 +1353,7 @@ namespace Lighthouse.Backend.Tests.API
             teamMetricsServiceMock.Setup(s => s.GetCycleTimeProcessBehaviourChart(team, startDate, endDate)).Returns(pbcChart);
 
             blackoutPeriodServiceMock.Setup(s => s.GetEffectiveBlackoutDays(startDate, endDate))
-                .Returns([new BlackoutPeriod { Start = new DateOnly(2025, 1, 4), End = new DateOnly(2025, 1, 4) }]);
+                .Returns([new BlackoutPeriod(new DateOnly(2025, 1, 4), new DateOnly(2025, 1, 4), string.Empty)]);
 
             var subject = CreateSubject();
             var response = subject.GetCycleTimeProcessBehaviourChart(team.Id, startDate, endDate);

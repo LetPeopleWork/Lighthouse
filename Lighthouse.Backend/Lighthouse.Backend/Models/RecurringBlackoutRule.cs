@@ -2,7 +2,8 @@ namespace Lighthouse.Backend.Models
 {
     public class RecurringBlackoutRule : IEntity
     {
-        public RecurringBlackoutRule()
+        // EF Core materialises stored rows through this constructor.
+        private RecurringBlackoutRule()
         {
         }
 
@@ -20,15 +21,15 @@ namespace Lighthouse.Backend.Models
 
         public int Id { get; set; }
 
-        public List<DayOfWeek> Weekdays { get; set; } = [];
+        public List<DayOfWeek> Weekdays { get; private set; } = [];
 
-        public int IntervalWeeks { get; set; } = 1;
+        public int IntervalWeeks { get; private set; } = 1;
 
-        public DateOnly Start { get; set; }
+        public DateOnly Start { get; private set; }
 
-        public DateOnly? End { get; set; }
+        public DateOnly? End { get; private set; }
 
-        public string Description { get; set; } = string.Empty;
+        public string Description { get; private set; } = string.Empty;
 
         public void Become(RecurringBlackoutRule replacement)
         {

@@ -27,8 +27,8 @@ namespace Lighthouse.Backend.Tests.API
         {
             var periods = new List<BlackoutPeriod>
             {
-                new() { Id = 1, Start = new DateOnly(2026, 1, 1), End = new DateOnly(2026, 1, 5), Description = "New Year" },
-                new() { Id = 2, Start = new DateOnly(2026, 6, 1), End = new DateOnly(2026, 6, 3), Description = "Summer" }
+                new BlackoutPeriod(new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 5), "New Year") { Id = 1 },
+                new BlackoutPeriod(new DateOnly(2026, 6, 1), new DateOnly(2026, 6, 3), "Summer") { Id = 2 }
             };
             serviceMock.Setup(s => s.GetAll()).Returns(periods);
 
@@ -68,13 +68,7 @@ namespace Lighthouse.Backend.Tests.API
                 Description = "Spring break"
             };
 
-            var created = new BlackoutPeriod
-            {
-                Id = 1,
-                Start = dto.Start,
-                End = dto.End,
-                Description = dto.Description
-            };
+            var created = new BlackoutPeriod(dto.Start, dto.End, dto.Description) { Id = 1 };
 
             serviceMock.Setup(s => s.Create(dto)).ReturnsAsync(created);
 
@@ -115,13 +109,7 @@ namespace Lighthouse.Backend.Tests.API
                 Description = "Updated"
             };
 
-            var updated = new BlackoutPeriod
-            {
-                Id = 1,
-                Start = dto.Start,
-                End = dto.End,
-                Description = dto.Description
-            };
+            var updated = new BlackoutPeriod(dto.Start, dto.End, dto.Description) { Id = 1 };
 
             serviceMock.Setup(s => s.Update(1, dto)).ReturnsAsync(updated);
 

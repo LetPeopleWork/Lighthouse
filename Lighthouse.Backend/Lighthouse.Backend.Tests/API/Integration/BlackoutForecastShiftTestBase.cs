@@ -120,7 +120,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         {
             using var scope = Factory.Services.CreateScope();
             var repository = scope.ServiceProvider.GetRequiredService<IBlackoutPeriodStore>();
-            repository.Add(new BlackoutPeriod { Start = start, End = end, Description = "Company shutdown" });
+            repository.Add(new BlackoutPeriod(start, end, "Company shutdown"));
             repository.Save().GetAwaiter().GetResult();
         }
 

@@ -59,9 +59,9 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [Test]
         public void GetAll_WithPeriods_ReturnsOrderedByStartThenEnd()
         {
-            blackoutPeriods.Add(new BlackoutPeriod { Id = 1, Start = new DateOnly(2026, 6, 1), End = new DateOnly(2026, 6, 5) });
-            blackoutPeriods.Add(new BlackoutPeriod { Id = 2, Start = new DateOnly(2026, 3, 1), End = new DateOnly(2026, 3, 3) });
-            blackoutPeriods.Add(new BlackoutPeriod { Id = 3, Start = new DateOnly(2026, 3, 1), End = new DateOnly(2026, 3, 2) });
+            blackoutPeriods.Add(new BlackoutPeriod(new DateOnly(2026, 6, 1), new DateOnly(2026, 6, 5), string.Empty) { Id = 1 });
+            blackoutPeriods.Add(new BlackoutPeriod(new DateOnly(2026, 3, 1), new DateOnly(2026, 3, 3), string.Empty) { Id = 2 });
+            blackoutPeriods.Add(new BlackoutPeriod(new DateOnly(2026, 3, 1), new DateOnly(2026, 3, 2), string.Empty) { Id = 3 });
 
             var result = subject.GetAll().ToList();
 
@@ -77,8 +77,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [Test]
         public void GetEffectiveBlackoutDays_NoRecurringRules_ReturnsExactlyTheOneOffPeriods()
         {
-            blackoutPeriods.Add(new BlackoutPeriod { Id = 1, Start = new DateOnly(2026, 6, 1), End = new DateOnly(2026, 6, 5) });
-            blackoutPeriods.Add(new BlackoutPeriod { Id = 2, Start = new DateOnly(2026, 6, 10), End = new DateOnly(2026, 6, 12) });
+            blackoutPeriods.Add(new BlackoutPeriod(new DateOnly(2026, 6, 1), new DateOnly(2026, 6, 5), string.Empty) { Id = 1 });
+            blackoutPeriods.Add(new BlackoutPeriod(new DateOnly(2026, 6, 10), new DateOnly(2026, 6, 12), string.Empty) { Id = 2 });
 
             var result = subject.GetEffectiveBlackoutDays(
                 new DateTime(2026, 6, 1), new DateTime(2026, 6, 30));
@@ -93,15 +93,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [Test]
         public void GetEffectiveBlackoutDays_WithRecurringWeekendRule_UnionsMaterializedSingleDayPeriodsWithinTheWindow()
         {
-            blackoutPeriods.Add(new BlackoutPeriod { Id = 1, Start = new DateOnly(2026, 6, 1), End = new DateOnly(2026, 6, 1) });
-            recurringRules.Add(new RecurringBlackoutRule
-            {
-                Weekdays = [DayOfWeek.Saturday, DayOfWeek.Sunday],
-                IntervalWeeks = 1,
-                Start = new DateOnly(2026, 6, 1),
-                End = null,
-                Description = "Weekends",
-            });
+            blackoutPeriods.Add(new BlackoutPeriod(new DateOnly(2026, 6, 1), new DateOnly(2026, 6, 1), string.Empty) { Id = 1 });
+            recurringRules.Add(new RecurringBlackoutRule([DayOfWeek.Saturday, DayOfWeek.Sunday], 1, new DateOnly(2026, 6, 1), null, "Weekends"));
 
             var result = subject.GetEffectiveBlackoutDays(
                 new DateTime(2026, 6, 1), new DateTime(2026, 6, 14));
@@ -122,7 +115,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [Test]
         public void GetById_ExistingId_ReturnsPeriod()
         {
-            blackoutPeriods.Add(new BlackoutPeriod { Id = 42, Start = new DateOnly(2026, 1, 1), End = new DateOnly(2026, 1, 5) });
+            blackoutPeriods.Add(new BlackoutPeriod(new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 5), string.Empty) { Id = 42 });
 
             var result = subject.GetById(42);
 
@@ -198,13 +191,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [Test]
         public async Task Update_ValidDto_UpdatesExistingPeriod()
         {
-            var existing = new BlackoutPeriod
-            {
-                Id = 1,
-                Start = new DateOnly(2026, 1, 1),
-                End = new DateOnly(2026, 1, 5),
-                Description = "Old"
-            };
+            var existing = new BlackoutPeriod(new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 5), "Old") { Id = 1 };
             blackoutPeriods.Add(existing);
 
             var dto = new BlackoutPeriodDto
@@ -242,12 +229,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [Test]
         public async Task Update_StartAfterEnd_ThrowsArgumentException()
         {
-            blackoutPeriods.Add(new BlackoutPeriod
-            {
-                Id = 1,
-                Start = new DateOnly(2026, 1, 1),
-                End = new DateOnly(2026, 1, 5)
-            });
+            blackoutPeriods.Add(new BlackoutPeriod(new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 5), string.Empty) { Id = 1 });
 
             var dto = new BlackoutPeriodDto
             {
@@ -261,12 +243,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [Test]
         public async Task Delete_ExistingId_RemovesFromPersistence()
         {
-            blackoutPeriods.Add(new BlackoutPeriod
-            {
-                Id = 1,
-                Start = new DateOnly(2026, 1, 1),
-                End = new DateOnly(2026, 1, 5)
-            });
+            blackoutPeriods.Add(new BlackoutPeriod(new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 5), string.Empty) { Id = 1 });
             repositoryMock.Setup(r => r.Exists(1)).Returns(true);
 
             await subject.Delete(1);

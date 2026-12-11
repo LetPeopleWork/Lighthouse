@@ -645,7 +645,7 @@ namespace Lighthouse.Backend.Tests.API
             var midPoint = throughputSettings.StartDate.AddDays(10);
 
             blackoutPeriodServiceMock.Setup(x => x.GetEffectiveBlackoutDays(throughputSettings.StartDate, throughputSettings.EndDate)).Returns([
-                new BlackoutPeriod { Start = DateOnly.FromDateTime(midPoint), End = DateOnly.FromDateTime(midPoint.AddDays(2)) }
+                new BlackoutPeriod(DateOnly.FromDateTime(midPoint), DateOnly.FromDateTime(midPoint.AddDays(2)), string.Empty)
             ]);
 
             var subject = CreateSubject([team]);
@@ -661,7 +661,7 @@ namespace Lighthouse.Backend.Tests.API
             team.ThroughputHistory = 30;
 
             blackoutPeriodServiceMock.Setup(x => x.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([
-                new BlackoutPeriod { Start = new DateOnly(2020, 1, 1), End = new DateOnly(2020, 1, 5) }
+                new BlackoutPeriod(new DateOnly(2020, 1, 1), new DateOnly(2020, 1, 5), string.Empty)
             ]);
 
             var subject = CreateSubject([team]);

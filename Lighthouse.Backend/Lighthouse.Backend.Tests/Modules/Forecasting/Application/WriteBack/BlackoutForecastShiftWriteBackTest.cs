@@ -85,7 +85,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         {
             blackoutPeriodServiceMock
                 .Setup(s => s.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
-                .Returns([new BlackoutPeriod { Start = start, End = end, Description = "Company shutdown" }]);
+                .Returns([new BlackoutPeriod(start, end, "Company shutdown")]);
         }
 
         [Test]
@@ -145,14 +145,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         {
             var rules = new List<RecurringBlackoutRule>
             {
-                new()
-                {
-                    Weekdays = [DayOfWeek.Saturday, DayOfWeek.Sunday],
-                    IntervalWeeks = 1,
-                    Start = new DateOnly(2026, 1, 5),
-                    End = null,
-                    Description = "Weekends",
-                },
+                new RecurringBlackoutRule([DayOfWeek.Saturday, DayOfWeek.Sunday], 1, new DateOnly(2026, 1, 5), null, "Weekends"),
             };
             var oneOffRepository = new Mock<IBlackoutPeriodStore>();
             oneOffRepository.Setup(r => r.GetAll()).Returns(new List<BlackoutPeriod>().AsQueryable());

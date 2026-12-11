@@ -182,7 +182,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var secondDay = DateOnly.FromDateTime(WindowStart.AddDays(1));
             using var scope = factory.Services.CreateScope();
             var repository = scope.ServiceProvider.GetRequiredService<IBlackoutPeriodStore>();
-            repository.Add(new BlackoutPeriod { Start = secondDay, End = secondDay, Description = "Company shutdown" });
+            repository.Add(new BlackoutPeriod(secondDay, secondDay, "Company shutdown"));
             repository.Save().GetAwaiter().GetResult();
         }
 

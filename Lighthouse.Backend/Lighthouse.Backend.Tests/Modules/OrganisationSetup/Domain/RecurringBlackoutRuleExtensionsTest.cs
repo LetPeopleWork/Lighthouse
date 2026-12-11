@@ -13,13 +13,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain
         [Test]
         public void ExpandToBlackoutDays_EveryFourthFriday_MatchesAnchoredFridaysAndSkipsOffWeekFridays()
         {
-            var rule = new RecurringBlackoutRule
-            {
-                Weekdays = [.. FridayOnly],
-                IntervalWeeks = 4,
-                Start = new DateOnly(2026, 6, 12),
-                End = new DateOnly(2026, 12, 31),
-            };
+            var rule = new RecurringBlackoutRule([.. FridayOnly], 4, new DateOnly(2026, 6, 12), new DateOnly(2026, 12, 31), string.Empty);
 
             var days = MatchedDays(rule, new DateOnly(2026, 6, 1), new DateOnly(2026, 8, 31));
 
@@ -34,13 +28,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain
         [Test]
         public void ExpandToBlackoutDays_DaysOutsideRuleStartEndBounds_AreExcluded()
         {
-            var rule = new RecurringBlackoutRule
-            {
-                Weekdays = [.. FridayOnly],
-                IntervalWeeks = 4,
-                Start = new DateOnly(2026, 6, 12),
-                End = new DateOnly(2026, 12, 31),
-            };
+            var rule = new RecurringBlackoutRule([.. FridayOnly], 4, new DateOnly(2026, 6, 12), new DateOnly(2026, 12, 31), string.Empty);
 
             var days = MatchedDays(rule, new DateOnly(2026, 6, 1), new DateOnly(2027, 1, 31));
 
@@ -54,13 +42,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain
         [Test]
         public void ExpandToBlackoutDays_OpenEndedRule_IsBoundedByConsumerWindow()
         {
-            var rule = new RecurringBlackoutRule
-            {
-                Weekdays = [.. WeekendDays],
-                IntervalWeeks = 1,
-                Start = new DateOnly(2026, 6, 1),
-                End = null,
-            };
+            var rule = new RecurringBlackoutRule([.. WeekendDays], 1, new DateOnly(2026, 6, 1), null, string.Empty);
 
             var days = MatchedDays(rule, new DateOnly(2026, 6, 1), new DateOnly(2026, 6, 14));
 
@@ -76,13 +58,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain
         [Test]
         public void ExpandToBlackoutDays_IntervalOne_ReproducesPlainWeekly()
         {
-            var rule = new RecurringBlackoutRule
-            {
-                Weekdays = [.. FridayOnly],
-                IntervalWeeks = 1,
-                Start = new DateOnly(2026, 6, 12),
-                End = null,
-            };
+            var rule = new RecurringBlackoutRule([.. FridayOnly], 1, new DateOnly(2026, 6, 12), null, string.Empty);
 
             var days = MatchedDays(rule, new DateOnly(2026, 6, 1), new DateOnly(2026, 7, 3));
 
@@ -98,13 +74,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain
         [Test]
         public void ExpandToBlackoutDays_DayMatchingRuleButOutsideWindow_IsExcluded()
         {
-            var rule = new RecurringBlackoutRule
-            {
-                Weekdays = [.. FridayOnly],
-                IntervalWeeks = 1,
-                Start = new DateOnly(2026, 6, 12),
-                End = null,
-            };
+            var rule = new RecurringBlackoutRule([.. FridayOnly], 1, new DateOnly(2026, 6, 12), null, string.Empty);
 
             var days = MatchedDays(rule, new DateOnly(2026, 6, 15), new DateOnly(2026, 6, 25));
 
@@ -118,13 +88,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain
         [Test]
         public void ExpandToBlackoutDays_EmptyWeekdays_YieldsNoDays()
         {
-            var rule = new RecurringBlackoutRule
-            {
-                Weekdays = [],
-                IntervalWeeks = 1,
-                Start = new DateOnly(2026, 6, 1),
-                End = null,
-            };
+            var rule = StoredRuleWithNoWeekdays(new DateOnly(2026, 6, 1));
 
             var result = rule.ExpandToBlackoutDays(new DateOnly(2026, 6, 1), new DateOnly(2026, 6, 30));
 
@@ -134,13 +98,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain
         [Test]
         public void ExpandToBlackoutDays_EachMatchingDay_YieldsSingleDayBlackoutPeriod()
         {
-            var rule = new RecurringBlackoutRule
-            {
-                Weekdays = [.. FridayOnly],
-                IntervalWeeks = 4,
-                Start = new DateOnly(2026, 6, 12),
-                End = null,
-            };
+            var rule = new RecurringBlackoutRule([.. FridayOnly], 4, new DateOnly(2026, 6, 12), null, string.Empty);
 
             var period = rule
                 .ExpandToBlackoutDays(new DateOnly(2026, 6, 1), new DateOnly(2026, 6, 30))
@@ -156,13 +114,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain
         [Test]
         public void ExpandToBlackoutDays_RuleStartLaterThanWindowStart_ClampsLowerBoundToRuleStart()
         {
-            var rule = new RecurringBlackoutRule
-            {
-                Weekdays = [.. FridayOnly],
-                IntervalWeeks = 1,
-                Start = new DateOnly(2026, 6, 12),
-                End = null,
-            };
+            var rule = new RecurringBlackoutRule([.. FridayOnly], 1, new DateOnly(2026, 6, 12), null, string.Empty);
 
             var days = MatchedDays(rule, new DateOnly(2026, 6, 1), new DateOnly(2026, 6, 30));
 
@@ -181,13 +133,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain
         [Test]
         public void ExpandToBlackoutDays_RuleEndBeforeWindowEnd_ClampsUpperBoundToRuleEnd()
         {
-            var rule = new RecurringBlackoutRule
-            {
-                Weekdays = [.. FridayOnly],
-                IntervalWeeks = 1,
-                Start = new DateOnly(2026, 6, 1),
-                End = new DateOnly(2026, 6, 19),
-            };
+            var rule = new RecurringBlackoutRule([.. FridayOnly], 1, new DateOnly(2026, 6, 1), new DateOnly(2026, 6, 19), string.Empty);
 
             var days = MatchedDays(rule, new DateOnly(2026, 6, 1), new DateOnly(2026, 6, 30));
 
@@ -206,13 +152,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain
         [Test]
         public void ExpandToBlackoutDays_OpenEndedRule_RunsToWindowEnd()
         {
-            var rule = new RecurringBlackoutRule
-            {
-                Weekdays = [.. FridayOnly],
-                IntervalWeeks = 1,
-                Start = new DateOnly(2026, 6, 1),
-                End = null,
-            };
+            var rule = new RecurringBlackoutRule([.. FridayOnly], 1, new DateOnly(2026, 6, 1), null, string.Empty);
 
             var days = MatchedDays(rule, new DateOnly(2026, 6, 1), new DateOnly(2026, 6, 19));
 
@@ -227,13 +167,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain
         [Test]
         public void ExpandToBlackoutDays_RuleStartAfterWindowEnd_YieldsNoDays()
         {
-            var rule = new RecurringBlackoutRule
-            {
-                Weekdays = [.. FridayOnly],
-                IntervalWeeks = 1,
-                Start = new DateOnly(2026, 7, 1),
-                End = null,
-            };
+            var rule = new RecurringBlackoutRule([.. FridayOnly], 1, new DateOnly(2026, 7, 1), null, string.Empty);
 
             var result = rule.ExpandToBlackoutDays(new DateOnly(2026, 6, 1), new DateOnly(2026, 6, 30));
 
@@ -243,13 +177,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain
         [Test]
         public void ExpandToBlackoutDays_WindowStartAfterRuleEnd_YieldsNoDays()
         {
-            var rule = new RecurringBlackoutRule
-            {
-                Weekdays = [.. FridayOnly],
-                IntervalWeeks = 1,
-                Start = new DateOnly(2026, 6, 1),
-                End = new DateOnly(2026, 6, 14),
-            };
+            var rule = new RecurringBlackoutRule([.. FridayOnly], 1, new DateOnly(2026, 6, 1), new DateOnly(2026, 6, 14), string.Empty);
 
             var result = rule.ExpandToBlackoutDays(new DateOnly(2026, 7, 1), new DateOnly(2026, 7, 31));
 
@@ -259,13 +187,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain
         [Test]
         public void ExpandToBlackoutDays_EveryThirdFriday_IncludesOnIntervalAndExcludesOffIntervalWeeks()
         {
-            var rule = new RecurringBlackoutRule
-            {
-                Weekdays = [.. FridayOnly],
-                IntervalWeeks = 3,
-                Start = new DateOnly(2026, 6, 12),
-                End = null,
-            };
+            var rule = new RecurringBlackoutRule([.. FridayOnly], 3, new DateOnly(2026, 6, 12), null, string.Empty);
 
             var days = MatchedDays(rule, new DateOnly(2026, 6, 12), new DateOnly(2026, 9, 30));
 
@@ -287,13 +209,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain
         [Test]
         public void ExpandToBlackoutDays_EverySeventhFriday_ExcludesOffIntervalWeeks()
         {
-            var rule = new RecurringBlackoutRule
-            {
-                Weekdays = [.. FridayOnly],
-                IntervalWeeks = 7,
-                Start = new DateOnly(2026, 6, 12),
-                End = null,
-            };
+            var rule = new RecurringBlackoutRule([.. FridayOnly], 7, new DateOnly(2026, 6, 12), null, string.Empty);
 
             var days = MatchedDays(rule, new DateOnly(2026, 6, 12), new DateOnly(2026, 12, 31));
 
@@ -314,13 +230,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain
         [Test]
         public void ExpandToBlackoutDays_MondayStartFridaySelectionEveryTwoWeeks_AnchorsParityToRuleStartWeek()
         {
-            var rule = new RecurringBlackoutRule
-            {
-                Weekdays = [.. FridayOnly],
-                IntervalWeeks = 2,
-                Start = new DateOnly(2026, 6, 8),
-                End = null,
-            };
+            var rule = new RecurringBlackoutRule([.. FridayOnly], 2, new DateOnly(2026, 6, 8), null, string.Empty);
 
             var days = MatchedDays(rule, new DateOnly(2026, 6, 8), new DateOnly(2026, 7, 31));
 
@@ -340,16 +250,19 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain
         [Test]
         public void ExpandToBlackoutDays_OneDayWindowOnAMatchingWeekday_MatchesThatDay()
         {
-            var rule = new RecurringBlackoutRule
-            {
-                Weekdays = [.. FridayOnly],
-                IntervalWeeks = 1,
-                Start = new DateOnly(2026, 6, 12),
-            };
+            var rule = new RecurringBlackoutRule([.. FridayOnly], 1, new DateOnly(2026, 6, 12), null, string.Empty);
 
             var days = MatchedDays(rule, new DateOnly(2026, 6, 19), new DateOnly(2026, 6, 19));
 
             Assert.That(days, Is.EqualTo(new[] { new DateOnly(2026, 6, 19) }));
+        }
+
+        // The constructor refuses an empty weekday list, so this builds the stored shape the way EF would: through the private setter.
+        private static RecurringBlackoutRule StoredRuleWithNoWeekdays(DateOnly start)
+        {
+            var rule = new RecurringBlackoutRule(FridayOnly, 1, start, null, string.Empty);
+            typeof(RecurringBlackoutRule).GetProperty(nameof(RecurringBlackoutRule.Weekdays))!.SetValue(rule, new List<DayOfWeek>());
+            return rule;
         }
 
         private static List<DateOnly> MatchedDays(RecurringBlackoutRule rule, DateOnly windowStart, DateOnly windowEnd)

@@ -2443,7 +2443,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             var blackoutStart = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-3));
             var blackoutEnd = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-2));
-            SetupEffectiveBlackoutDays(new BlackoutPeriod { Id = 1, Start = blackoutStart, End = blackoutEnd });
+            SetupEffectiveBlackoutDays(new BlackoutPeriod(blackoutStart, blackoutEnd, string.Empty) { Id = 1 });
 
             var throughput = subject.GetCurrentThroughputForTeamForecast(testTeam);
 
@@ -2465,7 +2465,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             }
 
             var blackoutDate = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-2));
-            SetupEffectiveBlackoutDays(new BlackoutPeriod { Id = 1, Start = blackoutDate, End = blackoutDate });
+            SetupEffectiveBlackoutDays(new BlackoutPeriod(blackoutDate, blackoutDate, string.Empty) { Id = 1 });
 
             var throughput = subject.GetCurrentThroughputForTeamForecast(testTeam);
 
@@ -2486,9 +2486,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-6);
 
             SetupEffectiveBlackoutDays(
-                new BlackoutPeriod { Id = 1, Start = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-1)), End = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-1)) },
-                new BlackoutPeriod { Id = 2, Start = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-2)), End = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-2)) },
-                new BlackoutPeriod { Id = 3, Start = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-3)), End = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-3)) });
+                new BlackoutPeriod(DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-1)), DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-1)), string.Empty) { Id = 1 },
+                new BlackoutPeriod(DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-2)), DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-2)), string.Empty) { Id = 2 },
+                new BlackoutPeriod(DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-3)), DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-3)), string.Empty) { Id = 3 });
 
             var throughput = subject.GetCurrentThroughputForTeamForecast(testTeam);
 
@@ -2515,7 +2515,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = new DateTime(1991, 4, 10, 0, 0, 0, DateTimeKind.Utc);
 
             // Blackout Apr 4-6 (3 days)
-            SetupEffectiveBlackoutDays(new BlackoutPeriod { Id = 1, Start = new DateOnly(1991, 4, 4), End = new DateOnly(1991, 4, 6) });
+            SetupEffectiveBlackoutDays(new BlackoutPeriod(new DateOnly(1991, 4, 4), new DateOnly(1991, 4, 6), string.Empty) { Id = 1 });
 
             var throughput = subject.GetCurrentThroughputForTeamForecast(testTeam);
 
@@ -2540,7 +2540,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = new DateTime(1991, 4, 10, 0, 0, 0, DateTimeKind.Utc);
 
             // Blackout Apr 4-6
-            SetupEffectiveBlackoutDays(new BlackoutPeriod { Id = 1, Start = new DateOnly(1991, 4, 4), End = new DateOnly(1991, 4, 6) });
+            SetupEffectiveBlackoutDays(new BlackoutPeriod(new DateOnly(1991, 4, 4), new DateOnly(1991, 4, 6), string.Empty) { Id = 1 });
 
             var throughput = subject.GetBlackoutAwareThroughputForTeam(testTeam, startDate, endDate);
 
@@ -2564,10 +2564,10 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var oneOffTeam = SeedTeamWithItemsOnAprilFirstFifthAndTenth(teamId: 4974);
             var noRuleTeam = SeedTeamWithItemsOnAprilFirstFifthAndTenth(teamId: 5577);
 
-            SetupEffectiveBlackoutDays(new BlackoutPeriod { Id = 0, Start = recurringDay, End = recurringDay });
+            SetupEffectiveBlackoutDays(new BlackoutPeriod(recurringDay, recurringDay, string.Empty) { Id = 0 });
             var recurringThroughput = subject.GetBlackoutAwareThroughputForTeam(recurringTeam, startDate, endDate);
 
-            SetupEffectiveBlackoutDays(new BlackoutPeriod { Id = 1, Start = recurringDay, End = recurringDay });
+            SetupEffectiveBlackoutDays(new BlackoutPeriod(recurringDay, recurringDay, string.Empty) { Id = 1 });
             var oneOffThroughput = subject.GetBlackoutAwareThroughputForTeam(oneOffTeam, startDate, endDate);
 
             SetupEffectiveBlackoutDays();
@@ -2626,7 +2626,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             SetupEffectiveBlackoutDays();
             var beforeConfigChange = subject.GetBlackoutAwareThroughputForTeam(testTeam, startDate, endDate);
 
-            SetupEffectiveBlackoutDays(new BlackoutPeriod { Id = 1, Start = new DateOnly(1991, 4, 5), End = new DateOnly(1991, 4, 5) });
+            SetupEffectiveBlackoutDays(new BlackoutPeriod(new DateOnly(1991, 4, 5), new DateOnly(1991, 4, 5), string.Empty) { Id = 1 });
             var afterConfigChangeWithoutInvalidation = subject.GetBlackoutAwareThroughputForTeam(testTeam, startDate, endDate);
 
             subject.InvalidateTeamMetrics(testTeam);
@@ -2654,8 +2654,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var blackout1 = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-1));
             var blackout2 = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-3));
             SetupEffectiveBlackoutDays(
-                new BlackoutPeriod { Id = 1, Start = blackout1, End = blackout1 },
-                new BlackoutPeriod { Id = 2, Start = blackout2, End = blackout2 });
+                new BlackoutPeriod(blackout1, blackout1, string.Empty) { Id = 1 },
+                new BlackoutPeriod(blackout2, blackout2, string.Empty) { Id = 2 });
 
             var throughput = subject.GetCurrentThroughputForTeamForecast(testTeam);
 
@@ -2678,7 +2678,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = new DateTime(1991, 4, 10, 0, 0, 0, DateTimeKind.Utc);
 
             // Blackout Apr 4-6 (3 days)
-            SetupEffectiveBlackoutDays(new BlackoutPeriod { Id = 1, Start = new DateOnly(1991, 4, 4), End = new DateOnly(1991, 4, 6) });
+            SetupEffectiveBlackoutDays(new BlackoutPeriod(new DateOnly(1991, 4, 4), new DateOnly(1991, 4, 6), string.Empty) { Id = 1 });
 
             forecastServiceMock.Setup(x => x.HowMany(It.IsAny<RunChartData>(), It.IsAny<int>()))
                 .Returns((RunChartData throughput, int days) =>

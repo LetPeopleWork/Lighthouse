@@ -663,7 +663,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Returns(new RunChartData(RunChartDataGenerator.GenerateRunChartData([2, 3, 1])));
 
             var recurringDay = startDate.AddDays(5);
-            var materializedRecurringDay = new BlackoutPeriod { Id = 0, Start = recurringDay, End = recurringDay };
+            var materializedRecurringDay = new BlackoutPeriod(recurringDay, recurringDay, string.Empty) { Id = 0 };
             blackoutPeriodServiceMock.Setup(s => s.GetEffectiveBlackoutDays(
                 startDate.ToDateTime(TimeOnly.MinValue),
                 endDate.ToDateTime(TimeOnly.MinValue)))
