@@ -33,8 +33,6 @@ namespace Lighthouse.Backend.Tests.API
 
         private const string BlockedRuleSetText = "Blocked rule set is invalid: unknown field key, unsupported operator, value exceeds maximum length, or rule count exceeds the allowed maximum.";
 
-        private const string ParentFieldText = "One of the Parent sources is not an Additional Field of this Portfolio's connection. Nothing was saved.";
-
         private const int StoredConnectionId = 1;
 
         private const int UnknownConnectionId = 99;
@@ -135,6 +133,7 @@ namespace Lighthouse.Backend.Tests.API
         [TestCase(new[] { Spoiled.BlockedRuleSetRefused, Spoiled.ParentFieldTheConnectionLacks }, BlockedRuleSetText)]
         [TestCase(new[] { Spoiled.StalenessOutsideTheRange, Spoiled.ParentFieldTheConnectionLacks }, StalenessText)]
         [TestCase(new[] { Spoiled.BaselineTooShort, Spoiled.StalenessOutsideTheRange }, "Baseline must be at least 14 days. Current: 9 days.")]
+        [TestCase(new[] { Spoiled.StateMappingsRepeatingAName, Spoiled.BaselineTooShort }, "Baseline must be at least 14 days. Current: 9 days.")]
         [TestCase(new[] { Spoiled.StateMappingsRepeatingAName, Spoiled.StalenessOutsideTheRange }, "Duplicate state mapping name 'Group A'.")]
         public async Task AnswerTheFirstRefusalOfTheEditsOrder_WhenSeveralSettingsAreRefused(Spoiled[] spoiled, string expectedWords)
         {
