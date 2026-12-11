@@ -20,16 +20,20 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence
         /// A Team stored without going through the Team settings (demo data, an import) has no record until the next
         /// start copies it, so until then its own columns are its capacity.
         /// </remarks>
-        public Task<LeafCapacityView> ForTeam(UnitId team, CancellationToken cancellationToken)
+        public async Task<LeafCapacityView> ForTeam(UnitId team, CancellationToken cancellationToken)
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            return Task.FromResult(ForTeam(team));
+            var held = await HeldBy(team).SingleOrDefaultAsync(cancellationToken);
+            return Answer(team, held, held is null ? await StoredAs(team).SingleOrDefaultAsync(cancellationToken) : null);
         }
 
         public LeafCapacityView ForTeam(UnitId team)
-            => HeldBy(team).SingleOrDefault() is { } held
-                ? ViewOf(held)
-                : CopiedFrom(team, StoredAs(team).SingleOrDefault());
+        {
+            var held = HeldBy(team).SingleOrDefault();
+            return Answer(team, held, held is null ? StoredAs(team).SingleOrDefault() : null);
+        }
+
+        private static LeafCapacityView Answer(UnitId team, LeafCapacity? held, Team? stored)
+            => held is not null ? ViewOf(held) : CopiedFrom(team, stored);
 
         private IQueryable<LeafCapacity> HeldBy(UnitId team)
             => context.LeafCapacities.AsNoTracking().Where(capacity => capacity.TeamId == team.Number);
