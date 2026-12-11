@@ -5,10 +5,11 @@ import {
 	type IUpgradeNotes,
 	UpgradeNotesSchema,
 } from "../../models/Levels/UpgradeNotes";
+import {
+	PORTFOLIO_LEVEL,
+	type UnitLevel,
+} from "../../models/Mapping/UnitLevel";
 import { BaseApiService } from "./BaseApiService";
-
-// Lighthouse holds at most one level above the one where the work is done, and it is stored under this key.
-const LEVEL_ABOVE = "Portfolio";
 
 /** What the upgrade left for a System Admin to act on, and the dismissal of a type line. */
 export interface IUpgradeNotesService {
@@ -19,8 +20,8 @@ export interface IUpgradeNotesService {
 /** The levels of the organisation's structure, and what the upgrade left for a System Admin to act on. */
 export interface ILevelService extends IUpgradeNotesService {
 	getLevels(): Promise<ILevel[]>;
-	/** Renames the level with the stored key `level` (Team, Portfolio) to the four names given. */
-	renameLevel(level: string, names: ILevelNames): Promise<void>;
+	/** Renames the level with the number `level` (1, 2) to the four names given. */
+	renameLevel(level: UnitLevel, names: ILevelNames): Promise<void>;
 	/** Removes the level above the one where the work is done; it must hold no unit. */
 	removeLevelAbove(): Promise<void>;
 	/** Adds the level above the one where the work is done back, in its seeded words. */
@@ -35,18 +36,15 @@ export class LevelService extends BaseApiService implements ILevelService {
 		});
 	}
 
-	public renameLevel(level: string, names: ILevelNames): Promise<void> {
+	public renameLevel(level: UnitLevel, names: ILevelNames): Promise<void> {
 		return this.withErrorHandling(async () => {
-			await this.apiService.put(
-				`/levels/${encodeURIComponent(level)}/names`,
-				names,
-			);
+			await this.apiService.put(`/levels/${level}/names`, names);
 		});
 	}
 
 	public removeLevelAbove(): Promise<void> {
 		return this.withErrorHandling(async () => {
-			await this.apiService.delete(`/levels/${LEVEL_ABOVE}`);
+			await this.apiService.delete(`/levels/${PORTFOLIO_LEVEL}`);
 		});
 	}
 

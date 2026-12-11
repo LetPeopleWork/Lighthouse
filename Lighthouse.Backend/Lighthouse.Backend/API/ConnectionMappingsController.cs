@@ -3,6 +3,7 @@ using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -19,22 +20,22 @@ namespace Lighthouse.Backend.API
 
         [SignedInOnly("How a connection's item types are mapped onto the levels, the same for everybody and not specific to any Team or Portfolio.")]
         [HttpGet("{connectionId:int}")]
-        public async Task<ActionResult<ConnectionMappingDetail>> GetMapping(int connectionId)
+        public async Task<ActionResult<ConnectionMappingDto>> GetMapping(int connectionId)
         {
             var read = await mappingAdministration.Read(connectionId);
             return read switch
             {
-                MappingRead.Found found => Ok(found.Mapping),
+                MappingRead.Found found => Ok(ConnectionMappingDto.From(found.Mapping)),
                 MappingRead.ConnectionNotFound => this.ConnectionNotFound(connectionId),
                 _ => throw new InvalidOperationException($"Reading the mapping of connection {connectionId} answered {read}, which a read never answers."),
             };
         }
 
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
-        [HttpGet("{connectionId:int}/levels/{level}/readers")]
-        public async Task<ActionResult<IReadOnlyList<UnitReadingDto>>> GetReaders(int connectionId, string level, [FromQuery] string? type)
+        [HttpGet("{connectionId:int}/levels/{level:int}/readers")]
+        public async Task<ActionResult<IReadOnlyList<UnitReadingDto>>> GetReaders(int connectionId, int level, [FromQuery] string? type)
         {
-            var read = await mappingAdministration.ReadersOf(connectionId, level, type ?? string.Empty);
+            var read = await mappingAdministration.ReadersOf(connectionId, LevelId.FromNumber(level).Key, type ?? string.Empty);
             return read switch
             {
                 ReadersRead.Found found => Ok(found.Units.Select(UnitReadingDto.From).ToList()),
@@ -45,19 +46,19 @@ namespace Lighthouse.Backend.API
         }
 
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
-        [HttpPost("{connectionId:int}/levels/{level}/types")]
-        public async Task<ActionResult> AddType(int connectionId, string level, [FromBody] ItemTypeAddRequest request)
+        [HttpPost("{connectionId:int}/levels/{level:int}/types")]
+        public async Task<ActionResult> AddType(int connectionId, int level, [FromBody] ItemTypeAddRequest request)
         {
-            var outcome = await mappingAdministration.Add(connectionId, level, request.Type ?? string.Empty, request.Version ?? string.Empty);
+            var outcome = await mappingAdministration.Add(connectionId, LevelId.FromNumber(level).Key, request.Type ?? string.Empty, request.Version ?? string.Empty);
             return Answer(outcome, connectionId, level);
         }
 
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
-        [HttpPost("{connectionId:int}/levels/{level}/removals")]
-        public async Task<ActionResult> RemoveType(int connectionId, string level, [FromBody] ItemTypeRemovalRequest request)
+        [HttpPost("{connectionId:int}/levels/{level:int}/removals")]
+        public async Task<ActionResult> RemoveType(int connectionId, int level, [FromBody] ItemTypeRemovalRequest request)
         {
             var confirmedUnits = (request.ConfirmedUnits ?? []).Select(unit => unit.ToUnitId()).ToList();
-            var outcome = await mappingAdministration.Remove(connectionId, level, request.Type ?? string.Empty, request.Version ?? string.Empty, confirmedUnits);
+            var outcome = await mappingAdministration.Remove(connectionId, LevelId.FromNumber(level).Key, request.Type ?? string.Empty, request.Version ?? string.Empty, confirmedUnits);
             return Answer(outcome, connectionId, level);
         }
 
@@ -86,7 +87,7 @@ namespace Lighthouse.Backend.API
             var outcome = await mappingAdministration.Copy(connectionId, from, request.TargetVersion ?? string.Empty, request.SourceVersion ?? string.Empty, confirmedUnits);
             return outcome is MappingWriteOutcome.ConnectionNotFound
                 ? await MissingConnectionOfCopy(connectionId, from)
-                : Answer(outcome, connectionId, string.Empty);
+                : Answer(outcome, connectionId, 0);
         }
 
         // A copy names two connections; the refusal names the one that does not exist, the source when the target is there.
@@ -96,7 +97,7 @@ namespace Lighthouse.Backend.API
             return this.ConnectionNotFound(target is MappingRead.ConnectionNotFound ? targetId : sourceId);
         }
 
-        private ActionResult Answer(MappingWriteOutcome outcome, int connectionId, string level)
+        private ActionResult Answer(MappingWriteOutcome outcome, int connectionId, int level)
             => outcome switch
             {
                 MappingWriteOutcome.Done => NoContent(),

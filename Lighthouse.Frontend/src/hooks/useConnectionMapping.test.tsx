@@ -16,12 +16,12 @@ const theMapping = {
 	version: "v1",
 	levels: [
 		{
-			level: "Team",
+			level: 1,
 			unitCount: 1,
 			types: [{ name: "Story", onBothLevels: false }],
 		},
 		{
-			level: "Portfolio",
+			level: 2,
 			unitCount: 1,
 			types: [{ name: "Epic", onBothLevels: false }],
 		},
@@ -70,11 +70,11 @@ describe("useMappedTypesLoader", () => {
 		const { wrapper } = withTheMapping();
 		const { result, rerender } = renderHook(
 			({ level }: { level: UnitLevel }) => useMappedTypesLoader(level),
-			{ wrapper, initialProps: { level: "Team" as UnitLevel } },
+			{ wrapper, initialProps: { level: 1 as UnitLevel } },
 		);
 		expect(await result.current(7)).toEqual(["Story"]);
 
-		rerender({ level: "Portfolio" as UnitLevel });
+		rerender({ level: 2 as UnitLevel });
 
 		expect(await result.current(7)).toEqual(["Epic"]);
 	});

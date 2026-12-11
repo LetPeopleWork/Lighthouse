@@ -28,7 +28,7 @@ describe("Header with the Teams only", () => {
 		const levelService = createMockLevelService();
 		levelService.getLevels = vi.fn().mockResolvedValue([
 			{
-				level: "Team",
+				level: 1,
 				ordinal: 1,
 				unitSingular: "Team",
 				unitPlural: "Teams",

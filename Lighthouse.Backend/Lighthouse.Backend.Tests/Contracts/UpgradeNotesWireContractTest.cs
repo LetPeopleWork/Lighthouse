@@ -30,7 +30,7 @@ namespace Lighthouse.Backend.Tests.Contracts
 
         private static readonly string[] TheNamesOfTheNotes = ["needsItemTypes", "typesOnBothLevels"];
 
-        private static readonly string[] TheNamesOfAUnitLine = ["unitKind", "unitId", "unitName", "connectionName"];
+        private static readonly string[] TheNamesOfAUnitLine = ["level", "unitId", "unitName", "connectionName"];
 
         private static readonly string[] TheNamesOfATypeLine = ["connectionId", "connectionName", "type"];
 
@@ -80,8 +80,8 @@ namespace Lighthouse.Backend.Tests.Contracts
                     $"WHAT: the unit lines came as {unitLines.ToJsonString()}. WHY: the box names the unit and its connection and links to its settings by kind and number. HOW: answer one line for Roadmap Crew with these names.");
                 Assert.That(typeLines.Select(line => line!.AsObject().Select(member => member.Key)).ToList(), Has.Count.EqualTo(1).And.All.SupersetOf(TheNamesOfATypeLine),
                     $"WHAT: the type lines came as {typeLines.ToJsonString()}. WHY: the box names the type and connection and dismisses by connection id and type. HOW: answer one line for Epic with these names.");
-                Assert.That(unitLines.Select(line => $"{line!["unitKind"]} {line["unitName"]} on {line["connectionName"]}"), Is.EqualTo(new[] { $"Team Roadmap Crew on {Jira}" }),
-                    $"WHAT: the unit lines came as {unitLines.ToJsonString()}. WHY: the browser links a Team line to the Team's settings by the stored level key. HOW: answer unitKind as Team or Portfolio.");
+                Assert.That(unitLines.Select(line => $"{line!["level"]} {line["unitName"]} on {line["connectionName"]}"), Is.EqualTo(new[] { $"1 Roadmap Crew on {Jira}" }),
+                    $"WHAT: the unit lines came as {unitLines.ToJsonString()}. WHY: the browser links a Team line to the Team's settings by the number of its level. HOW: answer level as 1 or 2.");
             }
         }
 

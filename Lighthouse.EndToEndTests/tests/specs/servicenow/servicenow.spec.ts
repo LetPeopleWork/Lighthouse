@@ -58,7 +58,7 @@ test("should be able to handle a team defined by a ServiceNow Visual Task Board"
 			request,
 			workTrackingSystem.name,
 		);
-		await addMappedType(request, connectionId, "Team", "Incident");
+		await addMappedType(request, connectionId, 1, "Incident");
 	});
 
 	await test.step("Create ServiceNow Team from a Visual Task Board", async () => {

@@ -4,8 +4,9 @@ namespace Lighthouse.Backend.API.DTO
 {
     public class DataFreshnessDto
     {
+        /// <summary>The number of the level: 1 for the Teams, 2 for the level above.</summary>
         [JsonRequired]
-        public string LevelId { get; set; } = string.Empty;
+        public int LevelId { get; set; }
 
         [JsonRequired]
         public int MaxAgeMinutes { get; set; }

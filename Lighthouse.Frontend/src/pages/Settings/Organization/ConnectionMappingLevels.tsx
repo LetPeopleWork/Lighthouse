@@ -10,6 +10,7 @@ import {
 	type IMappedLevel,
 	itemTypeSpellingKey,
 } from "../../../models/Mapping/ConnectionMapping";
+import type { UnitLevel } from "../../../models/Mapping/UnitLevel";
 import { typeOnBothLevelsLine } from "./connectionMappingWords";
 
 /** The words a level's units go by, as the organisation named them. */
@@ -20,7 +21,7 @@ export interface LevelWords {
 
 interface ConnectionMappingLevelsProps {
 	readonly mapping: IConnectionMapping;
-	readonly wordsOf: (level: string) => LevelWords;
+	readonly wordsOf: (level: UnitLevel) => LevelWords;
 	readonly onAdd: (level: IMappedLevel) => void;
 	readonly onRemove: (level: IMappedLevel, type: string) => void;
 	/** Opens the copy dialog; absent when no other connection of the same tracker kind exists. */

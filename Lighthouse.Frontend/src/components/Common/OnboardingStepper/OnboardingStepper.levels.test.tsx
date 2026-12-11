@@ -50,7 +50,7 @@ vi.mock(
 );
 
 const squads: ILevel = {
-	level: "Team",
+	level: 1,
 	ordinal: 1,
 	unitSingular: "Squad",
 	unitPlural: "Squads",
@@ -60,7 +60,7 @@ const squads: ILevel = {
 };
 
 const portfolios: ILevel = {
-	level: "Portfolio",
+	level: 2,
 	ordinal: 2,
 	unitSingular: "Portfolio",
 	unitPlural: "Portfolios",

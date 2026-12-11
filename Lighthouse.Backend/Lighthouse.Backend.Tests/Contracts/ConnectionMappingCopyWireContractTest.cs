@@ -45,11 +45,11 @@ namespace Lighthouse.Backend.Tests.Contracts
 
         private static readonly string[] StorySpikeTask = ["Story", "Spike", "Task"];
 
-        private static readonly string[] TheLevelKeys = ["Team", "Portfolio"];
+        private static readonly string[] TheLevelNumbers = ["1", "2"];
 
         private static readonly string[] TheNamesOfAType = ["name", "onBothLevels"];
 
-        private static readonly string[] TeamSpike = ["Team Spike"];
+        private static readonly string[] TeamSpike = ["1 Spike"];
 
         private int source;
 
@@ -137,8 +137,8 @@ namespace Lighthouse.Backend.Tests.Contracts
                     $"WHAT: the preview came as {body}. WHY: a caller matches the preview to the two connections. HOW: answer both ids.");
                 Assert.That(preview["targetVersion"]!.GetValue<string>(), Is.Not.Empty.And.Not.EqualTo(preview["sourceVersion"]!.GetValue<string>()),
                     $"WHAT: the preview came as {body}. WHY: the copy sends back the version of each mapping. HOW: answer both versions as strings.");
-                Assert.That(levels.Select(level => level!["level"]!.GetValue<string>()), Is.EqualTo(TheLevelKeys),
-                    $"WHAT: the preview came as {body}. WHY: the dialog lists the levels by stored key, the Team level first. HOW: answer the result per level in level order.");
+                Assert.That(levels.Select(level => level!["level"]!.ToJsonString()), Is.EqualTo(TheLevelNumbers),
+                    $"WHAT: the preview came as {body}. WHY: the dialog lists the levels by number, the Team level first. HOW: answer the result per level in level order.");
                 Assert.That(levels[0]!["types"]!.AsArray().Select(type => type!["name"]!.GetValue<string>()), Is.EqualTo(StoryBugTask),
                     $"WHAT: the preview came as {body}. WHY: the Team level lists the source's types in the source's order after the copy. HOW: answer each level's types as in the mapping read.");
                 Assert.That(levels[0]!["types"]!.AsArray().Select(type => type!.AsObject().Select(member => member.Key)), Has.All.SupersetOf(TheNamesOfAType),
@@ -150,11 +150,11 @@ namespace Lighthouse.Backend.Tests.Contracts
                 Assert.That(preview["stopReading"]!.AsArray().Select(unit => unit!.AsObject().Select(member => member.Key)), Has.All.SupersetOf(TheNamesOfAStoppingUnit),
                     $"WHAT: the preview came as {body}. WHY: the copy sends back the units it was shown by level and id, and the dialog names them. HOW: serialise each unit with level, id, name and types.");
                 Assert.That(preview["stopReading"]!.AsArray().Select(unit => $"{unit!["level"]} {unit["id"]} {unit["name"]}: {string.Join(", ", unit["types"]!.AsArray().Select(type => type!.GetValue<string>()))}").Order(),
-                    Is.EquivalentTo(new[] { $"Team {opsTeam} Ops Team: Spike", $"Team {platformTeam} Platform Team: Spike" }),
+                    Is.EquivalentTo(new[] { $"1 {opsTeam} Ops Team: Spike", $"1 {platformTeam} Platform Team: Spike" }),
                     $"WHAT: the preview came as {body}. WHY: both Teams tick the removed Spike. HOW: answer every unit that loses a type, by number, with the types it loses.");
                 Assert.That(preview["leftWithNone"]!.AsArray().Select(unit => unit!.AsObject().Select(member => member.Key)), Has.All.SupersetOf(TheNamesOfAUnitLeftWithNone),
                     $"WHAT: the preview came as {body}. WHY: the dialog names the units that wait for a type. HOW: serialise each unit with level, id and name.");
-                Assert.That(preview["leftWithNone"]!.AsArray().Select(unit => $"{unit!["level"]} {unit["id"]} {unit["name"]}"), Is.EqualTo(new[] { $"Team {opsTeam} Ops Team" }),
+                Assert.That(preview["leftWithNone"]!.AsArray().Select(unit => $"{unit!["level"]} {unit["id"]} {unit["name"]}"), Is.EqualTo(new[] { $"1 {opsTeam} Ops Team" }),
                     $"WHAT: the preview came as {body}. WHY: only Ops Team is left with no type. HOW: answer the units the copy leaves with none.");
                 Assert.That(preview["alreadyTheSame"]!.GetValue<bool>(), Is.False,
                     $"WHAT: the preview came as {body}. WHY: the lists differ, and the dialog disables Copy only when nothing would change. HOW: answer alreadyTheSame as a boolean.");
@@ -257,7 +257,7 @@ namespace Lighthouse.Backend.Tests.Contracts
         {
             var outdated = await ThePreview(target, source);
             var version = outdated["targetVersion"]!.GetValue<string>();
-            using (var added = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{target}/levels/Team/types", new { type = "Task", version }))
+            using (var added = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{target}/levels/1/types", new { type = "Task", version }))
             {
                 Assert.That(added.StatusCode, Is.EqualTo(HttpStatusCode.NoContent), $"Setting up the scenario: adding Task answered {(int)added.StatusCode}.");
             }
@@ -274,7 +274,7 @@ namespace Lighthouse.Backend.Tests.Contracts
             from = preview["sourceConnectionId"]!.GetValue<int>(),
             targetVersion = preview["targetVersion"]!.GetValue<string>(),
             sourceVersion = preview["sourceVersion"]!.GetValue<string>(),
-            confirmedUnits = preview["stopReading"]!.AsArray().Select(unit => new { level = unit!["level"]!.GetValue<string>(), id = unit["id"]!.GetValue<int>() }).ToArray(),
+            confirmedUnits = preview["stopReading"]!.AsArray().Select(unit => new { level = unit!["level"]!.GetValue<int>(), id = unit["id"]!.GetValue<int>() }).ToArray(),
         };
 
         private async Task<JsonObject> ThePreview(int to, int from)
@@ -308,7 +308,7 @@ namespace Lighthouse.Backend.Tests.Contracts
         }
 
         private static string[] TypesOnTheTeamLevel(JsonObject mapping)
-            => [.. mapping["levels"]!.AsArray().First(level => level!["level"]!.GetValue<string>() == "Team")!["types"]!.AsArray().Select(type => type!["name"]!.GetValue<string>())];
+            => [.. mapping["levels"]!.AsArray().First(level => level!["level"]!.GetValue<int>() == 1)!["types"]!.AsArray().Select(type => type!["name"]!.GetValue<string>())];
 
         private static WorkTrackingSystemConnection AConnection(WorkTrackingSystems system, string name)
         {

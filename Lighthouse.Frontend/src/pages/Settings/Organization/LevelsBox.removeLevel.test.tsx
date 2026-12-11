@@ -47,7 +47,7 @@ const aSystemAdmin = {
 const aViewer = { ...aSystemAdmin, isSystemAdmin: false };
 
 const levelOne: ILevel = {
-	level: "Team",
+	level: 1,
 	ordinal: 1,
 	unitSingular: "Team",
 	unitPlural: "Teams",
@@ -57,7 +57,7 @@ const levelOne: ILevel = {
 };
 
 const levelTwoHolding = (unitCount: number): ILevel => ({
-	level: "Portfolio",
+	level: 2,
 	ordinal: 2,
 	unitSingular: "Portfolio",
 	unitPlural: "Portfolios",

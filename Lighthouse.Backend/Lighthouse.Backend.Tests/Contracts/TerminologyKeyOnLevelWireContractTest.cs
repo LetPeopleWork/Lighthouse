@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.Tests.Contracts
     {
         private const string TerminologyRoute = "/api/latest/terminology";
 
-        private const string LevelOneNamesRoute = "/api/latest/levels/Team/names";
+        private const string LevelOneNamesRoute = "/api/latest/levels/1/names";
 
         private static readonly object Squad = new { unitSingular = "Squad", unitPlural = "Squads", itemSingular = "Task", itemPlural = "Tasks" };
 
@@ -117,12 +117,12 @@ namespace Lighthouse.Backend.Tests.Contracts
         [Test]
         public async Task A_rename_of_a_level_that_does_not_exist_is_refused_with_level_not_found()
         {
-            using var response = await Client.AsSystemAdmin().PutAsJsonAsync("/api/latest/levels/Epic/names", Squad);
+            using var response = await Client.AsSystemAdmin().PutAsJsonAsync("/api/latest/levels/99/names", Squad);
             var body = await response.Content.ReadAsStringAsync();
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound),
-                $"WHAT: renaming level Epic answered {(int)response.StatusCode} {body}. WHY: there is no such level. HOW: answer 404.");
+                $"WHAT: renaming level 99 answered {(int)response.StatusCode} {body}. WHY: there is no such level. HOW: answer 404.");
             Assert.That(CodeOf(body), Is.EqualTo("level-not-found"),
                 $"WHAT: the refusal carries code {CodeOf(body) ?? "none"}. WHY: a client tells this refusal from others by its code. HOW: set code level-not-found.");
         }

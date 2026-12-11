@@ -431,8 +431,8 @@ describe("OnboardingStepper when removing the level above fails", () => {
 		localStorage.clear();
 	});
 
-	const level = (ordinal: number, name: string) => ({
-		level: name,
+	const level = (ordinal: 1 | 2, name: string) => ({
+		level: ordinal,
 		ordinal,
 		unitSingular: name,
 		unitPlural: `${name}s`,
@@ -468,8 +468,8 @@ describe("OnboardingStepper first-run choices without a System Admin or a level 
 		localStorage.clear();
 	});
 
-	const level = (ordinal: number, name: string) => ({
-		level: name,
+	const level = (ordinal: 1 | 2, name: string) => ({
+		level: ordinal,
 		ordinal,
 		unitSingular: name,
 		unitPlural: `${name}s`,

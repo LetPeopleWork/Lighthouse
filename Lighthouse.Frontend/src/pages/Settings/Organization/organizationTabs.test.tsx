@@ -198,8 +198,8 @@ const openSettingsAt = (address: string, instance: Instance) => {
 
 	const settingsService = createMockSettingsService();
 	settingsService.getDataFreshness = vi.fn().mockResolvedValue([
-		{ levelId: "Team", maxAgeMinutes: 240 },
-		{ levelId: "Portfolio", maxAgeMinutes: 150 },
+		{ levelId: 1, maxAgeMinutes: 240 },
+		{ levelId: 2, maxAgeMinutes: 150 },
 	]);
 
 	renderWithQueryClient(
@@ -408,7 +408,7 @@ describe("Refresh & ordering tab", () => {
 			features: slowFeatures.promise,
 		});
 
-		await screen.findByTestId("data-freshness-Team");
+		await screen.findByTestId("data-freshness-1");
 		expect(screen.getByText("Behaviour Settings")).toBeVisible();
 		expect(
 			await screen.findByRole("progressbar"),

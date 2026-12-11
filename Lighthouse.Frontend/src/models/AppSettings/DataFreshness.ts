@@ -1,13 +1,14 @@
 import { z } from "zod";
+import { type UnitLevel, UnitLevelSchema } from "../Mapping/UnitLevel";
 
 export interface ILevelDataFreshness {
-	levelId: string;
+	levelId: UnitLevel;
 	maxAgeMinutes: number;
 }
 
 export const LevelDataFreshnessListSchema = z.array(
 	z.object({
-		levelId: z.string(),
+		levelId: UnitLevelSchema,
 		maxAgeMinutes: z.number(),
 	}),
 );

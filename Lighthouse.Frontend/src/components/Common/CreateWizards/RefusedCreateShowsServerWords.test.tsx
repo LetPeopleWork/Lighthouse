@@ -187,7 +187,7 @@ describe("A refused create of a Team", () => {
 						version: "v1",
 						levels: [
 							{
-								level: "Team",
+								level: 1,
 								unitCount: 0,
 								types: [{ name: "User Story", onBothLevels: false }],
 							},
@@ -495,7 +495,7 @@ describe("A refused create of a Portfolio", () => {
 					version: "v1",
 					levels: [
 						{
-							level: "Portfolio",
+							level: 2,
 							unitCount: 0,
 							types: [{ name: "User Story", onBothLevels: false }],
 						},

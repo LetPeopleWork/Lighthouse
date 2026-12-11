@@ -104,7 +104,7 @@ const anAdminReachesTheLastStep = async (): Promise<HTMLElement> => {
 				<MemoryRouter>
 					<ApiServiceContext.Provider
 						value={createMockApiServiceContext({
-							connectionMappingService: aMappingListing("Team", ["Story"]),
+							connectionMappingService: aMappingListing(1, ["Story"]),
 						})}
 					>
 						<TerminologyProvider>
@@ -148,7 +148,7 @@ const hoveringShows = async (action: HTMLElement, reason: string) => {
 };
 
 /** The connection maps the board's types to the level, so Load from board ticks all of them. */
-const aMappingListing = (level: string, types: string[]) => ({
+const aMappingListing = (level: 1 | 2, types: string[]) => ({
 	getMapping: vi.fn((connectionId: number) =>
 		Promise.resolve({
 			connectionId,

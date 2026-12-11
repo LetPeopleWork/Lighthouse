@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import type { ILevel } from "../../../models/Levels/Level";
 import TeamsOnlyQuestion from "./TeamsOnlyQuestion";
 
-const level = (ordinal: number, unitPlural: string): ILevel => ({
-	level: unitPlural,
+const level = (ordinal: 1 | 2, unitPlural: string): ILevel => ({
+	level: ordinal,
 	ordinal,
 	unitSingular: unitPlural,
 	unitPlural,

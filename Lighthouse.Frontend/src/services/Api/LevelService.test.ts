@@ -6,7 +6,7 @@ vi.mock("axios");
 const mockedAxios = vi.mocked(axios, true);
 
 const theTeamLevel = {
-	level: "Team",
+	level: 1,
 	ordinal: 1,
 	unitSingular: "Squad",
 	unitPlural: "Squads",
@@ -15,7 +15,7 @@ const theTeamLevel = {
 };
 
 const thePortfolioLevel = {
-	level: "Portfolio",
+	level: 2,
 	ordinal: 2,
 	unitSingular: "Portfolio",
 	unitPlural: "Portfolios",
@@ -62,7 +62,7 @@ describe("LevelService", () => {
 		);
 	});
 
-	it("renames a level by its key, kept whole in the address, to the four names given", async () => {
+	it("renames a level by its number in the address, to the four names given", async () => {
 		mockedAxios.put.mockResolvedValueOnce({ data: undefined });
 		const names = {
 			unitSingular: "Squad",
@@ -71,20 +71,17 @@ describe("LevelService", () => {
 			itemPlural: "Tasks",
 		};
 
-		await levelService.renameLevel("Team/A", names);
+		await levelService.renameLevel(1, names);
 
-		expect(mockedAxios.put).toHaveBeenCalledWith(
-			"/levels/Team%2FA/names",
-			names,
-		);
+		expect(mockedAxios.put).toHaveBeenCalledWith("/levels/1/names", names);
 	});
 
-	it("removes the level above by the key it is stored under", async () => {
+	it("removes the level above by its number", async () => {
 		mockedAxios.delete.mockResolvedValueOnce({ data: undefined });
 
 		await levelService.removeLevelAbove();
 
-		expect(mockedAxios.delete).toHaveBeenCalledWith("/levels/Portfolio");
+		expect(mockedAxios.delete).toHaveBeenCalledWith("/levels/2");
 	});
 
 	it("adds the level above back by posting to the levels", async () => {
@@ -97,14 +94,14 @@ describe("LevelService", () => {
 });
 
 const roadmapCrewReadsNoTypes = {
-	unitKind: "Team",
+	level: 1,
 	unitId: 7,
 	unitName: "Roadmap Crew",
 	connectionName: "Jira",
 };
 
 const platformTribeReadsNoTypes = {
-	unitKind: "Portfolio",
+	level: 2,
 	unitId: 12,
 	unitName: "Platform Tribe",
 	connectionName: "Jira",
@@ -151,9 +148,9 @@ describe("LevelService upgrade notes", () => {
 
 	it.each([
 		[
-			"a unit on a level that is neither Team nor Portfolio",
+			"a unit on a level that is neither 1 nor 2",
 			{
-				needsItemTypes: [{ ...roadmapCrewReadsNoTypes, unitKind: "Programme" }],
+				needsItemTypes: [{ ...roadmapCrewReadsNoTypes, level: 3 }],
 				typesOnBothLevels: [],
 			},
 		],

@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.Tests.API
                 .ReturnsAsync("At least 1 minute");
             var subject = CreateSubject();
 
-            var result = await subject.UpdateDataFreshness(new DataFreshnessDto { LevelId = "Team", MaxAgeMinutes = 0 }, CancellationToken.None);
+            var result = await subject.UpdateDataFreshness(new DataFreshnessDto { LevelId = 1, MaxAgeMinutes = 0 }, CancellationToken.None);
 
             var refusal = result as BadRequestObjectResult;
             using (Assert.EnterMultipleScope())
@@ -55,7 +55,7 @@ namespace Lighthouse.Backend.Tests.API
                 .ReturnsAsync((string?)null);
             var subject = CreateSubject();
 
-            var result = await subject.UpdateDataFreshness(new DataFreshnessDto { LevelId = "Team", MaxAgeMinutes = 90 }, CancellationToken.None);
+            var result = await subject.UpdateDataFreshness(new DataFreshnessDto { LevelId = 1, MaxAgeMinutes = 90 }, CancellationToken.None);
 
             Assert.That(result, Is.InstanceOf<OkResult>(),
                 $"Saving 90 minutes for Teams answered {result.GetType().Name}, expected 200 with no body. A stored value reported as refused leaves the admin retrying a save that worked. Answer a stored value with 200.");

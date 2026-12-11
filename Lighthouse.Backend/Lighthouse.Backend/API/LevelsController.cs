@@ -4,6 +4,7 @@ using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -40,15 +41,15 @@ namespace Lighthouse.Backend.API
 
         [SignedInOnly("The levels of the organisation's structure in its own words, the same for everybody and not specific to any Team or Portfolio.")]
         [HttpGet]
-        public async Task<ActionResult<IReadOnlyList<LevelView>>> GetLevels(CancellationToken cancellationToken)
+        public async Task<ActionResult<IReadOnlyList<LevelDto>>> GetLevels(CancellationToken cancellationToken)
         {
             var levels = await LevelsHeld(cancellationToken);
-            return levels is null ? NotBuilt() : Ok(levels);
+            return levels is null ? NotBuilt() : Ok(levels.Select(LevelDto.From).ToList());
         }
 
-        [HttpDelete("{level}")]
+        [HttpDelete("{level:int}")]
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
-        public async Task<ActionResult> RemoveLevel(string level, CancellationToken cancellationToken)
+        public async Task<ActionResult> RemoveLevel(int level, CancellationToken cancellationToken)
         {
             var levels = await LevelsHeld(cancellationToken);
             if (levels is null)
@@ -57,7 +58,8 @@ namespace Lighthouse.Backend.API
             }
 
             var leaf = levels.MinBy(held => held.Ordinal)!;
-            if (string.Equals(level, leaf.Level, StringComparison.Ordinal))
+            var key = LevelId.FromNumber(level).Key;
+            if (string.Equals(key, leaf.Level, StringComparison.Ordinal))
             {
                 return this.RefusedWithCode(
                     StatusCodes.Status400BadRequest,
@@ -66,7 +68,7 @@ namespace Lighthouse.Backend.API
                     "The level where the work is done cannot be removed.");
             }
 
-            if (!levels.Any(held => held != leaf && string.Equals(held.Level, level, StringComparison.Ordinal)))
+            if (!levels.Any(held => held != leaf && string.Equals(held.Level, key, StringComparison.Ordinal)))
             {
                 return NoLevelAboveToRemove(leaf);
             }
@@ -88,7 +90,7 @@ namespace Lighthouse.Backend.API
 
         [HttpPost]
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
-        public async Task<ActionResult<LevelView>> AddLevel(CancellationToken cancellationToken)
+        public async Task<ActionResult<LevelDto>> AddLevel(CancellationToken cancellationToken)
         {
             var levels = await LevelsHeld(cancellationToken);
             if (levels is null)
@@ -116,12 +118,12 @@ namespace Lighthouse.Backend.API
             };
         }
 
-        [HttpPut("{level}/names")]
+        [HttpPut("{level:int}/names")]
         [LicenseGuard(RequirePremium = true)]
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
-        public async Task<ActionResult> RenameLevel(string level, [FromBody] LevelRenameRequest request)
+        public async Task<ActionResult> RenameLevel(int level, [FromBody] LevelRenameRequest request)
         {
-            var outcome = await levelAdministration.Rename(level, request.ToNames());
+            var outcome = await levelAdministration.Rename(LevelId.FromNumber(level).Key, request.ToNames());
             return outcome switch
             {
                 LevelWriteOutcome.Done => NoContent(),
@@ -134,7 +136,7 @@ namespace Lighthouse.Backend.API
                     StatusCodes.Status404NotFound,
                     LevelNotFoundCode,
                     $"There is no level {level} to rename.",
-                    "Read the levels with GET api/latest/levels and rename one of the levels it answers, by the key in its level field."),
+                    "Read the levels with GET api/latest/levels and rename one of the levels it answers, by the number in its level field."),
                 LevelWriteOutcome.ChangedMeanwhile => this.RefusedWithCode(
                     StatusCodes.Status409Conflict,
                     LevelChangedMeanwhileCode,
@@ -147,11 +149,11 @@ namespace Lighthouse.Backend.API
         private async Task<IReadOnlyList<LevelView>?> LevelsHeld(CancellationToken cancellationToken)
             => await structureQuery.Structure(cancellationToken) is StructureRead.Migrated migrated ? migrated.Structure.Levels : null;
 
-        private async Task<ActionResult<LevelView>> TheAddedLevel(LevelView leaf, CancellationToken cancellationToken)
+        private async Task<ActionResult<LevelDto>> TheAddedLevel(LevelView leaf, CancellationToken cancellationToken)
         {
             var added = (await LevelsHeld(cancellationToken))?.FirstOrDefault(held => held.Ordinal > leaf.Ordinal)
                 ?? throw new InvalidOperationException("Adding a level answered Done, but the levels read holds no level above the one where the work is done.");
-            return CreatedAtAction(nameof(GetLevels), added);
+            return CreatedAtAction(nameof(GetLevels), LevelDto.From(added));
         }
 
         private ObjectResult NotBuilt()
@@ -177,8 +179,8 @@ namespace Lighthouse.Backend.API
 
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         [HttpGet("upgrade-notes")]
-        public async Task<ActionResult<UpgradeNotesView>> GetUpgradeNotes(CancellationToken cancellationToken)
-            => Ok(await structureQuery.UpgradeNotes(cancellationToken));
+        public async Task<ActionResult<UpgradeNotesDto>> GetUpgradeNotes(CancellationToken cancellationToken)
+            => Ok(UpgradeNotesDto.From(await structureQuery.UpgradeNotes(cancellationToken)));
 
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         [HttpPost("upgrade-notes/dismissals")]

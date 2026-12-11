@@ -32,12 +32,12 @@ namespace Lighthouse.Backend.API.Helpers
                 "Connection not found",
                 $"There is no connection {connectionId}, so it has no mapping. It may have been deleted meanwhile; load the connections again and pick one of them.");
 
-        public static ObjectResult LevelNotFound(this ControllerBase controller, string level)
+        public static ObjectResult LevelNotFound(this ControllerBase controller, int level)
             => controller.RefusedWithCode(
-                StatusCodes.Status400BadRequest,
+                StatusCodes.Status404NotFound,
                 LevelNotFoundCode,
                 "Level not found",
-                $"There is no level {level}, so nothing on it was read or changed. Read the levels with GET api/latest/levels and name a level by the key in its level field.");
+                $"There is no level {level}, so nothing on it was read or changed. Read the levels with GET api/latest/levels and name a level by the number in its level field.");
 
         public static ObjectResult ItemTypeMissing(this ControllerBase controller)
             => controller.RefusedWithCode(

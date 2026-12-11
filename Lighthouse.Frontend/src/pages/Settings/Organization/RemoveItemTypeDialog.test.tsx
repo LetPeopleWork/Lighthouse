@@ -14,8 +14,8 @@ import RemoveItemTypeDialog from "./RemoveItemTypeDialog";
 
 const COULD_NOT_SAVE = "Could not save. Try again.";
 
-const squadA: IUnitReading = { level: "Team", id: 11, name: "Squad A" };
-const squadB: IUnitReading = { level: "Team", id: 12, name: "Squad B" };
+const squadA: IUnitReading = { level: 1, id: 11, name: "Squad A" };
+const squadB: IUnitReading = { level: 1, id: 12, name: "Squad B" };
 
 const openTheDialog = (
 	getReaders: () => Promise<IUnitReading[]>,
@@ -32,7 +32,7 @@ const openTheDialog = (
 		>
 			<RemoveItemTypeDialog
 				connectionId={4}
-				level="Team"
+				level={1}
 				type="Spike"
 				unitSingular="Squad"
 				unitPlural="Squads"
@@ -65,9 +65,7 @@ describe("RemoveItemTypeDialog", () => {
 				"To move it to another level, Squads must tick it again there.",
 			),
 		).toBeInTheDocument();
-		await waitFor(() =>
-			expect(getReaders).toHaveBeenCalledWith(4, "Team", "Spike"),
-		);
+		await waitFor(() => expect(getReaders).toHaveBeenCalledWith(4, 1, "Spike"));
 	});
 
 	it("says it could not read who reads the type, with no spinner and no Remove", async () => {
@@ -112,8 +110,8 @@ describe("RemoveItemTypeDialog", () => {
 		fireEvent.click(theRemoveButton());
 
 		expect(onRemove).toHaveBeenCalledWith([
-			{ level: "Team", id: 11 },
-			{ level: "Team", id: 12 },
+			{ level: 1, id: 11 },
+			{ level: 1, id: 12 },
 		]);
 		await waitFor(() => expect(theRemoveButton()).toBeDisabled());
 		finishTheRemoval();

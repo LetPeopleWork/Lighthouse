@@ -28,7 +28,7 @@ Each refresh is followed by a forecast of the Portfolios it touched. When a back
 {: .note}
 Before this version, each of Team and Portfolio had three settings: *Interval*, *Refresh After* and *Start Delay*. When you upgrade, each level gets the sum of its old *Interval* and *Refresh After*, which is the oldest its data could get before. Your data is refreshed at least as often as it was. A new instance starts at 240 minutes on each level.
 
-A script can read and change the values through `GET` and `PUT` on `/api/latest/appsettings/DataFreshness`. The old `/api/latest/appsettings/TeamRefresh` and `/api/latest/appsettings/FeatureRefresh` are gone.
+A script can read and change the values through `GET` and `PUT` on `/api/latest/appsettings/DataFreshness`. Each value names its level by number in `levelId`: `1` for your Teams and `2` for the level above. The old `/api/latest/appsettings/TeamRefresh` and `/api/latest/appsettings/FeatureRefresh` are gone.
 
 ### Start Delay
 When Lighthouse starts, it waits before its first background refresh, so that a restart does not immediately put load on your work tracking system. This wait is no longer in the UI. It is part of the configuration of the instance, in minutes, with the key `PeriodicRefresh:StartDelayMinutes` and a default of 10:

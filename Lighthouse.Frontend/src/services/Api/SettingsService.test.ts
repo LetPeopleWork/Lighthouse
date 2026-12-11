@@ -55,8 +55,8 @@ describe("SettingsService", () => {
 
 	it("should read the data freshness of each level", async () => {
 		const levels = [
-			{ levelId: "Team", maxAgeMinutes: 240 },
-			{ levelId: "Portfolio", maxAgeMinutes: 150 },
+			{ levelId: 1, maxAgeMinutes: 240 },
+			{ levelId: 2, maxAgeMinutes: 150 },
 		];
 		mockedAxios.get.mockResolvedValueOnce({ data: levels });
 
@@ -65,7 +65,7 @@ describe("SettingsService", () => {
 	});
 
 	it("should reject a data freshness without its minutes", async () => {
-		mockedAxios.get.mockResolvedValueOnce({ data: [{ levelId: "Team" }] });
+		mockedAxios.get.mockResolvedValueOnce({ data: [{ levelId: 1 }] });
 
 		await expect(settingsService.getDataFreshness()).rejects.toThrow();
 	});
@@ -74,12 +74,12 @@ describe("SettingsService", () => {
 		mockedAxios.put.mockResolvedValueOnce({});
 
 		await settingsService.updateDataFreshness({
-			levelId: "Team",
+			levelId: 1,
 			maxAgeMinutes: 90,
 		});
 
 		expect(mockedAxios.put).toHaveBeenCalledWith("/appsettings/DataFreshness", {
-			levelId: "Team",
+			levelId: 1,
 			maxAgeMinutes: 90,
 		});
 	});

@@ -21,7 +21,7 @@ import TerminologyTab from "./TerminologyTab";
 
 const theTwoLevels = [
 	{
-		level: "Team",
+		level: 1,
 		ordinal: 1,
 		unitSingular: "Squad",
 		unitPlural: "Squads",
@@ -29,7 +29,7 @@ const theTwoLevels = [
 		itemPlural: "Tasks",
 	},
 	{
-		level: "Portfolio",
+		level: 2,
 		ordinal: 2,
 		unitSingular: "Portfolio",
 		unitPlural: "Portfolios",

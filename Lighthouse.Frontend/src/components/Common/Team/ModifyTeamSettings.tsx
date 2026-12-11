@@ -13,6 +13,7 @@ import { useMappedTypesLoader } from "../../../hooks/useConnectionMapping";
 import { useModifySettings } from "../../../hooks/useModifySettings";
 import type { IBaseSettings } from "../../../models/Common/BaseSettings";
 import { getDefaultTeamSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
+import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { IRefinementSettings } from "../../../models/Refinement/Refinement";
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
@@ -77,7 +78,7 @@ const ModifyTeamSettings: React.FC<ModifyTeamSettingsProps> = ({
 		}
 	}, [teamService]);
 
-	const mappedTypesOn = useMappedTypesLoader("Team");
+	const mappedTypesOn = useMappedTypesLoader(TEAM_LEVEL);
 
 	const {
 		loading,

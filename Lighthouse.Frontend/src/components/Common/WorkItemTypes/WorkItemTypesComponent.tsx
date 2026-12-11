@@ -19,6 +19,7 @@ import {
 	typesOnLevel,
 	untickedSentence,
 } from "../../../models/Mapping/mappedTypes";
+import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { WorkTrackingSystemType } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { useTerminology } from "../../../services/TerminologyContext";
@@ -192,7 +193,7 @@ const WorkItemTypesComponent: React.FC<WorkItemTypesComponentProps> = ({
 					<MappedTypesPick
 						offered={typesOnLevel(
 							mapping.answer,
-							isForTeam ? "Team" : "Portfolio",
+							isForTeam ? TEAM_LEVEL : PORTFOLIO_LEVEL,
 						)}
 						workItemTypes={workItemTypes}
 						unitTerm={unitTerm}

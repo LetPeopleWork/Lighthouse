@@ -201,7 +201,7 @@ export const createMockLevelService = (): ILevelService => {
 	return {
 		getLevels: vi.fn().mockResolvedValue([
 			{
-				level: "Team",
+				level: 1,
 				ordinal: 1,
 				unitSingular: "Team",
 				unitPlural: "Teams",
@@ -210,7 +210,7 @@ export const createMockLevelService = (): ILevelService => {
 				unitCount: 0,
 			},
 			{
-				level: "Portfolio",
+				level: 2,
 				ordinal: 2,
 				unitSingular: "Portfolio",
 				unitPlural: "Portfolios",

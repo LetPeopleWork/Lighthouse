@@ -28,7 +28,7 @@ vi.mock("../../hooks/useLicenseRestrictions", () => ({
 }));
 
 const levelOne: ILevel = {
-	level: "Team",
+	level: 1,
 	ordinal: 1,
 	unitSingular: "Team",
 	unitPlural: "Teams",

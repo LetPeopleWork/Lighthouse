@@ -13,7 +13,7 @@ const defaultTimeoutMilliseconds = 30 * 60_000;
 // a skipped round asks for it.
 const neverByItself = 525_600;
 
-type LevelFreshness = { levelId: string; maxAgeMinutes: number };
+type LevelFreshness = { levelId: number; maxAgeMinutes: number };
 
 const dataFreshnessRoute = "/api/latest/appsettings/DataFreshness";
 
@@ -97,7 +97,7 @@ function isTask(
 
 /** Turns the periodic refreshes down so they find nothing old enough to refresh. */
 export async function quietTheInstance(api: APIRequestContext): Promise<void> {
-	for (const levelId of ["Portfolio", "Team"]) {
+	for (const levelId of [2, 1]) {
 		await putJson(api, dataFreshnessRoute, {
 			levelId,
 			maxAgeMinutes: neverByItself,
@@ -191,16 +191,16 @@ export async function startSkippedRound(
 ): Promise<RoundReading> {
 	const afterRowId = await lastRefreshLogId(api);
 	const levels = await readJson<LevelFreshness[]>(api, dataFreshnessRoute);
-	const portfolioLevel = levels.find((level) => level.levelId === "Portfolio");
+	const portfolioLevel = levels.find((level) => level.levelId === 2);
 	if (portfolioLevel === undefined) {
 		throw new Error(
-			`${dataFreshnessRoute} lists no Portfolio level (it lists ${levels.map((level) => level.levelId).join(", ")}), so no periodic refresh of a Portfolio can be asked for`,
+			`${dataFreshnessRoute} lists no level 2, the level of the Portfolios (it lists ${levels.map((level) => level.levelId).join(", ")}), so no periodic refresh of a Portfolio can be asked for`,
 		);
 	}
 	const startedAt = new Date();
 
 	await putJson(api, dataFreshnessRoute, {
-		levelId: "Portfolio",
+		levelId: 2,
 		maxAgeMinutes: 1,
 	} satisfies LevelFreshness);
 	try {

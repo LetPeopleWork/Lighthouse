@@ -22,8 +22,8 @@ namespace Lighthouse.Backend.Tests.API
         {
             yield return Refusal(new MappingWriteOutcome.ConnectionNotFound(), StatusCodes.Status404NotFound, "connection-not-found", "Connection not found",
                 "There is no connection 4, so it has no mapping. It may have been deleted meanwhile; load the connections again and pick one of them.");
-            yield return Refusal(new MappingWriteOutcome.LevelNotFound(), StatusCodes.Status400BadRequest, "level-not-found", "Level not found",
-                "There is no level Initiative, so nothing on it was read or changed. Read the levels with GET api/latest/levels and name a level by the key in its level field.");
+            yield return Refusal(new MappingWriteOutcome.LevelNotFound(), StatusCodes.Status404NotFound, "level-not-found", "Level not found",
+                "There is no level 99, so nothing on it was read or changed. Read the levels with GET api/latest/levels and name a level by the number in its level field.");
             yield return Refusal(new MappingWriteOutcome.TypeMissing(), StatusCodes.Status400BadRequest, "item-type-missing", "Item type missing",
                 "The item type has no name, so nothing was changed. Give the type a name that is not blank and send it again.");
             yield return Refusal(new MappingWriteOutcome.AlreadyOnLevel("Story"), StatusCodes.Status409Conflict, "item-type-already-on-level", "Item type already on the level",
@@ -43,9 +43,9 @@ namespace Lighthouse.Backend.Tests.API
         public async Task A_refused_write_says_why_and_what_to_do(MappingWriteOutcome outcome, int status, string code, string title, string detail)
         {
             var administration = new Mock<IConnectionMappingAdministration>();
-            administration.Setup(each => each.Add(ConnectionId, "Initiative", "Story", "v1")).ReturnsAsync(outcome);
+            administration.Setup(each => each.Add(ConnectionId, "99", "Story", "v1")).ReturnsAsync(outcome);
 
-            var response = await Subject(administration).AddType(ConnectionId, "Initiative", new ItemTypeAddRequest("Story", "v1"));
+            var response = await Subject(administration).AddType(ConnectionId, 99, new ItemTypeAddRequest("Story", "v1"));
 
             var refusal = (ObjectResult)response;
             var problem = response.TheProblem();
@@ -73,11 +73,11 @@ namespace Lighthouse.Backend.Tests.API
         public async Task Reading_who_reads_a_type_on_a_level_that_does_not_exist_is_refused_naming_the_level()
         {
             var administration = new Mock<IConnectionMappingAdministration>();
-            administration.Setup(each => each.ReadersOf(ConnectionId, "Initiative", "Story")).ReturnsAsync(new ReadersRead.LevelNotFound());
+            administration.Setup(each => each.ReadersOf(ConnectionId, "99", "Story")).ReturnsAsync(new ReadersRead.LevelNotFound());
 
-            var response = await Subject(administration).GetReaders(ConnectionId, "Initiative", "Story");
+            var response = await Subject(administration).GetReaders(ConnectionId, 99, "Story");
 
-            Assert.That(response.Result.TheProblem()?.Detail, Does.StartWith("There is no level Initiative, so nothing on it was read or changed."));
+            Assert.That(response.Result.TheProblem()?.Detail, Does.StartWith("There is no level 99, so nothing on it was read or changed."));
         }
 
         [Test]
@@ -90,9 +90,9 @@ namespace Lighthouse.Backend.Tests.API
                 .ReturnsAsync(new MappingWriteOutcome.TypeMissing());
             var subject = Subject(administration);
 
-            var readers = await subject.GetReaders(ConnectionId, "Team", null);
-            var added = await subject.AddType(ConnectionId, "Team", new ItemTypeAddRequest(null, null));
-            var removed = await subject.RemoveType(ConnectionId, "Team", new ItemTypeRemovalRequest(null, null, null));
+            var readers = await subject.GetReaders(ConnectionId, 1, null);
+            var added = await subject.AddType(ConnectionId, 1, new ItemTypeAddRequest(null, null));
+            var removed = await subject.RemoveType(ConnectionId, 1, new ItemTypeRemovalRequest(null, null, null));
 
             using (Assert.EnterMultipleScope())
             {

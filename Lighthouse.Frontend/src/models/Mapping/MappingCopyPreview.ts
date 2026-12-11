@@ -1,22 +1,23 @@
 import { z } from "zod";
 import { MappedLevelSchema } from "./ConnectionMapping";
+import { UnitLevelSchema } from "./UnitLevel";
 
-/** A type the copy takes off a level of the target, named by the stored key of the level. */
+/** A type the copy takes off a level of the target, named by the number of the level. */
 const RemovedTypeSchema = z.object({
-	level: z.string(),
+	level: UnitLevelSchema,
 	type: z.string(),
 });
 
 /** A unit that stops reading types once the copy is done. */
 const UnitStoppingReadingSchema = z.object({
-	level: z.string(),
+	level: UnitLevelSchema,
 	id: z.number().int(),
 	name: z.string(),
 	types: z.array(z.string()),
 });
 
 const UnitLeftWithNoneSchema = z.object({
-	level: z.string(),
+	level: UnitLevelSchema,
 	id: z.number().int(),
 	name: z.string(),
 });

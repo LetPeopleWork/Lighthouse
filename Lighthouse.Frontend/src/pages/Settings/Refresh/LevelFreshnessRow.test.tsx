@@ -5,7 +5,7 @@ import LevelFreshnessRow from "./LevelFreshnessRow";
 const whenTheRowIsShown = (onSave: () => Promise<boolean>) => {
 	render(
 		<LevelFreshnessRow
-			levelId="Team"
+			levelId={1}
 			levelName="Squads"
 			savedMinutes={240}
 			onSave={onSave}
@@ -32,7 +32,7 @@ describe("One level's freshness row", () => {
 		await typeAndLeave(field, "1");
 
 		expect(screen.queryByText("At least 1 minute")).not.toBeInTheDocument();
-		expect(onSave).toHaveBeenCalledWith("Team", 1);
+		expect(onSave).toHaveBeenCalledWith(1, 1);
 	});
 
 	it("keeps the value the admin typed once it is saved", async () => {

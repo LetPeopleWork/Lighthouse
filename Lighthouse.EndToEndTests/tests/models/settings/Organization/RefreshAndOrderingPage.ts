@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 
-/** The level ids the Data Freshness rows are keyed by, whatever the configured words for them. */
-export type DataFreshnessLevel = "Team" | "Portfolio";
+/** The level numbers the Data Freshness rows are keyed by, whatever the configured words for them: 1 for the Teams, 2 for the level above. */
+export type DataFreshnessLevel = 1 | 2;
 
 /** Settings > Organization > Refresh & ordering. */
 export class RefreshAndOrderingPage {
@@ -67,7 +67,7 @@ export class RefreshAndOrderingPage {
 		const response = await saved;
 		if (!response.ok()) {
 			throw new Error(
-				`Saving ${minutes} minutes for the ${level} level answered ${response.status()}: ${await response.text()}`,
+				`Saving ${minutes} minutes for level ${level} answered ${response.status()}: ${await response.text()}`,
 			);
 		}
 	}

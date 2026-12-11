@@ -101,11 +101,11 @@ const aMapping = (
 	version: `v-${connectionId}`,
 	levels: [
 		{
-			level: "Team",
+			level: 1,
 			unitCount: 2,
 			types: teamTypes.map((name) => ({ name, onBothLevels: false })),
 		},
-		{ level: "Portfolio", unitCount: 1, types: portfolioTypes },
+		{ level: 2, unitCount: 1, types: portfolioTypes },
 	],
 });
 
@@ -170,7 +170,7 @@ const theWords = (): ITerminology[] =>
 
 const squadsAndInitiatives = () => [
 	{
-		level: "Team",
+		level: 1,
 		ordinal: 1,
 		unitSingular: "Squad",
 		unitPlural: "Squads",
@@ -179,7 +179,7 @@ const squadsAndInitiatives = () => [
 		unitCount: 2,
 	},
 	{
-		level: "Portfolio",
+		level: 2,
 		ordinal: 2,
 		unitSingular: "Initiative",
 		unitPlural: "Initiatives",

@@ -13,6 +13,11 @@ import type {
 	INeedsItemTypesNote,
 	ITypeOnBothLevelsNote,
 } from "../../../models/Levels/UpgradeNotes";
+import {
+	PORTFOLIO_LEVEL,
+	TEAM_LEVEL,
+	type UnitLevel,
+} from "../../../models/Mapping/UnitLevel";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IUpgradeNotesService } from "../../../services/Api/LevelService";
@@ -27,16 +32,14 @@ const AFTER_THE_UPGRADE = "After the upgrade";
 
 const COULD_NOT_LOAD_THE_NOTES = "Could not load the upgrade notes.";
 
-// A unit's settings are where a type is ticked; the stored level key says which kind of page holds them.
-const SETTINGS_PAGE_OF: Readonly<
-	Record<INeedsItemTypesNote["unitKind"], string>
-> = {
-	Team: "teams",
-	Portfolio: "portfolios",
+// A unit's settings are where a type is ticked; the number of its level says which kind of page holds them.
+const SETTINGS_PAGE_OF: Readonly<Record<UnitLevel, string>> = {
+	[TEAM_LEVEL]: "teams",
+	[PORTFOLIO_LEVEL]: "portfolios",
 };
 
 const settingsPathOf = (note: INeedsItemTypesNote): string =>
-	`/${SETTINGS_PAGE_OF[note.unitKind]}/${note.unitId}/settings`;
+	`/${SETTINGS_PAGE_OF[note.level]}/${note.unitId}/settings`;
 
 const NotesFrame: React.FC<
 	Readonly<{ status: "ready" | "error"; children: React.ReactNode }>
@@ -155,10 +158,7 @@ const UpgradeNotesOfASystemAdmin: React.FC<{
 	return (
 		<NotesFrame status="ready">
 			{answer.needsItemTypes.map((note) => (
-				<NeedsItemTypesLine
-					key={`${note.unitKind}-${note.unitId}`}
-					note={note}
-				/>
+				<NeedsItemTypesLine key={`${note.level}-${note.unitId}`} note={note} />
 			))}
 			{answer.typesOnBothLevels.map((note) => (
 				<TypeOnBothLevelsLine

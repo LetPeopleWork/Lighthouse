@@ -10,10 +10,13 @@ async function readVersion(
 	return (await response.json()).version;
 }
 
+/** A level is named by its number: 1 for the Teams, 2 for the level above. */
+export type LevelNumber = 1 | 2;
+
 export async function addMappedType(
 	api: APIRequestContext,
 	connectionId: number,
-	level: string,
+	level: LevelNumber,
 	type: string,
 ): Promise<void> {
 	await api.post(
@@ -26,7 +29,7 @@ export async function addMappedType(
 export async function removeMappedType(
 	api: APIRequestContext,
 	connectionId: number,
-	level: string,
+	level: LevelNumber,
 	type: string,
 ): Promise<void> {
 	await api.post(

@@ -1,11 +1,12 @@
 import { z } from "zod";
+import { UnitLevelSchema } from "../Mapping/UnitLevel";
 
 /**
- * A unit that reads no Work Item types and so is not refreshed. `unitKind` is the stored level key (Team,
- * Portfolio) the unit's settings page is found by. `connectionName` is null when the unit's connection no longer exists.
+ * A unit that reads no Work Item types and so is not refreshed. `level` is the number of the level
+ * the unit's settings page is found by. `connectionName` is null when the unit's connection no longer exists.
  */
 export const NeedsItemTypesNoteSchema = z.object({
-	unitKind: z.enum(["Team", "Portfolio"]),
+	level: UnitLevelSchema,
 	unitId: z.number().int(),
 	unitName: z.string(),
 	connectionName: z.string().nullable(),

@@ -21,8 +21,8 @@ namespace Lighthouse.Backend.Tests.Contracts
 {
     /// <summary>
     /// What a client, released apart from the backend, sees on the wire when a System Admin removes the level above the
-    /// Teams and adds it back, on any licence: DELETE levels/Portfolio answers 204, or 409 level-holds-units naming how
-    /// many units are left, 404 level-not-found once it is gone; DELETE levels/Team answers 400
+    /// Teams and adds it back, on any licence: DELETE levels/2 answers 204, or 409 level-holds-units naming how
+    /// many units are left, 404 level-not-found once it is gone; DELETE levels/1 answers 400
     /// leaf-level-cannot-be-removed; POST levels answers 201 with the level in its seeded words, or 409 level-exists;
     /// a Portfolio create while the level is gone answers 409 level-removed; the levels read counts the units of each
     /// level as unitCount. Nobody but a System Admin removes or adds a level.
@@ -31,13 +31,13 @@ namespace Lighthouse.Backend.Tests.Contracts
     {
         private const string LevelsRoute = "/api/latest/levels";
 
-        private const string LevelTwoRoute = "/api/latest/levels/Portfolio";
+        private const string LevelTwoRoute = "/api/latest/levels/2";
 
         private const string ChangedMeanwhileDetail = "Someone changed the levels meanwhile. Load them again and retry.";
 
-        private static readonly string[] BothLevels = ["Team", "Portfolio"];
+        private static readonly string[] BothLevels = ["1", "2"];
 
-        private static readonly string[] TeamsOnly = ["Team"];
+        private static readonly string[] TeamsOnly = ["1"];
 
         private static readonly int?[] NoUnits = [0];
 
@@ -104,7 +104,7 @@ namespace Lighthouse.Backend.Tests.Contracts
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NoContent),
                 $"WHAT: DELETE {LevelTwoRoute} with no Portfolio answered {(int)response.StatusCode} {body}. WHY: an empty level 2 is removed on any licence. HOW: answer 204.");
             var levels = await LevelsRead();
-            Assert.That(levels.Select(level => level!["level"]?.GetValue<string>()), Is.EqualTo(TeamsOnly),
+            Assert.That(levels.Select(level => level!["level"]?.ToJsonString()), Is.EqualTo(TeamsOnly),
                 $"WHAT: GET {LevelsRoute} answered {levels.ToJsonString()}. WHY: a client shows the levels Lighthouse holds. HOW: answer level 1 only.");
             Assert.That(levels.Select(level => level!["unitCount"]?.GetValue<int>()), Is.EqualTo(NoUnits),
                 $"WHAT: GET {LevelsRoute} answered {levels.ToJsonString()}. WHY: the browser offers Remove only for a level with no units. HOW: answer each level's unit count as unitCount.");
@@ -130,12 +130,12 @@ namespace Lighthouse.Backend.Tests.Contracts
         [Test]
         public async Task Removing_the_Team_level_is_refused_with_leaf_level_cannot_be_removed()
         {
-            using var response = await Client.AsSystemAdmin().DeleteAsync("/api/latest/levels/Team");
+            using var response = await Client.AsSystemAdmin().DeleteAsync("/api/latest/levels/1");
             var body = await response.Content.ReadAsStringAsync();
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest),
-                $"WHAT: DELETE levels/Team answered {(int)response.StatusCode} {body}. WHY: the level where the work is done always exists. HOW: answer 400.");
+                $"WHAT: DELETE levels/1 answered {(int)response.StatusCode} {body}. WHY: the level where the work is done always exists. HOW: answer 400.");
             Assert.That(CodeOf(body), Is.EqualTo("leaf-level-cannot-be-removed"),
                 $"WHAT: the refusal carries code {CodeOf(body) ?? "none"}. WHY: a client tells this refusal from others by its code. HOW: set code leaf-level-cannot-be-removed.");
             Assert.That(DetailOf(body), Is.EqualTo("The level where the work is done cannot be removed."),
@@ -177,7 +177,7 @@ namespace Lighthouse.Backend.Tests.Contracts
             var added = JsonNode.Parse(string.IsNullOrWhiteSpace(body) ? "{}" : body);
             Assert.That(
                 $"{added?["level"]} {added?["ordinal"]} {added?["unitSingular"]} · {added?["unitPlural"]} / {added?["itemSingular"]} · {added?["itemPlural"]}",
-                Is.EqualTo("Portfolio 2 Portfolio · Portfolios / Feature · Features"),
+                Is.EqualTo("2 2 Portfolio · Portfolios / Feature · Features"),
                 $"WHAT: the added level came as {body}. WHY: a level added back has the seeded words. HOW: answer the new level as the levels read answers it.");
             Assert.That(await LevelKeys(), Is.EqualTo(BothLevels),
                 "WHAT: the levels read lists no level 2 after it was added. WHY: the add is saved. HOW: store the level above the Teams.");
@@ -268,7 +268,7 @@ namespace Lighthouse.Backend.Tests.Contracts
 
         private async Task<JsonArray> LevelsRead() => JsonNode.Parse(await Client.AsViewer().GetStringAsync(LevelsRoute))!.AsArray();
 
-        private async Task<IReadOnlyList<string?>> LevelKeys() => [.. (await LevelsRead()).Select(level => level!["level"]?.GetValue<string>())];
+        private async Task<IReadOnlyList<string?>> LevelKeys() => [.. (await LevelsRead()).Select(level => level!["level"]?.ToJsonString())];
 
         private static PortfolioSettingDto ACheckoutRevamp(int connection) => new()
         {

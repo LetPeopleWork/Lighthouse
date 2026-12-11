@@ -3,6 +3,7 @@ import type React from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { IMappedLevel } from "../../../models/Mapping/ConnectionMapping";
 import type { IMappingCopyPreview } from "../../../models/Mapping/MappingCopyPreview";
+import type { UnitLevel } from "../../../models/Mapping/UnitLevel";
 import {
 	type IWorkTrackingSystemConnection,
 	WorkTrackingSystemConnection,
@@ -55,7 +56,7 @@ const theSources = () => [
 
 const theWords = () => [
 	{
-		level: "Team",
+		level: 1,
 		ordinal: 1,
 		unitSingular: "Squad",
 		unitPlural: "Squads",
@@ -64,7 +65,7 @@ const theWords = () => [
 		unitCount: 3,
 	},
 	{
-		level: "Portfolio",
+		level: 2,
 		ordinal: 2,
 		unitSingular: "Program",
 		unitPlural: "Programs",
@@ -75,7 +76,7 @@ const theWords = () => [
 ];
 
 const level = (
-	key: string,
+	key: UnitLevel,
 	types: string[],
 	onBothLevels: string[] = [],
 ): IMappedLevel => ({
@@ -96,20 +97,20 @@ const thePreview = (
 	targetVersion: "target-v3",
 	sourceVersion: "source-v8",
 	levels: [
-		level("Team", ["Story", "Bug", "Task"]),
-		level("Portfolio", ["Epic", "Initiative"]),
+		level(1, ["Story", "Bug", "Task"]),
+		level(2, ["Epic", "Initiative"]),
 	],
-	removed: [{ level: "Team", type: "Spike" }],
+	removed: [{ level: 1, type: "Spike" }],
 	stopReading: [
 		{
-			level: "Team",
+			level: 1,
 			id: PLATFORM_TEAM,
 			name: "Platform Team",
 			types: ["Spike"],
 		},
-		{ level: "Team", id: OPS_TEAM, name: "Ops Team", types: ["Spike"] },
+		{ level: 1, id: OPS_TEAM, name: "Ops Team", types: ["Spike"] },
 	],
-	leftWithNone: [{ level: "Team", id: OPS_TEAM, name: "Ops Team" }],
+	leftWithNone: [{ level: 1, id: OPS_TEAM, name: "Ops Team" }],
 	alreadyTheSame: false,
 	...overrides,
 });
@@ -248,8 +249,8 @@ describe("Copy mapping to a connection", () => {
 			"target-v3",
 			"source-v8",
 			[
-				{ level: "Team", id: PLATFORM_TEAM },
-				{ level: "Team", id: OPS_TEAM },
+				{ level: 1, id: PLATFORM_TEAM },
+				{ level: 1, id: OPS_TEAM },
 			],
 		);
 	});
@@ -261,7 +262,7 @@ describe("Copy mapping to a connection", () => {
 					? thePreview()
 					: thePreview({
 							sourceConnectionId: OTHER_SOURCE,
-							levels: [level("Team", ["Defect"]), level("Portfolio", [])],
+							levels: [level(1, ["Defect"]), level(2, [])],
 							removed: [],
 							stopReading: [],
 							leftWithNone: [],
@@ -291,8 +292,8 @@ describe("Copy mapping to a connection", () => {
 			getCopyPreview: vi.fn().mockResolvedValue(
 				thePreview({
 					levels: [
-						level("Team", ["Story", "Bug"], ["Story"]),
-						level("Portfolio", ["Epic", "Story"], ["Story"]),
+						level(1, ["Story", "Bug"], ["Story"]),
+						level(2, ["Epic", "Story"], ["Story"]),
 					],
 				}),
 			),
@@ -460,10 +461,7 @@ const mappingOf = (id: number) =>
 		connectionId: id,
 		usesItemTypes: id !== 4 && id !== 5,
 		version: `v-${id}`,
-		levels: [
-			level("Team", typesByConnection(id)),
-			level("Portfolio", ["Epic"]),
-		],
+		levels: [level(1, typesByConnection(id)), level(2, ["Epic"])],
 	});
 
 describe("Organization, Connection mapping, Copy mapping from…", () => {

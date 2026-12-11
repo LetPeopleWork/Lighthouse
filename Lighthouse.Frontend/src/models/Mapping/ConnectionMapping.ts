@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { type UnitLevel, UnitLevelSchema } from "./UnitLevel";
 
 /** A type a level lists; `onBothLevels` is true when the connection maps it onto both levels, which is allowed and warned about. */
 export const MappedTypeSchema = z.object({
@@ -7,11 +8,11 @@ export const MappedTypeSchema = z.object({
 });
 
 /**
- * One level of a connection's mapping. `level` is the stored key (Team, Portfolio); `unitCount` is how many units of
+ * One level of a connection's mapping. `level` is the number of the level (1, 2); `unitCount` is how many units of
  * the level are on the connection and could read a type mapped here; `types` are in the order and spelling the level lists them.
  */
 export const MappedLevelSchema = z.object({
-	level: z.string(),
+	level: UnitLevelSchema,
 	unitCount: z.number().int().nonnegative(),
 	types: z.array(MappedTypeSchema),
 });
@@ -27,9 +28,9 @@ export const ConnectionMappingSchema = z.object({
 	levels: z.array(MappedLevelSchema),
 });
 
-/** A unit that ticks a type, named by the stored key of its level and its id, since Team and Portfolio ids overlap. */
+/** A unit that ticks a type, named by the number of its level and its id, since Team and Portfolio ids overlap. */
 export const UnitReadingSchema = z.object({
-	level: z.string(),
+	level: UnitLevelSchema,
 	id: z.number().int(),
 	name: z.string(),
 });
@@ -47,6 +48,6 @@ export const itemTypeSpellingKey = (name: string): string => name.toLowerCase();
 
 /** A unit as a removal names the ones the admin confirmed. */
 export interface IUnitKey {
-	level: string;
+	level: UnitLevel;
 	id: number;
 }

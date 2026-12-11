@@ -36,7 +36,7 @@ const onlyTheEpicLine: IUpgradeNotes = {
 const onlyAPortfolioReadingNoTypes: IUpgradeNotes = {
 	needsItemTypes: [
 		{
-			unitKind: "Portfolio",
+			level: 2,
 			unitId: 12,
 			unitName: "Platform Tribe",
 			connectionName: "Jira",

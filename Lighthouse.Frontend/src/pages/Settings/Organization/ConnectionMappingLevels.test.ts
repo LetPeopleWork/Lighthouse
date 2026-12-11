@@ -10,7 +10,7 @@ describe("typesOnBothLevels", () => {
 			version: "v-1",
 			levels: [
 				{
-					level: "Team",
+					level: 1,
 					unitCount: 2,
 					types: [
 						{ name: "Story", onBothLevels: true },
@@ -18,7 +18,7 @@ describe("typesOnBothLevels", () => {
 					],
 				},
 				{
-					level: "Portfolio",
+					level: 2,
 					unitCount: 1,
 					types: [
 						{ name: "Epic", onBothLevels: false },

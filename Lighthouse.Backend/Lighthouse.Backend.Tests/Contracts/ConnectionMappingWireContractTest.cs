@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.Tests.Contracts
 
         private static readonly string[] TheNamesOfAReader = ["level", "id", "name"];
 
-        private static readonly string[] TheLevelKeys = ["Team", "Portfolio"];
+        private static readonly string[] TheLevelNumbers = ["1", "2"];
 
         private static readonly string[] StoryBugSpike = ["Story", "Bug", "Spike"];
 
@@ -98,8 +98,8 @@ namespace Lighthouse.Backend.Tests.Contracts
                 Assert.That(mapping["connectionId"]!.GetValue<int>(), Is.EqualTo(jira), $"WHAT: the mapping came as {body}. WHY: a caller matches the mapping to its connection. HOW: answer the connection's id.");
                 Assert.That(mapping["usesItemTypes"]!.GetValue<bool>(), Is.True, $"WHAT: the mapping came as {body}. WHY: Jira uses item types. HOW: answer usesItemTypes as a boolean.");
                 Assert.That(mapping["version"]!.GetValue<string>(), Is.Not.Empty, $"WHAT: the mapping came as {body}. WHY: every write sends the version back. HOW: answer the version as a string.");
-                Assert.That(levels.Select(level => level!["level"]!.GetValue<string>()), Is.EqualTo(TheLevelKeys),
-                    $"WHAT: the mapping came as {body}. WHY: writes address a level by the stored key the read gives, the Team level first. HOW: answer each level's key as level.");
+                Assert.That(levels.Select(level => level!["level"]!.ToJsonString()), Is.EqualTo(TheLevelNumbers),
+                    $"WHAT: the mapping came as {body}. WHY: writes address a level by the number the read gives, the Team level first. HOW: answer each level's number as level.");
                 Assert.That(levels.Select(level => level!.AsObject().Select(member => member.Key)), Has.All.SupersetOf(TheNamesOfALevel),
                     $"WHAT: the mapping came as {body}. WHY: the tab reads level, unitCount and types of each level. HOW: serialise the levels with those names.");
                 Assert.That(levels[0]!["unitCount"]!.GetValue<int>(), Is.EqualTo(2), $"WHAT: the mapping came as {body}. WHY: the add dialog says how many Teams could read a type. HOW: answer unitCount as a number.");
@@ -112,7 +112,7 @@ namespace Lighthouse.Backend.Tests.Contracts
         [Test]
         public async Task A_System_Admin_reads_who_ticks_a_type_by_level_id_and_name()
         {
-            using var response = await Client.AsSystemAdmin().GetAsync($"/api/latest/connection-mappings/{jira}/levels/Team/readers?type=Spike");
+            using var response = await Client.AsSystemAdmin().GetAsync($"/api/latest/connection-mappings/{jira}/levels/1/readers?type=Spike");
             var body = await response.Content.ReadAsStringAsync();
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK),
@@ -122,7 +122,7 @@ namespace Lighthouse.Backend.Tests.Contracts
             {
                 Assert.That(readers.Select(reader => reader!.AsObject().Select(member => member.Key)), Has.All.SupersetOf(TheNamesOfAReader),
                     $"WHAT: the readers came as {body}. WHY: the dialog names each reader and the removal sends it back by level and id. HOW: serialise each reader with level, id and name.");
-                Assert.That(readers.Select(reader => $"{reader!["level"]} {reader["id"]} {reader["name"]}"), Is.EqualTo(new[] { $"Team {teamA} Team A", $"Team {teamB} Team B" }),
+                Assert.That(readers.Select(reader => $"{reader!["level"]} {reader["id"]} {reader["name"]}"), Is.EqualTo(new[] { $"1 {teamA} Team A", $"1 {teamB} Team B" }),
                     $"WHAT: the readers came as {body}. WHY: both Teams tick Spike. HOW: answer every Team that ticks it, by number.");
             }
         }
@@ -132,7 +132,7 @@ namespace Lighthouse.Backend.Tests.Contracts
         {
             var version = await TheVersionOf(jira);
 
-            using var response = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/Team/types", new { type = "Task", version });
+            using var response = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/1/types", new { type = "Task", version });
             var after = await TheMappingOf(jira);
 
             using (Assert.EnterMultipleScope())
@@ -147,9 +147,9 @@ namespace Lighthouse.Backend.Tests.Contracts
         public async Task A_System_Admin_removes_a_type_for_the_units_confirmed_and_is_answered_no_content()
         {
             var version = await TheVersionOf(jira);
-            var confirmedUnits = new[] { new { level = "Team", id = teamA }, new { level = "Team", id = teamB } };
+            var confirmedUnits = new[] { new { level = 1, id = teamA }, new { level = 1, id = teamB } };
 
-            using var response = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/Team/removals", new { type = "Spike", version, confirmedUnits });
+            using var response = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/1/removals", new { type = "Spike", version, confirmedUnits });
             var after = await TheMappingOf(jira);
 
             using (Assert.EnterMultipleScope())
@@ -165,7 +165,7 @@ namespace Lighthouse.Backend.Tests.Contracts
         {
             var version = await TheVersionOf(jira);
 
-            using var response = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/Team/types", new { type = "bug", version });
+            using var response = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/1/types", new { type = "bug", version });
 
             await ThenTheRefusalIs(response, HttpStatusCode.Conflict, "item-type-already-on-level");
         }
@@ -174,13 +174,13 @@ namespace Lighthouse.Backend.Tests.Contracts
         public async Task A_removal_sent_with_an_outdated_version_is_answered_409_mapping_changed_meanwhile()
         {
             var outdated = await TheVersionOf(jira);
-            using (var added = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/Team/types", new { type = "Task", version = outdated }))
+            using (var added = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/1/types", new { type = "Task", version = outdated }))
             {
                 Assert.That(added.StatusCode, Is.EqualTo(HttpStatusCode.NoContent), $"Setting up the scenario: adding Task answered {(int)added.StatusCode}.");
             }
 
-            using var response = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/Team/removals",
-                new { type = "Bug", version = outdated, confirmedUnits = new[] { new { level = "Team", id = teamA } } });
+            using var response = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/1/removals",
+                new { type = "Bug", version = outdated, confirmedUnits = new[] { new { level = 1, id = teamA } } });
 
             await ThenTheRefusalIs(response, HttpStatusCode.Conflict, "mapping-changed-meanwhile");
         }
@@ -190,7 +190,7 @@ namespace Lighthouse.Backend.Tests.Contracts
         {
             var version = await TheVersionOf(linear);
 
-            using var response = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{linear}/levels/Team/types", new { type = "Issue", version });
+            using var response = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{linear}/levels/1/types", new { type = "Issue", version });
 
             await ThenTheRefusalIs(response, HttpStatusCode.BadRequest, "connector-uses-no-item-types");
         }
@@ -200,7 +200,7 @@ namespace Lighthouse.Backend.Tests.Contracts
         {
             var version = await TheVersionOf(jira);
 
-            using var response = await Client.AsViewer().PostAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/Team/types", new { type = "Task", version });
+            using var response = await Client.AsViewer().PostAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/1/types", new { type = "Task", version });
             var after = await TheMappingOf(jira);
 
             using (Assert.EnterMultipleScope())
@@ -235,7 +235,7 @@ namespace Lighthouse.Backend.Tests.Contracts
         }
 
         private static string[] TypesOnTheTeamLevel(JsonObject mapping)
-            => [.. mapping["levels"]!.AsArray().First(level => level!["level"]!.GetValue<string>() == "Team")!["types"]!.AsArray().Select(type => type!["name"]!.GetValue<string>())];
+            => [.. mapping["levels"]!.AsArray().First(level => level!["level"]!.GetValue<int>() == 1)!["types"]!.AsArray().Select(type => type!["name"]!.GetValue<string>())];
 
         private static WorkTrackingSystemConnection AConnection(WorkTrackingSystems system, string name)
         {

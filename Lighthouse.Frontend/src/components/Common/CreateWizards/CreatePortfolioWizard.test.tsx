@@ -72,7 +72,7 @@ const createMockWizard = (
 
 // ---------- mock child components ----------
 /** The connection maps the board's types to the level, so Load from board ticks all of them. */
-const aMappingListing = (level: string, types: string[]) => ({
+const aMappingListing = (level: 1 | 2, types: string[]) => ({
 	getMapping: vi.fn((connectionId: number) =>
 		Promise.resolve({
 			connectionId,
@@ -240,7 +240,7 @@ const renderWizard = (options: RenderOptions = {}) => {
 
 	const mockApiServiceContext = createMockApiServiceContext({
 		terminologyService: mockTerminologyService,
-		connectionMappingService: aMappingListing("Portfolio", ["Epic", "Feature"]),
+		connectionMappingService: aMappingListing(2, ["Epic", "Feature"]),
 	});
 
 	render(

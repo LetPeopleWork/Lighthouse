@@ -11,14 +11,14 @@ const theMapping = {
 	version: "Team=abc",
 	levels: [
 		{
-			level: "Team",
+			level: 1,
 			unitCount: 2,
 			types: [{ name: "Story", onBothLevels: true }],
 		},
 	],
 };
 
-const aReader = { level: "Team", id: 7, name: "Squad A" };
+const aReader = { level: 1, id: 7, name: "Squad A" };
 
 describe("ConnectionMappingService", () => {
 	let service: ConnectionMappingService;
@@ -42,11 +42,9 @@ describe("ConnectionMappingService", () => {
 	it("reads who reads a type on a level, asking for the type as a query and the level as a path part", async () => {
 		mockedAxios.get.mockResolvedValueOnce({ data: [aReader] });
 
-		expect(await service.getReaders(4, "Level 3", "User Story")).toEqual([
-			aReader,
-		]);
+		expect(await service.getReaders(4, 2, "User Story")).toEqual([aReader]);
 		expect(mockedAxios.get).toHaveBeenCalledWith(
-			"/connection-mappings/4/levels/Level%203/readers",
+			"/connection-mappings/4/levels/2/readers",
 			{ params: { type: "User Story" } },
 		);
 	});
@@ -54,10 +52,10 @@ describe("ConnectionMappingService", () => {
 	it("adds a type, sending the version the read answered", async () => {
 		mockedAxios.post.mockResolvedValueOnce({ data: undefined });
 
-		await service.addType(4, "Team", "Task", "Team=abc");
+		await service.addType(4, 1, "Task", "Team=abc");
 
 		expect(mockedAxios.post).toHaveBeenCalledWith(
-			"/connection-mappings/4/levels/Team/types",
+			"/connection-mappings/4/levels/1/types",
 			{ type: "Task", version: "Team=abc" },
 		);
 	});
@@ -65,16 +63,14 @@ describe("ConnectionMappingService", () => {
 	it("removes a type, naming the units the admin confirmed", async () => {
 		mockedAxios.post.mockResolvedValueOnce({ data: undefined });
 
-		await service.removeType(4, "Team", "Spike", "Team=abc", [
-			{ level: "Team", id: 7 },
-		]);
+		await service.removeType(4, 1, "Spike", "Team=abc", [{ level: 1, id: 7 }]);
 
 		expect(mockedAxios.post).toHaveBeenCalledWith(
-			"/connection-mappings/4/levels/Team/removals",
+			"/connection-mappings/4/levels/1/removals",
 			{
 				type: "Spike",
 				version: "Team=abc",
-				confirmedUnits: [{ level: "Team", id: 7 }],
+				confirmedUnits: [{ level: 1, id: 7 }],
 			},
 		);
 	});
@@ -82,13 +78,13 @@ describe("ConnectionMappingService", () => {
 	it.each([
 		[
 			"a level without its unit count",
-			{ ...theMapping, levels: [{ level: "Team", types: [] }] },
+			{ ...theMapping, levels: [{ level: 1, types: [] }] },
 		],
 		[
 			"a type without its both-levels flag",
 			{
 				...theMapping,
-				levels: [{ level: "Team", unitCount: 0, types: [{ name: "Story" }] }],
+				levels: [{ level: 1, unitCount: 0, types: [{ name: "Story" }] }],
 			},
 		],
 		["a mapping without its version", { ...theMapping, version: undefined }],
@@ -100,10 +96,10 @@ describe("ConnectionMappingService", () => {
 
 	it("refuses a reader without its name", async () => {
 		mockedAxios.get.mockResolvedValueOnce({
-			data: [{ level: "Team", id: 7 }],
+			data: [{ level: 1, id: 7 }],
 		});
 
-		await expect(service.getReaders(4, "Team", "Story")).rejects.toThrow();
+		await expect(service.getReaders(4, 1, "Story")).rejects.toThrow();
 	});
 
 	it("reads what copying another connection's mapping would change, asking for the source as a query on the target's route", async () => {
@@ -113,10 +109,8 @@ describe("ConnectionMappingService", () => {
 			targetVersion: "t1",
 			sourceVersion: "s1",
 			levels: theMapping.levels,
-			removed: [{ level: "Team", type: "Spike" }],
-			stopReading: [
-				{ level: "Team", id: 7, name: "Squad A", types: ["Spike"] },
-			],
+			removed: [{ level: 1, type: "Spike" }],
+			stopReading: [{ level: 1, id: 7, name: "Squad A", types: ["Spike"] }],
 			leftWithNone: [],
 			alreadyTheSame: false,
 		};
@@ -138,7 +132,7 @@ describe("ConnectionMappingService", () => {
 	it("copies a mapping, sending the source, both versions the preview answered and the confirmed units", async () => {
 		mockedAxios.post.mockResolvedValueOnce({ data: undefined });
 
-		await service.copyMapping(4, 9, "t1", "s1", [{ level: "Team", id: 7 }]);
+		await service.copyMapping(4, 9, "t1", "s1", [{ level: 1, id: 7 }]);
 
 		expect(mockedAxios.post).toHaveBeenCalledWith(
 			"/connection-mappings/4/copies",
@@ -146,7 +140,7 @@ describe("ConnectionMappingService", () => {
 				from: 9,
 				targetVersion: "t1",
 				sourceVersion: "s1",
-				confirmedUnits: [{ level: "Team", id: 7 }],
+				confirmedUnits: [{ level: 1, id: 7 }],
 			},
 		);
 	});

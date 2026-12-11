@@ -37,7 +37,7 @@ const typeAndLeave = async (field: HTMLElement, value: string) => {
 describe("The saved freshness values of the refresh settings", () => {
 	it("compares a later change with the value saved last, not with the one first loaded", async () => {
 		const settingsService = settingsServiceAnswering([
-			{ levelId: "Team", maxAgeMinutes: 240 },
+			{ levelId: 1, maxAgeMinutes: 240 },
 		]);
 		render(shownWith(settingsService));
 
@@ -45,7 +45,7 @@ describe("The saved freshness values of the refresh settings", () => {
 		await typeAndLeave(screen.getByDisplayValue("90"), "240");
 
 		expect(settingsService.updateDataFreshness).toHaveBeenLastCalledWith({
-			levelId: "Team",
+			levelId: 1,
 			maxAgeMinutes: 240,
 		});
 		expect(settingsService.updateDataFreshness).toHaveBeenCalledTimes(2);
@@ -53,16 +53,12 @@ describe("The saved freshness values of the refresh settings", () => {
 
 	it("shows the values of a new settings service in place of the old ones", async () => {
 		const { rerender } = render(
-			shownWith(
-				settingsServiceAnswering([{ levelId: "Team", maxAgeMinutes: 240 }]),
-			),
+			shownWith(settingsServiceAnswering([{ levelId: 1, maxAgeMinutes: 240 }])),
 		);
 		await screen.findByDisplayValue("240");
 
 		rerender(
-			shownWith(
-				settingsServiceAnswering([{ levelId: "Team", maxAgeMinutes: 300 }]),
-			),
+			shownWith(settingsServiceAnswering([{ levelId: 1, maxAgeMinutes: 300 }])),
 		);
 
 		expect(await screen.findByDisplayValue("300")).toBeInTheDocument();

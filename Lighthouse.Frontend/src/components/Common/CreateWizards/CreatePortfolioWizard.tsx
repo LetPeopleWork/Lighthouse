@@ -3,6 +3,7 @@ import { useMappedTypesLoader } from "../../../hooks/useConnectionMapping";
 import { useCreateWizard } from "../../../hooks/useCreateWizard";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { getDefaultPortfolioSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
+import { PORTFOLIO_LEVEL } from "../../../models/Mapping/UnitLevel";
 import {
 	DEFAULT_PERCENTILE_HISTORY_DAYS,
 	type IPortfolioSettings,
@@ -23,7 +24,7 @@ const CreatePortfolioWizard: React.FC<CreatePortfolioWizardProps> = ({
 	savePortfolioSettings,
 	onCancel,
 }) => {
-	const mappedTypesOn = useMappedTypesLoader("Portfolio");
+	const mappedTypesOn = useMappedTypesLoader(PORTFOLIO_LEVEL);
 	const wizard = useCreateWizard<IPortfolioSettings>({
 		entityType: "portfolio",
 		defaultName: "New Portfolio",

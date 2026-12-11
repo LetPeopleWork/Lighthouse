@@ -48,7 +48,7 @@ test("should be able to handle teams and portfolios defined via CSV", async ({
 			request,
 			workTrackingSystem.name,
 		);
-		await addMappedType(request, connectionId, "Team", "Task");
+		await addMappedType(request, connectionId, 1, "Task");
 	});
 
 	await test.step("Create CSV Team with file upload", async () => {

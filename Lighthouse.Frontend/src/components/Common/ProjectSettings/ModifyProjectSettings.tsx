@@ -14,6 +14,7 @@ import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { useModifySettings } from "../../../hooks/useModifySettings";
 import type { IBaseSettings } from "../../../models/Common/BaseSettings";
 import { getDefaultPortfolioSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
+import { PORTFOLIO_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { IPortfolioSettings } from "../../../models/Portfolio/PortfolioSettings";
 import type { ITeam } from "../../../models/Team/Team";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
@@ -102,7 +103,7 @@ const ModifyProjectSettings: React.FC<ModifyProjectSettingsProps> = ({
 		}
 	}, [loadTeams, portfolioService]);
 
-	const mappedTypesOn = useMappedTypesLoader("Portfolio");
+	const mappedTypesOn = useMappedTypesLoader(PORTFOLIO_LEVEL);
 
 	const {
 		loading,

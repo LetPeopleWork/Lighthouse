@@ -43,7 +43,7 @@ const COULD_NOT_SAVE = "Could not save. Try again.";
 const TWO_LEVELS = "Your organization has two levels.";
 
 const levelOne = (names: string[]) => ({
-	level: "Team",
+	level: 1 as const,
 	ordinal: 1,
 	unitSingular: names[0],
 	unitPlural: names[1],
@@ -52,7 +52,7 @@ const levelOne = (names: string[]) => ({
 });
 
 const levelTwo = {
-	level: "Portfolio",
+	level: 2 as const,
 	ordinal: 2,
 	unitSingular: "Portfolio",
 	unitPlural: "Portfolios",
@@ -119,7 +119,7 @@ const AnotherScreen = () => {
 	return <p>{`Another screen says ${getTerm("team")}`}</p>;
 };
 
-type SaveTheNames = Mock<(level: string, names: unknown) => Promise<void>>;
+type SaveTheNames = Mock<(level: 1 | 2, names: unknown) => Promise<void>>;
 
 type Visit = {
 	permissions?: UserAuthorizationSummary;
@@ -131,11 +131,11 @@ const openStructureAndTerms = ({
 	permissions = aSystemAdmin,
 	premium = true,
 	renameLevel = vi
-		.fn<(level: string, names: unknown) => Promise<void>>()
+		.fn<(level: 1 | 2, names: unknown) => Promise<void>>()
 		.mockResolvedValue(undefined),
 }: Visit = {}) => {
 	let levelOneWords = SEEDED;
-	const theRenameIsSaved = vi.fn(async (level: string, names: unknown) => {
+	const theRenameIsSaved = vi.fn(async (level: 1 | 2, names: unknown) => {
 		await renameLevel(level, names);
 		levelOneWords = SQUAD;
 	});
@@ -276,7 +276,7 @@ describe("Renaming a level on Structure & terms", () => {
 			).toBeNull(),
 		);
 		expect(renameLevel).toHaveBeenCalledTimes(1);
-		expect(renameLevel).toHaveBeenCalledWith("Team", {
+		expect(renameLevel).toHaveBeenCalledWith(1, {
 			unitSingular: "Squad",
 			unitPlural: "Squads",
 			itemSingular: "Task",
@@ -296,7 +296,7 @@ describe("Renaming a level on Structure & terms", () => {
 	it("keeps the dialog and what was typed when the save fails, and disables Save while it saves", async () => {
 		let failTheSave: (reason: Error) => void = () => {};
 		const renameLevel: SaveTheNames = vi.fn(
-			(_level: string, _names: unknown) =>
+			(_level: 1 | 2, _names: unknown) =>
 				new Promise<void>((_, reject) => {
 					failTheSave = reject;
 				}),

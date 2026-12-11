@@ -5,7 +5,7 @@ import { COULD_NOT_SAVE } from "./couldNotSave";
 import RemoveLevelDialog from "./RemoveLevelDialog";
 
 const initiatives: ILevel = {
-	level: "Portfolio",
+	level: 2,
 	ordinal: 2,
 	unitSingular: "Initiative",
 	unitPlural: "Initiatives",

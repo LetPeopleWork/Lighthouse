@@ -3,6 +3,7 @@ import { useMappedTypesLoader } from "../../../hooks/useConnectionMapping";
 import { useCreateWizard } from "../../../hooks/useCreateWizard";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { getDefaultTeamSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
+import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import {
 	DEFAULT_FEATURE_WIP,
 	DEFAULT_THROUGHPUT_HISTORY_DAYS,
@@ -24,7 +25,7 @@ const CreateTeamWizard: React.FC<CreateTeamWizardProps> = ({
 	saveTeamSettings,
 	onCancel,
 }) => {
-	const mappedTypesOn = useMappedTypesLoader("Team");
+	const mappedTypesOn = useMappedTypesLoader(TEAM_LEVEL);
 	const wizard = useCreateWizard<ITeamSettings>({
 		entityType: "team",
 		defaultName: "New Team",

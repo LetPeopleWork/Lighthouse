@@ -4,7 +4,7 @@ import type { ILevel } from "../../../models/Levels/Level";
 import RemoveLevelButton from "./RemoveLevelButton";
 
 const initiatives: ILevel = {
-	level: "Portfolio",
+	level: 2,
 	ordinal: 2,
 	unitSingular: "Initiative",
 	unitPlural: "Initiatives",

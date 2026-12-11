@@ -24,8 +24,8 @@ vi.mock("../../../services/TerminologyContext", () => ({
 }));
 
 const freshnessOfEachLevel: ILevelDataFreshness[] = [
-	{ levelId: "Team", maxAgeMinutes: 240 },
-	{ levelId: "Portfolio", maxAgeMinutes: 150 },
+	{ levelId: 1, maxAgeMinutes: 240 },
+	{ levelId: 2, maxAgeMinutes: 150 },
 ];
 
 const givenTheSettingsServiceAnswers = (
@@ -135,11 +135,11 @@ describe("The refresh settings of the organisation", () => {
 		await pastTheSaveWindow();
 
 		expect(settingsService.updateDataFreshness).toHaveBeenCalledWith({
-			levelId: "Team",
+			levelId: 1,
 			maxAgeMinutes: 90,
 		});
 		expect(settingsService.updateDataFreshness).not.toHaveBeenCalledWith(
-			expect.objectContaining({ levelId: "Portfolio" }),
+			expect.objectContaining({ levelId: 2 }),
 		);
 	});
 
@@ -184,7 +184,7 @@ describe("The refresh settings of the organisation", () => {
 		expect(screen.getAllByText("At least 1 minute")).toHaveLength(1);
 		expect(settingsService.updateDataFreshness).toHaveBeenCalledTimes(1);
 		expect(settingsService.updateDataFreshness).toHaveBeenCalledWith({
-			levelId: "Portfolio",
+			levelId: 2,
 			maxAgeMinutes: 120,
 		});
 	});
@@ -200,7 +200,7 @@ describe("The refresh settings of the organisation", () => {
 		await pastTheSaveWindow();
 
 		expect(settingsService.updateDataFreshness).toHaveBeenCalledWith({
-			levelId: "Team",
+			levelId: 1,
 			maxAgeMinutes: 90,
 		});
 		expect(screen.getByDisplayValue("240")).toBeInTheDocument();

@@ -3,7 +3,7 @@ import type { ILevel } from "../../../models/Levels/Level";
 import { levelsSentence } from "./levelsSentence";
 
 const squads: ILevel = {
-	level: "Team",
+	level: 1,
 	ordinal: 1,
 	unitSingular: "Squad",
 	unitPlural: "Squads",
@@ -12,7 +12,7 @@ const squads: ILevel = {
 };
 
 const initiatives: ILevel = {
-	level: "Portfolio",
+	level: 2,
 	ordinal: 2,
 	unitSingular: "Initiative",
 	unitPlural: "Initiatives",
@@ -21,7 +21,7 @@ const initiatives: ILevel = {
 };
 
 const portfolios: ILevel = {
-	level: "Portfolio",
+	level: 2,
 	ordinal: 2,
 	unitSingular: "Portfolio",
 	unitPlural: "Portfolios",

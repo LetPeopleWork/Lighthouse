@@ -4,14 +4,19 @@ import type React from "react";
 import { useContext, useEffect, useState } from "react";
 import LoadingAnimation from "../../../components/Common/LoadingAnimation/LoadingAnimation";
 import type { ILevelDataFreshness } from "../../../models/AppSettings/DataFreshness";
+import {
+	PORTFOLIO_LEVEL,
+	TEAM_LEVEL,
+	type UnitLevel,
+} from "../../../models/Mapping/UnitLevel";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { useTerminology } from "../../../services/TerminologyContext";
 import LevelFreshnessRow from "./LevelFreshnessRow";
 
-const PLURAL_TERM_OF_LEVEL: Record<string, string> = {
-	Team: TERMINOLOGY_KEYS.TEAMS,
-	Portfolio: TERMINOLOGY_KEYS.PORTFOLIOS,
+const PLURAL_TERM_OF_LEVEL: Record<UnitLevel, string> = {
+	[TEAM_LEVEL]: TERMINOLOGY_KEYS.TEAMS,
+	[PORTFOLIO_LEVEL]: TERMINOLOGY_KEYS.PORTFOLIOS,
 };
 
 const RefreshSettingUpdater: React.FC = () => {
@@ -41,7 +46,7 @@ const RefreshSettingUpdater: React.FC = () => {
 		});
 	}, [settingsService]);
 
-	const save = async (levelId: string, maxAgeMinutes: number) => {
+	const save = async (levelId: UnitLevel, maxAgeMinutes: number) => {
 		try {
 			await settingsService.updateDataFreshness({ levelId, maxAgeMinutes });
 			setLevels((current) =>
@@ -55,10 +60,7 @@ const RefreshSettingUpdater: React.FC = () => {
 		}
 	};
 
-	const nameOf = (levelId: string) => {
-		const term = PLURAL_TERM_OF_LEVEL[levelId];
-		return term ? getTerm(term) : levelId;
-	};
+	const nameOf = (levelId: UnitLevel) => getTerm(PLURAL_TERM_OF_LEVEL[levelId]);
 
 	return (
 		<LoadingAnimation isLoading={isLoading} hasError={hasError}>

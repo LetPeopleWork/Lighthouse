@@ -36,7 +36,7 @@ const COULD_NOT_SAVE = "Could not save. Try again.";
 const TWO_LEVELS = "Your organization has two levels.";
 
 const roadmapCrewNeedsATypeLine = {
-	unitKind: "Team",
+	level: 1,
 	unitId: ROADMAP_CREW,
 	unitName: "Roadmap Crew",
 	connectionName: JIRA,
@@ -62,7 +62,7 @@ const onlyTheNeedsATypeLine = {
 
 const theSeededLevels = [
 	{
-		level: "Team",
+		level: 1,
 		ordinal: 1,
 		unitSingular: "Team",
 		unitPlural: "Teams",
@@ -70,7 +70,7 @@ const theSeededLevels = [
 		itemPlural: "Work Items",
 	},
 	{
-		level: "Portfolio",
+		level: 2,
 		ordinal: 2,
 		unitSingular: "Portfolio",
 		unitPlural: "Portfolios",

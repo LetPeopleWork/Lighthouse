@@ -13,6 +13,7 @@ import type {
 	IUnitKey,
 	IUnitReading,
 } from "../../../models/Mapping/ConnectionMapping";
+import type { UnitLevel } from "../../../models/Mapping/UnitLevel";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { fireAndForget } from "../../../utils/fireAndForget";
 import { tickItAgainLine } from "./connectionMappingWords";
@@ -20,7 +21,7 @@ import { COULD_NOT_SAVE } from "./couldNotSave";
 
 interface RemoveItemTypeDialogProps {
 	readonly connectionId: number;
-	readonly level: string;
+	readonly level: UnitLevel;
 	readonly type: string;
 	readonly unitSingular: string;
 	readonly unitPlural: string;

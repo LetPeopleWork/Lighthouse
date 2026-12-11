@@ -26,17 +26,17 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task The_level_where_the_work_is_done_cannot_be_removed_and_nothing_is_tried()
         {
-            var response = await Holding(Squads, Initiatives).RemoveLevel("Team", CancellationToken.None);
+            var response = await Holding(Squads, Initiatives).RemoveLevel(1, CancellationToken.None);
 
             using var _ = Assert.EnterMultipleScope();
-            ThenTheProblemIs(response.TheProblem(), "Level Team cannot be removed.", "The level where the work is done cannot be removed.");
+            ThenTheProblemIs(response.TheProblem(), "Level 1 cannot be removed.", "The level where the work is done cannot be removed.");
             levelAdministration.Verify(administration => administration.RemoveLevelAbove(), Times.Never);
         }
 
         [Test]
         public async Task A_level_the_instance_does_not_hold_is_not_removed_and_nothing_is_tried()
         {
-            var response = await Holding(Squads, Initiatives).RemoveLevel("Program", CancellationToken.None);
+            var response = await Holding(Squads, Initiatives).RemoveLevel(99, CancellationToken.None);
 
             using var _ = Assert.EnterMultipleScope();
             ThenTheProblemIs(response.TheProblem(), "The level was not removed.", "There is no level above Squads to remove.");
@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task Removing_a_level_before_the_levels_are_built_says_they_are_not_built_yet()
         {
-            var response = await NotBuiltYet().RemoveLevel("Portfolio", CancellationToken.None);
+            var response = await NotBuiltYet().RemoveLevel(2, CancellationToken.None);
 
             ThenTheProblemIs(response.TheProblem(), "The levels are not built yet.",
                 "The levels are built by a start-up step that has not run yet. Restart Lighthouse and let it start up completely; the levels are there once it has.");
@@ -57,9 +57,9 @@ namespace Lighthouse.Backend.Tests.API
         {
             levelAdministration.Setup(administration => administration.RemoveLevelAbove()).ReturnsAsync(new LevelWriteOutcome.StillHoldsUnits(2, "Initiatives"));
 
-            var response = await Holding(Squads, Initiatives).RemoveLevel("Portfolio", CancellationToken.None);
+            var response = await Holding(Squads, Initiatives).RemoveLevel(2, CancellationToken.None);
 
-            ThenTheProblemIs(response.TheProblem(), "Level Portfolio still holds units.", "Delete the 2 Initiatives first to remove this level.");
+            ThenTheProblemIs(response.TheProblem(), "Level 2 still holds units.", "Delete the 2 Initiatives first to remove this level.");
         }
 
         [Test]
@@ -67,7 +67,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             levelAdministration.Setup(administration => administration.RemoveLevelAbove()).ReturnsAsync(new LevelWriteOutcome.ChangedMeanwhile());
 
-            var response = await Holding(Squads, Initiatives).RemoveLevel("Portfolio", CancellationToken.None);
+            var response = await Holding(Squads, Initiatives).RemoveLevel(2, CancellationToken.None);
 
             ThenTheProblemIs(response.TheProblem(), "The levels were not changed.", "Someone changed the levels meanwhile. Load them again and retry.");
         }

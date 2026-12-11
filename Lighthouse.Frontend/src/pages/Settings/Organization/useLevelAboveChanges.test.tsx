@@ -105,7 +105,7 @@ describe("useLevelAboveChanges", () => {
 
 		act(() => {
 			result.current.removal?.onRemove({
-				level: "Portfolio",
+				level: 2,
 				ordinal: 2,
 				unitSingular: "Portfolio",
 				unitPlural: "Portfolios",

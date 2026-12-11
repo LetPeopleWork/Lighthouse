@@ -21,6 +21,7 @@ import {
 	notMappedSentence,
 	partitionBoardTypes,
 } from "../../../models/Mapping/mappedTypes";
+import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { useTerminology } from "../../../services/TerminologyContext";
@@ -57,7 +58,7 @@ const GeneralSettingsComponent = <T extends IBaseSettings>({
 	const { getTerm } = useTerminology();
 	const { isSystemAdmin } = useRbac();
 	const mappedTypesOn = useMappedTypesLoader(
-		settingsContext === "portfolio" ? "Portfolio" : "Team",
+		settingsContext === "portfolio" ? PORTFOLIO_LEVEL : TEAM_LEVEL,
 	);
 	const [notMappedTypes, setNotMappedTypes] = useState<string[]>([]);
 	const workTrackingSystemTerm = getTerm(TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEM);

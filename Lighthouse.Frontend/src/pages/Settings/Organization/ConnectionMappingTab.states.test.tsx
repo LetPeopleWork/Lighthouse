@@ -28,7 +28,7 @@ const theMapping: IConnectionMapping = {
 	version: "v-1",
 	levels: [
 		{
-			level: "Team",
+			level: 1,
 			unitCount: 2,
 			types: [{ name: "Story", onBothLevels: false }],
 		},
@@ -91,7 +91,7 @@ describe("ConnectionMappingTab, when what it reads is late or missing", () => {
 		},
 	);
 
-	it("names a level by its stored key until the levels are read, and reads the mapping again after a refused add", async () => {
+	it("names a level by the Team and Portfolio terms until the levels are read, and reads the mapping again after a refused add", async () => {
 		const { connectionMappingService } = openTheTab({
 			connections: () => Promise.resolve([aJiraConnection()]),
 			mappings: {
@@ -119,7 +119,7 @@ describe("ConnectionMappingTab, when what it reads is late or missing", () => {
 		).toBeInTheDocument();
 		expect(connectionMappingService.addType).toHaveBeenCalledWith(
 			1,
-			"Team",
+			1,
 			"Task",
 			"v-1",
 		);

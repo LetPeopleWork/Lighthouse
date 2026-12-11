@@ -62,12 +62,12 @@ namespace Lighthouse.Backend.Tests.API
         {
             var subject = RenamingWith(new LevelNames("", "", "", ""), new LevelWriteOutcome.NameMissing(["UnitSingular", "UnitPlural", "ItemSingular", "ItemPlural"]));
 
-            var response = await subject.RenameLevel("Team", new LevelRenameRequest(null, null, null, null));
+            var response = await subject.RenameLevel(1, new LevelRenameRequest(null, null, null, null));
 
             var problem = response.TheProblem();
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(problem?.Title, Is.EqualTo("Level Team needs all four names; UnitSingular, UnitPlural, ItemSingular, ItemPlural are empty."));
+                Assert.That(problem?.Title, Is.EqualTo("Level 1 needs all four names; UnitSingular, UnitPlural, ItemSingular, ItemPlural are empty."));
                 Assert.That(problem?.Detail, Is.EqualTo("Give UnitSingular, UnitPlural, ItemSingular, ItemPlural a name that is not blank and save the rename again."));
             }
         }
@@ -77,9 +77,9 @@ namespace Lighthouse.Backend.Tests.API
         {
             var subject = RenamingWith(new LevelNames("Squad", "", "Ticket", "Tickets"), new LevelWriteOutcome.NameMissing(["UnitPlural"]));
 
-            var response = await subject.RenameLevel("Team", new LevelRenameRequest("Squad", "", "Ticket", "Tickets"));
+            var response = await subject.RenameLevel(1, new LevelRenameRequest("Squad", "", "Ticket", "Tickets"));
 
-            Assert.That(response.TheProblem()?.Title, Is.EqualTo("Level Team needs all four names; UnitPlural is empty."));
+            Assert.That(response.TheProblem()?.Title, Is.EqualTo("Level 1 needs all four names; UnitPlural is empty."));
         }
 
         [Test]
@@ -87,13 +87,13 @@ namespace Lighthouse.Backend.Tests.API
         {
             var subject = RenamingWith(new LevelNames("Squad", "Squads", "Ticket", "Tickets"), new LevelWriteOutcome.NotFound());
 
-            var response = await subject.RenameLevel("Team", new LevelRenameRequest("Squad", "Squads", "Ticket", "Tickets"));
+            var response = await subject.RenameLevel(1, new LevelRenameRequest("Squad", "Squads", "Ticket", "Tickets"));
 
             var problem = response.TheProblem();
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(problem?.Title, Is.EqualTo("There is no level Team to rename."));
-                Assert.That(problem?.Detail, Is.EqualTo("Read the levels with GET api/latest/levels and rename one of the levels it answers, by the key in its level field."));
+                Assert.That(problem?.Title, Is.EqualTo("There is no level 1 to rename."));
+                Assert.That(problem?.Detail, Is.EqualTo("Read the levels with GET api/latest/levels and rename one of the levels it answers, by the number in its level field."));
             }
         }
 
@@ -102,12 +102,12 @@ namespace Lighthouse.Backend.Tests.API
         {
             var subject = RenamingWith(new LevelNames("Squad", "Squads", "Ticket", "Tickets"), new LevelWriteOutcome.ChangedMeanwhile());
 
-            var response = await subject.RenameLevel("Team", new LevelRenameRequest("Squad", "Squads", "Ticket", "Tickets"));
+            var response = await subject.RenameLevel(1, new LevelRenameRequest("Squad", "Squads", "Ticket", "Tickets"));
 
             var problem = response.TheProblem();
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(problem?.Title, Is.EqualTo("Level Team was not renamed, because the levels changed after they were read."));
+                Assert.That(problem?.Title, Is.EqualTo("Level 1 was not renamed, because the levels changed after they were read."));
                 Assert.That(problem?.Detail, Is.EqualTo(
                     "Someone else changed the levels at the same time. Read the levels again under Organization, Structure & terms, and rename the level from what is shown there."));
             }

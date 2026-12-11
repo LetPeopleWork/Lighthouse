@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import RenameLevelDialog from "./RenameLevelDialog";
 
 const levelOne = {
-	level: "Team",
+	level: 1 as const,
 	ordinal: 1,
 	unitSingular: "Team",
 	unitPlural: "Teams",

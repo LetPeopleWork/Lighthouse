@@ -210,8 +210,8 @@ testWithDemo(
 			connection.id,
 			SECOND_DEMO_CONNECTION,
 		);
-		await addMappedType(request, second.id, "Team", "Task");
-		await removeMappedType(request, second.id, "Team", "Bug");
+		await addMappedType(request, second.id, 1, "Task");
+		await removeMappedType(request, second.id, 1, "Bug");
 
 		const settingsPage = await overviewPage.lightHousePage.goToSettings();
 		const mapping = await settingsPage.goToConnectionMapping();
@@ -248,8 +248,8 @@ testWithDemo(
 			connection.id,
 			SECOND_DEMO_CONNECTION,
 		);
-		await addMappedType(request, second.id, "Team", "Task");
-		await removeMappedType(request, second.id, "Team", "Bug");
+		await addMappedType(request, second.id, 1, "Task");
+		await removeMappedType(request, second.id, 1, "Bug");
 
 		const settingsPage = await overviewPage.lightHousePage.goToSettings();
 		const mapping = await settingsPage.goToConnectionMapping();

@@ -6,7 +6,7 @@ using Moq;
 
 namespace Lighthouse.Backend.Tests.API
 {
-    /// <summary>The settings read lists every level's freshness value under the level's key.</summary>
+    /// <summary>The settings read lists every level's freshness value under the level's number.</summary>
     [TestFixture]
     public class AppSettingsControllerDataFreshnessTest
     {
@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.API
             var response = await subject.GetDataFreshness(CancellationToken.None);
 
             var values = (IEnumerable<DataFreshnessDto>)((OkObjectResult)response.Result!).Value!;
-            Assert.That(values.Select(value => (value.LevelId, value.MaxAgeMinutes)), Is.EquivalentTo(new[] { ("Team", 240), ("Portfolio", 600) }));
+            Assert.That(values.Select(value => (value.LevelId, value.MaxAgeMinutes)), Is.EquivalentTo(new[] { (1, 240), (2, 600) }));
         }
     }
 }

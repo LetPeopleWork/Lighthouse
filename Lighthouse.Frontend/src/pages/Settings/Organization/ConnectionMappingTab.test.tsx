@@ -66,7 +66,7 @@ const theJiraMapping: IConnectionMapping = {
 	version: "v-7",
 	levels: [
 		{
-			level: "Team",
+			level: 1,
 			unitCount: 3,
 			types: [
 				{ name: "Story", onBothLevels: true },
@@ -75,7 +75,7 @@ const theJiraMapping: IConnectionMapping = {
 			],
 		},
 		{
-			level: "Portfolio",
+			level: 2,
 			unitCount: 0,
 			types: [
 				{ name: "Epic", onBothLevels: false },
@@ -90,8 +90,8 @@ const theLinearMapping: IConnectionMapping = {
 	usesItemTypes: false,
 	version: "v-1",
 	levels: [
-		{ level: "Team", unitCount: 0, types: [] },
-		{ level: "Portfolio", unitCount: 0, types: [] },
+		{ level: 1, unitCount: 0, types: [] },
+		{ level: 2, unitCount: 0, types: [] },
 	],
 };
 
@@ -108,7 +108,7 @@ const BOTH_LEVELS_LINE =
 /** The organization calls its Teams Squads and its Portfolios Initiatives, in its levels and its terminology alike. */
 const squadsAndInitiatives = () => [
 	{
-		level: "Team",
+		level: 1,
 		ordinal: 1,
 		unitSingular: "Squad",
 		unitPlural: "Squads",
@@ -117,7 +117,7 @@ const squadsAndInitiatives = () => [
 		unitCount: 3,
 	},
 	{
-		level: "Portfolio",
+		level: 2,
 		ordinal: 2,
 		unitSingular: "Initiative",
 		unitPlural: "Initiatives",
@@ -285,14 +285,14 @@ describe("Organization, Connection mapping", () => {
 		fireEvent.click(within(dialog).getByRole("button", { name: "Add" }));
 
 		await waitFor(() =>
-			expect(addType).toHaveBeenCalledWith(JIRA, "Team", "Task", "v-7"),
+			expect(addType).toHaveBeenCalledWith(JIRA, 1, "Task", "v-7"),
 		);
 	});
 
 	it("names the Teams that stop reading a removed type and removes it for exactly those Teams once confirmed", async () => {
 		const getReaders = vi.fn().mockResolvedValue([
-			{ level: "Team", id: TEAM_A, name: "Team A" },
-			{ level: "Team", id: TEAM_B, name: "Team B" },
+			{ level: 1, id: TEAM_A, name: "Team A" },
+			{ level: 1, id: TEAM_B, name: "Team B" },
 		]);
 		const removeType = vi.fn().mockResolvedValue(undefined);
 		openConnectionMapping({
@@ -331,12 +331,12 @@ describe("Organization, Connection mapping", () => {
 		fireEvent.click(within(dialog).getByRole("button", { name: "Remove" }));
 
 		await waitFor(() =>
-			expect(removeType).toHaveBeenCalledWith(JIRA, "Team", "Spike", "v-7", [
-				{ level: "Team", id: TEAM_A },
-				{ level: "Team", id: TEAM_B },
+			expect(removeType).toHaveBeenCalledWith(JIRA, 1, "Spike", "v-7", [
+				{ level: 1, id: TEAM_A },
+				{ level: 1, id: TEAM_B },
 			]),
 		);
-		expect(getReaders).toHaveBeenCalledWith(JIRA, "Team", "Spike");
+		expect(getReaders).toHaveBeenCalledWith(JIRA, 1, "Spike");
 	});
 
 	it("says a Linear connection has nothing to map, with no chips and no + Add type", async () => {
