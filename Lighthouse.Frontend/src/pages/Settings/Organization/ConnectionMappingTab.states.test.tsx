@@ -91,7 +91,21 @@ describe("ConnectionMappingTab, when what it reads is late or missing", () => {
 		},
 	);
 
-	it("names a level by the Team and Portfolio terms until the levels are read, and reads the mapping again after a refused add", async () => {
+	it("names the level above by the Portfolio term until the levels are read", async () => {
+		openTheTab({
+			connections: () => Promise.resolve([aJiraConnection()]),
+			mappings: {
+				getMapping: vi.fn().mockResolvedValue({
+					...theMapping,
+					levels: [{ level: 2, unitCount: 0, types: [] }],
+				}),
+			},
+		});
+
+		expect(await screen.findByText("Portfolio level")).toBeInTheDocument();
+	});
+
+	it("names a level by the Team term until the levels are read, and reads the mapping again after a refused add", async () => {
 		const { connectionMappingService } = openTheTab({
 			connections: () => Promise.resolve([aJiraConnection()]),
 			mappings: {

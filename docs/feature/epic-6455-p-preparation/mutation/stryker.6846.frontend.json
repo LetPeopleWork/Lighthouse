@@ -1,0 +1,52 @@
+{
+	"$schema": "../../../../Lighthouse.Frontend/node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6846.mutation.ts",
+		"related": false
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"incremental": true,
+	"incrementalFile": "reports/mutation/stryker-incremental-6846.json",
+	"concurrency": 3,
+	"timeoutMS": 60000,
+	"inPlace": true,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports"
+	],
+	"mutate": [
+		"src/models/Mapping/UnitLevel.ts",
+		"src/pages/Settings/Organization/useLevelWords.ts",
+		"src/services/Api/LevelService.ts",
+		"src/services/Api/ConnectionMappingService.ts",
+		"src/pages/Settings/Organization/UpgradeNotesBox.tsx:35-42",
+		"src/pages/Settings/Organization/UpgradeNotesBox.tsx:161-161",
+		"src/pages/Settings/Organization/CopyMappingDialog.tsx:45-49",
+		"src/pages/Settings/Refresh/RefreshSettingUpdater.tsx:17-20",
+		"src/pages/Settings/Refresh/RefreshSettingUpdater.tsx:63-63",
+		"src/components/Common/BaseSettings/GeneralSettingsComponent.tsx:61-61",
+		"src/components/Common/WorkItemTypes/WorkItemTypesComponent.tsx:196-196"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6846-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6846",
+	"disableTypeChecks": false
+}

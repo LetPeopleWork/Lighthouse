@@ -1,0 +1,38 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/OrganisationSetup/Domain/Structure/LevelId.cs",
+      "**/API/LevelsController.cs",
+      "**/API/ConnectionMappingsController.cs",
+      "**/API/Helpers/MappingRefusals.cs",
+      "**/API/DTO/ConnectionMappingDto.cs",
+      "**/API/DTO/LevelDto.cs",
+      "**/API/DTO/MappedLevelDto.cs",
+      "**/API/DTO/NeedsItemTypesNoteDto.cs",
+      "**/API/DTO/UpgradeNotesDto.cs",
+      "**/API/DTO/MappingCopyPreviewDto.cs",
+      "**/API/DTO/UnitKeyDto.cs",
+      "**/API/DTO/UnitReadingDto.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "FullyQualifiedName~LevelIdTest|FullyQualifiedName~Tests.API.LevelsController|FullyQualifiedName~Tests.API.ConnectionMappingsController|FullyQualifiedName~LevelsWireContractTest|FullyQualifiedName~LevelRemovedWireContractTest|FullyQualifiedName~ConnectionMappingWireContractTest|FullyQualifiedName~ConnectionMappingCopyWireContractTest|FullyQualifiedName~UpgradeNotesWireContractTest",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

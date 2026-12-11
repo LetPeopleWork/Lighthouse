@@ -671,36 +671,52 @@ describe("an Initiative's settings offer the types its connection maps to the In
 });
 
 describe("Load from board ticks only the types the connection maps", () => {
-	it("in a Squad's settings, leaves only the mapped board type ticked and names the one that is not mapped", async () => {
-		const onSettingsChange = vi.fn();
-		renderInTheApp(
-			{ board: aBoardAnswering(["Story", "Sub-task"]) },
-			<GeneralSettingsComponent
-				settings={aSavedSquad()}
-				onSettingsChange={onSettingsChange}
-				workTrackingSystems={[
-					northwindJira(),
-					aJiraConnection(SECOND_JIRA, "Second Jira"),
-				]}
-				selectedWorkTrackingSystem={northwindJira()}
-				showWorkTrackingSystemSelection={true}
-				settingsContext="team"
-			/>,
-		);
-		const user = userEvent.setup();
+	it.each([
+		{
+			whose: "a Squad's",
+			settingsContext: "team" as const,
+			settings: aSavedSquad(),
+			mapped: "Story",
+		},
+		{
+			whose: "an Initiative's",
+			settingsContext: "portfolio" as const,
+			settings: aSavedInitiative(),
+			mapped: "Epic",
+		},
+	])(
+		"in $whose settings, leaves only the mapped board type ticked and names the one that is not mapped",
+		async ({ settingsContext, settings, mapped }) => {
+			const onSettingsChange = vi.fn();
+			renderInTheApp(
+				{ board: aBoardAnswering([mapped, "Sub-task"]) },
+				<GeneralSettingsComponent
+					settings={settings}
+					onSettingsChange={onSettingsChange}
+					workTrackingSystems={[
+						northwindJira(),
+						aJiraConnection(SECOND_JIRA, "Second Jira"),
+					]}
+					selectedWorkTrackingSystem={northwindJira()}
+					showWorkTrackingSystemSelection={true}
+					settingsContext={settingsContext}
+				/>,
+			);
+			const user = userEvent.setup();
 
-		await loadsTheBoard(user);
+			await loadsTheBoard(user);
 
-		expect(await screen.findByText(SUB_TASK_NOT_MAPPED)).toBeVisible();
-		const typesSet = onSettingsChange.mock.calls
-			.filter(([key]) => key === "workItemTypes")
-			.map(([, types]) => types as string[]);
-		expect(
-			typesSet.at(-1),
-			"WHAT: the ticks after Load from board are not Story alone. WHY: Load from board replaces the ticks with the board types the level lists, so Bug (not on the board) is unticked and Sub-task (not mapped) is never ticked. HOW: tick exactly the mapped board types.",
-		).toEqual(["Story"]);
-		expect(typesSet.flat()).not.toContain("Sub-task");
-	});
+			expect(await screen.findByText(SUB_TASK_NOT_MAPPED)).toBeVisible();
+			const typesSet = onSettingsChange.mock.calls
+				.filter(([key]) => key === "workItemTypes")
+				.map(([, types]) => types as string[]);
+			expect(
+				typesSet.at(-1),
+				"WHAT: the ticks after Load from board are not the mapped board type alone. WHY: Load from board replaces the ticks with the board types the level lists, so a type that is not on the board is unticked and Sub-task (not mapped) is never ticked. HOW: tick exactly the mapped board types.",
+			).toEqual([mapped]);
+			expect(typesSet.flat()).not.toContain("Sub-task");
+		},
+	);
 
 	it("in the create wizard, unticks a type the board does not list, ticks the mapped board type and names the one that is not mapped", async () => {
 		const user = creatingASquad(
