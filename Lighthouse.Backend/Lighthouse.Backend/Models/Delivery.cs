@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models.WorkItemRules;
 using System.ComponentModel.DataAnnotations.Schema;
 using Lighthouse.Backend.Models.DeliverySources;
 using Lighthouse.Backend.Models.Forecast;
@@ -139,14 +140,15 @@ namespace Lighthouse.Backend.Models
             MarkAsChanged();
         }
 
-        public void SelectFeaturesByRule(string ruleDefinitionJson, int ruleSchemaVersion)
+        public void SelectFeaturesByRule(DeliveryRuleSet rules)
         {
             RefuseWhenArchived();
             RefuseWhenSourceBound();
 
             selectionMode = DeliverySelectionMode.RuleBased;
-            this.ruleDefinitionJson = ruleDefinitionJson;
-            this.ruleSchemaVersion = ruleSchemaVersion;
+            var ruleSet = rules.ToWorkItemRuleSet();
+            ruleDefinitionJson = WorkItemRuleSetJson.Serialize(ruleSet);
+            ruleSchemaVersion = ruleSet.Version;
             MarkAsChanged();
         }
 

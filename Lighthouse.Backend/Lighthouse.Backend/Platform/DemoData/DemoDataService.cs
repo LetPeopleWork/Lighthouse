@@ -184,7 +184,7 @@ namespace Lighthouse.Backend.Platform.DemoData
             }
 
             var delivery = new Delivery(DemoDeliveryName, clock.TodayAsUtcMidnight.AddDays(DemoBurnupDays), portfolio.Id);
-            delivery.SelectFeaturesByRule(BuildAllFeaturesRuleDefinition(), WorkItemRuleSet.SchemaVersion);
+            delivery.SelectFeaturesByRule(BuildAllFeaturesRuleSet());
 
             deliveryRepository.Add(delivery);
             await deliveryRepository.Save();
@@ -203,24 +203,24 @@ namespace Lighthouse.Backend.Platform.DemoData
             }
 
             var delivery = new Delivery(MultiTeamDeliveryName, clock.TodayAsUtcMidnight.AddDays(MultiTeamDeliveryDays), portfolio.Id);
-            delivery.SelectFeaturesByRule(BuildMultiTeamDeliveryRuleDefinition(), WorkItemRuleSet.SchemaVersion);
+            delivery.SelectFeaturesByRule(BuildMultiTeamDeliveryRuleSet());
 
             deliveryRepository.Add(delivery);
             await deliveryRepository.Save();
         }
 
-        private static string BuildAllFeaturesRuleDefinition()
+        private static DeliveryRuleSet BuildAllFeaturesRuleSet()
         {
-            return SerializeRuleSet([EveryNamedFeature()]);
+            return DeliveryRuleSet.Of(WorkItemRuleSet.ModeAnd, [EveryNamedFeature()]);
         }
 
         // The Deep Water Mineral Survey stays out of this delivery on purpose: another Epic here waits on
         // it, and the forecast honours that wait, so the timeline has to show a dependency whose blocker
         // has no bar to draw a line to. The other exclusion has no dependencies at all, so leaving it out
         // costs nothing and keeps this reading as a selection rather than one Epic surgically removed.
-        private static string BuildMultiTeamDeliveryRuleDefinition()
+        private static DeliveryRuleSet BuildMultiTeamDeliveryRuleSet()
         {
-            return SerializeRuleSet(
+            return DeliveryRuleSet.Of(WorkItemRuleSet.ModeAnd,
             [
                 EveryNamedFeature(),
                 Excluding(MineralSurveyReferenceId),
@@ -246,16 +246,6 @@ namespace Lighthouse.Backend.Platform.DemoData
                 Operator = RuleOperators.NotEquals,
                 Value = referenceId,
             };
-        }
-
-        private static string SerializeRuleSet(List<WorkItemRuleCondition> conditions)
-        {
-            return WorkItemRuleSetJson.Serialize(new WorkItemRuleSet
-            {
-                Version = WorkItemRuleSet.SchemaVersion,
-                Mode = WorkItemRuleSet.ModeAnd,
-                Conditions = conditions,
-            });
         }
 
         private void SeedBurnupSnapshots(int deliveryId)

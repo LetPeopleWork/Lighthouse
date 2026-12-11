@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Tests.Models
@@ -19,7 +20,8 @@ namespace Lighthouse.Backend.Tests.Models
         private const int TheDeliveryOnScreen = 4711;
         private const string RenamedByHand = "Renamed By Hand";
         private const string FeatureAddedByHand = "Added By Hand";
-        private const string ARuleChosenByHand = "{\"conditions\":[]}";
+        private static readonly DeliveryRuleSet ARuleChosenByHand =
+            DeliveryRuleSet.Of(null, [new WorkItemRuleCondition { FieldKey = "state", Operator = "equals", Value = "Done" }]);
 
         private static readonly DateTime ReleaseDate = TestToday.AFutureDate;
 
@@ -356,7 +358,7 @@ namespace Lighthouse.Backend.Tests.Models
 
             yield return (
                 "SelectFeaturesByRule",
-                delivery => delivery.SelectFeaturesByRule(ARuleChosenByHand, 1),
+                delivery => delivery.SelectFeaturesByRule(ARuleChosenByHand),
                 delivery => Assert.That(delivery.SelectionMode, Is.EqualTo(DeliverySelectionMode.RuleBased)));
 
             yield return (
@@ -393,7 +395,7 @@ namespace Lighthouse.Backend.Tests.Models
         private static Delivery ADeliveryChosenByRule()
         {
             var delivery = ADeliveryChosenByHand();
-            delivery.SelectFeaturesByRule(ARuleChosenByHand, 1);
+            delivery.SelectFeaturesByRule(ARuleChosenByHand);
 
             return delivery;
         }

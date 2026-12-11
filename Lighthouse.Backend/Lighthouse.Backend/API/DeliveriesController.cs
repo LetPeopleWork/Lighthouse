@@ -660,21 +660,9 @@ namespace Lighthouse.Backend.API
 
         private IActionResult? CreateRuleBasedDelivery(UpdateDeliveryRequest request, Delivery delivery)
         {
-            var mode = string.Equals(request.Mode, WorkItemRuleSet.ModeOr, StringComparison.OrdinalIgnoreCase)
-                ? WorkItemRuleSet.ModeOr
-                : WorkItemRuleSet.ModeAnd;
-            var ruleSet = new WorkItemRuleSet
-            {
-                Version = WorkItemRuleSet.SchemaVersion,
-                Mode = mode,
-                Conditions = request.Rules!.Select(r => new WorkItemRuleCondition
-                {
-                    FieldKey = r.FieldKey,
-                    Operator = r.Operator,
-                    Value = r.Value
-                }).ToList()
-            };
-            delivery.SelectFeaturesByRule(WorkItemRuleSetJson.Serialize(ruleSet), WorkItemRuleSet.SchemaVersion);
+            var rules = RuleSetOf(request);
+            var ruleSet = rules.ToWorkItemRuleSet();
+            delivery.SelectFeaturesByRule(rules);
 
             var portfolioFeatures = GetFeaturesForPortfolio(delivery.PortfolioId);
             var matchingFeatures = deliveryRuleService.GetMatchingFeaturesForRuleset(ruleSet, portfolioFeatures);
@@ -689,7 +677,7 @@ namespace Lighthouse.Backend.API
             return portfolio == null ? [] : [.. featureRepository.EveryFeatureOfPortfolio(portfolio.Id)];
         }
 
-        private IActionResult? VerifyDeliveryRequest(int portfolioId, UpdateDeliveryRequest request)
+        private ObjectResult? VerifyDeliveryRequest(int portfolioId, UpdateDeliveryRequest request)
         {
             if (request.SelectionMode == DeliverySelectionMode.RuleBased)
             {
@@ -715,7 +703,7 @@ namespace Lighthouse.Backend.API
             return null;
         }
 
-        private IActionResult? CheckSelectionModePrerequisites(UpdateDeliveryRequest request)
+        private ObjectResult? CheckSelectionModePrerequisites(UpdateDeliveryRequest request)
         {
             if (request.SelectionMode == DeliverySelectionMode.RuleBased)
             {
@@ -740,19 +728,26 @@ namespace Lighthouse.Backend.API
                 : StatusCode(StatusCodes.Status403Forbidden, "Following a delivery source requires a premium license");
         }
 
-        private IActionResult? CheckRuleBasedDeliveryPrerequisites(UpdateDeliveryRequest request)
+        private ObjectResult? CheckRuleBasedDeliveryPrerequisites(UpdateDeliveryRequest request)
         {
             if (!licenseService.CanUsePremiumFeatures())
             {
                 return StatusCode(StatusCodes.Status403Forbidden, "Rule-based delivery selection requires a premium license");
             }
 
-            if (request.Rules == null || request.Rules.Count == 0)
-            {
-                return BadRequest("At least one rule condition is required for rule-based selection");
-            }
+            RuleSetOf(request);
 
             return null;
+        }
+
+        private static DeliveryRuleSet RuleSetOf(UpdateDeliveryRequest request)
+        {
+            return DeliveryRuleSet.Of(request.Mode, request.Rules?.Select(r => new WorkItemRuleCondition
+            {
+                FieldKey = r.FieldKey,
+                Operator = r.Operator,
+                Value = r.Value
+            }));
         }
 
         /// <summary>

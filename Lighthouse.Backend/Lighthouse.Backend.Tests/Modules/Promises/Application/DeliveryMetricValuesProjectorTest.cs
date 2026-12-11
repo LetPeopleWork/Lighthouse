@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models.WorkItemRules;
 using System.Text.Json;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
@@ -145,14 +146,14 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         public void Project_RuleBasedDelivery_CarriesTheRuleItWasMatchedBy()
         {
             var delivery = ForecastableDelivery();
-            delivery.SelectFeaturesByRule("{\"mode\":\"and\"}", 1);
+            delivery.SelectFeaturesByRule(DeliveryRuleSet.Of("and", [new WorkItemRuleCondition { FieldKey = "state", Operator = "equals", Value = "Done" }]));
 
             var projected = subject.Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, NamesOfTheTeams.Of(teamsCreated));
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(projected.SelectionMode, Is.EqualTo(DeliverySelectionMode.RuleBased));
-                Assert.That(projected.RuleDefinitionJson, Is.EqualTo("{\"mode\":\"and\"}"));
+                Assert.That(projected.RuleDefinitionJson, Is.EqualTo(delivery.RuleDefinitionJson));
                 Assert.That(projected.RuleSchemaVersion, Is.EqualTo(1));
             }
         }

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.DeliverySources;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -229,7 +230,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             yield return new TestCaseData(ADeliveryChosenByHand()).SetName("Chosen by hand");
 
             var byRule = ADeliveryChosenByHand();
-            byRule.SelectFeaturesByRule("{\"conditions\":[]}", 1);
+            byRule.SelectFeaturesByRule(DeliveryRuleSet.Of("and", [new WorkItemRuleCondition { FieldKey = "state", Operator = "equals", Value = "Done" }]));
             yield return new TestCaseData(byRule).SetName("Chosen by rule");
         }
 

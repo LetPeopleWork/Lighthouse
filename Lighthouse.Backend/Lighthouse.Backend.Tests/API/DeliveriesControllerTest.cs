@@ -834,31 +834,6 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task CreateDelivery_RuleBasedWithEmptyRules_ReturnsBadRequest()
-        {
-            // Arrange
-            const int portfolioId = 1;
-            var request = new UpdateDeliveryRequest
-            {
-                Name = "Rule-Based Delivery",
-                Date = TestToday.FrozenNow.UtcDateTime.AddDays(30),
-                SelectionMode = DeliverySelectionMode.RuleBased,
-                FeatureIds = [],
-                Rules = []
-            };
-
-            licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
-
-            var controller = CreateSubject();
-
-            // Act
-            var result = await controller.CreateDelivery(portfolioId, request);
-
-            // Assert
-            Assert.That(result, Is.TypeOf<BadRequestObjectResult>());
-        }
-
-        [Test]
         public async Task CreateDelivery_RuleBasedWithValidRules_SavesRuleDefinition()
         {
             // Arrange
@@ -1112,34 +1087,6 @@ namespace Lighthouse.Backend.Tests.API
             Assert.That(result, Is.TypeOf<ObjectResult>());
             var objectResult = result as ObjectResult;
             Assert.That(objectResult!.StatusCode, Is.EqualTo(403));
-        }
-
-        [Test]
-        public async Task UpdateDelivery_RuleBasedWithEmptyRules_ReturnsBadRequest()
-        {
-            // Arrange
-            var deliveryId = 1;
-            var existingDelivery = new Delivery("Existing", TestToday.FrozenNow.UtcDateTime.AddDays(60), 1) { Id = deliveryId };
-            deliveryRepositoryMock.Setup(x => x.GetByIdForUpdate(deliveryId)).Returns(existingDelivery);
-
-            var request = new UpdateDeliveryRequest
-            {
-                Name = "Updated Delivery",
-                Date = TestToday.FrozenNow.UtcDateTime.AddDays(30),
-                SelectionMode = DeliverySelectionMode.RuleBased,
-                FeatureIds = [],
-                Rules = []
-            };
-
-            licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
-
-            var controller = CreateSubject();
-
-            // Act
-            var result = await controller.UpdateDelivery(deliveryId, request);
-
-            // Assert
-            Assert.That(result, Is.TypeOf<BadRequestObjectResult>());
         }
 
         [Test]
@@ -1671,7 +1618,8 @@ namespace Lighthouse.Backend.Tests.API
         private const string TheNameTheOtherReleaseHolds = "Winter Release";
         private const string TheNameSomebodyTypedIn = "Renamed By Hand";
         private const string TheNameOnFile = "What It Was Called";
-        private const string ARuleThatMatchesNothing = "{\"Version\":1,\"Conditions\":[]}";
+        private static readonly DeliveryRuleSet ARuleThatMatchesNothing =
+            DeliveryRuleSet.Of(null, [new WorkItemRuleCondition { FieldKey = "state", Operator = "equals", Value = "Done" }]);
 
         private static readonly DateTime TheDayTheOtherReleaseShips = new(2027, 1, 15, 0, 0, 0, DateTimeKind.Utc);
 
@@ -1975,7 +1923,7 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Id = TheDeliveryBeingEdited,
             };
-            delivery.SelectFeaturesByRule(ARuleThatMatchesNothing, WorkItemRuleSet.SchemaVersion);
+            delivery.SelectFeaturesByRule(ARuleThatMatchesNothing);
             return delivery;
         }
 

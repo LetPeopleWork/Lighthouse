@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models.WorkItemRules;
 using System.Runtime.CompilerServices;
 using Lighthouse.Backend.Models;
 
@@ -7,7 +8,8 @@ namespace Lighthouse.Backend.Tests.Models
     {
         private const string TheNameItClosedWith = "Q3 Release";
         private const string TheFeatureItClosedWith = "Original";
-        private const string ARuleChosenByHand = "{\"conditions\":[]}";
+        private static readonly DeliveryRuleSet ARuleChosenByHand =
+            DeliveryRuleSet.Of(null, [new WorkItemRuleCondition { FieldKey = "state", Operator = "equals", Value = "Done" }]);
         private const string ReleaseSourceKey = "jira-release";
         private const string TheReleaseItFollowed = "10412";
 
@@ -123,7 +125,7 @@ namespace Lighthouse.Backend.Tests.Models
 
             yield return new TestCaseData(
                     (Func<Delivery>)ArchivedDelivery,
-                    (Action<Delivery>)(delivery => delivery.SelectFeaturesByRule(ARuleChosenByHand, 1)),
+                    (Action<Delivery>)(delivery => delivery.SelectFeaturesByRule(ARuleChosenByHand)),
                     (Action<Delivery>)(delivery =>
                     {
                         using (Assert.EnterMultipleScope())
@@ -218,7 +220,7 @@ namespace Lighthouse.Backend.Tests.Models
             yield return new TestCaseData((Action<Delivery>)(delivery => delivery.Rename("Renamed"))).SetName("Rename");
             yield return new TestCaseData((Action<Delivery>)(delivery => delivery.Reschedule(delivery.Date.AddDays(1)))).SetName("Reschedule");
             yield return new TestCaseData((Action<Delivery>)(delivery => delivery.SelectFeaturesByHand())).SetName("SelectFeaturesByHand");
-            yield return new TestCaseData((Action<Delivery>)(delivery => delivery.SelectFeaturesByRule("{}", 1))).SetName("SelectFeaturesByRule");
+            yield return new TestCaseData((Action<Delivery>)(delivery => delivery.SelectFeaturesByRule(ARuleChosenByHand))).SetName("SelectFeaturesByRule");
             // A set that differs from what the Delivery already holds. Replacing an empty set with an
             // empty set moves nothing, and is covered on its own below.
             yield return new TestCaseData((Action<Delivery>)(delivery => delivery.ReplaceFeatures([new Feature { Id = 11, Name = "Checkout" }]))).SetName("ReplaceFeatures");
@@ -324,7 +326,7 @@ namespace Lighthouse.Backend.Tests.Models
         private static Delivery ArchivedDeliveryChosenByRule()
         {
             var delivery = LiveDelivery();
-            delivery.SelectFeaturesByRule(ARuleChosenByHand, 1);
+            delivery.SelectFeaturesByRule(ARuleChosenByHand);
             delivery.Archive(ClosingInstant);
 
             return delivery;
