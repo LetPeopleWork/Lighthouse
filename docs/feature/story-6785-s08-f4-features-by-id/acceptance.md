@@ -1342,4 +1342,64 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+Probe DeliveriesReadTheirFeaturesById: 11/11 pass. Includes ShowingADeliveryListsItsFeatureIdsAscending, ADeliveryStillCountsTheWorkOfAFeatureThatLeftThePortfolio (screen + recorded day), RecordingTodayLeavesEveryColumnOfYesterdaysRecordedDayAsItWas, ShowingFiveDeliveriesWithThirtyFeaturesTakesAsManyDatabaseStatementsAsShowingOneWithTwo, RecordingFiveDeliveriesWithThirtyFeatures...AsOftenAsRecordingOneWithTwo, ReadingDeliveriesLoadsNoneOfTheWork (3 variants).
+```
+
+```text
+Probe DeliveryNamesNoForecast: 6/6 pass: Delivery names no forecast/work type; made-up offenders caught; ReadingThePortfoliosDeliveriesShowsTheSameLikelihoodDatesWorkAndTeamsWithoutAForecastAsBefore; RecordingTheDayKeepsTheSameLikelihoodDatesWorkAndEstimatedItemsOfEachDeliveryAsBefore. Probe DeliveryForecastPublishingService: 26/26 pass incl What_reaches_the_Release_is_what_the_Lighthouse_screen_shows, The_block_carries_the_three_percentiles, calendar read over whole Portfolio.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Probes DeliveryFeatureSelectionScope 9/9 (feature of another portfolio refused on update/create for admin and system admin, feature in no portfolio refused, AnUpdateKeepsAStoredFeatureThatHasLeftThePortfolio, left-feature cannot be added back once dropped, rule-based ignores payload ids); DeliveryRuleServiceTest 38/38 (recompute rule-based updates features, clears existing, manual untouched, stored rule reading as no rule leaves features); DeliverySourceSyncServiceTest 36/36 (bound Delivery takes Features its Release has; refusal/no-answer cases leave Delivery as is); DeliveriesControllerTest 70/70 (by hand/by rule/from Release create+update, NotFound for nonexistent Feature, 403/400/404/503 refusals, GetByPortfolio order, likelihood, progress).
+```
+
+```text
+Probe DeliveryStoresTheIds 9/9: edit and refresh store exactly new Feature set; same features in another order writes nothing, keeps version; archived-during-refresh keeps its features; deleted-during-refresh stays deleted; DeletingAFeatureTakesItOutOfEveryDeliveryAndLeavesTheDeliveries; DeletingADelivery ARefreshJustGaveNewFeatures leaves features and other delivery. Probe ArchivedDelivery 40/40: ChangeFeatures_ArchivedDelivery_IsRefusedAndLeavesTheFeaturesItClosedWith, ArchivedDelivery_AfterTheRefresh_StillListsEveryFeatureRowItClosedWith, ReadEitherSideOfARefreshThatChangesItsFeatures_ReadsIdentically, ReadAfterFourRefreshes_StillReadsAsItDidAtClosure, MetricsHistory stays readable, Delete archived still removes it. Probe DeliveryKnowsItsPortfolio 4/4 incl DeletingAPortfolioDeletesItsDeliveriesAndKeepsThoseOfAnotherPortfolio. ef-model-unchanged: Sqlite and Postgres both print 'No changes have been made to the model since the last migration.'
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+Probe DeliveriesReadTheirFeaturesById: 11/11 pass. Includes ShowingADeliveryListsItsFeatureIdsAscending, ADeliveryStillCountsTheWorkOfAFeatureThatLeftThePortfolio (screen + recorded day), RecordingTodayLeavesEveryColumnOfYesterdaysRecordedDayAsItWas, ShowingFiveDeliveriesWithThirtyFeaturesTakesAsManyDatabaseStatementsAsShowingOneWithTwo, RecordingFiveDeliveriesWithThirtyFeatures...AsOftenAsRecordingOneWithTwo, ReadingDeliveriesLoadsNoneOfTheWork (3 variants).
+```
+
+```text
+Probe DeliveryStoresTheIds 9/9: edit and refresh store exactly new Feature set; same features in another order writes nothing, keeps version; archived-during-refresh keeps its features; deleted-during-refresh stays deleted; DeletingAFeatureTakesItOutOfEveryDeliveryAndLeavesTheDeliveries; DeletingADelivery ARefreshJustGaveNewFeatures leaves features and other delivery. Probe ArchivedDelivery 40/40: ChangeFeatures_ArchivedDelivery_IsRefusedAndLeavesTheFeaturesItClosedWith, ArchivedDelivery_AfterTheRefresh_StillListsEveryFeatureRowItClosedWith, ReadEitherSideOfARefreshThatChangesItsFeatures_ReadsIdentically, ReadAfterFourRefreshes_StillReadsAsItDidAtClosure, MetricsHistory stays readable, Delete archived still removes it. Probe DeliveryKnowsItsPortfolio 4/4 incl DeletingAPortfolioDeletesItsDeliveriesAndKeepsThoseOfAnotherPortfolio. ef-model-unchanged: Sqlite and Postgres both print 'No changes have been made to the model since the last migration.'
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+Probe DeliveryStoresTheIds 9/9: edit and refresh store exactly new Feature set; same features in another order writes nothing, keeps version; archived-during-refresh keeps its features; deleted-during-refresh stays deleted; DeletingAFeatureTakesItOutOfEveryDeliveryAndLeavesTheDeliveries; DeletingADelivery ARefreshJustGaveNewFeatures leaves features and other delivery. Probe ArchivedDelivery 40/40: ChangeFeatures_ArchivedDelivery_IsRefusedAndLeavesTheFeaturesItClosedWith, ArchivedDelivery_AfterTheRefresh_StillListsEveryFeatureRowItClosedWith, ReadEitherSideOfARefreshThatChangesItsFeatures_ReadsIdentically, ReadAfterFourRefreshes_StillReadsAsItDidAtClosure, MetricsHistory stays readable, Delete archived still removes it. Probe DeliveryKnowsItsPortfolio 4/4 incl DeletingAPortfolioDeletesItsDeliveriesAndKeepsThoseOfAnotherPortfolio. ef-model-unchanged: Sqlite and Postgres both print 'No changes have been made to the model since the last migration.'
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+Probe DeliveriesReadTheirFeaturesById: 11/11 pass. Includes ShowingADeliveryListsItsFeatureIdsAscending, ADeliveryStillCountsTheWorkOfAFeatureThatLeftThePortfolio (screen + recorded day), RecordingTodayLeavesEveryColumnOfYesterdaysRecordedDayAsItWas, ShowingFiveDeliveriesWithThirtyFeaturesTakesAsManyDatabaseStatementsAsShowingOneWithTwo, RecordingFiveDeliveriesWithThirtyFeatures...AsOftenAsRecordingOneWithTwo, ReadingDeliveriesLoadsNoneOfTheWork (3 variants).
+```

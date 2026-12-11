@@ -26,6 +26,8 @@ now lets go of both.
 
 - Pinning the biggest risk before changing it paid off: the pin for the race was red on the old code. The test that was
   there covered a Feature being added, not one being removed.
+- EXAMINE: all five expectations met, with no waiver. Scenario names that say what is done and what comes back are what
+  the examiner can see, so every oracle was asked for such names.
 - A shared oracle is frozen once approved, so an oracle of an early slice may not use what a later slice removes. Saying
   so in every dispatch kept all five oracles untouched.
 
