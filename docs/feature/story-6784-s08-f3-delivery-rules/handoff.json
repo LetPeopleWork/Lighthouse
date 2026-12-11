@@ -1,9 +1,256 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L10/F251",
+"L10/F252",
+"L10/F253",
+"L10/F254"
+],
+"still_passes_if": "F293",
+"test": "ANoteTextThatIsNullOrOnlyBlankSpace_IsRefusedWithTheTextANoteNeedsSomeText",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteTextRefusalTest.cs"
+},
+"expected": "F291",
+"stimulus": "F290",
+"user_result": "F292"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F297",
+"test": "ANoteTakesItsTextOnlyAsTheValue_ItsTextHasNoPublicSetter",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteTextRefusalTest.cs"
+},
+"expected": "F295",
+"stimulus": "F294",
+"user_result": "F296"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F301",
+"test": "ANoteIsWrittenAndEditedOnlyWithTheValue_NoWayInTakesAPlainTextInstead",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteTextRefusalTest.cs"
+},
+"expected": "F299",
+"stimulus": "F298",
+"user_result": "F300"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F305",
+"test": "ANoteTextCanOnlyBeMadeThroughItsRefusingFactory_ItHasNoPublicConstructor",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteTextRefusalTest.cs"
+},
+"expected": "F303",
+"stimulus": "F302",
+"user_result": "F304"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L11/F259"
+],
+"still_passes_if": "F309",
+"test": "AddingANoteWithNullOrBlankText_AnswersBadRequestWithTheTextANoteNeedsSomeText_AndLeavesNoNoteAndNoProfile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteTextRefusalTest.cs"
+},
+"expected": "F307",
+"stimulus": "F306",
+"user_result": "F308"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L11/F260"
+],
+"still_passes_if": "F313",
+"test": "EditingAOwnNoteToNullOrBlankText_AnswersBadRequestWithTheTextANoteNeedsSomeText_AndLeavesTheNoteAsItWas",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteTextRefusalTest.cs"
+},
+"expected": "F311",
+"stimulus": "F310",
+"user_result": "F312"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L10"
+],
+"still_passes_if": "F317",
+"test": "EditingAOwnNoteToTextWithBlankSpaceAround_StoresTheTextWithoutThatSpace",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteTextRefusalTest.cs"
+},
+"expected": "F315",
+"stimulus": "F314",
+"user_result": "F316"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12/F263"
+],
+"still_passes_if": "F321",
+"test": "AddingABlankNoteToAnArchivedDelivery_AnswersConflictAndNotBadRequest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteTextRefusalTest.cs"
+},
+"expected": "F319",
+"stimulus": "F318",
+"user_result": "F320"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12/F263"
+],
+"still_passes_if": "F321",
+"test": "EditingANoteOfAnArchivedDeliveryToBlankText_AnswersConflictAndNotBadRequest_AndLeavesTheNoteAsItWas",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteTextRefusalTest.cs"
+},
+"expected": "F323",
+"stimulus": "F322",
+"user_result": "F324"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12/F264"
+],
+"still_passes_if": "F328",
+"test": "EditingSomebodyElsesNoteToBlankText_AnswersForbiddenAndNotBadRequest_AndLeavesTheNoteAsItWas",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteTextRefusalTest.cs"
+},
+"expected": "F326",
+"stimulus": "F325",
+"user_result": "F327"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12/F265"
+],
+"still_passes_if": "F332",
+"test": "EditingANoteThatDoesNotExistToBlankText_AnswersNotFoundAndNotBadRequest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteTextRefusalTest.cs"
+},
+"expected": "F330",
+"stimulus": "F329",
+"user_result": "F331"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L13/F268"
+],
+"still_passes_if": "F336",
+"test": "ANoteStoredWithBlankText_IsStillListedWithItsBlankText",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteTextRefusalTest.cs"
+},
+"expected": "F334",
+"stimulus": "F333",
+"user_result": "F335"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T7"
+],
+"still_passes_if": "F340",
+"test": "EveryModelsType_HasExactlyOneCatalogueRow_AndEveryRowNamesAModelsType",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs"
+},
+"expected": "F338",
+"stimulus": "F337",
+"user_result": "F339"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L10/F255",
+"L10/F256"
+],
+"still_passes_if": "F344",
+"test": "ANoteTextWithSomethingInIt_IsKeptWithoutItsLeadingAndTrailingBlankSpace",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteTextRefusalTest.cs"
+},
+"expected": "F342",
+"stimulus": "F341",
+"user_result": "F343"
+}
+]
+},
 "counters": {
 "B": 3,
 "C": 3,
 "D": 6,
-"F": 279,
+"E": 5,
+"F": 344,
 "K": 4,
 "L": 13,
 "P": 4,
@@ -1569,6 +1816,50 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F281",
+"promises": [
+"P1"
+],
+"text": "F280"
+},
+{
+"id": "E2",
+"lacuna": "F283",
+"promises": [
+"P2"
+],
+"text": "F282"
+},
+{
+"id": "E3",
+"lacuna": "F285",
+"promises": [
+"P3"
+],
+"text": "F284"
+},
+{
+"id": "E4",
+"lacuna": "F287",
+"promises": [
+"P4"
+],
+"text": "F286"
+},
+{
+"id": "E5",
+"lacuna": "F289",
+"promises": [
+"P4"
+],
+"text": "F288"
+}
+]
+},
 "facts": {
 "F1": "Story 6784 (S08-F3): a note without text, a rule-based Delivery without a condition and a source-bound Delivery without its source are refused by the note and the Delivery themselves, instead of by checks in the controllers. Behaviour-free.",
 "F10": "A note without text is refused by the note itself, with today's answer and in today's order",
@@ -1771,13 +2062,78 @@
 "F278": "Public surface only takes the value: DeliveryNote has no public setter for Text and DeliveryNoteText has no public constructor",
 "F279": "New Models type DeliveryNoteText has a catalogue row and ModelsTypesThatMove stays as is",
 "F28": "LighthouseAppContext DeliveryNotes and Deliveries, IDeliveryRepository, IUserProfile lookup (CurrentAuthorAsync), IDeliverySourceResolver, ILicenseService: all unchanged",
+"F280": "Adding or editing a Delivery note with empty text is refused with the same message as before, and the refused note is not listed afterwards.",
+"F281": "Not seen: the HTTP status code on the wire, the stored note row read back from the database, and any comparison with the wording used before the change.",
+"F282": "Creating or editing a rule-based Delivery without a condition is refused with the same message as before, and the Delivery is not created or changed.",
+"F283": "Not seen: the HTTP status code on the wire, the stored rule row read back from the database, and any comparison with the wording used before the change.",
+"F284": "Creating or editing a source-bound Delivery that does not name its source is refused with the same message as before, and a refused edit leaves the Delivery showing its earlier values.",
+"F285": "Not seen: the HTTP status code on the wire, the stored source columns read back from the database, and any comparison with the wording used before the change.",
+"F286": "When one request breaks several rules, the refusal shown is the one that the same request gave before the change, not a refusal of a different rule.",
+"F287": "Not seen: which rule the earlier code checked first, since the promise does not name the order; no observed comparison with the code before the change; HTTP status codes.",
+"F288": "A Delivery or note already stored with data that a rule now refuses still loads and is still listed.",
+"F289": "Not seen: stored rows read back from the database, and the rows inserted directly without going through the public interface; only what the public listing and load show.",
 "F29": "API depends on Models; Models values depend on Models.WorkItemRules and on nothing in API; InvalidValueExceptionFilter in API depends on Models.InvalidValueException; no Models type sees a DTO",
+"F290": "Ask for a note a text that is nothing, a space, or a tab, return, line feed and non-breaking space mix",
+"F291": "Each blank text is refused with the words A note needs some text.",
+"F292": "Somebody who types no text for a note is told that a note needs some text",
+"F293": "A note text that skips the trim accepts a space-only text",
+"F294": "Look at how a note's text can be set from outside the note",
+"F295": "A note has no public way to set its text; only Write and Edit with the checked text value change it, and every such way takes that value",
+"F296": "No code path can save or change a note to a blank text, so a blank note cannot be made by a caller that forgot the check",
+"F297": "A note that keeps a public Text setter, or a Write or Edit overload that takes a plain string, still passes the other rows",
+"F298": "Look at how a note is written and edited",
+"F299": "Every Write and Edit way in takes the checked text value",
 "F3": "Adding or editing a Delivery note without text is refused with the same status and text as before, and a refused note leaves nothing behind.",
 "F30": "A factory call returns the value or throws InvalidValueException whose Message is the exact HTTP text; a controller action returns BadRequestObjectResult(string) through the filter or the normal answer",
+"F300": "A blank note cannot be written or edited in code",
+"F301": "A string overload kept beside the value overload",
+"F302": "Look at how the checked text value is made",
+"F303": "The checked text value has no public constructor; it is made only through its refusing factory",
+"F304": "A blank note text cannot be made around the refusal",
+"F305": "A public constructor that skips the refusal",
+"F306": "Add a note to a Delivery with no text, an empty text, a space, or a tab, return, line feed and non-breaking space mix",
+"F307": "The answer is 400 with the plain text A note needs some text.; no note is stored and no user profile is looked up or created",
+"F308": "The person is told a note needs text and nothing is left behind",
+"F309": "A refusal that first looks up the author, which creates a profile, or one that lets spaces pass because it does not trim",
 "F31": "which controller step threw (order is pinned by separate rows); the trimmed-away whitespace of an accepted note",
+"F310": "Author edits their own note to no text, an empty text, a space, or a tab, return, line feed and non-breaking space mix",
+"F311": "The answer is 400 with the plain text A note needs some text.; the note keeps its text and its last-edited time",
+"F312": "The note the person wrote stays as it was",
+"F313": "An edit that saves the blank text or stamps the edit time before refusing",
+"F314": "Author edits their own note to a text with blank space around words",
+"F315": "The note stores the text without the space around it",
+"F316": "A typed correction is saved neat",
+"F317": "An edit that stores the text untrimmed",
+"F318": "Add a blank note to an archived Delivery",
+"F319": "The answer is 409 conflict, not 400",
 "F32": "Equal when the normalised content is equal: trimmed text; normalised mode plus the ordered condition list; key plus reference. Representation (record or class) is not observed.",
+"F320": "The person is told the Delivery is closed, as before, not that the text is missing",
+"F321": "A text check placed before the archived check answers 400",
+"F322": "Edit a note of an archived Delivery to a blank text",
+"F323": "The answer is 409 conflict, not 400, and the note keeps its text and edit time",
+"F324": "The person is told the Delivery is closed, as before",
+"F325": "Somebody who did not write a note edits it to a blank text",
+"F326": "The answer is 403 forbidden, not 400, and the note is unchanged",
+"F327": "The person is told they may not change the note, as before",
+"F328": "A text check placed before the who-may-edit check answers 400",
+"F329": "Edit a note that does not exist to a blank text",
 "F33": "A note with non-blank trimmed text; a rule set with at least one condition; a source naming a non-empty key and non-empty reference",
+"F330": "The answer is 404 not found, not 400",
+"F331": "The person is told the note is not there, as before",
+"F332": "A text check placed before the note lookup answers 400",
+"F333": "List the notes of a Delivery that holds a note stored with a blank text",
+"F334": "The stored blank note is listed with its blank text",
+"F335": "An older stored note is still shown, not hidden or failing the list",
+"F336": "A read path that validates the stored text drops or fails on the blank note",
+"F337": "Add a new Models type for the note text",
+"F338": "The note text value has its own row in the type catalogue and the list of types that move stays as it is",
+"F339": "none: a code-structure guard; the existing catalogue test observes it",
 "F34": "A note whose text is blank, a rule-based Delivery with zero conditions and a source-bound Delivery with a null or empty key or reference, when built by code through the value-taking members",
+"F340": "A new Models type without a catalogue row",
+"F341": "Ask for a note text with blank space around words, and a plain text",
+"F342": "The text is kept without the space around it and keeps the space between words",
+"F343": "A typed text is saved neat",
+"F344": "A trim that also removes inner space turns a b into ab",
 "F35": "Stored rows from before the rules (blank note, zero-condition rule-based Delivery, blank source key) that EF materialises without the values; they stay readable and are not repaired",
 "F36": "Assumption: stored data already satisfies the rules; negated: a stored blank note, empty rule JSON or blank source key exists",
 "F37": "The row loads, lists, charts and is read by ToDto and DeliveryRuleService unchanged",
