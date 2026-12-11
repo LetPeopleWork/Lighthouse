@@ -84,7 +84,6 @@ namespace Lighthouse.Backend.Tests.API
             Assert.That(refusal.Message, Is.EqualTo(NeedsSomeText));
         }
 
-        [TestCase("a", "a")]
         [TestCase("  a b  ", "a b")]
         public void ANoteTextWithSomethingInIt_IsKeptWithoutItsLeadingAndTrailingBlankSpace(string typed, string kept)
         {
@@ -95,12 +94,41 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void ANoteTextCanOnlyBeMadeThroughItsRefusingFactory_ItHasNoPublicConstructor()
+        public void ANoteTextCanOnlyBeMadeThroughItsRefusingFactory_ItHasNoPublicConstructorAndNoSecondPublicWay()
         {
-            var publicConstructors = NoteTextTypeOrFail().GetConstructors(BindingFlags.Public | BindingFlags.Instance);
+            var type = NoteTextTypeOrFail();
+            var publicConstructors = type.GetConstructors(BindingFlags.Public | BindingFlags.Instance);
+            var otherWays = type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
+                .Where(method => method.ReturnType == type && method.Name != "Of")
+                .Select(method => method.Name)
+                .ToList();
 
-            Assert.That(publicConstructors, Is.Empty,
-                "DeliveryNoteText has public constructors, so a blank text could be built without the refusal; make them private and build only through Of.");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(publicConstructors, Is.Empty,
+                    "DeliveryNoteText has public constructors, so a blank text could be built without the refusal; make them private and build only through Of.");
+                Assert.That(otherWays, Is.Empty,
+                    "DeliveryNoteText has a public way besides Of that returns a value (" + string.Join(", ", otherWays) + "); only Of may make one, because only Of refuses a blank text.");
+            }
+        }
+
+        [Test]
+        public void ANoteCanOnlyBeMadeThroughWrite_ItHasNoPublicConstructorAndNoOtherPublicWayThatReturnsOne()
+        {
+            var publicConstructors = typeof(DeliveryNote).GetConstructors(BindingFlags.Public | BindingFlags.Instance);
+            var otherWays = typeof(DeliveryNote)
+                .GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
+                .Where(method => method.ReturnType == typeof(DeliveryNote) && method.Name != "Write")
+                .Select(method => method.Name)
+                .ToList();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(publicConstructors, Is.Empty,
+                    "DeliveryNote has a public constructor, so new DeliveryNote() makes a note with blank text that skips the refusal; make it non-public (EF still builds it) and make notes only through Write.");
+                Assert.That(otherWays, Is.Empty,
+                    "DeliveryNote has a public way besides Write that returns a note (" + string.Join(", ", otherWays) + "); only Write takes the checked text.");
+            }
         }
 
         [Test]

@@ -242,6 +242,23 @@
 "expected": "F342",
 "stimulus": "F341",
 "user_result": "F343"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F348",
+"test": "ANoteCanOnlyBeMadeThroughWrite_ItHasNoPublicConstructorAndNoOtherPublicWayThatReturnsOne",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryNoteTextRefusalTest.cs"
+},
+"expected": "F346",
+"stimulus": "F345",
+"user_result": "F347"
 }
 ]
 },
@@ -250,7 +267,7 @@
 "C": 3,
 "D": 6,
 "E": 5,
-"F": 344,
+"F": 348,
 "K": 4,
 "L": 13,
 "P": 4,
@@ -2134,6 +2151,10 @@
 "F342": "The text is kept without the space around it and keeps the space between words",
 "F343": "A typed text is saved neat",
 "F344": "A trim that also removes inner space turns a b into ab",
+"F345": "Look at how a note can be made",
+"F346": "A note has no public constructor and Write is the only public way that returns one",
+"F347": "A blank note cannot be made with new DeliveryNote()",
+"F348": "A public parameterless constructor that leaves the text blank",
 "F35": "Stored rows from before the rules (blank note, zero-condition rule-based Delivery, blank source key) that EF materialises without the values; they stay readable and are not repaired",
 "F36": "Assumption: stored data already satisfies the rules; negated: a stored blank note, empty rule JSON or blank source key exists",
 "F37": "The row loads, lists, charts and is read by ToDto and DeliveryRuleService unchanged",

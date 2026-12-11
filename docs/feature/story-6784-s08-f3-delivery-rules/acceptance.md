@@ -442,6 +442,37 @@ A trim that also removes inner space turns a b into ab
 
 
 
+##### Covers
+
+P1
+
+```text
+Look at how a note can be made
+```
+
+```text
+A note has no public constructor and Write is the only public way that returns one
+```
+
+```text
+A blank note cannot be made with new DeliveryNote()
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveryNoteTextRefusalTest\.cs
+
+ANoteCanOnlyBeMadeThroughWrite\_ItHasNoPublicConstructorAndNoOtherPublicWayThatReturnsOne
+
+```text
+A public parameterless constructor that leaves the text blank
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
