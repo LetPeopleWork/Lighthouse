@@ -157,18 +157,17 @@ namespace Lighthouse.Backend.Tests.API
         public void LetAUnitHandItsStoredMappingsOnUnchanged_WhenTheyBreakTheRules(Type unitType)
         {
             var unit = (WorkTrackingSystemOptionsOwner)Activator.CreateInstance(unitType)!;
-            unit.StateMappings = [new StateMapping { Name = "Review", States = ["Inspect"] }, new StateMapping { Name = "Review", States = [] }];
-            unit.DoingStates = ["Review", "Inspect"];
+            unit.StateMappings = [new StateMapping { Name = "Group A", States = ["Coding"] }, new StateMapping { Name = "Group A", States = ["Testing"] }];
+            unit.DoingStates = ["Coding", "Testing", "Review"];
             var other = (WorkTrackingSystemOptionsOwner)Activator.CreateInstance(unitType)!;
+
+            Assert.That(unit.CategoryLists().DisplayStatesFor(StateCategories.Doing), Is.EqualTo(new List<string> { "Group A", "Review" }),
+                "WHAT: a stored unit that breaks a mapping rule is not charted by its mappings as before. WHY: it must keep loading and charting. HOW: reading stored mappings never judges them.");
 
             Mappings.GiveTo(other, Mappings.ReadFrom(unit));
 
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(Describe(other.StateMappings), Is.EqualTo(Describe(unit.StateMappings)));
-                Assert.That(unit.CategoryLists().DisplayStatesFor(StateCategories.Doing), Is.Not.Null,
-                    "WHAT: a stored unit that breaks a mapping rule could not be read for its charts. WHY: it must keep loading. HOW: only a save judges the mappings.");
-            }
+            Assert.That(Describe(other.StateMappings), Is.EqualTo(Describe(unit.StateMappings)),
+                "WHAT: the mappings read from the stored unit changed on the way to another unit. WHY: reading must not alter or refuse them. HOW: Mappings is built with Stored.");
         }
 
         [TestCase(typeof(Team))]
@@ -203,7 +202,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task AnswerTheWholeListOfTexts_WhenATeamIsEditedOrCreatedWithSeveralBrokenMappings()
         {
-            var (newTeams, storedTeams, _) = ATeamHost();
+            var (newTeams, storedTeams, _, _) = ATeamHost();
 
             var edited = await AnsweredThroughTheRefusalFilter(() => storedTeams.UpdateTeam(1, ATeamSending(EveryMappingRule, ["Verify"])));
             var created = await AnsweredThroughTheRefusalFilter(() => newTeams.CreateTeam(ATeamSending(EveryMappingRule, ["Verify"])));
@@ -215,7 +214,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task AnswerTheWholeListOfTexts_WhenAPortfolioIsEditedOrCreatedWithSeveralBrokenMappings()
         {
-            var (newPortfolios, storedPortfolios) = APortfolioHost();
+            var (newPortfolios, storedPortfolios, _, _) = APortfolioHost();
 
             var edited = await AnsweredThroughTheRefusalFilter(() => storedPortfolios.UpdatePortfolio(1, APortfolioSending(EveryMappingRule, ["Verify"])));
             var created = await AnsweredThroughTheRefusalFilter(() => newPortfolios.CreatePortfolio(APortfolioSending(EveryMappingRule, ["Verify"])));
@@ -227,7 +226,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task AnswerTheListOfTextsAndNotNotFound_WhenATeamThatDoesNotExistIsEditedWithBrokenMappings()
         {
-            var (_, storedTeams, _) = ATeamHost();
+            var (_, storedTeams, _, _) = ATeamHost();
 
             var answer = await AnsweredThroughTheRefusalFilter(() => storedTeams.UpdateTeam(2, ATeamSending(EveryMappingRule, ["Verify"])));
 
@@ -235,20 +234,9 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task AnswerNotFound_WhenATeamThatDoesNotExistIsEditedWithMappingsThatPass()
-        {
-            var (_, storedTeams, _) = ATeamHost();
-
-            var answer = await AnsweredThroughTheRefusalFilter(() => storedTeams.UpdateTeam(2, ATeamSending(_ => [], [])));
-
-            Assert.That(answer.Result, Is.InstanceOf<NotFoundResult>(),
-                "WHAT: an edit of an unknown Team with good mappings was not answered 404. WHY: the mapping step only comes before the 404 when it refuses. HOW: answer 404 once the checks pass.");
-        }
-
-        [Test]
         public async Task AnswerTheListOfTextsAndNotNotFound_WhenAPortfolioThatDoesNotExistIsEditedWithBrokenMappings()
         {
-            var (_, storedPortfolios) = APortfolioHost();
+            var (_, storedPortfolios, _, _) = APortfolioHost();
 
             var answer = await AnsweredThroughTheRefusalFilter(() => storedPortfolios.UpdatePortfolio(2, APortfolioSending(EveryMappingRule, ["Verify"])));
 
@@ -256,17 +244,76 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task NotRefuseTheEdit_WhenTheStoredTeamHoldsTheBrokenMappingAndItComesBackUnchanged()
+        public async Task SaveTheEditAndKeepTheMappings_WhenTheStoredTeamHoldsTheBrokenMappingAndItComesBackUnchanged()
         {
-            var (_, storedTeams, unitReader) = ATeamHost();
-            unitReader.Setup(x => x.FindTeam(1)).Returns(AStoredTeamOnItsConnection(
-                [new StateMapping { Name = "Review", States = ["Inspect"] }], doingStates: ["Review", "Inspect"]));
-            var sentUnchanged = ATeamSending(_ => [new StateMapping { Name = "Review", States = ["Inspect"] }], [], doingStates: ["Review", "Inspect"]);
+            var (_, storedTeams, unitReader, unitSettings) = ATeamHost();
+            var stored = AStoredTeamOnItsConnection([new StateMapping { Name = "Review", States = ["Inspect"] }], doingStates: ["Review", "Inspect"]);
+            unitReader.Setup(x => x.FindTeam(1)).Returns(stored);
+            unitSettings.Setup(x => x.SaveTeam(1, It.IsAny<Action<Team>>(), It.IsAny<CancellationToken>()))
+                .Returns((int _, Action<Team> apply, CancellationToken _) =>
+                {
+                    apply(stored);
+                    return Task.FromResult<UnitSaveOutcome>(new UnitSaveOutcome.UnitSaved(UnitId.ForTeam(1)));
+                });
 
-            var answer = await AnsweredThroughTheRefusalFilter(() => storedTeams.UpdateTeam(1, sentUnchanged));
+            var answer = await AnsweredThroughTheRefusalFilter(() => storedTeams.UpdateTeam(1, ATeamSending(_ => [new StateMapping { Name = "Review", States = ["Inspect"] }], [], doingStates: ["Review", "Inspect"])));
 
-            Assert.That((answer.Result as ObjectResult)?.StatusCode, Is.Not.EqualTo(400),
-                "WHAT: a mapping the stored Team already held was refused when it came back unchanged. WHY: an old Team must keep saving. HOW: hand the stored Team's own mappings, lists and wait states to the check.");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(answer.Result, Is.InstanceOf<OkObjectResult>(),
+                    "WHAT: a mapping the stored Team already held was not saved when it came back unchanged. WHY: an old Team must keep saving. HOW: hand the stored Team's own mappings, lists and wait states to the check.");
+                Assert.That(Describe(stored.StateMappings), Is.EqualTo("Review: Inspect"));
+            }
+        }
+
+        [Test]
+        public async Task SaveTheEditAndKeepTheMappings_WhenTheStoredPortfolioHoldsTheBrokenMappingAndItComesBackUnchanged()
+        {
+            var (_, storedPortfolios, unitReader, unitSettings) = APortfolioHost();
+            var stored = AStoredPortfolioHolding([new StateMapping { Name = "Review", States = ["Inspect"] }], doingStates: ["Review", "Inspect"]);
+            unitReader.Setup(x => x.FindPortfolio(1)).Returns(stored);
+            unitSettings.Setup(x => x.SavePortfolio(1, It.IsAny<Action<Portfolio>>(), It.IsAny<CancellationToken>()))
+                .Returns((int _, Action<Portfolio> apply, CancellationToken _) =>
+                {
+                    apply(stored);
+                    return Task.FromResult<UnitSaveOutcome>(new UnitSaveOutcome.UnitSaved(UnitId.ForPortfolio(1)));
+                });
+
+            var answer = await AnsweredThroughTheRefusalFilter(() => storedPortfolios.UpdatePortfolio(1,
+                APortfolioSending(_ => [new StateMapping { Name = "Review", States = ["Inspect"] }], [], doingStates: ["Review", "Inspect"])));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(answer.Result, Is.InstanceOf<OkObjectResult>(),
+                    "WHAT: a mapping the stored Portfolio already held was not saved when it came back unchanged. WHY: an old Portfolio must keep saving. HOW: hand the stored Portfolio's own mappings, lists and wait states to the check.");
+                Assert.That(Describe(stored.StateMappings), Is.EqualTo("Review: Inspect"));
+            }
+        }
+
+        [Test]
+        public async Task RefuseTheMapping_WhenOnlyAnotherTeamThanTheOneEditedHoldsIt()
+        {
+            var (_, storedTeams, unitReader, _) = ATeamHost();
+            unitReader.Setup(x => x.FindTeam(1)).Returns(AStoredTeamOnItsConnection([], doingStates: ["Review", "Inspect"]));
+            unitReader.Setup(x => x.FindTeam(2)).Returns(AStoredTeamOnItsConnection([new StateMapping { Name = "Review", States = ["Inspect"] }], doingStates: ["Review", "Inspect"]));
+
+            var answer = await AnsweredThroughTheRefusalFilter(() => storedTeams.UpdateTeam(1,
+                ATeamSending(_ => [new StateMapping { Name = "Review", States = ["Inspect"] }], [], doingStates: ["Review", "Inspect"])));
+
+            ThenTheAnswerIsBadRequestWithTheTexts(answer.Result, [ReviewShadowsDoingState]);
+        }
+
+        [Test]
+        public async Task RefuseTheMapping_WhenOnlyAnotherPortfolioThanTheOneEditedHoldsIt()
+        {
+            var (_, storedPortfolios, unitReader, _) = APortfolioHost();
+            unitReader.Setup(x => x.FindPortfolio(1)).Returns(AStoredPortfolioHolding([], doingStates: ["Review", "Inspect"]));
+            unitReader.Setup(x => x.FindPortfolio(2)).Returns(AStoredPortfolioHolding([new StateMapping { Name = "Review", States = ["Inspect"] }], doingStates: ["Review", "Inspect"]));
+
+            var answer = await AnsweredThroughTheRefusalFilter(() => storedPortfolios.UpdatePortfolio(1,
+                APortfolioSending(_ => [new StateMapping { Name = "Review", States = ["Inspect"] }], [], doingStates: ["Review", "Inspect"])));
+
+            ThenTheAnswerIsBadRequestWithTheTexts(answer.Result, [ReviewShadowsDoingState]);
         }
 
         private static List<StateMapping> EveryMappingRule(List<string> doing) =>
@@ -330,6 +377,18 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
+        private static Portfolio AStoredPortfolioHolding(List<StateMapping> mappings, string[] doingStates)
+            => new()
+            {
+                Id = 1,
+                DoneItemsCutoffDays = 180,
+                WorkTrackingSystemConnectionId = StoredConnectionId,
+                ToDoStates = ["New"],
+                DoingStates = [.. doingStates],
+                DoneStates = ["Done"],
+                StateMappings = mappings,
+            };
+
         private static TeamSettingDto ATeamSending(Func<List<string>, List<StateMapping>> mappings, List<string> waitStates, string[]? doingStates = null)
         {
             var doing = doingStates ?? ["Active", "Review", "Inspect"];
@@ -347,20 +406,20 @@ namespace Lighthouse.Backend.Tests.API
             };
         }
 
-        private static PortfolioSettingDto APortfolioSending(Func<List<string>, List<StateMapping>> mappings, List<string> waitStates)
+        private static PortfolioSettingDto APortfolioSending(Func<List<string>, List<StateMapping>> mappings, List<string> waitStates, string[]? doingStates = null)
             => new()
             {
                 Name = "Releases",
                 WorkTrackingSystemConnectionId = StoredConnectionId,
                 DoneItemsCutoffDays = 180,
                 ToDoStates = ["New"],
-                DoingStates = ["Active", "Review", "Inspect"],
+                DoingStates = [.. doingStates ?? ["Active", "Review", "Inspect"]],
                 DoneStates = ["Done"],
                 WaitStates = waitStates,
-                StateMappings = [.. mappings(["Active", "Review", "Inspect"]).Select(m => new StateMappingDto { Name = m.Name, States = m.States })],
+                StateMappings = [.. mappings([.. doingStates ?? ["Active", "Review", "Inspect"]]).Select(m => new StateMappingDto { Name = m.Name, States = m.States })],
             };
 
-        private static (TeamsController NewTeams, TeamController StoredTeams, Mock<IUnitReader> UnitReader) ATeamHost()
+        private static (TeamsController NewTeams, TeamController StoredTeams, Mock<IUnitReader> UnitReader, Mock<IUnitSettings> UnitSettings) ATeamHost()
         {
             var connection = new WorkTrackingSystemConnection { Id = StoredConnectionId };
             var unitReader = new Mock<IUnitReader>();
@@ -372,6 +431,7 @@ namespace Lighthouse.Backend.Tests.API
             var licenseService = new Mock<ILicenseService>();
             licenseService.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
 
+            var unitSettings = new Mock<IUnitSettings>();
             var services = new ServiceCollection();
             services.AddSingleton(unitReader.Object);
             services.AddSingleton(connectionReader.Object);
@@ -380,7 +440,7 @@ namespace Lighthouse.Backend.Tests.API
             services.AddSingleton(Mock.Of<IForecastFilterRuleService>());
             services.AddSingleton(Mock.Of<IBlockedItemService>());
             services.AddSingleton(Mock.Of<IUnitStore>());
-            services.AddSingleton(Mock.Of<IUnitSettings>());
+            services.AddSingleton(unitSettings.Object);
             services.AddSingleton(Mock.Of<IUnitRefresh>());
             services.AddSingleton(Mock.Of<IUnitItemTypes>());
             services.AddSingleton(Mock.Of<IPortfolioRepository>());
@@ -398,10 +458,11 @@ namespace Lighthouse.Backend.Tests.API
             using var provider = services.BuildServiceProvider();
             return (ActivatorUtilities.CreateInstance<TeamsController>(provider).AnsweringWithProblemDetails(),
                 ActivatorUtilities.CreateInstance<TeamController>(provider).AnsweringWithProblemDetails(),
-                unitReader);
+                unitReader,
+                unitSettings);
         }
 
-        private static (PortfoliosController NewPortfolios, PortfolioController StoredPortfolios) APortfolioHost()
+        private static (PortfoliosController NewPortfolios, PortfolioController StoredPortfolios, Mock<IUnitReader> UnitReader, Mock<IUnitSettings> UnitSettings) APortfolioHost()
         {
             var connection = new WorkTrackingSystemConnection { Id = StoredConnectionId };
             var unitReader = new Mock<IUnitReader>();
@@ -411,6 +472,7 @@ namespace Lighthouse.Backend.Tests.API
             connectionReader.Setup(x => x.All()).Returns([]);
             connectionReader.Setup(x => x.Find(StoredConnectionId)).Returns(connection);
 
+            var unitSettings = new Mock<IUnitSettings>();
             var services = new ServiceCollection();
             services.AddSingleton(unitReader.Object);
             services.AddSingleton(connectionReader.Object);
@@ -418,11 +480,13 @@ namespace Lighthouse.Backend.Tests.API
             services.AddSingleton(Mock.Of<IBlockedItemService>());
             services.AddSingleton(FeatureOrderingTestHelper.FollowingTheTracker());
             services.AddSingleton(Mock.Of<IUnitStore>());
-            services.AddSingleton(Mock.Of<IUnitSettings>());
+            services.AddSingleton(unitSettings.Object);
             services.AddSingleton(Mock.Of<IUnitRefresh>());
             services.AddSingleton(Mock.Of<IUnitItemTypes>());
             services.AddSingleton(Mock.Of<IPortfolioRepository>());
-            services.AddSingleton(Mock.Of<IFeatureRepository>());
+            var featureRepository = new Mock<IFeatureRepository>();
+            featureRepository.Setup(x => x.FeaturesOfPortfolioWithoutTheirPortfolios(It.IsAny<int>())).Returns([]);
+            services.AddSingleton(featureRepository.Object);
             services.AddSingleton(Mock.Of<IDefaultSizeGuessStore>());
             services.AddSingleton(Mock.Of<IWorkTrackingConnectorFactory>());
             services.AddSingleton(Mock.Of<IRbacAdministrationService>());
@@ -434,7 +498,9 @@ namespace Lighthouse.Backend.Tests.API
 
             using var provider = services.BuildServiceProvider();
             return (ActivatorUtilities.CreateInstance<PortfoliosController>(provider).AnsweringWithProblemDetails(),
-                ActivatorUtilities.CreateInstance<PortfolioController>(provider).AnsweringWithProblemDetails());
+                ActivatorUtilities.CreateInstance<PortfolioController>(provider).AnsweringWithProblemDetails(),
+                unitReader,
+                unitSettings);
         }
 
         // Reaches the types of this change by name, because they do not exist before it.

@@ -541,15 +541,15 @@ A read that refuses would make an old unit fail to load.
 P4
 
 ```text
-A stored Team or Portfolio holding a repeated-name shadowing mapping is read for its mappings and its Doing states.
+A stored Team or Portfolio holding two mappings of the same name is charted by its Doing states, then read for its mappings and handed to another unit.
 ```
 
 ```text
-The mappings are handed on unchanged and the Doing states still chart.
+The Doing states chart as the mapping name and the plain state, in order, and the mappings are handed on unchanged.
 ```
 
 ```text
-A stored Team or Portfolio that breaks a rule still loads and charts.
+A stored Team or Portfolio that breaks a rule still loads and charts the same.
 ```
 
 ##### Disposition
@@ -561,7 +561,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/StateMappingsRefusalTest\.
 LetAUnitHandItsStoredMappingsOnUnchanged\_WhenTheyBreakTheRules
 
 ```text
-A read member that checks the rules would throw on load.
+A read member that checks the rules would throw on load; a chart that ignored the mappings would show other states.
 ```
 
 ###### Obligations
@@ -755,68 +755,6 @@ A build that looks the Portfolio up first would answer 404.
 
 ##### Covers
 
-P4
-
-```text
-A Team that is not stored is edited with mappings that pass the rules.
-```
-
-```text
-The answer is 404.
-```
-
-```text
-An unknown Team is still reported as not found.
-```
-
-##### Disposition
-
-Tested
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/StateMappingsRefusalTest\.cs
-
-AnswerNotFound\_WhenATeamThatDoesNotExistIsEditedWithMappingsThatPass
-
-```text
-A build that answers 400 for an unknown Team with good mappings would pass the refusal rows only.
-```
-
-###### Obligations
-
-
-##### Covers
-
-P4
-
-```text
-A stored Team holds a shadowing mapping and an edit sends the same mapping back.
-```
-
-```text
-The edit is not refused.
-```
-
-```text
-A stored Team that breaks a rule keeps saving through the real edit.
-```
-
-##### Disposition
-
-Tested
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/StateMappingsRefusalTest\.cs
-
-NotRefuseTheEdit\_WhenTheStoredTeamHoldsTheBrokenMappingAndItComesBackUnchanged
-
-```text
-A controller that does not hand the stored Team to the check would refuse it.
-```
-
-###### Obligations
-
-
-##### Covers
-
 P2
 
 ```text
@@ -903,6 +841,130 @@ EveryModelsType\_HasExactlyOneCatalogueRow\_AndEveryRowNamesAModelsType
 
 ```text
 A catalogue row added with no type, or the type without a row, would fail it.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A stored Team holds a shadowing mapping and an edit sends the same mapping back.
+```
+
+```text
+The edit is answered as saved and the Team keeps the mapping.
+```
+
+```text
+A stored Team that breaks a rule keeps saving through the real edit.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/StateMappingsRefusalTest\.cs
+
+SaveTheEditAndKeepTheMappings\_WhenTheStoredTeamHoldsTheBrokenMappingAndItComesBackUnchanged
+
+```text
+A 404 or 500 answer, or a refusal, would fail it.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A stored Portfolio holds a shadowing mapping and an edit sends the same mapping back.
+```
+
+```text
+The edit is answered as saved and the Portfolio keeps the mapping.
+```
+
+```text
+A stored Portfolio that breaks a rule keeps saving through the real edit.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/StateMappingsRefusalTest\.cs
+
+SaveTheEditAndKeepTheMappings\_WhenTheStoredPortfolioHoldsTheBrokenMappingAndItComesBackUnchanged
+
+```text
+A check that gets no stored Portfolio would refuse it.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Team 1 is edited with a shadowing mapping that only Team 2 holds.
+```
+
+```text
+The edit is refused with the shadowing text.
+```
+
+```text
+Another Team's old mapping forgives nothing.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/StateMappingsRefusalTest\.cs
+
+RefuseTheMapping\_WhenOnlyAnotherTeamThanTheOneEditedHoldsIt
+
+```text
+A check that reads the wrong stored Team would accept it.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Portfolio 1 is edited with a shadowing mapping that only Portfolio 2 holds.
+```
+
+```text
+The edit is refused with the shadowing text.
+```
+
+```text
+Another Portfolio's old mapping forgives nothing.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/StateMappingsRefusalTest\.cs
+
+RefuseTheMapping\_WhenOnlyAnotherPortfolioThanTheOneEditedHoldsIt
+
+```text
+A check that reads the wrong stored Portfolio would accept it.
 ```
 
 ###### Obligations

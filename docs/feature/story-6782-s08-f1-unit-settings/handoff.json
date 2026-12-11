@@ -300,13 +300,13 @@
 "obligations": [
 "L7/F184"
 ],
-"still_passes_if": "F324",
+"still_passes_if": "F367",
 "test": "LetAUnitHandItsStoredMappingsOnUnchanged_WhenTheyBreakTheRules",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
 },
-"expected": "F322",
-"stimulus": "F321",
-"user_result": "F323"
+"expected": "F365",
+"stimulus": "F364",
+"user_result": "F366"
 },
 {
 "covers": [
@@ -412,40 +412,6 @@
 },
 {
 "covers": [
-"P4"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"L8/F187"
-],
-"still_passes_if": "F347",
-"test": "AnswerNotFound_WhenATeamThatDoesNotExistIsEditedWithMappingsThatPass",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
-},
-"expected": "F345",
-"stimulus": "F344",
-"user_result": "F346"
-},
-{
-"covers": [
-"P4"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"L6/F179"
-],
-"still_passes_if": "F351",
-"test": "NotRefuseTheEdit_WhenTheStoredTeamHoldsTheBrokenMappingAndItComesBackUnchanged",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
-},
-"expected": "F349",
-"stimulus": "F348",
-"user_result": "F350"
-},
-{
-"covers": [
 "P2"
 ],
 "disposition": {
@@ -494,6 +460,74 @@
 "expected": "F361",
 "stimulus": "F360",
 "user_result": "F362"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F179"
+],
+"still_passes_if": "F369",
+"test": "SaveTheEditAndKeepTheMappings_WhenTheStoredTeamHoldsTheBrokenMappingAndItComesBackUnchanged",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
+},
+"expected": "F368",
+"stimulus": "F348",
+"user_result": "F350"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F179"
+],
+"still_passes_if": "F373",
+"test": "SaveTheEditAndKeepTheMappings_WhenTheStoredPortfolioHoldsTheBrokenMappingAndItComesBackUnchanged",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
+},
+"expected": "F371",
+"stimulus": "F370",
+"user_result": "F372"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F181"
+],
+"still_passes_if": "F377",
+"test": "RefuseTheMapping_WhenOnlyAnotherTeamThanTheOneEditedHoldsIt",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
+},
+"expected": "F375",
+"stimulus": "F374",
+"user_result": "F376"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F181"
+],
+"still_passes_if": "F380",
+"test": "RefuseTheMapping_WhenOnlyAnotherPortfolioThanTheOneEditedHoldsIt",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/StateMappingsRefusalTest.cs"
+},
+"expected": "F375",
+"stimulus": "F378",
+"user_result": "F379"
 }
 ]
 },
@@ -502,7 +536,7 @@
 "C": 3,
 "D": 9,
 "E": 5,
-"F": 363,
+"F": 380,
 "K": 5,
 "L": 12,
 "N": 1,
@@ -2657,10 +2691,6 @@
 "F319": "A stored unit that breaks a rule still loads.",
 "F32": "Out of the Story; unchanged.",
 "F320": "A read that refuses would make an old unit fail to load.",
-"F321": "A stored Team or Portfolio holding a repeated-name shadowing mapping is read for its mappings and its Doing states.",
-"F322": "The mappings are handed on unchanged and the Doing states still chart.",
-"F323": "A stored Team or Portfolio that breaks a rule still loads and charts.",
-"F324": "A read member that checks the rules would throw on load.",
 "F325": "A valid mapping body is built for a Team and for a Portfolio and handed to it.",
 "F326": "The unit then holds exactly the mappings sent.",
 "F327": "A valid save stores what was sent.",
@@ -2682,15 +2712,9 @@
 "F341": "A build that looks the Team up first would answer 404.",
 "F342": "A Portfolio that is not stored is edited with broken mappings.",
 "F343": "A build that looks the Portfolio up first would answer 404.",
-"F344": "A Team that is not stored is edited with mappings that pass the rules.",
-"F345": "The answer is 404.",
-"F346": "An unknown Team is still reported as not found.",
-"F347": "A build that answers 400 for an unknown Team with good mappings would pass the refusal rows only.",
 "F348": "A stored Team holds a shadowing mapping and an edit sends the same mapping back.",
-"F349": "The edit is not refused.",
 "F35": "IUnitReader (stored unit), license service, OwnerSettingRefusals, RuleSetValidation: unchanged",
 "F350": "A stored Team that breaks a rule keeps saving through the real edit.",
-"F351": "A controller that does not hand the stored Team to the check would refuse it.",
 "F352": "Each state mapping rule is broken alone: a blank name, a mapping with no state, a repeated name, a state in two mappings, shadowing, a chain, mixed categories, a wait state naming a mapping.",
 "F353": "Each is refused with its own text; the craft moves these cases onto the new value with the same lists.",
 "F354": "Every rule keeps its own wording.",
@@ -2704,8 +2728,25 @@
 "F361": "State mappings has exactly one catalogue row owned by the organisation setup.",
 "F362": "The new rules sit in the model, in the catalogue.",
 "F363": "A catalogue row added with no type, or the type without a row, would fail it.",
+"F364": "A stored Team or Portfolio holding two mappings of the same name is charted by its Doing states, then read for its mappings and handed to another unit.",
+"F365": "The Doing states chart as the mapping name and the plain state, in order, and the mappings are handed on unchanged.",
+"F366": "A stored Team or Portfolio that breaks a rule still loads and charts the same.",
+"F367": "A read member that checks the rules would throw on load; a chart that ignored the mappings would show other states.",
+"F368": "The edit is answered as saved and the Team keeps the mapping.",
+"F369": "A 404 or 500 answer, or a refusal, would fail it.",
 "F37": "A staleness pair with both fields 0 to 365; mappings and cycle times the rules accept; any stored row, built with Stored",
+"F370": "A stored Portfolio holds a shadowing mapping and an edit sends the same mapping back.",
+"F371": "The edit is answered as saved and the Portfolio keeps the mapping.",
+"F372": "A stored Portfolio that breaks a rule keeps saving through the real edit.",
+"F373": "A check that gets no stored Portfolio would refuse it.",
+"F374": "Team 1 is edited with a shadowing mapping that only Team 2 holds.",
+"F375": "The edit is refused with the shadowing text.",
+"F376": "Another Team's old mapping forgives nothing.",
+"F377": "A check that reads the wrong stored Team would accept it.",
+"F378": "Portfolio 1 is edited with a shadowing mapping that only Portfolio 2 holds.",
+"F379": "Another Portfolio's old mapping forgives nothing.",
 "F38": "A staleness pair outside 0 to 365, mappings the rules refuse, cycle times the rules refuse, built with Taking",
+"F380": "A check that reads the wrong stored Portfolio would accept it.",
 "F39": "Writers of the unit settings beyond the four controllers and DemoDataFactory: grep found none (no import, restore or sync writer); the ints keep public setters for EF and DemoDataFactory",
 "F4": "Saving or creating a Team or Portfolio with state mappings the rules refuse is refused with the same status and the same list of texts in the same order as before.",
 "F40": "The answer is the lowest failing step, or accepted when none fails",
