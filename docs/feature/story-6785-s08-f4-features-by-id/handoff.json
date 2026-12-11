@@ -60,12 +60,118 @@
 "stimulus": "F186",
 "user_result": "F188"
 }
+],
+"S2": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F193",
+"test": "ADeliveryNamesNoForecastAndNoWorkOfAFeatureSoItWorksOutNoNumberItself",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryNamesNoForecastArchUnitTest.cs"
+},
+"expected": "F191",
+"stimulus": "F190",
+"user_result": "F192"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F197",
+"test": "AMadeUpDeliveryThatWorksOutNumbersIsCaughtMemberByMemberAndItsFeatureIdsAndDateAreNot",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryNamesNoForecastArchUnitTest.cs"
+},
+"expected": "F195",
+"stimulus": "F194",
+"user_result": "F196"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F201",
+"test": "InPromisesOnlyTheCompletionForecastOfADeliveryCombinesTheForecastsOfItsTeams",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryNamesNoForecastArchUnitTest.cs"
+},
+"expected": "F199",
+"stimulus": "F198",
+"user_result": "F200"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F205",
+"test": "AMadeUpTypeThatCombinesTheForecastsOfTeamsIsCaughtAndTheOneThatMayIsNot",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryNamesNoForecastArchUnitTest.cs"
+},
+"expected": "F203",
+"stimulus": "F202",
+"user_result": "F204"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F83"
+],
+"still_passes_if": "F209",
+"test": "ReadingThePortfoliosDeliveriesShowsTheSameLikelihoodDatesWorkAndTeamsWithoutAForecastAsBefore",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryNamesNoForecastArchUnitTest.cs"
+},
+"expected": "F207",
+"stimulus": "F206",
+"user_result": "F208"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F83"
+],
+"still_passes_if": "F213",
+"test": "RecordingTheDayKeepsTheSameLikelihoodDatesWorkAndEstimatedItemsOfEachDeliveryAsBefore",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryNamesNoForecastArchUnitTest.cs"
+},
+"expected": "F211",
+"stimulus": "F210",
+"user_result": "F212"
+}
 ]
 },
 "counters": {
 "D": 5,
 "E": 5,
-"F": 189,
+"F": 213,
 "K": 5,
 "L": 4,
 "P": 5,
@@ -3613,9 +3719,33 @@
 "F188": "A Delivery opens under the Portfolio it belongs to",
 "F189": "Its Features were missing; that belongs to the slices about Features",
 "F19": "Mapping: DeliveryFeature { DeliveryId, FeatureId } is a plain mapped entity in Models owned by the Delivery through a private list, with no property pointing at Feature; FeatureId keeps the column FeaturesId. Rejected: owned collection (loads and deletes with the Delivery), private navigation (the ratchet sees it), a column of ids (migration, loses the cascade).",
+"F190": "Read the compiled backend and collect every member of a Delivery that names a forecast, the work of a Feature or the numbers of a Delivery",
+"F191": "None is found; today ten members are found and named, among them the calculation of the metrics and the Teams without a forecast",
+"F192": "The numbers of a Delivery are worked out in one place outside the Delivery",
+"F193": "A Delivery kept a calculation that names neither a forecast nor work, such as counting its Features. That is no number of the promise.",
+"F194": "Run the same check on a made-up Delivery with eight members that name a forecast, work or a number, one of them only inside a lambda, and three harmless members",
+"F195": "Exactly the eight members are named",
+"F196": "A later change that brings a calculation back into the Delivery is noticed",
+"F197": "The check missed a forecast named in an attribute only. An attribute works nothing out.",
+"F198": "Read the compiled backend and collect every type of Promises that combines the forecasts of several Teams itself",
+"F199": "Only the completion forecast of a Delivery does, today and after the calculation moved to Promises",
 "F2": "A Delivery can be loaded, locked and saved on its own, and nothing changes for the user",
 "F20": "No model for the id list, the numbers and the reads: each is a pure or stateless function with no protocol, retry or crash window. No model for the archive/refresh race: the protocol is the existing concurrency token, which this Story does not change; the pins and the race tests check it on a real database. No formal result is claimed. A property test of replace/sync/archive sequences is the choice of the S4 oracle author. Liveness: not applicable, nothing here must eventually happen.",
+"F200": "The chance of a Delivery several Teams work on stays right",
+"F201": "The new calculation combined forecasts by hand without calling one of the two ways of combining. The two scenarios with literal numbers then fail.",
+"F202": "Run the same check on three made-up types: one takes the slowest Team, one multiplies Teams, one carries the name of the type that may",
+"F203": "The first two are named, the third is not",
+"F204": "A later change that combines Teams in the wrong place is noticed",
+"F205": "A second type of the permitted name appeared in another folder. The literal numbers still guard the result.",
+"F206": "A Portfolio has a Delivery of two Features and two Teams that share one Feature, and a second Delivery with a Feature nothing was forecast for; one day nobody works; show its Deliveries",
+"F207": "The first is 72 percent likely, with 28 March, 7 April and 7 April as its dates, 8 of 16 items left and its Features at 90 and 76 percent; the second is unknown without dates, 8 of 19 items left, and names Crew Beta",
+"F208": "The Deliveries screen shows the same numbers, Features in the same order and Teams without a forecast as before",
+"F209": "The numbers changed only for an empty or a finished Delivery. The existing joint-forecast tests pin both and move with the code.",
 "F21": "Behaviour-free: every route, status, message, body shape, order of refusals, stored row and column stays. No migration: if NoPendingModelChangesTest reports a difference, stop and tell the host.",
+"F210": "The same two Deliveries; their forecasts were updated, so the numbers of the day are recorded",
+"F211": "The first is recorded at 72 percent with its four dates, 8 done and 8 left of 16, 6 of them estimated, and one Feature marked as default size; the second without a likelihood and dates, 11 done and 8 left of 19",
+"F212": "The metrics history of a Delivery goes on with the same numbers",
+"F213": "An earlier day was changed as well. That belongs to the promise of the slice that changes the reads.",
 "F22": "Every ratchet lands in the slice that shrinks its list; a baseline line is deleted by craft, never in the frozen oracle.",
 "F23": "An approved oracle must still compile and mean the same after later slices. So the S3 and S4 oracles use no member a later slice removes or changes: not Delivery.Features, ReplaceFeatures, SyncFromSource or GetFeaturesByIds, and no constructor of DeliveriesController or the snapshot handler. They resolve services from the in-process SQLite harness, arrange links with rows in the table DeliveryFeature, and act through the controller actions, IDeliveryRuleService and the repository reads.",
 "F24": "No bound on the number of Features or Deliveries is given or added; a count-of-statements check is constant in both.",
