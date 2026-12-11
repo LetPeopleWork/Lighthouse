@@ -1,0 +1,32 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Models/DeliveryNoteText.cs",
+      "**/Models/DeliveryNote.cs",
+      "**/Models/DeliveryRuleSet.cs",
+      "**/Models/DeliverySource.cs",
+      "**/API/DeliveryNotesController.cs",
+      "**/API/DeliveriesController.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~DeliveryNoteTextRefusalTest|FullyQualifiedName~DeliveryRuleSetRefusalTest|FullyQualifiedName~DeliverySourceRefusalTest|FullyQualifiedName~API.DeliveryNotesControllerTest|FullyQualifiedName~DeliveryNoteAuthorshipTest|FullyQualifiedName~API.DeliveriesControllerTest|FullyQualifiedName~API.DeliveryRulesController|FullyQualifiedName~Models.Delivery)",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
