@@ -313,7 +313,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             services.AddScoped(_ => new Mock<IFeatureRepository>().Object);
             services.AddScoped(_ => new Mock<IBlackoutPeriodService>().Object);
             services.AddScoped(_ => new Mock<IThroughputFilter>().Object);
-            services.AddScoped(_ => new Mock<IForecastDataSufficiency>().Object);
+            services.AddScoped(_ => new Mock<ITeamForecastWindow>().Object);
             services.AddScoped<ITeamMetricsService, TeamMetricsService>();
         }
     }

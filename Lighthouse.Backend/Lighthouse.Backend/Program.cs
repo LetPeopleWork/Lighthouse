@@ -1323,7 +1323,7 @@ namespace Lighthouse.Backend
             builder.Services.AddPromises();
             builder.Services.AddScoped<IDescriptionBlockMerger, DeliveryForecastBlockRenderer>();
             builder.Services.AddScoped<IThroughputFilter>(sp => sp.GetRequiredService<ForecastFilterRuleService>());
-            builder.Services.AddScoped<IForecastDataSufficiency>(sp => sp.GetRequiredService<ForecastingAnswersToFlowMetrics>());
+            builder.Services.AddScoped<ITeamForecastWindow>(sp => sp.GetRequiredService<ForecastingAnswersToFlowMetrics>());
             builder.Services.AddScoped<IHowManyForecaster>(sp => sp.GetRequiredService<ForecastingAnswersToFlowMetrics>());
 
             // Seeding Services - Register in order they should run

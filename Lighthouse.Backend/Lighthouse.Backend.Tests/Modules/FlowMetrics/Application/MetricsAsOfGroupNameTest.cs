@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
@@ -49,9 +50,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             appSettings.Setup(x => x.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { Interval = 1 });
             var blackouts = new Mock<IBlackoutPeriodService>();
             blackouts.Setup(s => s.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
-            var filters = new Mock<IThroughputFilter>();
-            filters.Setup(s => s.GetEffectiveRuleSet(It.IsAny<Team>())).Returns((Lighthouse.Backend.Models.WorkItemRules.WorkItemRuleSet?)null);
-
             var subject = new TeamMetricsService(
                 Mock.Of<ILogger<TeamMetricsService>>(),
                 workItemRepository.Object,
@@ -59,8 +57,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 appSettings.Object,
                 ACacheOnly(Mock.Of<IHowManyForecaster>()),
                 blackouts.Object,
-                filters.Object,
-                new ForecastingAnswersToFlowMetrics(Mock.Of<IServiceProvider>()),
+                new ThroughputFilterThatKeepsEverything(),
+                new ForecastWindowFromTheTeam(),
                 transitionRepository.Object,
                 TestToday.Clock);
 

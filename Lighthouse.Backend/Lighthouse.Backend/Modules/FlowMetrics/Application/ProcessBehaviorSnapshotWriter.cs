@@ -19,17 +19,20 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         private readonly ITeamMetricsService teamMetricsService;
         private readonly IPortfolioMetricsService portfolioMetricsService;
         private readonly IProcessBehaviorSnapshotRepository snapshotRepository;
+        private readonly ITeamForecastWindow teamForecastWindow;
         private readonly ILighthouseClock clock;
 
         public ProcessBehaviorSnapshotWriter(
             ITeamMetricsService teamMetricsService,
             IPortfolioMetricsService portfolioMetricsService,
             IProcessBehaviorSnapshotRepository snapshotRepository,
+            ITeamForecastWindow teamForecastWindow,
             ILighthouseClock clock)
         {
             this.teamMetricsService = teamMetricsService;
             this.portfolioMetricsService = portfolioMetricsService;
             this.snapshotRepository = snapshotRepository;
+            this.teamForecastWindow = teamForecastWindow;
             this.clock = clock;
         }
 
@@ -141,17 +144,11 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             Apply(chart, stored);
         }
 
-        private static int LookbackDaysFor(Team team)
+        private int LookbackDaysFor(Team team)
         {
-            if (team.UseFixedDatesForThroughput)
-            {
-                return FixedDatesTeamLookbackDays;
-            }
-
             // Only the SPAN of the rolling window is wanted, never its position on the calendar: every
-            // day's window is placed to end on that day. Team.GetThroughputSettings makes that span
-            // ThroughputHistory - 1.
-            return team.ThroughputHistory - 1;
+            // day's window is placed to end on that day, which is one of the days the window covers.
+            return teamForecastWindow.RollingDaysOf(team) - 1 ?? FixedDatesTeamLookbackDays;
         }
 
         private ProcessBehaviorSnapshot? StoredRow(

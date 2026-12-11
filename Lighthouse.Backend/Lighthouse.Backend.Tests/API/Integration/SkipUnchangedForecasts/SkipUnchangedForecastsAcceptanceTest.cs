@@ -99,6 +99,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
 
         private Mock<ITeamMetricsService> teamMetrics = new();
 
+        private Mock<IForecastThroughput> forecastThroughput = new();
+
         private int connectionId;
 
         protected override void ConfigureAdditionalServices(IServiceCollection services)
@@ -120,6 +122,9 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
             services.RemoveAll<ITeamMetricsService>();
             services.AddScoped(_ => teamMetrics.Object);
 
+            services.RemoveAll<IForecastThroughput>();
+            services.AddScoped(_ => forecastThroughput.Object);
+
             services.RemoveAll<ILighthouseClock>();
             services.AddSingleton<ILighthouseClock>(Clock);
 
@@ -137,7 +142,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
             Draws.Reset();
             RaisedSignals.Clear();
             Clock.SetInstant(TenOClock);
-            teamMetrics = new Mock<ITeamMetricsService> { DefaultValue = DefaultValue.Mock }.AnswersTheWindowedThroughputLikeTheWindowFreeOne();
+            teamMetrics = new Mock<ITeamMetricsService> { DefaultValue = DefaultValue.Mock };
+            forecastThroughput = new Mock<IForecastThroughput>().AnswersTheWindowedThroughputLikeTheWindowFreeOne();
 
             var tracker = new WhatTheTrackerHolds();
             Tracker = tracker;
@@ -294,15 +300,15 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
         {
             var throughput = RunChartDataGenerator.GenerateThroughput(eachDay);
 
-            teamMetrics
-                .Setup(service => service.GetForecastThroughputStatus(It.Is<Team>(team => team.Id == teamId), It.IsAny<ThroughputFilterMode>()))
+            forecastThroughput
+                .Setup(service => service.StatusOf(It.Is<Team>(team => team.Id == teamId), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(throughput, filterApplied, excludedSummary, hasSufficientData));
         }
 
         protected void ReadingTheThroughputOfTheTeamFails(int teamId)
         {
-            teamMetrics
-                .Setup(service => service.GetForecastThroughputStatus(It.Is<Team>(team => team.Id == teamId), It.IsAny<ThroughputFilterMode>()))
+            forecastThroughput
+                .Setup(service => service.StatusOf(It.Is<Team>(team => team.Id == teamId), It.IsAny<ThroughputFilterMode>()))
                 .Throws(new InvalidOperationException("The throughput of the Team could not be read."));
         }
 

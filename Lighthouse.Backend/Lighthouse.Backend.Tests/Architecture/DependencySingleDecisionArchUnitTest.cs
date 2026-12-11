@@ -1,4 +1,5 @@
-﻿using ArchUnitNET.NUnit;
+﻿using Lighthouse.Backend.Modules.Forecasting.Contracts;
+using ArchUnitNET.NUnit;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Dependencies;
 using Lighthouse.Backend.Models.Metrics;
@@ -909,9 +910,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             var team = new Team { Id = 1, Name = "Team", FeatureWIP = 3 };
             var throughput = RunChartDataGenerator.GenerateThroughput(TheThroughputBothRunsForecastFrom);
 
-            var teamMetricsService = new Mock<ITeamMetricsService>();
-            teamMetricsService
-                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), ThroughputFilterMode.RespectTeamSetting))
+            var forecastThroughput = new Mock<IForecastThroughput>();
+            forecastThroughput
+                .Setup(service => service.StatusOf(team, It.IsAny<Func<DateOnly, ForecastWindow>>(), ThroughputFilterMode.RespectTeamSetting))
                 .Returns(new ForecastThroughputStatus(throughput, false, null));
 
             var features = TheFixturePortfolio(team, storeDependencies);
@@ -928,7 +929,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                 new Lighthouse.Backend.Tests.TestDoubles.SeededRandomNumberService(TheSeedBothRunsShare),
                 Mock.Of<ILogger<ForecastService>>(),
-                teamMetricsService.Object,
+                Mock.Of<ITeamMetricsService>(),
+                forecastThroughput.Object,
                 featureRepository.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(featureRepository.Object),
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
@@ -47,7 +48,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
 
         private Mock<IFeatureRepository> featureRepositoryMock;
 
-        private Mock<ITeamMetricsService> teamMetricsServiceMock;
+        private Mock<IForecastThroughput> forecastThroughputMock;
 
         private Mock<ILogger<ForecastService>> logger;
 
@@ -55,7 +56,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
         public void Setup()
         {
             featureRepositoryMock = new Mock<IFeatureRepository>();
-            teamMetricsServiceMock = new Mock<ITeamMetricsService>();
+            forecastThroughputMock = new Mock<IForecastThroughput>();
             logger = new Mock<ILogger<ForecastService>>();
         }
 
@@ -171,7 +172,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
                 LeafCapacityFromTheTeam.OfNoTeam,
                 new RandomNumberService(),
                 logger.Object,
-                teamMetricsServiceMock.Object,
+                Mock.Of<ITeamMetricsService>(),
+                forecastThroughputMock.Object,
                 featureRepositoryMock.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(featureRepositoryMock.Object),
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
@@ -221,7 +223,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
         }
 
         private ForecastSample SampleOf(Team team)
-            => new(teamMetricsServiceMock.Object.GetForecastThroughputStatus(team, team.GetThroughputSettings, team.ForecastFilterRuleSetJson, ThroughputFilterMode.RespectTeamSetting).Throughput.CountPerDay);
+            => new(forecastThroughputMock.Object.StatusOf(team, _ => null!, ThroughputFilterMode.RespectTeamSetting).Throughput.CountPerDay);
 
         private async Task<(Feature TheSlowOne, Feature TheOrdinaryOne)> TheForecastOfAPortfolioOneTeamCannotGetThrough()
         {
@@ -262,8 +264,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
             var team = new Team { Id = id, Name = $"Team {id}", FeatureWIP = 1 };
 
             var runChart = RunChartDataGenerator.GenerateThroughput(throughput);
-            teamMetricsServiceMock
-                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), ThroughputFilterMode.RespectTeamSetting))
+            forecastThroughputMock
+                .Setup(service => service.StatusOf(team, It.IsAny<Func<DateOnly, ForecastWindow>>(), ThroughputFilterMode.RespectTeamSetting))
                 .Returns(new ForecastThroughputStatus(runChart, false, null));
 
             teamsCreated.Add(team);

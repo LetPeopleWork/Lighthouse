@@ -162,8 +162,8 @@ namespace Lighthouse.Backend.Tests.Architecture
                 appSettingService.Object,
                 serviceProvider.Object,
                 Mock.Of<IBlackoutPeriodService>(),
-                Mock.Of<IThroughputFilter>(),
-                new ForecastingAnswersToFlowMetrics(Mock.Of<IServiceProvider>()),
+                new ThroughputFilterThatKeepsEverything(),
+                new ForecastWindowFromTheTeam(),
                 Mock.Of<IWorkItemStateTransitionRepository>(),
                 clock);
         }

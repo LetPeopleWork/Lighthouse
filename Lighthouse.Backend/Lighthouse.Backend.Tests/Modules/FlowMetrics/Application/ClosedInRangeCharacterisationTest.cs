@@ -152,8 +152,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 appSettings.Object,
                 AFreshCache(),
                 Mock.Of<IBlackoutPeriodService>(),
-                Mock.Of<IThroughputFilter>(),
-                new ForecastingAnswersToFlowMetrics(Mock.Of<IServiceProvider>()),
+                new ThroughputFilterThatKeepsEverything(),
+                new ForecastWindowFromTheTeam(),
                 Mock.Of<IWorkItemStateTransitionRepository>(),
                 ClockIn(zone));
         }

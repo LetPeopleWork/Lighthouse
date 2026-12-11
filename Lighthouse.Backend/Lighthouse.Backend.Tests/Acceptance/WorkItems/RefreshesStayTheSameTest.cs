@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.WorkItems;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
@@ -536,7 +537,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             services.AddScoped<ForecastFilterRuleService>();
             services.AddScoped<IThroughputFilter>(provider => provider.GetRequiredService<ForecastFilterRuleService>());
             services.AddScoped<ForecastingAnswersToFlowMetrics>();
-            services.AddScoped<IForecastDataSufficiency>(provider => provider.GetRequiredService<ForecastingAnswersToFlowMetrics>());
+            services.AddScoped<ITeamForecastWindow>(provider => provider.GetRequiredService<ForecastingAnswersToFlowMetrics>());
+            services.AddLeafCapacity();
             services.AddScoped<ITeamMetricsService, TeamMetricsService>();
             services.AddScoped<IPortfolioMetricsService, PortfolioMetricsService>();
 

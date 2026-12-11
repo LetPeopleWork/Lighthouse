@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Models.Metrics;
@@ -55,9 +56,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             serviceProvider.Setup(sp => sp.GetService(typeof(IHowManyForecaster)))
                 .Returns(Mock.Of<IHowManyForecaster>());
 
-            var throughputFilterMock = new Mock<IThroughputFilter>();
-            throughputFilterMock.Setup(s => s.GetEffectiveRuleSet(It.IsAny<Team>())).Returns((Lighthouse.Backend.Models.WorkItemRules.WorkItemRuleSet?)null);
-
             testTeam = new Team { Id = 1, Name = "Test Team", ThroughputHistory = 30 };
 
             stateTransitions = new List<WorkItemStateTransition>();
@@ -71,8 +69,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 appSettingsServiceMock.Object,
                 serviceProvider.Object,
                 blackoutPeriodServiceMock.Object,
-                throughputFilterMock.Object,
-                new ForecastingAnswersToFlowMetrics(Mock.Of<IServiceProvider>()),
+                new ThroughputFilterThatKeepsEverything(),
+                new ForecastWindowFromTheTeam(),
                 stateTransitionRepositoryMock.Object,
                 TestToday.Clock);
 

@@ -109,7 +109,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ["Access"] = [],
             ["FlowMetrics"] =
             [
-                $"{TheModulesRoot}.FlowMetrics.Contracts.IForecastDataSufficiency",
+                $"{TheModulesRoot}.FlowMetrics.Contracts.ITeamForecastWindow",
                 $"{TheModulesRoot}.FlowMetrics.Contracts.IHowManyForecaster",
                 $"{TheModulesRoot}.FlowMetrics.Contracts.IThroughputFilter",
             ],

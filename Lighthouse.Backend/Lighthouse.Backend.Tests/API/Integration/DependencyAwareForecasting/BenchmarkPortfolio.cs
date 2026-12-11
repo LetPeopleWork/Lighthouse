@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
@@ -39,11 +40,11 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
 
         private readonly Mock<IFeatureRepository> featureRepository = new();
 
-        private readonly Mock<ITeamMetricsService> teamMetrics = new();
+        private readonly Mock<IForecastThroughput> forecastThroughput = new();
 
         internal IFeatureRepository FeatureRepository => featureRepository.Object;
 
-        internal ITeamMetricsService TeamMetrics => teamMetrics.Object;
+        internal IForecastThroughput ForecastThroughput => forecastThroughput.Object;
 
         internal Portfolio Portfolio { get; private set; } = new();
 
@@ -111,8 +112,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
 
             var runChart = RunChartDataGenerator.GenerateThroughput(history);
 
-            teamMetrics
-                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), ThroughputFilterMode.RespectTeamSetting))
+            forecastThroughput
+                .Setup(service => service.StatusOf(team, It.IsAny<Func<DateOnly, ForecastWindow>>(), ThroughputFilterMode.RespectTeamSetting))
                 .Returns(new ForecastThroughputStatus(runChart, false, null));
 
             return team;

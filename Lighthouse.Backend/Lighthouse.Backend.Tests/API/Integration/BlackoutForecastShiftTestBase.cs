@@ -30,7 +30,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
         protected Mock<IForecastService> ForecastServiceMock { get; private set; } = null!;
 
-        protected Mock<ITeamMetricsService> TeamMetricsServiceMock { get; private set; } = null!;
+        protected Mock<IForecastThroughput> ForecastThroughputMock { get; private set; } = null!;
 
         protected int SeededTeamId { get; private set; }
 
@@ -50,8 +50,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
                     {
                         services.RemoveAll<IForecastService>();
                         services.AddScoped(_ => ForecastServiceMock.Object);
-                        services.RemoveAll<ITeamMetricsService>();
-                        services.AddScoped(_ => TeamMetricsServiceMock.Object);
+                        services.RemoveAll<IForecastThroughput>();
+                        services.AddScoped(_ => ForecastThroughputMock.Object);
                     });
                 });
         }
@@ -66,9 +66,9 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 .Setup(s => s.When(It.IsAny<Team>(), It.IsAny<int>(), It.IsAny<ThroughputFilterMode>()))
                 .ReturnsAsync(ForecastCompletingInWorkingDays(WorkingDaysAtAllPercentiles));
 
-            TeamMetricsServiceMock = new Mock<ITeamMetricsService>();
-            TeamMetricsServiceMock
-                .Setup(s => s.GetForecastThroughputStatus(It.IsAny<Team>(), It.IsAny<ThroughputFilterMode>()))
+            ForecastThroughputMock = new Mock<IForecastThroughput>();
+            ForecastThroughputMock
+                .Setup(s => s.StatusOf(It.IsAny<Team>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(new Throughput([]), false, null));
 
             rootFactory.Clock.Reset();

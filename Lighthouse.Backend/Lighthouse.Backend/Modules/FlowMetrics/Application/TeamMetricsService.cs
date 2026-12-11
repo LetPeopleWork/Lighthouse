@@ -1,7 +1,6 @@
 ﻿using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
-using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Modules.FlowMetrics.Domain;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
@@ -21,7 +20,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         IServiceProvider serviceProvider,
         IBlackoutPeriodService blackoutPeriodService,
         IThroughputFilter throughputFilter,
-        IForecastDataSufficiency forecastDataSufficiency,
+        ITeamForecastWindow teamForecastWindow,
         IWorkItemStateTransitionRepository workItemStateTransitionRepository,
         ILighthouseClock clock,
         ICycleTimeOutlierDefinition? outlierDefinition = null)
@@ -29,10 +28,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         : BaseMetricsService(appSettingService.GetTeamDataRefreshSettings().Interval, serviceProvider, clock),
             ITeamMetricsService
     {
-        private const string ForecastStatusMetricIdentifier = "ForecastThroughputStatus";
         private const string FeatureWipMetricIdentifier = "FeatureWIP";
         private static readonly IReadOnlyList<int> DefaultPacePercentiles = [50, 70, 85, 95];
-        internal const string EmptyFilteredSampleWarning = "Filter excluded all throughput; showing unfiltered forecast";
         private readonly ICycleTimeOutlierDefinition cycleTimeOutlierDefinition = outlierDefinition ?? ICycleTimeOutlierDefinition.Default;
 
         public IEnumerable<Feature> GetCurrentFeaturesInProgressForTeam(Team team, DateTime asOfDate)
@@ -104,41 +101,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             };
         }
 
-        public Throughput GetCurrentThroughputForTeamForecast(Team team, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting)
-        {
-            return GetForecastThroughputStatus(team, mode).Throughput;
-        }
-
-        public ForecastThroughputStatus GetForecastThroughputStatus(Team team, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting)
-        {
-            var window = team.GetThroughputSettings(Clock.Today);
-            return ForecastThroughputStatusOver(team, window, $"{mode}", mode, unfiltered => ApplyForecastFilter(team, unfiltered, mode));
-        }
-
-        /// <remarks>
-        /// The window and the rules are both part of the key: a caller whose window or rules changed must not be served
-        /// the status of the old ones, and the rules are told apart from the Team's own, which the overload above reads.
-        /// </remarks>
-        public ForecastThroughputStatus GetForecastThroughputStatus(Team team, Func<DateOnly, ThroughputSettings> windowOn, string? forecastFilterRuleSetJson, ThroughputFilterMode mode)
-        {
-            var window = windowOn(Clock.Today);
-            var ruleSet = RulesUnder(mode, () => throughputFilter.GetEffectiveRuleSet(forecastFilterRuleSetJson));
-            var rules = ruleSet is null ? "unfiltered" : WorkItemRuleSetJson.Serialize(ruleSet);
-            return ForecastThroughputStatusOver(team, window, $"{mode}_rules_{rules}", mode, unfiltered => ApplyRuleSet(unfiltered, ruleSet));
-        }
-
-        private ForecastThroughputStatus ForecastThroughputStatusOver(Team team, ThroughputSettings window, string howItIsFiltered, ThroughputFilterMode mode, Func<Throughput, ForecastThroughputStatus> filter)
-        {
-            logger.LogDebug("Getting Forecast Throughput Status for Team {TeamName} (mode: {Mode})", team.Name, mode);
-
-            return GetFromCacheIfExists(team, $"{ForecastStatusMetricIdentifier}_{window.StartDate:yyyy-MM-dd}_{window.EndDate:yyyy-MM-dd}_{howItIsFiltered}", () =>
-            {
-                var unfiltered = GetBlackoutAwareThroughputForTeam(team, window.StartDate, window.EndDate, ThroughputFilterMode.SkipFilter);
-                var status = filter(unfiltered);
-                return status with { HasSufficientData = forecastDataSufficiency.HasEnoughData(status.Throughput) };
-            }, logger);
-        }
-
         public Throughput GetThroughputForTeam(Team team, DateTime startDate, DateTime endDate)
         {
             logger.LogDebug("Getting Throughput for Team {TeamName} between {StartDate} and {EndDate}", team.Name, startDate.Date, endDate.Date);
@@ -160,7 +122,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             }
 
             return GetFromCacheIfExists(team, $"Throughput_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}_{mode}", () =>
-                ApplyForecastFilter(team, unfiltered, mode).Throughput, logger);
+                throughputFilter.Filter(unfiltered, team, mode).Throughput, logger);
         }
 
         public Throughput GetBlackoutAwareThroughputForTeam(Team team, DateTime startDate, DateTime endDate, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting)
@@ -178,7 +140,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             }
 
             return GetFromCacheIfExists(team, $"BlackoutAwareThroughput_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}_{mode}", () =>
-                ApplyForecastFilter(team, unfiltered, mode).Throughput, logger);
+                throughputFilter.Filter(unfiltered, team, mode).Throughput, logger);
         }
 
         public ProcessBehaviourChart GetThroughputProcessBehaviourChart(Team team, DateTime startDate, DateTime endDate, DateOnly? asOf = null)
@@ -195,7 +157,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             return GetFromCacheIfExists(team, $"ThroughputProcessBehaviour_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}_{mode}{AsOfCacheKeyPart(asOf)}", () =>
             {
                 return BuildThroughputProcessBehaviourChart(team, startDate, endDate,
-                    (s, e) => ApplyForecastFilter(team, GetThroughputForTeam(team, s, e), mode).Throughput, asOf);
+                    (s, e) => throughputFilter.Filter(GetThroughputForTeam(team, s, e), team, mode).Throughput, asOf);
             }, logger);
         }
 
@@ -389,8 +351,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             // The window is derived here rather than accepted as a parameter. Two callers that must
             // agree about it, and a signature that lets them disagree, is what produced a dialog
             // reading 27% against a board field reading 18 for the same item on the same day.
-            var history = team.GetThroughputSettings(Clock.Today);
             var asOfDay = Clock.Today;
+            var history = teamForecastWindow.DaysOn(asOfDay, team);
 
             // Every input the answer depends on appears in the key. The target is the one round one
             // had to learn; the as-of day is the one that hides, because on a rolling history the
@@ -884,35 +846,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             var closedItemsOfTeam = workItemRepository.DoneItemsOfTeam(team.Id);
 
             return ClosedInDateRange(closedItemsOfTeam, startDate, endDate);
-        }
-
-        private ForecastThroughputStatus ApplyForecastFilter(Team team, Throughput unfiltered, ThroughputFilterMode mode)
-            => ApplyRuleSet(unfiltered, RulesUnder(mode, () => throughputFilter.GetEffectiveRuleSet(team)));
-
-        private static WorkItemRuleSet? RulesUnder(ThroughputFilterMode mode, Func<WorkItemRuleSet?> effectiveRules)
-            => mode == ThroughputFilterMode.SkipFilter ? null : effectiveRules();
-
-        private ForecastThroughputStatus ApplyRuleSet(Throughput unfiltered, WorkItemRuleSet? effectiveRuleSet)
-        {
-            if (effectiveRuleSet == null)
-            {
-                return new ForecastThroughputStatus(unfiltered, false, null);
-            }
-
-            var allWorkItems = unfiltered.ItemsPerDay.SelectMany(items => items).OfType<WorkItem>().ToList();
-            var kept = throughputFilter.Filter(allWorkItems, effectiveRuleSet).ToList();
-
-            if (kept.Count == 0 && allWorkItems.Count > 0)
-            {
-                return new ForecastThroughputStatus(unfiltered, false, EmptyFilteredSampleWarning);
-            }
-
-            return new ForecastThroughputStatus(unfiltered.Keeping(kept), true, BuildExcludedSummary(allWorkItems.Count - kept.Count));
-        }
-
-        private static string BuildExcludedSummary(int excludedCount)
-        {
-            return $"Excluded {excludedCount} work item{(excludedCount == 1 ? string.Empty : "s")} via team forecast filter";
         }
     }
 }

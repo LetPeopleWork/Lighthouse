@@ -1,5 +1,5 @@
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Models.WorkItemRules;
+using Lighthouse.Backend.Models.Metrics;
 
 namespace Lighthouse.Backend.Modules.FlowMetrics.Contracts
 {
@@ -8,11 +8,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Contracts
     /// </summary>
     public interface IThroughputFilter
     {
-        WorkItemRuleSet? GetEffectiveRuleSet(Team team);
-
-        /// <summary>The rules a stored rule set applies to the forecast, for a caller that owns where the rules are stored.</summary>
-        WorkItemRuleSet? GetEffectiveRuleSet(string? storedRuleSetJson);
-
-        IEnumerable<WorkItem> Filter(IEnumerable<WorkItem> items, WorkItemRuleSet ruleSet);
+        FilteredThroughput Filter(Throughput throughput, Team team, ThroughputFilterMode mode);
     }
 }

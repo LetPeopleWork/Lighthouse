@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using System.Data.Common;
 using System.Diagnostics;
 using Lighthouse.Backend.Data;
@@ -264,11 +265,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
                 .Setup(provider => provider.GetService(typeof(Lighthouse.Backend.Cache.Cache<string, object>)))
                 .Returns(new Lighthouse.Backend.Cache.Cache<string, object>());
 
-            var throughputFilter = new Mock<IThroughputFilter>();
-            throughputFilter
-                .Setup(service => service.GetEffectiveRuleSet(It.IsAny<Team>()))
-                .Returns((Lighthouse.Backend.Models.WorkItemRules.WorkItemRuleSet?)null);
-
             return new TeamMetricsService(
                 Mock.Of<ILogger<TeamMetricsService>>(),
                 new WorkItemRepository(context, Mock.Of<ILogger<WorkItemRepository>>()),
@@ -276,8 +272,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
                 appSettingService.Object,
                 serviceProvider.Object,
                 NoBlackoutPeriods(),
-                throughputFilter.Object,
-                new ForecastingAnswersToFlowMetrics(Mock.Of<IServiceProvider>()),
+                new ThroughputFilterThatKeepsEverything(),
+                new ForecastWindowFromTheTeam(),
                 Mock.Of<IWorkItemStateTransitionRepository>(),
                 TestToday.Clock);
         }
@@ -288,6 +284,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
                 new RandomNumberService(),
                 Mock.Of<ILogger<ForecastService>>(),
                 Mock.Of<ITeamMetricsService>(),
+                Mock.Of<IForecastThroughput>(),
                 Mock.Of<IFeatureRepository>(),
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Application.IItemForecastStore>(),
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),

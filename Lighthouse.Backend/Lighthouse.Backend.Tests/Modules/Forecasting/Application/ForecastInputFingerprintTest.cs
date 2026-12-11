@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Tests.TestDoubles;
 using System.Globalization;
 using System.Reflection;

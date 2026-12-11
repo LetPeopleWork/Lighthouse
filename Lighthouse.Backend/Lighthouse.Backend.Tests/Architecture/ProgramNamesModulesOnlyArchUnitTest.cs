@@ -90,7 +90,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         // service, names two contexts; no context's own module may name another context, so the statement stays here.
         private static IEnumerable<Allowed> TheStatementsWiringTwoContexts =>
         [
-            Of("FlowMetrics", WiringCategory, "Contracts.IForecastDataSufficiency"),
+            Of("FlowMetrics", WiringCategory, "Contracts.ITeamForecastWindow"),
             Of("FlowMetrics", WiringCategory, "Contracts.IHowManyForecaster"),
             Of("FlowMetrics", WiringCategory, "Contracts.IThroughputFilter"),
             Of("Forecasting", WiringCategory, "Application.ForecastFilterRuleService"),

@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
 
         private Mock<IRefinementCalendar> calendarMock;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
-        private Mock<ITeamMetricsService> teamMetricsServiceMock;
+        private Mock<IForecastThroughput> forecastThroughputMock;
         private Mock<IForecastService> forecastServiceMock;
         private Throughput throughput;
         private List<BlackoutPeriod> blackoutDays;
@@ -52,7 +52,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
                 .Returns(() => blackoutDays);
 
             throughput = new Throughput([]);
-            teamMetricsServiceMock = new Mock<ITeamMetricsService>();
+            forecastThroughputMock = new Mock<IForecastThroughput>();
             TheThroughputHistoryIsSufficient(true);
 
             forecastServiceMock = new Mock<IForecastService>();
@@ -63,7 +63,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             subject = new RefinementNeedCalculator(
                 calendarMock.Object,
                 blackoutPeriodServiceMock.Object,
-                teamMetricsServiceMock.Object,
+                forecastThroughputMock.Object,
                 forecastServiceMock.Object);
         }
 
@@ -82,7 +82,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
 
             forecastServiceMock.Verify(service => service.HowMany(throughput, 7), Times.Once);
             blackoutPeriodServiceMock.Verify(service => service.GetEffectiveBlackoutDays(NextThursdayAtMidnight, ThursdayAfterAtMidnight));
-            teamMetricsServiceMock.Verify(service => service.GetForecastThroughputStatus(It.IsAny<Team>(), ThroughputFilterMode.RespectTeamSetting));
+            forecastThroughputMock.Verify(service => service.StatusOf(It.IsAny<Team>(), ThroughputFilterMode.RespectTeamSetting));
         }
 
         [Test]
@@ -199,7 +199,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             var outlook = subject.For(team, 0);
 
             Assert.That(outlook.Need, Is.EqualTo(RefinementNeed.Unavailable(NeedUnavailableReason.NoRefinementStates)));
-            teamMetricsServiceMock.Verify(service => service.GetForecastThroughputStatus(It.IsAny<Team>(), It.IsAny<ThroughputFilterMode>()), Times.Never);
+            forecastThroughputMock.Verify(service => service.StatusOf(It.IsAny<Team>(), It.IsAny<ThroughputFilterMode>()), Times.Never);
             forecastServiceMock.Verify(service => service.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()), Times.Never);
         }
 
@@ -221,8 +221,8 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
 
         private void TheThroughputHistoryIsSufficient(bool sufficient)
         {
-            teamMetricsServiceMock
-                .Setup(service => service.GetForecastThroughputStatus(It.IsAny<Team>(), It.IsAny<ThroughputFilterMode>()))
+            forecastThroughputMock
+                .Setup(service => service.StatusOf(It.IsAny<Team>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(throughput, false, null, sufficient));
         }
 

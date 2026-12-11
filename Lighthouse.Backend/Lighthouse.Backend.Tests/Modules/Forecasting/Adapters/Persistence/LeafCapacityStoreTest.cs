@@ -169,6 +169,26 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
             Assert.That(await TheCapacityOf(team), Is.EqualTo(new LeafCapacityView(UnitId.ForTeam(team), expected, false, 45, null, null, null)));
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public async Task A_caller_that_cannot_wait_reads_the_same_capacity(bool held)
+        {
+            var team = await AStoredTeam("Payments", 2);
+            if (held)
+            {
+                await Staged(team, 6);
+            }
+
+            using var scope = harness.NewScope();
+            var capacity = new LeafCapacityStore(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>()).ForTeam(UnitId.ForTeam(team));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(capacity, Is.EqualTo(await TheCapacityOf(team)));
+                Assert.That(capacity.FeatureWip, Is.EqualTo(held ? 6 : 2));
+            }
+        }
+
         [Test]
         public async Task Reading_the_capacity_of_a_Team_that_is_not_stored_fails_and_names_it()
         {

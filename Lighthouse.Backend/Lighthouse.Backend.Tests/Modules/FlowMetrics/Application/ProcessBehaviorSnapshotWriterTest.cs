@@ -301,6 +301,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 Mock.Of<ITeamMetricsService>(),
                 Mock.Of<IPortfolioMetricsService>(),
                 snapshots,
+                new ForecastWindowFromTheTeam(),
                 clock);
     }
 }

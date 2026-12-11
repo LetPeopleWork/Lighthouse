@@ -24,6 +24,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
         private Mock<IForecastService> forecastServiceMock;
         private Mock<ITeamMetricsService> teamMetricsServiceMock;
+        private Mock<IForecastThroughput> forecastThroughputMock;
         private Mock<IUnitReader> unitReaderMock;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
         private Mock<IForecastUpdater> forecastUpdaterMock;
@@ -35,6 +36,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         {
             forecastServiceMock = new Mock<IForecastService>();
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
+            forecastThroughputMock = new Mock<IForecastThroughput>();
             unitReaderMock = new Mock<IUnitReader>();
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
             blackoutPeriodServiceMock.Setup(s => s.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
@@ -64,7 +66,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 teamMetricsServiceMock.Object,
                 blackoutPeriodServiceMock.Object,
                 TestToday.Clock,
-                Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>());
+                Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
+                forecastThroughputMock.Object);
         }
 
         [Test]
@@ -199,7 +202,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         {
             var runChart = new Throughput([]);
             var status = new ForecastThroughputStatus(runChart, filterApplied, excludedSummary);
-            teamMetricsServiceMock.Setup(s => s.GetForecastThroughputStatus(team, mode)).Returns(status);
+            forecastThroughputMock.Setup(s => s.StatusOf(team, mode)).Returns(status);
         }
 
         private BacktestResultDto RunBacktest(bool? applyFilterOverride)

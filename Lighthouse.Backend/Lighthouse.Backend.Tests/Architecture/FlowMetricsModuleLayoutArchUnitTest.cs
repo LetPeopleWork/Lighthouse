@@ -96,10 +96,10 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "ITeamMetricsService",
             "IPortfolioMetricsService",
-            "IForecastDataSufficiency",
+            "ITeamForecastWindow",
             "IHowManyForecaster",
             "IThroughputFilter",
-            "ForecastThroughputStatus",
+            "FilteredThroughput",
             "CycleTimeWorkItem",
             "CycleTimeFeature",
             "OutlierVerdict",

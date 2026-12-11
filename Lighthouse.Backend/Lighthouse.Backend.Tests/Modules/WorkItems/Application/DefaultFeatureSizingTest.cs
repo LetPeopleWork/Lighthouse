@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -229,12 +230,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             public async Task IsForecast()
             {
-                var teamMetrics = new Mock<ITeamMetricsService>();
+                var forecastThroughput = new Mock<IForecastThroughput>();
                 foreach (var team in teams)
                 {
                     var theTeam = team;
-                    teamMetrics
-                        .Setup(metrics => metrics.GetForecastThroughputStatus(theTeam, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))
+                    forecastThroughput
+                        .Setup(metrics => metrics.StatusOf(theTeam, It.IsAny<Func<DateOnly, ForecastWindow>>(), It.IsAny<ThroughputFilterMode>()))
                         .Returns(new ForecastThroughputStatus(RunChartDataGenerator.GenerateThroughput([3, 3, 3]), false, null));
                     theTeam.FeatureWIP = 1;
                 }
@@ -244,7 +245,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                     new RandomNumberService(),
                     Mock.Of<ILogger<ForecastService>>(),
-                    teamMetrics.Object,
+                    Mock.Of<ITeamMetricsService>(),
+                    forecastThroughput.Object,
                     featureRepository.Object,
                     new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(featureRepository.Object),
                     Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),

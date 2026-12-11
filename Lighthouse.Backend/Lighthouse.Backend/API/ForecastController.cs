@@ -29,7 +29,8 @@ namespace Lighthouse.Backend.API
         ITeamMetricsService teamMetricsService,
         IBlackoutPeriodService blackoutPeriodService,
         ILighthouseClock clock,
-        IForecastInputFingerprintStore fingerprintStore)
+        IForecastInputFingerprintStore fingerprintStore,
+        IForecastThroughput forecastThroughput)
         : ControllerBase
     {
         /// <summary>
@@ -139,7 +140,7 @@ namespace Lighthouse.Backend.API
                     return manualForecast;
                 }
 
-                var status = teamMetricsService.GetForecastThroughputStatus(team, mode);
+                var status = forecastThroughput.StatusOf(team, mode);
                 var howManyForecast = forecastService.HowMany(status.Throughput, timeToTargetDate);
 
                 manualForecast.HowManyForecasts.AddRange(howManyForecast.CreateForecastDtos(50, 70, 85, 95));
@@ -203,7 +204,7 @@ namespace Lighthouse.Backend.API
 
                 var actualThroughput = teamMetricsService.GetThroughputForTeam(team, periodStart, periodEnd, mode);
 
-                var status = teamMetricsService.GetForecastThroughputStatus(team, mode);
+                var status = forecastThroughput.StatusOf(team, mode);
 
                 var result = new BacktestResultDto(input.StartDate, input.EndDate, input.HistoricalStartDate, input.HistoricalEndDate)
                 {

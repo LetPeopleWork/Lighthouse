@@ -59,7 +59,7 @@ namespace Lighthouse.Backend.Tests.Contracts.PortFixtures
             [typeof(IReportNoteStore)] = typeof(ReportRepository),
             [typeof(IForecastFilterRuleService)] = typeof(ForecastFilterRuleService),
             [typeof(IThroughputFilter)] = typeof(ForecastFilterRuleService),
-            [typeof(IForecastDataSufficiency)] = typeof(ForecastingAnswersToFlowMetrics),
+            [typeof(ITeamForecastWindow)] = typeof(ForecastingAnswersToFlowMetrics),
             [typeof(IHowManyForecaster)] = typeof(ForecastingAnswersToFlowMetrics),
             [typeof(Lighthouse.Backend.Modules.Forecasting.Application.IItemForecastStore)] = typeof(Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore),
             [typeof(Lighthouse.Backend.Modules.Forecasting.Contracts.IItemForecastReader)] = typeof(Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore),

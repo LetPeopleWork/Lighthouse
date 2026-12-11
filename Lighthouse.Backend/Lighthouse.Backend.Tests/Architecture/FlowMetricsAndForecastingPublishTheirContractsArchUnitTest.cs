@@ -20,8 +20,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "FlowMetrics:CycleTimeFeature",
             "FlowMetrics:CycleTimeWorkItem",
-            "FlowMetrics:ForecastThroughputStatus",
-            "FlowMetrics:IForecastDataSufficiency",
             "FlowMetrics:IHowManyForecaster",
             "FlowMetrics:IPortfolioMetricsService",
             "FlowMetrics:ITeamMetricsService",

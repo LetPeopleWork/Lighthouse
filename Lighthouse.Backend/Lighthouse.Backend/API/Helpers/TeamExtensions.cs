@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.API.Helpers
         {
             public TeamSettingDto ToTeamSettingDto(LeafCapacityView capacity, DateOnly today)
             {
-                var window = capacity.ThroughputWindowOn(today);
+                var window = capacity.ForecastWindowOn(today).Days;
 
                 return new TeamSettingDto(teamOnItsConnection, today)
                 {

@@ -21,18 +21,26 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence
         /// start copies it, so until then its own columns are its capacity.
         /// </remarks>
         public async Task<LeafCapacityView> ForTeam(UnitId team, CancellationToken cancellationToken)
-        {
-            if (await context.LeafCapacities.AsNoTracking().SingleOrDefaultAsync(capacity => capacity.TeamId == team.Number, cancellationToken) is { } held)
-            {
-                return ViewOf(held);
-            }
+            => await HeldBy(team).SingleOrDefaultAsync(cancellationToken) is { } held
+                ? ViewOf(held)
+                : CopiedFrom(team, await StoredAs(team).SingleOrDefaultAsync(cancellationToken));
 
-            var stored = await context.Teams.AsNoTracking().SingleOrDefaultAsync(candidate => candidate.Id == team.Number, cancellationToken)
-                ?? throw new InvalidOperationException(
+        public LeafCapacityView ForTeam(UnitId team)
+            => HeldBy(team).SingleOrDefault() is { } held
+                ? ViewOf(held)
+                : CopiedFrom(team, StoredAs(team).SingleOrDefault());
+
+        private IQueryable<LeafCapacity> HeldBy(UnitId team)
+            => context.LeafCapacities.AsNoTracking().Where(capacity => capacity.TeamId == team.Number);
+
+        private IQueryable<Team> StoredAs(UnitId team)
+            => context.Teams.AsNoTracking().Where(candidate => candidate.Id == team.Number);
+
+        private static LeafCapacityView CopiedFrom(UnitId team, Team? stored)
+            => stored is not null
+                ? ViewOf(LeafCapacity.CopiedFrom(stored))
+                : throw new InvalidOperationException(
                     $"No capacity can be read for {team}: no Team {team.Number} is stored. Read the capacity of a Team that exists; the Teams list (GET /api/latest/teams) names them.");
-
-            return ViewOf(LeafCapacity.CopiedFrom(stored));
-        }
 
         public async Task<CapacityStaging> Stage(UnitId team, LeafCapacityValues capacity, CancellationToken cancellationToken)
             => FeatureWip.Requested(capacity.FeatureWip) switch

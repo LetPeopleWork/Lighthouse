@@ -10,16 +10,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Contracts
 
         IEnumerable<PercentileValue> GetNamedCycleTimePercentilesForTeam(Team team, DateTime startDate, DateTime endDate, int definitionId);
 
-        Throughput GetCurrentThroughputForTeamForecast(Team team, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting);
-
-        ForecastThroughputStatus GetForecastThroughputStatus(Team team, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting);
-
-        /// <summary>
-        /// The forecast throughput over the window and under the stored filter rules the caller owns, the window placed on
-        /// the instance's calendar day.
-        /// </summary>
-        ForecastThroughputStatus GetForecastThroughputStatus(Team team, Func<DateOnly, ThroughputSettings> windowOn, string? forecastFilterRuleSetJson, ThroughputFilterMode mode);
-
         ProcessBehaviourChart GetThroughputProcessBehaviourChart(Team team, DateTime startDate, DateTime endDate, DateOnly? asOf = null);
 
         ProcessBehaviourChart GetThroughputProcessBehaviourChart(Team team, DateTime startDate, DateTime endDate, ThroughputFilterMode mode, DateOnly? asOf = null);

@@ -238,11 +238,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 .Setup(s => s.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns([]);
 
-            var throughputFilter = new Mock<IThroughputFilter>();
-            throughputFilter
-                .Setup(s => s.GetEffectiveRuleSet(It.IsAny<Team>()))
-                .Returns((Lighthouse.Backend.Models.WorkItemRules.WorkItemRuleSet?)null);
-
             return new TeamMetricsService(
                 Mock.Of<ILogger<TeamMetricsService>>(),
                 workItemRepository.Object,
@@ -250,8 +245,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 appSettingService.Object,
                 BuildServiceProvider(),
                 blackoutPeriodService.Object,
-                throughputFilter.Object,
-                new ForecastingAnswersToFlowMetrics(Mock.Of<IServiceProvider>()),
+                new ThroughputFilterThatKeepsEverything(),
+                new ForecastWindowFromTheTeam(),
                 Mock.Of<IWorkItemStateTransitionRepository>(),
                 clock);
         }

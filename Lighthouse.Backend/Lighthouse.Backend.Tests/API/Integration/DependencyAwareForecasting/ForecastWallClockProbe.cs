@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using System.Diagnostics;
@@ -57,7 +59,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
             var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(benchmark.Teams.ToDictionary(team => team.Id)),
                 new RandomNumberService(),
                 Mock.Of<ILogger<ForecastService>>(),
-                benchmark.TeamMetrics,
+                Mock.Of<ITeamMetricsService>(),
+                benchmark.ForecastThroughput,
                 benchmark.FeatureRepository,
                 new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(benchmark.FeatureRepository),
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),

@@ -231,7 +231,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             services.AddScoped<IForecastFilterRuleService>(provider => provider.GetRequiredService<ForecastFilterRuleService>());
             services.AddScoped<IThroughputFilter>(provider => provider.GetRequiredService<ForecastFilterRuleService>());
             services.AddScoped<ForecastingAnswersToFlowMetrics>();
-            services.AddScoped<IForecastDataSufficiency>(provider => provider.GetRequiredService<ForecastingAnswersToFlowMetrics>());
+            services.AddScoped<ITeamForecastWindow>(provider => provider.GetRequiredService<ForecastingAnswersToFlowMetrics>());
+            services.AddScoped<IForecastThroughput, ForecastThroughput>();
             services.AddScoped<IHowManyForecaster>(provider => provider.GetRequiredService<ForecastingAnswersToFlowMetrics>());
             services.AddScoped<ITeamMetricsService, TeamMetricsService>();
             services.AddScoped<IDependencyHonourPolicy, DependencyHonourPolicy>();

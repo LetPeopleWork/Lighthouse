@@ -132,7 +132,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
                 unitReaderMock.Object,
                 snapshotRepo,
                 new ProcessBehaviorSnapshotWriter(
-                    teamMetricsServiceMock.Object, portfolioMetricsServiceMock.Object, snapshotRepo, Clock),
+                    teamMetricsServiceMock.Object, portfolioMetricsServiceMock.Object, snapshotRepo, new ForecastWindowFromTheTeam(), Clock),
                 handlerLoggerMock.Object);
         }
 

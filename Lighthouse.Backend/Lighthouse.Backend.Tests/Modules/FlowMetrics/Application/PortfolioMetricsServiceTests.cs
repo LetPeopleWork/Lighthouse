@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Models.Forecast;
@@ -50,7 +51,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             serviceProvider.Setup(sp => sp.GetService(typeof(IForecastService)))
                 .Returns(forecastServiceMock.Object);
             serviceProvider.Setup(sp => sp.GetService(typeof(IHowManyForecaster)))
-                .Returns(new ForecastingAnswersToFlowMetrics(serviceProvider.Object));
+                .Returns(new ForecastingAnswersToFlowMetrics(serviceProvider.Object, LeafCapacityFromTheTeam.OfNoTeam));
 
             featureStateTransitionRepository = new Mock<IFeatureStateTransitionRepository>();
             featureStateTransitionRepository.AnswersTransitionReadsFrom([]);

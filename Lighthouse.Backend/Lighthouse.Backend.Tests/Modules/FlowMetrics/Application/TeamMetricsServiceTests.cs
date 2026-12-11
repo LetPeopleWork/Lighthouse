@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Models.Forecast;
@@ -53,13 +54,10 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             serviceProvider.Setup(sp => sp.GetService(typeof(IForecastService)))
                 .Returns(forecastServiceMock.Object);
             serviceProvider.Setup(sp => sp.GetService(typeof(IHowManyForecaster)))
-                .Returns(new ForecastingAnswersToFlowMetrics(serviceProvider.Object));
-
-            var throughputFilterMock = new Mock<IThroughputFilter>();
-            throughputFilterMock.Setup(s => s.GetEffectiveRuleSet(It.IsAny<Team>())).Returns((Lighthouse.Backend.Models.WorkItemRules.WorkItemRuleSet?)null);
+                .Returns(new ForecastingAnswersToFlowMetrics(serviceProvider.Object, LeafCapacityFromTheTeam.OfNoTeam));
 
             testTeam = new Team { Id = 1, Name = "Test Team", ThroughputHistory = 30 };
-            subject = new TeamMetricsService(Mock.Of<ILogger<TeamMetricsService>>(), workItemRepositoryMock.Object, featureRepositoryMock.Object, appSettingsServiceMock.Object, serviceProvider.Object, blackoutPeriodServiceMock.Object, throughputFilterMock.Object, new ForecastingAnswersToFlowMetrics(serviceProvider.Object), workItemStateTransitionRepositoryMock.Object, TestToday.Clock);
+            subject = new TeamMetricsService(Mock.Of<ILogger<TeamMetricsService>>(), workItemRepositoryMock.Object, featureRepositoryMock.Object, appSettingsServiceMock.Object, serviceProvider.Object, blackoutPeriodServiceMock.Object, new ThroughputFilterThatKeepsEverything(), new ForecastWindowFromTheTeam(), workItemStateTransitionRepositoryMock.Object, TestToday.Clock);
 
             workItems = new List<WorkItem>();
 
@@ -277,7 +275,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             AddWorkItem(StateCategories.Doing, 1, string.Empty);
             AddWorkItem(StateCategories.Unknown, 1, string.Empty);
 
-            var throughput = subject.GetCurrentThroughputForTeamForecast(testTeam);
+            var throughput = ThroughputOfTheForecastWindow();
 
             Assert.That(throughput.Total, Is.Zero);
         }
@@ -287,7 +285,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             AddWorkItem(StateCategories.Done, 2, string.Empty);
 
-            var throughput = subject.GetCurrentThroughputForTeamForecast(testTeam);
+            var throughput = ThroughputOfTheForecastWindow();
 
             Assert.That(throughput.Total, Is.Zero);
         }
@@ -303,7 +301,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 workItem.ClosedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-i);
             }
 
-            var throughput = subject.GetCurrentThroughputForTeamForecast(testTeam);
+            var throughput = ThroughputOfTheForecastWindow();
 
             using (Assert.EnterMultipleScope())
             {
@@ -331,7 +329,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             // Before
             AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-11);
 
-            var throughput = subject.GetCurrentThroughputForTeamForecast(testTeam);
+            var throughput = ThroughputOfTheForecastWindow();
 
             Assert.That(throughput.Total, Is.EqualTo(1));
         }
@@ -343,7 +341,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-2);
             AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = TestToday.FrozenNow.UtcDateTime.AddDays(11);
 
-            var throughput = subject.GetCurrentThroughputForTeamForecast(testTeam);
+            var throughput = ThroughputOfTheForecastWindow();
 
             Assert.That(throughput.Total, Is.EqualTo(1));
         }
@@ -366,7 +364,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             // After
             AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = new DateTime(1991, 3, 31, 0, 0, 0, DateTimeKind.Utc);
 
-            var throughput = subject.GetCurrentThroughputForTeamForecast(testTeam);
+            var throughput = ThroughputOfTheForecastWindow();
 
             Assert.That(throughput.Total, Is.EqualTo(3));
         }
@@ -519,11 +517,11 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-1);
 
-            var throughput = subject.GetCurrentThroughputForTeamForecast(testTeam);
+            var throughput = ThroughputOfTheForecastWindow();
             Assert.That(throughput.Total, Is.EqualTo(1));
 
             AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-1);
-            throughput = subject.GetCurrentThroughputForTeamForecast(testTeam);
+            throughput = ThroughputOfTheForecastWindow();
 
             Assert.That(throughput.Total, Is.EqualTo(1));
         }
@@ -533,13 +531,13 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-1);
 
-            var throughput = subject.GetCurrentThroughputForTeamForecast(testTeam);
+            var throughput = ThroughputOfTheForecastWindow();
             Assert.That(throughput.Total, Is.EqualTo(1));
 
             AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-1);
             subject.InvalidateTeamMetrics(testTeam);
 
-            throughput = subject.GetCurrentThroughputForTeamForecast(testTeam);
+            throughput = ThroughputOfTheForecastWindow();
 
             Assert.That(throughput.Total, Is.EqualTo(2));
         }
@@ -1968,32 +1966,11 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
         #endregion
 
-        [Test]
-        public void GetForecastThroughputStatus_FewerThanFiveDaysWithClosedItems_HasSufficientDataIsFalse()
+        private Throughput ThroughputOfTheForecastWindow()
         {
-            testTeam.ThroughputHistory = 10;
-            foreach (var daysAgo in new[] { 1, 2, 3, 4 })
-            {
-                AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-daysAgo);
-            }
+            var window = testTeam.GetThroughputSettings(TestToday.Clock.Today);
 
-            var status = subject.GetForecastThroughputStatus(testTeam);
-
-            Assert.That(status.HasSufficientData, Is.False);
-        }
-
-        [Test]
-        public void GetForecastThroughputStatus_ExactlyFiveDaysWithClosedItems_HasSufficientDataIsTrue()
-        {
-            testTeam.ThroughputHistory = 10;
-            foreach (var daysAgo in new[] { 1, 2, 3, 4, 5 })
-            {
-                AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-daysAgo);
-            }
-
-            var status = subject.GetForecastThroughputStatus(testTeam);
-
-            Assert.That(status.HasSufficientData, Is.True);
+            return subject.GetBlackoutAwareThroughputForTeam(testTeam, window.StartDate, window.EndDate);
         }
 
         private WorkItem AddWorkItem(StateCategories stateCategory, int teamId, string parentReference)
@@ -2422,7 +2399,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 AddWorkItem(StateCategories.Done, 1, string.Empty).ClosedDate = TestToday.FrozenNow.UtcDateTime.AddDays(-i);
             }
 
-            var throughput = subject.GetCurrentThroughputForTeamForecast(testTeam);
+            var throughput = ThroughputOfTheForecastWindow();
 
             using (Assert.EnterMultipleScope())
             {
@@ -2445,7 +2422,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var blackoutEnd = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-2));
             SetupEffectiveBlackoutDays(new BlackoutPeriod(blackoutStart, blackoutEnd, string.Empty) { Id = 1 });
 
-            var throughput = subject.GetCurrentThroughputForTeamForecast(testTeam);
+            var throughput = ThroughputOfTheForecastWindow();
 
             using (Assert.EnterMultipleScope())
             {
@@ -2467,7 +2444,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var blackoutDate = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-2));
             SetupEffectiveBlackoutDays(new BlackoutPeriod(blackoutDate, blackoutDate, string.Empty) { Id = 1 });
 
-            var throughput = subject.GetCurrentThroughputForTeamForecast(testTeam);
+            var throughput = ThroughputOfTheForecastWindow();
 
             using (Assert.EnterMultipleScope())
             {
@@ -2490,7 +2467,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 new BlackoutPeriod(DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-2)), DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-2)), string.Empty) { Id = 2 },
                 new BlackoutPeriod(DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-3)), DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-3)), string.Empty) { Id = 3 });
 
-            var throughput = subject.GetCurrentThroughputForTeamForecast(testTeam);
+            var throughput = ThroughputOfTheForecastWindow();
 
             using (Assert.EnterMultipleScope())
             {
@@ -2517,7 +2494,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             // Blackout Apr 4-6 (3 days)
             SetupEffectiveBlackoutDays(new BlackoutPeriod(new DateOnly(1991, 4, 4), new DateOnly(1991, 4, 6), string.Empty) { Id = 1 });
 
-            var throughput = subject.GetCurrentThroughputForTeamForecast(testTeam);
+            var throughput = ThroughputOfTheForecastWindow();
 
             using (Assert.EnterMultipleScope())
             {
@@ -2657,7 +2634,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 new BlackoutPeriod(blackout1, blackout1, string.Empty) { Id = 1 },
                 new BlackoutPeriod(blackout2, blackout2, string.Empty) { Id = 2 });
 
-            var throughput = subject.GetCurrentThroughputForTeamForecast(testTeam);
+            var throughput = ThroughputOfTheForecastWindow();
 
             using (Assert.EnterMultipleScope())
             {

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Cache;
 using Lighthouse.Backend.Models;
@@ -466,7 +467,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.NamedCycleTime
                 services.AddScoped<IForecastFilterRuleService>(provider => provider.GetRequiredService<ForecastFilterRuleService>());
                 services.AddScoped<IThroughputFilter>(provider => provider.GetRequiredService<ForecastFilterRuleService>());
                 services.AddScoped<ForecastingAnswersToFlowMetrics>();
-                services.AddScoped<IForecastDataSufficiency>(provider => provider.GetRequiredService<ForecastingAnswersToFlowMetrics>());
+                services.AddScoped<ITeamForecastWindow>(provider => provider.GetRequiredService<ForecastingAnswersToFlowMetrics>());
+                services.AddLeafCapacity();
                 services.AddScoped<IHowManyForecaster>(provider => provider.GetRequiredService<ForecastingAnswersToFlowMetrics>());
                 services.AddScoped<ITeamMetricsService, TeamMetricsService>();
                 services.AddScoped<IPortfolioMetricsService, PortfolioMetricsService>();

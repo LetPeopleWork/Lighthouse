@@ -37,13 +37,13 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string ThroughputFilter = "IThroughputFilter";
 
-        private const string DataSufficiency = "IForecastDataSufficiency";
+        private const string TeamForecastWindow = "ITeamForecastWindow";
 
         private const string HowManyForecaster = "IHowManyForecaster";
 
         private static readonly TimeSpan PatternTimeout = TimeSpan.FromSeconds(1);
 
-        private static readonly string[] TheQuestionsFlowMetricsAsks = [ThroughputFilter, DataSufficiency, HowManyForecaster];
+        private static readonly string[] TheQuestionsFlowMetricsAsks = [ThroughputFilter, TeamForecastWindow, HowManyForecaster];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(Feature).Assembly));
 
@@ -113,13 +113,13 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void APortThatOnlyFlowMetricsAnswers_FailsAndIsNamedWithWhoAnswersIt()
         {
-            var modules = GivenTheMadeUpModulesOf(typeof(ASufficiencyRuleCopiedIntoMetrics));
+            var modules = GivenTheMadeUpModulesOf(typeof(AForecastWindowCopiedIntoMetrics));
 
-            var ports = TheQuestionsAreFlowMetricsPortsThatForecastingAnswers(TestModule.Value, modules, [DataSufficiency]);
+            var ports = TheQuestionsAreFlowMetricsPortsThatForecastingAnswers(TestModule.Value, modules, [TeamForecastWindow]);
 
             ThenThePortRuleFailsNaming(
                 ports,
-                $"{modules.FlowMetricsPorts}.{DataSufficiency} is answered by no type in namespaces matching \"{modules.Forecasting}\"; it is implemented by {typeof(ASufficiencyRuleCopiedIntoMetrics).FullName}");
+                $"{modules.FlowMetricsPorts}.{TeamForecastWindow} is answered by no type in namespaces matching \"{modules.Forecasting}\"; it is implemented by {typeof(AForecastWindowCopiedIntoMetrics).FullName}");
         }
 
         private static IEnumerable<TestCaseData> MetricsTypesReachingForecasting()
@@ -379,14 +379,14 @@ namespace Lighthouse.Backend.Modules.ForecastingFixtures.MetricsAskThroughPorts.
 
 namespace Lighthouse.Backend.Modules.ForecastingFixtures.MetricsAskThroughPorts.PortOnlyMetricsAnswers.FlowMetrics.Application
 {
-    internal interface IForecastDataSufficiency
+    internal interface ITeamForecastWindow
     {
-        bool HasEnoughData(int finishedDays);
+        int DaysBackFrom(int historyDays);
     }
 
-    internal sealed class ASufficiencyRuleCopiedIntoMetrics : IForecastDataSufficiency
+    internal sealed class AForecastWindowCopiedIntoMetrics : ITeamForecastWindow
     {
-        public bool HasEnoughData(int finishedDays) => finishedDays >= 5;
+        public int DaysBackFrom(int historyDays) => historyDays - 1;
     }
 }
 

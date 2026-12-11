@@ -355,7 +355,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.CycleTimeOutliers
             services.AddScoped(_ => RefreshSettingsAsSeeded());
             services.AddScoped(_ => Mock.Of<IDomainEventDispatcher>());
             services.AddScoped(_ => Mock.Of<IThroughputFilter>());
-            services.AddScoped(_ => Mock.Of<IForecastDataSufficiency>());
+            services.AddScoped(_ => Mock.Of<ITeamForecastWindow>());
             services.AddScoped(_ => Mock.Of<IFeatureStateTransitionRepository>());
             services.AddScoped(_ => featuresOfThePortfolio.Object);
 

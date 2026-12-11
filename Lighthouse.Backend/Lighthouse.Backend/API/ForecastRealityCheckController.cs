@@ -5,8 +5,8 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
-using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Application;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.AspNetCore.Mvc;
 
@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.API
     public class ForecastRealityCheckController(
         IForecastRealityCheckService realityCheckService,
         IUnitReader unitReader,
-        ITeamMetricsService teamMetricsService,
+        IForecastThroughput forecastThroughput,
         ILogger<ForecastRealityCheckController> logger)
         : ControllerBase
     {
@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.API
 
                 var mode = ThroughputFilterOverride.ToFilterMode(input.ApplyFilterOverride);
                 var result = realityCheckService.Run(team, mode);
-                var status = teamMetricsService.GetForecastThroughputStatus(team, mode);
+                var status = forecastThroughput.StatusOf(team, mode);
 
                 return result with { FilterApplied = status.FilterApplied, ExcludedSummary = status.ExcludedSummary };
             });

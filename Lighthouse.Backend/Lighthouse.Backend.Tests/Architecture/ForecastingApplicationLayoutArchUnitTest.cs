@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string ForecastingApplicationFolder = "Modules/Forecasting/Application";
 
-        // Each file declares one top-level type named like the file; the fingerprint file also holds the record of the inputs.
+        // Each file declares one top-level type named like the file.
         private static readonly string[] ApplicationTypes =
         [
             "ForecastService",
@@ -30,6 +30,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "IForecastRealityCheckService",
             "ForecastRealityCheckService",
             "ForecastFilterRuleService",
+            "ForecastThroughput",
             "ForecastLane",
             "IForecastUpdater",
         ];
@@ -39,15 +40,20 @@ namespace Lighthouse.Backend.Tests.Architecture
             "IForecastService",
             "IForecastFilterRuleService",
             "ForecastRunOutcome",
+            "IForecastThroughput",
+            "ForecastThroughputStatus",
+            "ForecastWindow",
         ];
 
         private static readonly string[] ApplicationFiles =
         [
             "ForecastService.cs",
             "ForecastInputFingerprint.cs",
+            "ForecastInputs.cs",
             "IForecastRealityCheckService.cs",
             "ForecastRealityCheckService.cs",
             "ForecastFilterRuleService.cs",
+            "ForecastThroughput.cs",
             "ForecastLane.cs",
             "IForecastUpdater.cs",
         ];
@@ -108,7 +114,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 list,
                 "outbound",
                 "Flow metrics asks Forecasting only through ports it owns, so no edge from its Application into Forecasting is allowed",
-                "ask through IThroughputFilter, IForecastDataSufficiency or IHowManyForecaster and take the entry off the list");
+                "ask through IThroughputFilter, ITeamForecastWindow or IHowManyForecaster and take the entry off the list");
         }
 
         private static IReadOnlyList<string> ListOf(Type ruleClass, string fieldName)

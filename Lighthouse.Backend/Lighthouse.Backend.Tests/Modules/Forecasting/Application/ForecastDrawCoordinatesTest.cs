@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using System.Collections.Concurrent;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
@@ -31,13 +32,13 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
     {
         private Mock<IFeatureRepository> featureRepositoryMock;
 
-        private Mock<ITeamMetricsService> teamMetricsServiceMock;
+        private Mock<IForecastThroughput> forecastThroughputMock;
 
         [SetUp]
         public void Setup()
         {
             featureRepositoryMock = new Mock<IFeatureRepository>();
-            teamMetricsServiceMock = new Mock<ITeamMetricsService>();
+            forecastThroughputMock = new Mock<IForecastThroughput>();
         }
 
         [Test]
@@ -115,7 +116,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                 new RandomNumberService(),
                 Mock.Of<ILogger<ForecastService>>(),
-                teamMetricsServiceMock.Object,
+                Mock.Of<ITeamMetricsService>(),
+                forecastThroughputMock.Object,
                 featureRepositoryMock.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(featureRepositoryMock.Object),
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
@@ -136,8 +138,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var team = new Team { Id = id, Name = $"Team {id}", FeatureWIP = 2 };
 
             var runChart = RunChartDataGenerator.GenerateThroughput(throughput);
-            teamMetricsServiceMock
-                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), ThroughputFilterMode.RespectTeamSetting))
+            forecastThroughputMock
+                .Setup(service => service.StatusOf(team, It.IsAny<Func<DateOnly, ForecastWindow>>(), ThroughputFilterMode.RespectTeamSetting))
                 .Returns(new ForecastThroughputStatus(runChart, false, null));
 
             teamsCreated.Add(team);

@@ -196,11 +196,10 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 blackoutPeriods.Setup(service => service.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(Array.Empty<BlackoutPeriod>());
                 var appSettings = new Mock<IAppSettingService>();
                 appSettings.Setup(service => service.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { Interval = 1 });
-                var throughputFilter = new Mock<IThroughputFilter>();
                 var serviceProvider = ServiceProviderWithACache();
 
                 subject = new TeamMetricsService(Mock.Of<ILogger<TeamMetricsService>>(), workItemRepository.Object, featureRepository.Object, appSettings.Object,
-                    serviceProvider.Object, blackoutPeriods.Object, throughputFilter.Object, new ForecastingAnswersToFlowMetrics(serviceProvider.Object),
+                    serviceProvider.Object, blackoutPeriods.Object, new ThroughputFilterThatKeepsEverything(), new ForecastWindowFromTheTeam(),
                     transitionRepository.Object, FifthOfDecember);
             }
 
@@ -276,7 +275,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             serviceProvider.Setup(provider => provider.GetService(typeof(IForecastService)))
                 .Returns(Mock.Of<IForecastService>());
             serviceProvider.Setup(provider => provider.GetService(typeof(IHowManyForecaster)))
-                .Returns(() => new ForecastingAnswersToFlowMetrics(serviceProvider.Object));
+                .Returns(() => new ForecastingAnswersToFlowMetrics(serviceProvider.Object, LeafCapacityFromTheTeam.OfNoTeam));
             return serviceProvider;
         }
     }

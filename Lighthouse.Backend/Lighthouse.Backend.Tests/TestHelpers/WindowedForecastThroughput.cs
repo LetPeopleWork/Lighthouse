@@ -1,6 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
-using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.TestHelpers
@@ -12,12 +12,12 @@ namespace Lighthouse.Backend.Tests.TestHelpers
     /// </summary>
     public static class WindowedForecastThroughput
     {
-        public static Mock<ITeamMetricsService> AnswersTheWindowedThroughputLikeTheWindowFreeOne(this Mock<ITeamMetricsService> teamMetrics)
+        public static Mock<IForecastThroughput> AnswersTheWindowedThroughputLikeTheWindowFreeOne(this Mock<IForecastThroughput> forecastThroughput)
         {
-            teamMetrics
-                .Setup(service => service.GetForecastThroughputStatus(It.IsAny<Team>(), It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))
-                .Returns((Team team, Func<DateOnly, ThroughputSettings> _, string? _, ThroughputFilterMode mode) => teamMetrics.Object.GetForecastThroughputStatus(team, mode));
-            return teamMetrics;
+            forecastThroughput
+                .Setup(service => service.StatusOf(It.IsAny<Team>(), It.IsAny<Func<DateOnly, ForecastWindow>>(), It.IsAny<ThroughputFilterMode>()))
+                .Returns((Team team, Func<DateOnly, ForecastWindow> _, ThroughputFilterMode mode) => forecastThroughput.Object.StatusOf(team, mode));
+            return forecastThroughput;
         }
     }
 }

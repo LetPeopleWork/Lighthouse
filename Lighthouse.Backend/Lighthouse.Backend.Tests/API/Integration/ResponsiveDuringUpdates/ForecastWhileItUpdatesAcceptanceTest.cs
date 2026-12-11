@@ -63,6 +63,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ResponsiveDuringUpdates
 
         private Mock<ITeamMetricsService> teamMetrics = new();
 
+        private Mock<IForecastThroughput> forecastThroughput = new();
+
         protected override void ConfigureAdditionalServices(IServiceCollection services)
         {
             services.RemoveAll<IForecastService>();
@@ -82,6 +84,9 @@ namespace Lighthouse.Backend.Tests.API.Integration.ResponsiveDuringUpdates
             services.RemoveAll<ITeamMetricsService>();
             services.AddScoped(_ => teamMetrics.Object);
 
+            services.RemoveAll<IForecastThroughput>();
+            services.AddScoped(_ => forecastThroughput.Object);
+
             services.RemoveAll<ILighthouseClock>();
             services.AddSingleton<ILighthouseClock>(Clock);
         }
@@ -95,7 +100,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ResponsiveDuringUpdates
         {
             Draws.Reset();
             Clock.SetInstant(Now);
-            teamMetrics = new Mock<ITeamMetricsService> { DefaultValue = DefaultValue.Mock }.AnswersTheWindowedThroughputLikeTheWindowFreeOne();
+            teamMetrics = new Mock<ITeamMetricsService> { DefaultValue = DefaultValue.Mock };
+            forecastThroughput = new Mock<IForecastThroughput>().AnswersTheWindowedThroughputLikeTheWindowFreeOne();
         }
 
         /// <summary>
@@ -186,8 +192,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ResponsiveDuringUpdates
         {
             var history = RunChartDataGenerator.GenerateThroughput(eachDay);
 
-            teamMetrics
-                .Setup(service => service.GetForecastThroughputStatus(It.Is<Team>(team => team.Id == teamId), It.IsAny<ThroughputFilterMode>()))
+            forecastThroughput
+                .Setup(service => service.StatusOf(It.Is<Team>(team => team.Id == teamId), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(history, false, null));
         }
 

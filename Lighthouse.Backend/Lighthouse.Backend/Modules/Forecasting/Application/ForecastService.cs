@@ -20,6 +20,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         IRandomNumberService randomNumberService,
         ILogger<ForecastService> logger,
         ITeamMetricsService teamMetricsService,
+        IForecastThroughput forecastThroughput,
         IFeatureRepository featureRepository,
         IItemForecastStore itemForecastStore,
         IForecastInputFingerprintStore fingerprintStore,
@@ -211,7 +212,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             foreach (var team in teams)
             {
                 var capacity = await leafCapacityStore.ForTeam(UnitId.ForTeam(team.Id), cancellationToken);
-                var status = teamMetricsService.GetForecastThroughputStatus(team, capacity.ThroughputWindowOn, capacity.ForecastFilterRuleSetJson, mode);
+                var status = forecastThroughput.StatusOf(team, capacity.ForecastWindowOn, mode);
                 chipStatusByTeam[team.Id] = status;
                 featureWipByTeam[team.Id] = FeatureWip.CarriedOverFrom(capacity.FeatureWip);
 

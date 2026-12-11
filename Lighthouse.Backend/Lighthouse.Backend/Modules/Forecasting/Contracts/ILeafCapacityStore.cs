@@ -13,6 +13,9 @@ namespace Lighthouse.Backend.Modules.Forecasting.Contracts
 
         Task<LeafCapacityView> ForTeam(UnitId team, CancellationToken cancellationToken);
 
+        /// <summary>The same read for a caller that cannot wait, such as a chart that is worked out synchronously.</summary>
+        LeafCapacityView ForTeam(UnitId team);
+
         Task<CapacityStaging> Stage(UnitId team, LeafCapacityValues capacity, CancellationToken cancellationToken);
 
         /// <summary>Keyed through the Team itself, so the capacity gets the Team's id in the same save that creates the Team.</summary>

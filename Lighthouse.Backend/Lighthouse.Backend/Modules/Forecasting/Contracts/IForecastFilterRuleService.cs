@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Models.WorkItemRules;
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 
 namespace Lighthouse.Backend.Modules.Forecasting.Contracts
 {
@@ -16,6 +18,12 @@ namespace Lighthouse.Backend.Modules.Forecasting.Contracts
         /// fail validation on the way back. Null when the team has no filter left to show.
         /// </summary>
         string? GetStoredRuleSetJsonForEditing(Team team, WorkTrackingSystemConnection? connection);
+
+        /// <summary>
+        /// The throughput without the Work Items the stored rules leave out. Rules that would leave out every Work Item
+        /// are not applied, and the summary says so.
+        /// </summary>
+        FilteredThroughput Filter(Throughput throughput, string? storedRuleSetJson, ThroughputFilterMode mode);
 
         IEnumerable<WorkItem> Filter(IEnumerable<WorkItem> items, WorkItemRuleSet ruleSet);
 

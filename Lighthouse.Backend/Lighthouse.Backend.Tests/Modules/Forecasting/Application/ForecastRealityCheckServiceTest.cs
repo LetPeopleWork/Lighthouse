@@ -187,16 +187,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         }
 
         [Test]
-        public void The_filter_status_is_never_read_by_the_sweep()
-        {
-            Run();
-
-            teamMetricsService.Verify(
-                service => service.GetForecastThroughputStatus(It.IsAny<Team>(), It.IsAny<ThroughputFilterMode>()),
-                Times.Never);
-        }
-
-        [Test]
         public void Each_horizon_is_forecast_over_its_working_days()
         {
             Run();

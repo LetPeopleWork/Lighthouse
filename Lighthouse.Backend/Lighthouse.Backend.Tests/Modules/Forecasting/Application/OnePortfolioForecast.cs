@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
@@ -23,7 +24,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
     /// </summary>
     internal sealed class OnePortfolioForecast
     {
-        private readonly Mock<ITeamMetricsService> teamMetrics = new();
+        private readonly Mock<IForecastThroughput> forecastThroughput = new();
 
         private readonly Mock<IFeatureRepository> features = new();
 
@@ -37,8 +38,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var team = new Team { Id = id, Name = $"Team {id}", FeatureWIP = featureWip };
             var history = RunChartDataGenerator.GenerateThroughput(eachDay);
 
-            teamMetrics
-                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))
+            forecastThroughput
+                .Setup(service => service.StatusOf(team, It.IsAny<Func<DateOnly, ForecastWindow>>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(history, false, null));
 
             teamsCreated.Add(team);
@@ -49,8 +50,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         {
             var team = new Team { Id = id, Name = $"Team {id}", FeatureWIP = 1 };
 
-            teamMetrics
-                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))
+            forecastThroughput
+                .Setup(service => service.StatusOf(team, It.IsAny<Func<DateOnly, ForecastWindow>>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(new Throughput([]), false, null, HasSufficientData: false));
 
             teamsCreated.Add(team);
@@ -94,7 +95,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 LeafCapacityFromTheTeam.OfNoTeam,
                 new RandomNumberService(),
                 Mock.Of<ILogger<ForecastService>>(),
-                teamMetrics.Object,
+                Mock.Of<ITeamMetricsService>(),
+                forecastThroughput.Object,
                 features.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(features.Object),
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),

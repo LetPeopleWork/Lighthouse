@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
@@ -14,6 +15,8 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         ILicenseService licenseService)
         : IForecastFilterRuleService, IThroughputFilter
     {
+        private const string EmptyFilteredSampleWarning = "Filter excluded all throughput; showing unfiltered forecast";
+
         public WorkItemRuleSchema GetSchema(WorkTrackingSystemConnection connection)
         {
             var fields = fieldProvider.GetFixedFields().ToList();
@@ -39,7 +42,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
 
         public WorkItemRuleSet? GetEffectiveRuleSet(Team team) => GetEffectiveRuleSet(team.ForecastFilterRuleSetJson);
 
-        public WorkItemRuleSet? GetEffectiveRuleSet(string? storedRuleSetJson)
+        private WorkItemRuleSet? GetEffectiveRuleSet(string? storedRuleSetJson)
         {
             if (!licenseService.CanUsePremiumFeatures())
             {
@@ -73,6 +76,27 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
 
             return healed.Conditions.Count == 0 ? null : WorkItemRuleSetJson.Serialize(healed);
         }
+
+        public FilteredThroughput Filter(Throughput throughput, Team team, ThroughputFilterMode mode)
+            => Filter(throughput, team.ForecastFilterRuleSetJson, mode);
+
+        public FilteredThroughput Filter(Throughput throughput, string? storedRuleSetJson, ThroughputFilterMode mode)
+        {
+            if (mode == ThroughputFilterMode.SkipFilter || GetEffectiveRuleSet(storedRuleSetJson) is not { } ruleSet)
+            {
+                return new FilteredThroughput(throughput, false, null);
+            }
+
+            var finished = throughput.ItemsPerDay.SelectMany(items => items).OfType<WorkItem>().ToList();
+            var kept = Filter(finished, ruleSet).ToList();
+
+            return kept.Count == 0 && finished.Count > 0
+                ? new FilteredThroughput(throughput, false, EmptyFilteredSampleWarning)
+                : new FilteredThroughput(throughput.Keeping(kept), true, ExcludedSummaryOf(finished.Count - kept.Count));
+        }
+
+        private static string ExcludedSummaryOf(int excludedCount)
+            => $"Excluded {excludedCount} work item{(excludedCount == 1 ? string.Empty : "s")} via team forecast filter";
 
         public IEnumerable<WorkItem> Filter(IEnumerable<WorkItem> items, WorkItemRuleSet ruleSet)
         {

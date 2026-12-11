@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         private const string BugExclusionWarning = "Filter excluded all throughput; showing unfiltered forecast";
 
         private Mock<IForecastService> forecastServiceMock;
-        private Mock<ITeamMetricsService> teamMetricsServiceMock;
+        private Mock<IForecastThroughput> forecastThroughputMock;
         private Mock<IUnitReader> unitReaderMock;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
         private Mock<IForecastUpdater> forecastUpdaterMock;
@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         public void Setup()
         {
             forecastServiceMock = new Mock<IForecastService>();
-            teamMetricsServiceMock = new Mock<ITeamMetricsService>();
+            forecastThroughputMock = new Mock<IForecastThroughput>();
             unitReaderMock = new Mock<IUnitReader>();
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
             blackoutPeriodServiceMock.Setup(s => s.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
@@ -52,7 +52,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 .Setup(s => s.When(It.IsAny<Team>(), It.IsAny<int>(), It.IsAny<ThroughputFilterMode>()))
                 .ReturnsAsync((Team _, int items, ThroughputFilterMode mode) =>
                 {
-                    var status = teamMetricsServiceMock.Object.GetForecastThroughputStatus(team, mode);
+                    var status = forecastThroughputMock.Object.StatusOf(team, mode);
                     return new WhenForecast
                     {
                         NumberOfItems = items,
@@ -66,10 +66,11 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 forecastServiceMock.Object,
                 unitReaderMock.Object,
                 Mock.Of<IPortfolioRepository>(),
-                teamMetricsServiceMock.Object,
+                Mock.Of<ITeamMetricsService>(),
                 blackoutPeriodServiceMock.Object,
                 TestToday.Clock,
-                Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>());
+                Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
+                forecastThroughputMock.Object);
         }
 
         [Test]
@@ -79,7 +80,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
             await RunManualForecast(applyFilterOverride: false, targetDate: TestToday.AmbientAsUtcMidnight.AddDays(14));
 
-            teamMetricsServiceMock.Verify(s => s.GetForecastThroughputStatus(team, ThroughputFilterMode.SkipFilter), Times.Once);
+            forecastThroughputMock.Verify(s => s.StatusOf(team, ThroughputFilterMode.SkipFilter), Times.Once);
         }
 
         [Test]
@@ -89,7 +90,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
             await RunManualForecast(applyFilterOverride: true, targetDate: TestToday.AmbientAsUtcMidnight.AddDays(14));
 
-            teamMetricsServiceMock.Verify(s => s.GetForecastThroughputStatus(team, ThroughputFilterMode.ApplyFilter), Times.Once);
+            forecastThroughputMock.Verify(s => s.StatusOf(team, ThroughputFilterMode.ApplyFilter), Times.Once);
         }
 
         [Test]
@@ -99,7 +100,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
             await RunManualForecast(applyFilterOverride: null, targetDate: TestToday.AmbientAsUtcMidnight.AddDays(14));
 
-            teamMetricsServiceMock.Verify(s => s.GetForecastThroughputStatus(team, ThroughputFilterMode.RespectTeamSetting), Times.Once);
+            forecastThroughputMock.Verify(s => s.StatusOf(team, ThroughputFilterMode.RespectTeamSetting), Times.Once);
         }
 
         [Test]
@@ -145,7 +146,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         {
             var runChart = new Throughput([]);
             var status = new ForecastThroughputStatus(runChart, filterApplied, excludedSummary);
-            teamMetricsServiceMock.Setup(s => s.GetForecastThroughputStatus(team, mode)).Returns(status);
+            forecastThroughputMock.Setup(s => s.StatusOf(team, mode)).Returns(status);
         }
 
         private async Task<ManualForecastDto> RunManualForecast(bool? applyFilterOverride, int? remainingItems = null, DateTime? targetDate = null)

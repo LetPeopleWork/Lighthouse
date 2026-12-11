@@ -1,3 +1,6 @@
+using Lighthouse.Backend.Tests.API;
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
+using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Application;
@@ -18,7 +21,11 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         [TestCase("   ")]
         public void No_stored_rules_mean_no_filter(string? storedRuleSetJson)
         {
-            Assert.That(Subject().GetEffectiveRuleSet(storedRuleSetJson), Is.Null);
+            var throughput = RunChartDataGenerator.GenerateThroughput([1, 0, 2]);
+
+            var filtered = Subject().Filter(throughput, storedRuleSetJson, ThroughputFilterMode.RespectTeamSetting);
+
+            Assert.That(filtered, Is.EqualTo(new FilteredThroughput(throughput, false, null)));
         }
     }
 }

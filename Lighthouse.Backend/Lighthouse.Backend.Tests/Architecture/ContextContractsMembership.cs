@@ -42,8 +42,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             Seed("IAuthModeResolver", "Access", "Application"),
             Seed("IRbacAdministrationService", "Access", "Application"),
-            Seed("ForecastThroughputStatus", "FlowMetrics", "Application"),
-            Seed("IForecastDataSufficiency", "FlowMetrics", "Application"),
             Seed("IHowManyForecaster", "FlowMetrics", "Application"),
             Seed("IPortfolioMetricsService", "FlowMetrics", "Application"),
             Seed("ITeamMetricsService", "FlowMetrics", "Application"),
@@ -122,6 +120,11 @@ namespace Lighthouse.Backend.Tests.Architecture
             InPlace("UnitNames", "OrganisationSetup", ContractAdmission.Closure),
             InPlace("UnitOwnedFields", "OrganisationSetup", ContractAdmission.Closure),
             InPlace("Throughput", "FlowMetrics", ContractAdmission.Closure),
+            InPlace("FilteredThroughput", "FlowMetrics", ContractAdmission.Seed),
+            InPlace("ITeamForecastWindow", "FlowMetrics", ContractAdmission.Seed),
+            InPlace("ForecastThroughputStatus", "Forecasting", ContractAdmission.Seed),
+            InPlace("ForecastWindow", "Forecasting", ContractAdmission.Closure),
+            InPlace("IForecastThroughput", "Forecasting", ContractAdmission.Seed),
         ];
 
         /// <summary>Types another context reaches that hold behaviour, so they are not published; each such edge is listed by the contracts rule with its owner.</summary>

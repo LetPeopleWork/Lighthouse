@@ -1,4 +1,3 @@
-using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Refinement.Domain;
@@ -18,7 +17,7 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
     public sealed class RefinementNeedCalculator(
         IRefinementCalendar refinementCalendar,
         IBlackoutPeriodService blackoutPeriodService,
-        ITeamMetricsService teamMetricsService,
+        IForecastThroughput forecastThroughput,
         IForecastService forecastService)
     {
         public RefinementOutlook For(Team team, int readyCount)
@@ -50,7 +49,7 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
         private RefinementNeed NeedFor(Team team, RefinementCycle? cycle, int readyCount)
         {
             var status = new Lazy<ForecastThroughputStatus>(
-                () => teamMetricsService.GetForecastThroughputStatus(team, ThroughputFilterMode.RespectTeamSetting));
+                () => forecastThroughput.StatusOf(team, ThroughputFilterMode.RespectTeamSetting));
 
             // A next Refinement with none after it is no Refinement to plan for, the same as having no cadence.
             var reason = UnavailableReasonFor(team.HasRefinementStates, cycle is not null, () => status.Value.HasSufficientData);

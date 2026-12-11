@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using System.Diagnostics;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
@@ -65,10 +66,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
 
         private static async Task<long> TimeOneForecast()
         {
-            var teamMetrics = new Mock<ITeamMetricsService>();
+            var forecastThroughput = new Mock<IForecastThroughput>();
             var featureRepository = new Mock<IFeatureRepository>();
 
-            var teams = Enumerable.Range(0, Teams).Select(index => ATeamThatDelivers(index, teamMetrics)).ToArray();
+            var teams = Enumerable.Range(0, Teams).Select(index => ATeamThatDelivers(index, forecastThroughput)).ToArray();
 
             var features = Enumerable
                 .Range(0, Features)
@@ -92,7 +93,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
             var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                 new RandomNumberService(),
                 Mock.Of<ILogger<ForecastService>>(),
-                teamMetrics.Object,
+                Mock.Of<ITeamMetricsService>(),
+                forecastThroughput.Object,
                 featureRepository.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(featureRepository.Object),
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
@@ -112,7 +114,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
         /// Histories that differ between Teams on purpose: a run lasts as long as its slowest Team, and
         /// Teams that all deliver alike would hide that.
         /// </summary>
-        private static Team ATeamThatDelivers(int index, Mock<ITeamMetricsService> teamMetrics)
+        private static Team ATeamThatDelivers(int index, Mock<IForecastThroughput> forecastThroughput)
         {
             var team = new Team
             {
@@ -124,8 +126,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
             var history = Enumerable.Range(0, 30).Select(day => (day + index) % (2 + (index % 4))).ToArray();
             var throughput = RunChartDataGenerator.GenerateThroughput(history);
 
-            teamMetrics
-                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))
+            forecastThroughput
+                .Setup(service => service.StatusOf(team, It.IsAny<Func<DateOnly, ForecastWindow>>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(throughput, false, null));
 
             return team;

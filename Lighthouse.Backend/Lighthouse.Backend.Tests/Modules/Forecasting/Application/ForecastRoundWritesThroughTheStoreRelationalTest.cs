@@ -88,7 +88,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         private RoundRunner rounds = null!;
 
-        private Mock<ITeamMetricsService> teamMetrics = null!;
+        private Mock<IForecastThroughput> forecastThroughput = null!;
 
         private SeededPortfolio seeded = null!;
 
@@ -98,9 +98,9 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             timeline = new RoundTimeline();
             time = new FakeTimeProvider(FirstRoundStartsAt);
             rounds = new RoundRunner();
-            teamMetrics = new Mock<ITeamMetricsService>();
-            teamMetrics
-                .Setup(service => service.GetForecastThroughputStatus(It.IsAny<Team>(), It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))
+            forecastThroughput = new Mock<IForecastThroughput>();
+            forecastThroughput
+                .Setup(service => service.StatusOf(It.IsAny<Team>(), It.IsAny<Func<DateOnly, ForecastWindow>>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(RunChartDataGenerator.GenerateThroughput(AStableTenDays), false, null));
 
             harness = new ServicePortHarness(RegisterTheRoundAsTheProductBuildsIt);
@@ -373,7 +373,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             services.AddSingleton<IForecastUpdater, ForecastUpdater>();
             services.ConfigureDbContext<LighthouseAppContext>((_, options) => options.AddInterceptors(new ForecastSavesOnTheTimeline(timeline)));
 
-            services.AddScoped(_ => teamMetrics.Object);
+            services.AddScoped(_ => Mock.Of<ITeamMetricsService>());
+            services.AddScoped(_ => forecastThroughput.Object);
             services.AddScoped<IWhatTheForecastWaitsFor, NothingWaitsForAnything>();
             services.AddScoped<IForecastService, ForecastService>();
             services.AddLeafCapacity();

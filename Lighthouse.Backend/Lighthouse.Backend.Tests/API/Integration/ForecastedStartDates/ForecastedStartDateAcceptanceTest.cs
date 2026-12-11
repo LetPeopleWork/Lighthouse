@@ -38,7 +38,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
     /// </summary>
     internal sealed class ForecastedStartDateHost(IDrawStreamFactory draws, int trials) : TestWebApplicationFactory<Program>
     {
-        public Mock<ITeamMetricsService> TeamMetrics { get; } = new Mock<ITeamMetricsService>().AnswersTheWindowedThroughputLikeTheWindowFreeOne();
+        public Mock<IForecastThroughput> ForecastThroughput { get; } = new Mock<IForecastThroughput>().AnswersTheWindowedThroughputLikeTheWindowFreeOne();
 
         public Mock<ILicenseService> License { get; } = new();
 
@@ -58,8 +58,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
                     trials,
                     ForecastSimulationLimits.Default.MostDaysOneSimulatedRunMayCover));
 
-                services.RemoveAll<ITeamMetricsService>();
-                services.AddScoped(_ => TeamMetrics.Object);
+                services.RemoveAll<IForecastThroughput>();
+                services.AddScoped(_ => ForecastThroughput.Object);
 
                 services.RemoveAll<ILicenseService>();
                 services.AddScoped(_ => License.Object);
@@ -152,8 +152,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
         {
             var throughput = RunChartDataGenerator.GenerateThroughput(deliversEachDay);
 
-            host.TeamMetrics
-                .Setup(service => service.GetForecastThroughputStatus(
+            host.ForecastThroughput
+                .Setup(service => service.StatusOf(
                     It.Is<Team>(candidate => candidate.Id == team.Id),
                     It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(throughput, false, null));
@@ -165,8 +165,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
         /// </summary>
         protected void GivenTheTeamHasNeverDeliveredAnything(Team team)
         {
-            host.TeamMetrics
-                .Setup(service => service.GetForecastThroughputStatus(
+            host.ForecastThroughput
+                .Setup(service => service.StatusOf(
                     It.Is<Team>(candidate => candidate.Id == team.Id),
                     It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(new Throughput([]), false, null, HasSufficientData: false));

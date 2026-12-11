@@ -140,9 +140,9 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         private static ForecastService AForecastService(LighthouseAppContext context)
         {
             var throughput = RunChartDataGenerator.GenerateThroughput([1, 0, 2, 1, 0, 3]);
-            var teamMetrics = new Mock<ITeamMetricsService>();
-            teamMetrics
-                .Setup(metrics => metrics.GetForecastThroughputStatus(It.IsAny<Team>(), It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))
+            var forecastThroughput = new Mock<IForecastThroughput>();
+            forecastThroughput
+                .Setup(metrics => metrics.StatusOf(It.IsAny<Team>(), It.IsAny<Func<DateOnly, ForecastWindow>>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(throughput, false, null));
 
             var features = new FeatureRepository(context, FeatureOrderingTestHelper.FollowingTheTracker(), NullLogger<FeatureRepository>.Instance);
@@ -150,7 +150,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             return new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                 new NotSoRandomNumberService(),
                 NullLogger<ForecastService>.Instance,
-                teamMetrics.Object,
+                Mock.Of<ITeamMetricsService>(),
+                forecastThroughput.Object,
                 features,
                 new Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore(context),
                 new ForecastInputFingerprintStore(context),

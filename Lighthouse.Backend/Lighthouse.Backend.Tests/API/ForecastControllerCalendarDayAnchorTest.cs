@@ -71,9 +71,9 @@ namespace Lighthouse.Backend.Tests.API
                 .Returns((Team _, string[] _, DateTime _, DateTime _, int daysToForecast) =>
                     ForecastEchoingTheDayCount(daysToForecast));
 
-            var teamMetricsServiceMock = new Mock<ITeamMetricsService>();
-            teamMetricsServiceMock
-                .Setup(s => s.GetForecastThroughputStatus(It.IsAny<Team>(), It.IsAny<ThroughputFilterMode>()))
+            var forecastThroughputMock = new Mock<IForecastThroughput>();
+            forecastThroughputMock
+                .Setup(s => s.StatusOf(It.IsAny<Team>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(new Throughput([]), false, null));
 
             factory = TestWebApplicationFactory<Program>.WithTestAuthentication(rootFactory)
@@ -86,8 +86,8 @@ namespace Lighthouse.Backend.Tests.API
                             new FakeTimeProvider(NightlyInstantWhereZurichIsAlreadyTomorrow));
                         services.RemoveAll<IForecastService>();
                         services.AddScoped(_ => forecastServiceMock.Object);
-                        services.RemoveAll<ITeamMetricsService>();
-                        services.AddScoped(_ => teamMetricsServiceMock.Object);
+                        services.RemoveAll<IForecastThroughput>();
+                        services.AddScoped(_ => forecastThroughputMock.Object);
                     });
                 });
 

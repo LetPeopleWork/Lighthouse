@@ -25,6 +25,8 @@ namespace Lighthouse.Backend.Tests.TestDoubles
                 ? CapacityOf(team, stored)
                 : new LeafCapacityView(team, 0, false, Team.DefaultThroughputHistoryDays, null, null, null);
 
+        public LeafCapacityView ForTeam(UnitId team) => ForTeam(team, CancellationToken.None).GetAwaiter().GetResult();
+
         /// <summary>The capacity the upgrade copies from the Team's own columns.</summary>
         public static LeafCapacityView CapacityOf(UnitId team, Team stored)
             => new(team, stored.FeatureWIP, stored.UseFixedDatesForThroughput, stored.ThroughputHistory,

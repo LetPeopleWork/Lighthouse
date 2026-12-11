@@ -13,7 +13,10 @@ namespace Lighthouse.Backend.Modules.Forecasting.Contracts
         DateTime? ThroughputHistoryEndDate,
         string? ForecastFilterRuleSetJson)
     {
-        public ThroughputSettings ThroughputWindowOn(DateOnly today)
-            => ThroughputSettings.For(today, ThroughputHistoryDays, UseFixedDatesForThroughput, ThroughputHistoryStartDate, ThroughputHistoryEndDate);
+        /// <summary>Null when the Team fixed the dates its forecasts draw from.</summary>
+        public int? RollingThroughputHistoryDays => UseFixedDatesForThroughput ? null : ThroughputHistoryDays;
+
+        public ForecastWindow ForecastWindowOn(DateOnly day)
+            => new(ThroughputSettings.For(day, ThroughputHistoryDays, UseFixedDatesForThroughput, ThroughputHistoryStartDate, ThroughputHistoryEndDate), ForecastFilterRuleSetJson);
     }
 }

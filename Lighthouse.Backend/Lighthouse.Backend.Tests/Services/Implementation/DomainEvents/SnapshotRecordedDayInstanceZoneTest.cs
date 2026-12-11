@@ -345,7 +345,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
                 unitReaderMock.Object,
                 snapshotRepository,
                 new ProcessBehaviorSnapshotWriter(
-                    teamMetricsServiceMock.Object, portfolioMetricsServiceMock.Object, snapshotRepository, clock),
+                    teamMetricsServiceMock.Object, portfolioMetricsServiceMock.Object, snapshotRepository, new ForecastWindowFromTheTeam(), clock),
                 Mock.Of<ILogger<ProcessBehaviorRecordingHandler>>());
 
             await handler.HandleAsync(new TeamDataRefreshed(TeamId), CancellationToken.None);

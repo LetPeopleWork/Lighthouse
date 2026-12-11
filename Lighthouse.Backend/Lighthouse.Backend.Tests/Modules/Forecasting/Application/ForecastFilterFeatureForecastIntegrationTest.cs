@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using System.Text.Json;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
@@ -36,7 +37,9 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
         private Mock<ILicenseService> licenseServiceMock;
         private List<WorkItem> workItems;
+        private readonly Dictionary<int, Team> teams = [];
         private TeamMetricsService subject;
+        private ForecastThroughput forecastThroughput;
 
         [SetUp]
         public void Setup()
@@ -65,7 +68,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             serviceProvider.Setup(sp => sp.GetService(typeof(IForecastService)))
                 .Returns(forecastServiceMock.Object);
             serviceProvider.Setup(sp => sp.GetService(typeof(IHowManyForecaster)))
-                .Returns(new ForecastingAnswersToFlowMetrics(serviceProvider.Object));
+                .Returns(new ForecastingAnswersToFlowMetrics(serviceProvider.Object, LeafCapacityFromTheTeam.OfNoTeam));
 
             workItems = new List<WorkItem>();
             workItemRepositoryMock.AnswersTeamReadsFrom(workItems);
@@ -78,9 +81,12 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 serviceProvider.Object,
                 blackoutPeriodServiceMock.Object,
                 forecastFilterRuleService,
-                new ForecastingAnswersToFlowMetrics(serviceProvider.Object),
+                new ForecastWindowFromTheTeam(),
                 Mock.Of<IWorkItemStateTransitionRepository>(),
                 TestToday.Clock);
+
+            teams.Clear();
+            forecastThroughput = new ForecastThroughput(subject, forecastFilterRuleService, LeafCapacityFromTheTeam.OfTheTeams(teams), TestToday.Clock);
         }
 
         [TearDown]
@@ -98,7 +104,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             AddClosedWorkItem(teamId: 9001, type: "User Story", referenceId: "US-1", daysAgo: 5);
             AddClosedWorkItem(teamId: 9001, type: "User Story", referenceId: "US-2", daysAgo: 7);
 
-            var status = subject.GetForecastThroughputStatus(team);
+            var status = TheStatusOf(team);
 
             var closedItems = status.Throughput.ItemsPerDay.SelectMany(items => items).ToList();
             Assert.That(closedItems.Select(i => i.ReferenceId), Does.Not.Contain("BUG-1"));
@@ -112,7 +118,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             AddClosedWorkItem(teamId: 9001, type: "Bug", referenceId: "BUG-1", daysAgo: 3);
             AddClosedWorkItem(teamId: 9001, type: "User Story", referenceId: "US-1", daysAgo: 5);
 
-            var status = subject.GetForecastThroughputStatus(team);
+            var status = TheStatusOf(team);
 
             using (Assert.EnterMultipleScope())
             {
@@ -128,8 +134,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             AddClosedWorkItem(teamId: 9001, type: "Bug", referenceId: "BUG-1", daysAgo: 3);
             AddClosedWorkItem(teamId: 9001, type: "User Story", referenceId: "US-1", daysAgo: 5);
 
-            var withSetting = subject.GetForecastThroughputStatus(team);
-            var skip = subject.GetForecastThroughputStatus(team, ThroughputFilterMode.SkipFilter);
+            var withSetting = TheStatusOf(team);
+            var skip = TheStatusOf(team, ThroughputFilterMode.SkipFilter);
 
             using (Assert.EnterMultipleScope())
             {
@@ -151,8 +157,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             AddClosedWorkItem(teamId: 9002, type: "Bug", referenceId: "BUG-T2", daysAgo: 3);
             AddClosedWorkItem(teamId: 9002, type: "User Story", referenceId: "US-T2", daysAgo: 5);
 
-            var statusFiltered = subject.GetForecastThroughputStatus(teamWithFilter);
-            var statusUnfiltered = subject.GetForecastThroughputStatus(teamWithoutFilter);
+            var statusFiltered = TheStatusOf(teamWithFilter);
+            var statusUnfiltered = TheStatusOf(teamWithoutFilter);
 
             var filteredRefs = statusFiltered.Throughput.ItemsPerDay.SelectMany(items => items).Select(i => i.ReferenceId).ToList();
             var unfilteredRefs = statusUnfiltered.Throughput.ItemsPerDay.SelectMany(items => items).Select(i => i.ReferenceId).ToList();
@@ -173,7 +179,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             AddClosedWorkItem(teamId: 9001, type: "Bug", referenceId: "BUG-1", daysAgo: 3);
             AddClosedWorkItem(teamId: 9001, type: "Bug", referenceId: "BUG-2", daysAgo: 5);
 
-            var status = subject.GetForecastThroughputStatus(team);
+            var status = TheStatusOf(team);
 
             var refs = status.Throughput.ItemsPerDay.SelectMany(items => items).Select(i => i.ReferenceId).ToList();
             using (Assert.EnterMultipleScope())
@@ -191,8 +197,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             AddClosedWorkItem(teamId: 9001, type: "Bug", referenceId: "BUG-1", daysAgo: 3);
             AddClosedWorkItem(teamId: 9001, type: "User Story", referenceId: "US-1", daysAgo: 5);
 
-            var defaultMode = subject.GetForecastThroughputStatus(team);
-            var explicitApply = subject.GetForecastThroughputStatus(team, ThroughputFilterMode.ApplyFilter);
+            var defaultMode = TheStatusOf(team);
+            var explicitApply = TheStatusOf(team, ThroughputFilterMode.ApplyFilter);
 
             using (Assert.EnterMultipleScope())
             {
@@ -208,8 +214,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             AddClosedWorkItem(teamId: 9001, type: "Bug", referenceId: "BUG-1", daysAgo: 3);
             AddClosedWorkItem(teamId: 9001, type: "User Story", referenceId: "US-1", daysAgo: 5);
 
-            var filtered = subject.GetForecastThroughputStatus(team, ThroughputFilterMode.ApplyFilter);
-            var unfiltered = subject.GetForecastThroughputStatus(team, ThroughputFilterMode.SkipFilter);
+            var filtered = TheStatusOf(team, ThroughputFilterMode.ApplyFilter);
+            var unfiltered = TheStatusOf(team, ThroughputFilterMode.SkipFilter);
 
             using (Assert.EnterMultipleScope())
             {
@@ -226,11 +232,11 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             AddClosedWorkItem(teamId: 9001, type: "User Story", referenceId: "US-1", daysAgo: 5);
             AddClosedWorkItem(teamId: 9001, type: "User Story", referenceId: "US-2", daysAgo: 7);
 
-            var firstRun = subject.GetForecastThroughputStatus(teamFirstRun);
+            var firstRun = TheStatusOf(teamFirstRun);
 
             subject.InvalidateTeamMetrics(teamFirstRun);
             var teamSecondRun = BuildTeamWithBugExclusion(teamId: 9001);
-            var secondRun = subject.GetForecastThroughputStatus(teamSecondRun);
+            var secondRun = TheStatusOf(teamSecondRun);
 
             var firstRefs = firstRun.Throughput.ItemsPerDay.SelectMany(items => items).Select(i => i.ReferenceId).OrderBy(r => r).ToList();
             var secondRefs = secondRun.Throughput.ItemsPerDay.SelectMany(items => items).Select(i => i.ReferenceId).OrderBy(r => r).ToList();
@@ -243,6 +249,13 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 Assert.That(secondRun.Throughput.History, Is.EqualTo(firstRun.Throughput.History));
                 Assert.That(secondRefs, Is.EqualTo(firstRefs));
             }
+        }
+
+        private ForecastThroughputStatus TheStatusOf(Team team, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting)
+        {
+            teams[team.Id] = team;
+
+            return forecastThroughput.StatusOf(team, mode);
         }
 
         private static Team BuildTeam(int teamId)
