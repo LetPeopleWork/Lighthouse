@@ -1102,6 +1102,132 @@ The Features were lost between the model and the database; the rows on stored Fe
 
 
 
+### S5
+
+##### Covers
+
+P2
+
+```text
+Read the compiled backend and collect every member of a Delivery that names a Feature, in what it takes, gives, holds or does
+```
+
+```text
+None is found
+```
+
+```text
+Putting Features into a Delivery gives the same Features and the same refusals as before; the Delivery is handed their ids only
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DeliveryNamesNoFeatureArchUnitTest\.cs
+
+PuttingFeaturesIntoADeliveryTakesTheirIdsAndNeverTheFeatures
+
+```text
+The Delivery takes the Features under a more general type than Feature, or a caller passes ids it did not check; the existing selection and refusal tests catch the second
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Read the compiled backend and collect every member of the repository of the Deliveries that takes or gives a Feature
+```
+
+```text
+None is found
+```
+
+```text
+Reading and saving Deliveries gives the same Features as before; Features are read in one place only
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DeliveryNamesNoFeatureArchUnitTest\.cs
+
+TheRepositoryOfTheDeliveriesTakesAndHandsOutNoFeature
+
+```text
+The class behind the repository still reads Features in a member that the repository does not offer
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Run the same check on a made-up Delivery that holds, takes and asks for a Feature, and also holds ids and links
+```
+
+```text
+Each member that names a Feature is found; the ids and the links are not
+```
+
+```text
+A later change that hands Features to a Delivery again is noticed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DeliveryNamesNoFeatureArchUnitTest\.cs
+
+AMadeUpDeliveryThatNamesAFeatureIsCaughtMemberByMemberAndItsFeatureIdsAndLinksAreNot
+
+```text
+The check misses a Feature named under a more general type
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Run the same check on a made-up repository that gives Features by id, takes Features, and finds a Delivery by the id of a Feature
+```
+
+```text
+The two members that give or take Features are found; the third is not
+```
+
+```text
+A later change that reads Features through the Deliveries again is noticed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DeliveryNamesNoFeatureArchUnitTest\.cs
+
+AMadeUpRepositoryThatTakesOrHandsOutAFeatureIsCaughtAndAReadByFeatureIdIsNot
+
+```text
+The check misses a member inherited from another type
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

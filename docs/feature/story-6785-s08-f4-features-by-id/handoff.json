@@ -552,12 +552,82 @@
 "stimulus": "F300",
 "user_result": "F302"
 }
+],
+"S5": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F306",
+"test": "PuttingFeaturesIntoADeliveryTakesTheirIdsAndNeverTheFeatures",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryNamesNoFeatureArchUnitTest.cs"
+},
+"expected": "F304",
+"stimulus": "F303",
+"user_result": "F305"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F309",
+"test": "TheRepositoryOfTheDeliveriesTakesAndHandsOutNoFeature",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryNamesNoFeatureArchUnitTest.cs"
+},
+"expected": "F304",
+"stimulus": "F307",
+"user_result": "F308"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F313",
+"test": "AMadeUpDeliveryThatNamesAFeatureIsCaughtMemberByMemberAndItsFeatureIdsAndLinksAreNot",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryNamesNoFeatureArchUnitTest.cs"
+},
+"expected": "F311",
+"stimulus": "F310",
+"user_result": "F312"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F317",
+"test": "AMadeUpRepositoryThatTakesOrHandsOutAFeatureIsCaughtAndAReadByFeatureIdIsNot",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryNamesNoFeatureArchUnitTest.cs"
+},
+"expected": "F315",
+"stimulus": "F314",
+"user_result": "F316"
+}
 ]
 },
 "counters": {
 "D": 5,
 "E": 5,
-"F": 302,
+"F": 317,
 "K": 5,
 "L": 4,
 "P": 5,
@@ -4231,7 +4301,22 @@
 "F300": "The Release a Delivery follows hands over a new name, date and Features",
 "F301": "The Delivery takes all three",
 "F302": "A Delivery that follows a Release shows what the Release now has",
+"F303": "Read the compiled backend and collect every member of a Delivery that names a Feature, in what it takes, gives, holds or does",
+"F304": "None is found",
+"F305": "Putting Features into a Delivery gives the same Features and the same refusals as before; the Delivery is handed their ids only",
+"F306": "The Delivery takes the Features under a more general type than Feature, or a caller passes ids it did not check; the existing selection and refusal tests catch the second",
+"F307": "Read the compiled backend and collect every member of the repository of the Deliveries that takes or gives a Feature",
+"F308": "Reading and saving Deliveries gives the same Features as before; Features are read in one place only",
+"F309": "The class behind the repository still reads Features in a member that the repository does not offer",
 "F31": "IItemForecastReader (Forecasting, unchanged)",
+"F310": "Run the same check on a made-up Delivery that holds, takes and asks for a Feature, and also holds ids and links",
+"F311": "Each member that names a Feature is found; the ids and the links are not",
+"F312": "A later change that hands Features to a Delivery again is noticed",
+"F313": "The check misses a Feature named under a more general type",
+"F314": "Run the same check on a made-up repository that gives Features by id, takes Features, and finds a Delivery by the id of a Feature",
+"F315": "The two members that give or take Features are found; the third is not",
+"F316": "A later change that reads Features through the Deliveries again is noticed",
+"F317": "The check misses a member inherited from another type",
 "F32": "API and handlers -> Promises Application -> Promises Domain -> Models; Promises Application -> contracts of Work Items and Forecasting. Models sees no module and no DTO.",
 "F33": "The numbers, Feature ids and refusals a Delivery shows, the rows stored for it, and the SQL statements of a read",
 "F34": "In which class a number is computed; that is held by the architecture rules",
