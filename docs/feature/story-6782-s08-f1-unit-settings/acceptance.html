@@ -1000,6 +1000,392 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A Team&#x27;s cycle times arrive with a repeated name first in the list, an end before a start, an empty name, an end equal to the start and a boundary naming no state, and are built without a stored Team
+</code></pre>
+
+<pre><code>One refusal carries the end-after-start text, the name text, the end-after-start text and then one text for the repeated name, in that order; the unnamed boundary adds no text
+</code></pre>
+
+<pre><code>The user sees every problem with the cycle times at once, in the order the save always listed them
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs</p>
+
+<p>RefuseWithEveryTextInTheOrderOfTheSave_WhenEveryRuleIsBrokenAtOnce</p>
+
+<pre><code>Throwing at the first error, listing repeated names beside the definition they belong to, or refusing the boundary that names no state would still be accepted
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The stored Team holds an unordered definition and the save sends it back unchanged, in other case and with spaces
+</code></pre>
+
+<pre><code>The cycle times are taken without a refusal
+</code></pre>
+
+<pre><code>An old Team keeps saving its settings
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs</p>
+
+<p>TakeTheDefinitions_WhenTheStoredTeamHoldsTheSameUnorderedDefinitionAndItComesBackUnchanged</p>
+
+<pre><code>Judging every definition, or comparing boundaries with case or spaces, would still be accepted by a test that only sends exact copies
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The stored Team holds an ordered definition and the save moves it so its end comes before its start
+</code></pre>
+
+<pre><code>One refusal with the end-after-start text
+</code></pre>
+
+<pre><code>A change that breaks the order is still refused for an old Team
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs</p>
+
+<p>RefuseTheDefinition_WhenTheSaveMovesAStoredDefinitionSoItsEndComesBeforeItsStart</p>
+
+<pre><code>Forgiving every definition that has the stored id would still be accepted
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The same unordered definition is sent when no stored Team holds it, as on create
+</code></pre>
+
+<pre><code>One refusal with the end-after-start text
+</code></pre>
+
+<pre><code>A new Team cannot start with an unordered cycle time
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs</p>
+
+<p>RefuseTheDefinition_WhenNoStoredTeamHoldsIt</p>
+
+<pre><code>Forgiving the definition without a stored Team would still be accepted
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The stored Team holds two definitions with one name ignoring case and the save sends both back unchanged
+</code></pre>
+
+<pre><code>One refusal naming the repeated name
+</code></pre>
+
+<pre><code>A repeated name is never forgiven, as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs</p>
+
+<p>RefuseTheRepeatedName_WhenTheStoredTeamHoldsBothDefinitionsAndTheyComeBackUnchanged</p>
+
+<pre><code>Forgiving repeated names that the stored Team already held would still be accepted
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Definitions with an end before the start, an empty name and a repeated name are read from a stored row
+</code></pre>
+
+<pre><code>The Team holds the definitions exactly as stored and nothing is refused
+</code></pre>
+
+<pre><code>A stored Team that breaks a rule still loads
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs</p>
+
+<p>KeepStoredDefinitionsThatBreakTheRules_WhenTheyAreReadFromARow</p>
+
+<pre><code>A reader that refuses the first bad row, or drops or reorders rows, would still be accepted by a test that only reads good rows
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A stored Team with an unordered definition is loaded into its settings
+</code></pre>
+
+<pre><code>The definition is listed as stored and marked usable
+</code></pre>
+
+<pre><code>The stored definition still shows and charts
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs</p>
+
+<p>ListAStoredUnorderedDefinitionAsUsable_WhenTheTeamIsLoaded</p>
+
+<pre><code>Marking a definition unusable because its end comes before its start would still be accepted
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Two valid definitions are built and handed to a Team
+</code></pre>
+
+<pre><code>The Team holds the same names and boundaries
+</code></pre>
+
+<pre><code>A valid save stores the cycle times that were sent
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs</p>
+
+<p>TakeCheckedDefinitionsIntoATeam_WhenTheyAreBuiltFromAValidBody</p>
+
+<pre><code>A Team that takes nothing, or only the first definition, would still be accepted
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The ways to build the cycle time value are listed
+</code></pre>
+
+<pre><code>Only the checked build and the stored read exist, and the value cannot be changed
+</code></pre>
+
+<pre><code>No caller can store cycle times the rules refuse
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs</p>
+
+<p>OfferNoWayToBuildCycleTimeDefinitions_ExceptByTakingOrByReadingARow</p>
+
+<pre><code>A public constructor or a settable list would still be accepted
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A Premium license edits and creates a Team with every cycle time rule broken at once
+</code></pre>
+
+<pre><code>Both answer 400 with the whole list of texts in order, the stored definitions stay as they were and no Team is created
+</code></pre>
+
+<pre><code>The settings page shows every problem and nothing is saved
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs</p>
+
+<p>AnswerTheWholeListOfTexts_WhenATeamIsEditedOrCreatedWithSeveralBrokenCycleTimesOnAPremiumLicense</p>
+
+<pre><code>Answering only the first text, or a different order, or saving beside the refusal would still be accepted
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A Premium license edits and creates a Team whose body also breaks the mappings, the staleness days or the parent source, and whose cycle times are broken
+</code></pre>
+
+<pre><code>Both answer the earlier refusal, not the cycle time list
+</code></pre>
+
+<pre><code>The user fixes the first problem in the order the save always reported
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs</p>
+
+<p>AnswerTheEarlierRefusalAndNotTheCycleTimes_WhenASettingBeforeThemIsRefusedToo</p>
+
+<pre><code>Checking the cycle times before the owner setting refusals would still be accepted
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A Premium license edits a Team whose stored unordered definition is sent back unchanged
+</code></pre>
+
+<pre><code>The edit is accepted and the stored definition is kept
+</code></pre>
+
+<pre><code>An old Team keeps saving
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs</p>
+
+<p>SaveTheEditAndKeepTheDefinition_WhenTheStoredTeamHoldsTheUnorderedDefinitionAndItComesBackUnchanged</p>
+
+<pre><code>Judging with no stored Team in the edit would still be accepted by a create-only test
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A free license edits a Team with a broken cycle time list
+</code></pre>
+
+<pre><code>The edit is accepted, the sent list is ignored and the stored definitions are kept
+</code></pre>
+
+<pre><code>Without Premium the cycle times are neither checked nor changed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs</p>
+
+<p>IgnoreTheSentListAndKeepTheStoredDefinitions_WhenATeamIsEditedWithBrokenCycleTimesWithoutAPremiumLicense</p>
+
+<pre><code>Answering 400 on a free license, or storing the sent list, would still be accepted
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The Models types of the project are listed with the catalogue rows, once CycleTimeDefinitions exists
+</code></pre>
+
+<pre><code>CycleTimeDefinitions has exactly one catalogue row owned by OrganisationSetup, and the catalogue list agrees with the Models types both ways
+</code></pre>
+
+<pre><code>No cycle time rule lives outside the Models layer unnoticed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs</p>
+
+<p>EveryModelsType_HasExactlyOneCatalogueRow_AndEveryRowNamesAModelsType</p>
+
+<pre><code>A new Models type without a catalogue row would still be accepted by a check that counts only the existing rows
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

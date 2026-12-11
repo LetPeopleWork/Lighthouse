@@ -970,6 +970,448 @@ A check that reads the wrong stored Portfolio would accept it.
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P3
+
+```text
+A Team's cycle times arrive with a repeated name first in the list, an end before a start, an empty name, an end equal to the start and a boundary naming no state, and are built without a stored Team
+```
+
+```text
+One refusal carries the end-after-start text, the name text, the end-after-start text and then one text for the repeated name, in that order; the unnamed boundary adds no text
+```
+
+```text
+The user sees every problem with the cycle times at once, in the order the save always listed them
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/CycleTimeDefinitionsRefusalTest\.cs
+
+RefuseWithEveryTextInTheOrderOfTheSave\_WhenEveryRuleIsBrokenAtOnce
+
+```text
+Throwing at the first error, listing repeated names beside the definition they belong to, or refusing the boundary that names no state would still be accepted
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P4
+
+```text
+The stored Team holds an unordered definition and the save sends it back unchanged, in other case and with spaces
+```
+
+```text
+The cycle times are taken without a refusal
+```
+
+```text
+An old Team keeps saving its settings
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/CycleTimeDefinitionsRefusalTest\.cs
+
+TakeTheDefinitions\_WhenTheStoredTeamHoldsTheSameUnorderedDefinitionAndItComesBackUnchanged
+
+```text
+Judging every definition, or comparing boundaries with case or spaces, would still be accepted by a test that only sends exact copies
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+The stored Team holds an ordered definition and the save moves it so its end comes before its start
+```
+
+```text
+One refusal with the end-after-start text
+```
+
+```text
+A change that breaks the order is still refused for an old Team
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/CycleTimeDefinitionsRefusalTest\.cs
+
+RefuseTheDefinition\_WhenTheSaveMovesAStoredDefinitionSoItsEndComesBeforeItsStart
+
+```text
+Forgiving every definition that has the stored id would still be accepted
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The same unordered definition is sent when no stored Team holds it, as on create
+```
+
+```text
+One refusal with the end-after-start text
+```
+
+```text
+A new Team cannot start with an unordered cycle time
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/CycleTimeDefinitionsRefusalTest\.cs
+
+RefuseTheDefinition\_WhenNoStoredTeamHoldsIt
+
+```text
+Forgiving the definition without a stored Team would still be accepted
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+The stored Team holds two definitions with one name ignoring case and the save sends both back unchanged
+```
+
+```text
+One refusal naming the repeated name
+```
+
+```text
+A repeated name is never forgiven, as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/CycleTimeDefinitionsRefusalTest\.cs
+
+RefuseTheRepeatedName\_WhenTheStoredTeamHoldsBothDefinitionsAndTheyComeBackUnchanged
+
+```text
+Forgiving repeated names that the stored Team already held would still be accepted
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Definitions with an end before the start, an empty name and a repeated name are read from a stored row
+```
+
+```text
+The Team holds the definitions exactly as stored and nothing is refused
+```
+
+```text
+A stored Team that breaks a rule still loads
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/CycleTimeDefinitionsRefusalTest\.cs
+
+KeepStoredDefinitionsThatBreakTheRules\_WhenTheyAreReadFromARow
+
+```text
+A reader that refuses the first bad row, or drops or reorders rows, would still be accepted by a test that only reads good rows
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A stored Team with an unordered definition is loaded into its settings
+```
+
+```text
+The definition is listed as stored and marked usable
+```
+
+```text
+The stored definition still shows and charts
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/CycleTimeDefinitionsRefusalTest\.cs
+
+ListAStoredUnorderedDefinitionAsUsable\_WhenTheTeamIsLoaded
+
+```text
+Marking a definition unusable because its end comes before its start would still be accepted
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Two valid definitions are built and handed to a Team
+```
+
+```text
+The Team holds the same names and boundaries
+```
+
+```text
+A valid save stores the cycle times that were sent
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/CycleTimeDefinitionsRefusalTest\.cs
+
+TakeCheckedDefinitionsIntoATeam\_WhenTheyAreBuiltFromAValidBody
+
+```text
+A Team that takes nothing, or only the first definition, would still be accepted
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+The ways to build the cycle time value are listed
+```
+
+```text
+Only the checked build and the stored read exist, and the value cannot be changed
+```
+
+```text
+No caller can store cycle times the rules refuse
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/CycleTimeDefinitionsRefusalTest\.cs
+
+OfferNoWayToBuildCycleTimeDefinitions\_ExceptByTakingOrByReadingARow
+
+```text
+A public constructor or a settable list would still be accepted
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+A Premium license edits and creates a Team with every cycle time rule broken at once
+```
+
+```text
+Both answer 400 with the whole list of texts in order, the stored definitions stay as they were and no Team is created
+```
+
+```text
+The settings page shows every problem and nothing is saved
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/CycleTimeDefinitionsRefusalTest\.cs
+
+AnswerTheWholeListOfTexts\_WhenATeamIsEditedOrCreatedWithSeveralBrokenCycleTimesOnAPremiumLicense
+
+```text
+Answering only the first text, or a different order, or saving beside the refusal would still be accepted
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A Premium license edits and creates a Team whose body also breaks the mappings, the staleness days or the parent source, and whose cycle times are broken
+```
+
+```text
+Both answer the earlier refusal, not the cycle time list
+```
+
+```text
+The user fixes the first problem in the order the save always reported
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/CycleTimeDefinitionsRefusalTest\.cs
+
+AnswerTheEarlierRefusalAndNotTheCycleTimes\_WhenASettingBeforeThemIsRefusedToo
+
+```text
+Checking the cycle times before the owner setting refusals would still be accepted
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A Premium license edits a Team whose stored unordered definition is sent back unchanged
+```
+
+```text
+The edit is accepted and the stored definition is kept
+```
+
+```text
+An old Team keeps saving
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/CycleTimeDefinitionsRefusalTest\.cs
+
+SaveTheEditAndKeepTheDefinition\_WhenTheStoredTeamHoldsTheUnorderedDefinitionAndItComesBackUnchanged
+
+```text
+Judging with no stored Team in the edit would still be accepted by a create-only test
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A free license edits a Team with a broken cycle time list
+```
+
+```text
+The edit is accepted, the sent list is ignored and the stored definitions are kept
+```
+
+```text
+Without Premium the cycle times are neither checked nor changed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/CycleTimeDefinitionsRefusalTest\.cs
+
+IgnoreTheSentListAndKeepTheStoredDefinitions\_WhenATeamIsEditedWithBrokenCycleTimesWithoutAPremiumLicense
+
+```text
+Answering 400 on a free license, or storing the sent list, would still be accepted
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The Models types of the project are listed with the catalogue rows, once CycleTimeDefinitions exists
+```
+
+```text
+CycleTimeDefinitions has exactly one catalogue row owned by OrganisationSetup, and the catalogue list agrees with the Models types both ways
+```
+
+```text
+No cycle time rule lives outside the Models layer unnoticed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogueArchUnitTest\.cs
+
+EveryModelsType\_HasExactlyOneCatalogueRow\_AndEveryRowNamesAModelsType
+
+```text
+A new Models type without a catalogue row would still be accepted by a check that counts only the existing rows
+```
+
+###### Obligations
+
+
+
 ## Expectations
 
 ### Rows

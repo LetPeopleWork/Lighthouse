@@ -529,6 +529,244 @@
 "stimulus": "F378",
 "user_result": "F379"
 }
+],
+"S3": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9/F224",
+"L9/F225",
+"L9/F226",
+"L9/F227"
+],
+"still_passes_if": "F389",
+"test": "RefuseWithEveryTextInTheOrderOfTheSave_WhenEveryRuleIsBrokenAtOnce",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs"
+},
+"expected": "F387",
+"stimulus": "F386",
+"user_result": "F388"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L10/F230"
+],
+"still_passes_if": "F393",
+"test": "TakeTheDefinitions_WhenTheStoredTeamHoldsTheSameUnorderedDefinitionAndItComesBackUnchanged",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs"
+},
+"expected": "F391",
+"stimulus": "F390",
+"user_result": "F392"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L10/F231"
+],
+"still_passes_if": "F397",
+"test": "RefuseTheDefinition_WhenTheSaveMovesAStoredDefinitionSoItsEndComesBeforeItsStart",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs"
+},
+"expected": "F395",
+"stimulus": "F394",
+"user_result": "F396"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L10/F181"
+],
+"still_passes_if": "F400",
+"test": "RefuseTheDefinition_WhenNoStoredTeamHoldsIt",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs"
+},
+"expected": "F395",
+"stimulus": "F398",
+"user_result": "F399"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9/F227"
+],
+"still_passes_if": "F404",
+"test": "RefuseTheRepeatedName_WhenTheStoredTeamHoldsBothDefinitionsAndTheyComeBackUnchanged",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs"
+},
+"expected": "F402",
+"stimulus": "F401",
+"user_result": "F403"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12/F236"
+],
+"still_passes_if": "F408",
+"test": "KeepStoredDefinitionsThatBreakTheRules_WhenTheyAreReadFromARow",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs"
+},
+"expected": "F406",
+"stimulus": "F405",
+"user_result": "F407"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12/F236"
+],
+"still_passes_if": "F412",
+"test": "ListAStoredUnorderedDefinitionAsUsable_WhenTheTeamIsLoaded",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs"
+},
+"expected": "F410",
+"stimulus": "F409",
+"user_result": "F411"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F416",
+"test": "TakeCheckedDefinitionsIntoATeam_WhenTheyAreBuiltFromAValidBody",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs"
+},
+"expected": "F414",
+"stimulus": "F413",
+"user_result": "F415"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F420",
+"test": "OfferNoWayToBuildCycleTimeDefinitions_ExceptByTakingOrByReadingARow",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs"
+},
+"expected": "F418",
+"stimulus": "F417",
+"user_result": "F419"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9/F227"
+],
+"still_passes_if": "F424",
+"test": "AnswerTheWholeListOfTexts_WhenATeamIsEditedOrCreatedWithSeveralBrokenCycleTimesOnAPremiumLicense",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs"
+},
+"expected": "F422",
+"stimulus": "F421",
+"user_result": "F423"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L11/F234"
+],
+"still_passes_if": "F428",
+"test": "AnswerTheEarlierRefusalAndNotTheCycleTimes_WhenASettingBeforeThemIsRefusedToo",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs"
+},
+"expected": "F426",
+"stimulus": "F425",
+"user_result": "F427"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L10/F230"
+],
+"still_passes_if": "F432",
+"test": "SaveTheEditAndKeepTheDefinition_WhenTheStoredTeamHoldsTheUnorderedDefinitionAndItComesBackUnchanged",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs"
+},
+"expected": "F430",
+"stimulus": "F429",
+"user_result": "F431"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L11/F233"
+],
+"still_passes_if": "F436",
+"test": "IgnoreTheSentListAndKeepTheStoredDefinitions_WhenATeamIsEditedWithBrokenCycleTimesWithoutAPremiumLicense",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs"
+},
+"expected": "F434",
+"stimulus": "F433",
+"user_result": "F435"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1",
+"T4"
+],
+"still_passes_if": "F440",
+"test": "EveryModelsType_HasExactlyOneCatalogueRow_AndEveryRowNamesAModelsType",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs"
+},
+"expected": "F438",
+"stimulus": "F437",
+"user_result": "F439"
+}
 ]
 },
 "counters": {
@@ -536,7 +774,7 @@
 "C": 3,
 "D": 9,
 "E": 5,
-"F": 385,
+"F": 440,
 "K": 5,
 "L": 12,
 "N": 1,
@@ -2747,13 +2985,68 @@
 "F383": "A stored Team or Portfolio holding two mappings of the same name is read for its charted Doing states.",
 "F384": "The Doing states chart as the mapping name and the plain state, in order, and the stored mappings stay as they were.",
 "F385": "A chart that ignored the stored mappings would show the raw states; a read that altered them would change the stored list.",
+"F386": "A Team's cycle times arrive with a repeated name first in the list, an end before a start, an empty name, an end equal to the start and a boundary naming no state, and are built without a stored Team",
+"F387": "One refusal carries the end-after-start text, the name text, the end-after-start text and then one text for the repeated name, in that order; the unnamed boundary adds no text",
+"F388": "The user sees every problem with the cycle times at once, in the order the save always listed them",
+"F389": "Throwing at the first error, listing repeated names beside the definition they belong to, or refusing the boundary that names no state would still be accepted",
 "F39": "Writers of the unit settings beyond the four controllers and DemoDataFactory: grep found none (no import, restore or sync writer); the ints keep public setters for EF and DemoDataFactory",
+"F390": "The stored Team holds an unordered definition and the save sends it back unchanged, in other case and with spaces",
+"F391": "The cycle times are taken without a refusal",
+"F392": "An old Team keeps saving its settings",
+"F393": "Judging every definition, or comparing boundaries with case or spaces, would still be accepted by a test that only sends exact copies",
+"F394": "The stored Team holds an ordered definition and the save moves it so its end comes before its start",
+"F395": "One refusal with the end-after-start text",
+"F396": "A change that breaks the order is still refused for an old Team",
+"F397": "Forgiving every definition that has the stored id would still be accepted",
+"F398": "The same unordered definition is sent when no stored Team holds it, as on create",
+"F399": "A new Team cannot start with an unordered cycle time",
 "F4": "Saving or creating a Team or Portfolio with state mappings the rules refuse is refused with the same status and the same list of texts in the same order as before.",
 "F40": "The answer is the lowest failing step, or accepted when none fails",
+"F400": "Forgiving the definition without a stored Team would still be accepted",
+"F401": "The stored Team holds two definitions with one name ignoring case and the save sends both back unchanged",
+"F402": "One refusal naming the repeated name",
+"F403": "A repeated name is never forgiven, as before",
+"F404": "Forgiving repeated names that the stored Team already held would still be accepted",
+"F405": "Definitions with an end before the start, an empty name and a repeated name are read from a stored row",
+"F406": "The Team holds the definitions exactly as stored and nothing is refused",
+"F407": "A stored Team that breaks a rule still loads",
+"F408": "A reader that refuses the first bad row, or drops or reorders rows, would still be accepted by a test that only reads good rows",
+"F409": "A stored Team with an unordered definition is loaded into its settings",
 "F41": "No step after the answering step has run",
+"F410": "The definition is listed as stored and marked usable",
+"F411": "The stored definition still shows and charts",
+"F412": "Marking a definition unusable because its end comes before its start would still be accepted",
+"F413": "Two valid definitions are built and handed to a Team",
+"F414": "The Team holds the same names and boundaries",
+"F415": "A valid save stores the cycle times that were sent",
+"F416": "A Team that takes nothing, or only the first definition, would still be accepted",
+"F417": "The ways to build the cycle time value are listed",
+"F418": "Only the checked build and the stored read exist, and the value cannot be changed",
+"F419": "No caller can store cycle times the rules refuse",
 "F42": "one check of the sequencer",
+"F420": "A public constructor or a settable list would still be accepted",
+"F421": "A Premium license edits and creates a Team with every cycle time rule broken at once",
+"F422": "Both answer 400 with the whole list of texts in order, the stored definitions stay as they were and no Team is created",
+"F423": "The settings page shows every problem and nothing is saved",
+"F424": "Answering only the first text, or a different order, or saving beside the refusal would still be accepted",
+"F425": "A Premium license edits and creates a Team whose body also breaks the mappings, the staleness days or the parent source, and whose cycle times are broken",
+"F426": "Both answer the earlier refusal, not the cycle time list",
+"F427": "The user fixes the first problem in the order the save always reported",
+"F428": "Checking the cycle times before the owner setting refusals would still be accepted",
+"F429": "A Premium license edits a Team whose stored unordered definition is sent back unchanged",
 "F43": "Seven fixed steps in the Team order; each step independently fails or not; a failing step answers and no later step runs",
+"F430": "The edit is accepted and the stored definition is kept",
+"F431": "An old Team keeps saving",
+"F432": "Judging with no stored Team in the edit would still be accepted by a create-only test",
+"F433": "A free license edits a Team with a broken cycle time list",
+"F434": "The edit is accepted, the sent list is ignored and the stored definitions are kept",
+"F435": "Without Premium the cycle times are neither checked nor changed",
+"F436": "Answering 400 on a free license, or storing the sent list, would still be accepted",
+"F437": "The Models types of the project are listed with the catalogue rows, once CycleTimeDefinitions exists",
+"F438": "CycleTimeDefinitions has exactly one catalogue row owned by OrganisationSetup, and the catalogue list agrees with the Models types both ways",
+"F439": "No cycle time rule lives outside the Models layer unnoticed",
 "F44": "Order [3,0,1,2,4,5,6]: staleness runs before the state mappings",
+"F440": "A new Models type without a catalogue row would still be accepted by a check that counts only the existing rows",
 "F45": "The ints on Team and Portfolio stay settable (EF, DemoDataFactory) and Stored never refuses, so a bad value can still enter through a stored row or a direct setter",
 "F46": "Stored bad rows load, list and chart; a save of them is forgiven as today",
 "F47": "A stored bad value stays readable",
