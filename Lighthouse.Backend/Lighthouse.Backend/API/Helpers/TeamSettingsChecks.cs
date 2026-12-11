@@ -26,11 +26,7 @@ namespace Lighthouse.Backend.API.Helpers
             built = null;
             var stored = teamToCheck.Stored?.Team;
 
-            var stateMappingValidation = StateMappingValidator.ValidateSettings(teamSetting, stored);
-            if (!stateMappingValidation.IsValid)
-            {
-                return controller.BadRequest(stateMappingValidation.Errors);
-            }
+            var stateMappings = StateMappings.Taking(teamSetting.StateMappingsAsSent(), teamSetting.CategoryListsAsSent(), teamSetting.WaitStates ?? [], stored);
 
             var refinementErrors = RefinementSettingsValidator.ValidateSettings(teamSetting, stored?.RefinementSettings);
             if (refinementErrors.Count > 0)
@@ -69,7 +65,7 @@ namespace Lighthouse.Backend.API.Helpers
                 }
             }
 
-            built = new TeamSettingsBuilt(staleness);
+            built = new TeamSettingsBuilt(staleness, stateMappings);
             return null;
         }
 

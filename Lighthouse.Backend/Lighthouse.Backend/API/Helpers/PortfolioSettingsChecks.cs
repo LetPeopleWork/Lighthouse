@@ -22,11 +22,8 @@ namespace Lighthouse.Backend.API.Helpers
             out PortfolioSettingsBuilt? built)
         {
             built = null;
-            var stateMappingValidation = StateMappingValidator.ValidateSettings(portfolioSetting, portfolioToCheck.Stored?.Portfolio);
-            if (!stateMappingValidation.IsValid)
-            {
-                return controller.BadRequest(stateMappingValidation.Errors);
-            }
+            var stateMappings = StateMappings.Taking(
+                portfolioSetting.StateMappingsAsSent(), portfolioSetting.CategoryListsAsSent(), portfolioSetting.WaitStates ?? [], portfolioToCheck.Stored?.Portfolio);
 
             var staleness = StalenessThresholds.Taking(portfolioSetting.StalenessThresholdDays, portfolioSetting.BlockedStalenessThresholdDays);
 
@@ -43,7 +40,7 @@ namespace Lighthouse.Backend.API.Helpers
             var refusal = ownerSettingRefusals.RefusalOf(controller, SettingsOwnerKind.Portfolio, portfolioToCheck.Unit, portfolioToCheck.FoundConnection, portfolioSetting);
             if (refusal == null)
             {
-                built = new PortfolioSettingsBuilt(staleness);
+                built = new PortfolioSettingsBuilt(staleness, stateMappings);
             }
 
             return refusal;

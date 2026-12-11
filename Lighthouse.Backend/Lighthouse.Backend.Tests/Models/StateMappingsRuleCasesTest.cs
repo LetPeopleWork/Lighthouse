@@ -1,14 +1,14 @@
 using System.Text.Json;
-using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Tests.TestHelpers;
 
-namespace Lighthouse.Backend.Tests.API.Helpers
+namespace Lighthouse.Backend.Tests.Models
 {
     /// <summary>
     /// The settings page and the server decide with the same words which names and states are the same and which
     /// names are blank. Both read the cases from one file in the frontend's sources, so neither can drift from the other.
     /// </summary>
-    public class StateMappingRuleCasesTest
+    public class StateMappingsRuleCasesTest
     {
         private static readonly string CasesFile = Path.Combine("..", "Lighthouse.Frontend", "src", "utils", "stateMappingRuleCases.json");
 
@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 new() { Name = second, States = ["Testing"] },
             };
 
-            return StateMappingValidator.Validate(mappings).Errors.Where(error => error.StartsWith("Duplicate state mapping name", StringComparison.Ordinal)).ToList();
+            return StateMappingsTaking.OfMappings(mappings).Errors.Where(error => error.StartsWith("Duplicate state mapping name", StringComparison.Ordinal)).ToList();
         }
 
         [Test]
@@ -65,7 +65,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         {
             foreach (var blank in Cases().GetProperty("blank").EnumerateArray().Select(item => item.GetString()!))
             {
-                var errors = StateMappingValidator.Validate([new StateMapping { Name = blank, States = ["Code Review"] }]).Errors;
+                var errors = StateMappingsTaking.OfMappings([new StateMapping { Name = blank, States = ["Code Review"] }]).Errors;
 
                 Assert.That(errors, Has.Some.EqualTo("A state mapping name is required."), $"name {JsonSerializer.Serialize(blank)}");
             }

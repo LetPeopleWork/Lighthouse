@@ -25,7 +25,7 @@ namespace Lighthouse.Backend.API.Helpers
         /// <summary>For a sync that did not pass the settings checks: the days come from the sent settings as stored.</summary>
         public static void SyncWithPortfolioSettings(this PortfolioOnItsConnection portfolioOnItsConnection, PortfolioSettingDto portfolioSetting, IUnitReader units)
             => portfolioOnItsConnection.SyncWithPortfolioSettings(portfolioSetting, units,
-                new PortfolioSettingsBuilt(StalenessThresholds.Stored(portfolioSetting.StalenessThresholdDays, portfolioSetting.BlockedStalenessThresholdDays)));
+                new PortfolioSettingsBuilt(StalenessThresholds.Stored(portfolioSetting.StalenessThresholdDays, portfolioSetting.BlockedStalenessThresholdDays), StateMappings.Stored(TrimmedMappings(portfolioSetting))));
 
         public static void SyncWithPortfolioSettings(this PortfolioOnItsConnection portfolioOnItsConnection, PortfolioSettingDto portfolioSetting, IUnitReader units, PortfolioSettingsBuilt built)
         {
@@ -54,7 +54,7 @@ namespace Lighthouse.Backend.API.Helpers
             project.ProcessBehaviourChartBaselineStartDate = portfolioSetting.ProcessBehaviourChartBaselineStartDate.HasValue ? DateTime.SpecifyKind(portfolioSetting.ProcessBehaviourChartBaselineStartDate.Value, DateTimeKind.Utc) : null;
             project.ProcessBehaviourChartBaselineEndDate = portfolioSetting.ProcessBehaviourChartBaselineEndDate.HasValue ? DateTime.SpecifyKind(portfolioSetting.ProcessBehaviourChartBaselineEndDate.Value, DateTimeKind.Utc) : null;
 
-            SyncStates(project, portfolioSetting);
+            SyncStates(project, portfolioSetting, built.StateMappings);
             SyncCycleTimeDefinitions(project, portfolioSetting);
             SyncTeams(project, portfolioSetting, units);
             SyncServiceLevelExpectation(project, portfolioSetting);
@@ -64,9 +64,9 @@ namespace Lighthouse.Backend.API.Helpers
 
         // The mappings go first: a list is read against the groups sent in the same save, and is stored as the
         // tracker's raw states, with any group's name replaced by its states.
-        private static void SyncStates(Portfolio project, PortfolioSettingDto portfolioSetting)
+        private static void SyncStates(Portfolio project, PortfolioSettingDto portfolioSetting, StateMappings stateMappings)
         {
-            SyncStateMappings(project, portfolioSetting);
+            project.TakeStateMappings(stateMappings);
 
             project.ToDoStates = project.NormalisedStatesFor(StateListEntries.Trimmed(portfolioSetting.ToDoStates));
             project.DoingStates = project.NormalisedStatesFor(StateListEntries.Trimmed(portfolioSetting.DoingStates));
@@ -88,16 +88,12 @@ namespace Lighthouse.Backend.API.Helpers
             return list.Select(s => s.Trim()).ToList();
         }
 
-        private static void SyncStateMappings(Portfolio project, PortfolioSettingDto portfolioSetting)
-        {
-            project.StateMappings = portfolioSetting.StateMappings
-                .Select(dto => new StateMapping
-                {
-                    Name = dto.Name.Trim(),
-                    States = dto.States.Select(s => s.Trim()).ToList()
-                })
-                .ToList();
-        }
+        private static List<StateMapping> TrimmedMappings(PortfolioSettingDto portfolioSetting)
+            => [.. portfolioSetting.StateMappings.Select(dto => new StateMapping
+            {
+                Name = dto.Name.Trim(),
+                States = [.. dto.States.Select(state => state.Trim())],
+            })];
 
         private static void SyncCycleTimeDefinitions(Portfolio project, PortfolioSettingDto portfolioSetting)
         {

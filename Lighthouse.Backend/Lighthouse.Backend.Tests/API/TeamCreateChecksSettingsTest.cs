@@ -175,9 +175,9 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task AnswerTheEarlierRefusalOfTheEdit_WhenStateMappingsAndStalenessAreBothRefused()
         {
-            var editAnswer = await storedTeams.UpdateTeam(1, ATeamWith(Spoiled.StateMappingsRepeatingAName, Spoiled.StalenessOutsideTheRange));
+            var editAnswer = await AnsweredThroughTheRefusalFilter(() => storedTeams.UpdateTeam(1, ATeamWith(Spoiled.StateMappingsRepeatingAName, Spoiled.StalenessOutsideTheRange)));
 
-            var created = await newTeams.CreateTeam(ATeamWith(Spoiled.StateMappingsRepeatingAName, Spoiled.StalenessOutsideTheRange));
+            var created = await AnsweredThroughTheRefusalFilter(() => newTeams.CreateTeam(ATeamWith(Spoiled.StateMappingsRepeatingAName, Spoiled.StalenessOutsideTheRange)));
 
             ThenTheEditRefusesIt(editAnswer);
             ThenCreateRefusesItInTheWordsOfTheEdit(created, editAnswer, "Duplicate state mapping name 'Group A'.");

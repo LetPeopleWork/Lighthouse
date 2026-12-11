@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.API.Helpers
             /// <summary>For a sync that did not pass the settings checks: the days come from the sent settings as stored.</summary>
             public void SyncTeamWithTeamSettings(TeamSettingDto teamSetting)
                 => teamOnItsConnection.SyncTeamWithTeamSettings(teamSetting,
-                    new TeamSettingsBuilt(StalenessThresholds.Stored(teamSetting.StalenessThresholdDays, teamSetting.BlockedStalenessThresholdDays)));
+                    new TeamSettingsBuilt(StalenessThresholds.Stored(teamSetting.StalenessThresholdDays, teamSetting.BlockedStalenessThresholdDays), StateMappings.Stored(TrimmedMappings(teamSetting))));
 
             public void SyncTeamWithTeamSettings(TeamSettingDto teamSetting, TeamSettingsBuilt built)
             {
@@ -86,7 +86,7 @@ namespace Lighthouse.Backend.API.Helpers
                 team.ForecastFilterRuleSetJson = teamSetting.ForecastFilterRuleSetJson;
                 team.TakeStaleness(built.Staleness);
 
-                SyncStates(team, teamSetting);
+                SyncStates(team, teamSetting, built.StateMappings);
                 SyncServiceLevelExpectation(team, teamSetting);
                 SyncBlockedItems(team, teamSetting);
                 SyncWaitStates(team, teamSetting);
@@ -97,9 +97,9 @@ namespace Lighthouse.Backend.API.Helpers
 
         // The mappings go first: a list is read against the groups sent in the same save, and is stored as the
         // tracker's raw states, with any group's name replaced by its states.
-        private static void SyncStates(Team team, TeamSettingDto teamSetting)
+        private static void SyncStates(Team team, TeamSettingDto teamSetting, StateMappings stateMappings)
         {
-            SyncStateMappings(team, teamSetting);
+            team.TakeStateMappings(stateMappings);
 
             team.ToDoStates = team.NormalisedStatesFor(StateListEntries.Trimmed(teamSetting.ToDoStates));
             team.DoingStates = team.NormalisedStatesFor(StateListEntries.Trimmed(teamSetting.DoingStates));
@@ -122,16 +122,12 @@ namespace Lighthouse.Backend.API.Helpers
             team.ServiceLevelExpectationRange = teamSetting.ServiceLevelExpectationRange;
         }
 
-        private static void SyncStateMappings(Team team, TeamSettingDto teamSetting)
-        {
-            team.StateMappings = teamSetting.StateMappings
-                .Select(dto => new StateMapping
-                {
-                    Name = dto.Name.Trim(),
-                    States = dto.States.Select(s => s.Trim()).ToList()
-                })
-                .ToList();
-        }
+        private static List<StateMapping> TrimmedMappings(TeamSettingDto teamSetting)
+            => [.. teamSetting.StateMappings.Select(dto => new StateMapping
+            {
+                Name = dto.Name.Trim(),
+                States = [.. dto.States.Select(state => state.Trim())],
+            })];
 
         private static void SyncCycleTimeDefinitions(Team team, TeamSettingDto teamSetting)
         {

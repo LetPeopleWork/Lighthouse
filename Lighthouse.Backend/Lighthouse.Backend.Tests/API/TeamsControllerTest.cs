@@ -751,7 +751,7 @@ namespace Lighthouse.Backend.Tests.API
             };
 
             var subject = CreateSubject();
-            var result = await subject.CreateTeam(dto);
+            var result = await RefusalFilterTestHelper.AnsweredThroughTheRefusalFilter(() => subject.CreateTeam(dto));
 
             Assert.That(result.Result, Is.InstanceOf<BadRequestObjectResult>());
         }

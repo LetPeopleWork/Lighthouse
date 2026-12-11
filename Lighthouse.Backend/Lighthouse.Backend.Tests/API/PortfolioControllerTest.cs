@@ -667,7 +667,7 @@ namespace Lighthouse.Backend.Tests.API
             };
 
             var subject = CreateSubject();
-            var result = await subject.UpdatePortfolio(1, dto);
+            var result = await RefusalFilterTestHelper.AnsweredThroughTheRefusalFilter(() => subject.UpdatePortfolio(1, dto));
 
             Assert.That(result.Result, Is.InstanceOf<BadRequestObjectResult>());
         }

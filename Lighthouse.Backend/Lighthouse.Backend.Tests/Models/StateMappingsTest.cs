@@ -1,17 +1,17 @@
 using Lighthouse.Backend.API.DTO;
-using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Tests.TestHelpers;
 
-namespace Lighthouse.Backend.Tests.API.Helpers
+namespace Lighthouse.Backend.Tests.Models
 {
-    public class StateMappingValidatorTest
+    public class StateMappingsTest
     {
         [Test]
         public void Validate_EmptyMappings_IsValid()
         {
             var mappings = new List<StateMapping>();
 
-            var result = StateMappingValidator.Validate(mappings);
+            var result = StateMappingsTaking.OfMappings(mappings);
 
             using (Assert.EnterMultipleScope())
             {
@@ -28,7 +28,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 new() { Name = "In Progress", States = ["Active", "Resolved"] }
             };
 
-            var result = StateMappingValidator.Validate(mappings);
+            var result = StateMappingsTaking.OfMappings(mappings);
 
             Assert.That(result.IsValid, Is.True);
         }
@@ -41,7 +41,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 new() { Name = "", States = ["Active"] }
             };
 
-            var result = StateMappingValidator.Validate(mappings);
+            var result = StateMappingsTaking.OfMappings(mappings);
 
             using (Assert.EnterMultipleScope())
             {
@@ -58,7 +58,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 new() { Name = "   ", States = ["Active"] }
             };
 
-            var result = StateMappingValidator.Validate(mappings);
+            var result = StateMappingsTaking.OfMappings(mappings);
 
             Assert.That(result.IsValid, Is.False);
         }
@@ -72,7 +72,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 new() { Name = "In Progress", States = ["Resolved"] }
             };
 
-            var result = StateMappingValidator.Validate(mappings);
+            var result = StateMappingsTaking.OfMappings(mappings);
 
             using (Assert.EnterMultipleScope())
             {
@@ -90,7 +90,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 new() { Name = "in progress", States = ["Resolved"] }
             };
 
-            var result = StateMappingValidator.Validate(mappings);
+            var result = StateMappingsTaking.OfMappings(mappings);
 
             Assert.That(result.IsValid, Is.False);
         }
@@ -104,7 +104,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 new() { Name = "Group B", States = ["Resolved", "Closed"] }
             };
 
-            var result = StateMappingValidator.Validate(mappings);
+            var result = StateMappingsTaking.OfMappings(mappings);
 
             using (Assert.EnterMultipleScope())
             {
@@ -122,7 +122,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 new() { Name = "Group B", States = ["Resolved"] }
             };
 
-            var result = StateMappingValidator.Validate(mappings);
+            var result = StateMappingsTaking.OfMappings(mappings);
 
             Assert.That(
                 result.Errors,
@@ -141,7 +141,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 ]
             };
 
-            var result = StateMappingValidator.ValidateSettings(settings);
+            var result = StateMappingsTaking.OfSettings(settings);
 
             Assert.That(
                 result.Errors,
@@ -157,7 +157,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 new() { Name = "Group B", States = ["Active"] }
             };
 
-            var result = StateMappingValidator.Validate(mappings);
+            var result = StateMappingsTaking.OfMappings(mappings);
 
             Assert.That(result.IsValid, Is.False);
         }
@@ -170,7 +170,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 new() { Name = "Implementation", States = ["Active", "Resolved"] }
             };
 
-            var result = StateMappingValidator.Validate(mappings);
+            var result = StateMappingsTaking.OfMappings(mappings);
 
             Assert.That(result.IsValid, Is.True);
         }
@@ -183,7 +183,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 new() { Name = "Implementation", States = ["implementation", "Resolved"] }
             };
 
-            var result = StateMappingValidator.Validate(mappings);
+            var result = StateMappingsTaking.OfMappings(mappings);
 
             Assert.That(result.IsValid, Is.True);
         }
@@ -196,7 +196,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 new() { Name = "Active", States = ["In Work", "Started"] }
             };
 
-            var result = StateMappingValidator.Validate(mappings);
+            var result = StateMappingsTaking.OfMappings(mappings);
 
             Assert.That(result.IsValid, Is.True);
         }
@@ -209,7 +209,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 new() { Name = "Empty", States = [] }
             };
 
-            var result = StateMappingValidator.Validate(mappings);
+            var result = StateMappingsTaking.OfMappings(mappings);
 
             using (Assert.EnterMultipleScope())
             {
@@ -228,7 +228,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 new() { Name = "Group A", States = ["Closed"] }
             };
 
-            var result = StateMappingValidator.Validate(mappings);
+            var result = StateMappingsTaking.OfMappings(mappings);
 
             using (Assert.EnterMultipleScope())
             {

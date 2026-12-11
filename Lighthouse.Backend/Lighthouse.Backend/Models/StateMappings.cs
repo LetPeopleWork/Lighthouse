@@ -1,33 +1,57 @@
-using Lighthouse.Backend.API.DTO;
-using Lighthouse.Backend.Models;
-
-namespace Lighthouse.Backend.API.Helpers
+namespace Lighthouse.Backend.Models
 {
-    public static class StateMappingValidator
+    /// <summary>
+    /// The state mappings of a Team or Portfolio. A save builds them with <see cref="Taking"/>, which refuses what the
+    /// rules refuse with every text at once; mappings already in the database are read with <see cref="Stored"/>,
+    /// which never refuses, so an old unit that breaks a rule still loads, lists and charts.
+    /// </summary>
+    public sealed class StateMappings
     {
         private const string OneCategoryAdvice = "Keep a mapping's states in one category.";
 
-        // An owner stored before these rules existed may already break them. Refusing what it sends back unchanged
-        // would block every unrelated save, so only a mapping or a list entry this save adds or changes is judged.
-        public static StateMappingValidationResult ValidateSettings(SettingsOwnerDtoBase settings, WorkTrackingSystemOptionsOwner? storedOwner = null)
+        private StateMappings(IReadOnlyList<StateMapping> items)
         {
-            var mappings = settings.StateMappingsAsSent();
-            var lists = settings.CategoryListsAsSent();
-            var storedMappings = storedOwner?.StateMappings ?? [];
-            bool HasChanged(StateMapping mapping) => IsChanged(mapping, storedMappings);
-
-            var errors = Validate(mappings).Errors;
-            errors.AddRange(ShadowingErrors(lists, storedOwner?.CategoryLists(), HasChanged));
-            errors.AddRange(ChainErrors(mappings, HasChanged));
-            errors.AddRange(mappings
-                .Where(mapping => !string.IsNullOrWhiteSpace(mapping.Name) && HasChanged(mapping))
-                .SelectMany(mapping => CategoryErrors(lists, mapping)));
-            errors.AddRange(WaitStateErrors(settings.WaitStates ?? [], mappings, storedOwner?.WaitStates ?? [], HasChanged));
-
-            return new StateMappingValidationResult(errors);
+            Items = items;
         }
 
-        public static StateMappingValidationResult Validate(List<StateMapping> mappings)
+        public IReadOnlyList<StateMapping> Items { get; }
+
+        /// <summary>
+        /// Judges the mappings a save sends against the lists and wait states sent with them. An owner stored before these
+        /// rules existed may already break them, and refusing what it sends back unchanged would block every unrelated save,
+        /// so only a mapping or a list entry this save adds or changes is judged against what <paramref name="held"/> holds.
+        /// </summary>
+        /// <param name="sent">The mappings as the user typed them, untrimmed, so a refusal can quote them.</param>
+        /// <param name="held">The stored unit that is saved; null when the unit is created, which forgives nothing.</param>
+        /// <exception cref="InvalidValuesException">A rule is broken; the texts are in the order own errors, shadowing, chain, category, wait states.</exception>
+        public static StateMappings Taking(List<StateMapping> sent, StateCategoryLists lists, List<string> waitStates, WorkTrackingSystemOptionsOwner? held)
+        {
+            var heldMappings = held?.StateMappings ?? [];
+            bool HasChanged(StateMapping mapping) => IsChanged(mapping, heldMappings);
+
+            var errors = OwnErrors(sent);
+            errors.AddRange(ShadowingErrors(lists, held?.CategoryLists(), HasChanged));
+            errors.AddRange(ChainErrors(sent, HasChanged));
+            errors.AddRange(sent
+                .Where(mapping => !string.IsNullOrWhiteSpace(mapping.Name) && HasChanged(mapping))
+                .SelectMany(mapping => CategoryErrors(lists, mapping)));
+            errors.AddRange(WaitStateErrors(waitStates, sent, held?.WaitStates ?? [], HasChanged));
+
+            if (errors.Count > 0)
+            {
+                throw new InvalidValuesException(errors);
+            }
+
+            return new StateMappings([.. sent.Select(mapping => new StateMapping
+            {
+                Name = mapping.Name.Trim(),
+                States = [.. mapping.States.Select(state => state.Trim())],
+            })]);
+        }
+
+        public static StateMappings Stored(IReadOnlyList<StateMapping> stored) => new(stored);
+
+        private static List<string> OwnErrors(List<StateMapping> mappings)
         {
             var errors = new List<string>();
 
@@ -71,7 +95,7 @@ namespace Lighthouse.Backend.API.Helpers
                 errors.Add($"Source state '{duplicate.Key}' appears in multiple mappings: {involvedMappings}.");
             }
 
-            return new StateMappingValidationResult(errors);
+            return errors;
         }
 
         private static IEnumerable<string> ShadowingErrors(StateCategoryLists lists, StateCategoryLists? storedLists, Func<StateMapping, bool> isChanged)
@@ -175,17 +199,5 @@ namespace Lighthouse.Backend.API.Helpers
         };
 
         private sealed record PlacedState(string State, List<StateCategories> Categories);
-    }
-
-    public class StateMappingValidationResult
-    {
-        public bool IsValid => Errors.Count == 0;
-
-        public List<string> Errors { get; }
-
-        public StateMappingValidationResult(List<string> errors)
-        {
-            Errors = errors;
-        }
     }
 }
