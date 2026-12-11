@@ -153,7 +153,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(projected.SelectionMode, Is.EqualTo(DeliverySelectionMode.RuleBased));
-                Assert.That(projected.RuleDefinitionJson, Is.EqualTo(delivery.RuleDefinitionJson));
+                Assert.That(projected.RuleDefinitionJson, Is.EqualTo("{\"version\":1,\"mode\":\"and\",\"conditions\":[{\"fieldKey\":\"state\",\"operator\":\"equals\",\"value\":\"Done\"}]}"));
                 Assert.That(projected.RuleSchemaVersion, Is.EqualTo(1));
             }
         }

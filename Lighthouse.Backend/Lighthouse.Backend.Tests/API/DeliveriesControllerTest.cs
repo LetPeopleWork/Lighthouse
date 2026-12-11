@@ -1618,7 +1618,7 @@ namespace Lighthouse.Backend.Tests.API
         private const string TheNameTheOtherReleaseHolds = "Winter Release";
         private const string TheNameSomebodyTypedIn = "Renamed By Hand";
         private const string TheNameOnFile = "What It Was Called";
-        private static readonly DeliveryRuleSet ARuleThatMatchesNothing =
+        private static readonly DeliveryRuleSet ARuleSelectingDoneFeatures =
             DeliveryRuleSet.Of(null, [new WorkItemRuleCondition { FieldKey = "state", Operator = "equals", Value = "Done" }]);
 
         private static readonly DateTime TheDayTheOtherReleaseShips = new(2027, 1, 15, 0, 0, 0, DateTimeKind.Utc);
@@ -1923,7 +1923,7 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Id = TheDeliveryBeingEdited,
             };
-            delivery.SelectFeaturesByRule(ARuleThatMatchesNothing);
+            delivery.SelectFeaturesByRule(ARuleSelectingDoneFeatures);
             return delivery;
         }
 

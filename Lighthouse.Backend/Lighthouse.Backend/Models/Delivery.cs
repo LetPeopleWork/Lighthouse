@@ -1,7 +1,7 @@
-using Lighthouse.Backend.Models.WorkItemRules;
 using System.ComponentModel.DataAnnotations.Schema;
 using Lighthouse.Backend.Models.DeliverySources;
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Models.WorkItemRules;
 
 namespace Lighthouse.Backend.Models
 {
