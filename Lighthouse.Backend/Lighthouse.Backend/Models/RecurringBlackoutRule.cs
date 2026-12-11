@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Models
 
         public int Id { get; set; }
 
-        public List<DayOfWeek> Weekdays { get; private set; } = [];
+        public IReadOnlyList<DayOfWeek> Weekdays { get; private set; } = [];
 
         public int IntervalWeeks { get; private set; } = 1;
 

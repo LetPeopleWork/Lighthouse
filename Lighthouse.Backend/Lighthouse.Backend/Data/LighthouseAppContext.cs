@@ -695,7 +695,7 @@ namespace Lighthouse.Backend.Data
                 .Property(r => r.Id)
                 .ValueGeneratedOnAdd();
 
-            var weekdaysConverter = new ValueConverter<List<DayOfWeek>, string>(
+            var weekdaysConverter = new ValueConverter<IReadOnlyList<DayOfWeek>, string>(
                 v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
                 v => string.IsNullOrWhiteSpace(v)
                     ? new List<DayOfWeek>()
@@ -703,7 +703,7 @@ namespace Lighthouse.Backend.Data
                       ?? new List<DayOfWeek>()
             );
 
-            var weekdaysComparer = new ValueComparer<List<DayOfWeek>>(
+            var weekdaysComparer = new ValueComparer<IReadOnlyList<DayOfWeek>>(
                 (c1, c2) => c1!.SequenceEqual(c2!),
                 c => c.Aggregate(0, (hash, value) => HashCode.Combine(hash, value.GetHashCode())),
                 c => c.ToList()
