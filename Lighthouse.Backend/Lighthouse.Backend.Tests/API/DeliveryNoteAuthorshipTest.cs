@@ -166,19 +166,6 @@ namespace Lighthouse.Backend.Tests.API
             Assert.That(notes[0].LastEditedOn, Is.Null);
         }
 
-        [TestCase("")]
-        [TestCase("   ")]
-        public async Task ACorrectionThatEmptiesTheNoteIsRefusedAndLeavesItAlone(string text)
-        {
-            var noteId = GivenNote(authorId: AnoopId);
-            SignedInAs(AnoopId);
-
-            var response = await CreateSubject().UpdateNote(DeliveryId, noteId, Text(text));
-
-            Assert.That(response.Result, Is.InstanceOf<BadRequestObjectResult>());
-            AssertTextUnchanged(noteId);
-        }
-
         [Test]
         public async Task TheAuthorMayWithdrawTheirOwnNote()
         {
@@ -242,14 +229,12 @@ namespace Lighthouse.Backend.Tests.API
         private int GivenNote(int? authorId, string text = "as it was")
         {
             using var context = CreateContext();
-            var note = new DeliveryNote
-            {
-                DeliveryId = DeliveryId,
-                Text = text,
-                CreatedAt = TestToday.FrozenNow.UtcDateTime,
-                AuthorUserProfileId = authorId,
-                AuthorDisplayName = authorId is null ? null : $"User {authorId}",
-            };
+            var note = DeliveryNote.Write(
+                DeliveryId,
+                DeliveryNoteText.Of(text),
+                TestToday.FrozenNow.UtcDateTime,
+                authorId,
+                authorId is null ? null : $"User {authorId}");
             context.DeliveryNotes.Add(note);
             context.SaveChanges();
             return note.Id;

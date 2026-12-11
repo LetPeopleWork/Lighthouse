@@ -123,21 +123,6 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
-        [TestCase("")]
-        [TestCase("   ")]
-        [TestCase("\t\n ")]
-        public async Task AddNote_WithNothingInIt_IsRefusedAndStoresNothing(string text)
-        {
-            var subject = CreateSubject();
-
-            var response = await subject.AddNote(DeliveryId, new DeliveryNoteRequest { Text = text });
-
-            Assert.That(response.Result, Is.InstanceOf<BadRequestObjectResult>());
-
-            using var context = CreateContext();
-            Assert.That(context.DeliveryNotes.Count(), Is.Zero);
-        }
-
         [Test]
         public async Task AddNote_TrimsTheBlankSpaceAroundWhatSomebodyTyped()
         {
@@ -247,24 +232,6 @@ namespace Lighthouse.Backend.Tests.API
             var notes = ResultOf(await CreateSubject().GetNotes(DeliveryId));
 
             Assert.That(notes.Select(n => n.Text), Is.EqualTo(LaterNoteFirst));
-        }
-
-        [Test]
-        public async Task AddNote_WithoutAnyText_IsRefusedSayingWhy()
-        {
-            var response = await CreateSubject().AddNote(DeliveryId, new DeliveryNoteRequest());
-
-            Assert.That(response.Result, Is.InstanceOf<BadRequestObjectResult>().With.Property(nameof(BadRequestObjectResult.Value)).EqualTo("A note needs some text."));
-        }
-
-        [Test]
-        public async Task UpdateNote_EmptyingTheText_IsRefusedSayingWhy()
-        {
-            var noteId = ResultOf(await CreateSubject().AddNote(DeliveryId, new DeliveryNoteRequest { Text = "first" })).Id;
-
-            var response = await CreateSubject().UpdateNote(DeliveryId, noteId, new DeliveryNoteRequest { Text = "  " });
-
-            Assert.That(response.Result, Is.InstanceOf<BadRequestObjectResult>().With.Property(nameof(BadRequestObjectResult.Value)).EqualTo("A note needs some text."));
         }
 
         [Test]

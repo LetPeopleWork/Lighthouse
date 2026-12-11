@@ -57,22 +57,11 @@ namespace Lighthouse.Backend.API
 
             RefuseWhenArchived(deliveryId);
 
-            var text = request?.Text?.Trim();
-            if (string.IsNullOrEmpty(text))
-            {
-                return BadRequest("A note needs some text.");
-            }
+            var text = DeliveryNoteText.Of(request?.Text);
 
             var author = await CurrentAuthorAsync();
 
-            var note = new DeliveryNote
-            {
-                DeliveryId = deliveryId,
-                Text = text,
-                CreatedAt = clock.Now.UtcDateTime,
-                AuthorUserProfileId = author?.Id,
-                AuthorDisplayName = author?.DisplayName,
-            };
+            var note = DeliveryNote.Write(deliveryId, text, clock.Now.UtcDateTime, author?.Id, author?.DisplayName);
 
             context.DeliveryNotes.Add(note);
             await context.SaveChangesAsync(HttpContext?.RequestAborted ?? default);
@@ -104,14 +93,7 @@ namespace Lighthouse.Backend.API
                 return Forbid();
             }
 
-            var text = request?.Text?.Trim();
-            if (string.IsNullOrEmpty(text))
-            {
-                return BadRequest("A note needs some text.");
-            }
-
-            note.Text = text;
-            note.LastEditedAt = clock.Now.UtcDateTime;
+            note.Edit(DeliveryNoteText.Of(request?.Text), clock.Now.UtcDateTime);
             await context.SaveChangesAsync(HttpContext?.RequestAborted ?? default);
 
             return Ok(ToDto(note, author));
