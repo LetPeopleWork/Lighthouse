@@ -422,6 +422,363 @@ The check refuses at the range ends 0 or 365, refuses an omitted or valid rule s
 
 
 
+### S3
+
+##### Covers
+
+P3
+
+```text
+A Team create is refused with a plain sentence, a list of sentences, a problem description with a detail, an object with a message, or an empty list
+```
+
+```text
+The message the caller receives is the sentence, the entries joined with a new line, the detail, the message, and for an empty list the plain request-failed text
+```
+
+```text
+The words the server sent are the words the screen can show
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/RefusedCreateShowsServerWords\.test\.tsx
+
+A refused create of a Team in the words the server sent reaches the caller
+
+```text
+A list body that still reads as the generic request-failed text, or entries joined with a space or a comma
+```
+
+###### Obligations
+
+
+
+
+
+
+
+##### Covers
+
+P3
+
+```text
+In the create wizard on Name and Create, the person presses Create and the server refuses with a plain sentence; then presses Create again
+```
+
+```text
+The error box shows the sentence, the person stays on Name and Create with the name kept, and the box is gone while the second try runs
+```
+
+```text
+The person reads why the create was refused, loses nothing typed, and the old refusal does not linger during the retry
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/RefusedCreateShowsServerWords\.test\.tsx
+
+A refused create of a Team in the create wizard shows the sentence in the error box\, keeps the name and clears the box on the next try
+
+```text
+The box showing on the Configure step only; the name reset; a box that is not cleared when Create is pressed again
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P3
+
+```text
+In the create form of a new Team the autosave is refused with a problem description, then an input changes
+```
+
+```text
+The error box shows the detail, the typed name stays, and the box is empty once an input changes
+```
+
+```text
+The person sees why the new Team was not created and keeps what they typed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/RefusedCreateShowsServerWords\.test\.tsx
+
+A refused create of a Team in the create form shows the detail of a refused new Team\, keeps the fields and clears the box when an input changes
+
+```text
+No text shown, the fields reset, or the box left showing after an edit
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+In the create form of a new Team a refused save is followed by a Retry that is still running
+```
+
+```text
+The words of the refused save are gone while the next save runs
+```
+
+```text
+The old refusal does not linger once the person tries again
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/RefusedCreateShowsServerWords\.test\.tsx
+
+A refused create of a Team in the create form clears the words of a refused save when the next save starts
+
+```text
+A box that stays until an input changes
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A Team is cloned and the create is refused with a sentence
+```
+
+```text
+The sentence shows in the form error box and the typed name stays
+```
+
+```text
+A person cloning a Team sees why the copy was refused
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/RefusedCreateShowsServerWords\.test\.tsx
+
+A refused create of a Team in the create form shows the words of a refused clone
+
+```text
+The refusal shown for a brand new Team only, with a clone treated as an edit
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+An existing Team is edited and the update is refused with a 400
+```
+
+```text
+No new refusal text appears in the form
+```
+
+```text
+Editing behaves as it did before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/RefusedCreateShowsServerWords\.test\.tsx
+
+A refused create of a Team in the create form shows no new words when an existing Team is refused on an edit
+
+```text
+Refusal text shown on every refused save, edits included
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+The create is refused by something other than the server, such as a lost connection
+```
+
+```text
+No refusal text is made from it and the failure still reaches the caller
+```
+
+```text
+A failure that is not the server's answer is not dressed up as one
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/RefusedCreateShowsServerWords\.test\.tsx
+
+A refused create of a Team when something other than the server refused is not turned into words and reaches the caller
+
+```text
+The failure swallowed or shown as refusal text
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+In the create wizard the server refuses the create with a list of two sentences
+```
+
+```text
+Both sentences show in the error box, on separate lines, unchanged
+```
+
+```text
+The person reads every reason the server gave
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/RefusedCreateShowsServerWords\.test\.tsx
+
+A refused create of a Team in the create wizard shows each entry of a list on its own line
+
+```text
+Only the first entry shown, entries run together, or the generic request-failed text
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+In the create wizard the server refuses the create with a problem description that has a detail
+```
+
+```text
+The detail shows in the error box
+```
+
+```text
+The person reads the server's reason, not a generic text
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/RefusedCreateShowsServerWords\.test\.tsx
+
+A refused create of a Team in the create wizard shows the detail of a problem description
+
+```text
+The title or generic text shown instead of the detail
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+The existing architecture rules over the API run against the candidate
+```
+
+```text
+No controller reads a Team or Portfolio through a repository; no new dependency or boundary law is broken
+```
+
+```text
+None directly; the create screens are unaffected by backend layering
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ApiReadsUnitsThroughThePortsArchUnitTest\.cs
+
+No\_team\_portfolio\_demo\_forecast\_suggestion\_or\_metrics\_controller\_reads\_a\_team\_or\_portfolio\_through\_a\_repository
+
+```text
+A helper outside API/Helpers or a new module reading it (not observed by this existing rule; existing rule only, not authored here)
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A Portfolio is cloned on the edit Portfolio page and the create is refused with a sentence
+```
+
+```text
+The sentence shows in the form error box and the typed name stays
+```
+
+```text
+A person cloning a Portfolio sees why the copy was refused
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/RefusedCreateShowsServerWords\.test\.tsx
+
+A refused create of a Team in the create form shows the words of a refused clone of a Portfolio
+
+```text
+Refusal shown for Team clones only, with the Portfolio page not passing isNew
+```
+
+###### Obligations
+
+
+
 ## Expectations
 
 ### Rows

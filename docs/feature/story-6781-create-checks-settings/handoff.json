@@ -237,13 +237,216 @@
 "stimulus": "F294",
 "user_result": "F296"
 }
+],
+"S3": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F196",
+"L4/F197",
+"L4/F198",
+"L4/F199",
+"L4/F200"
+],
+"still_passes_if": "F301",
+"test": "A refused create of a Team in the words the server sent reaches the caller",
+"test_path": "Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx"
+},
+"expected": "F299",
+"stimulus": "F298",
+"user_result": "F300"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"L5/F202",
+"L5/F203"
+],
+"still_passes_if": "F305",
+"test": "A refused create of a Team in the create wizard shows the sentence in the error box, keeps the name and clears the box on the next try",
+"test_path": "Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx"
+},
+"expected": "F303",
+"stimulus": "F302",
+"user_result": "F304"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"L5/F204"
+],
+"still_passes_if": "F309",
+"test": "A refused create of a Team in the create form shows the detail of a refused new Team, keeps the fields and clears the box when an input changes",
+"test_path": "Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx"
+},
+"expected": "F307",
+"stimulus": "F306",
+"user_result": "F308"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F313",
+"test": "A refused create of a Team in the create form clears the words of a refused save when the next save starts",
+"test_path": "Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx"
+},
+"expected": "F311",
+"stimulus": "F310",
+"user_result": "F312"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"L5/F205"
+],
+"still_passes_if": "F317",
+"test": "A refused create of a Team in the create form shows the words of a refused clone",
+"test_path": "Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx"
+},
+"expected": "F315",
+"stimulus": "F314",
+"user_result": "F316"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7",
+"L7/F226"
+],
+"still_passes_if": "F321",
+"test": "A refused create of a Team in the create form shows no new words when an existing Team is refused on an edit",
+"test_path": "Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx"
+},
+"expected": "F319",
+"stimulus": "F318",
+"user_result": "F320"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"L5/F206"
+],
+"still_passes_if": "F325",
+"test": "A refused create of a Team when something other than the server refused is not turned into words and reaches the caller",
+"test_path": "Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx"
+},
+"expected": "F323",
+"stimulus": "F322",
+"user_result": "F324"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L5"
+],
+"still_passes_if": "F329",
+"test": "A refused create of a Team in the create wizard shows each entry of a list on its own line",
+"test_path": "Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx"
+},
+"expected": "F327",
+"stimulus": "F326",
+"user_result": "F328"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L5"
+],
+"still_passes_if": "F333",
+"test": "A refused create of a Team in the create wizard shows the detail of a problem description",
+"test_path": "Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx"
+},
+"expected": "F331",
+"stimulus": "F330",
+"user_result": "F332"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F337",
+"test": "No_team_portfolio_demo_forecast_suggestion_or_metrics_controller_reads_a_team_or_portfolio_through_a_repository",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ApiReadsUnitsThroughThePortsArchUnitTest.cs"
+},
+"expected": "F335",
+"stimulus": "F334",
+"user_result": "F336"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"L5/F205"
+],
+"still_passes_if": "F340",
+"test": "A refused create of a Team in the create form shows the words of a refused clone of a Portfolio",
+"test_path": "Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx"
+},
+"expected": "F315",
+"stimulus": "F338",
+"user_result": "F339"
+}
 ]
 },
 "counters": {
 "C": 3,
 "D": 12,
 "E": 8,
-"F": 297,
+"F": 340,
 "K": 5,
 "L": 7,
 "P": 4,
@@ -1573,12 +1776,55 @@
 "F295": "Create succeeds as today and stores the Portfolio once; an unknown connection id does not throw",
 "F296": "Valid settings still create the Portfolio",
 "F297": "The check refuses at the range ends 0 or 365, refuses an omitted or valid rule set, or refuses where today nothing refuses for an unknown connection",
+"F298": "A Team create is refused with a plain sentence, a list of sentences, a problem description with a detail, an object with a message, or an empty list",
+"F299": "The message the caller receives is the sentence, the entries joined with a new line, the detail, the message, and for an empty list the plain request-failed text",
 "F3": "Creating a Team with a setting that editing a Team refuses (staleness outside 0 to 365 days, an invalid forecast filter or blocked rule set, an invalid cycle time on a Premium license) is refused with the same status and the same text as the edit, and no Team is stored.",
 "F30": "POST /api/latest/teams (TeamsController.CreateTeam) and POST /api/latest/portfolios (PortfoliosController.CreatePortfolio); screens: CreateWizardShell via useCreateWizard, ModifyTeamSettings and ModifyProjectSettings via useModifySettings",
+"F300": "The words the server sent are the words the screen can show",
+"F301": "A list body that still reads as the generic request-failed text, or entries joined with a space or a comma",
+"F302": "In the create wizard on Name and Create, the person presses Create and the server refuses with a plain sentence; then presses Create again",
+"F303": "The error box shows the sentence, the person stays on Name and Create with the name kept, and the box is gone while the second try runs",
+"F304": "The person reads why the create was refused, loses nothing typed, and the old refusal does not linger during the retry",
+"F305": "The box showing on the Configure step only; the name reset; a box that is not cleared when Create is pressed again",
+"F306": "In the create form of a new Team the autosave is refused with a problem description, then an input changes",
+"F307": "The error box shows the detail, the typed name stays, and the box is empty once an input changes",
+"F308": "The person sees why the new Team was not created and keeps what they typed",
+"F309": "No text shown, the fields reset, or the box left showing after an edit",
 "F31": "IUnitLifecycle.CreateTeam / CreatePortfolio (not called on a refusal)",
+"F310": "In the create form of a new Team a refused save is followed by a Retry that is still running",
+"F311": "The words of the refused save are gone while the next save runs",
+"F312": "The old refusal does not linger once the person tries again",
+"F313": "A box that stays until an input changes",
+"F314": "A Team is cloned and the create is refused with a sentence",
+"F315": "The sentence shows in the form error box and the typed name stays",
+"F316": "A person cloning a Team sees why the copy was refused",
+"F317": "The refusal shown for a brand new Team only, with a clone treated as an edit",
+"F318": "An existing Team is edited and the update is refused with a 400",
+"F319": "No new refusal text appears in the form",
 "F32": "IConnectionReader.Find",
+"F320": "Editing behaves as it did before",
+"F321": "Refusal text shown on every refused save, edits included",
+"F322": "The create is refused by something other than the server, such as a lost connection",
+"F323": "No refusal text is made from it and the failure still reaches the caller",
+"F324": "A failure that is not the server's answer is not dressed up as one",
+"F325": "The failure swallowed or shown as refusal text",
+"F326": "In the create wizard the server refuses the create with a list of two sentences",
+"F327": "Both sentences show in the error box, on separate lines, unchanged",
+"F328": "The person reads every reason the server gave",
+"F329": "Only the first entry shown, entries run together, or the generic request-failed text",
 "F33": "IBlockedItemService.ValidateRuleSet",
+"F330": "In the create wizard the server refuses the create with a problem description that has a detail",
+"F331": "The detail shows in the error box",
+"F332": "The person reads the server's reason, not a generic text",
+"F333": "The title or generic text shown instead of the detail",
+"F334": "The existing architecture rules over the API run against the candidate",
+"F335": "No controller reads a Team or Portfolio through a repository; no new dependency or boundary law is broken",
+"F336": "None directly; the create screens are unaffected by backend layering",
+"F337": "A helper outside API/Helpers or a new module reading it (not observed by this existing rule; existing rule only, not authored here)",
+"F338": "A Portfolio is cloned on the edit Portfolio page and the create is refused with a sentence",
+"F339": "A person cloning a Portfolio sees why the copy was refused",
 "F34": "IForecastFilterRuleService.ValidateRuleSet",
+"F340": "Refusal shown for Team clones only, with the Portfolio page not passing isNew",
 "F35": "Controllers (driving adapters) depend on API/Helpers static checks; the checks depend on existing validators, Models and the two rule services; nothing in Models or a module depends on API/Helpers. Frontend: screens depend on hooks, hooks on services, services on ApiError.",
 "F36": "Outcome of a create: HTTP status plus body text (string, list of strings or ProblemDetails) and whether the unit store was called",
 "F37": "Which check refused when two texts are equal; the order of checks when a request has one defect only",
