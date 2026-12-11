@@ -1036,6 +1036,540 @@ A rule set type added to Models with no catalogue row
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P3
+
+```text
+A source is made with a missing or empty key, a missing or empty reference, or neither
+```
+
+```text
+It is refused with the text: A source-bound delivery must name the source it follows
+```
+
+```text
+Nobody can make a Delivery follow a source without a name
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliverySourceRefusalTest\.cs
+
+ASourceWithAMissingOrEmptyKeyOrReference\_IsRefusedWithTheTextASourceBoundDeliveryMustNameTheSourceItFollows
+
+```text
+The refusal text is right but a second way to make a source skips it; the shape row catches that
+```
+
+###### Obligations
+
+
+
+
+
+
+##### Covers
+
+P3
+
+```text
+A source whose key and reference are only spaces is made and a Delivery is told to follow it
+```
+
+```text
+The Delivery follows that source, spaces kept, as before
+```
+
+```text
+A source name made of spaces is taken exactly as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliverySourceRefusalTest\.cs
+
+ASourceWhoseKeyAndReferenceAreOnlySpaces\_IsTaken\_AndTheDeliveryFollowsItWithThoseSpacesKept
+
+```text
+Only the space character is accepted and a tab is refused
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Look for any other public way to make or change a source
+```
+
+```text
+There is none: no public constructor, no second factory, no outside setter, not a value with an empty default
+```
+
+```text
+Nobody can get round the refusal in code
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliverySourceRefusalTest\.cs
+
+ASourceCanOnlyBeMadeThroughItsRefusingFactory\_ItHasNoPublicConstructorAndNoOtherPublicWay
+
+```text
+Another type hands out a source it made without the refusal
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Look for a public way to make a Delivery follow a source given as plain texts
+```
+
+```text
+There is none; a Delivery takes only the source value
+```
+
+```text
+Nobody can make a Delivery follow a source without a name in code
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliverySourceRefusalTest\.cs
+
+ADeliveryIsBoundOnlyByTheSourceValue\_NoPublicWayTakesAPlainKeyAndReference
+
+```text
+A public way takes the two plain texts wrapped in one array or tuple
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Create a source-bound Delivery without a key or without a reference on a premium license
+```
+
+```text
+400 with the text A source-bound delivery must name the source it follows; no source is looked up and nothing is stored
+```
+
+```text
+The person reads that the Delivery must name its source and no Delivery appears
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliverySourceRefusalTest\.cs
+
+CreatingASourceBoundDeliveryWithoutKeyOrReference\_AnswersBadRequestWithTheTextItMustNameItsSource\_AsksForNoSource\_AndStoresNothing
+
+```text
+The connection of the Portfolio is read before the refusal
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Create a source-bound Delivery without a key on a free license
+```
+
+```text
+400 with the text about the source, not 403
+```
+
+```text
+The person is told about the missing source before the license
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliverySourceRefusalTest\.cs
+
+CreatingASourceBoundDeliveryWithoutKey\_OnAFreeLicense\_AnswersBadRequestAndNotForbidden
+
+```text
+The license is read, but ignored, before the refusal
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Create a source-bound Delivery without a reference, without a name and with a past date
+```
+
+```text
+400 with the text about the source
+```
+
+```text
+The person is told about the missing source, not the name or the date
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliverySourceRefusalTest\.cs
+
+CreatingASourceBoundDeliveryWithoutReference\_WithNoNameAndAPastDate\_AnswersThatItMustNameItsSource
+
+```text
+The name and date are read, but ignored, before the refusal
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Create a source-bound Delivery whose key and reference are only a space, on a connection that offers no such source
+```
+
+```text
+404 saying the Portfolio offers no such source
+```
+
+```text
+The answer to a source made of spaces stays the one about the unknown source
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliverySourceRefusalTest\.cs
+
+CreatingASourceBoundDeliveryWhoseKeyIsOnlyASpace\_IsNotRefusedForIt\_ButAnswersNotFoundBecauseThePortfolioOffersNoSuchSource
+
+```text
+A key that is several spaces is shortened to one
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Update a hand-picked Delivery to source-bound with an empty key on a premium license
+```
+
+```text
+400 with the text about the source; no source is looked up; the Delivery stays hand-picked with the same version
+```
+
+```text
+The person reads that the Delivery must name its source and the Delivery is as it was
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliverySourceRefusalTest\.cs
+
+UpdatingAHandPickedDeliveryToSourceBoundWithoutKey\_OnAPremiumLicense\_AnswersBadRequestWithTheTextItMustNameItsSource\_AsksForNoSource\_AndLeavesItHandPickedWithTheSameVersion
+
+```text
+The Delivery is changed and put back, version included, before the refusal
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Update a Delivery that already follows a source with a missing key or an empty reference
+```
+
+```text
+400 with the text about the source; it still follows the old source with the same version
+```
+
+```text
+The refused edit leaves the Delivery following its source
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliverySourceRefusalTest\.cs
+
+UpdatingADeliveryThatAlreadyFollowsAnotherSourceWithoutKeyOrReference\_AnswersBadRequest\_AndLeavesItFollowingThatSourceWithTheSameVersion
+
+```text
+A note about publishing on that Delivery is lost without a version change
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Update a Delivery to source-bound without a reference on a free license
+```
+
+```text
+400 with the text about the source, not 403
+```
+
+```text
+The person is told about the missing source before the license
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliverySourceRefusalTest\.cs
+
+UpdatingADeliveryToSourceBoundWithoutReference\_OnAFreeLicense\_AnswersBadRequestAndNotForbidden
+
+```text
+The license is read, but ignored, before the refusal
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Update a Delivery that does not exist to source-bound without a source
+```
+
+```text
+404, not 400
+```
+
+```text
+The person is told the Delivery is missing, as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliverySourceRefusalTest\.cs
+
+UpdatingADeliveryThatDoesNotExistToSourceBoundWithoutKeyAndReference\_AnswersNotFoundAndNotBadRequest
+
+```text
+The text of the 404 changes
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Update a Delivery to source-bound without a source as somebody who may not change the Portfolio
+```
+
+```text
+403, not 400
+```
+
+```text
+Somebody without the right is refused as before, and learns nothing about the request
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliverySourceRefusalTest\.cs
+
+UpdatingADeliveryToSourceBoundWithoutKeyAndReference\_WithoutTheRightToChangeThePortfolio\_AnswersForbiddenAndNotBadRequest
+
+```text
+The right to another Portfolio is asked
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Release a Delivery from its source to hand-picked with empty source fields
+```
+
+```text
+200, and the Delivery follows nothing
+```
+
+```text
+The person can stop following a source as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliverySourceRefusalTest\.cs
+
+ReleasingADeliveryFromItsSourceToHandPickedWithEmptySourceFields\_AnswersOk\_AndItFollowsNothing
+
+```text
+The old reference stays on the released Delivery; existing Delivery tests catch that
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+List the Deliveries of a Portfolio with a stored source-bound Delivery whose key is empty
+```
+
+```text
+It is listed, source-bound, with its empty key
+```
+
+```text
+An old Delivery that breaks the rule still shows
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliverySourceRefusalTest\.cs
+
+ASourceBoundDeliveryStoredWithAnEmptyKey\_StillLoadsAndIsListedWithItsEmptyKey
+
+```text
+The refresh of that Delivery fails
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Create a rule-based Delivery without a name
+```
+
+```text
+400: Name is required
+```
+
+```text
+The name is still asked for first on a Delivery that follows no source
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveryRuleSetRefusalTest\.cs
+
+CreatingARuleBasedDeliveryWithNoNameAndNoRules\_AnswersThatANameIsRequired
+
+```text
+The name is also asked for on a source-bound Delivery; the row with no name and a past date catches that
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Compare the catalogue of model types with the model types
+```
+
+```text
+The new source type has exactly one row
+```
+
+```text
+The list of model types stays true
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogueArchUnitTest\.cs
+
+EveryModelsType\_HasExactlyOneCatalogueRow\_AndEveryRowNamesAModelsType
+
+```text
+The row names the wrong owner; the other rows of that class catch that
+```
+
+###### Obligations
+
+
+
 ## Expectations
 
 ### Rows

@@ -571,6 +571,302 @@
 "stimulus": "F411",
 "user_result": "F413"
 }
+],
+"S3": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F174",
+"L6/F175",
+"L6/F176",
+"L6/F177",
+"L6/F178"
+],
+"still_passes_if": "F418",
+"test": "ASourceWithAMissingOrEmptyKeyOrReference_IsRefusedWithTheTextASourceBoundDeliveryMustNameTheSourceItFollows",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs"
+},
+"expected": "F416",
+"stimulus": "F415",
+"user_result": "F417"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F179"
+],
+"still_passes_if": "F422",
+"test": "ASourceWhoseKeyAndReferenceAreOnlySpaces_IsTaken_AndTheDeliveryFollowsItWithThoseSpacesKept",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs"
+},
+"expected": "F420",
+"stimulus": "F419",
+"user_result": "F421"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F426",
+"test": "ASourceCanOnlyBeMadeThroughItsRefusingFactory_ItHasNoPublicConstructorAndNoOtherPublicWay",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs"
+},
+"expected": "F424",
+"stimulus": "F423",
+"user_result": "F425"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F430",
+"test": "ADeliveryIsBoundOnlyByTheSourceValue_NoPublicWayTakesAPlainKeyAndReference",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs"
+},
+"expected": "F428",
+"stimulus": "F427",
+"user_result": "F429"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F183"
+],
+"still_passes_if": "F434",
+"test": "CreatingASourceBoundDeliveryWithoutKeyOrReference_AnswersBadRequestWithTheTextItMustNameItsSource_AsksForNoSource_AndStoresNothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs"
+},
+"expected": "F432",
+"stimulus": "F431",
+"user_result": "F433"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F181"
+],
+"still_passes_if": "F438",
+"test": "CreatingASourceBoundDeliveryWithoutKey_OnAFreeLicense_AnswersBadRequestAndNotForbidden",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs"
+},
+"expected": "F436",
+"stimulus": "F435",
+"user_result": "F437"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F182"
+],
+"still_passes_if": "F442",
+"test": "CreatingASourceBoundDeliveryWithoutReference_WithNoNameAndAPastDate_AnswersThatItMustNameItsSource",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs"
+},
+"expected": "F440",
+"stimulus": "F439",
+"user_result": "F441"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F179"
+],
+"still_passes_if": "F446",
+"test": "CreatingASourceBoundDeliveryWhoseKeyIsOnlyASpace_IsNotRefusedForIt_ButAnswersNotFoundBecauseThePortfolioOffersNoSuchSource",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs"
+},
+"expected": "F444",
+"stimulus": "F443",
+"user_result": "F445"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8"
+],
+"still_passes_if": "F450",
+"test": "UpdatingAHandPickedDeliveryToSourceBoundWithoutKey_OnAPremiumLicense_AnswersBadRequestWithTheTextItMustNameItsSource_AsksForNoSource_AndLeavesItHandPickedWithTheSameVersion",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs"
+},
+"expected": "F448",
+"stimulus": "F447",
+"user_result": "F449"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F187"
+],
+"still_passes_if": "F454",
+"test": "UpdatingADeliveryThatAlreadyFollowsAnotherSourceWithoutKeyOrReference_AnswersBadRequest_AndLeavesItFollowingThatSourceWithTheSameVersion",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs"
+},
+"expected": "F452",
+"stimulus": "F451",
+"user_result": "F453"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7"
+],
+"still_passes_if": "F438",
+"test": "UpdatingADeliveryToSourceBoundWithoutReference_OnAFreeLicense_AnswersBadRequestAndNotForbidden",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs"
+},
+"expected": "F436",
+"stimulus": "F455",
+"user_result": "F437"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7"
+],
+"still_passes_if": "F459",
+"test": "UpdatingADeliveryThatDoesNotExistToSourceBoundWithoutKeyAndReference_AnswersNotFoundAndNotBadRequest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs"
+},
+"expected": "F457",
+"stimulus": "F456",
+"user_result": "F458"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7"
+],
+"still_passes_if": "F463",
+"test": "UpdatingADeliveryToSourceBoundWithoutKeyAndReference_WithoutTheRightToChangeThePortfolio_AnswersForbiddenAndNotBadRequest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs"
+},
+"expected": "F461",
+"stimulus": "F460",
+"user_result": "F462"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F188"
+],
+"still_passes_if": "F467",
+"test": "ReleasingADeliveryFromItsSourceToHandPickedWithEmptySourceFields_AnswersOk_AndItFollowsNothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs"
+},
+"expected": "F465",
+"stimulus": "F464",
+"user_result": "F466"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9/F191"
+],
+"still_passes_if": "F471",
+"test": "ASourceBoundDeliveryStoredWithAnEmptyKey_StillLoadsAndIsListedWithItsEmptyKey",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs"
+},
+"expected": "F469",
+"stimulus": "F468",
+"user_result": "F470"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F184"
+],
+"still_passes_if": "F475",
+"test": "CreatingARuleBasedDeliveryWithNoNameAndNoRules_AnswersThatANameIsRequired",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs"
+},
+"expected": "F473",
+"stimulus": "F472",
+"user_result": "F474"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1",
+"T5"
+],
+"still_passes_if": "F479",
+"test": "EveryModelsType_HasExactlyOneCatalogueRow_AndEveryRowNamesAModelsType",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs"
+},
+"expected": "F477",
+"stimulus": "F476",
+"user_result": "F478"
+}
 ]
 },
 "counters": {
@@ -578,7 +874,7 @@
 "C": 3,
 "D": 6,
 "E": 5,
-"F": 414,
+"F": 479,
 "K": 4,
 "L": 13,
 "P": 4,
@@ -2540,12 +2836,77 @@
 "F412": "Every Models type has exactly one catalogue row; the rule set needs its row and the list of types that move is unchanged",
 "F413": "A new type cannot join the model without a place in the catalogue",
 "F414": "A rule set type added to Models with no catalogue row",
+"F415": "A source is made with a missing or empty key, a missing or empty reference, or neither",
+"F416": "It is refused with the text: A source-bound delivery must name the source it follows",
+"F417": "Nobody can make a Delivery follow a source without a name",
+"F418": "The refusal text is right but a second way to make a source skips it; the shape row catches that",
+"F419": "A source whose key and reference are only spaces is made and a Delivery is told to follow it",
 "F42": "Every code path that writes goes through Write, Edit, SelectFeaturesByRule(DeliveryRuleSet) and BindToSource(DeliverySource)",
+"F420": "The Delivery follows that source, spaces kept, as before",
+"F421": "A source name made of spaces is taken exactly as before",
+"F422": "Only the space character is accepted and a tab is refused",
+"F423": "Look for any other public way to make or change a source",
+"F424": "There is none: no public constructor, no second factory, no outside setter, not a value with an empty default",
+"F425": "Nobody can get round the refusal in code",
+"F426": "Another type hands out a source it made without the refusal",
+"F427": "Look for a public way to make a Delivery follow a source given as plain texts",
+"F428": "There is none; a Delivery takes only the source value",
+"F429": "Nobody can make a Delivery follow a source without a name in code",
 "F43": "EF reads of stored rows",
+"F430": "A public way takes the two plain texts wrapped in one array or tuple",
+"F431": "Create a source-bound Delivery without a key or without a reference on a premium license",
+"F432": "400 with the text A source-bound delivery must name the source it follows; no source is looked up and nothing is stored",
+"F433": "The person reads that the Delivery must name its source and no Delivery appears",
+"F434": "The connection of the Portfolio is read before the refusal",
+"F435": "Create a source-bound Delivery without a key on a free license",
+"F436": "400 with the text about the source, not 403",
+"F437": "The person is told about the missing source before the license",
+"F438": "The license is read, but ignored, before the refusal",
+"F439": "Create a source-bound Delivery without a reference, without a name and with a past date",
 "F44": "Any public member that accepts a raw blank string for the three facts",
+"F440": "400 with the text about the source",
+"F441": "The person is told about the missing source, not the name or the date",
+"F442": "The name and date are read, but ignored, before the refusal",
+"F443": "Create a source-bound Delivery whose key and reference are only a space, on a connection that offers no such source",
+"F444": "404 saying the Portfolio offers no such source",
+"F445": "The answer to a source made of spaces stays the one about the unknown source",
+"F446": "A key that is several spaces is shortened to one",
+"F447": "Update a hand-picked Delivery to source-bound with an empty key on a premium license",
+"F448": "400 with the text about the source; no source is looked up; the Delivery stays hand-picked with the same version",
+"F449": "The person reads that the Delivery must name its source and the Delivery is as it was",
 "F45": "Reflection and EF remain open by design",
+"F450": "The Delivery is changed and put back, version included, before the refusal",
+"F451": "Update a Delivery that already follows a source with a missing key or an empty reference",
+"F452": "400 with the text about the source; it still follows the old source with the same version",
+"F453": "The refused edit leaves the Delivery following its source",
+"F454": "A note about publishing on that Delivery is lost without a version change",
+"F455": "Update a Delivery to source-bound without a reference on a free license",
+"F456": "Update a Delivery that does not exist to source-bound without a source",
+"F457": "404, not 400",
+"F458": "The person is told the Delivery is missing, as before",
+"F459": "The text of the 404 changes",
 "F46": "A caller outside the MVC pipeline (DemoDataService, tests) sees a raw InvalidValueException instead of a 400",
+"F460": "Update a Delivery to source-bound without a source as somebody who may not change the Portfolio",
+"F461": "403, not 400",
+"F462": "Somebody without the right is refused as before, and learns nothing about the request",
+"F463": "The right to another Portfolio is asked",
+"F464": "Release a Delivery from its source to hand-picked with empty source fields",
+"F465": "200, and the Delivery follows nothing",
+"F466": "The person can stop following a source as before",
+"F467": "The old reference stays on the released Delivery; existing Delivery tests catch that",
+"F468": "List the Deliveries of a Portfolio with a stored source-bound Delivery whose key is empty",
+"F469": "It is listed, source-bound, with its empty key",
 "F47": "Demo data builds fixed valid values and seeds as before",
+"F470": "An old Delivery that breaks the rule still shows",
+"F471": "The refresh of that Delivery fails",
+"F472": "Create a rule-based Delivery without a name",
+"F473": "400: Name is required",
+"F474": "The name is still asked for first on a Delivery that follows no source",
+"F475": "The name is also asked for on a source-bound Delivery; the row with no name and a past date catches that",
+"F476": "Compare the catalogue of model types with the model types",
+"F477": "The new source type has exactly one row",
+"F478": "The list of model types stays true",
+"F479": "The row names the wrong owner; the other rows of that class catch that",
 "F48": "Exception in a non-HTTP caller",
 "F49": "A silent success with a forbidden state",
 "F5": "Creating or editing a source-bound Delivery that does not name its source is refused with the same status and text as before, and a refused edit leaves the Delivery as it was.",

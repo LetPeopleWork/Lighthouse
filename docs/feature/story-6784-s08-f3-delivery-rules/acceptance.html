@@ -1058,6 +1058,472 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A source is made with a missing or empty key, a missing or empty reference, or neither
+</code></pre>
+
+<pre><code>It is refused with the text: A source-bound delivery must name the source it follows
+</code></pre>
+
+<pre><code>Nobody can make a Delivery follow a source without a name
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs</p>
+
+<p>ASourceWithAMissingOrEmptyKeyOrReference_IsRefusedWithTheTextASourceBoundDeliveryMustNameTheSourceItFollows</p>
+
+<pre><code>The refusal text is right but a second way to make a source skips it; the shape row catches that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A source whose key and reference are only spaces is made and a Delivery is told to follow it
+</code></pre>
+
+<pre><code>The Delivery follows that source, spaces kept, as before
+</code></pre>
+
+<pre><code>A source name made of spaces is taken exactly as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs</p>
+
+<p>ASourceWhoseKeyAndReferenceAreOnlySpaces_IsTaken_AndTheDeliveryFollowsItWithThoseSpacesKept</p>
+
+<pre><code>Only the space character is accepted and a tab is refused
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Look for any other public way to make or change a source
+</code></pre>
+
+<pre><code>There is none: no public constructor, no second factory, no outside setter, not a value with an empty default
+</code></pre>
+
+<pre><code>Nobody can get round the refusal in code
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs</p>
+
+<p>ASourceCanOnlyBeMadeThroughItsRefusingFactory_ItHasNoPublicConstructorAndNoOtherPublicWay</p>
+
+<pre><code>Another type hands out a source it made without the refusal
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Look for a public way to make a Delivery follow a source given as plain texts
+</code></pre>
+
+<pre><code>There is none; a Delivery takes only the source value
+</code></pre>
+
+<pre><code>Nobody can make a Delivery follow a source without a name in code
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs</p>
+
+<p>ADeliveryIsBoundOnlyByTheSourceValue_NoPublicWayTakesAPlainKeyAndReference</p>
+
+<pre><code>A public way takes the two plain texts wrapped in one array or tuple
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Create a source-bound Delivery without a key or without a reference on a premium license
+</code></pre>
+
+<pre><code>400 with the text A source-bound delivery must name the source it follows; no source is looked up and nothing is stored
+</code></pre>
+
+<pre><code>The person reads that the Delivery must name its source and no Delivery appears
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs</p>
+
+<p>CreatingASourceBoundDeliveryWithoutKeyOrReference_AnswersBadRequestWithTheTextItMustNameItsSource_AsksForNoSource_AndStoresNothing</p>
+
+<pre><code>The connection of the Portfolio is read before the refusal
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Create a source-bound Delivery without a key on a free license
+</code></pre>
+
+<pre><code>400 with the text about the source, not 403
+</code></pre>
+
+<pre><code>The person is told about the missing source before the license
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs</p>
+
+<p>CreatingASourceBoundDeliveryWithoutKey_OnAFreeLicense_AnswersBadRequestAndNotForbidden</p>
+
+<pre><code>The license is read, but ignored, before the refusal
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Create a source-bound Delivery without a reference, without a name and with a past date
+</code></pre>
+
+<pre><code>400 with the text about the source
+</code></pre>
+
+<pre><code>The person is told about the missing source, not the name or the date
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs</p>
+
+<p>CreatingASourceBoundDeliveryWithoutReference_WithNoNameAndAPastDate_AnswersThatItMustNameItsSource</p>
+
+<pre><code>The name and date are read, but ignored, before the refusal
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Create a source-bound Delivery whose key and reference are only a space, on a connection that offers no such source
+</code></pre>
+
+<pre><code>404 saying the Portfolio offers no such source
+</code></pre>
+
+<pre><code>The answer to a source made of spaces stays the one about the unknown source
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs</p>
+
+<p>CreatingASourceBoundDeliveryWhoseKeyIsOnlyASpace_IsNotRefusedForIt_ButAnswersNotFoundBecauseThePortfolioOffersNoSuchSource</p>
+
+<pre><code>A key that is several spaces is shortened to one
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Update a hand-picked Delivery to source-bound with an empty key on a premium license
+</code></pre>
+
+<pre><code>400 with the text about the source; no source is looked up; the Delivery stays hand-picked with the same version
+</code></pre>
+
+<pre><code>The person reads that the Delivery must name its source and the Delivery is as it was
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs</p>
+
+<p>UpdatingAHandPickedDeliveryToSourceBoundWithoutKey_OnAPremiumLicense_AnswersBadRequestWithTheTextItMustNameItsSource_AsksForNoSource_AndLeavesItHandPickedWithTheSameVersion</p>
+
+<pre><code>The Delivery is changed and put back, version included, before the refusal
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Update a Delivery that already follows a source with a missing key or an empty reference
+</code></pre>
+
+<pre><code>400 with the text about the source; it still follows the old source with the same version
+</code></pre>
+
+<pre><code>The refused edit leaves the Delivery following its source
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs</p>
+
+<p>UpdatingADeliveryThatAlreadyFollowsAnotherSourceWithoutKeyOrReference_AnswersBadRequest_AndLeavesItFollowingThatSourceWithTheSameVersion</p>
+
+<pre><code>A note about publishing on that Delivery is lost without a version change
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Update a Delivery to source-bound without a reference on a free license
+</code></pre>
+
+<pre><code>400 with the text about the source, not 403
+</code></pre>
+
+<pre><code>The person is told about the missing source before the license
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs</p>
+
+<p>UpdatingADeliveryToSourceBoundWithoutReference_OnAFreeLicense_AnswersBadRequestAndNotForbidden</p>
+
+<pre><code>The license is read, but ignored, before the refusal
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Update a Delivery that does not exist to source-bound without a source
+</code></pre>
+
+<pre><code>404, not 400
+</code></pre>
+
+<pre><code>The person is told the Delivery is missing, as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs</p>
+
+<p>UpdatingADeliveryThatDoesNotExistToSourceBoundWithoutKeyAndReference_AnswersNotFoundAndNotBadRequest</p>
+
+<pre><code>The text of the 404 changes
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Update a Delivery to source-bound without a source as somebody who may not change the Portfolio
+</code></pre>
+
+<pre><code>403, not 400
+</code></pre>
+
+<pre><code>Somebody without the right is refused as before, and learns nothing about the request
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs</p>
+
+<p>UpdatingADeliveryToSourceBoundWithoutKeyAndReference_WithoutTheRightToChangeThePortfolio_AnswersForbiddenAndNotBadRequest</p>
+
+<pre><code>The right to another Portfolio is asked
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Release a Delivery from its source to hand-picked with empty source fields
+</code></pre>
+
+<pre><code>200, and the Delivery follows nothing
+</code></pre>
+
+<pre><code>The person can stop following a source as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs</p>
+
+<p>ReleasingADeliveryFromItsSourceToHandPickedWithEmptySourceFields_AnswersOk_AndItFollowsNothing</p>
+
+<pre><code>The old reference stays on the released Delivery; existing Delivery tests catch that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>List the Deliveries of a Portfolio with a stored source-bound Delivery whose key is empty
+</code></pre>
+
+<pre><code>It is listed, source-bound, with its empty key
+</code></pre>
+
+<pre><code>An old Delivery that breaks the rule still shows
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs</p>
+
+<p>ASourceBoundDeliveryStoredWithAnEmptyKey_StillLoadsAndIsListedWithItsEmptyKey</p>
+
+<pre><code>The refresh of that Delivery fails
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Create a rule-based Delivery without a name
+</code></pre>
+
+<pre><code>400: Name is required
+</code></pre>
+
+<pre><code>The name is still asked for first on a Delivery that follows no source
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs</p>
+
+<p>CreatingARuleBasedDeliveryWithNoNameAndNoRules_AnswersThatANameIsRequired</p>
+
+<pre><code>The name is also asked for on a source-bound Delivery; the row with no name and a past date catches that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Compare the catalogue of model types with the model types
+</code></pre>
+
+<pre><code>The new source type has exactly one row
+</code></pre>
+
+<pre><code>The list of model types stays true
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs</p>
+
+<p>EveryModelsType_HasExactlyOneCatalogueRow_AndEveryRowNamesAModelsType</p>
+
+<pre><code>The row names the wrong owner; the other rows of that class catch that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
