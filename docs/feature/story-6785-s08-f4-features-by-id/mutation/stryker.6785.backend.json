@@ -1,0 +1,35 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Models/Delivery.cs",
+      "**/Models/DeliveryFeature.cs",
+      "**/Modules/Promises/Domain/DeliveryMetrics.cs",
+      "**/Modules/Promises/Application/DeliveryContents.cs",
+      "**/Modules/Promises/Application/DeliveryContentsReader.cs",
+      "**/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandler.cs",
+      "**/Modules/WorkItems/Adapters/Persistence/FeatureWorkReader.cs",
+      "**/Services/Implementation/Repositories/DeliveryRepository.cs",
+      "**/API/DeliveriesController.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~DeliveryNamesNoForecastArchUnitTest.ReadingThe|FullyQualifiedName~DeliveryNamesNoForecastArchUnitTest.RecordingThe|FullyQualifiedName~Tests.Modules.Promises.|FullyQualifiedName~Tests.Models.Delivery|FullyQualifiedName~Tests.Models.Feature|FullyQualifiedName~Tests.Models.InstanceDayAnchorEntityTest|FullyQualifiedName~Tests.API.DTO.|FullyQualifiedName~Tests.API.DeliveriesController|FullyQualifiedName~Tests.API.DeliveryRuleSetRefusal|FullyQualifiedName~Tests.API.DeliverySourceRefusal|FullyQualifiedName~Tests.Repository.DeliveryRepositoryTest|FullyQualifiedName~Tests.StoredData.DeliveryStoresTheIds|FullyQualifiedName~Tests.StoredData.DeliveryKnows)",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
