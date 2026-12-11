@@ -1,0 +1,3671 @@
+{
+"counters": {
+"D": 5,
+"F": 163,
+"K": 5,
+"L": 4,
+"P": 5,
+"S": 5,
+"T": 5,
+"Y": 5
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"boundaries": {
+"dependency_direction": "F32",
+"driven_ports": [
+"F29",
+"F30",
+"F31"
+],
+"driving_port": "F28"
+},
+"closure": [
+{
+"axis": "Safety",
+"basis": "F40",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F39"
+},
+{
+"axis": "Inhabitation",
+"basis": "F41",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F39"
+},
+{
+"axis": "PublicReachability",
+"basis": "F42",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F39"
+},
+{
+"axis": "Liveness",
+"basis": "F43",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F39"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F21"
+},
+{
+"id": "K2",
+"slices": [
+"S1",
+"S2",
+"S4",
+"S5"
+],
+"text": "F22"
+},
+{
+"id": "K3",
+"slices": [
+"S3",
+"S4"
+],
+"text": "F23"
+},
+{
+"id": "K4",
+"slices": [
+"S3"
+],
+"text": "F24"
+},
+{
+"id": "K5",
+"slices": [
+"S2",
+"S3"
+],
+"text": "F25"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F16"
+},
+{
+"id": "D2",
+"slices": [
+"S2",
+"S3"
+],
+"text": "F17"
+},
+{
+"id": "D3",
+"slices": [
+"S3",
+"S4",
+"S5"
+],
+"text": "F18"
+},
+{
+"id": "D4",
+"slices": [
+"S4"
+],
+"text": "F19"
+},
+{
+"id": "D5",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F20"
+}
+],
+"equality": [
+{
+"definition": "F35",
+"under": "Feature set of a Delivery"
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F26"
+},
+{
+"analysis": "agreement",
+"reason": "F27"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F34",
+"description": "F33",
+"result_type": "response DTO, stored rows, statement count"
+}
+],
+"risks": [
+{
+"allowed": "F46",
+"forbidden": "F47",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "Oracles of S3 and S4",
+"preserved": "F45",
+"residue": "F48",
+"source": "F44"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "Delivery",
+"state": "F36"
+},
+{
+"kind": "Excluded",
+"owner": "Table DeliveryFeature (key and foreign key)",
+"state": "F37"
+},
+{
+"kind": "Unknown",
+"owner": "DeliveryContentsReader",
+"state": "F38"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryKnowsItsPortfolioByIdTest.cs",
+"public_oracle": {
+"expected": "F55",
+"falsifier": "F56",
+"promises": [
+"P4"
+],
+"stimulus": "F54"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NoNavigationIntoAnotherContextsEntityArchUnitTest\"",
+"id": "T1",
+"obligation": "F60",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NoNavigationIntoAnotherContextsEntityArchUnitTest.cs"
+}
+],
+"decisions": [
+"F57"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs",
+"reason": "F49"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs",
+"reason": "F50"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs",
+"reason": "F51"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs",
+"reason": "F52"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs",
+"reason": "F53"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs",
+"reason": "F53"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F59"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:28",
+"reason": "F58",
+"symbol": "LighthouseAppContext"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:2",
+"reason": "F49",
+"symbol": "Delivery"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs:8",
+"reason": "F51",
+"symbol": "DeliveryRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs:8",
+"reason": "F52",
+"symbol": "NavigationsIntoAnotherContext"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs:25",
+"reason": "F53",
+"symbol": "ItemForecastReaderRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs:55",
+"reason": "F53",
+"symbol": "ForecastRoundWritesThroughTheStoreRelationalTest"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs",
+"reason": "F49"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs",
+"reason": "F50"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs",
+"reason": "F51"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs",
+"reason": "F52"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs",
+"reason": "F53"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs",
+"reason": "F53"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DeliveryKnowsItsPortfolioByIdTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NoNavigationIntoAnotherContextsEntityArchUnitTest|FullyQualifiedName~NoPendingModelChangesTest|FullyQualifiedName~JoinTablesArePinnedTest|FullyQualifiedName~ItemForecastReaderRelationalTest|FullyQualifiedName~ForecastRoundWritesThroughTheStoreRelationalTest\""
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryNamesNoForecastArchUnitTest.cs",
+"public_oracle": {
+"expected": "F73",
+"falsifier": "F74",
+"promises": [
+"P1"
+],
+"stimulus": "F72"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DeliveryNamesNoForecastArchUnitTest|FullyQualifiedName~DeliveryGrainSeamArchUnitTest\"",
+"id": "T2",
+"obligation": "F85",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryNamesNoForecastArchUnitTest.cs"
+}
+],
+"decisions": [
+"F75"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs",
+"reason": "F61"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryContents.cs",
+"reason": "F62"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryCompletionForecast.cs",
+"reason": "F63"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryForecastRow.cs",
+"reason": "F63"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/DeliveryCompletionForecast.cs",
+"reason": "F64"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/DeliveryForecastRow.cs",
+"reason": "F64"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs",
+"reason": "F65"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs",
+"reason": "F66"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs",
+"reason": "F66"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryForecastPublishingService.cs",
+"reason": "F67"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandler.cs",
+"reason": "F68"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs",
+"reason": "F68"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryJointRollupDtoTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliverySufficiencyDtoTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryUnknownForecastDtoTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/MultiTeamJointForecastDeliveryDtoTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/BlackoutForecastShiftDeliveryDtoTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryJointForecastTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryFeatureSizeTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/InstanceDayAnchorEntityTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryMetricValuesProjectorTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandlerTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/ForecastLikelihoodCapDtoStabilityTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureMissingForecastRowTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureUnknownForecastTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/AggregatedBeyondTheHorizonTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/DeliveryCompletionForecastTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Domain/DeliveryCompletionForecastTest.cs",
+"reason": "F70"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesMembership.cs",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesLayoutArchUnitTest.cs",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesModuleBoundariesArchUnitTest.cs",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesMembershipArchUnitTest.cs",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastLogicLivesInForecastingArchUnitTest.cs",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryGrainSeamArchUnitTest.cs",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/BlackoutForecastShiftSeamArchUnitTest.cs",
+"reason": "F71"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Algebraic",
+"layer": "Domain",
+"owner": "DeliveryMetrics",
+"statement": "F82",
+"treatment": {
+"cases": [
+"F83"
+],
+"kind": "Finite",
+"reason": "F84"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F59"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/DeliveryCompletionForecast.cs:6",
+"reason": "F76",
+"symbol": "DeliveryCompletionForecast"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryMetricsProjection.cs:6",
+"reason": "F77",
+"symbol": "DeliveryMetricsProjection"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs",
+"reason": "F78",
+"symbol": "DeliveryMetrics"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryContents.cs",
+"reason": "F79",
+"symbol": "DeliveryContents"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryCompletionForecast.cs",
+"reason": "F80",
+"symbol": "DeliveryCompletionForecast"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryForecastRow.cs",
+"reason": "F80",
+"symbol": "DeliveryForecastRow"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/DeliveryForecastRow.cs:5",
+"reason": "F64",
+"symbol": "DeliveryForecastRow"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:2",
+"reason": "F65",
+"symbol": "Delivery"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs:9",
+"reason": "F66",
+"symbol": "DeliveryWithLikelihoodDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs:13",
+"reason": "F66",
+"symbol": "DeliveryMetricValuesProjector"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryForecastPublishingService.cs:12",
+"reason": "F67",
+"symbol": "DeliveryForecastPublishingService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandler.cs:12",
+"reason": "F68",
+"symbol": "DeliveryMetricSnapshotRecordingHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:27",
+"reason": "F68",
+"symbol": "DeliveriesController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryJointRollupDtoTest.cs:14",
+"reason": "F69",
+"symbol": "DeliveryJointRollupDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliverySufficiencyDtoTest.cs:29",
+"reason": "F69",
+"symbol": "DeliverySufficiencyDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryUnknownForecastDtoTest.cs:10",
+"reason": "F69",
+"symbol": "DeliveryUnknownForecastDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs:9",
+"reason": "F69",
+"symbol": "DeliveryWithLikelihoodDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/MultiTeamJointForecastDeliveryDtoTest.cs:13",
+"reason": "F69",
+"symbol": "MultiTeamJointForecastDeliveryDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/BlackoutForecastShiftDeliveryDtoTest.cs:10",
+"reason": "F69",
+"symbol": "BlackoutForecastShiftDeliveryDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryJointForecastTest.cs:17",
+"reason": "F69",
+"symbol": "DeliveryJointForecastTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryFeatureSizeTest.cs:10",
+"reason": "F69",
+"symbol": "DeliveryFeatureSizeTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/InstanceDayAnchorEntityTest.cs:17",
+"reason": "F69",
+"symbol": "InstanceDayAnchorEntityTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryMetricValuesProjectorTest.cs:20",
+"reason": "F69",
+"symbol": "DeliveryMetricValuesProjectorTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs:32",
+"reason": "F69",
+"symbol": "DeliveryForecastPublishingServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandlerTest.cs:31",
+"reason": "F69",
+"symbol": "DeliveryMetricSnapshotRecordingHandlerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:31",
+"reason": "F69",
+"symbol": "DefaultFeatureSizingTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/ForecastLikelihoodCapDtoStabilityTest.cs:5",
+"reason": "F69",
+"symbol": "ForecastLikelihoodCapDtoStabilityTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureMissingForecastRowTest.cs:22",
+"reason": "F69",
+"symbol": "FeatureMissingForecastRowTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureUnknownForecastTest.cs:11",
+"reason": "F69",
+"symbol": "FeatureUnknownForecastTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/AggregatedBeyondTheHorizonTest.cs:23",
+"reason": "F69",
+"symbol": "AggregatedBeyondTheHorizonTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/DeliveryCompletionForecastTest.cs:17",
+"reason": "F69",
+"symbol": "DeliveryCompletionForecastTest"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Domain/DeliveryCompletionForecastTest.cs",
+"reason": "F81",
+"symbol": "DeliveryCompletionForecastTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesMembership.cs:9",
+"reason": "F71",
+"symbol": "PromisesMembership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesLayoutArchUnitTest.cs:18",
+"reason": "F71",
+"symbol": "PromisesLayoutArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesModuleBoundariesArchUnitTest.cs:36",
+"reason": "F71",
+"symbol": "PromisesModuleBoundariesArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesMembershipArchUnitTest.cs:18",
+"reason": "F71",
+"symbol": "PromisesMembershipArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:70",
+"reason": "F71",
+"symbol": "KernelCatalogue"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastLogicLivesInForecastingArchUnitTest.cs:16",
+"reason": "F71",
+"symbol": "ForecastLogicLivesInForecastingArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryGrainSeamArchUnitTest.cs:12",
+"reason": "F71",
+"symbol": "DeliveryGrainSeamArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/BlackoutForecastShiftSeamArchUnitTest.cs:8",
+"reason": "F71",
+"symbol": "BlackoutForecastShiftSeamArchUnitTest"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs",
+"reason": "F61"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryContents.cs",
+"reason": "F62"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryCompletionForecast.cs",
+"reason": "F63"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryForecastRow.cs",
+"reason": "F63"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/DeliveryCompletionForecast.cs",
+"reason": "F64"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/DeliveryForecastRow.cs",
+"reason": "F64"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs",
+"reason": "F65"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs",
+"reason": "F66"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs",
+"reason": "F66"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryForecastPublishingService.cs",
+"reason": "F67"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandler.cs",
+"reason": "F68"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs",
+"reason": "F68"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryJointRollupDtoTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliverySufficiencyDtoTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryUnknownForecastDtoTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/MultiTeamJointForecastDeliveryDtoTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/BlackoutForecastShiftDeliveryDtoTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryJointForecastTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryFeatureSizeTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/InstanceDayAnchorEntityTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryMetricValuesProjectorTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandlerTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/ForecastLikelihoodCapDtoStabilityTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureMissingForecastRowTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureUnknownForecastTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/AggregatedBeyondTheHorizonTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/DeliveryCompletionForecastTest.cs",
+"reason": "F69"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Domain/DeliveryCompletionForecastTest.cs",
+"reason": "F70"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesMembership.cs",
+"reason": "F71"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesLayoutArchUnitTest.cs",
+"reason": "F71"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesModuleBoundariesArchUnitTest.cs",
+"reason": "F71"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesMembershipArchUnitTest.cs",
+"reason": "F71"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs",
+"reason": "F71"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastLogicLivesInForecastingArchUnitTest.cs",
+"reason": "F71"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryGrainSeamArchUnitTest.cs",
+"reason": "F71"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/BlackoutForecastShiftSeamArchUnitTest.cs",
+"reason": "F71"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DeliveryNamesNoForecastArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~PromisesMembershipArchUnitTest|FullyQualifiedName~PromisesLayoutArchUnitTest|FullyQualifiedName~PromisesModuleBoundariesArchUnitTest|FullyQualifiedName~KernelCatalogueArchUnitTest|FullyQualifiedName~ForecastLogicLivesInForecastingArchUnitTest|FullyQualifiedName~DeliveryGrainSeamArchUnitTest|FullyQualifiedName~BlackoutForecastShiftSeamArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DeliveryJointForecastTest|FullyQualifiedName~DeliveryFeatureSizeTest|FullyQualifiedName~FeatureMissingForecastRowTest|FullyQualifiedName~FeatureUnknownForecastTest|FullyQualifiedName~InstanceDayAnchorEntityTest|FullyQualifiedName~DeliveryCompletionForecastTest|FullyQualifiedName~Tests.API.DTO.|FullyQualifiedName~DeliveryMetricValuesProjectorTest|FullyQualifiedName~DeliveryForecastPublishingServiceTest|FullyQualifiedName~DeliveryMetricSnapshotRecordingHandlerTest\"",
+"pwsh Lighthouse.Backend/Test-Fast.ps1"
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveriesReadTheirFeaturesByIdTest.cs",
+"public_oracle": {
+"expected": "F99",
+"falsifier": "F100",
+"promises": [
+"P1",
+"P3",
+"P5"
+],
+"stimulus": "F98"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~PromisesModuleBoundariesArchUnitTest|FullyQualifiedName~WorkItemsModuleBoundariesArchUnitTest|FullyQualifiedName~ContextContractsMembershipArchUnitTest\"",
+"id": "T3",
+"obligation": "F118",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesModuleBoundariesArchUnitTest.cs"
+}
+],
+"decisions": [
+"F101"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IFeatureWorkReader.cs",
+"reason": "F86"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureWorkReader.cs",
+"reason": "F87"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryContentsReader.cs",
+"reason": "F88"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs",
+"reason": "F89"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/PromisesModule.cs",
+"reason": "F90"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs",
+"reason": "F91"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs",
+"reason": "F92"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs",
+"reason": "F93"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs",
+"reason": "F94"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs",
+"reason": "F95"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryContents.cs",
+"reason": "F96"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs",
+"reason": "F95"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandler.cs",
+"reason": "F97"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryForecastPublishingService.cs",
+"reason": "F97"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryJointRollupDtoTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliverySufficiencyDtoTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryUnknownForecastDtoTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/MultiTeamJointForecastDeliveryDtoTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/BlackoutForecastShiftDeliveryDtoTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryMetricValuesProjectorTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandlerTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerUtcTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Repository/DeliveryRepositoryTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeliveryReadTracksNoForecastRowsRelationalTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/SnapshotRecordedDayInstanceZoneTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/ForecastLikelihoodCapDtoStabilityTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs",
+"reason": "F69"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesMembership.cs",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesLayoutArchUnitTest.cs",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesModuleBoundariesArchUnitTest.cs",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsPublishesItsContractsArchUnitTest.cs",
+"reason": "F71"
+}
+],
+"laws": [
+{
+"id": "L2",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "DeliveryMetricSnapshotRecordingHandler",
+"statement": "F107",
+"treatment": {
+"cases": [
+"F108"
+],
+"kind": "Finite",
+"reason": "F84"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F59"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IItemForecastReader.cs:6",
+"reason": "F102",
+"symbol": "IItemForecastReader"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:42",
+"reason": "F103",
+"symbol": "FeaturesWithIds"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IFeatureWorkReader.cs",
+"reason": "F104",
+"symbol": "IFeatureWorkReader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureWorkReader.cs",
+"reason": "F105",
+"symbol": "FeatureWorkReader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryContentsReader.cs",
+"reason": "F106",
+"symbol": "DeliveryContentsReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:15",
+"reason": "F89",
+"symbol": "WorkItemsModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/PromisesModule.cs:5",
+"reason": "F90",
+"symbol": "PromisesModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:2",
+"reason": "F91",
+"symbol": "Delivery"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:28",
+"reason": "F92",
+"symbol": "LighthouseAppContext"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs:8",
+"reason": "F93",
+"symbol": "DeliveryRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:27",
+"reason": "F94",
+"symbol": "DeliveriesController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs:9",
+"reason": "F95",
+"symbol": "DeliveryWithLikelihoodDto"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryContents.cs",
+"reason": "F96",
+"symbol": "DeliveryContents"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs:13",
+"reason": "F95",
+"symbol": "DeliveryMetricValuesProjector"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandler.cs:12",
+"reason": "F97",
+"symbol": "DeliveryMetricSnapshotRecordingHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryForecastPublishingService.cs:12",
+"reason": "F97",
+"symbol": "DeliveryForecastPublishingService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryJointRollupDtoTest.cs:14",
+"reason": "F69",
+"symbol": "DeliveryJointRollupDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliverySufficiencyDtoTest.cs:29",
+"reason": "F69",
+"symbol": "DeliverySufficiencyDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryUnknownForecastDtoTest.cs:10",
+"reason": "F69",
+"symbol": "DeliveryUnknownForecastDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs:9",
+"reason": "F69",
+"symbol": "DeliveryWithLikelihoodDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/MultiTeamJointForecastDeliveryDtoTest.cs:13",
+"reason": "F69",
+"symbol": "MultiTeamJointForecastDeliveryDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/BlackoutForecastShiftDeliveryDtoTest.cs:10",
+"reason": "F69",
+"symbol": "BlackoutForecastShiftDeliveryDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryMetricValuesProjectorTest.cs:20",
+"reason": "F69",
+"symbol": "DeliveryMetricValuesProjectorTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs:32",
+"reason": "F69",
+"symbol": "DeliveryForecastPublishingServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandlerTest.cs:31",
+"reason": "F69",
+"symbol": "DeliveryMetricSnapshotRecordingHandlerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:29",
+"reason": "F69",
+"symbol": "DeliveriesControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerUtcTest.cs:23",
+"reason": "F69",
+"symbol": "DeliveriesControllerUtcTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs:22",
+"reason": "F69",
+"symbol": "DeliveriesControllerArchiveTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Repository/DeliveryRepositoryTest.cs:8",
+"reason": "F69",
+"symbol": "DeliveryRepositoryTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeliveryReadTracksNoForecastRowsRelationalTest.cs:16",
+"reason": "F69",
+"symbol": "DeliveryReadTracksNoForecastRowsRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/SnapshotRecordedDayInstanceZoneTest.cs:46",
+"reason": "F69",
+"symbol": "SnapshotRecordedDayInstanceZoneTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs:23",
+"reason": "F69",
+"symbol": "MovedRoutesLoadForecastRowsOnceScenarios"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs:32",
+"reason": "F69",
+"symbol": "DeliveryRuleSetRefusalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs:31",
+"reason": "F69",
+"symbol": "DeliverySourceRefusalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/ForecastLikelihoodCapDtoStabilityTest.cs:5",
+"reason": "F69",
+"symbol": "ForecastLikelihoodCapDtoStabilityTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs:25",
+"reason": "F69",
+"symbol": "ItemForecastReaderRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesMembership.cs:9",
+"reason": "F71",
+"symbol": "PromisesMembership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesLayoutArchUnitTest.cs:18",
+"reason": "F71",
+"symbol": "PromisesLayoutArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesModuleBoundariesArchUnitTest.cs:36",
+"reason": "F71",
+"symbol": "PromisesModuleBoundariesArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:21",
+"reason": "F71",
+"symbol": "ContextContractsMembership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs:16",
+"reason": "F71",
+"symbol": "WorkItemsMembershipArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsPublishesItsContractsArchUnitTest.cs:14",
+"reason": "F71",
+"symbol": "WorkItemsPublishesItsContractsArchUnitTest"
+}
+],
+"risks": [
+{
+"allowed": "F46",
+"forbidden": "F111",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "IFeatureWorkReader; pin P1",
+"preserved": "F110",
+"residue": "F112",
+"source": "F109"
+},
+{
+"allowed": "F115",
+"forbidden": "F116",
+"id": "Y3",
+"kind": "SinglePointOfFailure",
+"owner": "DeliveryContentsReader",
+"preserved": "F114",
+"residue": "F117",
+"source": "F113"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IFeatureWorkReader.cs",
+"reason": "F86"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureWorkReader.cs",
+"reason": "F87"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryContentsReader.cs",
+"reason": "F88"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs",
+"reason": "F89"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/PromisesModule.cs",
+"reason": "F90"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs",
+"reason": "F91"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs",
+"reason": "F92"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs",
+"reason": "F93"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs",
+"reason": "F94"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs",
+"reason": "F95"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryContents.cs",
+"reason": "F96"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs",
+"reason": "F95"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandler.cs",
+"reason": "F97"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryForecastPublishingService.cs",
+"reason": "F97"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryJointRollupDtoTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliverySufficiencyDtoTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryUnknownForecastDtoTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/MultiTeamJointForecastDeliveryDtoTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/BlackoutForecastShiftDeliveryDtoTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryMetricValuesProjectorTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandlerTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerUtcTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Repository/DeliveryRepositoryTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeliveryReadTracksNoForecastRowsRelationalTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/SnapshotRecordedDayInstanceZoneTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRuleSetRefusalTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourceRefusalTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/ForecastLikelihoodCapDtoStabilityTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesMembership.cs",
+"reason": "F71"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesLayoutArchUnitTest.cs",
+"reason": "F71"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesModuleBoundariesArchUnitTest.cs",
+"reason": "F71"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs",
+"reason": "F71"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs",
+"reason": "F71"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsPublishesItsContractsArchUnitTest.cs",
+"reason": "F71"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DeliveriesReadTheirFeaturesByIdTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~PromisesM|FullyQualifiedName~PromisesLayoutArchUnitTest|FullyQualifiedName~WorkItemsM|FullyQualifiedName~WorkItemsPublishesItsContractsArchUnitTest|FullyQualifiedName~ContextContractsMembershipArchUnitTest|FullyQualifiedName~NoPendingModelChangesTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~API.Integration.FastWithManyFeatures\"",
+"pwsh Lighthouse.Backend/Test-Fast.ps1"
+]
+},
+"S4": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryStoresTheIdsOfItsFeaturesTest.cs",
+"public_oracle": {
+"expected": "F139",
+"falsifier": "F140",
+"promises": [
+"P2",
+"P3",
+"P4"
+],
+"stimulus": "F138"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NoNavigationIntoAnotherContextsEntityArchUnitTest|FullyQualifiedName~EveryTableHasOneOwnerArchUnitTest|FullyQualifiedName~JoinTablesArePinnedTest\"",
+"id": "T5",
+"obligation": "F163",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NoNavigationIntoAnotherContextsEntityArchUnitTest.cs"
+}
+],
+"decisions": [
+"F141"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryFeature.cs",
+"reason": "F130"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs",
+"reason": "F131"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs",
+"reason": "F132"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs",
+"reason": "F133"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs",
+"reason": "F134"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnership.cs",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesMembershipArchUnitTest.cs",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs",
+"reason": "F71"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/JoinTablesArePinnedTest.cs",
+"reason": "F135"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs",
+"reason": "F136"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryJointRollupDtoTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliverySufficiencyDtoTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryUnknownForecastDtoTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/MultiTeamJointForecastDeliveryDtoTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/BlackoutForecastShiftDeliveryDtoTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryJointForecastTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryFeatureSizeTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/InstanceDayAnchorEntityTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryMetricValuesProjectorTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandlerTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerUtcTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryArchivedInvariantTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingInvariantTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceSyncInvariantTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceUnavailableInvariantTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Repository/DeliveryRepositoryTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeliveryReadTracksNoForecastRowsRelationalTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/SnapshotRecordedDayInstanceZoneTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryRuleServiceTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceSyncServiceTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliverySources/Slice01bDeliveryBindingSpecifications.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliverySources/Slice03BrokenSourceSpecifications.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryReadStabilityIntegrationTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryWriteRefusalIntegrationTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryFeatureSelectionScopeIntegrationTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryStaleAggregateRaceIntegrationTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveriesControllerIntegrationTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs",
+"reason": "F137"
+}
+],
+"laws": [
+{
+"id": "L3",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "Delivery",
+"statement": "F146",
+"treatment": {
+"cases": [
+"F147",
+"F148"
+],
+"kind": "Finite",
+"reason": "F84"
+}
+},
+{
+"id": "L4",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "Delivery",
+"statement": "F149",
+"treatment": {
+"cases": [
+"F150",
+"F151"
+],
+"kind": "Finite",
+"reason": "F152"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F59"
+}
+],
+"reuse": [
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:625",
+"reason": "F142",
+"symbol": "DeliveryFeature"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs:57",
+"reason": "F143",
+"symbol": "TrySaveRecomputedDeliveries"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryFeature.cs",
+"reason": "F144",
+"symbol": "DeliveryFeature"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:2",
+"reason": "F131",
+"symbol": "Delivery"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs:8",
+"reason": "F134",
+"symbol": "NavigationsIntoAnotherContext"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnership.cs:24",
+"reason": "F71",
+"symbol": "TableOwnership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs:10",
+"reason": "F71",
+"symbol": "EveryTableHasOneOwnerArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesMembershipArchUnitTest.cs:18",
+"reason": "F71",
+"symbol": "PromisesMembershipArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:70",
+"reason": "F71",
+"symbol": "KernelCatalogue"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/JoinTablesArePinnedTest.cs:21",
+"reason": "F135",
+"symbol": "JoinTablesArePinnedTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs:10",
+"reason": "F136",
+"symbol": "HostUsersStillToMove"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryJointRollupDtoTest.cs:14",
+"reason": "F137",
+"symbol": "DeliveryJointRollupDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliverySufficiencyDtoTest.cs:29",
+"reason": "F137",
+"symbol": "DeliverySufficiencyDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryUnknownForecastDtoTest.cs:10",
+"reason": "F137",
+"symbol": "DeliveryUnknownForecastDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs:9",
+"reason": "F137",
+"symbol": "DeliveryWithLikelihoodDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/MultiTeamJointForecastDeliveryDtoTest.cs:13",
+"reason": "F137",
+"symbol": "MultiTeamJointForecastDeliveryDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/BlackoutForecastShiftDeliveryDtoTest.cs:10",
+"reason": "F137",
+"symbol": "BlackoutForecastShiftDeliveryDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryJointForecastTest.cs:17",
+"reason": "F137",
+"symbol": "DeliveryJointForecastTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryFeatureSizeTest.cs:10",
+"reason": "F137",
+"symbol": "DeliveryFeatureSizeTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/InstanceDayAnchorEntityTest.cs:17",
+"reason": "F137",
+"symbol": "InstanceDayAnchorEntityTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryMetricValuesProjectorTest.cs:20",
+"reason": "F137",
+"symbol": "DeliveryMetricValuesProjectorTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs:32",
+"reason": "F137",
+"symbol": "DeliveryForecastPublishingServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandlerTest.cs:31",
+"reason": "F137",
+"symbol": "DeliveryMetricSnapshotRecordingHandlerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:29",
+"reason": "F137",
+"symbol": "DeliveriesControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerUtcTest.cs:23",
+"reason": "F137",
+"symbol": "DeliveriesControllerUtcTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs:22",
+"reason": "F137",
+"symbol": "DeliveriesControllerArchiveTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryTest.cs:7",
+"reason": "F137",
+"symbol": "DeliveryTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryArchivedInvariantTest.cs:7",
+"reason": "F137",
+"symbol": "DeliveryArchivedInvariantTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingInvariantTest.cs:12",
+"reason": "F137",
+"symbol": "DeliverySourceBindingInvariantTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceSyncInvariantTest.cs:12",
+"reason": "F137",
+"symbol": "DeliverySourceSyncInvariantTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceUnavailableInvariantTest.cs:16",
+"reason": "F137",
+"symbol": "DeliverySourceUnavailableInvariantTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Repository/DeliveryRepositoryTest.cs:8",
+"reason": "F137",
+"symbol": "DeliveryRepositoryTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeliveryReadTracksNoForecastRowsRelationalTest.cs:16",
+"reason": "F137",
+"symbol": "DeliveryReadTracksNoForecastRowsRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/SnapshotRecordedDayInstanceZoneTest.cs:46",
+"reason": "F137",
+"symbol": "SnapshotRecordedDayInstanceZoneTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs:23",
+"reason": "F137",
+"symbol": "MovedRoutesLoadForecastRowsOnceScenarios"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryRuleServiceTest.cs:11",
+"reason": "F137",
+"symbol": "DeliveryRuleServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceSyncServiceTest.cs:24",
+"reason": "F137",
+"symbol": "DeliverySourceSyncServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:31",
+"reason": "F137",
+"symbol": "DefaultFeatureSizingTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliverySources/Slice01bDeliveryBindingSpecifications.cs:17",
+"reason": "F145",
+"symbol": "Slice01bDeliveryBindingTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliverySources/Slice03BrokenSourceSpecifications.cs:17",
+"reason": "F145",
+"symbol": "Slice03BrokenSourceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryReadStabilityIntegrationTest.cs:30",
+"reason": "F137",
+"symbol": "ArchivedDeliveryReadStabilityIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryWriteRefusalIntegrationTest.cs:32",
+"reason": "F137",
+"symbol": "ArchivedDeliveryWriteRefusalIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryFeatureSelectionScopeIntegrationTest.cs:31",
+"reason": "F137",
+"symbol": "DeliveryFeatureSelectionScopeIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryStaleAggregateRaceIntegrationTest.cs:32",
+"reason": "F137",
+"symbol": "ArchivedDeliveryStaleAggregateRaceIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveriesControllerIntegrationTest.cs:14",
+"reason": "F137",
+"symbol": "DeliveriesControllerIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs:25",
+"reason": "F137",
+"symbol": "ItemForecastReaderRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs:55",
+"reason": "F137",
+"symbol": "ForecastRoundWritesThroughTheStoreRelationalTest"
+}
+],
+"risks": [
+{
+"allowed": "F155",
+"forbidden": "F156",
+"id": "Y4",
+"kind": "Stressor",
+"owner": "DeliveryRepository; pin P2",
+"preserved": "F154",
+"residue": "F157",
+"source": "F153"
+},
+{
+"allowed": "F160",
+"forbidden": "F161",
+"id": "Y5",
+"kind": "Bypass",
+"owner": "DeliveryRepository; pin P10",
+"preserved": "F159",
+"residue": "F162",
+"source": "F158"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/DeliveryFeature.cs",
+"reason": "F130"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs",
+"reason": "F131"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs",
+"reason": "F132"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs",
+"reason": "F133"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs",
+"reason": "F134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnership.cs",
+"reason": "F71"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs",
+"reason": "F71"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesMembershipArchUnitTest.cs",
+"reason": "F71"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs",
+"reason": "F71"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/JoinTablesArePinnedTest.cs",
+"reason": "F135"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs",
+"reason": "F136"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryJointRollupDtoTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliverySufficiencyDtoTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryUnknownForecastDtoTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/MultiTeamJointForecastDeliveryDtoTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/BlackoutForecastShiftDeliveryDtoTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryJointForecastTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryFeatureSizeTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/InstanceDayAnchorEntityTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryMetricValuesProjectorTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandlerTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerUtcTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryArchivedInvariantTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingInvariantTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceSyncInvariantTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceUnavailableInvariantTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Repository/DeliveryRepositoryTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeliveryReadTracksNoForecastRowsRelationalTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/SnapshotRecordedDayInstanceZoneTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryRuleServiceTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceSyncServiceTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliverySources/Slice01bDeliveryBindingSpecifications.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliverySources/Slice03BrokenSourceSpecifications.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryReadStabilityIntegrationTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryWriteRefusalIntegrationTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryFeatureSelectionScopeIntegrationTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryStaleAggregateRaceIntegrationTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveriesControllerIntegrationTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs",
+"reason": "F137"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NoPendingModelChangesTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DeliveryStoresTheIdsOfItsFeaturesTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NoNavigationIntoAnotherContextsEntityArchUnitTest|FullyQualifiedName~EveryTableHasOneOwnerArchUnitTest|FullyQualifiedName~JoinTablesArePinnedTest|FullyQualifiedName~PromisesMembershipArchUnitTest|FullyQualifiedName~KernelCatalogueArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ArchivedDelivery|FullyQualifiedName~DeliveryFeatureSelectionScopeIntegrationTest|FullyQualifiedName~DeliveriesControllerIntegrationTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~API.Integration.FastWithManyFeatures\"",
+"pwsh Lighthouse.Backend/Test-Fast.ps1"
+]
+},
+"S5": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryNamesNoFeatureArchUnitTest.cs",
+"public_oracle": {
+"expected": "F125",
+"falsifier": "F126",
+"promises": [
+"P2"
+],
+"stimulus": "F124"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DeliveryNamesNoFeatureArchUnitTest\"",
+"id": "T4",
+"obligation": "F129",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeliveryNamesNoFeatureArchUnitTest.cs"
+}
+],
+"decisions": [
+"F127"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs",
+"reason": "F119"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IDeliveryRepository.cs",
+"reason": "F120"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs",
+"reason": "F120"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs",
+"reason": "F121"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryRuleService.cs",
+"reason": "F122"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliverySourceSyncService.cs",
+"reason": "F122"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryJointRollupDtoTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliverySufficiencyDtoTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryUnknownForecastDtoTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/MultiTeamJointForecastDeliveryDtoTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/BlackoutForecastShiftDeliveryDtoTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryJointForecastTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryFeatureSizeTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/InstanceDayAnchorEntityTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryArchivedInvariantTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingInvariantTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceSyncInvariantTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceUnavailableInvariantTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryMetricValuesProjectorTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandlerTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryRuleServiceTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceSyncServiceTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Repository/DeliveryRepositoryTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeliveryReadTracksNoForecastRowsRelationalTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/SnapshotRecordedDayInstanceZoneTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerUtcTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs",
+"reason": "F123"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryStaleAggregateRaceIntegrationTest.cs",
+"reason": "F123"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F59"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:42",
+"reason": "F128",
+"symbol": "FeaturesWithIds"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:2",
+"reason": "F119",
+"symbol": "Delivery"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IDeliveryRepository.cs:5",
+"reason": "F120",
+"symbol": "IDeliveryRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs:8",
+"reason": "F120",
+"symbol": "DeliveryRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:27",
+"reason": "F121",
+"symbol": "DeliveriesController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryRuleService.cs:10",
+"reason": "F122",
+"symbol": "DeliveryRuleService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliverySourceSyncService.cs:8",
+"reason": "F122",
+"symbol": "DeliverySourceSyncService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryJointRollupDtoTest.cs:14",
+"reason": "F123",
+"symbol": "DeliveryJointRollupDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliverySufficiencyDtoTest.cs:29",
+"reason": "F123",
+"symbol": "DeliverySufficiencyDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryUnknownForecastDtoTest.cs:10",
+"reason": "F123",
+"symbol": "DeliveryUnknownForecastDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs:9",
+"reason": "F123",
+"symbol": "DeliveryWithLikelihoodDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/MultiTeamJointForecastDeliveryDtoTest.cs:13",
+"reason": "F123",
+"symbol": "MultiTeamJointForecastDeliveryDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/BlackoutForecastShiftDeliveryDtoTest.cs:10",
+"reason": "F123",
+"symbol": "BlackoutForecastShiftDeliveryDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryJointForecastTest.cs:17",
+"reason": "F123",
+"symbol": "DeliveryJointForecastTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryFeatureSizeTest.cs:10",
+"reason": "F123",
+"symbol": "DeliveryFeatureSizeTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/InstanceDayAnchorEntityTest.cs:17",
+"reason": "F123",
+"symbol": "InstanceDayAnchorEntityTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryTest.cs:7",
+"reason": "F123",
+"symbol": "DeliveryTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryArchivedInvariantTest.cs:7",
+"reason": "F123",
+"symbol": "DeliveryArchivedInvariantTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingInvariantTest.cs:12",
+"reason": "F123",
+"symbol": "DeliverySourceBindingInvariantTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceSyncInvariantTest.cs:12",
+"reason": "F123",
+"symbol": "DeliverySourceSyncInvariantTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceUnavailableInvariantTest.cs:16",
+"reason": "F123",
+"symbol": "DeliverySourceUnavailableInvariantTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryMetricValuesProjectorTest.cs:20",
+"reason": "F123",
+"symbol": "DeliveryMetricValuesProjectorTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs:32",
+"reason": "F123",
+"symbol": "DeliveryForecastPublishingServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandlerTest.cs:31",
+"reason": "F123",
+"symbol": "DeliveryMetricSnapshotRecordingHandlerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryRuleServiceTest.cs:11",
+"reason": "F123",
+"symbol": "DeliveryRuleServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceSyncServiceTest.cs:24",
+"reason": "F123",
+"symbol": "DeliverySourceSyncServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:31",
+"reason": "F123",
+"symbol": "DefaultFeatureSizingTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs:25",
+"reason": "F123",
+"symbol": "ItemForecastReaderRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs:55",
+"reason": "F123",
+"symbol": "ForecastRoundWritesThroughTheStoreRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Repository/DeliveryRepositoryTest.cs:8",
+"reason": "F123",
+"symbol": "DeliveryRepositoryTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeliveryReadTracksNoForecastRowsRelationalTest.cs:16",
+"reason": "F123",
+"symbol": "DeliveryReadTracksNoForecastRowsRelationalTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/SnapshotRecordedDayInstanceZoneTest.cs:46",
+"reason": "F123",
+"symbol": "SnapshotRecordedDayInstanceZoneTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs:23",
+"reason": "F123",
+"symbol": "MovedRoutesLoadForecastRowsOnceScenarios"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:29",
+"reason": "F123",
+"symbol": "DeliveriesControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerUtcTest.cs:23",
+"reason": "F123",
+"symbol": "DeliveriesControllerUtcTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs:22",
+"reason": "F123",
+"symbol": "DeliveriesControllerArchiveTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryStaleAggregateRaceIntegrationTest.cs:32",
+"reason": "F123",
+"symbol": "ArchivedDeliveryStaleAggregateRaceIntegrationTest"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs",
+"reason": "F119"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IDeliveryRepository.cs",
+"reason": "F120"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs",
+"reason": "F120"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs",
+"reason": "F121"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryRuleService.cs",
+"reason": "F122"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliverySourceSyncService.cs",
+"reason": "F122"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryJointRollupDtoTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliverySufficiencyDtoTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryUnknownForecastDtoTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/MultiTeamJointForecastDeliveryDtoTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/BlackoutForecastShiftDeliveryDtoTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryJointForecastTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryFeatureSizeTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/InstanceDayAnchorEntityTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryArchivedInvariantTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingInvariantTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceSyncInvariantTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceUnavailableInvariantTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryMetricValuesProjectorTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandlerTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryRuleServiceTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliverySourceSyncServiceTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Repository/DeliveryRepositoryTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeliveryReadTracksNoForecastRowsRelationalTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/SnapshotRecordedDayInstanceZoneTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerUtcTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs",
+"reason": "F123"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryStaleAggregateRaceIntegrationTest.cs",
+"reason": "F123"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DeliveryNamesNoFeatureArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DeliveriesController|FullyQualifiedName~DeliveryRuleServiceTest|FullyQualifiedName~DeliverySourceSyncServiceTest|FullyQualifiedName~DeliveryFeatureSelectionScopeIntegrationTest|FullyQualifiedName~Tests.Models.Delivery\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~API.Integration.FastWithManyFeatures\"",
+"pwsh Lighthouse.Backend/Test-Fast.ps1"
+]
+}
+}
+},
+"facts": {
+"F1": "Story 6785 (S08-F4): a Delivery refers to its Features, and to its Portfolio, by id. Promises asks Work Items for the Features it needs instead of holding and loading them. Behaviour-free.",
+"F10": "The references to Team and Portfolio left for Epic 6455",
+"F100": "Today's read of the work with the Deliveries; a read per Delivery; an order by rank; numbers taken from the Portfolio's Features",
+"F101": "Pins, green before the change: P1 (Feature order: ids opposite to rank; response, snapshot and closure record), P5 (yesterday's snapshot unchanged, column for column), P6 (a Feature that left the Portfolio still counts), P7 (statement count the same for 1 Delivery with 2 Features and 5 with 30). If P1 shows another order than ascending id, tell the host. The run of the FastWithManyFeatures classes is recorded. That no reader outside Delivery, its mapping and its repository uses Delivery.Features is a reviewer check, not a test: the member goes in S4 and the compiler holds it from there.",
+"F102": "Already reads forecasts by Feature id, once for all",
+"F103": "Not for the numbers: it sorts by rank and loads Portfolios and dependencies; S5 uses it for the hand edit",
+"F104": "No contract of Work Items hands out Features with their work by id in id order",
+"F105": "No existing type owns this. Its adapter: Features and their work, two statements",
+"F106": "No existing type owns this. One call to each port for all Deliveries",
+"F107": "Nothing recorded on an earlier day changes.",
+"F108": "yesterday's snapshot row equals itself column for column after today's run",
+"F109": "Assumed: the database returns Features by id. Negated: it does not, or a reused read sorts by rank",
+"F11": "A Delivery knows its Portfolio by id only, and deleting a Portfolio still deletes its Deliveries",
+"F110": "Features appear in ascending id",
+"F111": "A reordered response or stored breakdown",
+"F112": "Ascending id is written down in IFeatureWorkReader",
+"F113": "IFeatureWorkReader is the only way the numbers get their Features",
+"F114": "All held Features are found by id",
+"F115": "A failing read fails the request as a failing Delivery read does today",
+"F116": "Numbers worked out from an empty answer",
+"F117": "None beyond today: same database",
+"F118": "Promises reads Features through a contract of Work Items; no new edge on the shrinking lists of Promises or Work Items",
+"F119": "ReplaceFeatures and SyncFromSource take ids",
+"F12": "The numbers of a Delivery are worked out outside the Delivery, and are the same as before",
+"F120": "GetFeaturesByIds goes",
+"F121": "Checks the picked ids through IFeatureRepository.FeaturesWithIds, same refusal; passes ids",
+"F122": "Passes ids",
+"F123": "Passes ids; no asserted value changes",
+"F124": "Read the compiled backend and collect where Delivery and IDeliveryRepository name Feature; run the same rule on a made-up offender",
+"F125": "None is named, the made-up offender is; the existing selection and refusal tests pass unchanged in what they assert",
+"F126": "ReplaceFeatures, SyncFromSource and GetFeaturesByIds taking or giving Features",
+"F127": "The link row DeliveryFeature is not a Feature and may be named. At finalize: ADR-291 Promises rows, the ADR-270 glossary row for Delivery and the edge to Work Items, ARCHITECTURE.md.",
+"F128": "Already reads Features with their Portfolios by id; a second read in the Delivery repository goes",
+"F129": "Delivery and IDeliveryRepository name no Feature",
+"F13": "Reading Deliveries loads no Feature work; the Features come by id, in a fixed number of reads",
+"F130": "The link row",
+"F131": "Holds links; replaces by difference; Features and the id-0 branch go",
+"F132": "The mapping, same table",
+"F133": "Links in both edit reads; let-go detaches the links too",
+"F134": "Line Delivery.Features is deleted",
+"F135": "Finds the table by its table name; the many-to-many check stays for FeaturePortfolio; every schema assertion stays",
+"F136": "Loses a line when a touched host test moves down",
+"F137": "Reads FeatureIds; saves Features before the Delivery where it must; no asserted value changes",
+"F138": "Read the EF model; on SQLite, with links stored as rows, re-match a Delivery by rule so it gains one Feature and loses one, once alone and once while another session archives it; delete a Feature, a Delivery, and a Delivery another session just re-matched",
+"F139": "The model gives Delivery no navigation into Feature; the stored links are exactly the new set and a repeat writes nothing; the archived Delivery keeps its Features; deletes leave and remove the same rows as today; a new session reads the ids back through GetById and GetByIdForUpdate",
+"F14": "A Delivery stores the ids of its Features, in the same table",
+"F140": "Today's navigation; clear-and-refill; a let-go that forgets a removed link; a read without the links",
+"F141": "First step of craft: the mapping, then NoPendingModelChangesTest for both providers; a difference stops the slice. ReplaceFeatures and SyncFromSource still take Features here and keep only their ids. Pins: P2 (a refresh that lost the race writes no added and no removed Feature), P3 (replace stores exactly the new set, a repeat writes nothing), P4 (Feature and Delivery part of the cascades, and a delete after a re-match), P10 (ids read back in a new session by both reads). If P2 is red before the change, it is a defect of today: tell the host.",
+"F142": "The many-to-many becomes a mapped link row on the same table, columns, key, index and cascades",
+"F143": "The one place that lets go of a lost race",
+"F144": "No existing type owns this. The link row",
+"F145": "Reads FeatureIds; no asserted value changes",
+"F146": "After a replace, the Delivery holds the given ids, once each, read in ascending order; its version moves only when the set of ids changed.",
+"F147": "{A,B} replaced with {A,C}: holds A and C, version moves",
+"F148": "{A,C} replaced with {C,A}: nothing written, same version",
+"F149": "An archived Delivery refuses any change of its Features; a source-bound one refuses a replace and takes a sync from its source.",
+"F15": "Features are put into a Delivery by id",
+"F150": "archived: replace and sync refused",
+"F151": "source-bound: replace refused, sync allowed",
+"F152": "Already held by DeliveryArchivedInvariantTest and DeliverySourceBindingInvariantTest; they stay green.",
+"F153": "Assumed: a refresh saves before anyone archives the Delivery. Negated: it is archived while the refresh runs",
+"F154": "The archived Delivery keeps exactly its Features",
+"F155": "The refresh drops its own change",
+"F156": "A pending link insert or delete is written by the next save",
+"F157": "The let-go must detach the links with the Delivery, in TrySaveRecomputedDeliveries only",
+"F158": "A load without the links gives a Delivery with no Features, silently",
+"F159": "GetById and GetByIdForUpdate both bring the links",
+"F16": "A Delivery refers to its Portfolio and its Features by id. At the end Delivery { PortfolioId, FeatureIds } holds ids and rules (archived, source-bound, same set); it navigates into no other context and computes no number. The table DeliveryFeature stays as it is.",
+"F160": "Delete and scope checks load no link",
+"F161": "A Delivery read as empty and saved as empty",
+"F162": "Every new read must include the links",
+"F163": "No entity of Promises navigates into Work Items; the list of cross-context navigations loses Delivery.Features; the table DeliveryFeature keeps its one owner and its schema",
+"F17": "Owners. Delivery (Models): which Feature ids it holds, the refusals, the concurrency token. DeliveryMetrics (Promises Domain, pure domain service because the sum spans the Delivery, its Features and their forecasts): the numbers. DeliveryContents (Promises Application): one Delivery with its Features and their forecasts; it sits in Application because the API may not reach Promises Domain. DeliveryContentsReader (Promises Application): asks each port once for all Deliveries of a call. IFeatureWorkReader (Work Items Contracts; adapter in its Adapters/Persistence): the Features with given ids and their work, untracked, ascending id, an unknown id left out. IItemForecastReader: unchanged.",
+"F18": "Features reach the numbers by id, never as the Features of the Portfolio: a Feature that left the Portfolio still counts.",
+"F19": "Mapping: DeliveryFeature { DeliveryId, FeatureId } is a plain mapped entity in Models owned by the Delivery through a private list, with no property pointing at Feature; FeatureId keeps the column FeaturesId. Rejected: owned collection (loads and deletes with the Delivery), private navigation (the ratchet sees it), a column of ids (migration, loses the cascade).",
+"F2": "A Delivery can be loaded, locked and saved on its own, and nothing changes for the user",
+"F20": "No model for the id list, the numbers and the reads: each is a pure or stateless function with no protocol, retry or crash window. No model for the archive/refresh race: the protocol is the existing concurrency token, which this Story does not change; the pins and the race tests check it on a real database. No formal result is claimed. A property test of replace/sync/archive sequences is the choice of the S4 oracle author. Liveness: not applicable, nothing here must eventually happen.",
+"F21": "Behaviour-free: every route, status, message, body shape, order of refusals, stored row and column stays. No migration: if NoPendingModelChangesTest reports a difference, stop and tell the host.",
+"F22": "Every ratchet lands in the slice that shrinks its list; a baseline line is deleted by craft, never in the frozen oracle.",
+"F23": "An approved oracle must still compile and mean the same after later slices. So the S3 and S4 oracles use no member a later slice removes or changes: not Delivery.Features, ReplaceFeatures, SyncFromSource or GetFeaturesByIds, and no constructor of DeliveriesController or the snapshot handler. They resolve services from the in-process SQLite harness, arrange links with rows in the table DeliveryFeature, and act through the controller actions, IDeliveryRuleService and the repository reads.",
+"F24": "No bound on the number of Features or Deliveries is given or added; a count-of-statements check is constant in both.",
+"F25": "BlackoutPeriodsFor keeps getting all Deliveries of the round, not only those being published. Reviewer check in S2 and S3.",
+"F26": "Producers and consumers ship in one deployable and one commit. The stored tables and the wire bodies do not change and are held by NoPendingModelChangesTest, JoinTablesArePinnedTest and the DTO tests.",
+"F27": "No shared contract changes: routes, DTOs, tables, columns and events stay; only in-process members change, with every caller in the same slice.",
+"F28": "DeliveriesController actions, the snapshot and publishing handlers, and IDeliveryRuleService, all without a web host",
+"F29": "IDeliveryRepository",
+"F3": "Every number of a Delivery is the same as before: likelihood, dates, sizes, work left, the order of its Features, and which Teams lack a forecast, on the Deliveries screen, in its metrics history, and published to its source.",
+"F30": "IFeatureWorkReader (Work Items, new)",
+"F31": "IItemForecastReader (Forecasting, unchanged)",
+"F32": "API and handlers -> Promises Application -> Promises Domain -> Models; Promises Application -> contracts of Work Items and Forecasting. Models sees no module and no DTO.",
+"F33": "The numbers, Feature ids and refusals a Delivery shows, the rows stored for it, and the SQL statements of a read",
+"F34": "In which class a number is computed; that is held by the architecture rules",
+"F35": "Two sets are the same when they hold the same ids; order and repeats do not count. Reading gives ascending ids.",
+"F36": "A Delivery holding no Feature, or Features no longer in its Portfolio",
+"F37": "The same Feature twice in one Delivery, or a link to a Feature that is not stored",
+"F38": "A Feature deleted between reading the ids and reading the Features: it is left out of the numbers, as in the split read today",
+"F39": "Every slice",
+"F4": "Putting Features into a Delivery by hand, by rule, from its source or at a refresh gives the same Features and the same refusals as before; a Feature that left the Portfolio stays in the Delivery.",
+"F40": "The key and foreign keys of the stored table, the ratchets, and the pins of each slice; no checker result is claimed",
+"F41": "Feature ids from a hand edit, a rule or a source -> Delivery -> link rows -> repository reads",
+"F42": "Deliveries routes, snapshot and publishing handlers -> DeliveryContentsReader -> IFeatureWorkReader and IItemForecastReader -> DeliveryMetrics -> response, snapshot row, published text",
+"F43": "Not applicable: no step must eventually happen; the refresh retry is unchanged",
+"F44": "Second set, walked over the design: no Deliveries at all; a Feature in two Deliveries; a Delivery deleted after a re-match; a restore of an older backup",
+"F45": "Each reads, deletes and restores as before: ids are asked once each, the link rows go by the database cascade, the tables are the same",
+"F46": "None",
+"F47": "One read per Delivery; a delete answered 409; a backup that does not fit",
+"F48": "Walked through, not executed",
+"F49": "Portfolio property goes, PortfolioId stays",
+"F5": "An archived Delivery never changes its Features or numbers, also when a refresh is under way while it is archived; what was recorded on an earlier day never changes.",
+"F50": "Same foreign key and cascade, mapped without a navigation",
+"F51": "Drops the load of the Portfolio",
+"F52": "Line Delivery.Portfolio is deleted",
+"F53": "Sets PortfolioId instead of Portfolio",
+"F54": "Read the database model EF builds, and on SQLite store two Portfolios with a Delivery each and delete one Portfolio",
+"F55": "The Delivery has no navigation to Portfolio, its PortfolioId is a required foreign key that cascades, and only the deleted Portfolio's Delivery is gone",
+"F56": "Today's navigation; a mapping that leaves out the foreign key or restricts the delete",
+"F57": "Pin P4, Portfolio part: deleting a Portfolio deletes its Deliveries (green before and after).",
+"F58": "Same column, key and cascade as today, in the form other entities use",
+"F59": "No preserving move is needed before the change, and splitting a touched file only for its layout is out of scope here. Each changed production file holds one type; touched rule and test files keep their shape.",
+"F6": "Deleting a Feature, a Delivery or a Portfolio leaves and removes the same things as before, and no stored table changes.",
+"F60": "No entity of Promises navigates into Portfolio; the list of cross-context navigations loses Delivery.Portfolio",
+"F61": "The numbers, bodies moved unchanged from Delivery",
+"F62": "One Delivery with its Features and forecasts; here still filled from Delivery.Features",
+"F63": "Moved from Models/Forecast, unchanged",
+"F64": "Moves away",
+"F65": "CalculateMetrics, LeafUnitsWithoutForecast and their helpers go",
+"F66": "Takes DeliveryContents",
+"F67": "Takes the numbers from DeliveryContents",
+"F68": "Passes DeliveryContents on",
+"F69": "Moves to the changed members; no asserted value changes",
+"F7": "Showing Deliveries takes the same number of database reads however many Deliveries and Features there are.",
+"F70": "Test of the moved type, beside it",
+"F71": "Rule list follows the change",
+"F72": "Read the compiled backend and collect the forecast types that Delivery names; run the same rule on a made-up offender",
+"F73": "Delivery names none and the made-up offender is named; the existing tests of the numbers pass with every asserted value unchanged",
+"F74": "Today's CalculateMetrics and LeafUnitsWithoutForecast are named",
+"F75": "Commits: the edit, then the two-file move right after it; the membership rule is red between the two. DeliveryMetricsProjection, DeliveryFeatureMetric and DeliveryWhenPercentile stay in Models, but are no longer reached by Delivery, so their rows in the membership rule and the catalogue change too.",
+"F76": "Moved unchanged; the only place that combines the Teams' forecasts",
+"F77": "Already the carrier of the numbers; stays in Models because the API reads it",
+"F78": "No Promises type computes today, and Delivery must stop computing",
+"F79": "No existing type owns this. One Delivery with its Features and forecasts; here still filled from Delivery.Features",
+"F8": "How a Delivery refers to its Features and its Portfolio, and where its numbers are worked out",
+"F80": "No existing type owns this. Moved from Models/Forecast, unchanged",
+"F81": "No existing type owns this. Test of the moved type, beside it",
+"F82": "The numbers depend only on the Feature set, its work, the forecasts, the day and the non-working days.",
+"F83": "the existing joint-forecast, size and DTO tests keep every asserted number",
+"F84": "A finite rule: a few boundary rows fix it, a generated test adds nothing.",
+"F85": "Delivery names no forecast type; DeliveryMetrics, like Delivery before it, combines forecasts only through DeliveryCompletionForecast",
+"F86": "The port",
+"F87": "Its adapter: Features and their work, two statements",
+"F88": "One call to each port for all Deliveries",
+"F89": "Registers the port",
+"F9": "Any change of a route, status, text, schema, DTO or screen",
+"F90": "Registers the reader",
+"F91": "FeatureIds, ascending",
+"F92": "FeatureIds is not mapped",
+"F93": "Deliveries read brings no work",
+"F94": "DeliveryContentsReader in, IItemForecastReader out; archived Deliveries read no contents",
+"F95": "Features from the contents",
+"F96": "Filled by the reader",
+"F97": "Asks the reader",
+"F98": "On the SQLite harness, services from its container: read the Deliveries of a Portfolio through IDeliveryRepository; call DeliveriesController.GetByPortfolio and the snapshot recording for 1 Delivery with 2 Features and for 5 with 30",
+"F99": "The Deliveries read hands back no Feature work; the number of SQL statements is the same for both sizes; Feature ids come back ascending in the response and the stored breakdown; a Feature that left the Portfolio still counts; yesterday's snapshot row is unchanged"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+}
+],
+"scope_in": [
+"F8"
+],
+"scope_out": [
+"F9",
+"F10"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F11",
+"promises": [
+"P4"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F12",
+"promises": [
+"P1"
+]
+},
+{
+"depends_on": [
+"S2"
+],
+"id": "S3",
+"observation": "F13",
+"promises": [
+"P1",
+"P3",
+"P5"
+]
+},
+{
+"depends_on": [
+"S3"
+],
+"id": "S4",
+"observation": "F14",
+"promises": [
+"P2",
+"P3",
+"P4"
+]
+},
+{
+"depends_on": [
+"S4"
+],
+"id": "S5",
+"observation": "F15",
+"promises": [
+"P2"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6785-s08-f4-features-by-id",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "L",
+"value": "F2"
+}
+}
