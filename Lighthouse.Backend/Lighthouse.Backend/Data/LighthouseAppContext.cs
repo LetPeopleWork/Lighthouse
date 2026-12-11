@@ -613,7 +613,7 @@ namespace Lighthouse.Backend.Data
                 .Metadata.SetValueComparer(dictionaryComparer);
 
             modelBuilder.Entity<Delivery>()
-                .HasOne(d => d.Portfolio)
+                .HasOne<Portfolio>()
                 .WithMany()
                 .HasForeignKey(d => d.PortfolioId)
                 .OnDelete(DeleteBehavior.Cascade);

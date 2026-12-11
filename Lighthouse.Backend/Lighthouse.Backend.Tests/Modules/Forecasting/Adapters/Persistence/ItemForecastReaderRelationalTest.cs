@@ -275,6 +275,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
             context.Teams.AddRange(team1, team2);
             await context.SaveChangesAsync();
             var portfolio = new Portfolio { Name = "Payments", StoredOn = AConnection("Payments") };
+            context.Portfolios.Add(portfolio);
+            await context.SaveChangesAsync();
 
             var checkout = AnItem("Checkout", "CHECKOUT-1", "1", (team1, 3), (team2, 2));
             var search = AnItem("Search", "SEARCH-1", "2", (team1, 1));
@@ -284,7 +286,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
             var features = new[] { checkout, search, planning, empty };
             Array.ForEach(features, feature => feature.Portfolios.Add(portfolio));
 
-            var delivery = new Delivery("Release", WhenItWasSimulated.AddDays(60), 0) { Portfolio = portfolio };
+            var delivery = new Delivery("Release", WhenItWasSimulated.AddDays(60), portfolio.Id);
             delivery.ReplaceFeatures([checkout, search]);
 
             context.Features.AddRange(features);

@@ -161,13 +161,15 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             context.Teams.Add(team);
             await context.SaveChangesAsync();
             var portfolio = new Portfolio { Name = "Payments", StoredOn = AConnection("Payments") };
+            context.Portfolios.Add(portfolio);
+            await context.SaveChangesAsync();
 
             var checkout = AFeature("Checkout", "CHECKOUT-1", "1", team, remaining: 4);
             var refunds = AFeature("Refunds", "REFUNDS-1", "2", team, remaining: 6);
             checkout.Portfolios.Add(portfolio);
             refunds.Portfolios.Add(portfolio);
 
-            var delivery = new Delivery("Spring release", FirstRoundStartsAt.UtcDateTime.AddDays(45), 0) { Portfolio = portfolio };
+            var delivery = new Delivery("Spring release", FirstRoundStartsAt.UtcDateTime.AddDays(45), portfolio.Id);
             delivery.ReplaceFeatures([checkout, refunds]);
 
             context.Features.AddRange(checkout, refunds);

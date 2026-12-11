@@ -54,8 +54,6 @@ namespace Lighthouse.Backend.Models
         // touch the version either, so nobody editing it at the time would be told.
         public int PortfolioId { get; init; }
 
-        public Portfolio? Portfolio { get; init; }
-        
         // Handed out read-only so that archiving a Delivery is the end of its Feature set, not merely
         // an instruction not to touch it. Every write goes through ReplaceFeatures, which is the one
         // place that can refuse.
