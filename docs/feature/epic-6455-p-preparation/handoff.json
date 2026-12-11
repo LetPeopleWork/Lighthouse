@@ -3,7 +3,8 @@
 "B": 1,
 "C": 1,
 "D": 3,
-"F": 336,
+"E": 7,
+"F": 350,
 "K": 3,
 "L": 8,
 "N": 3,
@@ -6171,6 +6172,80 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "no",
+"id": "E1",
+"isolated": "no",
+"lacuna": "F338",
+"promises": [
+"P1"
+],
+"text": "F337"
+},
+{
+"blocking": "no",
+"id": "E2",
+"isolated": "no",
+"lacuna": "F340",
+"promises": [
+"P6"
+],
+"text": "F339"
+},
+{
+"blocking": "no",
+"id": "E3",
+"isolated": "no",
+"lacuna": "F342",
+"promises": [
+"P2"
+],
+"text": "F341"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"isolated": "no",
+"lacuna": "F344",
+"promises": [
+"P3"
+],
+"text": "F343"
+},
+{
+"blocking": "no",
+"id": "E5",
+"isolated": "no",
+"lacuna": "F346",
+"promises": [
+"P4"
+],
+"text": "F345"
+},
+{
+"blocking": "yes",
+"id": "E6",
+"isolated": "no",
+"lacuna": "F348",
+"promises": [
+"P5"
+],
+"text": "F347"
+},
+{
+"blocking": "yes",
+"id": "E7",
+"isolated": "no",
+"lacuna": "F350",
+"promises": [
+"P5"
+],
+"text": "F349"
+}
+]
+},
 "facts": {
 "F1": "Epic 6455, feature P (preparation), Stories 6846 to 6849: addresses of a level use its number, not a word people can rename, before the next release; the throughput of a unit becomes a type of its own; settings kept twice on Team and Portfolio are read from the module that owns them; history, roles and logs know the level of their unit. Nothing else visible changes.",
 "F10": "a client asks for level 99",
@@ -6436,8 +6511,22 @@
 "F334": "A start some seconds longer",
 "F335": "A half-filled column",
 "F336": "On SQLite a crash between the steps; restore the backup, as for every migration",
+"F337": "An API client asking for a unit's level gets 1 for Teams and 2 for the level above, and the words Team and Portfolio are neither accepted as a level nor returned in place of a level.",
+"F338": "Sees only the API answers the examiner captures; cannot show other endpoints, error bodies or documentation that still use the old words.",
+"F339": "In an organization with levels 1 and 2, asking the API for level 99 returns 404, the same answer an unknown level gets today.",
 "F34": "A row of a Team with level 2, or of a Portfolio with level 1",
+"F340": "Shows the single probed value 99 only; says nothing about other unknown numbers, Team or Portfolio words, or the response body.",
+"F341": "The Organization pages, Connection mapping, upgrade notes and data freshness settings open, save and show the same values as before, with level numbers in place of the old names.",
+"F342": "No public examine command drives these pages; the examiner can only see what it captures through the documents and API answers it reads.",
+"F343": "Forecasts, throughput charts, predictability and process behavior charts show the same numbers as before for the same data, and the upgrade causes no forecast to be computed again.",
+"F344": "The compare commands check the answers for their fixture data only; they do not prove absence of recomputation beyond the runs captured.",
+"F345": "Every Team and Portfolio setting shows and applies the value it had before the upgrade, including in demo data.",
+"F346": "No public examine command reads these settings or demo data; only settings the examiner captures through documents or the UI are seen.",
+"F347": "Permissions, group rules and API key permissions carry the level number of their unit, for rows created before the upgrade and for new rows.",
+"F348": "The access compare covers the captured fixture rows only; it cannot show every permission or group rule in a real installation.",
+"F349": "Snapshots, refresh logs and type loss notices carry the level number of their unit, for rows created before the upgrade and for new rows.",
 "F35": "A row written by an older release after the upgrade: no level number, or 0 in the daily history",
+"F350": "The refresh and deliveries compares cover captured fixture rows only; snapshots and notices outside those fixtures are not seen.",
 "F36": "Level numbers",
 "F37": "The word and any other number reach no level: the route takes a whole number only",
 "F38": "HTTP route -> LevelId -> today's application services -> answer with the number",
