@@ -18,6 +18,7 @@ using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Update;
 using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -36,6 +37,8 @@ namespace Lighthouse.Backend.Tests.API
 
         private const string ReadyStageText = "'Ready when' rule is invalid: unknown field key, unsupported operator, value exceeds maximum length, or rule count exceeds the allowed maximum.";
 
+        private const string ParentFieldText = "One of the Parent sources is not an Additional Field of this Team's connection. Nothing was saved.";
+
         private const string CycleTimeText = "End state must come after the start state in the workflow";
 
         private const int StoredConnectionId = 1;
@@ -51,6 +54,9 @@ namespace Lighthouse.Backend.Tests.API
             ReadyStageRuleRefused,
             CycleTimeEndingBeforeItStarts,
             StateMappingsRepeatingAName,
+            ParentFieldTheConnectionLacks,
+            BaselineTooShort,
+            RefinementCadenceRefused,
         }
 
         private Mock<IUnitReader> unitReaderMock = null!;
@@ -112,8 +118,8 @@ namespace Lighthouse.Backend.Tests.API
             services.AddSingleton<OwnerSettingRefusals>();
 
             using var provider = services.BuildServiceProvider();
-            newTeams = ActivatorUtilities.CreateInstance<TeamsController>(provider);
-            storedTeams = ActivatorUtilities.CreateInstance<TeamController>(provider);
+            newTeams = ActivatorUtilities.CreateInstance<TeamsController>(provider).AnsweringWithProblemDetails();
+            storedTeams = ActivatorUtilities.CreateInstance<TeamController>(provider).AnsweringWithProblemDetails();
         }
 
         [TestCase(Spoiled.ForecastFilterRefused, ForecastFilterText)]
@@ -150,6 +156,10 @@ namespace Lighthouse.Backend.Tests.API
         [TestCase(new[] { Spoiled.BlockedStalenessOutsideTheRange, Spoiled.ForecastFilterRefused }, BlockedStalenessText)]
         [TestCase(new[] { Spoiled.BlockedRuleSetRefused, Spoiled.ForecastFilterRefused }, ForecastFilterText)]
         [TestCase(new[] { Spoiled.CycleTimeEndingBeforeItStarts, Spoiled.BlockedRuleSetRefused }, BlockedRuleSetText)]
+        [TestCase(new[] { Spoiled.ReadyStageRuleRefused, Spoiled.ParentFieldTheConnectionLacks }, ParentFieldText)]
+        [TestCase(new[] { Spoiled.ReadyStageRuleRefused, Spoiled.ForecastFilterRefused }, ForecastFilterText)]
+        [TestCase(new[] { Spoiled.BaselineTooShort, Spoiled.StalenessOutsideTheRange }, "Baseline must be at least 14 days. Current: 9 days.")]
+        [TestCase(new[] { Spoiled.RefinementCadenceRefused, Spoiled.StalenessOutsideTheRange }, "'Funday' cannot be a Refinement day: only a weekday such as Monday can be chosen.")]
         public async Task AnswerTheFirstRefusalOfTheEditsOrder_WhenSeveralSettingsAreRefused(Spoiled[] spoiled, string expectedWords)
         {
             var editAnswer = await storedTeams.UpdateTeam(1, ATeamWith(spoiled));
@@ -296,6 +306,17 @@ namespace Lighthouse.Backend.Tests.API
                 case Spoiled.CycleTimeEndingBeforeItStarts:
                     settings.CycleTimeDefinitions = [new CycleTimeDefinitionDto { Name = "Lead", StartState = "Done", EndState = "New" }];
                     break;
+                case Spoiled.ParentFieldTheConnectionLacks:
+                    settings.ParentOverrideSource = SettingSource.Own;
+                    settings.ParentOverrideAdditionalFieldDefinitionId = 9;
+                    break;
+                case Spoiled.BaselineTooShort:
+                    settings.ProcessBehaviourChartBaselineStartDate = TestToday.FrozenNow.UtcDateTime.Date.AddDays(-10);
+                    settings.ProcessBehaviourChartBaselineEndDate = TestToday.FrozenNow.UtcDateTime.Date.AddDays(-1);
+                    break;
+                case Spoiled.RefinementCadenceRefused:
+                    settings.Refinement = new RefinementSettingsDto { Cadence = new RefinementCadenceDto { Weekdays = ["Funday"] } };
+                    break;
                 case Spoiled.StateMappingsRepeatingAName:
                     settings.StateMappings =
                     [
@@ -325,7 +346,7 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Assert.That(refusal?.StatusCode, Is.EqualTo(400),
                     "WHAT: create did not answer 400 for a setting the edit refuses. WHY: a Team the edit would refuse must not be stored. HOW: create runs the edit's checks before it stores.");
-                Assert.That(refusal?.Value, Is.EqualTo((editAnswer.Result as ObjectResult)?.Value),
+                Assert.That(ShapeOf(refusal?.Value), Is.EqualTo(ShapeOf((editAnswer.Result as ObjectResult)?.Value)),
                     "WHAT: create refused in other words than the edit. WHY: the user sees one rule, one text. HOW: create answers what the edit's checks answer.");
                 Assert.That(WordsOf(refusal?.Value), Is.EqualTo(expectedWords),
                     "WHAT: the refusal text differs from the promised one. WHY: the text is what the user reads. HOW: keep the edit's text unchanged.");
@@ -344,10 +365,13 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
+        private static string ShapeOf(object? refusalValue) => $"{refusalValue?.GetType().Name}: {WordsOf(refusalValue)}";
+
         private static string WordsOf(object? refusalValue)
             => refusalValue switch
             {
                 string words => words,
+                ProblemDetails problem => problem.Detail ?? string.Empty,
                 IEnumerable<string> lines => string.Join(" | ", lines),
                 _ => string.Empty,
             };

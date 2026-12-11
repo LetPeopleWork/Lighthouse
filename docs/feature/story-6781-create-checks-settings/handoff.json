@@ -48,14 +48,16 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"L6/F210"
+"L6/F210",
+"L1/F129",
+"L1/F132"
 ],
-"still_passes_if": "F255",
+"still_passes_if": "F281",
 "test": "AnswerTheFirstRefusalOfTheEditsOrder_WhenSeveralSettingsAreRefused",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs"
 },
-"expected": "F253",
-"stimulus": "F252",
+"expected": "F280",
+"stimulus": "F279",
 "user_result": "F254"
 },
 {
@@ -167,7 +169,7 @@
 "C": 3,
 "D": 12,
 "E": 8,
-"F": 278,
+"F": 281,
 "K": 5,
 "L": 7,
 "P": 4,
@@ -1450,10 +1452,7 @@
 "F25": "Bounds: StalenessThresholdDays and BlockedStalenessThresholdDays are ints checked against 0 to 365 inclusive; the DTO bounds neither (SettingsOwnerDtoBase.cs:163,166) and omitted means 0, which passes. Rule set JSON that is null, empty, whitespace or has no conditions passes (RuleSetValidation.cs:56-70). An empty cycle-time list passes. The cycle-time check runs only when CanUsePremiumFeatures. No bound is narrowed or widened: the create gets exactly the update bound.",
 "F250": "The person sees which staleness field is out of range and no Team is created",
 "F251": "Create refuses only one of the two staleness fields, shortens the range on one side only, or names the wrong field",
-"F252": "A new Team is created with two spoiled settings at once: both staleness fields, blocked staleness with a forecast filter, a blocked rule set with a forecast filter, or a cycle time with a blocked rule set",
-"F253": "Create answers the refusal the edit answers first for the same settings (staleness, blocked staleness, forecast filter, blocked rule set, cycle time, in that order) and no Team is created",
 "F254": "The person gets the same first message in create as in edit, so fixing problems in order works in both",
-"F255": "Create runs the same checks in another order and names a different first problem than the edit",
 "F256": "A new Team is created with a repeated state mapping name and an out-of-range staleness threshold",
 "F257": "Create answers the duplicate state mapping refusal, as the edit does, and no Team is created",
 "F258": "Earlier checks of the edit still come first in create",
@@ -1479,7 +1478,10 @@
 "F276": "Create answers 400 with the blocked rule set text, does not throw, and creates no Team",
 "F277": "A refused setting is shown even when the connection is unknown, instead of an error page",
 "F278": "Create throws on the missing connection, or ignores the rule set when the connection is unknown",
+"F279": "A new Team is created with two spoiled settings at once: both staleness fields, blocked staleness with a forecast filter, a blocked rule set with a forecast filter, a cycle time with a blocked rule set, a refused stage rule with a parent field its stored connection lacks, a refused stage rule with a refused forecast filter, a too-short baseline with a staleness defect, or a refinement day that is no weekday with a staleness defect",
 "F28": "Server 400 bodies reach the screen as: plain string, list of strings (joined with a new line), or ProblemDetails (detail). The person stays on the screen, the input is kept, the box clears on the next try. Messages are the server words, not rewritten.",
+"F280": "Create answers the refusal the edit answers first for the same settings (baseline, state mapping, refinement, staleness, owner-setting refusal, forecast filter, blocked rule set, stage rules, cycle time, in that order), with the edit's text and shape, and no Team is created",
+"F281": "Create runs the same checks in another order, for example keeps the stage rule check before the owner-setting refusal, and names a different first problem than the edit",
 "F29": "Producer (API) and consumer (frontend, Lighthouse-Clients forwarding an untyped payload) change in one deployable and one commit; the 400 body shapes are unchanged, so no party changes apart; S3 oracle runs the real TeamService over mocked axios for the list shape.",
 "F3": "Creating a Team with a setting that editing a Team refuses (staleness outside 0 to 365 days, an invalid forecast filter or blocked rule set, an invalid cycle time on a Premium license) is refused with the same status and the same text as the edit, and no Team is stored.",
 "F30": "POST /api/latest/teams (TeamsController.CreateTeam) and POST /api/latest/portfolios (PortfoliosController.CreatePortfolio); screens: CreateWizardShell via useCreateWizard, ModifyTeamSettings and ModifyProjectSettings via useModifySettings",

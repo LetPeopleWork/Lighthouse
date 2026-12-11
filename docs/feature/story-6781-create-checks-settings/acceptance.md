@@ -77,11 +77,11 @@ Create refuses only one of the two staleness fields, shortens the range on one s
 P1
 
 ```text
-A new Team is created with two spoiled settings at once: both staleness fields, blocked staleness with a forecast filter, a blocked rule set with a forecast filter, or a cycle time with a blocked rule set
+A new Team is created with two spoiled settings at once: both staleness fields, blocked staleness with a forecast filter, a blocked rule set with a forecast filter, a cycle time with a blocked rule set, a refused stage rule with a parent field its stored connection lacks, a refused stage rule with a refused forecast filter, a too-short baseline with a staleness defect, or a refinement day that is no weekday with a staleness defect
 ```
 
 ```text
-Create answers the refusal the edit answers first for the same settings (staleness, blocked staleness, forecast filter, blocked rule set, cycle time, in that order) and no Team is created
+Create answers the refusal the edit answers first for the same settings (baseline, state mapping, refinement, staleness, owner-setting refusal, forecast filter, blocked rule set, stage rules, cycle time, in that order), with the edit's text and shape, and no Team is created
 ```
 
 ```text
@@ -97,10 +97,12 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamCreateChecksSettingsTe
 AnswerTheFirstRefusalOfTheEditsOrder\_WhenSeveralSettingsAreRefused
 
 ```text
-Create runs the same checks in another order and names a different first problem than the edit
+Create runs the same checks in another order, for example keeps the stage rule check before the owner-setting refusal, and names a different first problem than the edit
 ```
 
 ###### Obligations
+
+
 
 
 ##### Covers
