@@ -1,0 +1,2756 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
+     this stylesheet; the nwave_ai page builder takes the same stack from
+     manifest.json. Both carriers are pinned by tests. */
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
+   so the chips stay aligned regardless of name length --- */
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
+   and the full row is a click away instead of a table to search */
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
+
+<h1>Architecture brief: story-6788-s08-f7-blackout-rules</h1>
+
+<h2>Paradigm</h2>
+
+<p>object_oriented</p>
+
+<h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Entity owns its rule. BlackoutPeriod gets a public constructor (DateOnly start, DateOnly end, string description) that throws ArgumentException &quot;Start date must be on or before end date.&quot; when start is after end. RecurringBlackoutRule gets a public constructor (IEnumerable&lt;DayOfWeek&gt; weekdays, int intervalWeeks, DateOnly start, DateOnly? end, string description) that checks, first failure wins, in this order: no weekday -&gt; &quot;Select at least one weekday for the rule to repeat on.&quot;; interval below 1 -&gt; &quot;Repeat interval must be at least 1 week.&quot;; end set and before start -&gt; &quot;End date must be on or after the start date.&quot; Texts byte for byte as today. Both types stay in Lighthouse.Backend.Models; no new type, no new file, no shared DateRange or WeeklyRecurrence value object (the two date texts differ on purpose; WeeklyRecurrence stays the static class Refinement also uses).
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>Change method Become(replacement) on each entity copies the replacement values into the existing instance (the rule copies the weekday list into a new list). Services keep orchestration only. Create: build the entity through the constructor, add, save, publish. Update: build the replacement through the constructor FIRST, then find the id, then Become, save, publish. So an invalid body for an unknown id stays 400 (ArgumentException), never 404 (KeyNotFoundException). ValidateDateRange and Validate leave the services. RecurringBlackoutRuleDto.ToEntity calls the constructor, so Create refuses in the same order as today. ExpandToBlackoutDays builds its one-day periods through the constructor (start equals end, always valid).
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>Error carrier: the constructors throw ArgumentException; BlackoutPeriodsController and RecurringBlackoutRulesController already catch ArgumentException and return BadRequest(ex.Message); KeyNotFoundException stays 404. No controller, route, DTO, response shape, status or message changes. Domain event BlackoutConfigurationChanged, stores, TableOwnership and KernelCatalogue rows stay.
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>Persistence carrier: EF materialises both entities through a private parameterless constructor and private setters, so a stored row that breaks a rule (written before the check or restored from a backup) still loads; no load path refuses it. Weekdays stays List&lt;DayOfWeek&gt; because of the JSON value converter, so Add on the list after build stays an open bypass, as in the code today. Id keeps its public setter (IEntity, stores and tests use it). No property, owned type or column is added or renamed: the model snapshot and migrations stay unchanged.
+</code></pre>
+
+<h4>D5</h4>
+
+<pre><code>Sequencing so each slice stays releasable and compiles: slices 1 and 2 keep a public parameterless constructor and public setters, so no existing test needs an edit. Slice 3 makes the parameterless constructor private and every setter except Id private, and migrates the object-initializer sites in the tests to the constructors. Slice 3 runs after Story 6384 (now done; its test files are free).
+</code></pre>
+
+<h4>D6</h4>
+
+<pre><code>Checker mapping. No formal model (Quint, TLA+, Agda not used): the claims are total pure functions of their arguments with no shared state, no multi-step protocol, no concurrency or crash window and no progress claim, so a state checker has no state to explore; liveness is not applicable for the same reason. Each claim is checked by a seeded generated property test (broad laws) or native examples (finite laws) in NUnit, with an independent expected value. Type strength: C# constructor refusal centralises construction; it is not a proof. Representable invalid states after slice 3: reflection, a Weekdays list mutated after build, and EF materialisation of stored rows. Code-fact was not run (instruction); facts come from grep and file reads.
+</code></pre>
+
+<h4>D7</h4>
+
+<pre><code>Context map: Organisation set-up; blackout calendars are instance-wide, not Team or Portfolio scoped; no new term, context, edge or domain event; no UI surface; no usage-data event (nothing user-facing is added). Rejected: shared DateRange value object (texts differ, owned type risks column names); WeeklyRecurrence value object (clashes with the static class); Result/Try return (controllers already map the exception); a validator class (the thing being removed).
+</code></pre>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>Behaviour-free: same route, status, message bytes, order of checks, DTO, table and column. No schema change, no migration. No rule or list is loosened.
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>Bounds of the validated inputs, unchanged: a period is valid when Start &lt;= End (same day allowed; no minimum or maximum date beyond DateOnly). A rule is valid with at least one weekday (any order, duplicates not refused, no upper bound on the count), IntervalWeeks &gt;= 1 with no upper bound (an int), End null (open ended) or End &gt;= Start (same day allowed). Description has no length bound and is not checked. The constructors take non-null arguments; a null weekdays value is a caller error as today (the DTO marks Weekdays JsonRequired).
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>Out of scope and unchanged: a stored rule with IntervalWeeks 0 still divides by zero in WeeklyRecurrence when a weekday matches; the frontend, CLI and MCP; where the entities live. The brief names three rule checks, the code has four (end before start is the fourth); all four stay.
+</code></pre>
+
+<h4>K4</h4>
+
+<pre><code>Test rules: oracles resolve not-yet-existing constructors and Become through reflection so they compile before the craft and fail on an assertion; no nWave tags; no host started by a new test; shared files this story must not edit: ADR-291, brief.md, ARCHITECTURE.md (host edits at finalize), KernelCatalogue, TableOwnership, OrganisationSetupMembership, ModelsPatternRoles, HostUsersStillToMove.
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>OrganisationStructure</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs:8</p>
+
+<p>Reuse</p>
+
+<pre><code>Precedent in this module for an entity whose constructor refuses an invalid value; the pattern is copied, no code is shared.
+</code></pre>
+
+<p>WeeklyRecurrence</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/WeeklyRecurrence.cs:7</p>
+
+<p>Reuse</p>
+
+<pre><code>Static matcher used by ExpandToBlackoutDays and by Refinement; stays as it is. It decides matching, not validity.
+</code></pre>
+
+<p>ArgumentException</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/BlackoutPeriodsController.cs:36</p>
+
+<p>Reuse</p>
+
+<pre><code>Both controllers already catch ArgumentException and return BadRequest(ex.Message); the constructors throw into this path, so no controller edit.
+</code></pre>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>Refusal contract: ArgumentException with the exact message becomes HTTP 400 with that message as body</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/BlackoutPeriodService.cs:44</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>The throw moves from the service into the BlackoutPeriod constructor; same type, same text, same position in the Create and Update flow.
+</code></pre>
+
+<p>Refusal contract: ArgumentException with the exact message becomes HTTP 400 with that message as body</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/RecurringBlackoutRuleService.cs:69</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>The three checks move from the service into the RecurringBlackoutRule constructor, reached through RecurringBlackoutRuleDto.ToEntity on Create and through the replacement on Update; order weekday, interval, end kept.
+</code></pre>
+
+<p>Refusal contract: ArgumentException with the exact message becomes HTTP 400 with that message as body</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/BlackoutPeriodsController.cs:36</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Catches ArgumentException on Create (line 36) and Update (line 56) and returns BadRequest(ex.Message); KeyNotFoundException stays 404.
+</code></pre>
+
+<p>Refusal contract: ArgumentException with the exact message becomes HTTP 400 with that message as body</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/RecurringBlackoutRulesController.cs:36</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Same catch on Create (line 36) and Update (line 56); no edit.
+</code></pre>
+
+<p>Persistence contract: LighthouseAppContext maps BlackoutPeriod and RecurringBlackoutRule to plain columns, Weekdays as JSON text</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:688</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Mapping is by property; private setters and a private parameterless constructor need no mapping change. Risk: EF could pick the public constructor for BlackoutPeriod because its parameters match property names; the slice 3 stored-row load test falsifies it, and the existing persistence test runs in slices 1 and 2.
+</code></pre>
+
+<p>Wire shape: GET and POST responses serialise the public getters of both entities and DTOs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/RecurringBlackoutRuleDto.cs:53</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Getters unchanged; ToEntity changes its body only. No consumer deserialises into the entities (grep finds none).
+</code></pre>
+
+<p>Test construction contract: tests build entities with object initializers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/RecurringBlackoutRuleExtensionsTest.cs:121</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Slice 3 migrates 102 object-initializer sites in 27 test files to the constructors. One row, ExpandToBlackoutDays_EmptyWeekdays_YieldsNoDays, builds a state the constructor refuses; it must build that stored state through a route that does not widen the production API (a row loaded through the SQLite harness, or reflection inside the test).
+</code></pre>
+
+<h3>Not applicable</h3>
+
+<p>None.</p>
+
+<h3>Boundaries</h3>
+
+<p>None.</p>
+
+<h3>Observations</h3>
+
+<p>None.</p>
+
+<h3>Equality</h3>
+
+<p>None.</p>
+
+<h3>Constructors</h3>
+
+<p>None.</p>
+
+<h3>Laws</h3>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<p>None.</p>
+
+<h3>States</h3>
+
+<p>None.</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<p>None.</p>
+
+<h3>Architectural tests</h3>
+
+<p>None.</p>
+
+<h3>Contract tests</h3>
+
+<p>None.</p>
+
+<h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/BlackoutPeriod.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Add the public constructor (DateOnly start, DateOnly end, string description) that refuses start after end, and Become(replacement). Keep the public parameterless constructor and public setters until slice 3.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/BlackoutPeriodService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Create builds through the constructor; Update builds the replacement first, then finds the id, then Become. Remove ValidateDateRange.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/RecurringBlackoutRuleExtensions.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ExpandToBlackoutDays builds its one-day periods through the new constructor.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutPeriodRefusesInvalidRangeTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~BlackoutPeriodRefusesInvalidRangeTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~BlackoutPeriodServiceTest|FullyQualifiedName~BlackoutPeriodsControllerTest|FullyQualifiedName~RecurringBlackoutRuleExtensionsTest|FullyQualifiedName~BlackoutDaysExtensionsTest|FullyQualifiedName~RecurringBlackoutRulePersistenceTest&quot;
+pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Build a BlackoutPeriod through its public constructor (DateOnly, DateOnly, string), found by reflection so the file compiles before the craft: generated pairs, a start one day after the end, the same day, and the extremes; then call BlackoutPeriodService.Create and Update (stores mocked) with a start after the end, and Update with that body for an id no store holds.
+</code></pre>
+
+<pre><code>Start after End throws ArgumentException whose Message is exactly &quot;Start date must be on or before end date.&quot;; the same day and Start before End return a period holding the given Start, End and Description. Service Create and Update with a bad range throw that same ArgumentException, save nothing and publish nothing; Update with a bad body for an unknown id throws that ArgumentException (400), not KeyNotFoundException, and never asks the store for the id.
+</code></pre>
+
+<pre><code>Change &gt; to &gt;= in the constructor and the same-day row fails; look the id up before building the replacement and the unknown-id row fails; edit the message text and the text rows fail. Today the constructor rows fail on the assertion that the constructor exists; the service text and order rows pass today and guard the move.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>No structural move; each touched file (BlackoutPeriod.cs, BlackoutPeriodService.cs, RecurringBlackoutRuleExtensions.cs) holds one type. Follow-up change it would make easier: none.
+</code></pre>
+
+<pre><code>Existing period service, controller and extension tests stay green and unedited
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/BlackoutPeriodServiceTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~BlackoutPeriodServiceTest&quot;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Delivers: a blackout period refuses a start after its end when it is built; Create and Update delegate to it and answer the same 400 text as today. RED today: the constructor rows fail on an assertion (the reflection lookup finds no such constructor), no compile error. The service rows (exact text, and unknown id with a bad body is 400) pass today on purpose: the existing period service tests pin only the exception type, not the text or the check-before-lookup order, so these rows pin what the move must keep. Order of checks, stated exactly: Create refuses before the store is touched; Update refuses before the id is looked up. Existing service and controller refusal tests stay unchanged and green. Layers: domain BlackoutPeriod (legal states Start &lt;= End; operations construct, Become), application service (success, ArgumentException refusal, KeyNotFoundException), adapter controller (200/201, 400 text, 404), persistence (rows load as stored).
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/BlackoutPeriod.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>The entity is the one owner of the range rule; a validator class or a DateRange value object would be a second owner.
+</code></pre>
+
+<p>BlackoutPeriodService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/BlackoutPeriodService.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>Keeps orchestration (find, save, publish); loses ValidateDateRange.
+</code></pre>
+
+<p>ExpandToBlackoutDays</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/RecurringBlackoutRuleExtensions.cs:22</p>
+
+<p>Extend</p>
+
+<pre><code>Only the construction of the one-day period changes.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>entity</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/BlackoutPeriod.cs:3</p>
+
+<p>Changed</p>
+
+<pre><code>New constructor and Become.
+</code></pre>
+
+<p>application-service</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/BlackoutPeriodService.cs:44</p>
+
+<p>Changed</p>
+
+<pre><code>Create and Update delegate; ValidateDateRange removed.
+</code></pre>
+
+<p>domain-extension</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/RecurringBlackoutRuleExtensions.cs:22</p>
+
+<p>Changed</p>
+
+<pre><code>Builds one-day periods through the constructor.
+</code></pre>
+
+<p>controller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/BlackoutPeriodsController.cs:36</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Catches ArgumentException as before.
+</code></pre>
+
+<p>store</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IBlackoutPeriodStore.cs:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Port signature unchanged; entities are still public-setter compatible in this slice.
+</code></pre>
+
+<p>persistence-mapping</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:688</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Mapping by property; no column change.
+</code></pre>
+
+<p>tests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/BlackoutPeriodServiceTest.cs:169</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Object initializers still compile (public parameterless constructor kept); refusal tests stay unedited.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>architectural_tests</p>
+
+<pre><code>No dependency, boundary or ownership law is reachable: no type is added, moved or renamed, no ratchet, catalogue or module list changes, and the entity gains no dependency. The ownership move itself is checked by the oracle (the service rows fail if a check is left or reordered).
+</code></pre>
+
+<p>contract_tests</p>
+
+<pre><code>Producer and consumer of the refusal ship in one deployable and change in one commit; the wire status and text are covered by the existing controller tests and the oracle service rows.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>BlackoutPeriod public constructor and Become (entity), IBlackoutPeriodService.Create/Update reached from BlackoutPeriodsController
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IBlackoutPeriodStore (FindById, Add, Save)
+</code></pre>
+
+<pre><code>IDomainEventDispatcher (BlackoutConfigurationChanged)
+</code></pre>
+
+<pre><code>Controller -&gt; service -&gt; entity and store ports; the entity depends on nothing; no entity knows a service or a controller.
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B1</p>
+
+<pre><code>Create or Update with Start after End
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>HTTP 400, body &quot;Start date must be on or before end date.&quot;, nothing saved, no event
+</code></pre>
+
+<p>####### B2</p>
+
+<pre><code>Update with a valid body for an unknown id
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>HTTP 404, KeyNotFoundException text &quot;Blackout period with id {id} not found.&quot; unchanged
+</code></pre>
+
+<h5>Observations</h5>
+
+<pre><code>Outcome of building a BlackoutPeriod from (start, end, description): the period holding the three values, or an ArgumentException with its message
+</code></pre>
+
+<p>BlackoutPeriod | ArgumentException(Message)</p>
+
+<pre><code>Id, and which caller built it (service, expansion, test)
+</code></pre>
+
+<pre><code>Outcome of service Create or Update for a bad range: exception type and message, whether the store was asked for the id, saved, or the event published
+</code></pre>
+
+<p>ArgumentException(Message) | KeyNotFoundException | BlackoutPeriod, plus store and event call counts</p>
+
+<pre><code>Whether the refusal came from the constructor or from a check left in the service
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>construction outcome</p>
+
+<pre><code>Two outcomes are equal when both refuse with the same message, or both succeed with equal Start, End and Description; Id is ignored.
+</code></pre>
+
+<h5>Constructors</h5>
+
+<p>BlackoutPeriod</p>
+
+<p>(DateOnly start, DateOnly end, string description) -&gt; BlackoutPeriod; throws ArgumentException when start &gt; end</p>
+
+<p>Become</p>
+
+<p>void Become(BlackoutPeriod replacement); copies Start, End, Description; never refuses</p>
+
+<h5>Laws</h5>
+
+<h6>L1</h6>
+
+<pre><code>For every pair of dates and any description, building a BlackoutPeriod throws ArgumentException with message &quot;Start date must be on or before end date.&quot; exactly when start is later than end, and otherwise returns a period whose Start, End and Description equal the arguments.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>BlackoutPeriod</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>DateOnly pairs: a case tag from {StartAfterEnd, SameDay, StartBeforeEnd} first, then dates built to satisfy it, over the whole DateOnly range; descriptions empty or short ASCII
+</code></pre>
+
+<p>200 cases per run</p>
+
+<p>fixed seed in the test, printed on failure so a failing pair replays</p>
+
+<h6>Must include</h6>
+
+<pre><code>same day; end one day before start; DateOnly.MinValue and DateOnly.MaxValue as either bound; empty description
+</code></pre>
+
+<p>single call, no sequence</p>
+
+<pre><code>seeded generator without a library: on a failure retry the same case with the gap between the dates halved until it stops failing and report the smallest failing pair
+</code></pre>
+
+<pre><code>Expected outcome follows from the case tag the generator chose, not from comparing the two dates with the production operator
+</code></pre>
+
+<pre><code>Replace &gt; with &gt;= (same-day row), &lt; or an inverted test (every row), or a changed message text
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L2</h6>
+
+<pre><code>Service Create and Update refuse a start after the end with the entity text, save nothing and publish nothing; Update checks the body before it looks the id up, so a bad body for an unknown id is ArgumentException, not KeyNotFoundException.
+</code></pre>
+
+<p>Refinement</p>
+
+<p>Application</p>
+
+<p>BlackoutPeriodService</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>Create with start after end: ArgumentException with the exact text, Save and PublishAsync never called
+</code></pre>
+
+<pre><code>Update with start after end for an existing id: ArgumentException with the exact text, stored period unchanged
+</code></pre>
+
+<pre><code>Update with start after end for an id no store holds: ArgumentException with the exact text, FindById never called
+</code></pre>
+
+<pre><code>Finite: three inputs decide the outcome; the domain range is covered by the broad law.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/BlackoutPeriodServiceTest.cs:169</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/BlackoutPeriodServiceTest.cs:243</p>
+
+<h6>L3</h6>
+
+<pre><code>ExpandToBlackoutDays yields one period per matching day, each with Start equal to End equal to that day and the rule description, exactly as before.
+</code></pre>
+
+<p>Algebraic</p>
+
+<p>Domain</p>
+
+<p>RecurringBlackoutRuleExtensions</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>existing rows of RecurringBlackoutRuleExtensionsTest and BlackoutDaysExtensionsTest stay green and unedited
+</code></pre>
+
+<pre><code>Finite: the existing 37 rows already pin it; this slice changes only how the one-day periods are built.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/RecurringBlackoutRuleExtensionsTest.cs:1</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<h6>C1</h6>
+
+<pre><code>No BlackoutPeriod built through its public constructor has Start after End
+</code></pre>
+
+<pre><code>An inverted range would reach the calendar and the forecast shift as a blackout
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<pre><code>Any two DateOnly values and a string
+</code></pre>
+
+<p>BlackoutPeriod(DateOnly, DateOnly, string)</p>
+
+<p>BlackoutPeriodService.Create and Update; ExpandToBlackoutDays</p>
+
+<pre><code>POST and PUT /api/v1/blackout-periods answer 400 with the text; the oracle observes the ArgumentException message
+</code></pre>
+
+<pre><code>Until slice 3 the public parameterless constructor and public setters still build any value; stored rows, reflection and EF materialisation build any value after slice 3 too
+</code></pre>
+
+<h5>States</h5>
+
+<p>Admitted</p>
+
+<pre><code>Start &lt;= End, including the same day
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Excluded</p>
+
+<pre><code>Start &gt; End through the public constructor
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Admitted</p>
+
+<pre><code>A stored row with Start &gt; End (written before the check or restored from a backup) loads as stored
+</code></pre>
+
+<p>storage; operator restore</p>
+
+<p>Unknown</p>
+
+<pre><code>Which constructor EF picks for BlackoutPeriod when a public one has parameters matching property names
+</code></pre>
+
+<p>crafter; falsified by the existing persistence tests here and the stored-row load row of slice 3</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>BlackoutPeriod constructor refusal
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Single decision point in the constructor; the broad law and its falsifier exercise it when the host runs the oracle; no formal model needed (pure total function).
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>valid periods can be built
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Any Start &lt;= End is admitted; same-day and extreme dates are generated.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>input to public observation
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>DTO -&gt; service Create/Update -&gt; constructor -&gt; ArgumentException -&gt; BlackoutPeriodsController catch -&gt; 400 body, all existing symbols; no new producer.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>progress
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: a synchronous total function with no waiting, retry or background step.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y1</h6>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: only the API writes blackout rows. Negated: a backup restore brings an inverted range.
+</code></pre>
+
+<pre><code>The row loads and every read of the calendar answers
+</code></pre>
+
+<pre><code>The row is invalid in the calendar until an operator edits it
+</code></pre>
+
+<pre><code>Load, startup or the calendar read refuses or crashes
+</code></pre>
+
+<pre><code>Stored invalid rows stay possible; the load path never refuses them
+</code></pre>
+
+<p>BlackoutPeriod EF materialisation (slice 3 row)</p>
+
+<h6>Y2</h6>
+
+<p>Bypass</p>
+
+<pre><code>Public parameterless constructor and public setters remain until slice 3
+</code></pre>
+
+<pre><code>Existing tests compile and stay green
+</code></pre>
+
+<pre><code>A caller can still build an inverted range in code
+</code></pre>
+
+<pre><code>The API path accepts an inverted range
+</code></pre>
+
+<pre><code>Closed by slice 3
+</code></pre>
+
+<p>slice 3</p>
+
+<h6>Y3</h6>
+
+<p>Stressor</p>
+
+<pre><code>Second stressor set: the lookup is moved before the replacement is built (a tidy-up reorder)
+</code></pre>
+
+<pre><code>400 before 404
+</code></pre>
+
+<pre><code>none
+</code></pre>
+
+<pre><code>KeyNotFoundException for a bad body with an unknown id
+</code></pre>
+
+<pre><code>None once the unknown-id row exists; walked, not executed
+</code></pre>
+
+<p>BlackoutPeriodService.Update</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/RecurringBlackoutRule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Add the public constructor (IEnumerable&lt;DayOfWeek&gt;, int, DateOnly, DateOnly?, string) with the three checks in order, and Become(replacement) that copies the weekday list. Keep the public parameterless constructor and public setters until slice 3.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/RecurringBlackoutRuleDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ToEntity builds through the constructor.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/RecurringBlackoutRuleService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Create uses ToEntity; Update builds the replacement from the DTO first, then finds the id, then Become. Remove Validate.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/RecurringBlackoutRuleRefusesInvalidRecurrenceTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~RecurringBlackoutRuleRefusesInvalidRecurrenceTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~RecurringBlackoutRuleServiceTest|FullyQualifiedName~RecurringBlackoutRulesControllerTest|FullyQualifiedName~RecurringBlackoutRuleDtoTest|FullyQualifiedName~RecurringBlackoutRulePersistenceTest|FullyQualifiedName~RecurringBlackoutRulesLifecycleIntegrationTest&quot;
+pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Build a RecurringBlackoutRule through its public constructor (IEnumerable&lt;DayOfWeek&gt;, int, DateOnly, DateOnly?, string), found by reflection: generated inputs built from a case tag (valid, no weekday, interval below one, end before start, and their combinations), the same-day end, an open end and interval one; then call RecurringBlackoutRuleService.Update (store mocked) with an end before the start for an id no store holds.
+</code></pre>
+
+<pre><code>The first failing check wins in this order and throws ArgumentException with its exact message: no weekday gives &quot;Select at least one weekday for the rule to repeat on.&quot;; else interval below one gives &quot;Repeat interval must be at least 1 week.&quot;; else an end before the start gives &quot;End date must be on or after the start date.&quot;; no weekday together with interval 0 gives the weekday message. A valid input returns a rule holding the arguments, with the weekday list copied (changing the caller list later does not change the rule); end equal to start and a null end are accepted. Service Update with a bad body for an unknown id throws that ArgumentException (400), FindById never called, nothing saved or published.
+</code></pre>
+
+<pre><code>Swap two checks and the combination rows fail; use &gt; for the end check and the same-day end row fails; keep the caller list by reference and the copy row fails; look the id up first and the unknown-id row fails. Today the constructor rows fail on the assertion that the constructor exists; the service Update end-before-start row passes today and guards the move.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>No structural move; each touched file (RecurringBlackoutRule.cs, RecurringBlackoutRuleDto.cs, RecurringBlackoutRuleService.cs) holds one type. Follow-up change it would make easier: none.
+</code></pre>
+
+<pre><code>Existing rule service, controller and DTO tests stay green and unedited
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/RecurringBlackoutRuleServiceTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~RecurringBlackoutRuleServiceTest&quot;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Delivers: a recurring blackout rule refuses no weekday, an interval below one week and an end before the start when it is built or changed; Create (through the DTO) and Update answer the same 400 text as today. RED today: constructor rows fail on an assertion (reflection finds no such constructor), not on a compile error. Order of checks, stated exactly: weekday, interval, end; the first failure wins; Create refuses before the store is touched; Update refuses before the id is looked up (400 before 404). The existing rule service tests already pin the single-defect texts on Create and the weekday text on Update; the oracle adds what they do not pin: the combinations (order), the end text on Update, the weekday copy, and the constructor itself. Existing service and controller tests stay unedited and green. Layers: domain RecurringBlackoutRule (legal states: at least one weekday, interval &gt;= 1, end null or &gt;= start; operations construct, Become), application service, adapter controller and DTO ToEntity, persistence (stored rows load as stored).
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>RecurringBlackoutRule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/RecurringBlackoutRule.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>The entity is the one owner of the recurrence rule; the service Validate is the duplicate that goes.
+</code></pre>
+
+<p>ToEntity</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/RecurringBlackoutRuleDto.cs:53</p>
+
+<p>Extend</p>
+
+<pre><code>The one DTO-to-entity builder; it calls the constructor.
+</code></pre>
+
+<p>RecurringBlackoutRuleService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/RecurringBlackoutRuleService.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>Keeps orchestration; loses Validate.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>entity</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/RecurringBlackoutRule.cs:3</p>
+
+<p>Changed</p>
+
+<pre><code>New constructor and Become.
+</code></pre>
+
+<p>dto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/RecurringBlackoutRuleDto.cs:53</p>
+
+<p>Changed</p>
+
+<pre><code>ToEntity builds through the constructor.
+</code></pre>
+
+<p>application-service</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/RecurringBlackoutRuleService.cs:69</p>
+
+<p>Changed</p>
+
+<pre><code>Create and Update delegate; Validate removed.
+</code></pre>
+
+<p>controller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/RecurringBlackoutRulesController.cs:36</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Catches ArgumentException as before.
+</code></pre>
+
+<p>domain-extension</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/RecurringBlackoutRuleExtensions.cs:22</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Changed in slice 1; reads the rule values only.
+</code></pre>
+
+<p>persistence-mapping</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:693</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Mapping by property, Weekdays by JSON converter; no column change.
+</code></pre>
+
+<p>tests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/RecurringBlackoutRuleServiceTest.cs:77</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Object initializers still compile (public parameterless constructor kept); refusal tests stay unedited.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>architectural_tests</p>
+
+<pre><code>No dependency, boundary or ownership law is reachable: no type is added, moved or renamed, no ratchet, catalogue or module list changes, and the entity gains no dependency.
+</code></pre>
+
+<p>contract_tests</p>
+
+<pre><code>Producer and consumer of the refusal ship in one deployable and change in one commit; the wire status and text are covered by the existing controller tests, the lifecycle integration test and the oracle service row.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>RecurringBlackoutRule public constructor and Become (entity), RecurringBlackoutRuleDto.ToEntity, IRecurringBlackoutRuleService.Create/Update reached from RecurringBlackoutRulesController
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IRecurringBlackoutRuleStore (FindById, Add, Save)
+</code></pre>
+
+<pre><code>IDomainEventDispatcher (BlackoutConfigurationChanged)
+</code></pre>
+
+<pre><code>Controller -&gt; service -&gt; DTO and entity, store ports; the entity depends on nothing; the DTO depends on the entity as today.
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B3</p>
+
+<pre><code>Create or Update with no weekday, interval below one, or end before start
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>HTTP 400 with the first failing check text; nothing saved, no event
+</code></pre>
+
+<p>####### B4</p>
+
+<pre><code>Update with a valid body for an unknown id
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>HTTP 404, text &quot;Recurring blackout rule with id {id} not found.&quot; unchanged
+</code></pre>
+
+<h5>Observations</h5>
+
+<pre><code>Outcome of building a RecurringBlackoutRule from (weekdays, intervalWeeks, start, end, description): the rule holding the values, or an ArgumentException with its message
+</code></pre>
+
+<p>RecurringBlackoutRule | ArgumentException(Message)</p>
+
+<pre><code>Id; which of several simultaneous defects exist (only the first is reported); which caller built it
+</code></pre>
+
+<pre><code>Outcome of service Create or Update for an invalid body: exception type and message, whether the store was asked for the id, saved, or the event published
+</code></pre>
+
+<p>ArgumentException(Message) | KeyNotFoundException | RecurringBlackoutRuleDto, plus store and event call counts</p>
+
+<pre><code>Whether the refusal came from the constructor or from a check left in the service
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>construction outcome</p>
+
+<pre><code>Two outcomes are equal when both refuse with the same message, or both succeed with the same weekday sequence, IntervalWeeks, Start, End and Description; Id is ignored; list identity is ignored.
+</code></pre>
+
+<h5>Constructors</h5>
+
+<p>RecurringBlackoutRule</p>
+
+<p>(IEnumerable&lt;DayOfWeek&gt; weekdays, int intervalWeeks, DateOnly start, DateOnly? end, string description) -&gt; RecurringBlackoutRule; throws ArgumentException: no weekday, then interval &lt; 1, then end &lt; start</p>
+
+<p>Become</p>
+
+<p>void Become(RecurringBlackoutRule replacement); copies Weekdays (new list), IntervalWeeks, Start, End, Description; never refuses</p>
+
+<h5>Laws</h5>
+
+<h6>L4</h6>
+
+<pre><code>For every combination of weekdays (empty or non-empty), interval, start and end, building a RecurringBlackoutRule throws ArgumentException with the message of the FIRST failing check in the order weekday, interval, end, and otherwise returns a rule holding the arguments with a copied weekday list.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>RecurringBlackoutRule</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>A defect set from the closed sum {none, NoWeekday, BadInterval, EndBeforeStart} subsets chosen first; then weekdays (1 to 7 distinct days, any order, or empty), interval (1 to 520 when valid; 0 and negative down to -520 when bad), start over the DateOnly range, end null, equal to start, or after start when valid and before start when bad
+</code></pre>
+
+<p>300 cases per run</p>
+
+<p>fixed seed in the test, printed on failure so a failing input replays</p>
+
+<h6>Must include</h6>
+
+<pre><code>empty weekdays with interval 0; interval 0 with end before start; all three defects at once; interval exactly 1; end equal to start; null end; a list the caller mutates after the call
+</code></pre>
+
+<p>single call, no sequence</p>
+
+<pre><code>seeded generator without a library: on a failure drop defects one at a time, then weekdays and the interval magnitude toward their smallest, and report the smallest failing input
+</code></pre>
+
+<pre><code>The expected message follows from the defect subset the generator chose (first listed defect in the rule order), not from re-running the production checks
+</code></pre>
+
+<pre><code>Swap two checks; change &gt;= to &gt; on the interval; use &gt; for the end check; store the caller list by reference
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L5</h6>
+
+<pre><code>Service Create and Update refuse an invalid rule with the entity text, save nothing and publish nothing; Update checks the body before it looks the id up, so an invalid body for an unknown id is ArgumentException, not KeyNotFoundException.
+</code></pre>
+
+<p>Refinement</p>
+
+<p>Application</p>
+
+<p>RecurringBlackoutRuleService</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>Create with no weekday, with interval 0 and with end before start: the three texts, Add and Save never called
+</code></pre>
+
+<pre><code>Update with an invalid body: ArgumentException, FindById never called
+</code></pre>
+
+<pre><code>Update with end before start for an id no store holds: ArgumentException with the end text, not KeyNotFoundException
+</code></pre>
+
+<pre><code>Finite: the first two are pinned by the existing service tests; the third is the only new row and the domain combinations are covered by the broad law.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/RecurringBlackoutRuleServiceTest.cs:77</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/RecurringBlackoutRuleServiceTest.cs:153</p>
+
+<h6>L6</h6>
+
+<pre><code>RecurringBlackoutRuleDto.ToEntity copies every field into the rule and now refuses what the constructor refuses; the DTO round trip (entity to DTO to entity) keeps all fields.
+</code></pre>
+
+<p>RoundTrip</p>
+
+<p>Adapter</p>
+
+<p>RecurringBlackoutRuleDto</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>existing rows of RecurringBlackoutRuleDtoTest stay green and unedited
+</code></pre>
+
+<pre><code>Finite: existing rows pin the field copy; the refusal is covered by the broad law through the same constructor.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/RecurringBlackoutRuleDtoTest.cs:1</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<h6>C2</h6>
+
+<pre><code>No RecurringBlackoutRule built through its public constructor has no weekday, an interval below one, or an end before its start
+</code></pre>
+
+<pre><code>An empty or non-advancing rule would reach the calendar; interval below one would divide by zero in WeeklyRecurrence
+</code></pre>
+
+<p>RecurringBlackoutRule</p>
+
+<pre><code>Any weekday sequence, any int, two DateOnly values (end optional), a string
+</code></pre>
+
+<p>RecurringBlackoutRule(IEnumerable&lt;DayOfWeek&gt;, int, DateOnly, DateOnly?, string)</p>
+
+<p>RecurringBlackoutRuleDto.ToEntity; RecurringBlackoutRuleService.Create and Update</p>
+
+<pre><code>POST and PUT /api/v1/recurring-blackout-rules answer 400 with the text; the oracle observes the ArgumentException message
+</code></pre>
+
+<pre><code>Until slice 3 the public parameterless constructor and public setters still build any value; Weekdays list mutation after build, stored rows, reflection and EF materialisation build any value after slice 3 too
+</code></pre>
+
+<h5>States</h5>
+
+<p>Admitted</p>
+
+<pre><code>At least one weekday, IntervalWeeks &gt;= 1, End null or &gt;= Start
+</code></pre>
+
+<p>RecurringBlackoutRule</p>
+
+<p>Excluded</p>
+
+<pre><code>No weekday, interval below one, or end before start through the public constructor
+</code></pre>
+
+<p>RecurringBlackoutRule</p>
+
+<p>Admitted</p>
+
+<pre><code>A stored rule that breaks a check, including IntervalWeeks 0, loads as stored (zero interval stays out of scope)
+</code></pre>
+
+<p>storage; operator restore</p>
+
+<p>Unknown</p>
+
+<pre><code>Which constructor EF picks for RecurringBlackoutRule (the IEnumerable weekdays parameter does not match the List property type, so the parameterless one is expected)
+</code></pre>
+
+<p>crafter; existing persistence test and slice 3 stored-row load row</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>RecurringBlackoutRule constructor refusal
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Single decision point in the constructor with the three checks in order; the broad law and its falsifiers exercise it when the host runs the oracle; no formal model needed.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>valid rules can be built
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Valid case tag generates all weekday subsets, interval one, open and same-day ends.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>input to public observation
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>DTO -&gt; ToEntity or replacement -&gt; constructor -&gt; ArgumentException -&gt; RecurringBlackoutRulesController catch -&gt; 400 body, all existing symbols.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>progress
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: a synchronous total function with no waiting, retry or background step.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y4</h6>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: the three checks cannot all fail together. Negated: a body with empty weekdays, interval 0 and end before start.
+</code></pre>
+
+<pre><code>Exactly one message, the weekday one
+</code></pre>
+
+<pre><code>none
+</code></pre>
+
+<pre><code>A different message or a message list
+</code></pre>
+
+<pre><code>Only the first defect is reported, as today
+</code></pre>
+
+<p>RecurringBlackoutRule</p>
+
+<h6>Y5</h6>
+
+<p>Bypass</p>
+
+<pre><code>Public parameterless constructor and public setters remain until slice 3; Weekdays is a mutable List
+</code></pre>
+
+<pre><code>Existing tests compile
+</code></pre>
+
+<pre><code>Code can still build or mutate an invalid rule
+</code></pre>
+
+<pre><code>The API path accepts an invalid rule
+</code></pre>
+
+<pre><code>Setters closed in slice 3; the Weekdays list stays mutable (converter needs List)
+</code></pre>
+
+<p>slice 3; EF mapping</p>
+
+<h6>Y6</h6>
+
+<p>Stressor</p>
+
+<pre><code>Second stressor set: a stored rule with IntervalWeeks 0 is expanded
+</code></pre>
+
+<pre><code>Behaviour as today
+</code></pre>
+
+<pre><code>Division by zero when a weekday matches
+</code></pre>
+
+<pre><code>Any change in this story
+</code></pre>
+
+<pre><code>Out of scope by the brief; no row known
+</code></pre>
+
+<p>maintainer (separate fix, not blocking)</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/BlackoutPeriod.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Start, End and Description get private setters; the parameterless constructor becomes private (EF only). Id keeps its public setter.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/RecurringBlackoutRule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Weekdays, IntervalWeeks, Start, End and Description get private setters; the parameterless constructor becomes private (EF only). Id keeps its public setter.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BlackoutDaysExtensionsTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/RecurringBlackoutRuleExtensionsTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/BlackoutPeriodServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/BlackoutStoresParityOnBothProvidersTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementCalendarTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementNeedCalculatorTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRealityCheckServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/RecurringBlackoutRulePersistenceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamsControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/BlackoutPeriodsControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/RecurringBlackoutRuleServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/BlackoutForecastShiftWriteBackTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/RecurringBlackoutRuleDtoTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesTestBase.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesChartOverlayIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterBacktestIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftTestBase.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/BlackoutForecastShiftDeliveryDtoTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/RestoreWithoutUnreadableCredentialsTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/RestoreStopsWhenNoStoredCredentialCanBeReadTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/RestoreAndClearWhileTheDatabaseIsOpenTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Migrate the object-initializer sites of BlackoutPeriod and RecurringBlackoutRule to the public constructors (mechanical; same values; Id set by its public setter where a test needs it).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~BlackoutEntitiesAreClosedTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~NoPendingModelChangesTest|FullyQualifiedName~RecurringBlackoutRulePersistenceTest|FullyQualifiedName~BlackoutPeriodServiceTest|FullyQualifiedName~RecurringBlackoutRuleServiceTest|FullyQualifiedName~RecurringBlackoutRuleExtensionsTest|FullyQualifiedName~BlackoutDaysExtensionsTest&quot;
+pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ServicePortHarness.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Read the public surface of BlackoutPeriod and RecurringBlackoutRule by reflection (setters of Start, End, Description, Weekdays, IntervalWeeks; public constructors); then insert one stored period with Start after End and one stored rule with no weekday, IntervalWeeks 0 and End before Start straight into the SQLite database of a ServicePortHarness, and load both through a new scope of the same harness.
+</code></pre>
+
+<pre><code>No public setter exists for any of those properties and no public parameterless constructor exists on either type (each type has the one public constructor of its slice); both stored rows load without an exception and hold exactly the stored values. Id still has its public setter.
+</code></pre>
+
+<pre><code>Re-add a public setter or a public parameterless constructor and the surface rows fail; let EF choose the validating constructor, or add a check on load, and the stored-row row fails. The surface rows fail today (public setters); the stored-row row passes today and guards slices 1 and 2.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>No structural move. BlackoutPeriod.cs and RecurringBlackoutRule.cs each hold one type: not-applicable. Of the 27 test files, six hold more than one declared type (TeamControllerTest, the three Restore* acceptance tests, BlackoutStoresParityOnBothProvidersTests, RefinementCalendarTest); this slice edits only construction lines in them and moves no type, so a split is not in scope here. Follow-up change it would make easier: none.
+</code></pre>
+
+<pre><code>Every migrated row keeps its assertions and passes with the same values
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/RecurringBlackoutRuleExtensionsTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~RecurringBlackoutRuleExtensionsTest|FullyQualifiedName~BlackoutDaysExtensionsTest&quot;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Delivers: nothing can change the values of a stored blackout past the constructor checks: both entities close their setters and their parameterless constructor, and every test that built one with an object initializer builds it through the constructor. Counts, from grep on this worktree: 102 object-initializer sites (new BlackoutPeriod or new RecurringBlackoutRule followed by a brace or end of line) in 27 test files, all under Lighthouse.Backend.Tests; none in production beyond the three already migrated in slices 1 and 2; no other project. The compiler is the final census: a missed site fails the build. One test row builds a state the constructor refuses: RecurringBlackoutRuleExtensionsTest ExpandToBlackoutDays_EmptyWeekdays_YieldsNoDays (empty weekdays); it must build that stored state by loading a row (SQLite harness) or by reflection inside the test, never by widening the production API. RED today: the surface rows fail on an assertion (public setters exist). No column-shape row is added: NoPendingModelChangesTest and the examiner probe ef-model-unchanged already fail on any model difference, so a second check would repeat them. Nothing is loosened: the public constructors of slices 1 and 2 stay the only public way to build a value. Run after Story 6384 (finished); do not edit the oracle files of slices 1 and 2.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/BlackoutPeriod.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>Same owner as slice 1; closes its setters.
+</code></pre>
+
+<p>RecurringBlackoutRule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/RecurringBlackoutRule.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>Same owner as slice 2; closes its setters.
+</code></pre>
+
+<p>ServicePortHarness</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ServicePortHarness.cs:28</p>
+
+<p>Reuse</p>
+
+<pre><code>In-process SQLite harness for the stored-row load rows; no host, no container.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BlackoutDaysExtensionsTest.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>RecurringBlackoutRule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/RecurringBlackoutRuleExtensionsTest.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs:69</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/BlackoutPeriodServiceTest.cs:20</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/BlackoutStoresParityOnBothProvidersTests.cs:189</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementCalendarTest.cs:59</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:1211</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementNeedCalculatorTest.cs:39</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRealityCheckServiceTest.cs:40</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>RecurringBlackoutRule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/RecurringBlackoutRulePersistenceTest.cs:41</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamsControllerTest.cs:643</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamControllerTest.cs:713</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/BlackoutPeriodsControllerTest.cs:28</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>RecurringBlackoutRule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/RecurringBlackoutRuleServiceTest.cs:57</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/BlackoutForecastShiftWriteBackTest.cs:88</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>RecurringBlackoutRule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/RecurringBlackoutRuleDtoTest.cs:14</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs:198</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesTestBase.cs:138</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesChartOverlayIntegrationTest.cs:185</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterBacktestIntegrationTest.cs:184</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftTestBase.cs:123</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerTest.cs:666</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoTest.cs:60</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/BlackoutForecastShiftDeliveryDtoTest.cs:19</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/RestoreWithoutUnreadableCredentialsTest.cs:199</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/RestoreStopsWhenNoStoredCredentialCanBeReadTest.cs:152</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<p>BlackoutPeriod</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/RestoreAndClearWhileTheDatabaseIsOpenTest.cs:138</p>
+
+<p>Extend</p>
+
+<pre><code>Test that builds the entity: its construction sites move to the public constructor; assertions stay.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>entity</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/BlackoutPeriod.cs:3</p>
+
+<p>Changed</p>
+
+<pre><code>Setters and parameterless constructor closed.
+</code></pre>
+
+<p>entity</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/RecurringBlackoutRule.cs:3</p>
+
+<p>Changed</p>
+
+<pre><code>Setters and parameterless constructor closed.
+</code></pre>
+
+<p>application-service</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/BlackoutPeriodService.cs:44</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Already builds through the constructor and calls Become after slice 1.
+</code></pre>
+
+<p>application-service</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/RecurringBlackoutRuleService.cs:69</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Already builds through the constructor and calls Become after slice 2.
+</code></pre>
+
+<p>dto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/RecurringBlackoutRuleDto.cs:53</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>ToEntity already calls the constructor after slice 2; the DTO from-entity constructor only reads.
+</code></pre>
+
+<p>persistence-mapping</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:688</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>EF sets private setters by reflection; no mapping change, no migration.
+</code></pre>
+
+<p>production-readers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/RecurringBlackoutRuleExtensions.cs:22</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Reads values and builds through the constructor (slice 1).
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BlackoutDaysExtensionsTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/RecurringBlackoutRuleExtensionsTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/BlackoutPeriodServiceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/BlackoutStoresParityOnBothProvidersTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementCalendarTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementNeedCalculatorTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRealityCheckServiceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/RecurringBlackoutRulePersistenceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamsControllerTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamControllerTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/BlackoutPeriodsControllerTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/RecurringBlackoutRuleServiceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/BlackoutForecastShiftWriteBackTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/RecurringBlackoutRuleDtoTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesTestBase.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesChartOverlayIntegrationTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterBacktestIntegrationTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftTestBase.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/BlackoutForecastShiftDeliveryDtoTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/RestoreWithoutUnreadableCredentialsTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/RestoreStopsWhenNoStoredCredentialCanBeReadTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<p>test-site</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/RestoreAndClearWhileTheDatabaseIsOpenTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Object initializers of the two entities become constructor calls.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>contract_tests</p>
+
+<pre><code>Producer and consumer ship in one deployable and change in one commit; the wire status and text are covered by the existing controller tests, and the stored-row load is an in-process adapter row of the oracle.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>Public surface of BlackoutPeriod and RecurringBlackoutRule (constructors, properties); IBlackoutPeriodStore and IRecurringBlackoutRuleStore load path through LighthouseAppContext
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>SQLite database (EF Core materialisation)
+</code></pre>
+
+<pre><code>Entities depend on nothing; EF materialises them by reflection through the private parameterless constructor; services and tests reach them only through the public constructor and Become.
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B5</p>
+
+<pre><code>A stored row that breaks a rule is loaded
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>Not refused: the row loads with the stored values (same as today)
+</code></pre>
+
+<h5>Observations</h5>
+
+<pre><code>Public settability and constructors of the two entities (reflection)
+</code></pre>
+
+<p>list of properties with a public setter; list of public constructors with parameter types</p>
+
+<pre><code>Setters reachable only by reflection or EF materialisation; whether a caller mutates the Weekdays list
+</code></pre>
+
+<pre><code>Result of loading a stored row that breaks a rule
+</code></pre>
+
+<p>entity holding the stored values | exception</p>
+
+<pre><code>Which constructor EF used, if the values are right
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>loaded row</p>
+
+<pre><code>A loaded entity equals the stored row when every column value equals the property value (Weekdays by sequence); Id equal.
+</code></pre>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L7</h6>
+
+<pre><code>Neither entity has a public setter for any property except Id and no public parameterless constructor; the only public ways to build a value are the constructors of slices 1 and 2.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>BlackoutPeriod; RecurringBlackoutRule</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>BlackoutPeriod: Start, End, Description have no public setter; no public parameterless constructor
+</code></pre>
+
+<pre><code>RecurringBlackoutRule: Weekdays, IntervalWeeks, Start, End, Description have no public setter; no public parameterless constructor
+</code></pre>
+
+<pre><code>Id keeps its public setter
+</code></pre>
+
+<pre><code>Finite: a closed list of five and three properties; reflection over the public surface is exhaustive for it.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs</p>
+
+<h6>L8</h6>
+
+<pre><code>A stored row that breaks a rule loads as stored: the load path neither refuses it nor repairs it.
+</code></pre>
+
+<p>Refinement</p>
+
+<p>Adapter</p>
+
+<p>LighthouseAppContext mapping</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>Period with Start after End loads with both dates as stored
+</code></pre>
+
+<pre><code>Rule with empty weekdays, IntervalWeeks 0 and End before Start loads with all values as stored
+</code></pre>
+
+<pre><code>Finite: two stored shapes, one per entity; the broad laws of slices 1 and 2 cover the constructors.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs</p>
+
+<h6>L9</h6>
+
+<pre><code>Migrated test sites build the same values as before: every migrated row keeps its assertions and passes unedited apart from construction.
+</code></pre>
+
+<p>Refinement</p>
+
+<p>Application</p>
+
+<p>tests that build blackouts</p>
+
+<h6>Treatment</h6>
+
+<p>NoTest</p>
+
+<pre><code>No new test: the 27 migrated files are their own evidence; their existing assertions must pass on the same values. Falsifier: a migrated site that changes a value fails its own assertion.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<h6>C3</h6>
+
+<pre><code>After slice 3 no code path except the constructors, Become, EF materialisation, reflection and list mutation of Weekdays can set a blackout value
+</code></pre>
+
+<pre><code>A caller could set an inverted range or a non-advancing rule after the check and so skip the refusal
+</code></pre>
+
+<p>BlackoutPeriod; RecurringBlackoutRule</p>
+
+<pre><code>Public constructors, Become, EF load of stored rows
+</code></pre>
+
+<p>BlackoutPeriod(DateOnly, DateOnly, string); RecurringBlackoutRule(IEnumerable&lt;DayOfWeek&gt;, int, DateOnly, DateOnly?, string)</p>
+
+<p>services, DTO ToEntity, ExpandToBlackoutDays, stores, tests</p>
+
+<pre><code>The oracle reflection rows; POST and PUT on both routes still answer 400 with the same text
+</code></pre>
+
+<pre><code>Reflection; Weekdays.Add on the exposed List (converter needs List); EF materialisation of stored rows; Id setter
+</code></pre>
+
+<h5>States</h5>
+
+<p>Admitted</p>
+
+<pre><code>Only values built through the constructors or loaded from storage
+</code></pre>
+
+<p>BlackoutPeriod; RecurringBlackoutRule</p>
+
+<p>Excluded</p>
+
+<pre><code>A public setter or a public parameterless constructor on either entity
+</code></pre>
+
+<p>BlackoutPeriod; RecurringBlackoutRule</p>
+
+<p>Unknown</p>
+
+<pre><code>Weekdays list mutated after build (open bypass, as in the code today)
+</code></pre>
+
+<p>maintainer; changing the carrier would touch the EF mapping</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>setter closure
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>C# access modifiers enforced by the compiler on typed paths; the reflection rows fail if one is re-opened; bypasses listed in the claim stay open.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>valid values can still be built and stored rows loaded
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Public constructors of slices 1 and 2 build every valid value; EF load row covers stored values.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>input to public observation
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Same path as slices 1 and 2; Become is the only mutator the services call.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>progress
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: access modifiers and a synchronous load; no waiting or background step.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y7</h6>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: EF uses the private parameterless constructor. Negated: EF binds the public constructor whose parameters match property names.
+</code></pre>
+
+<pre><code>A stored invalid row loads
+</code></pre>
+
+<pre><code>none
+</code></pre>
+
+<pre><code>A refusal or exception while loading
+</code></pre>
+
+<pre><code>The stored-row row fails if it happens; the crafter then names the parameterless constructor for EF in the model configuration (no schema change)
+</code></pre>
+
+<p>crafter; LighthouseAppContext mapping</p>
+
+<h6>Y8</h6>
+
+<p>Bypass</p>
+
+<pre><code>Reflection, Weekdays.Add, Id setter, EF materialisation
+</code></pre>
+
+<pre><code>The API path refuses invalid values
+</code></pre>
+
+<pre><code>In-process code with reflection can set values
+</code></pre>
+
+<pre><code>Any production code path doing so
+</code></pre>
+
+<pre><code>Open and unchanged; not hidden by this story
+</code></pre>
+
+<p>maintainer</p>
+
+<h6>Y9</h6>
+
+<p>Stressor</p>
+
+<pre><code>Second stressor set: a migrated test site silently changes a value (default Description, IntervalWeeks default 1)
+</code></pre>
+
+<pre><code>Each migrated row asserts the same outcome
+</code></pre>
+
+<pre><code>none
+</code></pre>
+
+<pre><code>A weaker assertion to make a row pass
+</code></pre>
+
+<pre><code>Reviewer reads the diff of the 27 files; the rows are their own evidence
+</code></pre>
+
+<p>crafter; whole-candidate review</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T1</h6>
+
+<pre><code>Ownership law: only the constructors, Become and EF materialisation set a blackout value; no public setter and no public parameterless constructor on BlackoutPeriod or RecurringBlackoutRule.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/BlackoutEntitiesAreClosedTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~BlackoutEntitiesAreClosedTest&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h2>ADRs</h2>
+
+<p>None.</p>
+
+</body></html>
