@@ -102,7 +102,20 @@ namespace Lighthouse.Backend.Models
             BlockedStalenessThresholdDays = thresholds.BlockedDays;
         }
 
-        public void TakeCycleTimes(CycleTimeDefinitions cycleTimes) => CycleTimeDefinitions = [.. cycleTimes.Items];
+        /// <summary>Keeps the definitions trimmed; one this unit already holds keeps its id and a new one is numbered after the highest held.</summary>
+        public void TakeCycleTimes(CycleTimeDefinitions cycleTimes)
+        {
+            var heldIds = CycleTimeDefinitions.Select(definition => definition.Id).ToHashSet();
+            var nextId = heldIds.Count == 0 ? 1 : heldIds.Max() + 1;
+
+            CycleTimeDefinitions = [.. cycleTimes.Items.Select(definition => new CycleTimeDefinition
+            {
+                Id = definition.Id > 0 && heldIds.Contains(definition.Id) ? definition.Id : nextId++,
+                Name = definition.Name.Trim(),
+                StartState = definition.StartState.Trim(),
+                EndState = definition.EndState.Trim(),
+            })];
+        }
 
         public void TakeStateMappings(StateMappings mappings) => StateMappings = [.. mappings.Items];
 

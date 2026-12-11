@@ -38,25 +38,10 @@ namespace Lighthouse.Backend.Models
                 throw new InvalidValuesException(errors);
             }
 
-            return new CycleTimeDefinitions(TrimmedAndNumbered(sent, held ?? []));
+            return new CycleTimeDefinitions([.. sent]);
         }
 
         public static CycleTimeDefinitions Stored(IReadOnlyList<CycleTimeDefinition> stored) => new([.. stored]);
-
-        /// <summary>The definitions as a Team keeps them: trimmed, a known id kept and a new one numbered after the highest held.</summary>
-        public static List<CycleTimeDefinition> TrimmedAndNumbered(IReadOnlyList<CycleTimeDefinition> sent, IReadOnlyCollection<CycleTimeDefinition> held)
-        {
-            var heldIds = held.Select(definition => definition.Id).ToHashSet();
-            var nextId = heldIds.Count == 0 ? 1 : heldIds.Max() + 1;
-
-            return [.. sent.Select(definition => new CycleTimeDefinition
-            {
-                Id = definition.Id > 0 && heldIds.Contains(definition.Id) ? definition.Id : nextId++,
-                Name = definition.Name.Trim(),
-                StartState = definition.StartState.Trim(),
-                EndState = definition.EndState.Trim(),
-            })];
-        }
 
         private static bool IsChanged(CycleTimeDefinition sent, IReadOnlyCollection<CycleTimeDefinition> held)
             => !held.Any(stored =>

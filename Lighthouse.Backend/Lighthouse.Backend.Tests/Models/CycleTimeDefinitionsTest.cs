@@ -6,6 +6,23 @@ namespace Lighthouse.Backend.Tests.Models
     [TestFixture]
     public class CycleTimeDefinitionsTest
     {
+        [Test]
+        public void TakeCycleTimes_KeepsAnIdTheUnitHoldsAndNumbersTheOthersAfterItsHighest()
+        {
+            var team = new Team { CycleTimeDefinitions = [new CycleTimeDefinition { Id = 7, Name = "Held", StartState = "Backlog", EndState = "Done" }] };
+            var taken = CycleTimeDefinitions.Stored(
+            [
+                new CycleTimeDefinition { Id = 7, Name = " Held ", StartState = " Backlog", EndState = "Done " },
+                new CycleTimeDefinition { Id = 0, Name = "New", StartState = "Backlog", EndState = "Done" },
+                new CycleTimeDefinition { Id = 99, Name = "Unknown", StartState = "Backlog", EndState = "Done" },
+            ]);
+
+            team.TakeCycleTimes(taken);
+
+            Assert.That(team.CycleTimeDefinitions.Select(definition => $"{definition.Id}:{definition.Name}:{definition.StartState}>{definition.EndState}"),
+                Is.EqualTo(new List<string> { "7:Held:Backlog>Done", "8:New:Backlog>Done", "9:Unknown:Backlog>Done" }));
+        }
+
         private static TakingAnswer Taking(SettingsOwnerDtoBase settings, IReadOnlyCollection<CycleTimeDefinition>? held = null)
         {
             try
@@ -93,7 +110,7 @@ namespace Lighthouse.Backend.Tests.Models
         public void Validate_BlankStartState_IsNotRejectedAtSave()
         {
             var result = Taking(
-                SettingsWith(Definition("No Start", "  ", "Done")));
+                SettingsWith(Definition("No Start", null!, "Done")));
 
             Assert.That(result.IsValid, Is.True, string.Join("; ", result.Errors));
         }

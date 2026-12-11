@@ -131,7 +131,7 @@ namespace Lighthouse.Backend.API.Helpers
 
         // Without a built value (no Premium license) no rule judges the sent list, so it is stored unchecked.
         private static void SyncCycleTimeDefinitions(Team team, TeamSettingDto teamSetting, CycleTimeDefinitions? built)
-            => team.TakeCycleTimes(built ?? CycleTimeDefinitions.Stored(CycleTimeDefinitions.TrimmedAndNumbered(teamSetting.CycleTimeDefinitionsAsSent(), team.CycleTimeDefinitions)));
+            => team.TakeCycleTimes(built ?? CycleTimeDefinitions.Stored(teamSetting.CycleTimeDefinitionsAsSent()));
 
         // Only To Do and Doing states can mean refinement, and the only way a chosen state stops being one is an
         // admin changing those lists in this same save, so it leaves the refinement states right here, in front of
