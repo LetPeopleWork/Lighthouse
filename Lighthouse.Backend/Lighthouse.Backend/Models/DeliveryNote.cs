@@ -2,6 +2,11 @@ namespace Lighthouse.Backend.Models
 {
     public class DeliveryNote : IEntity
     {
+        // EF builds stored notes through this; code writes one with Write.
+        private DeliveryNote()
+        {
+        }
+
         public int Id { get; set; }
 
         public int DeliveryId { get; private set; }
