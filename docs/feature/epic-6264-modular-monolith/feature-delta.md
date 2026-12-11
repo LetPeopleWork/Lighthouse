@@ -985,6 +985,16 @@ item changes the plan for the others.
 - KPIs re-measured: none touched.
 - Changes the plan: Epic 6474 makes Team and Portfolio units behind one `IUnitReader`/`IUnitStore` (its slice 03), so a Team pair and a Portfolio pair of ports would only be merged. S05d is absorbed into S05c #6371, retitled "Move the remaining Team and Portfolio repository callers onto the Unit ports"; it waits for 6474 feature A. S05e waits softly for 6474 feature D. S05b is parked after DESIGN (whole-table read confirmed) and resumes as fix and test together after 6474 feature A.
 
+### 2026-12-11 — Epic #6511 Aggregates and data ownership — Done (all Stories closed or removed)
+- Stories: S07c #6379, S08 #6381, S10 #6384, S13 #6395, #6781, #6782, #6784, #6785, #6786, #6787, #6788; #6783 Removed · record: `docs/evolution/epic-6511-aggregates-and-data-ownership/evolution.md`, which links each Story's own.
+- Ratchet: one owner per table, only the owner writes, no navigation into another context's entity (ADR-292). Baselines: navigations 12 → **4**, writes into another context's table 26 → **20**.
+- KPIs re-measured: KPI 13, rows loaded by a Team refresh 24,544 → **13,970**, by a Portfolio load 516 → **233**; no item or unit load carries a forecast row. The target of a 20 % lower warm median is not met as a whole. Not measured again after the last measurement on 2026-12-10. KPI 12: per Story, 80 % or more on the changed lines, except S10 C at 79.1 %.
+- Changes the plan:
+  - Epic 6455 takes the four navigations left, and `Portfolio.OwningTeam`. Epic 6349 takes the parent-sources check (ADR-291 row 15).
+  - Open for the maintainer: whether ADR-291 rows 8 and 10 (the throughput window, the rule sets) ever move.
+  - Lesson: removing a navigation hides its cost in the reader. Count the calls of every new read, per round, in the slice that adds it.
+  - Lesson: pin the biggest risk before changing it. #6785's pin found a defect that shipped code already had.
+
 ## Wave: DISCUSS / [REF] Split into improvement Epics (2026-11-03)
 
 Epic 6264 grew to 46 Stories with five separate goals, so the maintainer split it. ADO #6264 is Closed with no

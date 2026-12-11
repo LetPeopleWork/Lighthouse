@@ -200,7 +200,7 @@ them from the code or the walk, and the maintainer accepted them with the ADR.
 | Refinement → Forecasting (target, above the leaf) | supplier of sizes | Refinement above the leaf sizes items that Forecasting consumes | Target only. It would make Forecasting depend on Refinement, the reverse of today; see "Left open" | |
 | Flow metrics → Refinement | customer/supplier | Reads the SLE yardstick and throughput | Yes (Refinement depends on Metrics) | **Derived** |
 | Forecasting → Promises | customer/supplier | Reacts to "forecasts updated"; reads Feature forecasts for the joint "all done by" answer. Since Story 6362 (2026-11-17) the two reactions to `PortfolioForecastsUpdated` sit in Promises' `Application/Policies`, and a pin fixes their order: the Delivery snapshot is recorded before the forecasts are published | Yes (Portfolio/Delivery depends on Forecasting) | |
-| Work Items → Promises | customer/supplier | Delivery rules match fetched Features | Yes (Portfolio/Delivery depends on WorkItems/Sync) | |
+| Work Items → Promises | customer/supplier | Delivery rules match fetched Features. A Delivery holds Feature ids only; Promises asks for the Features and their work through `IFeatureWorkReader` (Story 6785, 2026-12-11) | Yes (Portfolio/Delivery depends on WorkItems/Sync) | |
 | Tracker integration → Promises | customer/supplier (Jira Releases as a Delivery's source, forecasts published back) | Through the connector, and **no code edge since Story 6362 (2026-11-17).** Story 6359 listed one entry, `JiraWorkTrackingConnector` → `IDeliveryForecastBlockRenderer`, which merged the forecast block into a Jira description. Story 6362 inverted it: the Jira connector takes Tracker integration's own port `IDescriptionBlockMerger` (in `Modules.TrackerIntegration.Application`), and Promises' forecast block renderer implements it. The text written to Jira is unchanged. R-T7 is empty, and `TrackerIntegrationReachesNoPromisesArchUnitTest` keeps it so | Legal: the dependency now points from Promises to Tracker integration's port, so Tracker integration stays a leaf | **Derived** (from code) |
 | Work Items, Flow metrics, Forecasting, Promises → Signals | upstream publishes, downstream reacts | Domain events only | Target only | |
 | Flow metrics → Reports | conformist ("a report and the tab never disagree") | Reads through the same metrics contract the tab uses | Yes (Reports depends on Metrics) | |
@@ -920,7 +920,7 @@ the maintainer). The refresh process itself is still called sync.
 | Term | Meaning | Code name today | Drift |
 |---|---|---|---|
 | Promise | A target date committed to for a set of items on one level, with how it ended | none | Model word; target lifecycle |
-| Delivery | The user's word for one promise | `Delivery` (an entity, still in `Models`); its services in `Modules/Promises/Application` | Stays the configurable, user-facing term |
+| Delivery | The user's word for one promise. It holds the ids of its Features and of its Portfolio; Promises works its numbers out outside it | `Delivery` (an entity, still in `Models`); its services in `Modules/Promises/Application`, its numbers in `DeliveryMetrics` (`Domain`) | Stays the configurable, user-facing term |
 | Renegotiation | A promise changed: target moved or scope cut. Normal, not a failure | `Change Delivery` (reschedule, re-select) | Today no history |
 
 ### Signals (target only)

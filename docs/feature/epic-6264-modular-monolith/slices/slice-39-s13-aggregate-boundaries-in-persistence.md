@@ -39,12 +39,12 @@ Forecast rows dominate the cost of a Feature or Portfolio load, so cutting the n
 
 ## Acceptance criteria
 
-- [ ] Catalogue of cross-context includes, each with a before measurement.
-- [ ] Given the pilot is done, when a Feature or Portfolio is loaded, then no forecast or simulation-result rows are loaded unless a forecast reader asks for them.
-- [ ] `Feature` has no forecast navigation and no forecast logic. Forecasts are read via the forecast read port.
-- [ ] Forecast results byte-identical. API, DTO shapes and E2E unchanged. Mutation score held.
-- [ ] After measurements recorded next to the before, and the KPI updated.
-- [ ] FKs and cascades unchanged. Any schema change is expand-only.
+- [x] Catalogue of cross-context includes, each with a before measurement.
+- [x] Given the pilot is done, when a Feature or Portfolio is loaded, then no forecast or simulation-result rows are loaded unless a forecast reader asks for them.
+- [x] `Feature` has no forecast navigation and no forecast logic. Forecasts are read via the forecast read port.
+- [x] Forecast results byte-identical. API, DTO shapes and E2E unchanged. Mutation score held.
+- [x] After measurements recorded next to the before, and the KPI updated.
+- [x] FKs and cascades unchanged. Any schema change is expand-only.
 
 ## Dependencies
 

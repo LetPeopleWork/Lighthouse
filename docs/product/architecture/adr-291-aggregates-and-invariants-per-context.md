@@ -182,7 +182,7 @@ references read-only, rewritten only by the reconciler. The sync stays untokened
 | `FeatureWork.Team` → Team, and `Feature.Teams` through it | `Models/FeatureWork.cs`; `LighthouseAppContext.cs:254-258` | **Done** (S13 B, 2026-12-10): `FeatureWork` holds the leaf unit's id (`TeamId`) and `Feature.Teams` is gone; readers get the name through `IUnitReader` | S13 #6395 |
 | `Feature.Forecasts`, `Feature.StartForecasts` | `Models/Feature.cs`; `LighthouseAppContext.cs:270-284, 306-310` | **Done for the item side** (S13 A, 2026-12-06): moved to the `ItemForecast` aggregate (Forecasting), by item id; `Feature` holds no forecast navigation | S13 #6395 |
 | Forecast logic on `Feature` (`AggregatedWhenForecast`, `GetLikelhoodForDate`, `TeamsWithoutForecast`, `WhenWorkBegins`) | `Models/Feature.cs` | **Done** (S13 A, 2026-12-06): moved to `ItemForecast` in Forecasting | S13 #6395 |
-| `Feature.Portfolios` | see Organisation set-up | — | S13 #6395 / S10 #6384 |
+| `Feature.Portfolios` | see Organisation set-up | Stays until units are on levels | Epic #6455 |
 
 ### Forecasting
 
@@ -202,7 +202,7 @@ the forecast and start-forecast sets are replaced together in one pass.
 | `WhenForecast.Feature`, `StartForecast.Feature` | `Models/Forecast/WhenForecast.cs:27`, `StartForecast.cs:53` | Item id. **Done** (S13 A, 2026-12-06) | S13 #6395 |
 | `WhenForecast.Team`, `StartForecast.Team` | `WhenForecast.cs:31`, `StartForecast.cs:57`; `LighthouseAppContext.cs:300-304, 519-523` | Unit id (general rule 1). **Done** for these two rows by S13 A (2026-12-06): they hold the Team by id only | S10 #6384; S13 #6395 where it already touches that code |
 | `LeafCapacity.Team` | `Modules/Forecasting/Domain/LeafCapacity.cs:14`; `LighthouseAppContext.cs:343` | Unit id (general rule 1) | Epic #6455, which replaces Team and Portfolio (maintainer, 2026-12-10) |
-| `ForecastFingerprint.Portfolio` | `LighthouseAppContext.cs:352` | Unit id (general rule 1) | S10 #6384; S13 #6395 where it already touches that code |
+| `ForecastFingerprint.Portfolio` | Gone | Unit id (general rule 1). **Done**: it holds `PortfolioId` only | S10 #6384 |
 
 ### Flow metrics
 
@@ -217,8 +217,8 @@ No aggregate. The four snapshot tables (`BlockedCountSnapshot`, `PercentilesOver
 | Delivery | One Delivery: name, dates, selection (by hand or by rule set), source binding, forecast publishing | Today rich and tokened; holds the ids of its Features and of its Portfolio. Promises works its numbers out outside it (`DeliveryMetrics`), from Features and forecasts it asks Work Items and Forecasting for (#6785) |
 | DeliveryNote, DeliveryClosureRecord, DeliveryMetricSnapshot | Separate records keyed by `DeliveryId` | Today (FK-only, `LighthouseAppContext.cs:612-655`); the closure record and metric snapshot are value records under the guardrail |
 
-Rules already in the Delivery: refuses writes when archived (`Delivery.cs:522-528`) and when source-bound (`535-541`);
-`Archive` refuses twice (`454-470`); `ReplaceFeatures` keeps the token when nothing changed (`483-520`); name required.
+Rules already in the Delivery: refuses writes when archived and when source-bound; `Archive` refuses twice;
+`ReplaceFeatures` keeps the token when nothing changed; name required.
 
 | # | Rule | Today (file:line) | Home | Moved by |
 |---|---|---|---|---|
@@ -306,6 +306,9 @@ connection became an id with S10 #6384. Story #6379 closes with no code.
 
 Created under Epic 6511 on 2026-12-05. Each is behaviour-free (except #6781) and releasable alone. Listed in run order.
 
+**State on 2026-12-11:** all delivered, except #6783, which the maintainer removed. Open: rows 8 and 10, which no Story
+moves and which wait for the maintainer, and row 15, which waits for Epic 6349.
+
 | Order | Story | What it does | Depends on | Elevator pitch |
 |---|---|---|---|---|
 | 1 | #6781 | Creating a Team or Portfolio checks the same settings rules as editing it (behaviour change) | — | Before: API, CLI and MCP callers could create a Team or Portfolio with settings a later edit refuses. After: create refuses them too. This is the one user-visible behaviour change. |
@@ -319,9 +322,9 @@ Created under Epic 6511 on 2026-12-05. Each is behaviour-free (except #6781) and
 
 Owned elsewhere:
 
-- **S13 #6395**: the Forecast aggregate; `FeatureWork` holds the unit id; removing `Team.WorkItems` and
+- **S13 #6395** (done): the Forecast aggregate; `FeatureWork` holds the unit id; removing `Team.WorkItems` and
   `Portfolio.Features` where it touches loading.
-- **S10 #6384**: the unit's connection by id (done); removing `Team.WorkItems` and `Portfolio.Features` otherwise; the
+- **S10 #6384** (done): the unit's connection by id; removing `Team.WorkItems` and `Portfolio.Features` otherwise; the
   data-ownership table and rules.
 - **Epic 6349**: the `Connection` aggregate and the per-connection-and-level configuration.
 - **Epic 6455**: one unit root and one item model on a level.
@@ -356,6 +359,6 @@ Each follow-up's DESIGN checks that its mapping needs no schema change.
 - **Negative**: Team and Portfolio stay two roots with a shared base class until Epic 6455.
 - **Negative**: the connection keeps both concerns (how we connect, how a level is read and written) until Epic 6349.
 - **ARCHITECTURE.md §4**: N/A, no new context or context-map edge.
-- **Negative**: eight follow-ups and parts of S13 and S10 carry the work; until they run, rules stay where they are.
+- **Negative**: the work was spread over eight follow-ups and parts of S13 and S10, all finished by 2026-12-11.
 - **Negative**: the parent-sources check against the connection's fields (row 15) stays a policy across two
   aggregates until Epic 6349 moves it with the per-connection-and-level settings.

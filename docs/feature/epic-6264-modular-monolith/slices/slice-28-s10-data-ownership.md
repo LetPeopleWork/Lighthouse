@@ -28,11 +28,11 @@ S08's aggregates give an unambiguous owner for nearly every table, and ID-only r
 
 ## Acceptance criteria
 
-- [ ] Spike result recorded before any change.
-- [ ] Ownership documented for all `DbSet`s and derived from S08.
-- [ ] Given a non-owner context writes a table, when the architecture tests run, then they fail naming the writer.
-- [ ] Given code navigates into another context's entity, then a rule fails naming it.
-- [ ] Database FKs and cascades unchanged (a Report still goes when its owner goes). Single store, Standalone with zero external dependencies, backup/restore unchanged. Behaviour-free.
+- [x] Spike result recorded before any change.
+- [x] Ownership documented for all `DbSet`s and derived from S08.
+- [x] Given a non-owner context writes a table, when the architecture tests run, then they fail naming the writer.
+- [x] Given code navigates into another context's entity, then a rule fails naming it.
+- [x] Database FKs and cascades unchanged (a Report still goes when its owner goes). Single store, Standalone with zero external dependencies, backup/restore unchanged. Behaviour-free.
 
 ## Dependencies
 

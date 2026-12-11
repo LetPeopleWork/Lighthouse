@@ -49,3 +49,17 @@ context. Those references force a load across the border and hide who may change
 - A new entity cannot be added without an owner: the completeness test fails and names it.
 - The checks read the compiled code, so they see a call and not a raw SQL text. The rule says so in its summary.
 - Moving a table to another owner is an edit of one catalogue entry and one table row.
+
+## State when Epic 6511 ended (2026-12-11)
+
+| List of today's exceptions | When the rule came (2026-12-06) | 2026-12-11 |
+|---|---|---|
+| Navigations into another context's entity | 12 | **4** |
+| Writes into another context's table | 26 | **20** |
+| Platform writes by design | 6 | 6 |
+| Writers not yet in a module | 38 | 38 |
+
+- The four navigations (`WorkItem.Team`, `Feature.Portfolios`, `LeafCapacity.Team`, `DefaultSizeGuess.Portfolio`) go
+  with Epic 6455, which replaces Team and Portfolio.
+- Of the 20 writes, 14 are connectors and the parent selection filling items they hand to Work Items; a setter on such
+  an object counts as a write. Neither they nor the 38 writers outside a module have a Story yet.

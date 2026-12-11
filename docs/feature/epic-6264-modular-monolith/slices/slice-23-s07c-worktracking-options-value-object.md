@@ -21,8 +21,8 @@ A value object models "tracker options of an owner" better than inheritance. **D
 
 ## Acceptance criteria
 
-- [ ] A written decision with reasons.
-- [ ] If adopted: no schema change unless it is expand-only, behaviour-free, and tests and mutation score held.
+- [x] A written decision with reasons. No: ADR-291.
+- [x] If adopted: no schema change unless it is expand-only, behaviour-free, and tests and mutation score held. Not adopted.
 
 ## Dependencies
 

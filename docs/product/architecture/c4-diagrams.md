@@ -1352,6 +1352,10 @@ API container.
 
 ## C4 Level 3 — Component: the delivery forecast-rollup chain
 
+> **Since Story #6785 (2026-12-11):** this code lives in `Modules/Promises/Domain` (`DeliveryMetrics` does what
+> `Delivery.CalculateMetrics` did) and takes the forecasts from Forecasting. The places named below are those of the
+> Story that built it.
+
 Rows → bucket `min` → cross-bucket product → projection → DTO.
 
 ```mermaid

@@ -3417,6 +3417,10 @@ RCA and all nine decisions: `docs/analysis/ADO-5567-backend-utc-today-anchor.md`
 
 ## Application Architecture — delivery-joint-likelihood (ADO Story #5587, Epic #5459)
 
+> **Since Story #6785 (2026-12-11):** this code lives in `Modules/Promises/Domain` (`DeliveryMetrics` does what
+> `Delivery.CalculateMetrics` did) and takes the forecasts from Forecasting. The places named below are those of the
+> Story that built it.
+
 Feature: delivery-joint-likelihood · Wave: **DESIGN** (2026-07-29) · Architect: Morgan, interaction
 mode = **guide** (every decision maintainer-locked in session) · Scope: application/components.
 Paradigm unchanged (OOP C# backend, functional-leaning React frontend). Pattern unchanged

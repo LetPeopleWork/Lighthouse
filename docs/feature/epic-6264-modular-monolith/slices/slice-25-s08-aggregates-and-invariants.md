@@ -26,9 +26,9 @@ Most service-enforced invariants belong to one aggregate. **Disproved if** most 
 
 ## Acceptance criteria
 
-- [ ] Catalogue per context: roots, boundaries, invariants with proposed homes, and cross-aggregate object references.
-- [ ] Follow-up Stories listed, each with its own Elevator Pitch.
-- [ ] Any follow-up done within this Story is behaviour-free, entity-unit-tested, mutation score held.
+- [x] Catalogue per context: roots, boundaries, invariants with proposed homes, and cross-aggregate object references. ADR-291.
+- [x] Follow-up Stories listed, each with its own Elevator Pitch. #6781 to #6788.
+- [x] Any follow-up done within this Story is behaviour-free, entity-unit-tested, mutation score held. None within it; each follow-up records its own.
 
 ## Dependencies
 

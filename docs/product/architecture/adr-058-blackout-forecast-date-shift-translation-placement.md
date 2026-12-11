@@ -4,6 +4,8 @@
 
 Accepted — 2026-06-05 (DESIGN wave, feature `blackout-day-forecast-shift`, ADO Epic 4974). The pivotal DC-2 decision is confirmed by the user: **A1** (pass `IReadOnlyList<BlackoutPeriod>` as a method/ctor parameter). A2 (pre-bound delegate) rejected.
 
+Since Story #6785 (2026-12-11) a Delivery computes nothing itself: `DeliveryMetrics` in `Modules/Promises/Domain` does.
+
 ## Context
 
 Epic 4974's remaining gap (DISCUSS feature-delta, D1) is the **forward day↔date working-day translation**. The Monte Carlo still produces *days*; turning days into a calendar date — and a target date into a working-day count — is currently blackout-blind. Six call sites do raw calendar arithmetic:
