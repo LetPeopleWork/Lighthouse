@@ -1,18 +1,23 @@
 using System.Globalization;
-using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Models.WriteBack;
-
-namespace Lighthouse.Backend.API.Helpers
+namespace Lighthouse.Backend.Models.WriteBack
 {
-    public static class WriteBackMappingValidator
+    /// <summary>The write-back mappings a connection holds, and whether they are complete and unique.</summary>
+    public class WriteBackMappings
     {
+        private readonly IReadOnlyList<WriteBackMappingDefinition> mappings;
+
+        public WriteBackMappings(IReadOnlyList<WriteBackMappingDefinition> mappings)
+        {
+            this.mappings = mappings;
+        }
+
         // Every source that writes a date, at either end of a Feature. Both ends are here because the
         // rule below is about rendering a date as text, and that is the same problem whichever end the
         // date came from.
         private static readonly HashSet<WriteBackValueSource> DateWritingSources =
             [.. WriteBackValueSources.Completion, .. WriteBackValueSources.Start];
 
-        public static WriteBackMappingValidationResult Validate(List<WriteBackMappingDefinition> mappings)
+        public IReadOnlyList<string> Refusals()
         {
             var errors = new List<string>();
 
@@ -54,7 +59,7 @@ namespace Lighthouse.Backend.API.Helpers
                 errors.Add($"Duplicate additional field ({duplicate}) found for the same scope. Each mapping must target a unique field per scope.");
             }
 
-            return new WriteBackMappingValidationResult(errors);
+            return errors;
         }
 
         // A field saved in the same request has no id yet, so the field object itself identifies it.
@@ -94,18 +99,6 @@ namespace Lighthouse.Backend.API.Helpers
             {
                 return false;
             }
-        }
-    }
-
-    public class WriteBackMappingValidationResult
-    {
-        public bool IsValid => Errors.Count == 0;
-
-        public List<string> Errors { get; }
-
-        public WriteBackMappingValidationResult(List<string> errors)
-        {
-            Errors = errors;
         }
     }
 }

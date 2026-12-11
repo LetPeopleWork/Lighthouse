@@ -136,10 +136,10 @@ namespace Lighthouse.Backend.API
                 ApplyDefaults(save, defaults, newFields);
             }
 
-            var mappingValidation = WriteBackMappingValidator.Validate(existingConnection.WriteBackMappingDefinitions);
-            if (!mappingValidation.IsValid)
+            var mappingRefusals = existingConnection.WriteBackMappingRefusals();
+            if (mappingRefusals.Count > 0)
             {
-                return BadRequest(mappingValidation.Errors);
+                return BadRequest(mappingRefusals);
             }
 
             if (!HasLicenseFor(existingConnection))

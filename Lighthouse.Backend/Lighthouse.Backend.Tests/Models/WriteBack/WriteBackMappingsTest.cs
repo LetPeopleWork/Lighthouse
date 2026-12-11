@@ -1,19 +1,18 @@
-using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.WriteBack;
 
-namespace Lighthouse.Backend.Tests.API.Helpers
+namespace Lighthouse.Backend.Tests.Models.WriteBack
 {
-    public class WriteBackMappingValidatorTest
+    public class WriteBackMappingsTest
     {
         [Test]
         public void Validate_EmptyList_ReturnsValid()
         {
             var mappings = new List<WriteBackMappingDefinition>();
 
-            var result = WriteBackMappingValidator.Validate(mappings);
+            var result = new WriteBackMappings(mappings).Refusals();
 
-            Assert.That(result.IsValid, Is.True);
+            Assert.That(result, Is.Empty);
         }
 
         [Test]
@@ -31,9 +30,9 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 }
             };
 
-            var result = WriteBackMappingValidator.Validate(mappings);
+            var result = new WriteBackMappings(mappings).Refusals();
 
-            Assert.That(result.IsValid, Is.True);
+            Assert.That(result, Is.Empty);
         }
 
         [Test]
@@ -51,9 +50,9 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 }
             };
 
-            var result = WriteBackMappingValidator.Validate(mappings);
+            var result = new WriteBackMappings(mappings).Refusals();
 
-            Assert.That(result.IsValid, Is.True);
+            Assert.That(result, Is.Empty);
         }
 
         [Test]
@@ -71,13 +70,13 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 }
             };
 
-            var result = WriteBackMappingValidator.Validate(mappings);
+            var result = new WriteBackMappings(mappings).Refusals();
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(result.IsValid, Is.False);
-                Assert.That(result.Errors, Has.Count.EqualTo(1));
-                Assert.That(result.Errors[0], Does.Contain("DateFormat"));
+                Assert.That(result, Is.Not.Empty);
+                Assert.That(result, Has.Count.EqualTo(1));
+                Assert.That(result[0], Does.Contain("DateFormat"));
             }
         }
 
@@ -107,12 +106,12 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 }
             };
 
-            var result = WriteBackMappingValidator.Validate(mappings);
+            var result = new WriteBackMappings(mappings).Refusals();
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(result.IsValid, Is.False);
-                Assert.That(result.Errors[0], Does.Contain(dateFormat));
+                Assert.That(result, Is.Not.Empty);
+                Assert.That(result[0], Does.Contain(dateFormat));
             }
         }
 
@@ -140,9 +139,9 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 }
             };
 
-            var result = WriteBackMappingValidator.Validate(mappings);
+            var result = new WriteBackMappings(mappings).Refusals();
 
-            Assert.That(result.IsValid, Is.True);
+            Assert.That(result, Is.Empty);
         }
 
         [Test]
@@ -160,9 +159,9 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 }
             };
 
-            var result = WriteBackMappingValidator.Validate(mappings);
+            var result = new WriteBackMappings(mappings).Refusals();
 
-            Assert.That(result.IsValid, Is.False);
+            Assert.That(result, Is.Not.Empty);
         }
 
         [Test]
@@ -178,13 +177,13 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 }
             };
 
-            var result = WriteBackMappingValidator.Validate(mappings);
+            var result = new WriteBackMappings(mappings).Refusals();
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(result.IsValid, Is.False);
-                Assert.That(result.Errors, Has.Count.EqualTo(1));
-                Assert.That(result.Errors[0], Is.EqualTo("An additional field is required for every write-back mapping."));
+                Assert.That(result, Is.Not.Empty);
+                Assert.That(result, Has.Count.EqualTo(1));
+                Assert.That(result[0], Is.EqualTo("An additional field is required for every write-back mapping."));
             }
         }
 
@@ -201,13 +200,13 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 }
             };
 
-            var result = WriteBackMappingValidator.Validate(mappings);
+            var result = new WriteBackMappings(mappings).Refusals();
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(result.IsValid, Is.False);
-                Assert.That(result.Errors, Has.Count.EqualTo(1));
-                Assert.That(result.Errors[0], Is.EqualTo("An additional field is required for every write-back mapping."));
+                Assert.That(result, Is.Not.Empty);
+                Assert.That(result, Has.Count.EqualTo(1));
+                Assert.That(result[0], Is.EqualTo("An additional field is required for every write-back mapping."));
             }
         }
 
@@ -226,12 +225,12 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 }
             };
 
-            var result = WriteBackMappingValidator.Validate(mappings);
+            var result = new WriteBackMappings(mappings).Refusals();
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(result.IsValid, Is.False);
-                Assert.That(result.Errors, Has.Count.EqualTo(2));
+                Assert.That(result, Is.Not.Empty);
+                Assert.That(result, Has.Count.EqualTo(2));
             }
         }
 
@@ -254,13 +253,13 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 }
             };
 
-            var result = WriteBackMappingValidator.Validate(mappings);
+            var result = new WriteBackMappings(mappings).Refusals();
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(result.IsValid, Is.False);
-                Assert.That(result.Errors, Has.Count.EqualTo(1));
-                Assert.That(result.Errors[0], Does.StartWith("Duplicate additional field (id: 1) found for the same scope."));
+                Assert.That(result, Is.Not.Empty);
+                Assert.That(result, Has.Count.EqualTo(1));
+                Assert.That(result[0], Does.StartWith("Duplicate additional field (id: 1) found for the same scope."));
             }
         }
 
@@ -283,9 +282,9 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 }
             };
 
-            var result = WriteBackMappingValidator.Validate(mappings);
+            var result = new WriteBackMappings(mappings).Refusals();
 
-            Assert.That(result.IsValid, Is.True);
+            Assert.That(result, Is.Empty);
         }
 
         [Test]
@@ -301,9 +300,9 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 }
             };
 
-            var result = WriteBackMappingValidator.Validate(mappings);
+            var result = new WriteBackMappings(mappings).Refusals();
 
-            Assert.That(result.IsValid, Is.True);
+            Assert.That(result, Is.Empty);
         }
 
         [Test]
@@ -326,13 +325,13 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 }
             };
 
-            var result = WriteBackMappingValidator.Validate(mappings);
+            var result = new WriteBackMappings(mappings).Refusals();
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(result.IsValid, Is.False);
-                Assert.That(result.Errors, Has.Count.EqualTo(1));
-                Assert.That(result.Errors[0], Does.StartWith("Duplicate additional field (new field: 'customfield_1') found for the same scope."));
+                Assert.That(result, Is.Not.Empty);
+                Assert.That(result, Has.Count.EqualTo(1));
+                Assert.That(result[0], Does.StartWith("Duplicate additional field (new field: 'customfield_1') found for the same scope."));
             }
         }
 
@@ -355,9 +354,9 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 }
             };
 
-            var result = WriteBackMappingValidator.Validate(mappings);
+            var result = new WriteBackMappings(mappings).Refusals();
 
-            Assert.That(result.IsValid, Is.True);
+            Assert.That(result, Is.Empty);
         }
 
         [Test]
@@ -373,13 +372,13 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 }
             };
 
-            var result = WriteBackMappingValidator.Validate(mappings);
+            var result = new WriteBackMappings(mappings).Refusals();
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(result.IsValid, Is.False);
-                Assert.That(result.Errors, Has.Count.EqualTo(1));
-                Assert.That(result.Errors[0], Does.Contain("unknown additional field"));
+                Assert.That(result, Is.Not.Empty);
+                Assert.That(result, Has.Count.EqualTo(1));
+                Assert.That(result[0], Does.Contain("unknown additional field"));
             }
         }
 
@@ -398,9 +397,9 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 }
             };
 
-            var result = WriteBackMappingValidator.Validate(mappings);
+            var result = new WriteBackMappings(mappings).Refusals();
 
-            Assert.That(result.IsValid, Is.True);
+            Assert.That(result, Is.Empty);
         }
 
         [Test]
@@ -420,9 +419,9 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 }
             };
 
-            var result = WriteBackMappingValidator.Validate(mappings);
+            var result = new WriteBackMappings(mappings).Refusals();
 
-            Assert.That(result.IsValid, Is.True);
+            Assert.That(result, Is.Empty);
         }
 
         [Test]
@@ -446,12 +445,12 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 }
             };
 
-            var result = WriteBackMappingValidator.Validate(mappings);
+            var result = new WriteBackMappings(mappings).Refusals();
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(result.IsValid, Is.False);
-                Assert.That(result.Errors, Has.Count.EqualTo(1));
+                Assert.That(result, Is.Not.Empty);
+                Assert.That(result, Has.Count.EqualTo(1));
             }
         }
     }

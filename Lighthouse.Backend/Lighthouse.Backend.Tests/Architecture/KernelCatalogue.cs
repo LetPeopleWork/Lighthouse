@@ -429,11 +429,12 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Owned("WriteBack.WriteBackAppliesTo", "Forecasting", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy),
             CatalogueRow.Owned("WriteBack.WriteBackFieldUpdate", "Forecasting", Shared, KernelBlocker.HeldBy, KernelBlocker.Shared),
             CatalogueRow.Owned("WriteBack.WriteBackItemResult", "Forecasting", Shared, KernelBlocker.HeldBy, KernelBlocker.Shared),
+            CatalogueRow.Owned("WriteBack.WriteBackMappings", "TrackerIntegration", Held, KernelBlocker.HeldBy),
             CatalogueRow.Owned("WriteBack.WriteBackMappingDefinition", "Forecasting", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.InfraReached),
             CatalogueRow.Owned("WriteBack.WriteBackResult", "Forecasting", Shared, KernelBlocker.Shared),
             CatalogueRow.Owned("WriteBack.WriteBackTargetValueType", "Forecasting", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy),
             CatalogueRow.Owned("WriteBack.WriteBackValueSource", "Forecasting", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy),
-            CatalogueRow.Owned("WriteBack.WriteBackValueSources", "Forecasting", Reached, KernelBlocker.ReachedFromOutsideItsModule),
+            CatalogueRow.Owned("WriteBack.WriteBackValueSources", "Forecasting", Held, KernelBlocker.HeldBy),
         ];
 
         /// <summary>

@@ -40,7 +40,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             Kernel("NotificationSuppression", "read by the tracker connectors when they write"),
             new("Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IWriteBackTarget", "Tracker integration", "translating a write into a tracker's fields is the tracker connectors' job, not the round's"),
             new("Lighthouse.Backend.API.DTO.WriteBackMappingDefinitionDto", "connection settings", "the shape the API shows a mapping in; a driving adapter"),
-            new("Lighthouse.Backend.API.Helpers.WriteBackMappingValidator", "connection settings", "checks a mapping a user saves; a driving adapter"),
             new("Lighthouse.Backend.API.Helpers.WriteBackMappingsHelper", "connection settings", "maps saved mappings for the API; a driving adapter"),
             new("Lighthouse.Backend.Platform.UpdateQueue.UpdateQueueService", "the platform lane", "creates, hands over and flushes the round; it calls the round and is not part of it"),
             new("Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.TeamUpdater", "the update code", "stages its writes into the round; it calls the round and is not part of it"),

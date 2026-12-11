@@ -101,10 +101,10 @@ namespace Lighthouse.Backend.API
 
             var connection = CreateConnectionFromDto(newConnection);
 
-            var mappingValidation = WriteBackMappingValidator.Validate(connection.WriteBackMappingDefinitions);
-            if (!mappingValidation.IsValid)
+            var mappingRefusals = connection.WriteBackMappingRefusals();
+            if (mappingRefusals.Count > 0)
             {
-                return BadRequest(mappingValidation.Errors);
+                return BadRequest(mappingRefusals);
             }
             
             if (!connection.AdditionalFieldDefinitions.SupportsAdditionalFields(licenseService))

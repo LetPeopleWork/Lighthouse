@@ -22,6 +22,10 @@ namespace Lighthouse.Backend.Models
 
         public List<WriteBackMappingDefinition> WriteBackMappingDefinitions { get; } = [];
 
+        /// <summary>The reasons the mappings of this connection cannot be saved, in order; empty when they are complete and unique.</summary>
+        public IReadOnlyList<string> WriteBackMappingRefusals()
+            => new WriteBackMappings(WriteBackMappingDefinitions).Refusals();
+
         /// <summary>Writing work items is needed only once write-back is set up on this connection.</summary>
         public WorkItemRights NeededWorkItemRights
             => WriteBackMappingDefinitions.Count > 0 ? WorkItemRights.ReadAndWrite : WorkItemRights.Read;
