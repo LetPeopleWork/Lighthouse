@@ -1518,7 +1518,23 @@ None.
 
 ### Waivers
 
-None.
+#### E5
+
+```text
+host, under the maintainer's permission for observation gaps
+```
+
+```text
+2026-12-11T11:29:23Z
+```
+
+```text
+The probes show test names and pass counts only; no answer contradicts the row.
+```
+
+```text
+StalenessThresholdsRefusalTest pins that a stored threshold out of range is read and judged by; StateMappingsRefusalTest.ChartAStoredUnitByItsMappingsAndKeepThem_WhenTheyBreakTheRules and SaveTheEditAndKeepTheMappings_* pin charting and the forgiven save; CycleTimeDefinitionsRefusalTest.ListAStoredUnorderedDefinitionAsUsable_WhenTheTeamIsLoaded and SaveTheEditAndKeepTheDefinition_* pin listing and the forgiven save.
+```
 
 ## Charter
 
