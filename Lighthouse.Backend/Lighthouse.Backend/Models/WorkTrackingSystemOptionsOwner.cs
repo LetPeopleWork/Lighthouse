@@ -102,10 +102,6 @@ namespace Lighthouse.Backend.Models
             BlockedStalenessThresholdDays = thresholds.BlockedDays;
         }
 
-        /// <summary>The mappings as stored, whatever rules they break.</summary>
-        [NotMapped]
-        public StateMappings Mappings => Models.StateMappings.Stored(StateMappings);
-
         public void TakeStateMappings(StateMappings mappings) => StateMappings = [.. mappings.Items];
 
         public DateTime? ProcessBehaviourChartBaselineStartDate { get; set; }

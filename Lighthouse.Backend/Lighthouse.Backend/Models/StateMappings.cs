@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Models
             })]);
         }
 
-        public static StateMappings Stored(IReadOnlyList<StateMapping> stored) => new(stored);
+        public static StateMappings Stored(IReadOnlyList<StateMapping> stored) => new([.. stored]);
 
         private static List<string> OwnErrors(List<StateMapping> mappings)
         {
