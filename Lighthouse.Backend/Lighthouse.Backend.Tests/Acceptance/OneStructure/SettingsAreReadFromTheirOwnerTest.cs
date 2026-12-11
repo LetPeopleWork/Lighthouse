@@ -165,16 +165,29 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         }
 
         [Test]
+        public async Task A_Feature_without_children_is_sized_by_the_default_size_when_the_Portfolios_record_says_the_size_is_guessed_and_its_column_says_it_is_not()
+        {
+            await GivenAnUpgradedInstallationWhereTheDefaultSizeOfRoadmapDiffersFromItsColumns(WhatRoadmapGuessHolds);
+            await GivenTheRecordOfRoadmapSaysTheSizeIsGuessed();
+
+            var sized = await TheFeaturesOfRoadmapSizedByTheDefaultAfterARefresh();
+
+            using var scope = Assert.EnterMultipleScope();
+            Assert.That(sized, Is.Not.Empty,
+                "No Feature of Roadmap was sized by the default size, though the Portfolio's record says the size of a Feature is guessed. Whether the size is guessed is read from the Portfolio's default size, not from the column kept for the previous release.");
+            Assert.That(sized, Is.All.EqualTo(7),
+                $"Roadmap's Features without children are sized [{string.Join(", ", sized)}] Work Items, expected 7 each, the default size the record holds.");
+        }
+
+        [Test]
         public async Task The_Portfolio_settings_show_whether_the_Portfolio_guesses_the_size_of_a_Feature_as_its_default_size_holds_it()
         {
             await GivenAnUpgradedInstallationWhereTheDefaultSizeOfRoadmapDiffersFromItsColumns(WhatRoadmapGuessHolds);
-            var recorded = await GivenTheRecordOfRoadmapSaysTheSizeIsGuessed();
+            await GivenTheRecordOfRoadmapSaysTheSizeIsGuessed();
 
             var settings = await TheSettingsOfPortfolio(Roadmap);
 
             using var scope = Assert.EnterMultipleScope();
-            Assert.That(recorded, Is.EqualTo("recorded"),
-                $"Roadmap's default size could not be told that the size of a Feature is guessed: {recorded}. Whether a Portfolio guesses the size of a Feature is a setting of its default size, kept with the rest of it.");
             Assert.That(settings, Is.EqualTo("guessed True, 7 Work Items per Feature, percentile on at 60 over 50 days, real child count overridden in [In Progress]"),
                 $"The settings of Roadmap read {settings}. The settings screen and the clients read a Portfolio's default size, and whether it guesses the size of a Feature, from the Portfolio's default size in Work Items, not from the columns kept for the previous release.");
         }
@@ -265,6 +278,27 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             await fetching.ServiceProvider.GetRequiredService<ITeamDataService>().UpdateTeamData(team.OnItsConnection());
         }
 
+        private async Task<IReadOnlyList<int>> TheFeaturesOfRoadmapSizedByTheDefaultAfterARefresh()
+        {
+            using (var scope = harness.NewScope())
+            {
+                var team = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(Platform)!;
+                await scope.ServiceProvider.GetRequiredService<ITeamDataService>().UpdateTeamData(team.OnItsConnection());
+            }
+
+            using (var fetching = harness.NewScope())
+            {
+                var portfolios = fetching.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
+                await fetching.ServiceProvider.GetRequiredService<IWorkItemService>().UpdateFeaturesForPortfolio(portfolios.GetById(Roadmap)!.OnItsConnection());
+                await portfolios.Save();
+            }
+
+            using var reading = harness.NewScope();
+            return [.. reading.ServiceProvider.GetRequiredService<IFeatureRepository>().EveryFeatureOfPortfolio(Roadmap)
+                .Where(feature => feature.IsUsingDefaultFeatureSize)
+                .Select(feature => feature.FeatureWork.Sum(work => work.TotalWorkItems))];
+        }
+
         private static async Task<string> TheYardstickOfTeamPayments(ServicePortHarness installation)
         {
             using var scope = installation.NewScope();
@@ -284,30 +318,27 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         }
 
         /// <summary>The record of Roadmap is told the size of a Feature is guessed; the Portfolio's own column keeps saying it is not.</summary>
-        private async Task<string> GivenTheRecordOfRoadmapSaysTheSizeIsGuessed()
+        private async Task GivenTheRecordOfRoadmapSaysTheSizeIsGuessed()
         {
             using var scope = harness.NewScope();
-            return await Attempt(async () =>
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            if (context.Model.FindEntityType(typeof(DefaultSizeGuess))!.FindProperty("InfersDefaultFeatureSize") is null)
             {
-                var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                var portfolio = context.Portfolios.Single(candidate => candidate.Id == Roadmap);
-                portfolio.InfersDefaultFeatureSize = false;
-                var guess = await context.Set<DefaultSizeGuess>().SingleAsync(candidate => candidate.PortfolioId == Roadmap);
-                context.Entry(guess).Property("InfersDefaultFeatureSize").CurrentValue = true;
-                await context.SaveChangesAsync();
-                return "recorded";
-            });
+                Assert.Fail("The default size of a Portfolio cannot hold whether the size of a Feature is guessed. It is a setting of the default size and is kept with the rest of it, so the record must hold it for the Portfolio to read it from there.");
+            }
+
+            context.Portfolios.Single(candidate => candidate.Id == Roadmap).InfersDefaultFeatureSize = false;
+            var guess = await context.Set<DefaultSizeGuess>().SingleAsync(candidate => candidate.PortfolioId == Roadmap);
+            context.Entry(guess).Property("InfersDefaultFeatureSize").CurrentValue = true;
+            await context.SaveChangesAsync();
         }
 
         private async Task<string> WhenTheFirstFreeDemoScenarioIsLoaded()
         {
             using var scope = harness.NewScope();
-            return await Attempt(async () =>
-            {
-                var demo = scope.ServiceProvider.GetRequiredService<IDemoDataService>();
-                await demo.LoadScenarios(demo.GetAllScenarios().First(scenario => !scenario.IsPremium));
-                return "loaded";
-            });
+            var demo = scope.ServiceProvider.GetRequiredService<IDemoDataService>();
+            await demo.LoadScenarios(demo.GetAllScenarios().First(scenario => !scenario.IsPremium));
+            return "loaded";
         }
 
         // --- Reading ---
@@ -332,18 +363,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private static async Task<TeamShown> Shown(Func<Task<TeamDto>> read)
         {
-            try
-            {
                 var dto = await read();
                 return new TeamShown(
                     $"Feature WIP {dto.FeatureWip}, fixed dates {dto.UseFixedDatesForThroughput}, from {Day(dto.ThroughputStartDate)} to {Day(dto.ThroughputEndDate)}, filter {(dto.HasForecastFilter ? "on" : "off")}",
                     dto.HasThroughputBlackoutOverlap);
-            }
-            catch (Exception failure) when (failure is not AssertionException)
-            {
-                return new TeamShown($"failed with {failure.GetType().Name}: {failure.Message}", false);
-            }
-        }
+                    }
 
         private async Task<string> TheSettingsOfTeam(int team)
         {
@@ -453,17 +477,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private static string Day(DateTime? day) => day is { } value ? DateOnly.FromDateTime(value).ToString("yyyy-MM-dd") : "none";
 
-        private static async Task<string> Attempt(Func<Task<string>> step)
-        {
-            try
-            {
-                return await step();
-            }
-            catch (Exception failure) when (failure is not AssertionException)
-            {
-                return $"failed with {failure.GetType().Name}: {failure.Message}";
-            }
-        }
+        private static Task<string> Attempt(Func<Task<string>> step) => step();
 
         private static ServicePortHarness NewInstallation()
         {

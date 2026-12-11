@@ -1303,6 +1303,37 @@ A yardstick measured over the column's window
 ###### Obligations
 
 
+##### Covers
+
+P4
+
+```text
+A Portfolio's default size says the size of a Feature is guessed while its column says it is not; the Portfolio's Features are refreshed
+```
+
+```text
+Each Feature without children is sized by the default size the record holds
+```
+
+```text
+Features without Work Items yet are sized the way the Portfolio is set up to guess
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/SettingsAreReadFromTheirOwnerTest\.cs
+
+A\_Feature\_without\_children\_is\_sized\_by\_the\_default\_size\_when\_the\_Portfolios\_record\_says\_the\_size\_is\_guessed\_and\_its\_column\_says\_it\_is\_not
+
+```text
+Sizing that follows the column, so no Feature gets the default size
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

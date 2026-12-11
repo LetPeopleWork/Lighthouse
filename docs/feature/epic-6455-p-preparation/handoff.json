@@ -646,6 +646,23 @@
 "expected": "F491",
 "stimulus": "F490",
 "user_result": "F492"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F283"
+],
+"still_passes_if": "F497",
+"test": "A_Feature_without_children_is_sized_by_the_default_size_when_the_Portfolios_record_says_the_size_is_guessed_and_its_column_says_it_is_not",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/SettingsAreReadFromTheirOwnerTest.cs"
+},
+"expected": "F495",
+"stimulus": "F494",
+"user_result": "F496"
 }
 ]
 },
@@ -654,7 +671,7 @@
 "C": 1,
 "D": 3,
 "E": 7,
-"F": 493,
+"F": 497,
 "K": 3,
 "L": 8,
 "N": 3,
@@ -7335,6 +7352,10 @@
 "F491": "The yardstick is the cycle time over the 5 days the record holds",
 "F492": "The refinement yardstick follows the window the Team forecasts with",
 "F493": "A yardstick measured over the column's window",
+"F494": "A Portfolio's default size says the size of a Feature is guessed while its column says it is not; the Portfolio's Features are refreshed",
+"F495": "Each Feature without children is sized by the default size the record holds",
+"F496": "Features without Work Items yet are sized the way the Portfolio is set up to guess",
+"F497": "Sizing that follows the column, so no Feature gets the default size",
 "F5": "Forecasts, throughput charts, predictability and process behavior charts show the same numbers as before for the same data, and no forecast is computed again because of the upgrade",
 "F50": "Rows it writes carry no level number, or 0; settings it saves are taken over at the next start, as today",
 "F51": "A failed insert, or a setting lost after coming back",

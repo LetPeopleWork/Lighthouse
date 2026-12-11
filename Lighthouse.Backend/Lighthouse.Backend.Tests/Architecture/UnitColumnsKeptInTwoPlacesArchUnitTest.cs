@@ -39,13 +39,12 @@ namespace Lighthouse.Backend.Tests.Architecture
             nameof(Portfolio.OverrideRealChildCountStates), nameof(Portfolio.InfersDefaultFeatureSize),
         ];
 
-        /// <summary>The three stores with their fallback for a unit without a record, the records' copy methods, the three start-up copies and the table mapping, which names a column without reading an answer from it.</summary>
+        /// <summary>The three stores with their fallback for a unit without a record, the records' copy methods, and the three start-up copies. The table mapping in the database context names a column without reading an answer from it and is allowed by member.</summary>
         private static IEnumerable<Type> ThePlacesThatMayReadTheColumns =>
         [
             typeof(LeafCapacityStore), typeof(DefaultSizeGuessStore), typeof(ForecastInputFingerprintStore),
             typeof(LeafCapacity), typeof(DefaultSizeGuess), typeof(ForecastFingerprint),
             typeof(LeafCapacitySeeder), typeof(DefaultSizeGuessSeeder), typeof(ForecastFingerprintSeeder),
-            typeof(LighthouseAppContext),
         ];
 
         [Test]
@@ -60,7 +59,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             var readers = Architecture.Classes
                 .Where(candidate => !IsOneOf(candidate, TheUnitsThatHoldTheColumns.Select(unit => unit.FullName!)))
                 .Where(candidate => !IsOneOf(candidate, places))
-                .SelectMany(candidate => candidate.Members.SelectMany(member => member.GetMethodCallDependencies()
+                .SelectMany(candidate => candidate.Members.Where(member => !IsTheTableMapping(candidate, member)).SelectMany(member => member.GetMethodCallDependencies()
                     .Where(call => columnReads.Contains(call.TargetMember))
                     .Select(call => $"{candidate.FullName} reads {call.TargetMember.DeclaringType.Name}.{call.TargetMember.Name}")))
                 .Distinct()
@@ -91,6 +90,9 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static bool IsReadOfAColumn(MethodMember member, IEnumerable<string> columns)
             => columns.Any(column => member.Name.StartsWith($"get_{column}(", StringComparison.Ordinal) || member.Name.StartsWith($"{column}(", StringComparison.Ordinal));
+
+        private static bool IsTheTableMapping(Class candidate, IMember member)
+            => IsOneOf(candidate, [typeof(LighthouseAppContext).FullName!]) && member.Name.Contains("OnModelCreating", StringComparison.Ordinal);
 
         private static bool IsOneOf(Class candidate, IEnumerable<string> fullNames)
             => fullNames.Any(fullName => candidate.FullName == fullName || candidate.FullName.StartsWith(fullName + "+", StringComparison.Ordinal));
