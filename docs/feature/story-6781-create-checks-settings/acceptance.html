@@ -156,9 +156,407 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
-<p>None.</p>
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A new Team is created with otherwise valid settings and one spoiled setting: a forecast filter the rule service refuses, a blocked rule set it refuses, a stage rule it refuses, or a cycle time ending before it starts on a Premium license; the same settings are also saved on a stored Team
+</code></pre>
+
+<pre><code>Create answers 400 with exactly the text and shape the edit answers (the literal rule-set texts, or the end-state-after-start-state text) and the lifecycle never creates a Team
+</code></pre>
+
+<pre><code>The person creating a Team reads the same refusal they would read when editing it, and no Team appears
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs</p>
+
+<p>RefuseANewTeamInTheWordsOfTheEdit_WhenOneSettingIsOneTheEditRefuses</p>
+
+<pre><code>Create refuses with a differently worded or differently shaped message, or refuses but still stores the Team
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A new Team is created with a staleness threshold of -1 or 366 days, or a blocked staleness threshold of -1 or 366 days, everything else valid
+</code></pre>
+
+<pre><code>Create answers 400 with the edit&#x27;s text naming the field that is outside 0 to 365 days, and no Team is created
+</code></pre>
+
+<pre><code>The person sees which staleness field is out of range and no Team is created
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs</p>
+
+<p>RefuseANewTeamInTheWordsOfTheEdit_WhenAStalenessThresholdIsOutsideZeroTo365Days</p>
+
+<pre><code>Create refuses only one of the two staleness fields, shortens the range on one side only, or names the wrong field
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A new Team is created with two spoiled settings at once: both staleness fields, blocked staleness with a forecast filter, a blocked rule set with a forecast filter, or a cycle time with a blocked rule set
+</code></pre>
+
+<pre><code>Create answers the refusal the edit answers first for the same settings (staleness, blocked staleness, forecast filter, blocked rule set, cycle time, in that order) and no Team is created
+</code></pre>
+
+<pre><code>The person gets the same first message in create as in edit, so fixing problems in order works in both
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs</p>
+
+<p>AnswerTheFirstRefusalOfTheEditsOrder_WhenSeveralSettingsAreRefused</p>
+
+<pre><code>Create runs the same checks in another order and names a different first problem than the edit
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A new Team is created with a repeated state mapping name and an out-of-range staleness threshold
+</code></pre>
+
+<pre><code>Create answers the duplicate state mapping refusal, as the edit does, and no Team is created
+</code></pre>
+
+<pre><code>Earlier checks of the edit still come first in create
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs</p>
+
+<p>AnswerTheEarlierRefusalOfTheEdit_WhenStateMappingsAndStalenessAreBothRefused</p>
+
+<pre><code>The staleness check is placed before the state mapping check
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A new Team is created with staleness 0 and blocked staleness 365, or staleness 365 and blocked staleness 0
+</code></pre>
+
+<pre><code>The Team is created: 200 and the lifecycle creates it once
+</code></pre>
+
+<pre><code>A Team using the allowed ends of the range is created as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs</p>
+
+<p>CreateTheTeam_WhenAStalenessThresholdIsAtAnEndOfTheRange</p>
+
+<pre><code>The range is shortened by one day at either end for either field
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A new Team is created with a forecast filter rule set and a blocked rule set that the rule services accept
+</code></pre>
+
+<pre><code>The Team is created and the lifecycle creates it once
+</code></pre>
+
+<pre><code>A Team with valid rule sets is created as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs</p>
+
+<p>CreateTheTeam_WhenTheRuleSetsAreOnesTheRuleServicesAccept</p>
+
+<pre><code>Any non-empty rule set is refused
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A new Team is created on a free license with a cycle time ending before it starts
+</code></pre>
+
+<pre><code>The Team is created and the lifecycle creates it once
+</code></pre>
+
+<pre><code>A free-license create still skips the cycle time check as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs</p>
+
+<p>CreateTheTeam_WhenACycleTimeEndsBeforeItStartsWithoutAPremiumLicense</p>
+
+<pre><code>The cycle time check also runs without a Premium license
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A new Team is created for a connection id that is not stored, naming an additional field as its own parent source
+</code></pre>
+
+<pre><code>The Team is created without failing, as today
+</code></pre>
+
+<pre><code>Create for an unknown connection answers as it does today
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs</p>
+
+<p>CreateTheTeam_WhenItsConnectionIsNotStoredAndItOwnsAFieldNoStoredConnectionHolds</p>
+
+<pre><code>The new checks give the unknown connection a stand-in that lacks the field, so the owner-setting refusal now refuses
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A new Team is created for a connection id that is not stored, with a blocked rule set the service refuses
+</code></pre>
+
+<pre><code>Create answers 400 with the blocked rule set text, does not throw, and creates no Team
+</code></pre>
+
+<pre><code>A refused setting is shown even when the connection is unknown, instead of an error page
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs</p>
+
+<p>RefuseANewTeamWithoutFailing_WhenItsConnectionIsNotStoredAndItsBlockedRuleSetIsRefused</p>
+
+<pre><code>Create throws on the missing connection, or ignores the rule set when the connection is unknown
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
+
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Creating a Team with staleness outside 0 to 365 days is refused with the same status and same text that editing that Team gives for the same value, and no Team appears afterwards.
+</code></pre>
+
+<pre><code>Covers only the staleness setting; does not show the other refused settings, nor the exact status or text of the edit side beyond what one probe pair captures.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Creating a Team with an invalid forecast filter or an invalid blocked rule set is refused with the same status and same text as editing that Team, and no Team appears afterwards.
+</code></pre>
+
+<pre><code>Covers one invalid example per setting; does not show every invalid shape of the filter or rule set, nor the list view after refusal in a separate session.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>On a Premium license, creating a Team with an invalid cycle time is refused with the same status and same text as editing that Team, and no Team appears afterwards.
+</code></pre>
+
+<pre><code>Only the Premium licence is observed; a non-Premium licence, where the setting is not checked on edit either, is not shown to match.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Creating a Portfolio with staleness outside 0 to 365 days is refused with the same status and same text that editing that Portfolio gives for the same value, and no Portfolio appears afterwards.
+</code></pre>
+
+<pre><code>Covers only the staleness setting; does not show an invalid blocked rule set on Portfolio create in the same observation.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Creating a Portfolio with an invalid blocked rule set is refused with the same status and same text that editing that Portfolio gives, and no Portfolio appears afterwards.
+</code></pre>
+
+<pre><code>Covers one invalid rule set example; does not show every invalid shape of the blocked rule set or the Portfolio list after refusal.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>A refused Team or Portfolio create, in the create wizard or the create form including clone, shows the server&#x27;s own words in the error box that screen already has, keeps the user on that screen with the entered values, and clears the box when the user tries again.
+</code></pre>
+
+<pre><code>Observes the wizard and form paths only through the probes that exist; clone path, error clearing on retry and value retention are not all seen on each path.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>A Team or Portfolio create that leaves the settings out, or uses valid settings, succeeds as it does today.
+</code></pre>
+
+<pre><code>Shows success for a sample of valid and omitted-settings creates; does not show every valid combination of settings or the stored values read back.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>Editing a Team or Portfolio still refuses the same values, in the same order, with the same text as before this change.
+</code></pre>
+
+<pre><code>Compares only the edit messages captured in the named probes; the order of multiple simultaneous refusals is not observed.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
 
 <p>None.</p>
 
