@@ -316,12 +316,248 @@
 "stimulus": "F249",
 "user_result": "F251"
 }
+],
+"S4": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F256",
+"test": "ADeliveryHoldsTheIdsOfItsFeaturesAndCannotLoadTheFeaturesThemselves",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryStoresTheIdsOfItsFeaturesTest.cs"
+},
+"expected": "F254",
+"stimulus": "F253",
+"user_result": "F255"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3"
+],
+"still_passes_if": "F260",
+"test": "AnEditThatTakesOneFeatureOutAndPutsAnotherInStoresExactlyTheNewFeaturesAndBothReadsBringThem",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryStoresTheIdsOfItsFeaturesTest.cs"
+},
+"expected": "F258",
+"stimulus": "F257",
+"user_result": "F259"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F181",
+"test": "DeletingAFeatureTakesItOutOfEveryDeliveryAndLeavesTheDeliveriesAndTheirOtherFeatures",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryStoresTheIdsOfItsFeaturesTest.cs"
+},
+"expected": "F262",
+"stimulus": "F261",
+"user_result": "F263"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F267",
+"test": "DeletingADeliveryThatARefreshHasJustGivenNewFeaturesWorksAndLeavesTheFeaturesAndTheOtherDelivery",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryStoresTheIdsOfItsFeaturesTest.cs"
+},
+"expected": "F265",
+"stimulus": "F264",
+"user_result": "F266"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F271",
+"test": "EveryNavigationIntoAnotherContextsEntity_IsOnTheBaseline_AndEveryListedNavigationStillExists",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NoNavigationIntoAnotherContextsEntityArchUnitTest.cs"
+},
+"expected": "F269",
+"stimulus": "F268",
+"user_result": "F270"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F275",
+"test": "ADeliveryArchivedDuringARefreshThatTookOneFeatureOutAndPutOneInKeepsItsFeaturesAlsoAfterTheNextSaveAndTheOtherGetsItsNewOnes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryStoresTheIdsOfItsFeaturesTest.cs"
+},
+"expected": "F273",
+"stimulus": "F272",
+"user_result": "F274"
+},
+{
+"covers": [
+"P2",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F275",
+"test": "ADeliveryDeletedDuringARefreshStaysDeletedWithoutFeaturesAndTheOtherGetsItsNewOnesWithTheNextSave",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryStoresTheIdsOfItsFeaturesTest.cs"
+},
+"expected": "F277",
+"stimulus": "F276",
+"user_result": "F278"
+},
+{
+"covers": [
+"P2",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F282",
+"test": "AFeatureDeletedDuringARefreshThatTakesItOutOfADeliveryDoesNotStopTheRefreshFromStoringTheNewFeatures",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryStoresTheIdsOfItsFeaturesTest.cs"
+},
+"expected": "F280",
+"stimulus": "F279",
+"user_result": "F281"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L3/F147"
+],
+"still_passes_if": "F260",
+"test": "ARefreshThatTakesOneFeatureOutAndPutsAnotherInStoresExactlyTheNewFeaturesAndBothReadsBringThem",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryStoresTheIdsOfItsFeaturesTest.cs"
+},
+"expected": "F284",
+"stimulus": "F283",
+"user_result": "F285"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L3/F148"
+],
+"still_passes_if": "F289",
+"test": "ARefreshThatFindsTheSameFeaturesInAnotherOrderWritesNothingAndKeepsTheVersion",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryStoresTheIdsOfItsFeaturesTest.cs"
+},
+"expected": "F287",
+"stimulus": "F286",
+"user_result": "F288"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F150"
+],
+"still_passes_if": "F293",
+"test": "A_change_asked_of_an_archived_Delivery_is_refused_and_leaves_it_as_it_closed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryArchivedInvariantTest.cs"
+},
+"expected": "F291",
+"stimulus": "F290",
+"user_result": "F292"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F150"
+],
+"still_passes_if": "F293",
+"test": "A_retired_Delivery_is_never_written_to_by_the_Release_it_used_to_follow",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceSyncInvariantTest.cs"
+},
+"expected": "F295",
+"stimulus": "F294",
+"user_result": "F296"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F151"
+],
+"still_passes_if": "F293",
+"test": "A_source_bound_Delivery_refuses_every_hand_write_to_the_fields_the_Release_owns",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingInvariantTest.cs"
+},
+"expected": "F298",
+"stimulus": "F297",
+"user_result": "F299"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F151"
+],
+"still_passes_if": "F293",
+"test": "A_Delivery_following_a_Release_takes_the_name_date_and_Features_the_Release_now_has",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceSyncInvariantTest.cs"
+},
+"expected": "F301",
+"stimulus": "F300",
+"user_result": "F302"
+}
 ]
 },
 "counters": {
 "D": 5,
 "E": 5,
-"F": 252,
+"F": 302,
 "K": 5,
 "L": 4,
 "P": 5,
@@ -3939,12 +4175,62 @@
 "F250": "Features are reached through a contract of Work Items, with no new tolerated edge",
 "F251": "Nothing a user sees changes",
 "F252": "Promises calls a Work Items contract that is not the new one",
+"F253": "Follow every way the database model gives from a Delivery to other stored things",
+"F254": "None of them leads to a Feature; today the Features of a Delivery do",
+"F255": "Nothing changes on screen; a Delivery holds only the ids of its Features",
+"F256": "A Delivery returned Features through a member the database model does not know; the rule on navigations between contexts catches that",
+"F257": "Somebody edits a Delivery that holds Checkout and Refunds and picks Reporting and Checkout by hand",
+"F258": "The edit is accepted; the Delivery holds exactly Checkout and Reporting by both reads; the other Delivery is unchanged",
+"F259": "A Delivery holds exactly the Features somebody picked",
 "F26": "Producers and consumers ship in one deployable and one commit. The stored tables and the wire bodies do not change and are held by NoPendingModelChangesTest, JoinTablesArePinnedTest and the DTO tests.",
+"F260": "The link that stays were deleted and written again",
+"F261": "Delete a Feature that two Deliveries hold",
+"F262": "Both Deliveries stay and hold only their other Feature",
+"F263": "Deleting a Feature takes it out of its Deliveries and deletes none",
+"F264": "Delete a Delivery that another session, still open, has just given new Features",
+"F265": "The delete is accepted; the Delivery and its links are gone; every Feature and the other Delivery stay",
+"F266": "Deleting a Delivery works right after a refresh and deletes no Feature",
+"F267": "A delete that read the Delivery before the refresh saved it were refused, as it is today",
+"F268": "Compare every navigation between entities of two contexts with the list of those tolerated",
+"F269": "No entity of Promises leads into Work Items, and the list no longer names the Features of a Delivery",
 "F27": "No shared contract changes: routes, DTOs, tables, columns and events stay; only in-process members change, with every caller in the same slice.",
+"F270": "Nothing changes on screen; the contexts stay apart",
+"F271": "The navigation of today stayed and stayed on the list; the first row of this slice catches that",
+"F272": "Two Deliveries hold Checkout and Refunds. While a refresh runs, one is archived elsewhere. The refresh then takes Refunds out of both, puts Reporting in, saves, and later saves something else",
+"F273": "The refresh answers that it let go; the archived Delivery still holds Checkout and Refunds and keeps its archive date; the other holds Checkout and Reporting. Today the archived one loses Refunds",
+"F274": "An archived Delivery keeps its Features even when a refresh was running; the other Delivery is up to date",
+"F275": "The other Delivery were stored at once instead of with the next save",
+"F276": "While a refresh runs, one of two Deliveries is deleted elsewhere; the refresh picks the Features of both again, saves, and later saves something else",
+"F277": "The refresh answers that it let go and its later save works; the deleted Delivery and its links stay gone; the other holds Checkout and Reporting",
+"F278": "A deleted Delivery stays deleted and a refresh goes on",
+"F279": "A refresh takes Refunds out of a Delivery, and Refunds is deleted elsewhere before the refresh saves",
 "F28": "DeliveriesController actions, the snapshot and publishing handlers, and IDeliveryRuleService, all without a web host",
+"F280": "The refresh saves and the Delivery holds Checkout and Reporting",
+"F281": "Deleting a Feature while a refresh runs does not break the refresh",
+"F282": "A Feature the refresh puts in, deleted at that moment, made the refresh fail, as it does today",
+"F283": "A Delivery holds Checkout and Refunds; a refresh finds that its rule picks Reporting and Checkout",
+"F284": "It holds exactly Checkout and Reporting, read back in a new session by the read that shows it and the read that edits it; its version moved",
+"F285": "After a refresh a Delivery holds what its rule picks",
+"F286": "A refresh runs again and finds the same Features, in another order than they are stored",
+"F287": "Nothing is written and the version of the Delivery stays",
+"F288": "Somebody who has the Delivery open can still save it after a refresh that changed nothing",
+"F289": "An edit by hand that picks the same Features moved the version, as it does today",
 "F29": "IDeliveryRepository",
+"F290": "Give an archived Delivery other Features, and change it in every other way",
+"F291": "Each change is refused and the Delivery stays as it closed",
+"F292": "An archived Delivery never changes",
+"F293": "The Features were lost between the model and the database; the rows on stored Features catch that",
+"F294": "The Release an archived Delivery followed hands over a new name, date and Features",
+"F295": "It is refused and the Delivery keeps what it had",
+"F296": "An archived Delivery never changes, whatever its source says",
+"F297": "Pick the Features of a Delivery that follows a Release by hand, or change what else the Release owns",
+"F298": "Each is refused and the Delivery stays as it was",
+"F299": "A Delivery that follows a Release is changed by that Release only",
 "F3": "Every number of a Delivery is the same as before: likelihood, dates, sizes, work left, the order of its Features, and which Teams lack a forecast, on the Deliveries screen, in its metrics history, and published to its source.",
 "F30": "IFeatureWorkReader (Work Items, new)",
+"F300": "The Release a Delivery follows hands over a new name, date and Features",
+"F301": "The Delivery takes all three",
+"F302": "A Delivery that follows a Release shows what the Release now has",
 "F31": "IItemForecastReader (Forecasting, unchanged)",
 "F32": "API and handlers -> Promises Application -> Promises Domain -> Models; Promises Application -> contracts of Work Items and Forecasting. Models sees no module and no DTO.",
 "F33": "The numbers, Feature ids and refusals a Delivery shows, the rows stored for it, and the SQL statements of a read",

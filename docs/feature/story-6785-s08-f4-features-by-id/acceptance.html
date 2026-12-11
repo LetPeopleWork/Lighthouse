@@ -719,6 +719,407 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Follow every way the database model gives from a Delivery to other stored things
+</code></pre>
+
+<pre><code>None of them leads to a Feature; today the Features of a Delivery do
+</code></pre>
+
+<pre><code>Nothing changes on screen; a Delivery holds only the ids of its Features
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryStoresTheIdsOfItsFeaturesTest.cs</p>
+
+<p>ADeliveryHoldsTheIdsOfItsFeaturesAndCannotLoadTheFeaturesThemselves</p>
+
+<pre><code>A Delivery returned Features through a member the database model does not know; the rule on navigations between contexts catches that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Somebody edits a Delivery that holds Checkout and Refunds and picks Reporting and Checkout by hand
+</code></pre>
+
+<pre><code>The edit is accepted; the Delivery holds exactly Checkout and Reporting by both reads; the other Delivery is unchanged
+</code></pre>
+
+<pre><code>A Delivery holds exactly the Features somebody picked
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryStoresTheIdsOfItsFeaturesTest.cs</p>
+
+<p>AnEditThatTakesOneFeatureOutAndPutsAnotherInStoresExactlyTheNewFeaturesAndBothReadsBringThem</p>
+
+<pre><code>The link that stays were deleted and written again
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Delete a Feature that two Deliveries hold
+</code></pre>
+
+<pre><code>Both Deliveries stay and hold only their other Feature
+</code></pre>
+
+<pre><code>Deleting a Feature takes it out of its Deliveries and deletes none
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryStoresTheIdsOfItsFeaturesTest.cs</p>
+
+<p>DeletingAFeatureTakesItOutOfEveryDeliveryAndLeavesTheDeliveriesAndTheirOtherFeatures</p>
+
+<pre><code>The cascade were lost on PostgreSQL only; the check that the model needs no migration covers both databases
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Delete a Delivery that another session, still open, has just given new Features
+</code></pre>
+
+<pre><code>The delete is accepted; the Delivery and its links are gone; every Feature and the other Delivery stay
+</code></pre>
+
+<pre><code>Deleting a Delivery works right after a refresh and deletes no Feature
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryStoresTheIdsOfItsFeaturesTest.cs</p>
+
+<p>DeletingADeliveryThatARefreshHasJustGivenNewFeaturesWorksAndLeavesTheFeaturesAndTheOtherDelivery</p>
+
+<pre><code>A delete that read the Delivery before the refresh saved it were refused, as it is today
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Compare every navigation between entities of two contexts with the list of those tolerated
+</code></pre>
+
+<pre><code>No entity of Promises leads into Work Items, and the list no longer names the Features of a Delivery
+</code></pre>
+
+<pre><code>Nothing changes on screen; the contexts stay apart
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NoNavigationIntoAnotherContextsEntityArchUnitTest.cs</p>
+
+<p>EveryNavigationIntoAnotherContextsEntity_IsOnTheBaseline_AndEveryListedNavigationStillExists</p>
+
+<pre><code>The navigation of today stayed and stayed on the list; the first row of this slice catches that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<pre><code>Two Deliveries hold Checkout and Refunds. While a refresh runs, one is archived elsewhere. The refresh then takes Refunds out of both, puts Reporting in, saves, and later saves something else
+</code></pre>
+
+<pre><code>The refresh answers that it let go; the archived Delivery still holds Checkout and Refunds and keeps its archive date; the other holds Checkout and Reporting. Today the archived one loses Refunds
+</code></pre>
+
+<pre><code>An archived Delivery keeps its Features even when a refresh was running; the other Delivery is up to date
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryStoresTheIdsOfItsFeaturesTest.cs</p>
+
+<p>ADeliveryArchivedDuringARefreshThatTookOneFeatureOutAndPutOneInKeepsItsFeaturesAlsoAfterTheNextSaveAndTheOtherGetsItsNewOnes</p>
+
+<pre><code>The other Delivery were stored at once instead of with the next save
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P4</p>
+
+<pre><code>While a refresh runs, one of two Deliveries is deleted elsewhere; the refresh picks the Features of both again, saves, and later saves something else
+</code></pre>
+
+<pre><code>The refresh answers that it let go and its later save works; the deleted Delivery and its links stay gone; the other holds Checkout and Reporting
+</code></pre>
+
+<pre><code>A deleted Delivery stays deleted and a refresh goes on
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryStoresTheIdsOfItsFeaturesTest.cs</p>
+
+<p>ADeliveryDeletedDuringARefreshStaysDeletedWithoutFeaturesAndTheOtherGetsItsNewOnesWithTheNextSave</p>
+
+<pre><code>The other Delivery were stored at once instead of with the next save
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P4</p>
+
+<pre><code>A refresh takes Refunds out of a Delivery, and Refunds is deleted elsewhere before the refresh saves
+</code></pre>
+
+<pre><code>The refresh saves and the Delivery holds Checkout and Reporting
+</code></pre>
+
+<pre><code>Deleting a Feature while a refresh runs does not break the refresh
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryStoresTheIdsOfItsFeaturesTest.cs</p>
+
+<p>AFeatureDeletedDuringARefreshThatTakesItOutOfADeliveryDoesNotStopTheRefreshFromStoringTheNewFeatures</p>
+
+<pre><code>A Feature the refresh puts in, deleted at that moment, made the refresh fail, as it does today
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A Delivery holds Checkout and Refunds; a refresh finds that its rule picks Reporting and Checkout
+</code></pre>
+
+<pre><code>It holds exactly Checkout and Reporting, read back in a new session by the read that shows it and the read that edits it; its version moved
+</code></pre>
+
+<pre><code>After a refresh a Delivery holds what its rule picks
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryStoresTheIdsOfItsFeaturesTest.cs</p>
+
+<p>ARefreshThatTakesOneFeatureOutAndPutsAnotherInStoresExactlyTheNewFeaturesAndBothReadsBringThem</p>
+
+<pre><code>The link that stays were deleted and written again
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A refresh runs again and finds the same Features, in another order than they are stored
+</code></pre>
+
+<pre><code>Nothing is written and the version of the Delivery stays
+</code></pre>
+
+<pre><code>Somebody who has the Delivery open can still save it after a refresh that changed nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DeliveryStoresTheIdsOfItsFeaturesTest.cs</p>
+
+<p>ARefreshThatFindsTheSameFeaturesInAnotherOrderWritesNothingAndKeepsTheVersion</p>
+
+<pre><code>An edit by hand that picks the same Features moved the version, as it does today
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<pre><code>Give an archived Delivery other Features, and change it in every other way
+</code></pre>
+
+<pre><code>Each change is refused and the Delivery stays as it closed
+</code></pre>
+
+<pre><code>An archived Delivery never changes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryArchivedInvariantTest.cs</p>
+
+<p>A_change_asked_of_an_archived_Delivery_is_refused_and_leaves_it_as_it_closed</p>
+
+<pre><code>The Features were lost between the model and the database; the rows on stored Features catch that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<pre><code>The Release an archived Delivery followed hands over a new name, date and Features
+</code></pre>
+
+<pre><code>It is refused and the Delivery keeps what it had
+</code></pre>
+
+<pre><code>An archived Delivery never changes, whatever its source says
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceSyncInvariantTest.cs</p>
+
+<p>A_retired_Delivery_is_never_written_to_by_the_Release_it_used_to_follow</p>
+
+<pre><code>The Features were lost between the model and the database; the rows on stored Features catch that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Pick the Features of a Delivery that follows a Release by hand, or change what else the Release owns
+</code></pre>
+
+<pre><code>Each is refused and the Delivery stays as it was
+</code></pre>
+
+<pre><code>A Delivery that follows a Release is changed by that Release only
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceBindingInvariantTest.cs</p>
+
+<p>A_source_bound_Delivery_refuses_every_hand_write_to_the_fields_the_Release_owns</p>
+
+<pre><code>The Features were lost between the model and the database; the rows on stored Features catch that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The Release a Delivery follows hands over a new name, date and Features
+</code></pre>
+
+<pre><code>The Delivery takes all three
+</code></pre>
+
+<pre><code>A Delivery that follows a Release shows what the Release now has
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliverySourceSyncInvariantTest.cs</p>
+
+<p>A_Delivery_following_a_Release_takes_the_name_date_and_Features_the_Release_now_has</p>
+
+<pre><code>The Features were lost between the model and the database; the rows on stored Features catch that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
