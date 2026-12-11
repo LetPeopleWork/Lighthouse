@@ -801,22 +801,22 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>The private TeamController.RefusalOf moves into TeamSettingsChecks unchanged in order and text; UpdateTeam calls it. ValidateStalenessThresholds and ValidateTeamRuleSets go with it
 </code></pre>
 
-<p>ValidateStageRulesForNewTeam</p>
+<p>CreateTeam</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:187</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:104</p>
 
 <p>Replace</p>
 
-<pre><code>A second rule-set check for new Teams; the shared sequence checks stage rules through the unit on its connection
+<pre><code>The create action drops its second rule-set check for new Teams and calls the shared sequence
 </code></pre>
 
-<p>TeamController</p>
+<p>PortfolioController</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:123</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:34</p>
 
 <p>Extend</p>
 
-<pre><code>Reads the range from TeamController today (TeamController.IsStalenessThresholdInRange); switched to StalenessThresholdValidator so the constants can leave TeamController
+<pre><code>Stops reading the staleness range from TeamController and uses StalenessThresholdValidator, so the constants can leave TeamController
 </code></pre>
 
 <p>TeamsController</p>
@@ -1586,7 +1586,7 @@ pnpm --dir Lighthouse.Frontend test src/components/Common/CreateWizards src/hook
 <pre><code>In the create wizard (CreateTeamWizard) press Create on Name and Create while teamService.createTeam is refused with a plain string, a list of strings and a ProblemDetails 400; in the create form (new unit and clone) have the autosave of a new unit refused; TeamService.createTeam over mocked axios with a list-of-strings body; then try again; and an EDIT of an existing Team whose update is refused with a 400
 </code></pre>
 
-<pre><code>The existing error box shows the server own words (string; list entries on separate lines; detail), the person stays with name and settings kept, and the box is empty once the next try starts or an input changes; the refused edit save shows no new text
+<pre><code>The existing error box shows the server own words (string; list entries on separate lines; detail), the person stays with name and settings kept, and the box is empty once the next try starts (in the wizard also on Back or Next, in the form also on an input change, as that box already did); the refused edit save shows no new text
 </code></pre>
 
 <pre><code>Today the wizard create is an unhandled rejection with no text, the form shows no text and a list body reads Request failed with status code 400 (RED). A box that is not cleared fails the retry row; reset input fails the kept-input row; a rewritten message fails the exact-text rows; text shown on the refused edit fails the edit row
@@ -1915,7 +1915,7 @@ pnpm --dir Lighthouse.Frontend test src/components/Common/CreateWizards src/hook
 
 <h6>L5</h6>
 
-<pre><code>A refused create leaves the input and the step unchanged, shows its text, and the text clears on the next try or input change
+<pre><code>A refused create leaves the input and the step unchanged, shows its text, and the text clears on the next try; in the wizard also on Back or Next, in the form also on an input change (that box already did)
 </code></pre>
 
 <p>Invariant</p>

@@ -482,7 +482,7 @@
 "C": 3,
 "D": 12,
 "E": 8,
-"F": 349,
+"F": 353,
 "K": 5,
 "L": 7,
 "P": 4,
@@ -968,15 +968,15 @@
 },
 {
 "decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:187",
-"reason": "F102",
-"symbol": "ValidateStageRulesForNewTeam"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:104",
+"reason": "F352",
+"symbol": "CreateTeam"
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:123",
-"reason": "F103",
-"symbol": "TeamController"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:34",
+"reason": "F353",
+"symbol": "PortfolioController"
 },
 {
 "decision": "Extend",
@@ -1261,7 +1261,7 @@
 "S3": {
 "oracle": "Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx",
 "public_oracle": {
-"expected": "F218",
+"expected": "F350",
 "falsifier": "F219",
 "promises": [
 "P3"
@@ -1391,7 +1391,7 @@
 "kind": "Invariant",
 "layer": "Application",
 "owner": "useCreateWizard.handleCreate",
-"statement": "F201",
+"statement": "F351",
 "treatment": {
 "cases": [
 "F202",
@@ -1610,8 +1610,6 @@
 "F10": "Creating a Team with a setting an edit refuses answers 400 with the edit's text",
 "F100": "The range and texts live in TeamController (56-62, 293-306) and as an inline copy in PortfolioController (123-131); one owner replaces both",
 "F101": "The private TeamController.RefusalOf moves into TeamSettingsChecks unchanged in order and text; UpdateTeam calls it. ValidateStalenessThresholds and ValidateTeamRuleSets go with it",
-"F102": "A second rule-set check for new Teams; the shared sequence checks stage rules through the unit on its connection",
-"F103": "Reads the range from TeamController today (TeamController.IsStalenessThresholdInRange); switched to StalenessThresholdValidator so the constants can leave TeamController",
 "F104": "The only test construction of TeamsController; gains the IBlockedItemService argument",
 "F105": "Forecast filter, blocked and stage rule checks, texts unchanged",
 "F106": "Already shared by update and create; its RefusalOf is called inside the sequence at the update position",
@@ -1710,7 +1708,6 @@
 "F199": "object with message",
 "F2": "A setting an edit would refuse is refused at create too, and the person sees why",
 "F200": "empty list falls back to the axios text",
-"F201": "A refused create leaves the input and the step unchanged, shows its text, and the text clears on the next try or input change",
 "F202": "wizard: refused, text shown, step Name and Create, name kept",
 "F203": "wizard: second Create clears the text first",
 "F204": "form new unit: refused, text shown, fields kept",
@@ -1728,7 +1725,6 @@
 "F215": "Passes isNew={isNewTeam} (true for a clone too)",
 "F216": "Passes isNew={isNewPortfolio} (true for a clone too)",
 "F217": "In the create wizard (CreateTeamWizard) press Create on Name and Create while teamService.createTeam is refused with a plain string, a list of strings and a ProblemDetails 400; in the create form (new unit and clone) have the autosave of a new unit refused; TeamService.createTeam over mocked axios with a list-of-strings body; then try again; and an EDIT of an existing Team whose update is refused with a 400",
-"F218": "The existing error box shows the server own words (string; list entries on separate lines; detail), the person stays with name and settings kept, and the box is empty once the next try starts or an input changes; the refused edit save shows no new text",
 "F219": "Today the wizard create is an unhandled rejection with no text, the form shows no text and a list body reads Request failed with status code 400 (RED). A box that is not cleared fails the retry row; reset input fails the kept-input row; a rewritten message fails the exact-text rows; text shown on the refused edit fails the edit row",
 "F220": "Gains the optional isNew prop beside disableSave",
 "F221": "The page already knows create versus edit; it hands it down",
@@ -1869,6 +1865,10 @@
 "F348": "Editing a Portfolio behaves as it did before",
 "F349": "Refusal text shown on every refused Portfolio save, edits included",
 "F35": "Controllers (driving adapters) depend on API/Helpers static checks; the checks depend on existing validators, Models and the two rule services; nothing in Models or a module depends on API/Helpers. Frontend: screens depend on hooks, hooks on services, services on ApiError.",
+"F350": "The existing error box shows the server own words (string; list entries on separate lines; detail), the person stays with name and settings kept, and the box is empty once the next try starts (in the wizard also on Back or Next, in the form also on an input change, as that box already did); the refused edit save shows no new text",
+"F351": "A refused create leaves the input and the step unchanged, shows its text, and the text clears on the next try; in the wizard also on Back or Next, in the form also on an input change (that box already did)",
+"F352": "The create action drops its second rule-set check for new Teams and calls the shared sequence",
+"F353": "Stops reading the staleness range from TeamController and uses StalenessThresholdValidator, so the constants can leave TeamController",
 "F36": "Outcome of a create: HTTP status plus body text (string, list of strings or ProblemDetails) and whether the unit store was called",
 "F37": "Which check refused when two texts are equal; the order of checks when a request has one defect only",
 "F38": "Text a person reads in the error box after a refused create, and whether the screen, the input and the saved state are kept",

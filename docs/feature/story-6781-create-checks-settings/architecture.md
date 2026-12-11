@@ -745,24 +745,24 @@ Replace
 The private TeamController.RefusalOf moves into TeamSettingsChecks unchanged in order and text; UpdateTeam calls it. ValidateStalenessThresholds and ValidateTeamRuleSets go with it
 ```
 
-ValidateStageRulesForNewTeam
+CreateTeam
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamsController\.cs\:187
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamsController\.cs\:104
 
 Replace
 
 ```text
-A second rule-set check for new Teams; the shared sequence checks stage rules through the unit on its connection
+The create action drops its second rule-set check for new Teams and calls the shared sequence
 ```
 
-TeamController
+PortfolioController
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioController\.cs\:123
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioController\.cs\:34
 
 Extend
 
 ```text
-Reads the range from TeamController today (TeamController.IsStalenessThresholdInRange); switched to StalenessThresholdValidator so the constants can leave TeamController
+Stops reading the staleness range from TeamController and uses StalenessThresholdValidator, so the constants can leave TeamController
 ```
 
 TeamsController
@@ -1616,7 +1616,7 @@ In the create wizard (CreateTeamWizard) press Create on Name and Create while te
 ```
 
 ```text
-The existing error box shows the server own words (string; list entries on separate lines; detail), the person stays with name and settings kept, and the box is empty once the next try starts or an input changes; the refused edit save shows no new text
+The existing error box shows the server own words (string; list entries on separate lines; detail), the person stays with name and settings kept, and the box is empty once the next try starts (in the wizard also on Back or Next, in the form also on an input change, as that box already did); the refused edit save shows no new text
 ```
 
 ```text
@@ -1980,7 +1980,7 @@ None.
 ###### L5
 
 ```text
-A refused create leaves the input and the step unchanged, shows its text, and the text clears on the next try or input change
+A refused create leaves the input and the step unchanged, shows its text, and the text clears on the next try; in the wizard also on Back or Next, in the form also on an input change (that box already did)
 ```
 
 Invariant
