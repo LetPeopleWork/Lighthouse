@@ -53,6 +53,7 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
         private Mock<IRbacAdministrationService> rbacAdministrationServiceMock;
         private Mock<IForecastFilterRuleService> forecastFilterRuleServiceMock;
+        private Mock<IBlockedItemService> blockedItemServiceMock;
         private Mock<IUnitLifecycle> unitLifecycleMock;
 
         [SetUp]
@@ -76,6 +77,10 @@ namespace Lighthouse.Backend.Tests.API
                 .Setup(x => x.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => ids.Distinct().ToArray());
             forecastFilterRuleServiceMock = new Mock<IForecastFilterRuleService>();
+            blockedItemServiceMock = new Mock<IBlockedItemService>();
+            blockedItemServiceMock
+                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<WorkTrackingSystemOptionsOwner>(), It.IsAny<WorkTrackingSystemConnection>()))
+                .Returns(true);
             unitLifecycleMock = new Mock<IUnitLifecycle>();
             unitLifecycleMock
                 .Setup(x => x.CreateTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>()))
@@ -780,6 +785,7 @@ namespace Lighthouse.Backend.Tests.API
                 blackoutPeriodServiceMock.Object,
                 rbacAdministrationServiceMock.Object,
                 forecastFilterRuleServiceMock.Object,
+                blockedItemServiceMock.Object,
                 unitLifecycleMock.Object,
                 Mock.Of<IUnitItemTypes>(),
                 new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow),

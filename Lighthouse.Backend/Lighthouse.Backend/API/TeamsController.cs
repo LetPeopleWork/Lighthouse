@@ -34,6 +34,7 @@ namespace Lighthouse.Backend.API
         IBlackoutPeriodService blackoutPeriodService,
         IRbacAdministrationService rbacAdministrationService,
         IForecastFilterRuleService forecastFilterRuleService,
+        IBlockedItemService blockedItemService,
         IUnitLifecycle unitLifecycle,
         IUnitItemTypes unitItemTypes,
         ILighthouseClock clock,
@@ -112,43 +113,22 @@ namespace Lighthouse.Backend.API
                 return BadRequest(baselineValidation.ErrorMessage);
             }
 
-            var stateMappingValidation = StateMappingValidator.ValidateSettings(teamSetting);
-            if (!stateMappingValidation.IsValid)
-            {
-                return BadRequest(stateMappingValidation.Errors);
-            }
-
-            var refinementErrors = RefinementSettingsValidator.ValidateSettings(teamSetting, null);
-            if (refinementErrors.Count > 0)
-            {
-                return BadRequest(refinementErrors);
-            }
-
-            if (!ThroughputHistoryValidator.IsValid(teamSetting))
-            {
-                return BadRequest(ThroughputHistoryValidator.ErrorMessage);
-            }
-
             var connection = connectionReader.Find(teamSetting.WorkTrackingSystemConnectionId);
-            var stageRuleError = ValidateStageRulesForNewTeam(teamSetting, connection);
-            if (stageRuleError is not null)
-            {
-                return BadRequest(stageRuleError);
-            }
-
             teamSetting.Id = 0;
             var newTeam = new Team { WorkTrackingSystemConnectionId = teamSetting.WorkTrackingSystemConnectionId };
 
             // A connection that is not stored holds no default.
             var newTeamOnItsConnection = new TeamOnItsConnection(newTeam, connection ?? new WorkTrackingSystemConnection { Id = newTeam.WorkTrackingSystemConnectionId });
-            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Team, newTeamOnItsConnection, connection, teamSetting) is { } settingRefusal)
+            var canUsePremiumFeatures = licenseService.CanUsePremiumFeatures();
+            if (TeamSettingsChecks.RefusalOf(this, ownerSettingRefusals, forecastFilterRuleService, blockedItemService,
+                    new TeamToCheck(null, newTeamOnItsConnection, connection, canUsePremiumFeatures), teamSetting) is { } refusal)
             {
-                return settingRefusal;
+                return refusal;
             }
 
             newTeamOnItsConnection.SyncTeamWithTeamSettings(teamSetting);
 
-            if (!licenseService.CanUsePremiumFeatures())
+            if (!canUsePremiumFeatures)
             {
                 var csvWorkTrackingSystems = connectionReader.All()
                     .Where(wts => wts.WorkTrackingSystem == WorkTrackingSystems.Csv)
@@ -180,19 +160,6 @@ namespace Lighthouse.Backend.API
 
             var teamSettingDto = new TeamSettingDto(newTeamOnItsConnection, clock.Today);
             return Ok(teamSettingDto);
-        }
-
-        // The fields a stage rule may name come from the connection the new Team will use; an unknown
-        // connection offers no additional fields.
-        private string? ValidateStageRulesForNewTeam(TeamSettingDto teamSetting, WorkTrackingSystemConnection? connection)
-        {
-            var stageRules = teamSetting.Refinement?.StageRules;
-            if (stageRules is null)
-            {
-                return null;
-            }
-
-            return RuleSetValidation.ValidateStageRules(stageRules, connection ?? new WorkTrackingSystemConnection(), forecastFilterRuleService);
         }
 
         [HttpPost("validate")]

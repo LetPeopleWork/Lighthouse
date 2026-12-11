@@ -53,14 +53,6 @@ namespace Lighthouse.Backend.API
         IFeatureListReader featureListReader)
         : ControllerBase
     {
-        internal const int MinStalenessThresholdDays = 0;
-        internal const int MaxStalenessThresholdDays = 365;
-
-        internal static bool IsStalenessThresholdInRange(int stalenessThresholdDays)
-        {
-            return stalenessThresholdDays is >= MinStalenessThresholdDays and <= MaxStalenessThresholdDays;
-        }
-
         [HttpGet]
         [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "teamId")]
         public async Task<ActionResult<TeamDto>> GetTeam(int teamId)
@@ -119,9 +111,20 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.TeamWrite, ScopeIdRouteKey = "teamId")]
         public async Task<ActionResult<TeamSettingDto>> UpdateTeam(int teamId, TeamSettingDto teamSetting)
         {
+            var baselineValidation = BaselineValidationService.Validate(
+                teamSetting.ProcessBehaviourChartBaselineStartDate,
+                teamSetting.ProcessBehaviourChartBaselineEndDate,
+                teamSetting.DoneItemsCutoffDays, clock.Today);
+
+            if (!baselineValidation.IsValid)
+            {
+                return BadRequest(baselineValidation.ErrorMessage);
+            }
+
             var canUsePremiumFeatures = licenseService.CanUsePremiumFeatures();
             var storedTeam = unitReader.TeamOnItsConnection(connectionReader, teamId);
-            if (RefusalOf(storedTeam, teamSetting, canUsePremiumFeatures) is { } refusal)
+            if (TeamSettingsChecks.RefusalOf(this, ownerSettingRefusals, forecastFilterRuleService, blockedItemService,
+                    new TeamToCheck(storedTeam, storedTeam, storedTeam?.Connection, canUsePremiumFeatures), teamSetting) is { } refusal)
             {
                 return refusal;
             }
@@ -228,101 +231,6 @@ namespace Lighthouse.Backend.API
         public ActionResult<WorkItemRuleSchema> GetForecastFilterSchema(int teamId)
         {
             return this.GetTeamOnItsConnectionAndExecuteAction(unitReader, connectionReader, teamId, team => forecastFilterRuleService.GetSchema(team.Connection));
-        }
-
-        private ObjectResult? RefusalOf(TeamOnItsConnection? storedTeamOnItsConnection, TeamSettingDto teamSetting, bool canUsePremiumFeatures)
-        {
-            var baselineValidation = BaselineValidationService.Validate(
-                teamSetting.ProcessBehaviourChartBaselineStartDate,
-                teamSetting.ProcessBehaviourChartBaselineEndDate,
-                teamSetting.DoneItemsCutoffDays, clock.Today);
-
-            if (!baselineValidation.IsValid)
-            {
-                return BadRequest(baselineValidation.ErrorMessage);
-            }
-
-            var storedTeam = storedTeamOnItsConnection?.Team;
-
-            var stateMappingValidation = StateMappingValidator.ValidateSettings(teamSetting, storedTeam);
-            if (!stateMappingValidation.IsValid)
-            {
-                return BadRequest(stateMappingValidation.Errors);
-            }
-
-            var refinementErrors = RefinementSettingsValidator.ValidateSettings(teamSetting, storedTeam?.RefinementSettings);
-            if (refinementErrors.Count > 0)
-            {
-                return BadRequest(refinementErrors);
-            }
-
-            if (!IsThroughputHistoryValid(storedTeam, teamSetting))
-            {
-                return BadRequest(ThroughputHistoryValidator.ErrorMessage);
-            }
-
-            var stalenessError = ValidateStalenessThresholds(teamSetting);
-            if (stalenessError != null)
-            {
-                return BadRequest(stalenessError);
-            }
-
-            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Team, storedTeamOnItsConnection, storedTeamOnItsConnection?.Connection, teamSetting) is { } settingRefusal)
-            {
-                return settingRefusal;
-            }
-
-            var ruleSetError = ValidateTeamRuleSets(storedTeamOnItsConnection, teamSetting);
-            if (ruleSetError != null)
-            {
-                return BadRequest(ruleSetError);
-            }
-
-            if (canUsePremiumFeatures)
-            {
-                var cycleTimeValidation = CycleTimeDefinitionValidator.ValidateSettings(teamSetting, storedTeam?.CycleTimeDefinitions);
-                if (!cycleTimeValidation.IsValid)
-                {
-                    return BadRequest(cycleTimeValidation.Errors);
-                }
-            }
-
-            return null;
-        }
-
-        private static string? ValidateStalenessThresholds(TeamSettingDto teamSetting)
-        {
-            if (!IsStalenessThresholdInRange(teamSetting.StalenessThresholdDays))
-            {
-                return $"Staleness threshold must be between {MinStalenessThresholdDays} and {MaxStalenessThresholdDays} days.";
-            }
-
-            if (!IsStalenessThresholdInRange(teamSetting.BlockedStalenessThresholdDays))
-            {
-                return $"Blocked staleness threshold must be between {MinStalenessThresholdDays} and {MaxStalenessThresholdDays} days.";
-            }
-
-            return null;
-        }
-
-        private static bool IsThroughputHistoryValid(Team? storedTeam, TeamSettingDto teamSetting)
-        {
-            return storedTeam == null || ThroughputHistoryValidator.IsValid(teamSetting, storedTeam.ThroughputHistory);
-        }
-
-        private string? ValidateTeamRuleSets(TeamOnItsConnection? team, TeamSettingDto teamSetting)
-        {
-            if (team == null)
-            {
-                return null;
-            }
-
-            var filterError = RuleSetValidation.ValidateForecastFilterRuleSet(
-                teamSetting.ForecastFilterRuleSetJson, team.Connection, forecastFilterRuleService);
-
-            return filterError
-                ?? RuleSetValidation.ValidateBlockedRuleSet(teamSetting.BlockedRuleSetJson, team.Team, team.Connection, blockedItemService)
-                ?? RuleSetValidation.ValidateStageRules(teamSetting.Refinement?.StageRules, team.Connection, forecastFilterRuleService);
         }
     }
 #pragma warning restore S6960
