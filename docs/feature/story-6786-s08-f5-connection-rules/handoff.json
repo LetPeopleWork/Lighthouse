@@ -1,0 +1,1257 @@
+{
+"counters": {
+"B": 3,
+"C": 3,
+"D": 6,
+"F": 231,
+"K": 3,
+"L": 7,
+"P": 3,
+"S": 2,
+"T": 4,
+"Y": 5
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"boundaries": {
+"dependency_direction": "F23",
+"driven_ports": [
+"F21",
+"F22"
+],
+"driving_port": "F20"
+},
+"claims": [
+{
+"admitted_input": "F26",
+"bypass": "F28",
+"constructor": "WorkTrackingSystemConnection.WriteBackMappingRefusals; ConnectionInUsePolicy.RefusalToDelete",
+"consumer": "WorkTrackingSystemConnectionsController, WorkTrackingSystemConnectionController",
+"harm": "F25",
+"id": "C1",
+"owner": "WriteBackMappings, WorkTrackingSystemConnection and ConnectionInUsePolicy",
+"proposition": "F24",
+"public_observation": "F27"
+}
+],
+"closure": [
+{
+"axis": "Liveness",
+"basis": "F33",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F32"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"text": "F17"
+},
+{
+"id": "K2",
+"text": "F18"
+},
+{
+"id": "K3",
+"text": "F8"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F11"
+},
+{
+"id": "D2",
+"text": "F12"
+},
+{
+"id": "D3",
+"text": "F13"
+},
+{
+"id": "D4",
+"text": "F14"
+},
+{
+"id": "D5",
+"text": "F15"
+},
+{
+"id": "D6",
+"text": "F231"
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F19"
+}
+],
+"risks": [
+{
+"allowed": "F36",
+"forbidden": "F37",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "WorkTrackingSystemConnection",
+"preserved": "F35",
+"residue": "F38",
+"source": "F34"
+},
+{
+"allowed": "F41",
+"forbidden": "F42",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "Maintainer (ADR-291 owner)",
+"preserved": "F40",
+"residue": "F43",
+"source": "F39"
+},
+{
+"allowed": "F46",
+"forbidden": "F47",
+"id": "Y3",
+"kind": "Bypass",
+"owner": "WorkTrackingSystemConnectionsController, WorkTrackingSystemConnectionController",
+"preserved": "F45",
+"residue": "F48",
+"source": "F44"
+},
+{
+"allowed": "F51",
+"forbidden": "F52",
+"id": "Y4",
+"kind": "SinglePointOfFailure",
+"owner": "Crafter",
+"preserved": "F50",
+"residue": "F53",
+"source": "F49"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "WorkTrackingSystemConnection",
+"state": "F29"
+},
+{
+"kind": "Excluded",
+"owner": "Architecture tests",
+"state": "F30"
+},
+{
+"kind": "Unknown",
+"owner": "Maintainer",
+"state": "F31"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/ConnectionWriteBackRefusalsTest.cs",
+"public_oracle": {
+"expected": "F67",
+"falsifier": "F68",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F66"
+},
+"records": {
+"agreement": [
+{
+"contract": "HTTP 400 body of create and update: JSON array of refusal strings, exact texts, exact order",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:104",
+"party": "Producer",
+"reason": "F102"
+},
+{
+"contract": "HTTP 400 body of create and update: JSON array of refusal strings, exact texts, exact order",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:139",
+"party": "Producer",
+"reason": "F102"
+},
+{
+"contract": "HTTP 400 body of create and update: JSON array of refusal strings, exact texts, exact order",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Frontend/src",
+"party": "Consumer",
+"reason": "F103"
+},
+{
+"contract": "HTTP 400 body of create and update: JSON array of refusal strings, exact texts, exact order",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse-Clients",
+"party": "Consumer",
+"reason": "F104"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter 'FullyQualifiedName~KernelCatalogueArchUnitTest|FullyQualifiedName~WriteBackMembershipArchUnitTest'",
+"id": "T1",
+"obligation": "F151",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter 'FullyQualifiedName~ConnectionWriteBackRefusalsTest'",
+"id": "T2",
+"obligation": "F152",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/ConnectionWriteBackRefusalsTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F107",
+"driven_ports": [
+"F106"
+],
+"driving_port": "F105",
+"failures": [
+{
+"condition": "F108",
+"id": "B1",
+"observation": "F109",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F140",
+"bypass": "F142",
+"constructor": "WorkTrackingSystemConnection.WriteBackMappingRefusals",
+"consumer": "WorkTrackingSystemConnectionsController, WorkTrackingSystemConnectionController",
+"harm": "F139",
+"id": "C2",
+"owner": "WorkTrackingSystemConnection",
+"proposition": "F138",
+"public_observation": "F141"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F144",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F143"
+},
+{
+"axis": "Inhabitation",
+"basis": "F145",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F143"
+},
+{
+"axis": "PublicReachability",
+"basis": "F146",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F143"
+}
+],
+"constructors": [
+{
+"name": "WriteBackMappings",
+"signature": "WriteBackMappings(IReadOnlyList<WriteBackMappingDefinition> mappings); IReadOnlyList<string> Refusals()"
+},
+{
+"name": "WriteBackMappingRefusals",
+"signature": "WorkTrackingSystemConnection.WriteBackMappingRefusals(): IReadOnlyList<string>"
+}
+],
+"equality": [
+{
+"definition": "F114",
+"under": "WriteBackMappings.Refusals"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/WriteBackMappingValidator.cs:14",
+"reason": "F85"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs:21",
+"reason": "F86"
+},
+{
+"decision": "Changed",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:104",
+"reason": "F87"
+},
+{
+"decision": "Changed",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:139",
+"reason": "F88"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ConnectionsController.cs:127",
+"reason": "F89"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "persistence",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:542",
+"reason": "F90"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/WriteBackMappingsHelper.cs:1",
+"reason": "F91"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/WriteBackMappingValidatorTest.cs:7",
+"reason": "F92"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/WorkTrackingSystemConnectionControllerWriteBackTest.cs:197",
+"reason": "F93"
+},
+{
+"decision": "Changed",
+"kind": "architecture-list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WriteBackMembership.cs:43",
+"reason": "F94"
+},
+{
+"decision": "Changed",
+"kind": "architecture-list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:432",
+"reason": "F95"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "architecture-list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WritesIntoAnotherContextsTable.cs:45",
+"reason": "F96"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "docs",
+"locator": "docs/product/architecture/adr-291-aggregates-and-invariants-per-context.md:153",
+"reason": "F97"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WriteBack/WriteBackMappings.cs:1",
+"reason": "F98"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/WriteBack/WriteBackMappingsTest.cs:1",
+"reason": "F99"
+}
+],
+"laws": [
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Models/WriteBack/WriteBackMappingsTest.cs"
+],
+"id": "L1",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "WriteBackMappings",
+"statement": "F115",
+"treatment": {
+"cases": [
+"F116",
+"F117",
+"F118",
+"F119",
+"F120",
+"F121"
+],
+"kind": "Finite",
+"reason": "F122"
+}
+},
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/ConnectionWriteBackRefusalsTest.cs"
+],
+"id": "L2",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "WorkTrackingSystemConnection",
+"statement": "F123",
+"treatment": {
+"cases": [
+"F124",
+"F125",
+"F126"
+],
+"kind": "Finite",
+"reason": "F122"
+}
+},
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/ConnectionWriteBackRefusalsTest.cs"
+],
+"id": "L4",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "WorkTrackingSystemConnectionsController, WorkTrackingSystemConnectionController",
+"statement": "F133",
+"treatment": {
+"cases": [
+"F134",
+"F135",
+"F136",
+"F137"
+],
+"kind": "Finite",
+"reason": "F122"
+}
+},
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Models/WriteBack/WriteBackMappingsTest.cs"
+],
+"id": "L7",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "WriteBackMappings",
+"statement": "F225",
+"treatment": {
+"cases": [
+"F226",
+"F227",
+"F228",
+"F229"
+],
+"kind": "Finite",
+"reason": "F230"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F224"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F111",
+"description": "F110",
+"result_type": "IReadOnlyList<string>"
+},
+{
+"cannot_distinguish": "F113",
+"description": "F112",
+"result_type": "BadRequestObjectResult (JSON array of strings)"
+}
+],
+"reuse": [
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/WriteBackMappingValidator.cs:14",
+"reason": "F71",
+"symbol": "WriteBackMappingValidator"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WriteBack/WriteBackMappings.cs:1",
+"reason": "F72",
+"symbol": "WriteBackMappings"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs:7",
+"reason": "F73",
+"symbol": "WorkTrackingSystemConnection"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/NewAdditionalFieldTargets.cs:12",
+"reason": "F74",
+"symbol": "NewAdditionalFieldTargets"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WriteBack/WriteBackMappingDefinition.cs:1",
+"reason": "F75",
+"symbol": "WriteBackMappingDefinition"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:104",
+"reason": "F76",
+"symbol": "WorkTrackingSystemConnectionsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:139",
+"reason": "F77",
+"symbol": "WorkTrackingSystemConnectionController"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/WriteBackMappingValidatorTest.cs:7",
+"reason": "F78",
+"symbol": "WriteBackMappingValidatorTest"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/WriteBack/WriteBackMappingsTest.cs:1",
+"reason": "F79",
+"symbol": "WriteBackMappingsTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WriteBackMembership.cs:43",
+"reason": "F80",
+"symbol": "WriteBackMembership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:432",
+"reason": "F81",
+"symbol": "KernelCatalogue"
+}
+],
+"risks": [
+{
+"allowed": "F51",
+"forbidden": "F149",
+"id": "Y5",
+"kind": "Bypass",
+"owner": "Crafter",
+"preserved": "F148",
+"residue": "F150",
+"source": "F147"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/WriteBack/WriteBackMappings.cs",
+"reason": "F54"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemConnection.cs",
+"reason": "F55"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs",
+"reason": "F56"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs",
+"reason": "F57"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/WriteBackMappingValidator.cs",
+"reason": "F58"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/WriteBackMappingValidatorTest.cs",
+"reason": "F59"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/WriteBack/WriteBackMappingsTest.cs",
+"reason": "F60"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WriteBackMembership.cs",
+"reason": "F222"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs",
+"reason": "F223"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter 'FullyQualifiedName~ConnectionWriteBackRefusalsTest'",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter 'FullyQualifiedName~WriteBackMappingsTest|FullyQualifiedName~WorkTrackingSystemConnectionControllerWriteBackTest|FullyQualifiedName~WorkTrackingSystemConnectionsControllerTest|FullyQualifiedName~KernelCatalogueArchUnitTest|FullyQualifiedName~WriteBackMembershipArchUnitTest'",
+"pwsh Lighthouse.Backend/Test-Fast.ps1"
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionInUseRefusalTest.cs",
+"public_oracle": {
+"expected": "F161",
+"falsifier": "F162",
+"promises": [
+"P2",
+"P3"
+],
+"stimulus": "F160"
+},
+"records": {
+"agreement": [
+{
+"contract": "HTTP 409 body of delete: the in-use text as a string",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:168",
+"party": "Producer",
+"reason": "F186"
+},
+{
+"contract": "HTTP 409 body of delete: the in-use text as a string",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Frontend/src",
+"party": "Consumer",
+"reason": "F187"
+},
+{
+"contract": "HTTP 409 body of delete: the in-use text as a string",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse-Clients",
+"party": "Consumer",
+"reason": "F188"
+},
+{
+"contract": "IUnitReader.AnyOnConnection(int): true when a team or a portfolio is on the connection",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:28",
+"party": "Producer",
+"reason": "F189"
+},
+{
+"contract": "IUnitReader.AnyOnConnection(int): true when a team or a portfolio is on the connection",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionInUsePolicy.cs:1",
+"party": "Consumer",
+"reason": "F190"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter 'FullyQualifiedName~TrackerIntegrationModuleBoundariesArchUnitTest|FullyQualifiedName~TrackerIntegrationMembershipArchUnitTest|FullyQualifiedName~OrganisationSetupReadsUnitsThroughThePortsArchUnitTest'",
+"id": "T3",
+"obligation": "F220",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter 'FullyQualifiedName~ConnectionInUseRefusalTest'",
+"id": "T4",
+"obligation": "F221",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionInUseRefusalTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F193",
+"driven_ports": [
+"F21"
+],
+"driving_port": "F192",
+"failures": [
+{
+"condition": "F194",
+"id": "B2",
+"observation": "F195",
+"outcome": "Refusal"
+},
+{
+"condition": "F196",
+"id": "B3",
+"observation": "F197",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F213",
+"bypass": "F215",
+"constructor": "ConnectionInUsePolicy(IUnitReader)",
+"consumer": "WorkTrackingSystemConnectionController.DeleteWorkTrackingSystemConnectionAsync",
+"harm": "F212",
+"id": "C3",
+"owner": "ConnectionInUsePolicy",
+"proposition": "F211",
+"public_observation": "F214"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F217",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F216"
+},
+{
+"axis": "Inhabitation",
+"basis": "F218",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F216"
+},
+{
+"axis": "PublicReachability",
+"basis": "F219",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F216"
+}
+],
+"constructors": [
+{
+"name": "ConnectionInUsePolicy",
+"signature": "ConnectionInUsePolicy(IUnitReader units); string? RefusalToDelete(int connectionId)"
+}
+],
+"equality": [
+{
+"definition": "F202",
+"under": "ConnectionInUsePolicy.RefusalToDelete"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:29",
+"reason": "F173"
+},
+{
+"decision": "Changed",
+"kind": "composition",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs:52",
+"reason": "F174"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionControllerTest.cs:842",
+"reason": "F176"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/WorkTrackingSystemConnectionControllerWriteBackTest.cs:325",
+"reason": "F176"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitReaderTest.cs:276",
+"reason": "F177"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionsControllerTest.cs:677",
+"reason": "F178"
+},
+{
+"decision": "Changed",
+"kind": "architecture-list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationMembership.cs:26",
+"reason": "F179"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "architecture-list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs:167",
+"reason": "F180"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "architecture-list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupMembership.cs:155",
+"reason": "F181"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "architecture-list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupReadsUnitsThroughThePortsArchUnitTest.cs:38",
+"reason": "F182"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test-placement",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationUnitTestPlacementTest.cs:156",
+"reason": "F183"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionInUsePolicy.cs:1",
+"reason": "F184"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionInUsePolicyTest.cs:1",
+"reason": "F185"
+}
+],
+"laws": [
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionInUsePolicyTest.cs"
+],
+"id": "L5",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "ConnectionInUsePolicy",
+"statement": "F203",
+"treatment": {
+"cases": [
+"F204",
+"F205",
+"F206"
+],
+"kind": "Finite",
+"reason": "F122"
+}
+},
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionInUseRefusalTest.cs"
+],
+"id": "L6",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "WorkTrackingSystemConnectionController",
+"statement": "F207",
+"treatment": {
+"cases": [
+"F208",
+"F209",
+"F210"
+],
+"kind": "Finite",
+"reason": "F122"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F191"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F199",
+"description": "F198",
+"result_type": "string?"
+},
+{
+"cannot_distinguish": "F201",
+"description": "F200",
+"result_type": "NotFoundResult | ConflictObjectResult (string) | OkResult"
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthCadence.cs:12",
+"reason": "F163",
+"symbol": "ConnectionInUsePolicy"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/WorkTrackingSystemConnectionUsage.cs:8",
+"reason": "F164",
+"symbol": "WorkTrackingSystemConnectionUsage"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:38",
+"reason": "F165",
+"symbol": "IUnitReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:161",
+"reason": "F166",
+"symbol": "WorkTrackingSystemConnectionController"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionInUsePolicy.cs:1",
+"reason": "F167",
+"symbol": "ConnectionInUsePolicy"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs:52",
+"reason": "F168",
+"symbol": "TrackerIntegrationModule"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionInUsePolicyTest.cs:1",
+"reason": "F169",
+"symbol": "ConnectionInUsePolicyTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionControllerTest.cs:842",
+"reason": "F170",
+"symbol": "WorkTrackingSystemConnectionControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/WorkTrackingSystemConnectionControllerWriteBackTest.cs:325",
+"reason": "F171",
+"symbol": "WorkTrackingSystemConnectionControllerWriteBackTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationMembership.cs:26",
+"reason": "F172",
+"symbol": "TrackerIntegrationMembership"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionInUsePolicy.cs",
+"reason": "F153"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs",
+"reason": "F154"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs",
+"reason": "F155"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionInUsePolicyTest.cs",
+"reason": "F156"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionControllerTest.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WriteBack/WorkTrackingSystemConnectionControllerWriteBackTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationMembership.cs",
+"reason": "F159"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter 'FullyQualifiedName~ConnectionInUseRefusalTest'",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter 'FullyQualifiedName~ConnectionInUsePolicyTest|FullyQualifiedName~WorkTrackingSystemConnectionControllerTest|FullyQualifiedName~WorkTrackingSystemConnectionControllerWriteBackTest|FullyQualifiedName~UnitReaderTest|FullyQualifiedName~TrackerIntegrationModuleBoundariesArchUnitTest|FullyQualifiedName~TrackerIntegrationMembershipArchUnitTest|FullyQualifiedName~TrackerIntegrationUnitTestPlacementTest|FullyQualifiedName~OrganisationSetupReadsUnitsThroughThePortsArchUnitTest'",
+"pwsh Lighthouse.Backend/Test-Fast.ps1"
+]
+}
+}
+},
+"facts": {
+"F1": "Story 6786 S08-F5: the write-back mapping rule moves onto the connection, and the connection-in-use rule becomes a named policy (design/design.md)",
+"F10": "One policy answers whether a connection in use may be deleted",
+"F102": "Same list from the new owner; oracle pins literals",
+"F103": "Web settings screen shows the list as before; no frontend change (scope out)",
+"F104": "CLI and MCP get byte-identical bodies; the API contract file is untouched",
+"F105": "WorkTrackingSystemConnectionsController.CreateNewWorkTrackingSystemConnectionAsync and WorkTrackingSystemConnectionController.UpdateWorkTrackingSystemConnectionAsync (controller actions, no host)",
+"F106": "None new: the rule reads only the submitted mapping list",
+"F107": "API -> Models.WorkTrackingSystemConnection -> Models.WriteBack.WriteBackMappings; the Models reach no module, EF or HTTP type",
+"F108": "A submitted mapping list breaks the rule",
+"F109": "400 with the ordered refusal list; nothing saved; licence check not reached",
+"F11": "Carriers and owners. Write-back rule: first-class collection WriteBackMappings (Models/WriteBack, new) owns the rule and returns IReadOnlyList<string> refusals; WorkTrackingSystemConnection.WriteBackMappingRefusals() (a method, not a property, so EF maps nothing) is the connection answering for its own list. Connection-in-use rule: ConnectionInUsePolicy (TrackerIntegration Application, scoped, new) owns it and returns string? (null = may delete). Errors are refusal text, never an HTTP type; each controller keeps the status choice (400 with the list, 409 with the text) and the check order. No per-process state; the only effect in the new types is the one IUnitReader read in the policy.",
+"F110": "The ordered refusal texts for a mapping list: per-mapping texts in list order (target, then date format), then one duplicate text per repeated (target, scope) group",
+"F111": "Which mapping caused a text beyond what the text names; a list with a stored duplicate versus a submitted one",
+"F112": "Status and body of create and update on a refusal",
+"F113": "Whether the list came from the connection or a helper",
+"F114": "Two lists are equal when their ordered refusal text sequences are equal under ordinal comparison; the mapping objects and the connection are not compared",
+"F115": "Each of the five refusal kinds yields exactly its old text, and a valid set yields an empty list",
+"F116": "unknown placeholder id with no field",
+"F117": "no target at all",
+"F118": "FormattedText forecast source with no DateFormat",
+"F119": "DateFormat .NET cannot render",
+"F12": "Layers. Domain/Models: legal state is any stored or submitted mapping list; Refusals() is total and pure; the rule runs at save, never on load or in a constructor, so a stored row that breaks it is neither rewritten nor hidden. Application: ConnectionInUsePolicy.RefusalToDelete(id) is total over int ids. API: 404 (Exists false), then policy 409, then Remove+SaveChanges; create/update: 400 refusals before the licence 403 checks. Adapter and infrastructure: unchanged (UnitReader, stores); no schema, DTO, route or migration change.",
+"F120": "two new fields with one reference in one scope",
+"F121": "valid set",
+"F122": "Finite domain, enumerated cases through the public port",
+"F123": "The connection and the collection agree: connection.WriteBackMappingRefusals() equals new WriteBackMappings(list).Refusals(), asking twice gives the same list and does not change the mapping list",
+"F124": "empty list",
+"F125": "one broken mapping",
+"F126": "broken and duplicate mixed",
+"F13": "Checker mapping. No model for the write-back rule and the in-use policy: each is a pure total function of one value with no shared state, no multi-step protocol, no concurrency or crash window inside this change; examples plus one seeded generated law cover its transitions. No Quint, TLA+ or Agda claim is made, so none is run. The delete-versus-new-unit race is a separate concurrency claim that this story neither closes nor models; the maintainer decided it is not a Bug and the host corrects the ADR-291 sentence about it at finalize.",
+"F133": "Create and update ask the connection before any licence check and save nothing on a refusal; both answer from the same list",
+"F134": "create refusal then licence not asked",
+"F135": "update refusal then HasLicenseFor not asked",
+"F136": "create valid set saves",
+"F137": "update valid set saves",
+"F138": "The write-back rule has one owner, the connection, and both save paths ask it",
+"F139": "A second copy drifts, or the create path skips the rule (no test pins it today)",
+"F14": "Type strength (C#, no dependent types). Safety by construction covers only the return shape (a refusal is text; the collection of refusals is an immutable view) and the dependency direction (architecture tests). Mapping validity is not by type: WriteBackMappingDefinition stays a public mutable entity in a public List that the EF model, the DTO mapper and six readers use, so invalid lists stay representable until a save asks. Rejected: encapsulating the list, throw-in-setter, domain event or specification framework, policy in set-up, transaction or token for the race, stricter field-belongs-to-connection check. Claim strength: rule centralised in one owner, predicate not proved.",
+"F140": "any mapping list of a submitted connection",
+"F141": "400 body of create and update",
+"F142": "Public List and EF; validate endpoint; reflection",
+"F143": "write-back rule refusals",
+"F144": "The old helper type is removed, so no second owner remains; unchecked-by-type for list validity (see shared decision), checked by the oracle rows and the architecture tests.",
+"F145": "A valid mapping set exists and is built from a submitted DTO by CreateConnectionFromDto and the update merge; the oracle saves one.",
+"F146": "DTO -> controller action -> connection.WriteBackMappingRefusals -> WriteBackMappings.Refusals -> BadRequest body; sites API/WorkTrackingSystemConnectionsController.cs:104 and API/WorkTrackingSystemConnectionController.cs:139; no cycle.",
+"F147": "Assumption: the messages move unchanged",
+"F148": "Each text byte for byte",
+"F149": "Reworded or reordered refusal",
+"F15": "EXAMINE probes. backend-tests with a name filter shows P1, P2 and P3 through the two new oracle files and the moved WriteBackMappingsTest; architecture-rules shows the old helper is gone, the new Models type is catalogued and the policy sits in Application reaching set-up only through Contracts; ef-model-unchanged shows no mapped member, column or migration was added.",
+"F150": "Text drift while moving; pinned as literals in the oracle and by the moved 19 cases",
+"F151": "Every Models type is catalogued once with measured blockers; the new WriteBackMappings row is true and the Models reach no module; the staying-neighbour list names no deleted type",
+"F152": "The old helper type is gone and no file under API/Helpers names it (one owner of the rule)",
+"F153": "Scoped policy (IUnitReader): string? RefusalToDelete(int connectionId)",
+"F154": "AddScoped<ConnectionInUsePolicy>() beside ConnectionHealthCadence",
+"F155": "Constructor takes the policy instead of IUnitReader; delete asks it then Conflict(text); shared file with slice 1, run in order",
+"F156": "Typed unit test over an IUnitReader double: team-only, portfolio-only, none",
+"F157": "Constructor site (line 842) builds the policy over the existing units; the two delete-in-use tests also assert the 409 text",
+"F158": "Constructor site (line 325) builds the policy over the existing units",
+"F159": "Add ConnectionInUsePolicy to Moves if TrackerIntegrationMembershipArchUnitTest reports it as an unlisted module type; leave untouched otherwise",
+"F160": "Through DeleteWorkTrackingSystemConnectionAsync (controller built by ActivatorUtilities over mocks, no host; the in-use policy type is found by name in the compiled assembly and registered, an IUnitReader double answers AnyOnConnection): delete an unknown id; delete a connection the double says units use; delete one it says none use. By name: ask for Modules.TrackerIntegration.Application.ConnectionInUsePolicy, call its public RefusalToDelete(int) with the double true and false, and list the delete controller constructor parameter types.",
+"F161": "Unknown id answers NotFound and the policy and the store are not asked; in use answers ConflictObjectResult whose value is exactly \"Cannot delete this connection because it is currently used by one or more teams or portfolios.\" and Remove is never called; not in use answers Ok with Remove(id) and SaveChanges once; RefusalToDelete returns that text when units use the connection and null otherwise; the controller constructor takes the policy and no longer takes IUnitReader.",
+"F162": "Flip AnyOnConnection to none, change the text, ask the policy before Exists, or leave IUnitReader on the controller: the named row fails. RED today: the controller rows already hold; the rows that fail are the missing ConnectionInUsePolicy type and the controller constructor still taking IUnitReader.",
+"F163": "No candidate owns the delete rule: IUnitReader only answers usage, WorkTrackingSystemConnectionUsage counts for the list DTO (display, not the rule), ConnectionSaveService owns field-in-use; Domain may reach only the kernel, so Application; ConnectionHealthCadence is the precedent for Application using set-up Contracts",
+"F164": "Counts per connection for display; left alone, it is a different question than the delete rule",
+"F165": "AnyOnConnection is the single read the rule needs (teams or portfolios); UnitReader.cs:28 unchanged and independent of the navigation removal in Story 6384 C3 because it filters on the id column",
+"F166": "Keeps 404, the status choice and Remove+SaveChanges in DeleteWorkTrackingSystemConnectionAsync; asks the policy for the 409 text",
+"F167": "Same reasoning as the owner row above: no existing type decides the delete rule",
+"F168": "Owns the module registrations; one line beside ConnectionHealthCadence",
+"F169": "No test covers the delete rule alone; mirrors the subject folder",
+"F17": "Behaviour is frozen: every status, message text, body shape and check order of create, update and delete stays byte-identical (400 JSON array of strings; 409 string body); POST validate still does not ask the write-back rule; \"unknown field\" still means only an unresolved negative placeholder id (no stricter field-belongs-to-connection check); no route, DTO, schema, migration or frontend change. Input bounds: the mapping list has no declared length bound and ids are any int; both stay unbounded and unchanged.",
+"F170": "Owns the delete tests and the controller builder",
+"F171": "Owns its controller builder",
+"F172": "Owns the module type list (only if the membership test asks for the new type)",
+"F173": "IUnitReader parameter replaced by ConnectionInUsePolicy; delete body asks the policy",
+"F174": "One registration line",
+"F176": "Constructor call takes the policy",
+"F177": "ActivatorUtilities resolves the policy through AddTrackerIntegration in the harness (TestHelpers/UnitPorts.cs:104), so the real-store 409 test needs no edit",
+"F178": "The plural controller constructor is not touched",
+"F179": "ConnectionInUsePolicy named on Moves if the membership test asks (measured by the test, not assumed)",
+"F18": "No slice edits ADR-291, docs/product/architecture/brief.md, ARCHITECTURE.md or ADR-270: the host edits them at finalize, including the corrected sentence about the delete race. Default test budgets apply; no derogation is requested and there is no infrastructure suite.",
+"F180": "Other-context edge list stays empty because set-up Contracts are outside it (ConnectionHealthCadence precedent); the API is a legal caller of Application; confirmed by running the test",
+"F181": "Controller path stays in set-up membership list; the controller still lives there",
+"F182": "The controller holds no repository; it now holds no IUnitReader either",
+"F183": "New test sits in Modules/TrackerIntegration/Application mirroring its subject; list that records moved tests is only extended if the placement test reports the new file",
+"F184": "New scoped Application type, registered in the module",
+"F185": "New unit test beside the mirrored subject",
+"F186": "Same status and text, now produced by the policy",
+"F187": "Web UI shows the same text; no frontend change",
+"F188": "CLI and MCP get the same body",
+"F189": "Port and adapter untouched",
+"F19": "Producers and consumers of the new calls sit in one deployable and change in one commit; the controller-level oracles cover them. Wire shapes are unchanged.",
+"F190": "The only consumer moves from the controller to the policy",
+"F191": "Per file: WorkTrackingSystemConnectionController.cs, TrackerIntegrationModule.cs, TrackerIntegrationMembership.cs, WorkTrackingSystemConnectionControllerTest.cs and WorkTrackingSystemConnectionControllerWriteBackTest.cs each hold one type, so nothing moves; ConnectionInUsePolicy.cs and ConnectionInUsePolicyTest.cs are new and hold one type each. Slice 1 already splits the two multi-type architecture files it touches.",
+"F192": "WorkTrackingSystemConnectionController.DeleteWorkTrackingSystemConnectionAsync (controller action, no host)",
+"F193": "API -> TrackerIntegration.Application.ConnectionInUsePolicy -> OrganisationSetup.Contracts.IUnitReader; Domain not involved",
+"F194": "A team or portfolio uses the connection",
+"F195": "409 with the in-use text; connection not removed",
+"F196": "The connection does not exist",
+"F197": "404; the policy is not asked",
+"F198": "The refusal text for deleting a connection, or null when it may be deleted",
+"F199": "Whether a team or a portfolio uses it; how many units use it",
+"F2": "Each connection rule has one small home that is tested alone and survives the Epics that rework the connection",
+"F20": "WorkTrackingSystemConnectionsController.CreateNewWorkTrackingSystemConnectionAsync, WorkTrackingSystemConnectionController.UpdateWorkTrackingSystemConnectionAsync and DeleteWorkTrackingSystemConnectionAsync (controller actions, no web host)",
+"F200": "Status and body of delete: 404, 409 with the text, or 200",
+"F201": "Whether the refusal came from the policy or the controller",
+"F202": "Two answers are equal when both are null or both are the same text under ordinal comparison",
+"F203": "RefusalToDelete(id) is the in-use text iff IUnitReader.AnyOnConnection(id) is true, else null; it calls AnyOnConnection exactly once",
+"F204": "team only",
+"F205": "portfolio only",
+"F206": "none",
+"F207": "Delete order: unknown id gives 404 without asking the policy; in use gives 409 with the text and no Remove; not in use removes once and saves once",
+"F208": "unknown id",
+"F209": "in use",
+"F21": "IUnitReader.AnyOnConnection (OrganisationSetup.Contracts)",
+"F210": "not in use",
+"F211": "The rule that a connection a unit uses cannot be deleted has one owner, the policy, and delete asks it",
+"F212": "A second reading of unit usage drifts from the delete rule; a later rework moves usage and the refusal is lost",
+"F213": "any int connection id that exists",
+"F214": "409 body of delete",
+"F215": "Another caller removing a connection through IConnectionStore without asking; the race window, unchanged",
+"F216": "connection-in-use refusal",
+"F217": "The controller no longer holds IUnitReader, so the policy is the only reader for the delete rule; the race window is the same check-then-act as today (see shared risk).",
+"F218": "A connection no unit uses exists and is deleted by the oracle; one a unit uses is refused.",
+"F219": "DELETE route -> DeleteWorkTrackingSystemConnectionAsync (API/WorkTrackingSystemConnectionController.cs:161) -> ConnectionInUsePolicy.RefusalToDelete (new, TrackerIntegration/Application) -> IUnitReader.AnyOnConnection (Contracts, UnitReader.cs:28); registered in TrackerIntegrationModule.cs; acyclic.",
+"F22": "IConnectionReader.Exists/Find and IConnectionStore.Remove/SaveChanges (TrackerIntegration.Contracts, unchanged)",
+"F220": "Tracker integration Application reaches set-up only through its Contracts and no other context; the policy is outside Domain; the API is a legal caller of Application",
+"F221": "The delete controller constructor holds the policy and not IUnitReader (the delete rule has one owner)",
+"F222": "Remove the staying-neighbour line for the deleted helper (a stale entry fails the membership test); line edit only",
+"F223": "One catalogue row for the new Models type WriteBack.WriteBackMappings (owner TrackerIntegration; blockers measured by the test, expect HeldBy); line edit only",
+"F224": "Per file: WorkTrackingSystemConnection.cs, WorkTrackingSystemConnectionController.cs, WorkTrackingSystemConnectionsController.cs and WriteBackMappingValidatorTest.cs each hold one type, nothing moves. KernelCatalogue.cs and WriteBackMembership.cs hold several small types of one ratchet fixture; one type per file is declined there by repository precedent, and only a line is edited. WriteBackMappingValidator.cs holds two types and is deleted whole. New files hold one type each.",
+"F225": "Duplicate rule rows: two mappings on the same field and scope are refused once; same field in another scope, or another field in the same scope, are not refused; two new fields with one reference in one scope are refused once",
+"F226": "same field, same scope",
+"F227": "same field, other scope",
+"F228": "other field, same scope",
+"F229": "two new fields, same reference, same scope",
+"F23": "API -> TrackerIntegration.Application.ConnectionInUsePolicy -> OrganisationSetup.Contracts.IUnitReader; API -> Models.WorkTrackingSystemConnection -> Models.WriteBack.WriteBackMappings (pure, reaches no module, no EF, no HTTP type)",
+"F230": "Finite domain, enumerated literal rows through the public port",
+"F231": "Test substrate. NUnit and Moq, no web host, no container: the oracles build the controllers with ActivatorUtilities over a ServiceCollection of mocks, resolve not-yet-existing types by name in the compiled assembly (so they compile before and after) and pin refusal texts as literals through the controller actions. Rules are covered by literal rows, no generated property. Order: slice 1 then slice 2 (both edit WorkTrackingSystemConnectionController.cs).",
+"F24": "Create and update both refuse an incomplete or duplicate write-back mapping set with the unchanged texts, and delete refuses a connection a unit uses, each through exactly one owner",
+"F25": "Two copies of a rule drift, or a rework Epic moves the lists and silently drops a refusal",
+"F26": "any mapping list; any int connection id",
+"F27": "HTTP status and body of the three controller actions",
+"F28": "The public List can be filled by EF, the DTO mapper or a new caller that never asks; the validate endpoint deliberately never asks; the delete race window is unchanged",
+"F29": "Any stored or submitted mapping list, including ones that break the rule, until a save asks",
+"F3": "The Lighthouse maintainer and the CI build find the rule that a write-back mapping is complete and unique on the connection itself: creating and updating a connection both ask it, and the old helper is gone.",
+"F30": "A refusal expressed as an HTTP type inside the Models or the policy",
+"F31": "Whether a unit stored between the in-use check and the delete is lost to the cascade (read, not run)",
+"F32": "both rules, all layers",
+"F33": "Not applicable: each rule is one synchronous total computation inside one request; no progress, retry or fairness claim exists to check.",
+"F34": "Assumption: stored data already satisfies the write-back rule",
+"F35": "Save still refuses a list that breaks the rule, with the same text",
+"F36": "An old stored duplicate blocks the next save, as today",
+"F37": "Rule applied on load or in a constructor; a stored row rewritten or hidden",
+"F38": "None new; the rule runs only at save",
+"F39": "Assumption: a unit cannot be put on a connection between the in-use check and the delete",
+"F4": "The Lighthouse maintainer and the CI build find the rule that a connection a Team or Portfolio uses cannot be deleted in one named policy of Tracker integration, and deleting a connection asks it.",
+"F40": "Same order 404, policy, remove; one read of IUnitReader; no new step",
+"F41": "The window stays exactly as today",
+"F42": "Widening it, or claiming this story closes it",
+"F43": "Check-then-act with no transaction, token or lock; the unit-to-connection foreign key cascades, so a unit stored in the window is removed with the connection (read from the mapping, not run). Separate concern, not a Bug by maintainer decision; the ADR-291 sentence is corrected at finalize",
+"F44": "Assumption: only create and update save a mapping list",
+"F45": "Both save paths ask the connection",
+"F46": "The validate endpoint does not ask (unchanged)",
+"F47": "A third save path that skips the question",
+"F48": "Public List and EF can still hold any list; the oracle and the removed helper make the two known callers the only ones",
+"F49": "Second stressor set (walked, not executed): policy missing from DI; EF maps WriteBackMappings by accident; the delete controller still holds IUnitReader; a message edited while moving",
+"F5": "Everything a user or client sees stays: the status, the text and the order of every refusal when creating, updating or deleting a connection; no route, DTO or schema change.",
+"F50": "Controller activation, EF model, delete path and texts",
+"F51": "None",
+"F52": "Controller activation failing at runtime; a schema or migration appearing",
+"F53": "DI: the ActivatorUtilities delete test in UnitReaderTest resolves the real policy through AddTrackerIntegration. EF: a method not a property, plus the ef-model-unchanged probe. Texts: literals pinned in the oracles. None executed at design time (no dotnet here)",
+"F54": "First-class collection holding the rule; Refusals() returns IReadOnlyList<string>",
+"F55": "Adds WriteBackMappingRefusals() method (not a property)",
+"F56": "Create asks the connection at the same place; BadRequest(list)",
+"F57": "Update asks the connection at the same place; BadRequest(list); drops the Helpers using if unused",
+"F58": "Deleted: holds WriteBackMappingValidator and WriteBackMappingValidationResult",
+"F59": "git mv to the new home below and renamed; cases ask the connection or WriteBackMappings, not the helper",
+"F6": "The write-back mapping rule and the connection-in-use rule, as cut in design/design.md section 4.",
+"F60": "New home of the 19 pure cases (moved, not rewritten)",
+"F66": "Through the controller actions CreateNewWorkTrackingSystemConnectionAsync and UpdateWorkTrackingSystemConnectionAsync (controllers built by ActivatorUtilities over mocks, no host): submit a connection DTO whose mappings hold each refusal kind (target unresolved negative id with no field, no target at all, FormattedText forecast source with no DateFormat, with a DateFormat .NET cannot render, two mappings on the same field and scope incl. two new fields with one reference), several at once, and a valid set. By name in the compiled assembly: ask the connection type for its public WriteBackMappingRefusals method returning the refusal list, and ask for the old API.Helpers.WriteBackMappingValidator and WriteBackMappingValidationResult types.",
+"F67": "Each refusal gives BadRequestObjectResult whose value is the ordered list of the exact old texts (per-mapping texts in list order, then the duplicate texts); nothing is saved; for create the refusal comes before the licence 403 checks, for update before HasLicenseFor; a valid set saves and answers Ok; the connection method returns the same list as the controller body; neither old helper type exists in the assembly.",
+"F68": "Change one character of a message, drop the duplicate check, run the licence check before the rule, skip the rule on the create path, or keep the helper type: the named row fails. RED today: the controller rows already hold (the story is behaviour-free) and only pin the texts; the rows that fail are the connection WriteBackMappingRefusals method (absent) and the old helper types (still present).",
+"F7": "The race between deleting a connection and putting a unit on it (only ADR-291's sentence about it is corrected); a stricter check that a field belongs to the connection; encapsulating the mapping list; any frontend change.",
+"F71": "Only implementation of the rule; two callers; logic and messages move byte-for-byte into WriteBackMappings, helper and result class are deleted",
+"F72": "No type owns the rule beside the helper; the connection already holds both lists but must stay small, and a first-class collection moves with the lists when Epic 6349 moves them",
+"F73": "Holds WriteBackMappingDefinitions and AdditionalFieldDefinitions, so it answers for its own list",
+"F74": "Placeholder-id handling stays; the rule still reads the unresolved negative id it leaves",
+"F75": "The entity the collection reads; unchanged, no new mapped member",
+"F76": "Create keeps its order and status choice; only the call changes",
+"F77": "Update keeps its order and status choice; only the call changes",
+"F78": "Pure 19-case test of the only implementation; moved and renamed to follow the rule to its new owner",
+"F79": "Destination of the moved cases; Models/WriteBack already holds the tests of its neighbours, none tests this rule",
+"F8": "Maintainer 2026-12-10: correct ADR-291's sentence about the delete race; no Bug. Rigor standard.",
+"F80": "The ratchet list owns the staying-neighbour entries; one entry goes",
+"F81": "The catalogue owns one row per Models type; the new type needs its row",
+"F85": "Deleted",
+"F86": "New method WriteBackMappingRefusals",
+"F87": "Create asks the connection instead of the helper",
+"F88": "Update asks the connection instead of the helper",
+"F89": "POST validate never asked the rule and still does not",
+"F9": "A connection answers itself whether its write-back mappings are complete and unique",
+"F90": "Mapping entity, cascade and model unchanged: no mapped member, column or migration",
+"F91": "Maps saved mappings for the API; does not call the rule",
+"F92": "Moved to Models/WriteBack/WriteBackMappingsTest.cs, same 19 cases against the new owner",
+"F93": "Controller-level update cases assert BadRequestObjectResult only; stay valid (constructor changes belong to slice 2)",
+"F94": "Line for the deleted helper removed",
+"F95": "Row added for the new Models type; checked by KernelCatalogueArchUnitTest",
+"F96": "NewAdditionalFieldTargets and the controller still write the mapping entity; the helper was never on it",
+"F97": "Not a target: the host edits ADR-291 rows 17 and 20, slice row 6, brief.md row near line 8567 and the race sentence at finalize",
+"F98": "New Models type; not mapped by EF, row added to the kernel catalogue",
+"F99": "Receives the moved validator cases"
+},
+"product": {
+"decisions": [
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F8"
+}
+],
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+}
+],
+"scope_in": [
+"F6"
+],
+"scope_out": [
+"F7"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F9",
+"promises": [
+"P1",
+"P3"
+]
+},
+{
+"id": "S2",
+"observation": "F10",
+"promises": [
+"P2",
+"P3"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6786-s08-f5-connection-rules",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "S",
+"value": "F2"
+}
+}
