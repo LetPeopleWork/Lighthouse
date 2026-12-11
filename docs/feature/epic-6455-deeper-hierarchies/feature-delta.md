@@ -1041,3 +1041,46 @@ B2 #6841, B3 #6852, B4 #6842, B5 #6844. C: C1 to C5 #6853 to #6857. D: D1 to D4 
 in "Levels, as many as needed" are the earlier ones; `design/design.md` has the current list.
 
 **At the wrap-up:** the reminder Story for the old tables (DD3), and a note on where "Portfolio" is still in the code (DD21).
+
+## Wave: DEVOPS / [REF] Upgrade and usage data (2026-12-11)
+
+Only A2 changes how Lighthouse is run: its migration moves Teams and Portfolios into one table. The other slices add no service,
+no environment and no set-up step. Facts below were read in the code; nothing was run. The maintainer agreed to DO1 to DO5 on 2026-12-11.
+
+### The upgrade (slice A2)
+
+| # | Found | Decided |
+|---|---|---|
+| DO1 | Kubernetes stops a start that takes over 150 seconds (`deployment-api.yaml`: 30 tries, 5 seconds apart). The migration runs before the web server starts (`Program.cs:116-131`), so no health check answers meanwhile. On Postgres a stopped migration is undone and starts over, so a slow one **never finishes**. | The chart allows 30 minutes to start (`failureThreshold: 360`). A normal start is not slower. Goes in the same chart version as A2. |
+| DO2 | DD17 sets `Recreate` for one chart version. Somebody who skips that version gets the rolling update, with the old copy running beside the migration. | Keep `Recreate` until the reminder Story (DD3), so until then every chart upgrade has a short outage. The docs tell anyone jumping past it to scale to zero first. |
+| DO3 | `helm rollback` without restoring the backup **looks fine and is wrong**: the old release finds its old tables, shows Teams and Portfolios as they were at the upgrade, and saves into tables the new release never reads. | Documentation and release notes: go back, then restore the backup at once. No code. |
+| DO4 | The Database page only works in a running Lighthouse. If a SQLite upgrade breaks off half-way, it may not start. | Documentation: install the previous release, move the database file away but **keep the key folder**, start, restore. A backup does not hold the key. |
+
+Restoring an old backup into the new release works: the restore replaces the whole database and then migrates it.
+
+**To check in A2, not checked yet:** switching a running Deployment to `Recreate`. Kubernetes refuses `Recreate` while the
+rolling-update settings it filled in itself are still there, and whether Helm and Argo CD remove them has to be seen on a cluster.
+
+| Check | How |
+|---|---|
+| Chart | `helm unittest -f 'tests/unit/*.yaml' ./chart`, with a test for the strategy and the start limit |
+| Switch to `Recreate` | a new scenario in `chart/tests/upgrade-path/run.sh`. Its scenarios run the **old** app on both charts, so they say nothing about the migration |
+| Migration | the tests in `design/design.md` (seeded SQLite file, shared Postgres), and once by hand on a copy of a real database, timed |
+
+How to tell it worked: `/health/ready` answers, and the Overview shows as many Teams and Portfolios as before. The person upgrading
+watches this; Lighthouse has no central monitoring of installations.
+
+### Usage data
+
+| # | Decided |
+|---|---|
+| DO5 | **One new event, `LevelAdded` = 36, in slice B1**: a System Admin added a level and the server accepted it. One property, the new level's place counted from the Teams, as a closed list: `Second`, `Third`, `Fourth`, `FifthOrHigher`. Never the level's name or id. |
+
+- The place, not the id: ids are given in the order levels are added, so they do not say where a level is. Teams are always first and cannot be added.
+- A level inserted between two others reports the place it lands on: one put between Teams and Portfolios is `Second`.
+- It also counts adding the second level back, which `docs/settings/usagedata.md` says today is never reported. B1 lists the event there
+  and corrects that row and the counts.
+- **What it cannot tell:** whether anyone creates units on the level, or comes back to them.
+- **The addresses sent stay** `/teams/:id/...` and `/portfolios/:id/...`, also after A5 changes the app's own addresses, so counts stay
+  comparable. `PortfolioCreated` and the other Portfolio events then mean any unit above the Teams; A5 and B2 correct their wording in the docs.
+- **All other slices: N/A.** P, A and B3 bring no new action; B2, B4 and B5 use the levels B1 counts; C and D extend things already counted.

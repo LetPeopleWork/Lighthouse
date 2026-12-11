@@ -118,8 +118,9 @@ are what keeps a Work Item from pointing at an upper unit. All foreign key table
 - **Every copy of Lighthouse must be stopped first.** An old copy still running would save settings to the old table,
   where they are lost, and fail when it adds Work Items for a new Team. Kubernetes starts the new copy before it
   stops the old one, **even with one replica** (`chart/templates/deployment-api.yaml` sets no strategy). Decided (DD17):
-  the chart sets `Recreate` for this upgrade, a one-time exception to its zero-downtime promise
+  the chart sets `Recreate` until the old tables are dropped (DO2), an exception to its zero-downtime promise
   (`docs/Installation/kubernetes.md:290`), and the release notes tell people with their own set-up to do the same.
+- The same chart version allows 30 minutes to start (DO1). Upgrade risks and checks: feature-delta.md, DEVOPS.
 
 ### Checked with a probe (`models/units_migration_probe.py`, SQLite)
 
