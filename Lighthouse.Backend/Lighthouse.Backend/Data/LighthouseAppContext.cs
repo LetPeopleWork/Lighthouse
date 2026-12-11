@@ -618,6 +618,8 @@ namespace Lighthouse.Backend.Data
                 .HasForeignKey(d => d.PortfolioId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            modelBuilder.Entity<Delivery>().Ignore(d => d.FeatureIds);
+
             modelBuilder.Entity<Delivery>()
                 .HasMany(d => d.Features)
                 .WithMany()

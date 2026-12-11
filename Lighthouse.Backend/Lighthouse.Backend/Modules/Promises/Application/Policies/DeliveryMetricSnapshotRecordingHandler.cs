@@ -11,7 +11,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application.Policies
 {
     public class DeliveryMetricSnapshotRecordingHandler(
         IDeliveryRepository deliveryRepository,
-        IItemForecastReader forecastReader,
+        DeliveryContentsReader contentsReader,
         IUnitReader unitReader,
         IDeliveryMetricSnapshotRepository snapshotRepository,
         DeliveryMetricValuesProjector projector,
@@ -25,12 +25,11 @@ namespace Lighthouse.Backend.Modules.Promises.Application.Policies
             try
             {
                 var deliveries = deliveryRepository.GetRecordableByPortfolio(domainEvent.PortfolioId);
-                var forecasts = await forecastReader.ForecastsOf(Delivery.FeatureIdsOf(deliveries), ForecastParts.Completion);
+                var contentsOfEach = await contentsReader.ContentsOf(deliveries);
 
                 // Bug #5567: the recorded day, the forecast window start and the snapshot key are
                 // all the same instance calendar day, read once.
                 var today = clock.Today;
-                var contentsOfEach = deliveries.Select(delivery => new DeliveryContents(delivery, delivery.Features, forecasts)).ToList();
                 var blackoutPeriods = projector.BlackoutPeriodsFor(contentsOfEach, today);
 
                 var unitNames = unitReader.NamesOf(Feature.LeafUnitIdsOf(contentsOfEach.SelectMany(contents => contents.Features)));

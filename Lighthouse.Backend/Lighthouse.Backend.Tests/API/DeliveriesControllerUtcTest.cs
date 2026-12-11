@@ -22,13 +22,12 @@ namespace Lighthouse.Backend.Tests.API
     [TestFixture]
     public class DeliveriesControllerUtcTest
     {
-        private readonly ForecastsOfTheFeaturesItIsShown forecasts = new();
+        private List<Delivery> deliveriesShown = [];
 
         private List<Delivery> Shown(IEnumerable<Delivery> deliveries)
         {
-            var held = deliveries.ToList();
-            forecasts.Show(held.SelectMany(delivery => delivery.Features));
-            return held;
+            deliveriesShown = [.. deliveries];
+            return deliveriesShown;
         }
 
         private Mock<IDeliveryRepository> deliveryRepository;
@@ -85,7 +84,7 @@ namespace Lighthouse.Backend.Tests.API
                 new DeliveryMetricValuesProjector(Mock.Of<IBlackoutPeriodService>()),
                 TestToday.Clock,
                 Mock.Of<IDeliverySourceResolver>(),
-                forecasts,
+                ContentsOfADelivery.ReadFrom(() => deliveriesShown),
                 new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(_ => []).AsTrackedRepository(),
                 TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReader));
         }

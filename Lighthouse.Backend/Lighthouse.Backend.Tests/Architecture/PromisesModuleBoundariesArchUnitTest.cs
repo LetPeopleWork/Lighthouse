@@ -99,6 +99,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             (
                 [
                     "DeliveryContents",
+                    "DeliveryContentsReader",
                     "DeliveryForecastBlockRenderer",
                     "DeliveryForecastPublishingService",
                     "DeliveryMetricValues",

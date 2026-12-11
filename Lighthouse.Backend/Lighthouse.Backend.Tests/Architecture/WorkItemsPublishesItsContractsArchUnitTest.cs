@@ -19,6 +19,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "WorkItems:IBackdatedBlockedSpells",
             "WorkItems:IBlockedItemService",
+            "WorkItems:IFeatureWorkReader",
             "WorkItems:IManualFeatureOrder",
             "WorkItems:IRuleEvaluator`1",
             "WorkItems:IRuleFieldProvider`1",

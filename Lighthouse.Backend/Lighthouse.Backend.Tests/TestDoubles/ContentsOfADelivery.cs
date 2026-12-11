@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Promises.Application;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 
 namespace Lighthouse.Backend.Tests.TestDoubles
 {
@@ -13,6 +14,21 @@ namespace Lighthouse.Backend.Tests.TestDoubles
             var forecasts = ForecastsArrangedForTheFeatures.OfEach(deliveries.SelectMany(delivery => delivery.Features));
 
             return [.. deliveries.Select(delivery => new DeliveryContents(delivery, delivery.Features, forecasts))];
+        }
+
+        /// <summary>A reader that finds the Features of whichever Deliveries the source holds when it is asked, for a test that builds them later.</summary>
+        public static DeliveryContentsReader ReadFrom(Func<IEnumerable<Delivery>> deliveries)
+        {
+            IEnumerable<Feature> TheirFeatures() => deliveries().SelectMany(delivery => delivery.Features);
+
+            return new(new FeaturesHeldInMemory(TheirFeatures), ForecastsArrangedForTheFeatures.AnsweringFrom(TheirFeatures));
+        }
+
+        private sealed class FeaturesHeldInMemory(Func<IEnumerable<Feature>> source) : IFeatureWorkReader
+        {
+            public Task<IReadOnlyList<Feature>> FeaturesWithTheirWork(IReadOnlyCollection<int> featureIds)
+                => Task.FromResult<IReadOnlyList<Feature>>(
+                    [.. source().Where(feature => featureIds.Contains(feature.Id)).DistinctBy(feature => feature.Id).OrderBy(feature => feature.Id)]);
         }
     }
 }

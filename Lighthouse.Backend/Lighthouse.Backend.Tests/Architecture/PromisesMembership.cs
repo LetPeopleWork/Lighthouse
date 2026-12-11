@@ -11,6 +11,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         public static IReadOnlyList<string> Moves { get; } =
         [
             "DeliveryContents",
+            "DeliveryContentsReader",
             "DeliveryForecastBlockRenderer",
             "DeliveryForecastPublishingHandler",
             "DeliveryForecastPublishingService",

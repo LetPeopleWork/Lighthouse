@@ -21,6 +21,8 @@ using NUnit.Framework;
 using Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Modules.Promises.Application;
+using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.Promises.Application.Policies;
 using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
@@ -81,6 +83,8 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             services.AddScoped<IDeliveryMetricSnapshotRepository, DeliveryMetricSnapshotRepository>();
             services.AddScoped(_ => NoBlackoutPeriods().Object);
             services.AddScoped<DeliveryMetricValuesProjector>();
+            services.AddScoped<IFeatureWorkReader, FeatureWorkReader>();
+            services.AddScoped<DeliveryContentsReader>();
             services.AddScoped<DeliveryMetricSnapshotRecordingHandler>();
         }
 
@@ -157,7 +161,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             var logger = new Mock<ILogger<DeliveryMetricSnapshotRecordingHandler>>();
             var handler = new DeliveryMetricSnapshotRecordingHandler(
                 scope.ServiceProvider.GetRequiredService<IDeliveryRepository>(),
-                scope.ServiceProvider.GetRequiredService<IItemForecastReader>(),
+                scope.ServiceProvider.GetRequiredService<DeliveryContentsReader>(),
                 scope.ServiceProvider.GetRequiredService<IUnitReader>(),
                 snapshotRepository.Object,
                 new DeliveryMetricValuesProjector(blackoutPeriodService.Object),
@@ -555,7 +559,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
 
             return new DeliveryMetricSnapshotRecordingHandler(
                 deliveryRepository.Object,
-                new ForecastsArrangedForTheFeatures([.. deliveries.SelectMany(delivery => delivery.Features)]),
+                ContentsOfADelivery.ReadFrom(() => deliveries),
                 unitReader.Object,
                 snapshotRepository.Object,
                 new DeliveryMetricValuesProjector(blackoutPeriodService.Object),

@@ -58,9 +58,10 @@ namespace Lighthouse.Backend.Models
         // place that can refuse.
         public IReadOnlyList<Feature> Features => features;
 
-        /// <summary>Each Feature of these Deliveries once, for a reader that asks about all of them together.</summary>
-        public static IReadOnlyCollection<int> FeatureIdsOf(IEnumerable<Delivery> deliveries)
-            => [.. deliveries.SelectMany(delivery => delivery.Features).Select(feature => feature.Id).Distinct()];
+        /// <summary>The Features of this Delivery by ascending id, each once.</summary>
+#pragma warning disable S2365 // A new list each time, so that no reader sees the ids change while it goes through them.
+        public IReadOnlyList<int> FeatureIds => [.. features.Select(feature => feature.Id).Distinct().Order()];
+#pragma warning restore S2365
 
 #pragma warning disable S2292 // An auto-property is exactly what these must not be: the field has to be reachable from the methods that refuse when the Delivery is archived, while callers may only set it as the Delivery is created.
         public DeliverySelectionMode SelectionMode { get => selectionMode; init => selectionMode = value; }

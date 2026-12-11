@@ -12,6 +12,7 @@ namespace Lighthouse.Backend.Modules.Promises
             serviceCollection.AddScoped<IDeliveryForecastBlockRenderer, DeliveryForecastBlockRenderer>();
             serviceCollection.AddScoped<IDeliveryForecastPublishingService, DeliveryForecastPublishingService>();
             serviceCollection.AddScoped<DeliveryMetricValuesProjector>();
+            serviceCollection.AddScoped<DeliveryContentsReader>();
 
             return serviceCollection;
         }

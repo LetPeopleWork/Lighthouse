@@ -316,7 +316,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
 
             var recorder = new DeliveryMetricSnapshotRecordingHandler(
                 deliveryRepositoryMock.Object,
-                new ForecastsArrangedForTheFeatures([.. delivery.Features]),
+                ContentsOfADelivery.ReadFrom(() => [delivery]),
                 UnitsOfTheTeams.Of(teamsCreated),
                 snapshotRepositoryMock.Object,
                 subject,

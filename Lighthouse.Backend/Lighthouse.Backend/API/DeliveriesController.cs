@@ -1,5 +1,3 @@
-using Lighthouse.Backend.Models.Forecast;
-using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.DTO.Archived;
@@ -34,7 +32,7 @@ namespace Lighthouse.Backend.API
         DeliveryMetricValuesProjector deliveryMetricValuesProjector,
         ILighthouseClock clock,
         IDeliverySourceResolver deliverySourceResolver,
-        IItemForecastReader itemForecasts,
+        DeliveryContentsReader deliveryContentsReader,
         IFeatureRepository featureRepository,
         IConnectionReader connections)
 #pragma warning restore S107
@@ -64,7 +62,7 @@ namespace Lighthouse.Backend.API
         /// </summary>
         private async Task<List<DeliveryWithLikelihoodDto>> ActiveRows(List<Delivery> deliveries)
         {
-            var contentsOfEach = await ContentsOfEach(deliveries);
+            var contentsOfEach = await deliveryContentsReader.ContentsOf(deliveries);
             var blackoutPeriods = deliveryMetricValuesProjector.BlackoutPeriodsFor(contentsOfEach, clock.Today);
             var unitNames = units.NamesOf(Feature.LeafUnitIdsOf(contentsOfEach.SelectMany(contents => contents.Features)));
             var deliveryDtos = contentsOfEach
@@ -98,13 +96,6 @@ namespace Lighthouse.Backend.API
                     IdentityOf(delivery, DaysOfHistoryBehind(snapshotCounts, delivery.Id)),
                     closureRecords[delivery.Id]))
                 .OrderByDescending(archivedDelivery => archivedDelivery.ArchivedOn)];
-        }
-
-        private async Task<List<DeliveryContents>> ContentsOfEach(IReadOnlyList<Delivery> deliveries)
-        {
-            var forecasts = await itemForecasts.ForecastsOf(Delivery.FeatureIdsOf(deliveries), ForecastParts.Completion);
-
-            return [.. deliveries.Select(delivery => new DeliveryContents(delivery, delivery.Features, forecasts))];
         }
 
         private static int DaysOfHistoryBehind(IReadOnlyDictionary<int, int> snapshotCounts, int deliveryId)
@@ -403,7 +394,7 @@ namespace Lighthouse.Backend.API
         /// </summary>
         private async Task PinClosureRecord(Delivery delivery)
         {
-            var contents = (await ContentsOfEach([delivery])).Single();
+            var contents = (await deliveryContentsReader.ContentsOf([delivery])).Single();
             var values = deliveryMetricValuesProjector.Project(contents, clock.Today,
                 units.NamesOf(Feature.LeafUnitIdsOf(contents.Features)));
             var closureRecord = deliveryRepository.GetOrCreateClosureRecord(delivery.Id);
@@ -643,7 +634,7 @@ namespace Lighthouse.Backend.API
         /// </summary>
         private NotFoundObjectResult? CreateManualFeatureSelectionDelivery(UpdateDeliveryRequest request, Delivery delivery)
         {
-            var featuresAlreadyHeld = delivery.Features.Select(feature => feature.Id).ToHashSet();
+            var featuresAlreadyHeld = delivery.FeatureIds.ToHashSet();
 
             var featureList = deliveryRepository.GetFeaturesByIds(request.FeatureIds)
                 .Where(feature => featuresAlreadyHeld.Contains(feature.Id)

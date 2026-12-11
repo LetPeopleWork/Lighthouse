@@ -40,13 +40,12 @@ namespace Lighthouse.Backend.Tests.API
 
         private List<Feature> FeaturesHeldBy(int portfolioId) => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolioId))];
 
-        private readonly ForecastsOfTheFeaturesItIsShown forecasts = new();
+        private List<Delivery> deliveriesShown = [];
 
         private List<Delivery> Shown(IEnumerable<Delivery> deliveries)
         {
-            var held = deliveries.ToList();
-            forecasts.Show(held.SelectMany(delivery => delivery.Features));
-            return held;
+            deliveriesShown = [.. deliveries];
+            return deliveriesShown;
         }
 
         private Mock<IDeliveryRepository> deliveryRepositoryMock;
@@ -383,7 +382,7 @@ namespace Lighthouse.Backend.Tests.API
                 new DeliveryMetricValuesProjector(blackoutPeriodServiceMock.Object),
                 clock,
                 deliverySourceResolverMock.Object,
-                forecasts,
+                ContentsOfADelivery.ReadFrom(() => deliveriesShown),
                 new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id)).AsTrackedRepository(),
                 TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock));
         }

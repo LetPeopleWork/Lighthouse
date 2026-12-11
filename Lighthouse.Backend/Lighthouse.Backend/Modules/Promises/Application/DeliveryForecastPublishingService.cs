@@ -1,6 +1,5 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.DeliverySources;
-using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Modules.Promises.Domain;
@@ -12,7 +11,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         IWorkTrackingConnectorFactory workTrackingConnectorFactory,
         IDeliveryForecastBlockRenderer renderer,
         DeliveryMetricValuesProjector projector,
-        IItemForecastReader forecastReader,
+        DeliveryContentsReader contentsReader,
         ILighthouseClock clock,
         ILogger<DeliveryForecastPublishingService> logger) : IDeliveryForecastPublishingService
     {
@@ -48,8 +47,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
             // somebody's Release would then be days apart from the one the Lighthouse screen shows for
             // the same Delivery, which is the one thing this feature may never do. The screen and the
             // daily record both measure it over the whole set; so does this.
-            var forecasts = await forecastReader.ForecastsOf(Delivery.FeatureIdsOf(deliveries), ForecastParts.Completion);
-            var contentsOfEach = deliveries.Select(delivery => new DeliveryContents(delivery, delivery.Features, forecasts)).ToList();
+            var contentsOfEach = await contentsReader.ContentsOf(deliveries);
             var blackoutPeriods = projector.BlackoutPeriodsFor(contentsOfEach, today);
 
             foreach (var contents in contentsOfEach.Where(each => WantsItsForecastBroadcast(each.Delivery)))

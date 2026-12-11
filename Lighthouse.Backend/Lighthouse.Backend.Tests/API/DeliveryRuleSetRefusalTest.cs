@@ -414,7 +414,7 @@ namespace Lighthouse.Backend.Tests.API
                 new DeliveryMetricValuesProjector(blackoutPeriods.Object),
                 TestToday.Clock,
                 Mock.Of<IDeliverySourceResolver>(),
-                new ForecastsOfTheFeaturesItIsShown(),
+                ContentsOfADelivery.ReadFrom(() => []),
                 new FeaturesHeldByThePortfolios(_ => []).AsTrackedRepository(),
                 Mock.Of<IConnectionReader>());
         }

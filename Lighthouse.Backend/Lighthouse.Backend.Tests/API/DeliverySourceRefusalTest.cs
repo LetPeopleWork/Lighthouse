@@ -387,7 +387,7 @@ namespace Lighthouse.Backend.Tests.API
                 new DeliveryMetricValuesProjector(blackoutPeriods.Object),
                 TestToday.Clock,
                 deliverySourceResolver.Object,
-                new ForecastsOfTheFeaturesItIsShown(),
+                ContentsOfADelivery.ReadFrom(() => []),
                 new FeaturesHeldByThePortfolios(_ => []).AsTrackedRepository(),
                 connections.Object);
         }

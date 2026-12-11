@@ -34,11 +34,11 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         private static readonly Team Alpha = new() { Id = 1, Name = "Alpha" };
         private static readonly Team Meridian = new() { Id = 2, Name = "Meridian" };
 
-        private readonly ForecastsOfTheFeaturesItIsShown forecasts = new();
+        private RecordableDeliveries deliveriesShown = new([]);
 
         private RecordableDeliveries Shown(RecordableDeliveries deliveries)
         {
-            forecasts.Show(deliveries.SelectMany(delivery => delivery.Features));
+            deliveriesShown = deliveries;
             return deliveries;
         }
 
@@ -89,7 +89,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
                 connectorFactoryMock.Object,
                 rendererMock.Object,
                 new DeliveryMetricValuesProjector(blackoutPeriodServiceMock.Object),
-                forecasts,
+                ContentsOfADelivery.ReadFrom(() => deliveriesShown),
                 clock,
                 Mock.Of<ILogger<DeliveryForecastPublishingService>>());
         }
@@ -601,7 +601,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         private static Feature AFeatureWithAForecast()
         {
             var team = Alpha;
-            var feature = new Feature([(team, 3, 6)]);
+            var feature = new Feature([(team, 3, 6)]) { Id = 11 };
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([
                 new WhenForecast(new Dictionary<int, int> { { 5, 9000 }, { 15, 1000 } })
                 {
@@ -617,7 +617,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         private static Feature AFeatureNobodyCanForecast()
         {
             var team = Meridian;
-            var feature = new Feature([(team, 3, 6)]);
+            var feature = new Feature([(team, 3, 6)]) { Id = 12 };
             ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast([]) { TeamId = team.Id, HasSufficientData = true }]);
 
             return feature;

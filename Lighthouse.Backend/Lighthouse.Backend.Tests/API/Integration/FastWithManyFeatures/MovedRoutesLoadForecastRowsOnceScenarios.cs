@@ -4,6 +4,9 @@ using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
+using Lighthouse.Backend.Modules.Promises.Application;
+using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.API.Integration.Reports;
@@ -54,6 +57,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
 
                 services.AddForecasting();
                 services.AddScoped<IDeliveryRepository, DeliveryRepository>();
+                services.AddScoped<IFeatureWorkReader, FeatureWorkReader>();
+                services.AddScoped<DeliveryContentsReader>();
                 CapturedMaterialisations.CountInto(services, materialised);
             });
 
@@ -72,10 +77,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
 
             materialised.StartListening();
             var shown = deliveries.GetByPortfolioAsync(portfolioId).ToList();
-            await AskTheForecastPortForTheCompletionOf(scope, Delivery.FeatureIdsOf(shown));
+            await ReadTheContentsOf(scope, shown);
             materialised.StopListening();
 
-            ThenEachForecastRowWasReadOnce(Delivery.FeatureIdsOf(shown).Count * HistogramRowsOfACompletionForecast, "the Deliveries of Northwind Platform");
+            ThenEachForecastRowWasReadOnce(shown.Sum(delivery => delivery.FeatureIds.Count) * HistogramRowsOfACompletionForecast, "the Deliveries of Northwind Platform");
         }
 
         [Test]
@@ -87,10 +92,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
 
             materialised.StartListening();
             var archived = deliveries.GetById(deliveryId)!;
-            await AskTheForecastPortForTheCompletionOf(scope, Delivery.FeatureIdsOf([archived]));
+            await ReadTheContentsOf(scope, [archived]);
             materialised.StopListening();
 
-            ThenEachForecastRowWasReadOnce(Delivery.FeatureIdsOf([archived]).Count * HistogramRowsOfACompletionForecast, "the Delivery of Northwind Platform being archived");
+            ThenEachForecastRowWasReadOnce(archived.FeatureIds.Count * HistogramRowsOfACompletionForecast, "the Delivery of Northwind Platform being archived");
         }
 
         [Test]
@@ -156,8 +161,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
         private static async Task AskTheForecastPortFor(IServiceScope scope, List<Feature> shown)
             => await scope.ServiceProvider.GetRequiredService<IItemForecastReader>().ForecastsOf([.. shown.Select(feature => feature.Id)], ForecastParts.CompletionAndStarts);
 
-        private static async Task AskTheForecastPortForTheCompletionOf(IServiceScope scope, IReadOnlyCollection<int> featureIds)
-            => await scope.ServiceProvider.GetRequiredService<IItemForecastReader>().ForecastsOf(featureIds, ForecastParts.Completion);
+        private static async Task ReadTheContentsOf(IServiceScope scope, IReadOnlyCollection<Delivery> deliveries)
+            => await scope.ServiceProvider.GetRequiredService<DeliveryContentsReader>().ContentsOf(deliveries);
 
         private void ThenEachForecastRowWasReadOnce(int rowsOfTheItemsShown, string whatIsShown)
         {

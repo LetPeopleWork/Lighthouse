@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.API
 {
     public class DeliveriesControllerArchiveTest
     {
-        private readonly ForecastsOfTheFeaturesItIsShown forecasts = new();
+        private Delivery? deliveryShown;
 
 
         private const int DeliveryId = 42;
@@ -290,7 +290,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var delivery = DeliveryWithForecastableWork();
             deliveryRepositoryMock.Setup(x => x.GetById(DeliveryId)).Returns(delivery);
-            forecasts.Show(delivery.Features);
+            deliveryShown = delivery;
             deliveryRepositoryMock.Setup(x => x.GetByIdForUpdate(DeliveryId)).Returns(delivery);
             return delivery;
         }
@@ -339,7 +339,7 @@ namespace Lighthouse.Backend.Tests.API
                 new DeliveryMetricValuesProjector(blackoutPeriodServiceMock.Object),
                 TestToday.Clock,
                 Mock.Of<IDeliverySourceResolver>(),
-                forecasts,
+                ContentsOfADelivery.ReadFrom(() => [deliveryShown!]),
                 new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(_ => []).AsTrackedRepository(),
                 TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock));
         }

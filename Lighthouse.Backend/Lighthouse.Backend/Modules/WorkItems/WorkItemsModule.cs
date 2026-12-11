@@ -24,6 +24,7 @@ namespace Lighthouse.Backend.Modules.WorkItems
             serviceCollection.AddScoped<FeatureDependencyRendering>();
             serviceCollection.AddScoped<ITeamDataService, TeamDataService>();
             serviceCollection.AddScoped<ITrackedWorkItemCount, TrackedWorkItemCount>();
+            serviceCollection.AddScoped<IFeatureWorkReader, FeatureWorkReader>();
             serviceCollection.AddScoped<IWorkItemService, WorkItemService>();
             serviceCollection.AddScoped<IManualFeatureOrder, ManualFeatureOrder>();
             serviceCollection.AddScoped<IBackdatedBlockedSpells, BackdatedBlockedSpells>();
