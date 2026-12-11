@@ -234,6 +234,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                     Mock.Of<IUnitItemTypes>(),
                     new FakeLighthouseClock(TestToday.FrozenNow),
                     new OwnerSettingRefusals(connections, Mock.Of<ITerminologyService>()),
+                    Mock.Of<IBlockedItemService>(),
                     new ForecastInputFingerprintStore(context),
                     new DefaultSizeGuessStore(context),
                     new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(_ => []));

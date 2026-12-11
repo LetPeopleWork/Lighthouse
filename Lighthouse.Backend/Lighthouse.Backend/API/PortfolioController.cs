@@ -112,32 +112,10 @@ namespace Lighthouse.Backend.API
             }
 
             var storedPortfolio = unitReader.PortfolioOnItsConnection(connectionReader, portfolioId);
-            var portfolioForValidation = storedPortfolio?.Portfolio;
-
-            var stateMappingValidation = StateMappingValidator.ValidateSettings(portfolioSetting, portfolioForValidation);
-            if (!stateMappingValidation.IsValid)
+            if (PortfolioSettingsChecks.RefusalOf(this, ownerSettingRefusals, blockedItemService,
+                    new PortfolioToCheck(storedPortfolio, storedPortfolio, storedPortfolio?.Connection), portfolioSetting) is { } refusal)
             {
-                return BadRequest(stateMappingValidation.Errors);
-            }
-
-            if (StalenessThresholdValidator.Validate(portfolioSetting.StalenessThresholdDays, portfolioSetting.BlockedStalenessThresholdDays) is { } stalenessError)
-            {
-                return BadRequest(stalenessError);
-            }
-
-            if (storedPortfolio != null)
-            {
-                var blockedError = RuleSetValidation.ValidateBlockedRuleSet(
-                    portfolioSetting.BlockedRuleSetJson, storedPortfolio.Portfolio, storedPortfolio.Connection, blockedItemService);
-                if (blockedError != null)
-                {
-                    return BadRequest(blockedError);
-                }
-            }
-
-            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Portfolio, storedPortfolio, storedPortfolio?.Connection, portfolioSetting) is { } settingRefusal)
-            {
-                return settingRefusal;
+                return refusal;
             }
 
             if (storedPortfolio is null)

@@ -37,6 +37,7 @@ namespace Lighthouse.Backend.API
         IUnitItemTypes unitItemTypes,
         ILighthouseClock clock,
         OwnerSettingRefusals ownerSettingRefusals,
+        IBlockedItemService blockedItemService,
         IForecastInputFingerprintStore fingerprintStore,
         IDefaultSizeGuessStore defaultSizeGuessStore,
         IFeatureListReader featureListReader)
@@ -104,12 +105,6 @@ namespace Lighthouse.Backend.API
                 return BadRequest(baselineValidation.ErrorMessage);
             }
 
-            var stateMappingValidation = StateMappingValidator.ValidateSettings(portfolioSetting);
-            if (!stateMappingValidation.IsValid)
-            {
-                return BadRequest(stateMappingValidation.Errors);
-            }
-
             portfolioSetting.Id = 0;
 
             var newPortfolio = new Portfolio { WorkTrackingSystemConnectionId = portfolioSetting.WorkTrackingSystemConnectionId };
@@ -121,9 +116,10 @@ namespace Lighthouse.Backend.API
 
             // A connection that is not stored holds no default.
             var newPortfolioOnItsConnection = new PortfolioOnItsConnection(newPortfolio, connection ?? new WorkTrackingSystemConnection { Id = newPortfolio.WorkTrackingSystemConnectionId });
-            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Portfolio, newPortfolioOnItsConnection, connection, portfolioSetting) is { } settingRefusal)
+            if (PortfolioSettingsChecks.RefusalOf(this, ownerSettingRefusals, blockedItemService,
+                    new PortfolioToCheck(null, newPortfolioOnItsConnection, connection), portfolioSetting) is { } refusal)
             {
-                return settingRefusal;
+                return refusal;
             }
 
             newPortfolioOnItsConnection.SyncWithPortfolioSettings(portfolioSetting, unitReader);

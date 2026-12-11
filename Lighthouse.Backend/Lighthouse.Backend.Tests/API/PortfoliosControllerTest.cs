@@ -8,6 +8,7 @@ using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Services.Interfaces;
@@ -45,6 +46,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private Mock<IConnectionReader> connectionReaderMock;
         private Mock<ITerminologyService> terminologyServiceMock;
+        private Mock<IBlockedItemService> blockedItemServiceMock;
         private Mock<IRbacAdministrationService> rbacAdministrationServiceMock;
         private Mock<IUnitLifecycle> unitLifecycleMock;
         private Mock<IForecastInputFingerprintStore> fingerprintStoreMock = null!;
@@ -65,6 +67,10 @@ namespace Lighthouse.Backend.Tests.API
             workTrackingConnectorFactoryMock = new Mock<IWorkTrackingConnectorFactory>();
             connectionReaderMock = new Mock<IConnectionReader>();
             terminologyServiceMock = new Mock<ITerminologyService>();
+            blockedItemServiceMock = new Mock<IBlockedItemService>();
+            blockedItemServiceMock
+                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<WorkTrackingSystemOptionsOwner>(), It.IsAny<WorkTrackingSystemConnection>()))
+                .Returns(true);
             rbacAdministrationServiceMock = new Mock<IRbacAdministrationService>();
             unitLifecycleMock = new Mock<IUnitLifecycle>();
             unitLifecycleMock
@@ -547,6 +553,7 @@ namespace Lighthouse.Backend.Tests.API
                 Mock.Of<IUnitItemTypes>(),
                 TestToday.Clock,
                 new OwnerSettingRefusals(connectionReaderMock.Object, terminologyServiceMock.Object),
+                blockedItemServiceMock.Object,
                 fingerprintStoreMock.Object,
                 defaultSizeGuessStoreMock.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id))
