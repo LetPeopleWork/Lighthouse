@@ -19,7 +19,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain
             return Enumerable.Range(0, totalDays)
                 .Select(rangeStart.AddDays)
                 .Where(day => WeeklyRecurrence.Matches(rule.Weekdays, rule.IntervalWeeks, rule.Start, day))
-                .Select(day => new BlackoutPeriod { Start = day, End = day, Description = rule.Description });
+                .Select(day => new BlackoutPeriod(day, day, rule.Description));
         }
     }
 }

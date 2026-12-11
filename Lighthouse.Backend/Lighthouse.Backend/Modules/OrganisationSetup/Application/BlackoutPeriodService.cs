@@ -41,14 +41,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 
         public async Task<BlackoutPeriod> Create(BlackoutPeriodDto dto)
         {
-            ValidateDateRange(dto.Start, dto.End);
-
-            var blackoutPeriod = new BlackoutPeriod
-            {
-                Start = dto.Start,
-                End = dto.End,
-                Description = dto.Description,
-            };
+            var blackoutPeriod = new BlackoutPeriod(dto.Start, dto.End, dto.Description);
 
             repository.Add(blackoutPeriod);
             await repository.Save();
@@ -60,14 +53,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 
         public async Task<BlackoutPeriod> Update(int id, BlackoutPeriodDto dto)
         {
-            ValidateDateRange(dto.Start, dto.End);
+            var replacement = new BlackoutPeriod(dto.Start, dto.End, dto.Description);
 
             var existing = repository.FindById(id)
                 ?? throw new KeyNotFoundException($"Blackout period with id {id} not found.");
 
-            existing.Start = dto.Start;
-            existing.End = dto.End;
-            existing.Description = dto.Description;
+            existing.Become(replacement);
 
             await repository.Save();
 
@@ -87,14 +78,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
             await repository.Save();
 
             await domainEventDispatcher.PublishAsync(new BlackoutConfigurationChanged());
-        }
-
-        private static void ValidateDateRange(DateOnly start, DateOnly end)
-        {
-            if (start > end)
-            {
-                throw new ArgumentException("Start date must be on or before end date.");
-            }
         }
     }
 }
