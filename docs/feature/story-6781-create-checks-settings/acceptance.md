@@ -1024,7 +1024,15 @@ unmet
 #### Observations
 
 ```text
-Probe backend-tests CreateChecksSettingsTest ran 3 times (background, background-with-log, foreground). Each returned exit 0 with no stdout and no scenario lines; no named line per scenario captured. Probe scratch shows test host activity, so a run occurred but its outcome lines are not visible to the examiner. No backend create/edit observation (S1, S2) captured. Frontend probe RefusedCreateShowsServerWords not run: probe budget (3) spent on backend.
+Probe backend-tests CreateChecksSettingsTest, attempt 1: no output printed; foreground run ended at the 110 s limit with no exit code; concurrent dotnet test runs by other sessions were active. No scenario line printed.
+```
+
+```text
+Probe backend-tests CreateChecksSettingsTest, attempt 2 (single retry): exit 0; zero lines printed. No named scenario shows Team or Portfolio create status, text, lifecycle call, or stored state, nor the matching update answer.
+```
+
+```text
+Gap across O2-O4: no captured public stimulus-response pair for any create refusal (Team or Portfolio), its matching edit refusal, status or text parity, the Premium and free cycle-time pair, wizard/form/clone error box, retry clearing, kept input, or the list after refusal. Public probes printed no scenario lines.
 ```
 
 observation_gap
@@ -1040,7 +1048,15 @@ unmet
 #### Observations
 
 ```text
-Probe backend-tests CreateChecksSettingsTest ran 3 times (background, background-with-log, foreground). Each returned exit 0 with no stdout and no scenario lines; no named line per scenario captured. Probe scratch shows test host activity, so a run occurred but its outcome lines are not visible to the examiner. No backend create/edit observation (S1, S2) captured. Frontend probe RefusedCreateShowsServerWords not run: probe budget (3) spent on backend.
+Probe backend-tests CreateChecksSettingsTest, attempt 1: no output printed; foreground run ended at the 110 s limit with no exit code; concurrent dotnet test runs by other sessions were active. No scenario line printed.
+```
+
+```text
+Probe backend-tests CreateChecksSettingsTest, attempt 2 (single retry): exit 0; zero lines printed. No named scenario shows Team or Portfolio create status, text, lifecycle call, or stored state, nor the matching update answer.
+```
+
+```text
+Gap across O2-O4: no captured public stimulus-response pair for any create refusal (Team or Portfolio), its matching edit refusal, status or text parity, the Premium and free cycle-time pair, wizard/form/clone error box, retry clearing, kept input, or the list after refusal. Public probes printed no scenario lines.
 ```
 
 observation_gap
@@ -1056,7 +1072,15 @@ unmet
 #### Observations
 
 ```text
-Probe backend-tests CreateChecksSettingsTest ran 3 times (background, background-with-log, foreground). Each returned exit 0 with no stdout and no scenario lines; no named line per scenario captured. Probe scratch shows test host activity, so a run occurred but its outcome lines are not visible to the examiner. No backend create/edit observation (S1, S2) captured. Frontend probe RefusedCreateShowsServerWords not run: probe budget (3) spent on backend.
+Probe backend-tests CreateChecksSettingsTest, attempt 1: no output printed; foreground run ended at the 110 s limit with no exit code; concurrent dotnet test runs by other sessions were active. No scenario line printed.
+```
+
+```text
+Probe backend-tests CreateChecksSettingsTest, attempt 2 (single retry): exit 0; zero lines printed. No named scenario shows Team or Portfolio create status, text, lifecycle call, or stored state, nor the matching update answer.
+```
+
+```text
+Gap across O2-O4: no captured public stimulus-response pair for any create refusal (Team or Portfolio), its matching edit refusal, status or text parity, the Premium and free cycle-time pair, wizard/form/clone error box, retry clearing, kept input, or the list after refusal. Public probes printed no scenario lines.
 ```
 
 observation_gap
@@ -1072,7 +1096,15 @@ unmet
 #### Observations
 
 ```text
-Probe backend-tests CreateChecksSettingsTest ran 3 times (background, background-with-log, foreground). Each returned exit 0 with no stdout and no scenario lines; no named line per scenario captured. Probe scratch shows test host activity, so a run occurred but its outcome lines are not visible to the examiner. No backend create/edit observation (S1, S2) captured. Frontend probe RefusedCreateShowsServerWords not run: probe budget (3) spent on backend.
+Probe backend-tests CreateChecksSettingsTest, attempt 1: no output printed; foreground run ended at the 110 s limit with no exit code; concurrent dotnet test runs by other sessions were active. No scenario line printed.
+```
+
+```text
+Probe backend-tests CreateChecksSettingsTest, attempt 2 (single retry): exit 0; zero lines printed. No named scenario shows Team or Portfolio create status, text, lifecycle call, or stored state, nor the matching update answer.
+```
+
+```text
+Gap across O2-O4: no captured public stimulus-response pair for any create refusal (Team or Portfolio), its matching edit refusal, status or text parity, the Premium and free cycle-time pair, wizard/form/clone error box, retry clearing, kept input, or the list after refusal. Public probes printed no scenario lines.
 ```
 
 observation_gap
@@ -1088,7 +1120,15 @@ unmet
 #### Observations
 
 ```text
-Probe backend-tests CreateChecksSettingsTest ran 3 times (background, background-with-log, foreground). Each returned exit 0 with no stdout and no scenario lines; no named line per scenario captured. Probe scratch shows test host activity, so a run occurred but its outcome lines are not visible to the examiner. No backend create/edit observation (S1, S2) captured. Frontend probe RefusedCreateShowsServerWords not run: probe budget (3) spent on backend.
+Probe backend-tests CreateChecksSettingsTest, attempt 1: no output printed; foreground run ended at the 110 s limit with no exit code; concurrent dotnet test runs by other sessions were active. No scenario line printed.
+```
+
+```text
+Probe backend-tests CreateChecksSettingsTest, attempt 2 (single retry): exit 0; zero lines printed. No named scenario shows Team or Portfolio create status, text, lifecycle call, or stored state, nor the matching update answer.
+```
+
+```text
+Gap across O2-O4: no captured public stimulus-response pair for any create refusal (Team or Portfolio), its matching edit refusal, status or text parity, the Premium and free cycle-time pair, wizard/form/clone error box, retry clearing, kept input, or the list after refusal. Public probes printed no scenario lines.
 ```
 
 observation_gap
@@ -1104,7 +1144,11 @@ unmet
 #### Observations
 
 ```text
-Probe backend-tests CreateChecksSettingsTest ran 3 times (background, background-with-log, foreground). Each returned exit 0 with no stdout and no scenario lines; no named line per scenario captured. Probe scratch shows test host activity, so a run occurred but its outcome lines are not visible to the examiner. No backend create/edit observation (S1, S2) captured. Frontend probe RefusedCreateShowsServerWords not run: probe budget (3) spent on backend.
+Probe frontend-tests RefusedCreateShowsServerWords: exit 0; zero lines printed. No named scenario shows error-box text, retained input, or box clearing on retry for wizard, form, or clone.
+```
+
+```text
+Gap across O2-O4: no captured public stimulus-response pair for any create refusal (Team or Portfolio), its matching edit refusal, status or text parity, the Premium and free cycle-time pair, wizard/form/clone error box, retry clearing, kept input, or the list after refusal. Public probes printed no scenario lines.
 ```
 
 observation_gap
@@ -1120,7 +1164,15 @@ unmet
 #### Observations
 
 ```text
-Probe backend-tests CreateChecksSettingsTest ran 3 times (background, background-with-log, foreground). Each returned exit 0 with no stdout and no scenario lines; no named line per scenario captured. Probe scratch shows test host activity, so a run occurred but its outcome lines are not visible to the examiner. No backend create/edit observation (S1, S2) captured. Frontend probe RefusedCreateShowsServerWords not run: probe budget (3) spent on backend.
+Probe backend-tests CreateChecksSettingsTest, attempt 1: no output printed; foreground run ended at the 110 s limit with no exit code; concurrent dotnet test runs by other sessions were active. No scenario line printed.
+```
+
+```text
+Probe backend-tests CreateChecksSettingsTest, attempt 2 (single retry): exit 0; zero lines printed. No named scenario shows Team or Portfolio create status, text, lifecycle call, or stored state, nor the matching update answer.
+```
+
+```text
+Gap across O2-O4: no captured public stimulus-response pair for any create refusal (Team or Portfolio), its matching edit refusal, status or text parity, the Premium and free cycle-time pair, wizard/form/clone error box, retry clearing, kept input, or the list after refusal. Public probes printed no scenario lines.
 ```
 
 observation_gap
@@ -1136,7 +1188,15 @@ unmet
 #### Observations
 
 ```text
-Probe backend-tests CreateChecksSettingsTest ran 3 times (background, background-with-log, foreground). Each returned exit 0 with no stdout and no scenario lines; no named line per scenario captured. Probe scratch shows test host activity, so a run occurred but its outcome lines are not visible to the examiner. No backend create/edit observation (S1, S2) captured. Frontend probe RefusedCreateShowsServerWords not run: probe budget (3) spent on backend.
+Probe backend-tests CreateChecksSettingsTest, attempt 1: no output printed; foreground run ended at the 110 s limit with no exit code; concurrent dotnet test runs by other sessions were active. No scenario line printed.
+```
+
+```text
+Probe backend-tests CreateChecksSettingsTest, attempt 2 (single retry): exit 0; zero lines printed. No named scenario shows Team or Portfolio create status, text, lifecycle call, or stored state, nor the matching update answer.
+```
+
+```text
+Gap across O2-O4: no captured public stimulus-response pair for any create refusal (Team or Portfolio), its matching edit refusal, status or text parity, the Premium and free cycle-time pair, wizard/form/clone error box, retry clearing, kept input, or the list after refusal. Public probes printed no scenario lines.
 ```
 
 observation_gap
