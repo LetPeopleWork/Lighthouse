@@ -49,8 +49,8 @@ names. It puts no new rule on the difference between Team and Portfolio, because
    that need data of the other aggregate (for example a unit's name) read it through the owner's port (for example
    `IUnitReader`).
 2. **A rule that spans aggregates is a named domain policy** in the context that owns the decision. It is unit-tested
-   alone, and the application service calls it before the write. The store keeps the final word on races (a unique
-   index, a concurrency token).
+   alone, and the application service calls it before the write. Where the store has one, a unique index or a
+   concurrency token keeps the final word on races; where it has none (row 20), the race stays open.
 3. **Each unit setting is its own value object.** It refuses an invalid value when it is built, and the unit holds it.
    The leaf unit's capacity inputs (the throughput window and the forecast-filter rule set) are the exception: as
    ADR-270 decided, Forecasting owns them in `LeafCapacity`, keyed by the unit's id, so `LeafCapacity` holds those two
@@ -150,10 +150,10 @@ default states, with unit overrides. The write-back mapping rule (row 17) travel
 
 | # | Rule | Today (file:line) | Home | Moved by |
 |---|---|---|---|---|
-| 17 | A write-back mapping targets a field of this connection; date format required and valid for formatted text; one mapping per field and scope | `API/WorkTrackingSystemConnectionsController.cs:104`, `WorkTrackingSystemConnectionController.cs:139` → `API/Helpers/WriteBackMappingValidator.cs:23-54` | Aggregate: today's connection, which holds both lists. Epic 6349 moves the lists, rule included | #6786 |
+| 17 | A write-back mapping targets a field of this connection; date format required and valid for formatted text; one mapping per field and scope | `Models/WriteBack/WriteBackMappings.cs`, asked as `WorkTrackingSystemConnection.WriteBackMappingRefusals()` | Aggregate: today's connection, which holds both lists. Epic 6349 moves the lists, rule included | #6786, done |
 | 18 | Secrets must be readable before save | `WorkTrackingSystemConnectionsController.cs:151` | Policy (needs the key ring) | stays |
 | 19 | The connection works against the tracker | `WorkTrackingSystemConnectionsController.cs:160` | Policy (remote call) | stays |
-| 20 | A connection used by a unit cannot be deleted | `WorkTrackingSystemConnectionController.cs:168-170` | Policy `ConnectionInUsePolicy`, reading unit usage through Organisation set-up's port | #6786 |
+| 20 | A connection used by a unit cannot be deleted | `Modules/TrackerIntegration/Application/ConnectionInUsePolicy.cs` | Policy `ConnectionInUsePolicy`, reading unit usage through Organisation set-up's port. The check and the delete are two steps that nothing ties together: a unit put on the connection in between goes with it | #6786, done |
 
 **Cross-aggregate references:** `WriteBackMappingDefinition.AdditionalFieldDefinition`
 (`LighthouseAppContext.cs:565-570`) is inside the connection aggregate and stays. S10 #6384 records the target owner

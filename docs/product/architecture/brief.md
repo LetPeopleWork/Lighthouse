@@ -8564,7 +8564,7 @@ Every backend change is EXTEND. The feature introduces **no new backend type**.
 | `FeatureDto` | `.../API/DTO/FeatureDto.cs` | EXTEND | Start percentiles or the observed date with provenance, **and** the per-team completion forecasts — which are computed today and discarded at this boundary. The existing aggregate `Forecasts` list is unchanged in shape and content. |
 | `WriteBackValueSource` | `.../Models/WriteBack/WriteBackValueSource.cs` | EXTEND | Four members appended after `SleRisk`. Ordinals are persisted; a regression test pins every pre-existing member. |
 | `WriteBackTriggerService` | `.../Services/Implementation/WriteBackTriggerService.cs` | EXTEND | Start resolver reading the ADR-201 member. Both the forecast-source list and the percentile switch extended. |
-| `WriteBackMappingValidator` | `.../API/Helpers/WriteBackMappingValidator.cs` | EXTEND | The second of two hardcoded forecast-source lists. |
+| `WriteBackMappings` | `.../Models/WriteBack/WriteBackMappings.cs` | EXTEND | The second of two hardcoded forecast-source lists. |
 | Feature table column | `Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/` | EXTEND | One forecast at four percentiles, following the completion column. No expander — a Feature never splits by team in the table. |
 | Delivery Timeline tab | `Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/` | CREATE NEW | The only new component. Bars on a date axis with a percentile selector. Its implementation is an open pre-requisite settled by a timeboxed evaluation, not here. |
 
