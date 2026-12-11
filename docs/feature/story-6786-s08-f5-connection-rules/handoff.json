@@ -273,7 +273,7 @@
 "C": 3,
 "D": 6,
 "E": 6,
-"F": 297,
+"F": 304,
 "K": 3,
 "L": 7,
 "P": 3,
@@ -430,7 +430,7 @@
 "P1",
 "P3"
 ],
-"stimulus": "F66"
+"stimulus": "F298"
 },
 "records": {
 "agreement": [
@@ -652,7 +652,7 @@
 "F117",
 "F118",
 "F119",
-"F120",
+"F301",
 "F121"
 ],
 "kind": "Finite",
@@ -706,13 +706,14 @@
 "kind": "Invariant",
 "layer": "Domain",
 "owner": "WriteBackMappings",
-"statement": "F225",
+"statement": "F302",
 "treatment": {
 "cases": [
 "F226",
 "F227",
 "F228",
-"F229"
+"F303",
+"F304"
 ],
 "kind": "Finite",
 "reason": "F230"
@@ -740,9 +741,9 @@
 "reuse": [
 {
 "decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/WriteBackMappingValidator.cs:14",
-"reason": "F71",
-"symbol": "WriteBackMappingValidator"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WriteBack/WriteBackMappings.cs:1",
+"reason": "F299",
+"symbol": "WriteBackMappings"
 },
 {
 "decision": "CreateNew",
@@ -782,9 +783,9 @@
 },
 {
 "decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/WriteBackMappingValidatorTest.cs:7",
-"reason": "F78",
-"symbol": "WriteBackMappingValidatorTest"
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/WriteBack/WriteBackMappingsTest.cs:1",
+"reason": "F300",
+"symbol": "WriteBackMappingsTest"
 },
 {
 "decision": "CreateNew",
@@ -838,16 +839,6 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs",
 "reason": "F57"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/WriteBackMappingValidator.cs",
-"reason": "F58"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/WriteBackMappingValidatorTest.cs",
-"reason": "F59"
 },
 {
 "change": "Create",
@@ -1186,7 +1177,7 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionControllerTest.cs:842",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionControllerTest.cs:28",
 "reason": "F170",
 "symbol": "WorkTrackingSystemConnectionControllerTest"
 },
@@ -1324,7 +1315,6 @@
 "F118": "FormattedText forecast source with no DateFormat",
 "F119": "DateFormat .NET cannot render",
 "F12": "Layers. Domain/Models: legal state is any stored or submitted mapping list; Refusals() is total and pure; the rule runs at save, never on load or in a constructor, so a stored row that breaks it is neither rewritten nor hidden. Application: ConnectionInUsePolicy.RefusalToDelete(id) is total over int ids. API: 404 (Exists false), then policy 409, then Remove+SaveChanges; create/update: 400 refusals before the licence 403 checks. Adapter and infrastructure: unchanged (UnitReader, stores); no schema, DTO, route or migration change.",
-"F120": "two new fields with one reference in one scope",
 "F121": "valid set",
 "F122": "Finite domain, enumerated cases through the public port",
 "F123": "The connection and the collection agree: connection.WriteBackMappingRefusals() equals new WriteBackMappings(list).Refusals(), asking twice gives the same list and does not change the mapping list",
@@ -1432,11 +1422,9 @@
 "F222": "Remove the staying-neighbour line for the deleted helper (a stale entry fails the membership test); line edit only",
 "F223": "One catalogue row for the new Models type WriteBack.WriteBackMappings (owner TrackerIntegration; blockers measured by the test, expect HeldBy); line edit only",
 "F224": "Per file: WorkTrackingSystemConnection.cs, WorkTrackingSystemConnectionController.cs, WorkTrackingSystemConnectionsController.cs and WriteBackMappingValidatorTest.cs each hold one type, nothing moves. KernelCatalogue.cs and WriteBackMembership.cs hold several small types of one ratchet fixture; one type per file is declined there by repository precedent, and only a line is edited. WriteBackMappingValidator.cs holds two types and is deleted whole. New files hold one type each.",
-"F225": "Duplicate rule rows: two mappings on the same field and scope are refused once; same field in another scope, or another field in the same scope, are not refused; two new fields with one reference in one scope are refused once",
 "F226": "same field, same scope",
 "F227": "same field, other scope",
 "F228": "other field, same scope",
-"F229": "two new fields, same reference, same scope",
 "F23": "API -> TrackerIntegration.Application.ConnectionInUsePolicy -> OrganisationSetup.Contracts.IUnitReader; API -> Models.WorkTrackingSystemConnection -> Models.WriteBack.WriteBackMappings (pure, reaches no module, no EF, no HTTP type)",
 "F230": "Finite domain, enumerated literal rows through the public port",
 "F231": "Test substrate. NUnit and Moq, no web host, no container: the oracles build the controllers with ActivatorUtilities over a ServiceCollection of mocks, resolve not-yet-existing types by name in the compiled assembly (so they compile before and after) and pin refusal texts as literals through the controller actions. Rules are covered by literal rows, no generated property. Order: slice 1 then slice 2 (both edit WorkTrackingSystemConnectionController.cs).",
@@ -1512,8 +1500,15 @@
 "F295": "The module boundary rules hold in both directions with the policy present",
 "F296": "Maintainers and CI see the delete rule inside Tracker integration, with no new edge into another context",
 "F297": "The policy reads set-up internals instead of its Contracts and the rule list is edited to match",
+"F298": "Through the controller actions CreateNewWorkTrackingSystemConnectionAsync and UpdateWorkTrackingSystemConnectionAsync (controllers built by ActivatorUtilities over mocks, no host): submit a connection DTO whose mappings hold each refusal kind (target unresolved negative id with no field, no target at all, FormattedText forecast source with no DateFormat, with a DateFormat .NET cannot render, two mappings on the same field and scope incl. two mappings on the same new field), several at once, and a valid set. By name in the compiled assembly: ask the connection type for its public WriteBackMappingRefusals method returning the refusal list, and ask for the old API.Helpers.WriteBackMappingValidator and WriteBackMappingValidationResult types.",
+"F299": "Only implementation of the rule was the API helper and its result class (both deleted); logic and messages moved byte-for-byte into WriteBackMappings",
 "F3": "The Lighthouse maintainer and the CI build find the rule that a write-back mapping is complete and unique on the connection itself: creating and updating a connection both ask it, and the old helper is gone.",
 "F30": "A refusal expressed as an HTTP type inside the Models or the policy",
+"F300": "The pure 19-case test of the old helper moved and renamed here to follow the rule to its new owner",
+"F301": "two mappings on the same new field in one scope",
+"F302": "Duplicate rule rows: two mappings on the same field and scope are refused once; same field in another scope, or another field in the same scope, are not refused; two mappings on the same new field in one scope are refused once; two separate new fields, even with one reference, are not refused (identity of the field object decides)",
+"F303": "two mappings on the same new field, same scope",
+"F304": "two separate new fields, same reference, same scope",
 "F31": "Whether a unit stored between the in-use check and the delete is lost to the cascade (read, not run)",
 "F32": "both rules, all layers",
 "F33": "Not applicable: each rule is one synchronous total computation inside one request; no progress, retry or fairness claim exists to check.",
@@ -1543,22 +1538,17 @@
 "F55": "Adds WriteBackMappingRefusals() method (not a property)",
 "F56": "Create asks the connection at the same place; BadRequest(list)",
 "F57": "Update asks the connection at the same place; BadRequest(list); drops the Helpers using if unused",
-"F58": "Deleted: holds WriteBackMappingValidator and WriteBackMappingValidationResult",
-"F59": "git mv to the new home below and renamed; cases ask the connection or WriteBackMappings, not the helper",
 "F6": "The write-back mapping rule and the connection-in-use rule, as cut in design/design.md section 4.",
 "F60": "New home of the 19 pure cases (moved, not rewritten)",
-"F66": "Through the controller actions CreateNewWorkTrackingSystemConnectionAsync and UpdateWorkTrackingSystemConnectionAsync (controllers built by ActivatorUtilities over mocks, no host): submit a connection DTO whose mappings hold each refusal kind (target unresolved negative id with no field, no target at all, FormattedText forecast source with no DateFormat, with a DateFormat .NET cannot render, two mappings on the same field and scope incl. two new fields with one reference), several at once, and a valid set. By name in the compiled assembly: ask the connection type for its public WriteBackMappingRefusals method returning the refusal list, and ask for the old API.Helpers.WriteBackMappingValidator and WriteBackMappingValidationResult types.",
 "F67": "Each refusal gives BadRequestObjectResult whose value is the ordered list of the exact old texts (per-mapping texts in list order, then the duplicate texts); nothing is saved; for create the refusal comes before the licence 403 checks, for update before HasLicenseFor; a valid set saves and answers Ok; the connection method returns the same list as the controller body; neither old helper type exists in the assembly.",
 "F68": "Change one character of a message, drop the duplicate check, run the licence check before the rule, skip the rule on the create path, or keep the helper type: the named row fails. RED today: the controller rows already hold (the story is behaviour-free) and only pin the texts; the rows that fail are the connection WriteBackMappingRefusals method (absent) and the old helper types (still present).",
 "F7": "The race between deleting a connection and putting a unit on it (only ADR-291's sentence about it is corrected); a stricter check that a field belongs to the connection; encapsulating the mapping list; any frontend change.",
-"F71": "Only implementation of the rule; two callers; logic and messages move byte-for-byte into WriteBackMappings, helper and result class are deleted",
 "F72": "No type owns the rule beside the helper; the connection already holds both lists but must stay small, and a first-class collection moves with the lists when Epic 6349 moves them",
 "F73": "Holds WriteBackMappingDefinitions and AdditionalFieldDefinitions, so it answers for its own list",
 "F74": "Placeholder-id handling stays; the rule still reads the unresolved negative id it leaves",
 "F75": "The entity the collection reads; unchanged, no new mapped member",
 "F76": "Create keeps its order and status choice; only the call changes",
 "F77": "Update keeps its order and status choice; only the call changes",
-"F78": "Pure 19-case test of the only implementation; moved and renamed to follow the rule to its new owner",
 "F79": "Destination of the moved cases; Models/WriteBack already holds the tests of its neighbours, none tests this rule",
 "F8": "Maintainer 2026-12-10: correct ADR-291's sentence about the delete race; no Bug. Rigor standard.",
 "F80": "The ratchet list owns the staying-neighbour entries; one entry goes",

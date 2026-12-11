@@ -360,22 +360,6 @@ Extend
 Update asks the connection at the same place; BadRequest(list); drops the Helpers using if unused
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/Helpers\/WriteBackMappingValidator\.cs
-
-Extend
-
-```text
-Deleted: holds WriteBackMappingValidator and WriteBackMappingValidationResult
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Helpers\/WriteBackMappingValidatorTest\.cs
-
-Extend
-
-```text
-git mv to the new home below and renamed; cases ask the connection or WriteBackMappings, not the helper
-```
-
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/WriteBack\/WriteBackMappingsTest\.cs
 
 Create
@@ -421,7 +405,7 @@ None.
 #### Public oracle
 
 ```text
-Through the controller actions CreateNewWorkTrackingSystemConnectionAsync and UpdateWorkTrackingSystemConnectionAsync (controllers built by ActivatorUtilities over mocks, no host): submit a connection DTO whose mappings hold each refusal kind (target unresolved negative id with no field, no target at all, FormattedText forecast source with no DateFormat, with a DateFormat .NET cannot render, two mappings on the same field and scope incl. two new fields with one reference), several at once, and a valid set. By name in the compiled assembly: ask the connection type for its public WriteBackMappingRefusals method returning the refusal list, and ask for the old API.Helpers.WriteBackMappingValidator and WriteBackMappingValidationResult types.
+Through the controller actions CreateNewWorkTrackingSystemConnectionAsync and UpdateWorkTrackingSystemConnectionAsync (controllers built by ActivatorUtilities over mocks, no host): submit a connection DTO whose mappings hold each refusal kind (target unresolved negative id with no field, no target at all, FormattedText forecast source with no DateFormat, with a DateFormat .NET cannot render, two mappings on the same field and scope incl. two mappings on the same new field), several at once, and a valid set. By name in the compiled assembly: ask the connection type for its public WriteBackMappingRefusals method returning the refusal list, and ask for the old API.Helpers.WriteBackMappingValidator and WriteBackMappingValidationResult types.
 ```
 
 ```text
@@ -454,14 +438,14 @@ None.
 
 ##### Reuse
 
-WriteBackMappingValidator
+WriteBackMappings
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/Helpers\/WriteBackMappingValidator\.cs\:14
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/WriteBack\/WriteBackMappings\.cs\:1
 
 Replace
 
 ```text
-Only implementation of the rule; two callers; logic and messages move byte-for-byte into WriteBackMappings, helper and result class are deleted
+Only implementation of the rule was the API helper and its result class (both deleted); logic and messages moved byte-for-byte into WriteBackMappings
 ```
 
 WriteBackMappings
@@ -524,14 +508,14 @@ Extend
 Update keeps its order and status choice; only the call changes
 ```
 
-WriteBackMappingValidatorTest
+WriteBackMappingsTest
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Helpers\/WriteBackMappingValidatorTest\.cs\:7
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/WriteBack\/WriteBackMappingsTest\.cs\:1
 
 Replace
 
 ```text
-Pure 19-case test of the only implementation; moved and renamed to follow the rule to its new owner
+The pure 19-case test of the old helper moved and renamed here to follow the rule to its new owner
 ```
 
 WriteBackMappingsTest
@@ -881,7 +865,7 @@ DateFormat .NET cannot render
 ```
 
 ```text
-two new fields with one reference in one scope
+two mappings on the same new field in one scope
 ```
 
 ```text
@@ -979,7 +963,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/WriteBack\/ConnectionWrite
 ###### L7
 
 ```text
-Duplicate rule rows: two mappings on the same field and scope are refused once; same field in another scope, or another field in the same scope, are not refused; two new fields with one reference in one scope are refused once
+Duplicate rule rows: two mappings on the same field and scope are refused once; same field in another scope, or another field in the same scope, are not refused; two mappings on the same new field in one scope are refused once; two separate new fields, even with one reference, are not refused (identity of the field object decides)
 ```
 
 Invariant
@@ -1007,7 +991,11 @@ other field, same scope
 ```
 
 ```text
-two new fields, same reference, same scope
+two mappings on the same new field, same scope
+```
+
+```text
+two separate new fields, same reference, same scope
 ```
 
 ```text
@@ -1360,7 +1348,7 @@ No test covers the delete rule alone; mirrors the subject folder
 
 WorkTrackingSystemConnectionControllerTest
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/WorkTrackingSystemConnectionControllerTest\.cs\:842
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/WorkTrackingSystemConnectionControllerTest\.cs\:28
 
 Extend
 

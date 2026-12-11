@@ -466,20 +466,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Update asks the connection at the same place; BadRequest(list); drops the Helpers using if unused
 </code></pre>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/WriteBackMappingValidator.cs</p>
-
-<p>Extend</p>
-
-<pre><code>Deleted: holds WriteBackMappingValidator and WriteBackMappingValidationResult
-</code></pre>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/WriteBackMappingValidatorTest.cs</p>
-
-<p>Extend</p>
-
-<pre><code>git mv to the new home below and renamed; cases ask the connection or WriteBackMappings, not the helper
-</code></pre>
-
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/WriteBack/WriteBackMappingsTest.cs</p>
 
 <p>Create</p>
@@ -520,7 +506,7 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 
 <h4>Public oracle</h4>
 
-<pre><code>Through the controller actions CreateNewWorkTrackingSystemConnectionAsync and UpdateWorkTrackingSystemConnectionAsync (controllers built by ActivatorUtilities over mocks, no host): submit a connection DTO whose mappings hold each refusal kind (target unresolved negative id with no field, no target at all, FormattedText forecast source with no DateFormat, with a DateFormat .NET cannot render, two mappings on the same field and scope incl. two new fields with one reference), several at once, and a valid set. By name in the compiled assembly: ask the connection type for its public WriteBackMappingRefusals method returning the refusal list, and ask for the old API.Helpers.WriteBackMappingValidator and WriteBackMappingValidationResult types.
+<pre><code>Through the controller actions CreateNewWorkTrackingSystemConnectionAsync and UpdateWorkTrackingSystemConnectionAsync (controllers built by ActivatorUtilities over mocks, no host): submit a connection DTO whose mappings hold each refusal kind (target unresolved negative id with no field, no target at all, FormattedText forecast source with no DateFormat, with a DateFormat .NET cannot render, two mappings on the same field and scope incl. two mappings on the same new field), several at once, and a valid set. By name in the compiled assembly: ask the connection type for its public WriteBackMappingRefusals method returning the refusal list, and ask for the old API.Helpers.WriteBackMappingValidator and WriteBackMappingValidationResult types.
 </code></pre>
 
 <pre><code>Each refusal gives BadRequestObjectResult whose value is the ordered list of the exact old texts (per-mapping texts in list order, then the duplicate texts); nothing is saved; for create the refusal comes before the licence 403 checks, for update before HasLicenseFor; a valid set saves and answers Ok; the connection method returns the same list as the controller body; neither old helper type exists in the assembly.
@@ -551,13 +537,13 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 
 <h5>Reuse</h5>
 
-<p>WriteBackMappingValidator</p>
+<p>WriteBackMappings</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/WriteBackMappingValidator.cs:14</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/WriteBack/WriteBackMappings.cs:1</p>
 
 <p>Replace</p>
 
-<pre><code>Only implementation of the rule; two callers; logic and messages move byte-for-byte into WriteBackMappings, helper and result class are deleted
+<pre><code>Only implementation of the rule was the API helper and its result class (both deleted); logic and messages moved byte-for-byte into WriteBackMappings
 </code></pre>
 
 <p>WriteBackMappings</p>
@@ -614,13 +600,13 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <pre><code>Update keeps its order and status choice; only the call changes
 </code></pre>
 
-<p>WriteBackMappingValidatorTest</p>
+<p>WriteBackMappingsTest</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/WriteBackMappingValidatorTest.cs:7</p>
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/WriteBack/WriteBackMappingsTest.cs:1</p>
 
 <p>Replace</p>
 
-<pre><code>Pure 19-case test of the only implementation; moved and renamed to follow the rule to its new owner
+<pre><code>The pure 19-case test of the old helper moved and renamed here to follow the rule to its new owner
 </code></pre>
 
 <p>WriteBackMappingsTest</p>
@@ -931,7 +917,7 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <pre><code>DateFormat .NET cannot render
 </code></pre>
 
-<pre><code>two new fields with one reference in one scope
+<pre><code>two mappings on the same new field in one scope
 </code></pre>
 
 <pre><code>valid set
@@ -1015,7 +1001,7 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 
 <h6>L7</h6>
 
-<pre><code>Duplicate rule rows: two mappings on the same field and scope are refused once; same field in another scope, or another field in the same scope, are not refused; two new fields with one reference in one scope are refused once
+<pre><code>Duplicate rule rows: two mappings on the same field and scope are refused once; same field in another scope, or another field in the same scope, are not refused; two mappings on the same new field in one scope are refused once; two separate new fields, even with one reference, are not refused (identity of the field object decides)
 </code></pre>
 
 <p>Invariant</p>
@@ -1039,7 +1025,10 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <pre><code>other field, same scope
 </code></pre>
 
-<pre><code>two new fields, same reference, same scope
+<pre><code>two mappings on the same new field, same scope
+</code></pre>
+
+<pre><code>two separate new fields, same reference, same scope
 </code></pre>
 
 <pre><code>Finite domain, enumerated literal rows through the public port
@@ -1353,7 +1342,7 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 
 <p>WorkTrackingSystemConnectionControllerTest</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionControllerTest.cs:842</p>
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionControllerTest.cs:28</p>
 
 <p>Extend</p>
 
