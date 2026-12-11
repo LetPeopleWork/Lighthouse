@@ -840,3 +840,166 @@ stays inside one context, so it is not on that list, and waits as well.
 
 Also fix here: a Portfolio refresh reads that Portfolio's Features about five times, a constant number (S13 #6395).
 General unit handling is the natural place to read them once.
+
+## Wave: DISCUSS / [REF] Levels, as many as needed (2026-12-11)
+
+This section completes the DISCUSS for #6455 and wins over anything above it that says otherwise. Waves run up to
+DEVOPS; DELIVER is not started.
+
+**The request, unchanged** (maintainer, 2026-12-11):
+
+> epic 6455. Docs only: stop before DELIVER. Epic 6511 is being delivered in the main checkout, so leave its files
+> alone. when we create stories, put them in state Next pls
+
+**Job** (unchanged, `diverge/job-analysis.md`): when my organization promises at levels above the items my Teams work
+on, I want each level to show when its items are likely to land and how that level flows, so I can answer at the level
+the question is asked.
+
+### Decisions (maintainer, 2026-12-11)
+
+| # | Decision | Status |
+|---|---|---|
+| D35 | **One leaf level (required) and 0..n levels above it.** Every level above the leaf works the same and has the same configuration. The number is not capped; "as dynamic as needed". | Confirmed |
+| D36 | **No "Portfolio" in code after this Epic.** It is the seeded name of the first level above the leaf, nothing more. | Confirmed |
+| D37 | **One item, one unit, on every level**, including today's Portfolios. Two units that read the same item: the first keeps it. On upgrade that is the lowest id; later it is the unit that holds it, for as long as its query returns it. The other unit says so. | Confirmed |
+| D38 | **The default size counts items of the level below**, and each unit sets it as a Portfolio does today: a fixed number, a percentile of its history, or the estimate field. | Confirmed |
+| D39 | **Deliveries on every level above the leaf.** This Epic absorbs #6477. | Confirmed |
+| D40 | **No help for restructuring.** Moving a type to another level is done by hand: no guided move, no docs page for it. | Confirmed |
+| D41 | **One Epic, several nwdes features.** The maintainer chose three. D35 to D39 grew the scope to four. Stories for A and B are created now; C and D follow after DESIGN. | Confirmed for A and B; C and D **Proposed** |
+| D42 | **A level can be added anywhere above the Teams**, on top or between two levels. Units above an inserted level keep their settings and history. | Confirmed |
+| D43 | **Dates are blended level by level.** A level 3 item (a Change) blends the forecasts of its level 2 items (its Epics), which come from the Teams' real throughput. A Delivery on level 3 holds and blends Changes. | Confirmed |
+
+**Superseded.** D2 and D11's "Deliveries stay on the second level" (by D39). ADR-275's two unit tables stay true until
+DESIGN replaces them (D36). The 2026-11-24 note "not changed now" (by D37). #6477's separate delivery (by D39); its
+board state is the maintainer's.
+
+**Still binding.** D9 (today's public routes are deprecated, not removed), D15 (every level above the second is
+Premium), D18 (one parent per item), D19 (a missing parent is fine), D22, D23, D25, D26, D28, D33. Migrations are
+expand-only.
+
+### Where a level's position still matters
+
+D35 makes levels above the leaf equal in configuration. Four things still depend on position, and DESIGN must not hide
+them:
+
+| What | Why | Rule |
+|---|---|---|
+| Feature WIP and the simulation's "Features at once" | Teams work on their direct parent items | Stays at the level right above the leaf (D1) |
+| The free tier | D15 | One unit on the first level above the leaf; none higher |
+| Which tracker can fill a level | ServiceNow has no Portfolio; Linear has a fixed hierarchy | Per connection, shown on Connection mapping |
+| The date's source | Throughput exists only at the leaf | Every upper date comes from the Teams' work beneath it |
+
+**Date rule for DESIGN (D43; maintainer, 2026-12-11: one general way that bubbles up).** One calculation serves every
+level and every Delivery:
+
+1. **Every item's forecast is kept per Team**, as a Feature's is today (`ItemForecast`).
+2. **Blending items takes, per Team, the latest of that Team's forecasts.** The result is again one forecast per
+   Team, so the level above can blend it the same way, for any number of levels. `DeliveryCompletionForecast` does
+   this step today; it becomes the shared one.
+3. **The Teams are combined into one date only for display**, never before passing it up. Combining earlier loses
+   which Team is behind a number, counts one Team as several independent ones, and makes the date too late.
+
+Blending level by level therefore gives the same date as blending all Features beneath directly, which is a property
+the tests can check.
+
+**One place in code (maintainer, 2026-12-11; input for DESIGN).** The date rule lives in one immutable value object in
+Forecasting, not in Deliveries or in a level. It holds one forecast per Team, or "cannot be forecast", and does two
+things: blend several into one of the same kind, and combine the Teams into the date shown. No Story builds it yet
+(S08-F3 #6784 does not). Today the rule is spread over `ItemForecast` (per Team), `DeliveryCompletionForecast` (blend),
+`AggregatedWhenForecast` (combine), and a "cannot be forecast" check made in both `Delivery` and
+`DeliveryCompletionForecast`. Proposed: build it first in B2 (#6842) as behavior-free prefactoring, with Deliveries as
+its first user, so their unchanged dates prove it before a level uses it. Open for DESIGN: its name, and whether
+forecast start dates blend through it too.
+
+### Journey (to be)
+
+1. A System Admin opens Organization → Structure & terms and adds a level, on top or between two levels, naming its unit and item.
+   *Without Premium: refused, naming Premium → the structure stays as it was.*
+2. They tick the level's types per connection on Connection mapping. *Type on two levels: today's warning.*
+3. They create a unit on the new level. *No type ticked: today's save blocker → back to step 2.*
+4. The unit refreshes and lists its items with dates. *Item already in another unit: the page names that unit → narrow
+   one of the two queries. Children missing: counts in step 5.*
+5. They see how many items do not reach the next level → fix the parent source or the tracker → step 4.
+6. A forecaster reads dates, metrics and Deliveries at the level the question was asked.
+
+Emotion: Customer A's "I cannot show these to anyone" is the only supplied account; otherwise not supplied.
+
+### Features and slices (Proposed)
+
+Maintainer, 2026-12-11: goal of the Epic checked and confirmed. 16 slices. nwdes takes five per feature, hence four features, each complete before the next starts.
+
+| Slice | What someone observes | Needs | Size |
+|---|---|---|---|
+| **A. One kind of unit above the Teams** (still two levels) | | | |
+| A1 | A Feature that two Portfolios read belongs to one; the other names the owner. After the upgrade, System Admins see which Features moved | #6785 (S08-F4) | M |
+| A2 | An API client reads and changes any unit through one set of routes; `/teams` and `/portfolios` still answer, marked deprecated | A1, #6714 | L |
+| A3 | A unit above the Teams opens at one kind of address; old links and bookmarks redirect. "Portfolio" is gone from the code | A2 | L |
+| **B. As many levels as needed** (Jira, Azure DevOps) | | | |
+| B1 | **Walking skeleton.** A Premium System Admin adds a level anywhere above the Teams, creates a unit on it, and its page lists its items from the tracker. A further level works the same way | A3 | L |
+| B2 | Those items show a "likely by" date blended from the level below (D43) | B1 | M |
+| B3 | An item with nothing beneath it takes its unit's default size, in items of the level below, and is marked as a guess | B2 | M |
+| B4 | Each connection sets how items find their parent, per level | B1 | M |
+| B5 | Each unit shows how many items have no parent on the next level | B1 | S |
+| **C. Everything a unit has, on every level** | | | |
+| C1 | Flow metrics and their history on an upper unit | B1 | M |
+| C2 | Roles and Reports on an upper unit | B1 | M |
+| C3 | Deliveries on an upper unit, holding that level's items (absorbs #6477) | B2 | L |
+| C4 | The top level can be removed while empty; a lapsed licence keeps upper levels readable or not (Open, Q2) | B1 | M |
+| C5 | The Overview lists units by level; the set-up sentence names all levels | B1 | S |
+| **D. Every tracker and client** | | | |
+| D1 | Linear initiatives fill the first level above Projects | B2 | M |
+| D2 | A CSV file carries items of any level | B2 | M |
+| D3 | CLI and MCP read and change units on any level (major version) | A2, B1 | M |
+
+A1 is not a walking skeleton; B1 is the Epic's. A goes first because D36 asks for one kind of unit, and building B
+beside today's Portfolio would build it twice. DESIGN decides the prefactoring inside A2, A3 and B1, and may propose
+smaller cuts: L means more than a day.
+
+### Sad paths
+
+Promises (the request or a decision states them):
+
+| Slice | Sad path | Outcome |
+|---|---|---|
+| A1 | Two units read the same item | The holder keeps it; the other names the owner |
+| A1 | A Delivery in the losing Portfolio holds a moved Feature | It leaves that Delivery; the upgrade note names the Delivery |
+| A2, A3 | Old route or bookmark | Still works (D9) |
+| B1 | Adding a level above the second without Premium | Refused, naming Premium (D15) |
+| B2 | A Team beneath an item cannot be forecast | No date, as on a Delivery today |
+| B3 | No children | Default size, marked as a guess (D38) |
+| B5 | No parent | Counted, never hidden (D19) |
+| C4 | Removing a level that holds units | Refused, as today |
+
+Exploration was not run for any value. A1 is the only one with a race (two refreshes claiming one item); DESIGN models
+it. The rest reuse behaviour that exists and is tested at two levels.
+
+### Open questions (owner: maintainer)
+
+| # | Question | Recommendation |
+|---|---|---|
+| Q2 | Premium lapses while upper levels exist: what happens to them? | Decide at C4's sketch; check what extra Portfolios do today |
+| Q3 | The holder's query stops returning a shared item: does the other unit get it at once, or at its next refresh? | Next refresh |
+
+Suggestions, not in scope: the guided set-up (#6475), one page for Teams and upper units (#6476), the chain check
+(#6560), landing on your own level.
+
+### Improvement items (backlog check, 2026-12-11)
+
+| Item | When | Why | State |
+|---|---|---|---|
+| #6785 S08-F4 A Delivery refers to its Features by id | Before A1 | A1 moves Features between units and Deliveries | Next (Epic 6511) |
+| #6714 OpenAPI document checked in CI | Before A2 | A2 changes the public contract on purpose | New |
+| #6378 S07b, #6386 S12a metrics | Before C1 | C1 would extend the Team/Portfolio split they remove | New |
+| #6377 S07a split `WorkItemService` (1,570 lines) | During A3 or B1 | The refresh of every level goes through it | New |
+
+Based on the briefs of S07a, S07b and S12a and on #6714's description; the other open items were judged by title only.
+The maintainer has not picked any yet.
+
+### DISCUSS checklist
+
+| Item | Answer |
+|---|---|
+| RBAC impact | Yes. Adding a level: System Admin (as today). Unit roles must cover any level, not only Team and Portfolio (C2). All through `IRbacAdministrationService` and `useRbac()`. |
+| Lighthouse-Clients CLI / MCP | Yes: D3, major version. A2 keeps the old routes answering until then. |
+| Website marketing surface | Yes: 6474 deferred "n-level hierarchies" to this Epic. Page and asset are decided at finalize. |
+| Context map | Organisation set-up (levels, units: heavy), Work Items (ownership, refresh, default size), Forecasting (dates upward), Promises (Deliveries per level), Flow metrics, Access, Licensing, Reports, Tracker integration. New event: `LevelIntroduced`, reserved in ADR-270; DESIGN decides whether an item changing unit is one too. New terms: none; "Portfolio" stops being a concept. UI surface: Organization (levels), the unit's page (everything else), Overview (C5). ADR-270 and `ARCHITECTURE.md` §4 change with the slices. |
