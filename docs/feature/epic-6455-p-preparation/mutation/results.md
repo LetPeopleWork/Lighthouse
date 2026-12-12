@@ -121,3 +121,38 @@ Kill round: `stryker.6848.kill.backend.json`, only the eight files that still ha
 | `LeafCapacityView.cs` | 2 (line 17, the rolling days, which this slice did not change) |
 | `DefaultSizeGuess.cs` | 1 (line 53, the null guard of `Take`) |
 | `PortfolioFeatures.cs` | 3 (lines 28, 30, 35, `Replace`) |
+
+## S4, stored rows say the level of their unit (#6849)
+
+Run 2026-12-12 on `a56202ef3`, kill round on the same commit plus `UnitTypeLossNoticeTest`.
+
+| Run | Score | Tested | Killed | Survived | No coverage | Wall clock | Config |
+|---|---|---|---|---|---|---|---|
+| First, `perTestInIsolation` | 70.97 % | 31 | 22 | 3 | 6 | 9 min 15 s (coverage capture 6 min 48 s) | `stryker.6849.backend.json` |
+| Kill round, `perTest` | **74.19 %** | 31 | 23 | 5 | 3 | 2 min 51 s (coverage capture 20 s) | `stryker.6849.kill.backend.json` |
+
+**On the lines this slice changed: 23 of 25 killed (92 %).** The other six mutants are on lines S4 did not change (below).
+The two coverage modes gave the same survivors; the kill round's extra kill is the new test.
+
+**Closed by this pass**
+
+- `UnitTypeLossNotice` line 16, the kind setter's block removed: only the acceptance oracle reached it, and mutation runs leave
+  acceptance tests out. `UnitTypeLossNoticeTest` pins Team 1, Portfolio 2, any other kind none (break shown: Team and Portfolio rows fail).
+
+**Accepted survivors**
+
+- `UnitTypeLossNotice` line 10, `storedKind = string.Empty` to another text: the start value never reaches the level, since only the
+  setter writes it, and every writer sets the kind. Equivalent.
+- `StoredUnitKind` line 36, the text of the `NoLevel` exception: a programming error no stored kind reaches (no coverage).
+
+**Out of scope: lines this slice did not change**
+
+- `RbacGroupMapping` line 9 and `RefreshLog` line 24, string start values of `GroupValue` and `EntityName`.
+- `UnitTypeLossNotice` line 27, the start value of `LostType`.
+- `StoredUnitKind` line 54, `ignoreCase: false` to `true` in `KindNamedBy`.
+- `LevelId` line 13, both conditionals of `Of(unit)` (no coverage in this filter).
+
+**Filter.** The first three attempts filtered on broad words (`Snapshot`, `ApiKey`, `UserPermission`) and Stryker stopped with
+"Initial test run could not be completed" each time, while plain `dotnet test` with the same filter passed 521 of 521. The words
+also selected classes that start a web host (`JwtBearerTestHost`, `ViewerEmbedTestHost`, the API key scope tests). Narrowed to the 27
+unit test classes that cover the changed files, it ran.

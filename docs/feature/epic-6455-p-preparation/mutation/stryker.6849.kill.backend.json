@@ -1,0 +1,38 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Models/UnitId.cs",
+      "**/Models/StoredUnitKind.cs",
+      "**/Models/RefreshLog.cs",
+      "**/Models/BlockedCountSnapshot.cs",
+      "**/Models/PercentilesOverTimeSnapshot.cs",
+      "**/Models/ProcessBehaviorSnapshot.cs",
+      "**/Models/WithinSleSnapshot.cs",
+      "**/Models/Authorization/UserPermission.cs",
+      "**/Models/Authorization/RbacGroupMapping.cs",
+      "**/Models/Authorization/ApiKeyPermission.cs",
+      "**/Modules/OrganisationSetup/Domain/Structure/LevelId.cs",
+      "**/Modules/OrganisationSetup/Domain/UnitTypeLossNotice.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.StoredUnitKindTest|FullyQualifiedName~.LevelIdTest|FullyQualifiedName~.UnitIdTest|FullyQualifiedName~.EffectiveAccessTest|FullyQualifiedName~.SystemWideRuleTest|FullyQualifiedName~.UserWithPermissionsTest|FullyQualifiedName~.RbacAdministrationServiceTest|FullyQualifiedName~.ApiKeyServiceTest|FullyQualifiedName~.BlockedCountSeriesBuilderTests|FullyQualifiedName~.BlockedCountSnapshotRecordingHandlerTests|FullyQualifiedName~.BlockedCountSnapshotRepositoryTests|FullyQualifiedName~.BlockedCountSnapshotTests|FullyQualifiedName~.DemoBlockedHistoryBackfillHandlerTests|FullyQualifiedName~.PercentileSnapshotWriterTest|FullyQualifiedName~.PercentilesOverTimeRecordingHandlerTests|FullyQualifiedName~.PercentilesOverTimeSnapshotRepositoryTests|FullyQualifiedName~.PercentilesOverTimeSnapshotTests|FullyQualifiedName~.DemoPercentilesBackfillHandlerTests|FullyQualifiedName~.ProcessBehaviorRecordingHandlerTests|FullyQualifiedName~.ProcessBehaviorSnapshotRepositoryTests|FullyQualifiedName~.ProcessBehaviorSnapshotTests|FullyQualifiedName~.ProcessBehaviorSnapshotWriterTest|FullyQualifiedName~.WithinSleSnapshotRepositoryTests|FullyQualifiedName~.UnitDeletedSnapshotCleanupHandlerTest|FullyQualifiedName~.RefreshLogServiceTest|FullyQualifiedName~.RefreshLogDtoTest|FullyQualifiedName~.RefreshLogFindingsPersistenceTest|FullyQualifiedName~.UnitTypeLossNoticeTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Dogfood&FullyQualifiedName!~Acceptance&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
