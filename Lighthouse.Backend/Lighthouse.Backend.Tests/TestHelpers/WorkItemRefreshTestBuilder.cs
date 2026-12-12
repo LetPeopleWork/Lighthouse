@@ -82,12 +82,6 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             return this;
         }
 
-        public WorkItemRefreshTestBuilder WithConnectorFactory(IWorkTrackingConnectorFactory factory)
-        {
-            workTrackingConnectorFactory = factory;
-            return this;
-        }
-
         public WorkItemRefreshTestBuilder WithFeatureRepository(IFeatureRepository repository)
         {
             featureRepository = HoldingNoFeatures(repository);
