@@ -312,7 +312,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Serv
             }
 
             // Read the spans even where the verdict is not Available. What the verdict answers is what
-            // the administrator is told and whether WorkItemService adds its own sync-delta
+            // the administrator is told and whether the Work Item transition writer adds its own sync-delta
             // transitions -- not whether the measurements that DO exist are worth having. A team
             // covering incident and change_request with a definition on incident only would otherwise
             // lose the incidents' true dates too, and those were correct before this bug was touched.
@@ -493,7 +493,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Serv
         //
         // A warning rather than a downgrade, deliberately. SupportsTransitionHistory is answered per
         // connection, so reporting this as unavailable would put a sync-delta transition dated at sync
-        // time on the classes that ARE measured -- and WorkItemService.DeriveCurrentStateEnteredAt
+        // time on the classes that ARE measured -- and WorkItemTransitionWriter.DeriveCurrentStateEnteredAt
         // takes the latest arrival, so the class that works today would start reporting its time in
         // state from the sync rather than from the move. Filling the unmeasured class's gap instead of
         // only naming it needs a per-class capability the port does not carry.
