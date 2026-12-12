@@ -17,8 +17,8 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence
         }
 
         /// <remarks>
-        /// A Team stored without going through the Team settings (demo data, an import) has no record until the next
-        /// start copies it, so until then its own columns are its capacity.
+        /// A Team stored without going through the Team settings (an import, or a Team from before its record
+        /// existed) has no record until its settings are next saved, so until then its own columns are its capacity.
         /// </remarks>
         public async Task<LeafCapacityView> ForTeam(UnitId team, CancellationToken cancellationToken)
         {
