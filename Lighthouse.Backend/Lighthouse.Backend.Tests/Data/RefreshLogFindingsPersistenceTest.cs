@@ -110,8 +110,8 @@ namespace Lighthouse.Backend.Tests
                     """
                     INSERT INTO "RefreshLogs" ("Type", "EntityId", "EntityName", "ItemCount", "Mode", "RecordsScanned", "RecordsFetched",
                         "DurationMs", "ExecutedAt", "Success", "Cancelled", "RecordsWhoseLinksNamedMoreThanOneParent",
-                        "RecordsPlacedFromLinksNamingMoreThanOneParent")
-                    VALUES (1, 7, 'Payments Platform', 12, 0, 12, 12, 840, '2026-10-01 09:00:00', 1, 0, 0, 0)
+                        "RecordsPlacedFromLinksNamingMoreThanOneParent", "LevelId")
+                    VALUES (1, 7, 'Payments Platform', 12, 0, 12, 12, 840, '2026-10-01 09:00:00', 1, 0, 0, 0, 2)
                     """);
             }
 

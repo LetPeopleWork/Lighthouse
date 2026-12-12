@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Lighthouse.Backend.Models
 {
     /// <summary>A unit is named by the stored key of its level and its number on that level.</summary>
@@ -29,14 +27,6 @@ namespace Lighthouse.Backend.Models
             TeamLevel => 1,
             PortfolioLevel => 2,
             _ => null,
-        };
-
-        /// <summary>The key of the level a number names. A number no level holds gives a key that nothing looks up successfully.</summary>
-        public static string LevelKeyOf(int levelNumber) => levelNumber switch
-        {
-            1 => TeamLevel,
-            2 => PortfolioLevel,
-            _ => levelNumber.ToString(CultureInfo.InvariantCulture),
         };
 
         public static UnitId ForTeam(int number) => new(TeamLevel, number);
