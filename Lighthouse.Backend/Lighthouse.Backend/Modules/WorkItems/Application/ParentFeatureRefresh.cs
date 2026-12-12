@@ -17,7 +17,6 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         /// </summary>
         public async Task RefreshParentFeatures(PortfolioOnItsConnection portfolio, bool fetchShapeChanged, HashSet<string> downloadedByTheFeatureHalf)
         {
-            var connector = featureDownload.ConnectorFor(portfolio.Connection.WorkTrackingSystem);
             var parentFeatureIds = featureRepository.EveryFeatureOfPortfolio(portfolio.Portfolio.Id)
                 .Where(f => !string.IsNullOrEmpty(f.ParentReferenceId))
                 .Select(f => f.ParentReferenceId)
@@ -31,7 +30,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 return;
             }
 
-            var parentFeatures = await featureDownload.ResolveRemoteParentFeatureFetch(connector, portfolio, parentFeatureIds, TheStoredParentFeatures(parentFeatureIds), fetchShapeChanged);
+            var parentFeatures = await featureDownload.ResolveRemoteParentFeatureFetch(portfolio, parentFeatureIds, TheStoredParentFeatures(parentFeatureIds), fetchShapeChanged);
 
             foreach (var parentFeature in parentFeatures)
             {

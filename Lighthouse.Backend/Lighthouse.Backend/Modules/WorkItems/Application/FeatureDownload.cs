@@ -38,9 +38,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             public static IdentityScan NotScannable { get; } = new(Source: null, Succeeded: false, Stamps: []);
         }
 
-        public IWorkTrackingConnector ConnectorFor(WorkTrackingSystems workTrackingSystem)
+        private IWorkTrackingConnector ConnectorFor(PortfolioOnItsConnection portfolio)
         {
-            return workTrackingConnectorFactory.GetWorkTrackingConnector(workTrackingSystem);
+            return workTrackingConnectorFactory.GetWorkTrackingConnector(portfolio.Connection.WorkTrackingSystem);
         }
 
         // Compared per item against the stored stamp. No global watermark, so clock skew and
@@ -69,8 +69,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         /// shapes. It scans unconditionally for the same reason the team path does: a scan that fails or is
         /// refused downloads every Feature.
         /// </summary>
-        public async Task<RemoteFeatureFetch> ResolveRemoteFeatureFetch(IWorkTrackingConnector connector, PortfolioOnItsConnection portfolio, List<Feature> storedFeatures, bool fetchShapeChanged)
+        public async Task<RemoteFeatureFetch> ResolveRemoteFeatureFetch(PortfolioOnItsConnection portfolio, List<Feature> storedFeatures, bool fetchShapeChanged)
         {
+            var connector = ConnectorFor(portfolio);
             var scan = await ScanRemoteFeatureIdentities(connector, portfolio);
 
             var mode = SyncModeResolver.Resolve(
@@ -157,8 +158,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         /// counts the Portfolio's own Features. A parent the tracker sends twice is placed and stored once.
         /// The fetch shape is the PORTFOLIO's own answer, passed down rather than compared a second time.
         /// </summary>
-        public async Task<List<Feature>> ResolveRemoteParentFeatureFetch(IWorkTrackingConnector connector, PortfolioOnItsConnection portfolio, List<string> parentFeatureIds, List<Feature> storedParentFeatures, bool fetchShapeChanged)
+        public async Task<List<Feature>> ResolveRemoteParentFeatureFetch(PortfolioOnItsConnection portfolio, List<string> parentFeatureIds, List<Feature> storedParentFeatures, bool fetchShapeChanged)
         {
+            var connector = ConnectorFor(portfolio);
             var scan = await ScanRemoteParentFeatureIdentities(connector, portfolio, parentFeatureIds);
 
             var mode = SyncModeResolver.Resolve(

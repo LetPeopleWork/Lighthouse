@@ -19,8 +19,6 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
         public async Task<(SyncOutcome Outcome, HashSet<string> Downloaded)> RefreshFeatures(PortfolioOnItsConnection portfolio, bool fetchShapeChanged)
         {
-            var connector = featureDownload.ConnectorFor(portfolio.Connection.WorkTrackingSystem);
-
             var downloadedFeatures = new List<Feature>();
             var featuresWithTransitions = new List<FeatureTransitionWriter.FeatureWithTransitions>();
             var syncedFeatures = new List<FeatureBlockedEvents.SyncedFeature>();
@@ -31,7 +29,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             var held = HeldBy(portfolio.Portfolio);
             var storedFeatures = held.All.ToList();
 
-            var fetch = await featureDownload.ResolveRemoteFeatureFetch(connector, portfolio, storedFeatures, fetchShapeChanged);
+            var fetch = await featureDownload.ResolveRemoteFeatureFetch(portfolio, storedFeatures, fetchShapeChanged);
 
             foreach (var feature in fetch.Features)
             {
