@@ -9,7 +9,8 @@ home="$HOME"
 mkdir -p "$out"
 cat > "$out/architecture-rules" <<EOF
 #!/usr/bin/env bash
-# Runs the backend architecture rules and prints one line per test (Passed or Failed, with its name and case)
+# Runs the backend architecture rules, plus the three tracker capability oracles (FeatureSource, WriteBackTarget,
+# IncrementalSource) that live in their module, and prints one line per test (Passed or Failed, with its name and case)
 # plus the totals; a failing test also prints its message.
 # Usage: architecture-rules [name-fragment [Debug|Release]]
 #   name-fragment  runs only the rules whose full name contains it, for example FlowMetrics
@@ -18,7 +19,7 @@ cat > "$out/architecture-rules" <<EOF
 set -euo pipefail
 # The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
 export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
-filter="FullyQualifiedName~Lighthouse.Backend.Tests.Architecture"
+filter="(FullyQualifiedName~Lighthouse.Backend.Tests.Architecture|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.FeatureSourceCapabilityTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.WriteBackTargetCapabilityTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.IncrementalSourceCapabilityTest)"
 if [ \$# -gt 0 ] && [ -n "\$1" ]; then
   filter="\${filter}&FullyQualifiedName~\$1"
 fi
