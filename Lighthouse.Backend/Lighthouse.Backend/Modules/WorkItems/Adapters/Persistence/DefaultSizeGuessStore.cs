@@ -47,7 +47,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
 
         public async Task<DefaultSizeGuessValues> Stage(UnitId portfolio, DefaultSizeGuessValues values, GuessedSizeUpdate guessed, CancellationToken cancellationToken)
         {
-            if (await context.Set<DefaultSizeGuess>().FindAsync([portfolio.Number], cancellationToken) is { } held)
+            if (await TrackedHeldBy(portfolio, cancellationToken) is { } held)
             {
                 held.Take(SettingsOf(values with { InfersDefaultFeatureSize = Guessed(guessed, held.InfersDefaultFeatureSize) }));
                 return ValuesOf(held);
@@ -60,6 +60,11 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
             context.Set<DefaultSizeGuess>().Add(created);
             return ValuesOf(created);
         }
+
+        // A guess staged earlier in this save is only in the change tracker, so it is looked for there first.
+        private async Task<DefaultSizeGuess?> TrackedHeldBy(UnitId portfolio, CancellationToken cancellationToken)
+            => context.Set<DefaultSizeGuess>().Local.SingleOrDefault(guess => guess.PortfolioId == portfolio.Number)
+                ?? await context.Set<DefaultSizeGuess>().SingleOrDefaultAsync(guess => guess.PortfolioId == portfolio.Number, cancellationToken);
 
         private static bool Guessed(GuessedSizeUpdate guessed, bool whenKept)
             => guessed switch

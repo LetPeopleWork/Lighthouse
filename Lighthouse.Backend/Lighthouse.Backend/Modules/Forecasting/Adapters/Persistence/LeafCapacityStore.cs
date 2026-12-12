@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence
 
         private async Task<CapacityStaging> StageFor(UnitId team, FeatureWip featureWip, LeafCapacityValues capacity, CancellationToken cancellationToken)
         {
-            if (await context.LeafCapacities.FindAsync([team.Number], cancellationToken) is { } held)
+            if (await TrackedHeldBy(team, cancellationToken) is { } held)
             {
                 held.Take(featureWip, capacity.UseFixedDatesForThroughput, capacity.ThroughputHistoryDays,
                     capacity.ThroughputHistoryStartDate, capacity.ThroughputHistoryEndDate, capacity.ForecastFilterRuleSetJson);
@@ -82,6 +82,11 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence
                 capacity.ThroughputHistoryDays, capacity.ThroughputHistoryStartDate, capacity.ThroughputHistoryEndDate, capacity.ForecastFilterRuleSetJson));
             return new CapacityStaging.Staged();
         }
+
+        // A capacity staged earlier in this save is only in the change tracker, so it is looked for there first.
+        private async Task<LeafCapacity?> TrackedHeldBy(UnitId team, CancellationToken cancellationToken)
+            => context.LeafCapacities.Local.SingleOrDefault(capacity => capacity.TeamId == team.Number)
+                ?? await context.LeafCapacities.SingleOrDefaultAsync(capacity => capacity.TeamId == team.Number, cancellationToken);
 
         private CapacityStaging.Staged StageForNewTeam(Team team, FeatureWip featureWip, LeafCapacityValues capacity)
         {
