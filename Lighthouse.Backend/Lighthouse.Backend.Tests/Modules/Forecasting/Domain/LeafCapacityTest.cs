@@ -72,17 +72,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
             AssertHolds(capacity, expected, true, 45, TheStart, TheEnd, AFilter);
         }
 
-        [TestCase(0, 1)]
-        [TestCase(5, 5)]
-        public void A_capacity_taking_a_Teams_columns_holds_them_with_a_Feature_WIP_of_at_least_1(int inTheColumn, int expected)
-        {
-            var capacity = LeafCapacity.Create(12, Accepted(9), false, 10, null, null, null);
-
-            capacity.TakeTheColumnsOf(ATeamWhoseColumnsHold(inTheColumn));
-
-            AssertHolds(capacity, expected, true, 45, TheStart, TheEnd, AFilter);
-        }
-
         [Test]
         public void Taking_new_values_replaces_every_value_held()
         {

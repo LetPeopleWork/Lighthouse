@@ -68,8 +68,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
             context.ChangeTracker.Clear();
             await using var transaction = await context.Database.BeginTransactionAsync();
 
-            var teams = await context.Teams.AsNoTracking().ToListAsync();
-            var portfolios = await context.Portfolios.AsNoTracking().ToListAsync();
+            var units = await context.Set<Unit>().AsNoTracking().ToListAsync();
+            var teams = units.OfType<Team>().ToList();
+            var portfolios = units.OfType<Portfolio>().ToList();
             var connections = await context.WorkTrackingSystemConnections.AsNoTracking().ToListAsync();
             var terminology = await context.TerminologyEntries.AsNoTracking().ToListAsync();
 
@@ -102,7 +103,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
 
         private async Task AddTheLevelAboveBackForPortfoliosWithoutIt(OrganisationStructure structure)
         {
-            if (structure.Holds(LevelId.Portfolio) || !await context.Portfolios.AnyAsync())
+            if (structure.Holds(LevelId.Portfolio) || !await context.Set<Unit>().OfType<Portfolio>().AnyAsync())
             {
                 return;
             }
@@ -148,7 +149,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
         }
 
         private async Task<List<Unit>> EveryUnit()
-            => [.. await context.Teams.ToListAsync(), .. await context.Portfolios.ToListAsync()];
+            => await context.Set<Unit>().ToListAsync();
 
         private void RecordTheTypesItLoses(Unit unit, PlannedSubset subset)
         {

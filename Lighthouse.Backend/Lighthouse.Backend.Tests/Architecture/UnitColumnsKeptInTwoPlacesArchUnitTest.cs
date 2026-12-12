@@ -3,20 +3,18 @@ using ArchUnitNET.Domain.Extensions;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence;
-using Lighthouse.Backend.Modules.Forecasting.Adapters.Startup;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
 using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
-using Lighthouse.Backend.Modules.WorkItems.Adapters.Startup;
 using Lighthouse.Backend.Modules.WorkItems.Domain;
 using ArchitectureModel = ArchUnitNET.Domain.Architecture;
 
 namespace Lighthouse.Backend.Tests.Architecture
 {
     /// <summary>
-    /// The settings a Team keeps for Forecasting and a Portfolio keeps for Work Items are held twice, in their own
-    /// columns for the previous release and in the record of the module that owns them. Reading the column is how an
-    /// answer goes stale when the record changes, so only the places that must still read both may do it. The list of
-    /// those places only shrinks: a new reader reads the record.
+    /// The settings a Team keeps for Forecasting and a Portfolio keeps for Work Items still have columns on the unit,
+    /// which no save writes any more; the record of the module that owns them is the answer. Reading the column is how
+    /// an answer goes stale, so only the stores, which fall back to it for a unit added without a record, and the
+    /// records' copy methods may do it. The list of those places only shrinks: a new reader reads the record.
     /// </summary>
     [TestFixture]
     public class UnitColumnsKeptInTwoPlacesArchUnitTest
@@ -39,16 +37,15 @@ namespace Lighthouse.Backend.Tests.Architecture
             nameof(Portfolio.OverrideRealChildCountStates), nameof(Portfolio.InfersDefaultFeatureSize),
         ];
 
-        /// <summary>The three stores with their fallback for a unit without a record, the records' copy methods, and the three start-up copies. The table mapping in the database context names a column without reading an answer from it and is allowed by member.</summary>
+        /// <summary>The two stores with their fallback for a unit without a record and the records' copy methods. The table mapping in the database context names a column without reading an answer from it and is allowed by member.</summary>
         private static IEnumerable<Type> ThePlacesThatMayReadTheColumns =>
         [
-            typeof(LeafCapacityStore), typeof(DefaultSizeGuessStore), typeof(ForecastInputFingerprintStore),
-            typeof(LeafCapacity), typeof(DefaultSizeGuess), typeof(ForecastFingerprint),
-            typeof(LeafCapacitySeeder), typeof(DefaultSizeGuessSeeder), typeof(ForecastFingerprintSeeder),
+            typeof(LeafCapacityStore), typeof(DefaultSizeGuessStore),
+            typeof(LeafCapacity), typeof(DefaultSizeGuess),
         ];
 
         [Test]
-        public void OnlyTheStoresTheirRecordsAndTheStartUpCopies_ReadTheSettingsColumnsAnotherModuleOwns()
+        public void OnlyTheStoresAndTheirRecords_ReadTheSettingsColumnsAnotherModuleOwns()
         {
             var columnReads = Architecture.MethodMembers
                 .Where(member => TheUnitsThatHoldTheColumns.Any(unit => member.DeclaringType.FullName == unit.FullName))
@@ -69,7 +66,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Assert.That(readers, Is.Empty,
                 $"These places read a column that another module holds the record of: {Environment.NewLine}{string.Join(Environment.NewLine, readers)}{Environment.NewLine}" +
                 "A Team's Feature WIP, throughput window and forecast filter belong to Forecasting, and a Portfolio's default size and whether it is guessed belong to Work Items. " +
-                "Read them from the record: ILeafCapacityStore for a Team, IDefaultSizeGuessStore for a Portfolio. Only the three stores, the records' copy methods and the three start-up copies read the columns, and that list only shrinks.");
+                "Read them from the record: ILeafCapacityStore for a Team, IDefaultSizeGuessStore for a Portfolio. Only the two stores and the records' copy methods read the columns, and that list only shrinks.");
         }
 
         [Test]

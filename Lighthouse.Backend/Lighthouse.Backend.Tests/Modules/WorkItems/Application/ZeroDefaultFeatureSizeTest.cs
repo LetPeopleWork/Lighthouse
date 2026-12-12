@@ -160,9 +160,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             {
                 var unitReaderForSettings = new Mock<IUnitReader>();
                 unitReaderForSettings.Setup(reader => reader.FindTeam(It.IsAny<int>())).Returns(owningTeam);
-                portfolio.OnItsConnection().SyncWithPortfolioSettings(
-                    JsonSerializer.Deserialize<PortfolioSettingDto>(settings.ToJsonString(), AsTheRouteReadsIt)!,
-                    unitReaderForSettings.Object);
+                var sent = JsonSerializer.Deserialize<PortfolioSettingDto>(settings.ToJsonString(), AsTheRouteReadsIt)!;
+                portfolio.OnItsConnection().SyncWithPortfolioSettings(sent, unitReaderForSettings.Object);
+                var sizeGuesses = new SizeGuessesHeldInMemory();
+                await sizeGuesses.TakeTheSettings(portfolio, sent);
 
                 var teamRepository = new Mock<IRepository<Team>>();
                 teamRepository.Setup(repository => repository.GetAll()).Returns(() => teams);
@@ -176,7 +177,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     .WithFeatureRepository(featureRepository.Object)
                     .WithPortfolioMetricsService(history.Object)
                     .WithTeamRepository(teamRepository.Object)
-                    .WithDefaultSizeGuessStore(new SizeGuessFromTheColumns(_ => portfolio))
+                    .WithDefaultSizeGuessStore(sizeGuesses)
                     .Build();
 
                 await service.UpdateFeaturesForPortfolio(portfolio.OnItsConnection());

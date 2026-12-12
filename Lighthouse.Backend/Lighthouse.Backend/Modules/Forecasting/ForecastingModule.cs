@@ -1,7 +1,6 @@
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Modules.Forecasting.Adapters.Background;
 using Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence;
-using Lighthouse.Backend.Modules.Forecasting.Adapters.Startup;
 using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.Forecasting.Application.WriteBack;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
@@ -45,7 +44,6 @@ namespace Lighthouse.Backend.Modules.Forecasting
         public static IServiceCollection AddLeafCapacity(this IServiceCollection services)
         {
             services.AddScoped<ILeafCapacityStore, LeafCapacityStore>();
-            services.AddScoped<ISeeder, LeafCapacitySeeder>();
 
             return services;
         }
@@ -53,7 +51,6 @@ namespace Lighthouse.Backend.Modules.Forecasting
         public static IServiceCollection AddForecastFingerprint(this IServiceCollection services)
         {
             services.AddScoped<IForecastInputFingerprintStore, ForecastInputFingerprintStore>();
-            services.AddScoped<ISeeder, ForecastFingerprintSeeder>();
 
             return services;
         }

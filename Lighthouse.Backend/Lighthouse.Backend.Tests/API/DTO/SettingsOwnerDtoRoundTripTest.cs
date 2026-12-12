@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Tests.TestHelpers;
+using Lighthouse.Backend.Tests.TestDoubles;
 using System.Text.Json.Serialization;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using System.Text.Json.Nodes;
@@ -34,19 +35,21 @@ namespace Lighthouse.Backend.Tests.API.DTO
         };
 
         [Test]
-        public void EverySettingOfATeamSurvivesBeingSavedAndReadBack()
+        public async Task EverySettingOfATeamSurvivesBeingSavedAndReadBack()
         {
             var sent = Populated(new TeamSettingDto());
             var team = new Team();
+            var capacities = LeafCapacityFromTheTeam.OfNoTeam;
 
             team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(sent);
-            var received = UnitSettingsForms.TeamSetting(team.OnAConnectionWithoutDefaults(), Today);
+            await capacities.Stage(UnitId.ForTeam(team.Id), sent.RequestedCapacity(), CancellationToken.None);
+            var received = new TeamSettingDto(team.OnAConnectionWithoutDefaults(), await capacities.ForTeam(UnitId.ForTeam(team.Id), CancellationToken.None), Today, refinement: null);
 
             AssertEverySettingCameBack(sent, received);
         }
 
         [Test]
-        public void EverySettingOfAPortfolioSurvivesBeingSavedAndReadBack()
+        public async Task EverySettingOfAPortfolioSurvivesBeingSavedAndReadBack()
         {
             var owningTeam = new Team { Id = 33, Name = "Owner" };
             var teamRepository = new Mock<IUnitReader>();
@@ -55,8 +58,11 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var sent = Populated(new PortfolioSettingDto());
             var portfolio = new Portfolio();
 
+            var sizeGuesses = new SizeGuessesHeldInMemory();
+
             portfolio.OnAConnectionWithoutDefaults().SyncWithPortfolioSettings(sent, teamRepository.Object);
-            var received = UnitSettingsForms.PortfolioSetting(portfolio.OnAConnectionWithoutDefaults(), Feature.LeafUnitIdsOf([]), UnitNames.None);
+            await sizeGuesses.TakeTheSettings(portfolio, sent);
+            var received = new PortfolioSettingDto(portfolio.OnAConnectionWithoutDefaults(), await sizeGuesses.For(portfolio, CancellationToken.None), Feature.LeafUnitIdsOf([]), UnitNames.None);
 
             AssertEverySettingCameBack(sent, received);
         }

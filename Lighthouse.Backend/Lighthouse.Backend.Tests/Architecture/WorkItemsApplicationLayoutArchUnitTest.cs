@@ -308,7 +308,8 @@ namespace Lighthouse.Backend.Tests.Architecture
                 .Where(path => path.EndsWith(".cs", StringComparison.Ordinal)
                     && (path.StartsWith("Lighthouse.Backend/Lighthouse.Backend.Tests/", StringComparison.Ordinal)
                         || path.StartsWith("Lighthouse.Backend/Lighthouse.Backend/", StringComparison.Ordinal))
-                    && Path.GetFileName(path) != thisFile)
+                    && Path.GetFileName(path) != thisFile
+                    && File.Exists(Path.Combine(repositoryRoot, path)))
                 .ToList();
 
             Assert.That(files, Is.Not.Empty, "git listed no tracked source file of the backend, so the scan would pass without looking at anything.");

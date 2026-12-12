@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Contracts
         /// <returns>The guess as it is held once the request is saved.</returns>
         Task<DefaultSizeGuessValues> Stage(UnitId portfolio, DefaultSizeGuessValues values, GuessedSizeUpdate guessed, CancellationToken cancellationToken);
 
-        /// <summary>Keyed through the Portfolio itself, so the guess gets the Portfolio's id in the same save that creates the Portfolio. Whether the size is guessed is what the new Portfolio itself says.</summary>
+        /// <summary>Keyed through the Portfolio itself, so the guess gets the Portfolio's id in the same save that creates the Portfolio. Whether the size is guessed is what the values say.</summary>
         Task StageForNewPortfolio(Portfolio portfolio, DefaultSizeGuessValues values, CancellationToken cancellationToken);
 
         /// <summary>For a Portfolio stored without going through its settings: the guess its own columns hold.</summary>

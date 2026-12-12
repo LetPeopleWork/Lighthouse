@@ -10,10 +10,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
     /// <summary>Keeps the default-size guess of every Portfolio in a table of its own, keyed by the Portfolio's id.</summary>
     public sealed class DefaultSizeGuessStore(LighthouseAppContext context) : IDefaultSizeGuessStore
     {
-        /// <remarks>
-        /// A Portfolio stored without going through its settings (demo data, an import) has no record until the next
-        /// start copies it, so until then its own columns are its guess.
-        /// </remarks>
+        /// <remarks>A Portfolio stored without a record answers the guess its own columns hold.</remarks>
         public async Task<DefaultSizeGuessValues> For(UnitId portfolio, CancellationToken cancellationToken)
         {
             if (await context.Set<DefaultSizeGuess>().AsNoTracking().SingleOrDefaultAsync(guess => guess.PortfolioId == portfolio.Number, cancellationToken) is { } held)
@@ -76,7 +73,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
 
         public Task StageForNewPortfolio(Portfolio portfolio, DefaultSizeGuessValues values, CancellationToken cancellationToken)
         {
-            context.Set<DefaultSizeGuess>().Add(DefaultSizeGuess.ForNewPortfolio(portfolio, SettingsOf(values with { InfersDefaultFeatureSize = portfolio.InfersDefaultFeatureSize })));
+            context.Set<DefaultSizeGuess>().Add(DefaultSizeGuess.ForNewPortfolio(portfolio, SettingsOf(values)));
             return Task.CompletedTask;
         }
 

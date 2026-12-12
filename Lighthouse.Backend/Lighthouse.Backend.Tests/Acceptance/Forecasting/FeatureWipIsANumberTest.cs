@@ -5,7 +5,6 @@ using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting;
-using Lighthouse.Backend.Modules.Forecasting.Adapters.Startup;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
@@ -93,30 +92,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             await ThenTeamPaymentsTakesOnFeaturesAtOnce(featureWip);
         }
 
-        [TestCase(-1, 1)]
-        [TestCase(0, 1)]
-        [TestCase(1, 1)]
-        [TestCase(3, 3)]
-        public async Task A_Team_whose_own_column_holds_a_Feature_WIP_below_1_forecasts_with_1_after_the_next_start(int storedInTheColumn, int expected)
-        {
-            await GivenThePreviousReleaseStoredTeamPaymentsWithAFeatureWipOf(storedInTheColumn);
-
-            await WhenThisReleaseStarts();
-
-            await ThenTeamPaymentsForecastsWithAFeatureWipOf(expected);
-        }
-
-        [Test]
-        public async Task A_Feature_WIP_of_0_written_by_a_rolled_back_release_reads_1_after_the_next_start()
-        {
-            await GivenTeamPaymentsTakesOnFeaturesAtOnce(TwoFeaturesAtOnce);
-            await GivenARolledBackReleaseWroteTeamPaymentsFeatureWipAs(0);
-
-            await WhenThisReleaseStarts();
-
-            await ThenTeamPaymentsForecastsWithAFeatureWipOf(1);
-        }
-
         // --- Given ---
 
         private async Task GivenTeamPaymentsTakesOnFeaturesAtOnce(int featureWip)
@@ -143,31 +118,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             using var scope = harness.NewScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             await dbContext.Database.ExecuteSqlAsync($"""UPDATE "Units" SET "AutomaticallyAdjustFeatureWIP" = {adjustsItself} WHERE "LevelId" = 1 AND "Id" = {payments}""");
-        }
-
-        /// <summary>A Team the previous release stored with no forecasting inputs of its own, which the next start copies from its columns.</summary>
-        private async Task GivenThePreviousReleaseStoredTeamPaymentsWithAFeatureWipOf(int featureWip)
-        {
-            using var scope = harness.NewScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            var connection = new WorkTrackingSystemFactory(NullLogger<WorkTrackingSystemFactory>.Instance)
-                .CreateDefaultConnectionForWorkTrackingSystem(WorkTrackingSystems.Jira);
-            dbContext.WorkTrackingSystemConnections.Add(connection);
-            await dbContext.SaveChangesAsync();
-
-            var team = ATeamOnJira("Payments", connection.Id, 1);
-            dbContext.Teams.Add(team);
-            await dbContext.SaveChangesAsync();
-            payments = team.Id;
-            await dbContext.Database.ExecuteSqlAsync($"""UPDATE "Units" SET "FeatureWIP" = {featureWip} WHERE "LevelId" = 1 AND "Id" = {payments}""");
-        }
-
-        /// <summary>A rolled-back release writes only the Team's own column.</summary>
-        private async Task GivenARolledBackReleaseWroteTeamPaymentsFeatureWipAs(int featureWip)
-        {
-            using var scope = harness.NewScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await dbContext.Database.ExecuteSqlAsync($"""UPDATE "Units" SET "FeatureWIP" = {featureWip} WHERE "LevelId" = 1 AND "Id" = {payments}""");
         }
 
         private async Task GivenTeamPaymentsWorksOnFeatures(int count)
@@ -219,12 +169,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             var outcome = await scope.ServiceProvider.GetRequiredService<ILeafCapacityStore>().StageForNewTeam(team, ACapacityWith(featureWip), CancellationToken.None);
             await dbContext.SaveChangesAsync();
             return outcome;
-        }
-
-        private async Task WhenThisReleaseStarts()
-        {
-            using var scope = harness.NewScope();
-            await new LeafCapacitySeeder(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>()).Seed();
         }
 
         private async Task WhenTheMetricsOfTeamPaymentsAreRefreshed()

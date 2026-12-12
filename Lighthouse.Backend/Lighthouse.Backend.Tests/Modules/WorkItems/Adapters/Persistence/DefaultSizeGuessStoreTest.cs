@@ -3,7 +3,6 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
-using Lighthouse.Backend.Modules.WorkItems.Adapters.Startup;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Domain;
 using Lighthouse.Backend.Tests.TestHelpers;
@@ -16,8 +15,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Persistence
     /// <summary>
     /// The store reads a Portfolio's default-size guess from its own record, or from the Portfolio's columns while it
     /// has none, stages a change into the record and never into the columns, and refuses a Portfolio that is not
-    /// stored. The seeder gives every Portfolio a record with its columns' values, and a record whose columns a
-    /// rolled-back release changed takes them.
+    /// stored.
     /// </summary>
     [TestFixture]
     public class DefaultSizeGuessStoreTest
@@ -59,26 +57,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Persistence
             portfolio.OverrideRealChildCountStates = [.. values.OverrideRealChildCountStates];
         }
 
-        private async Task WhenThePreviousReleaseWritesTheColumnsOf(int portfolio, DefaultSizeGuessValues values)
-        {
-            using var scope = harness.NewScope();
-            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            WriteTheColumns(await context.Portfolios.SingleAsync(candidate => candidate.Id == portfolio), values);
-            await context.SaveChangesAsync();
-        }
-
         private async Task Staged(int portfolio, DefaultSizeGuessValues values)
         {
             using var scope = harness.NewScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             await new DefaultSizeGuessStore(context).Stage(UnitId.ForPortfolio(portfolio), values, CancellationToken.None);
             await context.SaveChangesAsync();
-        }
-
-        private async Task Seeded()
-        {
-            using var scope = harness.NewScope();
-            await new DefaultSizeGuessSeeder(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>()).Seed();
         }
 
         private async Task<DefaultSizeGuessValues> TheGuessOf(int portfolio)
@@ -184,40 +168,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Persistence
             {
                 Assert.That(await ThePortfoliosWithARecord(), Is.EqualTo(new[] { created }));
                 Assert.That(Describe(await TheGuessOf(created)), Is.EqualTo(Describe(WhatASaveAsksFor)));
-            }
-        }
-
-        [Test]
-        public async Task The_seeder_gives_every_Portfolio_without_a_record_one_with_its_columns()
-        {
-            var roadmap = await AStoredPortfolio("Roadmap", WhatTheColumnsHold);
-            var checkout = await AStoredPortfolio("Checkout", WhatASaveAsksFor);
-
-            await Seeded();
-            await WhenThePreviousReleaseWritesTheColumnsOf(roadmap, WhatASaveAsksFor);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(await ThePortfoliosWithARecord(), Is.EqualTo(new[] { roadmap, checkout }.Order()));
-                Assert.That(Describe(await TheGuessOf(roadmap)), Is.EqualTo(Describe(WhatTheColumnsHold)), "Roadmap's record does not hold the columns it was copied from.");
-                Assert.That(Describe(await TheGuessOf(checkout)), Is.EqualTo(Describe(WhatASaveAsksFor)));
-            }
-        }
-
-        [Test]
-        public async Task The_seeder_makes_a_record_take_the_columns_a_rolled_back_release_changed()
-        {
-            var roadmap = await AStoredPortfolio("Roadmap", WhatTheColumnsHold);
-            await Seeded();
-            await WhenThePreviousReleaseWritesTheColumnsOf(roadmap, WhatASaveAsksFor);
-
-            await Seeded();
-            await WhenThePreviousReleaseWritesTheColumnsOf(roadmap, WhatTheColumnsHold);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(await ThePortfoliosWithARecord(), Is.EqualTo(new[] { roadmap }));
-                Assert.That(Describe(await TheGuessOf(roadmap)), Is.EqualTo(Describe(WhatASaveAsksFor)));
             }
         }
 

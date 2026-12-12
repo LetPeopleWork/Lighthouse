@@ -206,53 +206,53 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         public async Task Asking_to_refresh_a_Team_with_no_types_is_refused_and_its_items_and_its_Portfolios_forecast_inputs_stay(int team)
         {
             await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
-            var forecastInputsBefore = ThePortfolioForecastInputs(Checkout);
+            var forecastInputsBefore = await ThePortfolioForecastInputs(Checkout);
 
             var answer = await WhenARefreshIsRequestedFor(UnitId.ForTeam(team));
 
             ThenTheRefreshAnswerIs(answer, new RefreshRequest.UnitNeedsItemTypes(UnitId.ForTeam(team)));
             ThenNoTeamRefreshWasStarted();
             ThenTheTeamStillHoldsItsItems(team);
-            ThenThePortfolioForecastInputsAreUntouched(Checkout, forecastInputsBefore);
+            await ThenThePortfolioForecastInputsAreUntouched(Checkout, forecastInputsBefore);
         }
 
         [Test]
         public async Task Asking_to_refresh_Team_Payments_starts_its_refresh_and_forgets_its_Portfolios_forecast_inputs()
         {
             await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
-            var forecastInputsBefore = ThePortfolioForecastInputs(Checkout);
+            var forecastInputsBefore = await ThePortfolioForecastInputs(Checkout);
 
             var answer = await WhenARefreshIsRequestedFor(UnitId.ForTeam(Payments));
 
             ThenTheRefreshAnswerIs(answer, new RefreshRequest.RefreshQueued(UnitId.ForTeam(Payments)));
             ThenOnlyTheseTeamsWereRefreshed(Payments);
-            ThenThePortfolioForecastInputsWereForgotten(Checkout, forecastInputsBefore);
+            await ThenThePortfolioForecastInputsWereForgotten(Checkout, forecastInputsBefore);
         }
 
         [Test]
         public async Task Asking_to_refresh_a_Jira_Portfolio_with_no_types_is_refused_asks_for_no_forecast_and_keeps_its_forecast_inputs()
         {
             await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
-            var forecastInputsBefore = ThePortfolioForecastInputs(Partners);
+            var forecastInputsBefore = await ThePortfolioForecastInputs(Partners);
 
             var answer = await WhenARefreshIsRequestedFor(UnitId.ForPortfolio(Partners));
 
             ThenTheRefreshAnswerIs(answer, new RefreshRequest.UnitNeedsItemTypes(UnitId.ForPortfolio(Partners)));
             ThenTheseForecastsWereAskedFor();
-            ThenThePortfolioForecastInputsAreUntouched(Partners, forecastInputsBefore);
+            await ThenThePortfolioForecastInputsAreUntouched(Partners, forecastInputsBefore);
         }
 
         [Test]
         public async Task Asking_to_refresh_Portfolio_Checkout_asks_for_its_forecast_and_forgets_its_forecast_inputs()
         {
             await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
-            var forecastInputsBefore = ThePortfolioForecastInputs(Checkout);
+            var forecastInputsBefore = await ThePortfolioForecastInputs(Checkout);
 
             var answer = await WhenARefreshIsRequestedFor(UnitId.ForPortfolio(Checkout));
 
             ThenTheRefreshAnswerIs(answer, new RefreshRequest.RefreshQueued(UnitId.ForPortfolio(Checkout)));
             ThenTheseForecastsWereAskedFor(Checkout);
-            ThenThePortfolioForecastInputsWereForgotten(Checkout, forecastInputsBefore);
+            await ThenThePortfolioForecastInputsWereForgotten(Checkout, forecastInputsBefore);
         }
 
         [TestCaseSource(nameof(TeamsWithNoTypes))]
@@ -496,9 +496,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             var payByInvoice = AFeatureTheTeamsWorkOn("CHK-1", [(dbContext.Teams.Single(team => team.Id == Payments), 3, 5), (growth, 2, 2), (release, 1, 1), (imports, 1, 1)]);
             payByInvoice.Portfolios.Add(checkout);
             dbContext.Features.Add(payByInvoice);
-            checkout.ForecastInputFingerprint = ForecastInputsReadBeforeTheRefresh;
-            partners.ForecastInputFingerprint = ForecastInputsReadBeforeTheRefresh;
             dbContext.SaveChanges();
+            foreach (var portfolio in new[] { checkout, partners })
+            {
+                dbContext.Database.ExecuteSql($"INSERT INTO \"ForecastFingerprints\" (\"PortfolioId\", \"Fingerprint\") VALUES ({portfolio.Id}, {ForecastInputsReadBeforeTheRefresh})");
+            }
         }
 
         private void GivenAConnectionIsAddedAfterTheUpgrade(WorkTrackingSystems tracker, string name)
@@ -767,16 +769,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 $"Team {teamId}, a Team with no types on a tracker that uses them, holds [{string.Join(", ", held)}], expected [{string.Join(", ", expected)}]. A unit marked as needing item types is not refreshed and keeps the data it had.");
         }
 
-        private void ThenThePortfolioForecastInputsAreUntouched(int portfolioId, string? before)
+        private async Task ThenThePortfolioForecastInputsAreUntouched(int portfolioId, string? before)
         {
-            var after = ThePortfolioForecastInputs(portfolioId);
+            var after = await ThePortfolioForecastInputs(portfolioId);
             Assert.That(after, Is.EqualTo(before),
                 $"Portfolio {portfolioId}'s forecast inputs read {after ?? "nothing"} after the refused refresh, expected {before ?? "nothing"} as before. A refresh that is refused starts nothing, so the forecasts it would have made stale are kept.");
         }
 
-        private void ThenThePortfolioForecastInputsWereForgotten(int portfolioId, string? before)
+        private async Task ThenThePortfolioForecastInputsWereForgotten(int portfolioId, string? before)
         {
-            var after = ThePortfolioForecastInputs(portfolioId);
+            var after = await ThePortfolioForecastInputs(portfolioId);
             Assert.That(after, Is.Not.EqualTo(before),
                 $"Portfolio {portfolioId}'s forecast inputs still read {before ?? "nothing"} after the refresh. A refresh that starts makes the Portfolio's forecasts stale, so their inputs are forgotten, as today.");
         }
@@ -841,10 +843,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         private static int ConnectionIdOf(IServiceProvider services, string connection)
             => services.GetRequiredService<LighthouseAppContext>().WorkTrackingSystemConnections.Single(each => each.Name == connection).Id;
 
-        private string? ThePortfolioForecastInputs(int portfolioId)
+        private async Task<string?> ThePortfolioForecastInputs(int portfolioId)
         {
             using var scope = harness.NewScope();
-            return scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetById(portfolioId)!.ForecastInputFingerprint;
+            return await scope.ServiceProvider.GetRequiredService<IForecastInputFingerprintStore>().Read(UnitId.ForPortfolio(portfolioId), CancellationToken.None);
         }
 
         private IReadOnlyList<string> TheStored(UnitOnTheJiraConnection unit)

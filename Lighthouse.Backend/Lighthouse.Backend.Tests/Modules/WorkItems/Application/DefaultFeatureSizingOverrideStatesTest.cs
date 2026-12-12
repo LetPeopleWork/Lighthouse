@@ -153,9 +153,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             public async Task IsRefreshed()
             {
-                portfolio.OnItsConnection().SyncWithPortfolioSettings(
-                    JsonSerializer.Deserialize<PortfolioSettingDto>(settings.ToJsonString(), AsTheRouteReadsIt)!,
-                    Mock.Of<IUnitReader>());
+                var sent = JsonSerializer.Deserialize<PortfolioSettingDto>(settings.ToJsonString(), AsTheRouteReadsIt)!;
+                portfolio.OnItsConnection().SyncWithPortfolioSettings(sent, Mock.Of<IUnitReader>());
+                var sizeGuesses = new SizeGuessesHeldInMemory();
+                await sizeGuesses.TakeTheSettings(portfolio, sent);
 
                 var workItemRepository = new Mock<IWorkItemRepository>();
                 workItemRepository
@@ -177,7 +178,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     .WithWorkItemRepository(workItemRepository.Object)
                     .WithPortfolioMetricsService(history.Object)
                     .WithTeamRepository(teamRepository.Object)
-                    .WithDefaultSizeGuessStore(new SizeGuessFromTheColumns(_ => portfolio))
+                    .WithDefaultSizeGuessStore(sizeGuesses)
                     .Build();
 
                 await service.UpdateFeaturesForPortfolio(portfolio.OnItsConnection());

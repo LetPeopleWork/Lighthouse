@@ -74,7 +74,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
 
             var id = await library.ACreateIsSaved(create);
 
-            library.TheStoredSwitchOf(id, Is.EqualTo(storedOn),
+            await library.TheStoredSwitchOf(id, Is.EqualTo(storedOn),
                 $"A Portfolio created {Describe(create)} on a connection with {(connection == WhatTheConnectionHolds.ASizeFieldDefault ? "a" : "no")} Portfolio Size Estimate Field default should be stored with default Feature sizing {(storedOn ? "on" : "off")}, because a new Portfolio counts Features without child Work Items as 0 unless its owner says otherwise or its connection names a size field to read. Start a new Portfolio on only when the connection names that default, and keep a named value.");
         }
 
@@ -86,7 +86,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
 
             library.TheAdminNamesTheSizeFieldDefaultOnTheConnection();
 
-            library.TheStoredSwitchOf(existing, Is.False,
+            await library.TheStoredSwitchOf(existing, Is.False,
                 "A Portfolio created before its connection named a size field default should still be off, because only a new Portfolio starts on through the connection and a stored value never moves. Run the connection rule at create only.");
         }
 
@@ -100,7 +100,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
 
             var clone = await library.TheStoredSettingsOfAreSavedAsANewPortfolio(source);
 
-            library.TheStoredSwitchOf(clone, Is.EqualTo(cloneHolds),
+            await library.TheStoredSwitchOf(clone, Is.EqualTo(cloneHolds),
                 $"A clone of a Portfolio with default Feature sizing {(cloneHolds ? "on" : "off")} should have it {(cloneHolds ? "on" : "off")}, because the form sends the copied value. Store the value the clone names.");
         }
 
@@ -112,7 +112,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
 
             await library.AnOlderClientSavesTheSettingsOf(existing);
 
-            library.TheStoredSwitchOf(existing, Is.True,
+            await library.TheStoredSwitchOf(existing, Is.True,
                 "A Portfolio that held default Feature sizing on should still hold it after a save that does not name the switch, because only an explicit value may move it and forecasts must not move on an upgrade. Keep the stored value.");
         }
 
@@ -188,7 +188,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
 
             public async Task<int> TheStoredSettingsOfAreSavedAsANewPortfolio(int source)
             {
-                var payload = JsonSerializer.SerializeToNode(StoredSettingsOf(source), AsTheFormReadsIt)!.AsObject();
+                var payload = JsonSerializer.SerializeToNode(await StoredSettingsOf(source), AsTheFormReadsIt)!.AsObject();
                 payload["id"] = 0;
                 payload["name"] = "Ocean copy";
 
@@ -205,13 +205,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                 payload["id"] = id;
                 payload["workTrackingSystemConnectionId"] = portfolio.WorkTrackingSystemConnectionId;
 
-                portfolio.OnItsConnection().SyncWithPortfolioSettings(Read(payload), Mock.Of<IUnitReader>());
+                var settings = Read(payload);
+                portfolio.OnItsConnection().SyncWithPortfolioSettings(settings, Mock.Of<IUnitReader>());
+                await new DefaultSizeGuessStore(context).Stage(UnitId.ForPortfolio(id), settings.ToDefaultSizeGuess(), settings.ToGuessedSizeUpdate(), CancellationToken.None);
                 await repository.Save();
             }
 
-            public void TheStoredSwitchOf(int id, NUnit.Framework.Constraints.IResolveConstraint expectation, string because)
+            public async Task TheStoredSwitchOf(int id, NUnit.Framework.Constraints.IResolveConstraint expectation, string because)
             {
-                Assert.That(StoredSettingsOf(id).InfersDefaultFeatureSize, expectation, because);
+                Assert.That((await StoredSettingsOf(id)).InfersDefaultFeatureSize, expectation, because);
             }
 
             private async Task<int> Create(JsonObject payload)
@@ -277,13 +279,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                 context.SaveChanges();
             }
 
-            private PortfolioSettingDto StoredSettingsOf(int id)
+            private async Task<PortfolioSettingDto> StoredSettingsOf(int id)
             {
                 using var scope = harness.NewScope();
                 var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
                 var repository = new PortfolioRepository(context, NullLogger<PortfolioRepository>.Instance);
+                var sizeGuess = await new DefaultSizeGuessStore(context).For(UnitId.ForPortfolio(id), CancellationToken.None);
 
-                return UnitSettingsForms.PortfolioSetting(repository.GetById(id)!.OnItsConnection(), [], UnitNames.None);
+                return new PortfolioSettingDto(repository.GetById(id)!.OnItsConnection(), sizeGuess, [], UnitNames.None);
             }
 
             private static PortfolioSettingDto Read(JsonObject payload)

@@ -1,7 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.WorkItems.Adapters.Background;
 using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
-using Lighthouse.Backend.Modules.WorkItems.Adapters.Startup;
 using Lighthouse.Backend.Modules.WorkItems.Application.Dependencies;
 using Lighthouse.Backend.Modules.WorkItems.Application;
 using Lighthouse.Backend.Modules.WorkItems.Application.Refresh;
@@ -49,7 +48,6 @@ namespace Lighthouse.Backend.Modules.WorkItems
         {
             services.AddScoped<IDefaultSizeGuessStore, DefaultSizeGuessStore>();
             services.AddScoped<IUnitFetchStateStore, UnitFetchStateStore>();
-            services.AddScoped<ISeeder, DefaultSizeGuessSeeder>();
 
             return services;
         }

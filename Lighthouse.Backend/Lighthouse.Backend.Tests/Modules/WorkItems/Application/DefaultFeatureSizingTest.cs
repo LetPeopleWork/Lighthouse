@@ -155,16 +155,16 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         }
 
         [Test]
-        public void Switching_default_sizing_off_and_on_keeps_the_stored_sizing_settings()
+        public async Task Switching_default_sizing_off_and_on_keeps_the_stored_sizing_settings()
         {
             var ocean = Ocean.WithDefaultFeatureSize(7).DefaultSizing(Sizing.SwitchedOff)
                 .WithOverrideState(AnOverrideState).WithSizeEstimateFieldMappedTo(8);
 
-            ocean.TheOwnerSavesTheSettings();
-            ocean.TheStoredSizingSettingsAre(defaultFeatureSize: 7, overrideState: AnOverrideState, sizeEstimateField: 8, defaultSizingIsOn: false);
+            await ocean.TheOwnerSavesTheSettings();
+            await ocean.TheStoredSizingSettingsAre(defaultFeatureSize: 7, overrideState: AnOverrideState, sizeEstimateField: 8, defaultSizingIsOn: false);
 
-            ocean.DefaultSizing(Sizing.SwitchedOn).TheOwnerSavesTheSettings();
-            ocean.TheStoredSizingSettingsAre(defaultFeatureSize: 7, overrideState: AnOverrideState, sizeEstimateField: 8, defaultSizingIsOn: true);
+            await ocean.DefaultSizing(Sizing.SwitchedOn).TheOwnerSavesTheSettings();
+            await ocean.TheStoredSizingSettingsAre(defaultFeatureSize: 7, overrideState: AnOverrideState, sizeEstimateField: 8, defaultSizingIsOn: true);
         }
 
         public enum Sizing
@@ -222,6 +222,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             private readonly Mock<IPortfolioMetricsService> history = new();
             private readonly Mock<IWorkTrackingConnector> connector = new();
             private readonly Portfolio portfolio = AJiraPortfolio();
+            private readonly SizeGuessesHeldInMemory sizeGuesses = new();
             private int ids;
             private Feature? feature;
 
@@ -369,16 +370,16 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 }
             }
 
-            public void TheOwnerSavesTheSettings()
+            public async Task TheOwnerSavesTheSettings()
             {
-                portfolio.OnItsConnection().SyncWithPortfolioSettings(
-                    JsonSerializer.Deserialize<PortfolioSettingDto>(settings.ToJsonString(), AsTheRouteReadsIt)!,
-                    Mock.Of<IUnitReader>());
+                var sent = JsonSerializer.Deserialize<PortfolioSettingDto>(settings.ToJsonString(), AsTheRouteReadsIt)!;
+                portfolio.OnItsConnection().SyncWithPortfolioSettings(sent, Mock.Of<IUnitReader>());
+                await sizeGuesses.TakeTheSettings(portfolio, sent);
             }
 
             public async Task IsRefreshed()
             {
-                TheOwnerSavesTheSettings();
+                await TheOwnerSavesTheSettings();
 
                 var workItemRepository = new Mock<IWorkItemRepository>();
                 workItemRepository
@@ -400,7 +401,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     .WithWorkItemRepository(workItemRepository.Object)
                     .WithPortfolioMetricsService(history.Object)
                     .WithTeamRepository(teamRepository.Object)
-                    .WithDefaultSizeGuessStore(new SizeGuessFromTheColumns(_ => portfolio))
+                    .WithDefaultSizeGuessStore(sizeGuesses)
                     .Build();
 
                 await service.UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
@@ -440,9 +441,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 }
             }
 
-            public void TheStoredSizingSettingsAre(int defaultFeatureSize, string overrideState, int sizeEstimateField, bool defaultSizingIsOn)
+            public async Task TheStoredSizingSettingsAre(int defaultFeatureSize, string overrideState, int sizeEstimateField, bool defaultSizingIsOn)
             {
-                var read = UnitSettingsForms.PortfolioSetting(portfolio.OnItsConnection(), Feature.LeafUnitIdsOf([]), UnitNames.None);
+                var read = new PortfolioSettingDto(portfolio.OnItsConnection(), await sizeGuesses.For(portfolio, CancellationToken.None), Feature.LeafUnitIdsOf([]), UnitNames.None);
                 var theSwitchTheFormReads = JsonSerializer.SerializeToNode(read, AsTheFormReadsIt)!["infersDefaultFeatureSize"]?.GetValue<bool>();
 
                 using (Assert.EnterMultipleScope())

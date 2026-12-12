@@ -31,12 +31,7 @@ namespace Lighthouse.Backend.API.Helpers
             project.WorkItemTypes = portfolioSetting.WorkItemTypes;
             project.DataRetrievalValue = portfolioSetting.DataRetrievalValue;
 
-            project.UsePercentileToCalculateDefaultAmountOfWorkItems = portfolioSetting.UsePercentileToCalculateDefaultAmountOfWorkItems;
-            project.DefaultAmountOfWorkItemsPerFeature = portfolioSetting.DefaultAmountOfWorkItemsPerFeature;
-            project.DefaultWorkItemPercentile = portfolioSetting.DefaultWorkItemPercentile;
-            project.PercentileHistoryInDays = portfolioSetting.PercentileHistoryInDays;
             project.TakeStaleness(built.Staleness);
-            project.OverrideRealChildCountStates = portfolioSetting.OverrideRealChildCountStates;
             project.DoneItemsCutoffDays = portfolioSetting.DoneItemsCutoffDays;
 
             portfolioOnItsConnection.TakeFollowableSettingsAsSent(portfolioSetting);
@@ -46,10 +41,6 @@ namespace Lighthouse.Backend.API.Helpers
 
             project.WorkTrackingSystemConnectionId = portfolioSetting.WorkTrackingSystemConnectionId;
             project.IgnoreDependencies = portfolioSetting.IgnoreDependencies ?? project.IgnoreDependencies;
-            if (portfolioSetting.InfersDefaultFeatureSize is { } inferred)
-            {
-                project.InfersDefaultFeatureSize = inferred;
-            }
             project.SystemWIPLimit = portfolioSetting.SystemWIPLimit;
             project.ProcessBehaviourChartBaselineStartDate = portfolioSetting.ProcessBehaviourChartBaselineStartDate.HasValue ? DateTime.SpecifyKind(portfolioSetting.ProcessBehaviourChartBaselineStartDate.Value, DateTimeKind.Utc) : null;
             project.ProcessBehaviourChartBaselineEndDate = portfolioSetting.ProcessBehaviourChartBaselineEndDate.HasValue ? DateTime.SpecifyKind(portfolioSetting.ProcessBehaviourChartBaselineEndDate.Value, DateTimeKind.Utc) : null;

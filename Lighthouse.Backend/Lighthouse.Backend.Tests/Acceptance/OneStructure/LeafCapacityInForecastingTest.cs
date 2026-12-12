@@ -10,7 +10,6 @@ using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting;
-using Lighthouse.Backend.Modules.Forecasting.Adapters.Startup;
 using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
@@ -47,9 +46,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 {
     /// <summary>
     /// A Team's forecasting inputs (Feature WIP, whether it adjusts itself, the throughput window in days or fixed dates,
-    /// and the forecast filter rules) belong to Forecasting, one record per Team. The upgrade copies what every Team holds
-    /// today, the Team settings read the same as before, a save writes the record and the columns the previous release
-    /// still reads, and a manual forecast draws on the record. The scenarios drive Organisation set-up and Forecasting
+    /// and the forecast filter rules) belong to Forecasting, one record per Team. A save writes the record, a Team added
+    /// without one answers its own columns, and a manual forecast draws on the record. The scenarios drive Organisation set-up and Forecasting
     /// directly on an installation shaped like real upgrades, with no web host, composed the way the Team controllers
     /// compose the two.
     /// </summary>
@@ -90,34 +88,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         public void RemoveTheScenariosDatabase() => harness.Dispose();
 
         [Test]
-        public async Task Every_Team_of_an_upgraded_installation_holds_forecasting_inputs_with_the_values_it_held_before()
-        {
-            await GivenAnInstallationOfThePreviousReleaseWithTeamPlanningPlanningOnFixedDates(harness);
-
-            await WhenThisReleaseStarts(harness);
-
-            await ThenTheForecastingInputsAre(
-                Holds(1, WhatEveryFixtureTeamHoldsToday),
-                Holds(2, WhatEveryFixtureTeamHoldsToday),
-                Holds(3, WhatEveryFixtureTeamHoldsToday),
-                Holds(4, WhatEveryFixtureTeamHoldsToday),
-                Holds(5, WhatEveryFixtureTeamHoldsToday),
-                Holds(Planning, WhatPlanningHoldsToday));
-        }
-
-        [Test]
-        public async Task Every_Teams_settings_read_exactly_as_before_the_upgrade()
-        {
-            await GivenAnInstallationOfThePreviousReleaseWithTeamPlanningPlanningOnFixedDates(harness);
-            var before = EveryTeamsSettingsAsThePreviousReleaseReadThem();
-
-            await WhenThisReleaseStarts(harness);
-
-            await ThenEveryTeamsSettingsReadAs(before);
-        }
-
-        [Test]
-        public async Task Saving_a_Teams_forecasting_inputs_changes_them_and_the_columns_the_previous_release_reads()
+        public async Task Saving_a_Teams_forecasting_inputs_changes_them()
         {
             await GivenAnUpgradedInstallation();
             var saved = new LeafCapacityValues(4, false, 45, null, null, OnlyBugs);
@@ -126,7 +97,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             ThenTheSaveAnswered(outcome, new UnitSaveOutcome.UnitSaved(UnitId.ForTeam(Payments)).ToString());
             await ThenTheForecastingInputsOfTeamAre(Payments, saved);
-            ThenTheColumnsThePreviousReleaseReadsOfTeamAre(Payments, saved);
         }
 
         [Test]
@@ -170,7 +140,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         }
 
         [Test]
-        public async Task A_Portfolio_forecast_takes_on_as_many_Features_at_once_as_the_Teams_forecasting_inputs_say_and_not_the_column_kept_for_the_previous_release()
+        public async Task A_Portfolio_forecast_takes_on_as_many_Features_at_once_as_the_Teams_forecasting_inputs_say()
         {
             var oneAtATime = await TheCheckoutForecastOfAnUpgradedInstallationWherePaymentsTakesOn(featuresAtOnce: 1);
             var fourAtOnce = await TheCheckoutForecastOfAnUpgradedInstallationWherePaymentsTakesOn(featuresAtOnce: 4);
@@ -178,13 +148,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             await WhenOnlyTheForecastingInputsOfTeamPaymentsAreChangedTo(WhatEveryFixtureTeamHoldsToday with { FeatureWip = 1 });
 
-            ThenTheColumnsThePreviousReleaseReadsOfTeamAre(Payments, WhatEveryFixtureTeamHoldsToday with { FeatureWip = 4 });
             ThenTheTwoGiveDifferentPortfolioForecasts(oneAtATime, fourAtOnce);
-            ThenThePortfolioForecastIs(await TheCheckoutForecast(harness), oneAtATime, "Team Payments' forecasting inputs were changed to take on one Feature at a time while its column still says four");
+            ThenThePortfolioForecastIs(await TheCheckoutForecast(harness), oneAtATime, "Team Payments' forecasting inputs were changed to take on one Feature at a time");
         }
 
         [Test]
-        public async Task A_manual_forecast_leaves_out_the_Work_Items_the_Teams_forecasting_inputs_filter_out_and_not_those_of_the_column_kept_for_the_previous_release()
+        public async Task A_manual_forecast_leaves_out_the_Work_Items_the_Teams_forecasting_inputs_filter_out()
         {
             var leavingBugsOut = await GivenTheManualForecastOfAnUpgradedTeamPaymentsThatLeftBugsOutBeforeTheUpgrade();
             await GivenAnUpgradedInstallation();
@@ -208,21 +177,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         }
 
         [Test]
-        public async Task A_Team_created_after_the_upgrade_holds_its_forecasting_inputs_in_Forecasting_and_in_the_columns_the_previous_release_reads()
+        public async Task A_Team_added_without_a_record_answers_the_forecasting_inputs_its_own_columns_hold()
         {
-            await GivenAnUpgradedInstallation();
-            var created = new LeafCapacityValues(2, false, 60, null, null, OnlyBugs);
-
-            var (_, team) = await WhenATeamIsCreatedOnJiraWith("Onboarding", created);
-
-            await ThenTheForecastingInputsOfTeamAre(team, created);
-            ThenTheColumnsThePreviousReleaseReadsOfTeamAre(team, created);
-        }
-
-        [Test]
-        public async Task A_Team_the_upgrade_has_not_reached_yet_answers_the_forecasting_inputs_its_own_columns_hold()
-        {
-            await GivenAnInstallationOfThePreviousReleaseWithTeamPlanningPlanningOnFixedDates(harness);
+            GivenAnInstallationWhereTeamPlanningPlansOnFixedDates(harness, withItsRecord: false);
 
             var held = await TheForecastingInputsOfTeam(Planning);
 
@@ -231,41 +188,52 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         // --- Given ---
 
-        private static async Task GivenAnInstallationOfThePreviousReleaseWithTeamPlanningPlanningOnFixedDates(ServicePortHarness installation)
+        private static void GivenAnInstallationWhereTeamPlanningPlansOnFixedDates(ServicePortHarness installation, bool withItsRecord)
         {
-            using (var scope = installation.NewScope())
-            {
-                UpgradeFixture.WriteTheInstallation(scope.ServiceProvider, Today);
+            using var scope = installation.NewScope();
+            UpgradeFixture.WriteTheInstallation(scope.ServiceProvider, Today);
 
-                var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                var jira = dbContext.WorkTrackingSystemConnections.Single(connection => connection.WorkTrackingSystem == WorkTrackingSystems.Jira);
-                var planning = ATeamOnJira("Planning", jira.Id, WhatPlanningHoldsToday);
-                dbContext.Teams.Add(planning);
-                dbContext.SaveChanges();
+            var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var jira = dbContext.WorkTrackingSystemConnections.Single(connection => connection.WorkTrackingSystem == WorkTrackingSystems.Jira);
+            var planning = ATeamOnJira("Planning", jira.Id, WhatPlanningHoldsToday);
+            dbContext.Teams.Add(planning);
+            if (withItsRecord)
+            {
+                scope.ServiceProvider.GetRequiredService<ILeafCapacityStore>().StageForNewTeamFromItsColumns(planning, CancellationToken.None).GetAwaiter().GetResult();
             }
 
-            await ThePreviousReleaseStarts(installation);
+            dbContext.SaveChanges();
         }
 
         private async Task GivenAnUpgradedInstallation()
         {
-            await GivenAnInstallationOfThePreviousReleaseWithTeamPlanningPlanningOnFixedDates(harness);
+            GivenAnInstallationWhereTeamPlanningPlansOnFixedDates(harness, withItsRecord: true);
             await WhenThisReleaseStarts(harness);
             seen.Forget();
+        }
+
+        /// <summary>The start-up work this release still does, such as naming the levels of the organisation.</summary>
+        private static async Task WhenThisReleaseStarts(ServicePortHarness installation)
+        {
+            using var scope = installation.NewScope();
+            foreach (var seeder in scope.ServiceProvider.GetServices<ISeeder>())
+            {
+                await seeder.Seed();
+            }
+        }
+
+        private static async Task GivenTheForecastingInputsOfTeamPaymentsAre(ServicePortHarness installation, LeafCapacityValues capacity)
+        {
+            using var scope = installation.NewScope();
+            await scope.ServiceProvider.GetRequiredService<ILeafCapacityStore>().Stage(UnitId.ForTeam(Payments), capacity, CancellationToken.None);
+            await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().SaveChangesAsync();
         }
 
         private static async Task<string> GivenTheManualForecastOfAnUpgradedTeamPaymentsThatLookedBack90DaysBeforeTheUpgrade()
         {
             using var reference = NewInstallation(new UnitEventsSeen());
-            await GivenAnInstallationOfThePreviousReleaseWithTeamPlanningPlanningOnFixedDates(reference);
-            using (var scope = reference.NewScope())
-            {
-                var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                dbContext.Teams.Single(team => team.Id == Payments).ThroughputHistory = 90;
-                dbContext.SaveChanges();
-            }
-
-            await WhenThisReleaseStarts(reference);
+            GivenAnInstallationWhereTeamPlanningPlansOnFixedDates(reference, withItsRecord: true);
+            await GivenTheForecastingInputsOfTeamPaymentsAre(reference, WhatEveryFixtureTeamHoldsToday with { ThroughputHistoryDays = 90 });
             await GivenTeamPaymentsHoldsItsWorkItems(reference);
             return await TheManualForecastOfTeamPayments(reference);
         }
@@ -282,13 +250,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             using (var scope = installation.NewScope())
             {
                 UpgradeFixture.WriteTheInstallation(scope.ServiceProvider, Today);
-                var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                dbContext.Teams.Single(team => team.Id == Payments).FeatureWIP = featuresAtOnce;
-                dbContext.SaveChanges();
             }
 
-            await ThePreviousReleaseStarts(installation);
-            await WhenThisReleaseStarts(installation);
+            await GivenTheForecastingInputsOfTeamPaymentsAre(installation, WhatEveryFixtureTeamHoldsToday with { FeatureWip = featuresAtOnce });
             await GivenTeamPaymentsHoldsItsWorkItems(installation);
             await GivenPortfolioCheckoutHoldsItsFeatures(installation);
         }
@@ -311,40 +275,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         private static async Task<string> GivenTheManualForecastOfAnUpgradedTeamPaymentsThatLeftBugsOutBeforeTheUpgrade()
         {
             using var reference = NewInstallation(new UnitEventsSeen());
-            await GivenAnInstallationOfThePreviousReleaseWithTeamPlanningPlanningOnFixedDates(reference);
-            using (var scope = reference.NewScope())
-            {
-                var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                dbContext.Teams.Single(team => team.Id == Payments).ForecastFilterRuleSetJson = OnlyBugs;
-                dbContext.SaveChanges();
-            }
-
-            await WhenThisReleaseStarts(reference);
+            GivenAnInstallationWhereTeamPlanningPlansOnFixedDates(reference, withItsRecord: true);
+            await GivenTheForecastingInputsOfTeamPaymentsAre(reference, WhatEveryFixtureTeamHoldsToday with { ForecastFilterRuleSetJson = OnlyBugs });
             await GivenTeamPaymentsHoldsItsWorkItems(reference);
             return await TheManualForecastOfTeamPaymentsWithWhatItLeftOut(reference);
         }
 
         // --- When ---
 
-        private static async Task ThePreviousReleaseStarts(ServicePortHarness installation)
-        {
-            using var scope = installation.NewScope();
-            foreach (var seeder in scope.ServiceProvider.GetServices<ISeeder>().Where(seeder => seeder is not LeafCapacitySeeder))
-            {
-                await seeder.Seed();
-            }
-        }
-
-        private static async Task WhenThisReleaseStarts(ServicePortHarness installation)
-        {
-            using var scope = installation.NewScope();
-            foreach (var seeder in scope.ServiceProvider.GetServices<ISeeder>())
-            {
-                await seeder.Seed();
-            }
-        }
-
-        /// <summary>As the Team controller saves: the capacity is staged first, then the Team's save writes it and the columns together.</summary>
+        /// <summary>As the Team controller saves: the capacity is staged first, then the Team's save writes it.</summary>
         private async Task<string> WhenTeamPaymentsIsSavedWith(LeafCapacityValues capacity, string[] typesItReads)
         {
             using var scope = harness.NewScope();
@@ -354,7 +293,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 var outcome = await scope.ServiceProvider.GetRequiredService<IUnitSettings>().SaveTeam(Payments, team =>
                 {
                     team.WorkItemTypes = [.. typesItReads];
-                    TakeTheColumnsOf(team, capacity);
                 }, CancellationToken.None);
                 return outcome.ToString();
             });
@@ -400,30 +338,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         // --- Then ---
 
-        private async Task ThenTheForecastingInputsAre(params string[] expected)
-        {
-            var held = await Attempt(async () =>
-            {
-                using var scope = harness.NewScope();
-                var all = await scope.ServiceProvider.GetRequiredService<ILeafCapacityStore>().All(CancellationToken.None);
-                return string.Join(Environment.NewLine, all.OrderBy(capacity => capacity.Team.Number).Select(Describe));
-            });
-            var expectedText = string.Join(Environment.NewLine, expected);
-
-            Assert.That(held, Is.EqualTo(expectedText),
-                $"After the upgrade the forecasting inputs are{Environment.NewLine}{held}{Environment.NewLine}expected one record per Team{Environment.NewLine}{expectedText}{Environment.NewLine}The upgrade gives every existing Team a record of its own holding exactly the Feature WIP, the throughput window and the filter rules the Team held, so no forecast changes.");
-        }
-
-        private async Task ThenEveryTeamsSettingsReadAs(IReadOnlyDictionary<int, string> before)
-        {
-            foreach (var (team, payload) in before)
-            {
-                var after = await TheSettingsPayloadOfTeam(team);
-                Assert.That(after, Is.EqualTo(payload),
-                    $"Team {team}'s settings read{Environment.NewLine}{after}{Environment.NewLine}after the upgrade, expected the payload of before{Environment.NewLine}{payload}{Environment.NewLine}Moving the forecasting inputs to Forecasting changes no byte of what the settings screen and the clients read.");
-            }
-        }
-
         private static void ThenTheSaveAnswered(string outcome, string expected)
             => Assert.That(outcome, Is.EqualTo(expected),
                 $"The write answered {outcome}, expected {expected}. Staging the forecasting inputs and saving the Team answer as the Team's save answers today.");
@@ -433,13 +347,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             var held = await TheForecastingInputsOfTeam(team);
             Assert.That(held, Is.EqualTo(Holds(team, expected)),
                 $"Team {team}'s forecasting inputs read {held}, expected {Holds(team, expected)}. A save writes the staged inputs with the Team; a refused save writes nothing.");
-        }
-
-        private void ThenTheColumnsThePreviousReleaseReadsOfTeamAre(int team, LeafCapacityValues expected)
-        {
-            var columns = TheColumnsOfTeam(team);
-            Assert.That(columns, Is.EqualTo(Holds(team, expected)),
-                $"Team {team}'s own columns read {columns} after the save, expected {Holds(team, expected)}. The previous release reads the Feature WIP and the throughput window from the Team, so a save writes them there too, or a rollback forecasts on stale values.");
         }
 
         private void ThenTheTeamReadsAsBefore(int team, string before)
@@ -552,13 +459,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             });
         }
 
-        private Dictionary<int, string> EveryTeamsSettingsAsThePreviousReleaseReadThem()
-        {
-            using var scope = harness.NewScope();
-            return scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetAll().Select(team => team.Id).Order()
-                .ToDictionary(team => team, TheSettingsOfTeamAsThePreviousReleaseReadsThem);
-        }
-
         private string TheSettingsOfTeamAsThePreviousReleaseReadsThem(int team)
         {
             using var scope = harness.NewScope();
@@ -570,14 +470,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             using var scope = harness.NewScope();
             return await Attempt(async () => Describe(await scope.ServiceProvider.GetRequiredService<ILeafCapacityStore>().ForTeam(UnitId.ForTeam(team), CancellationToken.None)));
-        }
-
-        private string TheColumnsOfTeam(int team)
-        {
-            using var scope = harness.NewScope();
-            var stored = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(team)!;
-            return Holds(team, new LeafCapacityValues(stored.FeatureWIP, stored.UseFixedDatesForThroughput, stored.ThroughputHistory,
-                stored.ThroughputHistoryStartDate, stored.ThroughputHistoryEndDate, stored.ForecastFilterRuleSetJson));
         }
 
         private static async Task<string> TheManualForecastOfTeamPayments(ServicePortHarness installation)

@@ -5,7 +5,6 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting;
-using Lighthouse.Backend.Modules.Forecasting.Adapters.Startup;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
@@ -20,7 +19,6 @@ using Lighthouse.Backend.Modules.WorkItems.Application.Refresh;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Platform.Host;
-using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Platform.UpdateQueue;
 using Lighthouse.Backend.Services.Implementation;
 using Lighthouse.Backend.Services.Implementation.BackgroundServices.Update;
@@ -157,7 +155,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         private static async Task<RefreshedInstallation> GivenTheUpgradeInstallation(bool premium)
         {
             var installation = new RefreshedInstallation(premium);
-            await installation.Load();
+            installation.Load();
             return installation;
         }
 
@@ -177,18 +175,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 queue.NoteIn(seen);
             }
 
-            public async Task Load()
+            public void Load()
             {
-                using (var scope = harness.NewScope())
-                {
-                    UpgradeFixture.WriteTheInstallation(scope.ServiceProvider, Today);
-                }
-
-                using var start = harness.NewScope();
-                foreach (var seeder in start.ServiceProvider.GetServices<ISeeder>().OfType<LeafCapacitySeeder>())
-                {
-                    await seeder.Seed();
-                }
+                using var scope = harness.NewScope();
+                UpgradeFixture.WriteTheInstallation(scope.ServiceProvider, Today);
             }
 
             public void GivenTheTeamIsAskedForAgainWhileItRefreshes(int team)

@@ -161,28 +161,15 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
                 await migrator.MigrateAsync(previousMigrationId);
 
-                // At previousMigrationId the legacy columns are NOT NULL, but years of unrelated later
-                // table rebuilds (SQLite recreates the whole table on ANY column change) or the original
-                // Postgres AddColumn (which specified no default) mean the columns may no longer have a
-                // usable DEFAULT — and the CURRENT Team/Portfolio model doesn't declare these properties,
-                // so the plain EF Add()/SaveChanges() below can't supply a value for them either. Restore
-                // a working default first so that insert can proceed; the real values are set afterwards.
-                await EnsureLegacyColumnsHaveWorkingDefaultAsync(context, "Teams");
-                await EnsureLegacyColumnsHaveWorkingDefaultAsync(context, "Portfolios");
-
-                // The mirror image of the two calls above: a column the CURRENT model declares but this
-                // historical schema does not have yet.
-                await HistoricalSchemaPatch.AddColumnsTheCurrentModelExpectsAsync(context);
-
+                // The rows go in as the rolled-back schema has them: today's model writes one Units table this
+                // schema does not have, and the legacy columns it no longer declares are seeded below.
                 var legacyTeam = NewTeam();
                 var legacyPortfolio = NewPortfolio();
+                await OldSchemaRows.InsertConnectionAsync(context, legacyTeam.StoredOn);
+                await OldSchemaRows.InsertConnectionAsync(context, legacyPortfolio.StoredOn);
 
-                context.Teams.Add(legacyTeam);
-                context.Portfolios.Add(legacyPortfolio);
-                await context.SaveChangesAsync();
-
-                teamId = legacyTeam.Id;
-                portfolioId = legacyPortfolio.Id;
+                teamId = await OldSchemaRows.InsertAsync(context, "Teams", legacyTeam);
+                portfolioId = await OldSchemaRows.InsertAsync(context, "Portfolios", legacyPortfolio);
 
                 // Emulate an installation that predates this feature: at previousMigrationId the legacy
                 // BlockedStates/BlockedTags columns still exist on disk, but the current Team/Portfolio
@@ -190,8 +177,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 // columns directly instead of going through the EF model.
                 await SeedLegacyBlockedColumnsAsync(context, "Teams", teamId, [BlockedStateOne, BlockedStateTwo], [BlockedTagOne]);
                 await SeedLegacyBlockedColumnsAsync(context, "Portfolios", portfolioId, [BlockedStateOne], [BlockedTagOne]);
-
-                await HistoricalSchemaPatch.RemoveColumnsTheCurrentModelExpectsAsync(context);
 
                 await migrator.MigrateAsync();
 
@@ -275,33 +260,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                     "re-running the backfill migration must not change an already-backfilled Portfolio row");
             }
         }
-
-        // EF1002/EF1003 flag any non-constant SQL text passed to ExecuteSqlRaw as a possible injection
-        // risk. tableName here is always one of two fixed literals ("Teams"/"Portfolios") supplied by this
-        // test's own call sites — never external input — so building the DDL by concatenation is safe;
-        // ExecuteSqlRaw's `{n}` parameters are still used for every actual data value.
-#pragma warning disable EF1002, EF1003
-        private static async Task EnsureLegacyColumnsHaveWorkingDefaultAsync(LighthouseAppContext context, string tableName)
-        {
-            var isSqlite = context.Database.ProviderName?.Contains("Sqlite", StringComparison.OrdinalIgnoreCase) == true;
-            if (isSqlite)
-            {
-                // SQLite has no ALTER COLUMN; recreate the column so it carries a DEFAULT again (it is
-                // about to be overwritten by SeedLegacyBlockedColumnsAsync anyway).
-                await context.Database.ExecuteSqlRawAsync("ALTER TABLE " + tableName + " DROP COLUMN BlockedStates");
-                await context.Database.ExecuteSqlRawAsync("ALTER TABLE " + tableName + " DROP COLUMN BlockedTags");
-                await context.Database.ExecuteSqlRawAsync("ALTER TABLE " + tableName + " ADD COLUMN BlockedStates TEXT NOT NULL DEFAULT '[]'");
-                await context.Database.ExecuteSqlRawAsync("ALTER TABLE " + tableName + " ADD COLUMN BlockedTags TEXT NOT NULL DEFAULT '[]'");
-            }
-            else
-            {
-                // ExecuteSqlRaw uses composite formatting for its {n} parameter placeholders, so a literal
-                // '{}' (empty Postgres array) must be escaped as '{{}}'.
-                await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"" + tableName + "\" ALTER COLUMN \"BlockedStates\" SET DEFAULT '{{}}'");
-                await context.Database.ExecuteSqlRawAsync("ALTER TABLE \"" + tableName + "\" ALTER COLUMN \"BlockedTags\" SET DEFAULT '{{}}'");
-            }
-        }
-#pragma warning restore EF1002, EF1003
 
         private static async Task SeedLegacyBlockedColumnsAsync(LighthouseAppContext context, string tableName, int id, string[] states, string[] tags)
         {

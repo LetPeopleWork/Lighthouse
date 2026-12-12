@@ -7,58 +7,38 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence
 {
-    /// <summary>
-    /// Keeps each Portfolio's forecast input fingerprint in a table of its own, keyed by the Portfolio's id, and writes
-    /// the Portfolio's column in the same transaction, because the previous release still skips forecasts on the column.
-    /// </summary>
+    /// <summary>Keeps each Portfolio's forecast input fingerprint in a table of its own, keyed by the Portfolio's id.</summary>
     public sealed class ForecastInputFingerprintStore(LighthouseAppContext context) : IForecastInputFingerprintStore
     {
         private const string ForgottenTokenPrefix = "forgotten:";
 
         private const string RunningMarkPrefix = "computing:";
 
-        /// <remarks>A Portfolio created or imported since the last start has no record yet, so its column answers.</remarks>
+        /// <remarks>A Portfolio never forecast has no record yet, which reads as nothing recorded.</remarks>
         public async Task<string?> Read(UnitId portfolio, CancellationToken cancellationToken)
-        {
-            if (await context.ForecastFingerprints.AsNoTracking().SingleOrDefaultAsync(held => held.PortfolioId == portfolio.Number, cancellationToken) is { } record)
-            {
-                return record.Fingerprint;
-            }
-
-            return await context.Portfolios.AsNoTracking()
-                .Where(candidate => candidate.Id == portfolio.Number)
-                .Select(candidate => candidate.ForecastInputFingerprint)
+            => await context.ForecastFingerprints.AsNoTracking()
+                .Where(held => held.PortfolioId == portfolio.Number)
+                .Select(held => held.Fingerprint)
                 .SingleOrDefaultAsync(cancellationToken);
-        }
 
         // The stored value has to still be the one this run read, or an invalidation landed in between and must win.
-        // EF compares a null read as IS NULL, so a first record only succeeds while nothing is recorded yet.
-        public Task<bool> TrySet(UnitId portfolio, string? readAtGather, string fresh, CancellationToken cancellationToken)
-            => InOneTransaction(async () =>
+        // EF compares a null read as IS NULL, so a run that read nothing replaces only a record that holds nothing.
+        // A first record is an insert that two runs may race for; the key lets one of them in, and a Portfolio that is
+        // gone gets none. It goes as one statement rather than through the change tracker, because a run marks before
+        // its forecasts are saved and a save here would store them early.
+        public async Task<bool> TrySet(UnitId portfolio, string? readAtGather, string fresh, CancellationToken cancellationToken)
+        {
+            var records = context.ForecastFingerprints.Where(held => held.PortfolioId == portfolio.Number);
+            if (await records.AnyAsync(cancellationToken))
             {
-                var records = context.ForecastFingerprints.Where(held => held.PortfolioId == portfolio.Number);
-                if (await records.AnyAsync(cancellationToken))
-                {
-                    if (await records.Where(held => held.Fingerprint == readAtGather)
-                            .ExecuteUpdateAsync(setters => setters.SetProperty(held => held.Fingerprint, fresh), cancellationToken) != 1)
-                    {
-                        return false;
-                    }
+                return await records.Where(held => held.Fingerprint == readAtGather)
+                    .ExecuteUpdateAsync(setters => setters.SetProperty(held => held.Fingerprint, fresh), cancellationToken) == 1;
+            }
 
-                    await ColumnsOf([portfolio.Number]).ExecuteUpdateAsync(setters => setters.SetProperty(candidate => candidate.ForecastInputFingerprint, fresh), cancellationToken);
-                    return true;
-                }
-
-                if (await ColumnsOf([portfolio.Number]).Where(candidate => candidate.ForecastInputFingerprint == readAtGather)
-                        .ExecuteUpdateAsync(setters => setters.SetProperty(candidate => candidate.ForecastInputFingerprint, fresh), cancellationToken) != 1)
-                {
-                    return false;
-                }
-
-                await context.Database.ExecuteSqlAsync(
-                    $"INSERT INTO \"ForecastFingerprints\" (\"PortfolioId\", \"Fingerprint\") VALUES ({portfolio.Number}, {fresh})", cancellationToken);
-                return true;
-            }, cancellationToken);
+            return readAtGather is null && await context.Database.ExecuteSqlAsync(
+                $"INSERT INTO \"ForecastFingerprints\" (\"PortfolioId\", \"Fingerprint\") SELECT \"Id\", {fresh} FROM \"Units\" WHERE \"LevelId\" = {LevelId.Portfolio.Id} AND \"Id\" = {portfolio.Number} ON CONFLICT (\"PortfolioId\") DO NOTHING",
+                cancellationToken) == 1;
+        }
 
         public async Task<string?> TryMarkRunning(UnitId portfolio, string? readAtGather, CancellationToken cancellationToken)
         {
@@ -67,47 +47,36 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence
             return await TrySet(portfolio, readAtGather, mark, cancellationToken) ? mark : null;
         }
 
-        public Task Invalidate(IReadOnlyCollection<UnitId> portfolios, CancellationToken cancellationToken)
+        public async Task Invalidate(IReadOnlyCollection<UnitId> portfolios, CancellationToken cancellationToken)
         {
-            var ids = portfolios.Select(portfolio => portfolio.Number).ToList();
-            return Forget(context.ForecastFingerprints.Where(held => ids.Contains(held.PortfolioId)), ColumnsOf(ids), cancellationToken);
-        }
-
-        public Task InvalidateAll(CancellationToken cancellationToken)
-            => Forget(context.ForecastFingerprints, context.Portfolios, cancellationToken);
-
-        // A fresh token rather than null: a forecast that read an earlier invalidation, or read nothing at all, would
-        // otherwise still find the value it read and record over this invalidation as though nobody had asked.
-        private Task<bool> Forget(IQueryable<ForecastFingerprint> records, IQueryable<Portfolio> columns, CancellationToken cancellationToken)
-        {
-            var token = ForgottenTokenPrefix + Guid.NewGuid().ToString("N");
-
-            return InOneTransaction(async () =>
+            var token = AForgottenToken();
+            foreach (var portfolio in portfolios)
             {
-                await records.ExecuteUpdateAsync(setters => setters.SetProperty(held => held.Fingerprint, token), cancellationToken);
-                await columns.ExecuteUpdateAsync(setters => setters.SetProperty(candidate => candidate.ForecastInputFingerprint, token), cancellationToken);
-                return true;
-            }, cancellationToken);
-        }
-
-        private IQueryable<Portfolio> ColumnsOf(IReadOnlyCollection<int> ids) => context.Portfolios.Where(candidate => ids.Contains(candidate.Id));
-
-        // A caller that already holds a transaction keeps it, so its commit or rollback covers the record and the column together.
-        private async Task<bool> InOneTransaction(Func<Task<bool>> write, CancellationToken cancellationToken)
-        {
-            if (context.Database.CurrentTransaction is not null)
-            {
-                return await write();
+                await context.Database.ExecuteSqlAsync(
+                    $"INSERT INTO \"ForecastFingerprints\" (\"PortfolioId\", \"Fingerprint\") SELECT \"Id\", {token} FROM \"Units\" WHERE \"LevelId\" = {LevelId.Portfolio.Id} AND \"Id\" = {portfolio.Number} ON CONFLICT (\"PortfolioId\") DO NOTHING",
+                    cancellationToken);
             }
 
-            var strategy = context.Database.CreateExecutionStrategy();
-            return await strategy.ExecuteAsync(async () =>
-            {
-                await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
-                var written = await write();
-                await transaction.CommitAsync(cancellationToken);
-                return written;
-            });
+            var ids = portfolios.Select(portfolio => portfolio.Number).ToList();
+            await Forget(context.ForecastFingerprints.Where(held => ids.Contains(held.PortfolioId)), token, cancellationToken);
         }
+
+        public async Task InvalidateAll(CancellationToken cancellationToken)
+        {
+            var token = AForgottenToken();
+            await context.Database.ExecuteSqlAsync(
+                $"INSERT INTO \"ForecastFingerprints\" (\"PortfolioId\", \"Fingerprint\") SELECT \"Id\", {token} FROM \"Units\" WHERE \"LevelId\" = {LevelId.Portfolio.Id} ON CONFLICT (\"PortfolioId\") DO NOTHING",
+                cancellationToken);
+            await Forget(context.ForecastFingerprints, token, cancellationToken);
+        }
+
+        // A fresh token rather than null: a forecast that read an earlier invalidation, or read nothing at all, would
+        // otherwise still find the value it read and record over this invalidation as though nobody had asked. A
+        // Portfolio without a record gets one first, so a run that read nothing cannot insert after the invalidation;
+        // the update runs after the insert so that a record a run inserted in between is forgotten too.
+        private static Task<int> Forget(IQueryable<ForecastFingerprint> records, string token, CancellationToken cancellationToken)
+            => records.ExecuteUpdateAsync(setters => setters.SetProperty(held => held.Fingerprint, token), cancellationToken);
+
+        private static string AForgottenToken() => ForgottenTokenPrefix + Guid.NewGuid().ToString("N");
     }
 }

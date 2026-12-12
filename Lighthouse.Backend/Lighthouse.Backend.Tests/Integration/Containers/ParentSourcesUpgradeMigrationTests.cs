@@ -76,9 +76,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var migrator = context.GetInfrastructure().GetRequiredService<IMigrator>();
 
             await migrator.MigrateAsync(previousMigrationId);
-            await HistoricalSchemaPatch.AddColumnsTheCurrentModelExpectsAsync(context);
             var seeded = await SeedOwnersOfEveryKind(context);
-            await HistoricalSchemaPatch.RemoveColumnsTheCurrentModelExpectsAsync(context);
 
             await migrator.MigrateAsync();
             Assert.That(await context.Database.GetPendingMigrationsAsync(), Is.Empty, "The upgrade must reach the latest schema.");
@@ -133,27 +131,37 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         {
             var connection = new WorkTrackingSystemConnection { Name = "Jira DC - Payments", WorkTrackingSystem = WorkTrackingSystems.Jira };
             connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { DisplayName = "Caused by", Reference = "customfield_10500" });
-            context.WorkTrackingSystemConnections.Add(connection);
-            await context.SaveChangesAsync();
+            await OldSchemaRows.InsertConnectionAsync(context, connection);
 
             var field = connection.AdditionalFieldDefinitions[0].Id;
-            connection.ParentOverrideForTeams = field;
+            await context.Database.ExecuteSqlAsync($"UPDATE \"WorkTrackingSystemConnections\" SET \"ParentOverrideForTeams\" = {field} WHERE \"Id\" = {connection.Id}");
 
-            var teamOwningAField = new Team { Name = "Owns a field", StoredOn = connection, DoneItemsCutoffDays = 180 };
-            teamOwningAField.OwnParentOverride(field);
-            var teamOwningNone = new Team { Name = "Owns none", StoredOn = connection, DoneItemsCutoffDays = 180 };
-            teamOwningNone.OwnParentOverride(null);
-            var teamFollowing = new Team { Name = "Follows", StoredOn = connection, DoneItemsCutoffDays = 180 };
-            teamFollowing.FollowParentOverrideDefault();
-            var portfolioOwningAField = new Portfolio { Name = "Owns a field", StoredOn = connection };
-            portfolioOwningAField.OwnParentOverride(field);
-            var portfolioFollowing = new Portfolio { Name = "Follows", StoredOn = connection };
-            portfolioFollowing.FollowParentOverrideDefault();
+            const int Owning = 1;
+            const int Following = 0;
+            Task<int> AUnit(string table, string name, int source, int? field)
+            {
+                var row = new Dictionary<string, object?>
+                {
+                    ["Name"] = name,
+                    ["WorkTrackingSystemConnectionId"] = connection.Id,
+                    ["ParentOverrideSource"] = source,
+                    ["ParentOverrideAdditionalFieldDefinitionId"] = field,
+                };
+                if (table == "Teams")
+                {
+                    row["DoneItemsCutoffDays"] = 180;
+                }
 
-            context.AddRange(teamOwningAField, teamOwningNone, teamFollowing, portfolioOwningAField, portfolioFollowing);
-            await context.SaveChangesAsync();
+                return OldSchemaRows.InsertAsync(context, table, row);
+            }
 
-            return new Seeded(teamOwningAField.Id, teamOwningNone.Id, teamFollowing.Id, portfolioOwningAField.Id, portfolioFollowing.Id, connection.Id, field);
+            var teamOwningAField = await AUnit("Teams", "Owns a field", Owning, field);
+            var teamOwningNone = await AUnit("Teams", "Owns none", Owning, null);
+            var teamFollowing = await AUnit("Teams", "Follows", Following, null);
+            var portfolioOwningAField = await AUnit("Portfolios", "Owns a field", Owning, field);
+            var portfolioFollowing = await AUnit("Portfolios", "Follows", Following, null);
+
+            return new Seeded(teamOwningAField, teamOwningNone, teamFollowing, portfolioOwningAField, portfolioFollowing, connection.Id, field);
         }
 
         private static async Task<string?> ReadText(LighthouseAppContext context, string table, string column, int id)

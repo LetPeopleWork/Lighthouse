@@ -131,11 +131,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 var migrator = context.GetInfrastructure().GetRequiredService<IMigrator>();
 
                 await migrator.MigrateAsync(previousMigrationId);
-                await HistoricalSchemaPatch.AddColumnsTheCurrentModelExpectsAsync(context);
-
                 seeded = await SeedTheFourOwners(context, setting);
 
-                await HistoricalSchemaPatch.RemoveColumnsTheCurrentModelExpectsAsync(context);
                 await migrator.MigrateAsync();
 
                 Assert.That(await context.Database.GetPendingMigrationsAsync(), Is.Empty, "The upgrade must reach the latest schema.");
@@ -202,16 +199,14 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         private static async Task<List<Seeded>> SeedTheFourOwners(LighthouseAppContext context, UpgradedSetting setting)
         {
             var theirs = AConnection("Jira DC – Treasury", "Treasury Caused by");
-            context.WorkTrackingSystemConnections.Add(theirs);
-            await context.SaveChangesAsync();
+            await OldSchemaRows.InsertConnectionAsync(context, theirs);
             var anotherConnectionsField = theirs.AdditionalFieldDefinitions[0].Id;
 
             var seeded = new List<Seeded>();
             foreach (var before in Enum.GetValues<Before>())
             {
                 var connection = AConnection($"Jira DC – Payments {before}", "Caused by");
-                context.WorkTrackingSystemConnections.Add(connection);
-                await context.SaveChangesAsync();
+                await OldSchemaRows.InsertConnectionAsync(context, connection);
 
                 int? value = before switch
                 {
@@ -222,10 +217,9 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 };
 
                 var owner = AnOwner(setting, $"{before}", connection, value);
-                context.Add(owner);
-                await context.SaveChangesAsync();
+                var id = await OldSchemaRows.InsertAsync(context, TheColumns(setting).Table, owner);
 
-                seeded.Add(new Seeded(before, owner.Id, TheFingerprintOf((IWorkItemQueryOwner)owner)));
+                seeded.Add(new Seeded(before, id, TheFingerprintOf((IWorkItemQueryOwner)owner)));
             }
 
             return seeded;

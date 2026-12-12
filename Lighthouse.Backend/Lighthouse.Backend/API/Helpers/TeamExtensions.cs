@@ -9,7 +9,7 @@ namespace Lighthouse.Backend.API.Helpers
     {
         extension(TeamSettingDto teamSetting)
         {
-            /// <summary>The capacity a settings request asks for, with the same values the Team's own columns take from it.</summary>
+            /// <summary>The capacity a settings request asks for.</summary>
             public LeafCapacityValues RequestedCapacity()
                 => new(teamSetting.FeatureWIP, teamSetting.UseFixedDatesForThroughput, teamSetting.ThroughputHistory,
                     AsUtc(teamSetting.ThroughputHistoryStartDate), AsUtc(teamSetting.ThroughputHistoryEndDate), teamSetting.ForecastFilterRuleSetJson);
@@ -70,18 +70,12 @@ namespace Lighthouse.Backend.API.Helpers
 
                 teamOnItsConnection.TakeFollowableSettingsAsSent(teamSetting);
 
-                team.FeatureWIP = teamSetting.FeatureWIP;
-                team.UseFixedDatesForThroughput = teamSetting.UseFixedDatesForThroughput;
-                team.ThroughputHistory = teamSetting.ThroughputHistory;
-                team.ThroughputHistoryStartDate = AsUtc(teamSetting.ThroughputHistoryStartDate);
-                team.ThroughputHistoryEndDate = AsUtc(teamSetting.ThroughputHistoryEndDate);
                 team.WorkItemTypes = teamSetting.WorkItemTypes;
                 team.WorkTrackingSystemConnectionId = teamSetting.WorkTrackingSystemConnectionId;
                 team.DoneItemsCutoffDays = teamSetting.DoneItemsCutoffDays;
                 team.SystemWIPLimit = teamSetting.SystemWIPLimit;
                 team.ProcessBehaviourChartBaselineStartDate = teamSetting.ProcessBehaviourChartBaselineStartDate.HasValue ? DateTime.SpecifyKind(teamSetting.ProcessBehaviourChartBaselineStartDate.Value, DateTimeKind.Utc) : null;
                 team.ProcessBehaviourChartBaselineEndDate = teamSetting.ProcessBehaviourChartBaselineEndDate.HasValue ? DateTime.SpecifyKind(teamSetting.ProcessBehaviourChartBaselineEndDate.Value, DateTimeKind.Utc) : null;
-                team.ForecastFilterRuleSetJson = teamSetting.ForecastFilterRuleSetJson;
                 team.TakeStaleness(built.Staleness);
 
                 SyncStates(team, teamSetting, built.StateMappings);

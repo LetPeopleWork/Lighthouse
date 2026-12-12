@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
+using Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence;
 using System.Globalization;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
@@ -12,7 +14,6 @@ using Lighthouse.Backend.Models.Validation;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
-using Lighthouse.Backend.Modules.Forecasting.Adapters.Startup;
 using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
@@ -166,6 +167,21 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             dbContext.Portfolios.AddRange(
                 APortfolio("Checkout", jira, TrackerRecords.CheckoutQuery, ["Epic", "Change"]),
                 APortfolio("Roadmap", azureDevOps, TrackerRecords.RoadmapQuery, ["Epic"]));
+            dbContext.SaveChanges();
+
+            // The upgrade copied every unit's forecasting and sizing settings into the records of their modules.
+            var capacities = new LeafCapacityStore(dbContext);
+            foreach (var team in dbContext.Teams.ToList())
+            {
+                capacities.StageForNewTeamFromItsColumns(team, CancellationToken.None).GetAwaiter().GetResult();
+            }
+
+            var sizeGuesses = new DefaultSizeGuessStore(dbContext);
+            foreach (var portfolio in dbContext.Portfolios.ToList())
+            {
+                sizeGuesses.StageForNewPortfolioFromItsColumns(portfolio, CancellationToken.None).GetAwaiter().GetResult();
+            }
+
             dbContext.SaveChanges();
         }
 

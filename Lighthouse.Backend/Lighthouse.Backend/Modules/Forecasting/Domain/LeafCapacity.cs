@@ -65,13 +65,5 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
             ThroughputHistoryEndDate = throughputHistoryEndDate;
             ForecastFilterRuleSetJson = forecastFilterRuleSetJson;
         }
-
-        /// <summary>
-        /// A rolled-back release saved the Team's columns without this record, so on the next start the columns are
-        /// the newer values and the record takes them.
-        /// </summary>
-        public void TakeTheColumnsOf(Team team)
-            => Take(Domain.FeatureWip.CarriedOverFrom(team.FeatureWIP), team.UseFixedDatesForThroughput, team.ThroughputHistory,
-                team.ThroughputHistoryStartDate, team.ThroughputHistoryEndDate, team.ForecastFilterRuleSetJson);
     }
 }

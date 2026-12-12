@@ -468,10 +468,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         {
             using var context = AContext();
 
-            return await context.Portfolios
-                .Where(portfolio => portfolio.Id == portfolioId)
-                .Select(portfolio => portfolio.ForecastInputFingerprint)
-                .SingleAsync();
+            return await new ForecastInputFingerprintStore(context).Read(UnitId.ForPortfolio(portfolioId), CancellationToken.None);
         }
 
         // --- Seeding ---

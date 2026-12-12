@@ -1,7 +1,5 @@
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
-using Lighthouse.Backend.Platform.Seeding;
-using Lighthouse.Backend.Modules.Forecasting.Adapters.Startup;
 using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.Modules.WorkItems;
 using System.Runtime.CompilerServices;
@@ -145,13 +143,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             else
             {
                 UpgradeFixture.WriteTheInstallation(scope.ServiceProvider, Today);
-            }
-
-            // As this release starts on the installation: every Team's forecasting inputs are copied to Forecasting.
-            using var start = harness.NewScope();
-            foreach (var seeder in start.ServiceProvider.GetServices<ISeeder>().OfType<LeafCapacitySeeder>())
-            {
-                await seeder.Seed();
             }
         }
 

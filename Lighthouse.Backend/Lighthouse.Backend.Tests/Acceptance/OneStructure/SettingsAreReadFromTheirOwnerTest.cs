@@ -11,7 +11,6 @@ using Lighthouse.Backend.Modules.WorkItems.Application;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Modules.Forecasting;
-using Lighthouse.Backend.Modules.Forecasting.Adapters.Startup;
 using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.WorkItems;
@@ -134,9 +133,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         public async Task The_refinement_yardstick_falls_back_to_the_cycle_time_over_the_throughput_window_the_Teams_record_holds()
         {
             using var lookingBack5Days = NewInstallation();
-            await GivenTeamPaymentsRefinesAndHoldsItsWorkItems(lookingBack5Days, columnDays: 5);
+            await GivenTeamPaymentsRefinesAndHoldsItsWorkItems(lookingBack5Days, recordDays: 5);
             var expected = await TheYardstickOfTeamPayments(lookingBack5Days);
-            await GivenTeamPaymentsRefinesAndHoldsItsWorkItems(harness, columnDays: null);
+            await GivenTeamPaymentsRefinesAndHoldsItsWorkItems(harness, recordDays: null);
             var lookingBack30Days = await TheYardstickOfTeamPayments(harness);
 
             await TheRecordOfTeamIsSetTo(Payments, new LeafCapacityValues(1, false, 5, null, null, null));
@@ -252,7 +251,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().SaveChangesAsync();
         }
 
-        private static async Task GivenTeamPaymentsRefinesAndHoldsItsWorkItems(ServicePortHarness installation, int? columnDays)
+        private static async Task GivenTeamPaymentsRefinesAndHoldsItsWorkItems(ServicePortHarness installation, int? recordDays)
         {
             using (var scope = installation.NewScope())
             {
@@ -260,9 +259,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
                 var payments = context.Teams.Single(team => team.Id == Payments);
                 scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Modules.Refinement.Application.IRefinementSettingsStore>().Stage(payments, new RefinementSettings { States = [new RefinementStateSetting { State = "To Do" }] });
-                if (columnDays is { } days)
+                if (recordDays is { } days)
                 {
-                    payments.ThroughputHistory = days;
+                    await scope.ServiceProvider.GetRequiredService<ILeafCapacityStore>().Stage(UnitId.ForTeam(Payments), new LeafCapacityValues(1, false, days, null, null, null), CancellationToken.None);
                 }
 
                 context.SaveChanges();
