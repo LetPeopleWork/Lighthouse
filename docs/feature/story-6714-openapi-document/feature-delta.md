@@ -286,3 +286,9 @@ Test substrate: NUnit 4.6 `Lighthouse.Backend.Tests`, already references the bac
 | Pushes that skip CI | A docs-only push starts no run (known); the hook is the local backstop, and a push touching `Lighthouse.Backend/**` always runs the backend job. |
 | Usage-data event | **N/A, because** the Story is behaviour-free for users: no feature, screen or user action is added, so there is nothing a name-only event could count. Nothing is appended to `UsageDataEventName`, and `docs/settings/usagedata.md` is unchanged. |
 | KPI to signal | Outcome: no contract change reaches `main` unseen. Signal: the oasdiff step's job summary lists every break let through by a trailer; the count of red `Contract` steps is readable from the Actions run list. No alert or runbook added (solo maintainer; the red job is the alert). |
+
+## Wave: DESIGN / [REF] Maintainer review (2026-12-12)
+
+- Slices 1 to 5 approved as listed, delivered in that order after Epic 6455's A2 is pushed.
+- D6 accepted: the document says `hasupdate` returns a bool and date-only parameters are dates; no release notes now (D3).
+- D7: the `API-Breaking-Change: <why>` commit trailer stays the marker.
