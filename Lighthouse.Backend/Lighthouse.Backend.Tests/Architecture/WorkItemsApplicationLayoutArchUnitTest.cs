@@ -54,8 +54,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         // Generic types carry their arity in the compiled name.
         private static readonly string[] ApplicationTypes =
         [
-            "WorkItemService",
-            "IWorkItemService",
             "RemainingWorkRefresh",
             "DefaultFeatureSize",
             "PortfoliosFedByTeam",
@@ -113,8 +111,6 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] ApplicationFiles =
         [
-            "WorkItemService.cs",
-            "IWorkItemService.cs",
             "RemainingWorkRefresh.cs",
             "DefaultFeatureSize.cs",
             "PortfoliosFedByTeam.cs",
@@ -301,7 +297,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "How to fix: write each full name, with the type's new home under Modules/WorkItems/Application, leaving the lists compared in both directions.");
         }
 
-        [TestCase("\"Lighthouse.Backend.Services.Implementation.WorkItems.WorkItemService\",", "Lighthouse.Backend.Services.Implementation.WorkItems.WorkItemService")]
+        [TestCase("\"Lighthouse.Backend.Services.Implementation.WorkItems.RemainingWorkRefresh\",", "Lighthouse.Backend.Services.Implementation.WorkItems.RemainingWorkRefresh")]
         [TestCase("\"Lighthouse.Backend.Services.Implementation.TeamData.TeamDataService\",", "Lighthouse.Backend.Services.Implementation.TeamData.TeamDataService")]
         [TestCase("\"Lighthouse.Backend.Services.Implementation.RefreshLogService\"", "Lighthouse.Backend.Services.Implementation.RefreshLogService")]
         [TestCase("\"**/Services/Implementation/Dependencies/DependencyRefreshReporter.cs\",", "Services/Implementation/Dependencies/DependencyRefreshReporter.cs")]
@@ -314,7 +310,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "The scan missed an old full name or file path. Why it matters: a scan that cannot see an old home cannot fail when a list keeps one. How to fix: match the old namespace and the old folder of every moved type.");
         }
 
-        [TestCase("\"Lighthouse.Backend.Modules.WorkItems.Application.WorkItemService\",")]
+        [TestCase("\"Lighthouse.Backend.Modules.WorkItems.Application.TeamItemSync\",")]
         [TestCase("\"Lighthouse.Backend.Services.Implementation.WorkItems.SomethingThatDidNotMove\",")]
         [TestCase("\"Lighthouse.Backend.Modules.TrackerIntegration.Application.DependencySourceSelector\",")]
         [TestCase("\"**/Modules/WorkItems/Application/Dependencies/DependencyRefreshReporter.cs\",")]

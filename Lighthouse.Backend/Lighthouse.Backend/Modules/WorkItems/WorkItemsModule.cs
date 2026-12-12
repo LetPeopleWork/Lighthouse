@@ -46,7 +46,6 @@ namespace Lighthouse.Backend.Modules.WorkItems
 
         public static IServiceCollection AddWorkItemRefresh(this IServiceCollection services)
         {
-            services.AddScoped<IWorkItemService, WorkItemService>();
             services.AddScoped<RemainingWorkRefresh>();
             services.AddScoped<DefaultFeatureSize>();
             services.AddScoped<PortfoliosFedByTeam>();

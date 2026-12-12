@@ -238,8 +238,8 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             const string underTheModule = "Lighthouse.Backend.Modules.WorkItems.Application.Dependencies.DependencyDecision -> Lighthouse.Backend.Modules.Licensing.Contracts.ILicenseService";
             const string underTheOldName = "Lighthouse.Backend.Modules.WorkItems.Application.Dependencies.DependencyDecision -> Lighthouse.Backend.Services.Interfaces.Licensing.ILicenseService";
-            const string underAGoneModuleType = "Lighthouse.Backend.Modules.WorkItems.Application.WorkItemService -> Lighthouse.Backend.Modules.Access.Application.IAFormerAccessPort";
-            const string notAccessOrLicensing = "Lighthouse.Backend.Modules.WorkItems.Application.WorkItemService -> Lighthouse.Backend.Platform.Host.ILighthouseClock";
+            const string underAGoneModuleType = "Lighthouse.Backend.Modules.WorkItems.Application.AMadeUpWorkItemsClass -> Lighthouse.Backend.Modules.Access.Application.IAFormerAccessPort";
+            const string notAccessOrLicensing = "Lighthouse.Backend.Modules.WorkItems.Application.AMadeUpWorkItemsClass -> Lighthouse.Backend.Platform.Host.ILighthouseClock";
 
             var failure = Assert.Throws<AssertionException>(
                 () => ThenTheListNamesAccessAndLicensingOnlyUnderTheModules("a made-up list", [underTheModule, underTheOldName, underAGoneModuleType, notAccessOrLicensing]),
@@ -335,7 +335,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             yield return new TestCaseData(typeof(ALicenceServiceAskingAccess), OutboundTarget.AccessOrAnotherContext, "Lighthouse.Backend.Modules.Access.Contracts.IRbacAdministrationService")
                 .SetName("ALicensingTypeReachingAccess_IsNamed");
-            yield return new TestCaseData(typeof(ALicenceServiceAskingWorkItems), OutboundTarget.AccessOrAnotherContext, "Lighthouse.Backend.Modules.WorkItems.Application.IWorkItemService")
+            yield return new TestCaseData(typeof(ALicenceServiceAskingWorkItems), OutboundTarget.AccessOrAnotherContext, "Lighthouse.Backend.Modules.WorkItems.Application.ITeamWorkItemRefresh")
                 .SetName("ALicensingTypeReachingAnotherContext_IsNamed");
             yield return new TestCaseData(typeof(ALicenceServiceHoldingADbSet), OutboundTarget.BelowOrPlatform, "Microsoft.EntityFrameworkCore.DbSet`1")
                 .SetName("ALicensingApplicationTypeHoldingAnEntityFrameworkCoreDbSet_IsNamed");
@@ -711,7 +711,7 @@ namespace Lighthouse.Backend.Modules.LicensingFixtures.BoundariesOutbound.Reachi
 
 namespace Lighthouse.Backend.Modules.LicensingFixtures.BoundariesOutbound.AskingWorkItems.Application
 {
-    internal sealed class ALicenceServiceAskingWorkItems(global::Lighthouse.Backend.Modules.WorkItems.Application.IWorkItemService workItems)
+    internal sealed class ALicenceServiceAskingWorkItems(global::Lighthouse.Backend.Modules.WorkItems.Application.ITeamWorkItemRefresh workItems)
     {
         public int Describe() => workItems.GetHashCode();
     }

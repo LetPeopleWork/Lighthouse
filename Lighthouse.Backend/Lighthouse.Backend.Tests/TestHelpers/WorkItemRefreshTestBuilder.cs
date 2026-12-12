@@ -157,8 +157,6 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             return repository;
         }
 
-        public WorkItemService Build() => new(BuildPortfolioRefresh(), BuildTeamRefresh());
-
         /// <summary>The refresh of one Portfolio's Features, as the Portfolio updater asks for it.</summary>
         public PortfolioFeatureRefresh BuildPortfolioRefresh()
         {

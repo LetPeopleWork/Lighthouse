@@ -53,7 +53,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         // AC4, the runtime downgrade. The rights can be revoked after a connection validated
-        // perfectly well, and the sync that follows must fall back rather than fail — WorkItemService
+        // perfectly well, and the sync that follows must fall back rather than fail — the Team refresh
         // only runs its sync-delta derivation when the connector declares history unsupported.
         [Test]
         public async Task AnInstanceThatRefusesTheMetricTables_DowngradesRatherThanFailing()
@@ -320,7 +320,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         // Bug #5621 F1, the whole-team half. A customer deactivates "Incident State Duration" and
         // leaves the other stock definitions -- assignment_group, assigned_to, active -- active. The
         // definition count stays above zero, so the read reported Available, SupportsTransitionHistory
-        // stayed true, WorkItemService skipped its synthetic-transition fallback, and every item on
+        // stayed true, the Team refresh skipped its synthetic-transition fallback, and every item on
         // the team got no dates and no transitions with no warning anywhere. Which definition measures
         // state cannot be read off the definition row -- the state field is named differently on every
         // record class -- so it is answered by what came back.
@@ -337,7 +337,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             {
                 Assert.That(workItems, Is.Not.Empty, "The team's work still syncs. Only the history is missing.");
                 Assert.That(subject.SupportsTransitionHistory(AConnection()), Is.False,
-                    "Nothing the team recognises was measured, so WorkItemService has to derive transitions from its own sync interval instead.");
+                    "Nothing the team recognises was measured, so the Team refresh has to derive transitions from its own sync interval instead.");
             }
 
             VerifyWarnsThatHistoryIsUnavailable(logger);
@@ -428,7 +428,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(subject.SupportsTransitionHistory(AConnection()), Is.True,
-                    "The incident's spans are real and WorkItemService must not start deriving over them.");
+                    "The incident's spans are real and the Team refresh must not start deriving over them.");
                 Assert.That(workItems.First(item => item.ReferenceId == "INC0000001").SyncedTransitions, Is.Not.Empty,
                     "The measured class keeps the moves the instance recorded.");
                 Assert.That(workItems.First(item => item.ReferenceId == "CHG0000001").SyncedTransitions, Is.Empty,

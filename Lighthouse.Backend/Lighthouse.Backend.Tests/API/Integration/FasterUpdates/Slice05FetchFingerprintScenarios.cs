@@ -7,7 +7,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
     /// A setting costs a full download only when it changes what is fetched. These rows keep the parts that
     /// only a real host can show: the Settings screen's save and the scheduled refresh working together.
     /// Which settings move the fingerprint is proven on <c>FetchFingerprint</c> itself, and what a refresh
-    /// does with a moved one is proven on <c>WorkItemService</c>; this class does not repeat either.
+    /// does with a moved one is proven on <c>TeamWorkItemRefresh</c>; this class does not repeat either.
     ///
     /// What stays here:
     /// - one refresh end to end: a query edit makes the next refresh download everything, says so on the

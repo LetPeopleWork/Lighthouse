@@ -7,7 +7,7 @@ namespace Lighthouse.Backend.Tests.Models
 {
     // Story #5587 (ADR-113) DDD-8. Feature.TeamsWithoutForecast gains a SECOND clause: a contributing
     // pair (FeatureWork with remaining work) that has no Forecasts row at all. Reachable because
-    // WorkItemService calls Feature.AddOrUpdateWorkForTeam during work-item sync, which is not a
+    // RemainingWorkRefresh calls Feature.AddOrUpdateWorkForTeam during work-item sync, which is not a
     // forecast run - so a team newly added to an already-forecast feature has exactly this shape and
     // today's Forecasts-only iteration cannot see it.
     //

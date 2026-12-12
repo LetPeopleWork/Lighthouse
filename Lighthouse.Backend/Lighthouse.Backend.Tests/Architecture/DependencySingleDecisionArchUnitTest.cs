@@ -242,7 +242,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                     "only thing that decides what a Feature already on file waits on. A connector reading links " +
                     "off a work item that has no row here yet hands them to the Feature constructor instead, " +
                     "which can only ever fill in an object being built and cannot reach a stored one. Anything " +
-                    "else - WorkItemService reaching past the reconciler it already calls, most of all - is the " +
+                    "else - StoredFeatureUpdate reaching past the reconciler it already calls, most of all - is the " +
                     "regression this catches. If a second writer is genuinely needed, take IDependencyReconciler.")
                 .Check(Architecture);
         }

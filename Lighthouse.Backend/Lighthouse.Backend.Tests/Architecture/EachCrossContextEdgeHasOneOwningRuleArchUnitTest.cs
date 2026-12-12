@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] AMadeUpListOfLegalEdges =
         [
-            "Lighthouse.Backend.Modules.WorkItems.Application.WorkItemService -> Lighthouse.Backend.Modules.OrganisationSetup.Application.AnyService",
+            "Lighthouse.Backend.Modules.WorkItems.Application.AMadeUpWorkItemsClass -> Lighthouse.Backend.Modules.OrganisationSetup.Application.AnyService",
             "Lighthouse.Backend.Modules.WorkItems.Application.RefreshLogService -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IAppSettingService",
         ];
 

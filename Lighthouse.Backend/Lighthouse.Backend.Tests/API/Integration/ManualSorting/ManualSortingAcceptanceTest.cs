@@ -93,7 +93,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ManualSorting
 
             // The work-tracking connector is the one driven port a refresh scenario may not reach for real
             // (external/non-deterministic, per docs/architecture/atdd-infrastructure-policy.md). Everything
-            // between it and the read port - WorkItemService, EF, the ordering seam - stays production.
+            // between it and the read port - PortfolioFeatureRefresh, EF, the ordering seam - stays production.
             ConnectorMock = new Mock<IWorkTrackingConnector>();
             ConnectorMock
                 .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))

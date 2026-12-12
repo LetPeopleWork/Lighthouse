@@ -159,7 +159,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
         public void Build_ContributingPairWithNoForecastRow_ReportsNoForecast()
         {
             // C1 / DDD-7, and the reason the enumeration runs FROM FeatureWork rather than from
-            // Forecasts. WorkItemService calls AddOrUpdateWorkForTeam during work-item sync, which is
+            // Forecasts. RemainingWorkRefresh calls AddOrUpdateWorkForTeam during work-item sync, which is
             // not a forecast run, so a team newly added to an already-forecast feature has exactly this
             // shape. Driving from Forecasts would emit no row for it, land it in no bucket, and let it
             // contribute a silent CDF of 1 - this feature's own defect, one grain lower.

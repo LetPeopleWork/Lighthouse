@@ -111,7 +111,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ],
             ["Lighthouse.Backend.Modules.WorkItems.Application"] =
             [
-                "WorkItemService", "IWorkItemService", "BlockedItemService", "TeamDataService", "ITeamDataService",
+                "BlockedItemService", "TeamDataService", "ITeamDataService",
                 "RemainingWorkRefresh", "DefaultFeatureSize", "PortfoliosFedByTeam",
                 "PortfolioFeatureRefresh", "IPortfolioFeatureRefresh", "FeatureSync", "FeatureDownload", "FeatureTransitionWriter", "FeatureBlockedEvents",
                 "StoredFeatureUpdate", "ParentFeatureRefresh", "ParentPlacementPolicy", "RefreshFindingsReporter", "FetchShapeStore", "IncrementalSync", "StateTransitionRules",
@@ -726,7 +726,7 @@ namespace Lighthouse.Backend.WorkItemsBoundariesFixtures.Connectors
 {
     internal static class AConnectorReachingTheWorkItemsModule
     {
-        public static bool Hands(global::Lighthouse.Backend.Modules.WorkItems.Application.IWorkItemService service) => service is not null;
+        public static bool Hands(global::Lighthouse.Backend.Modules.WorkItems.Application.ITeamWorkItemRefresh service) => service is not null;
     }
 
     internal static class AConnectorReachingANamesake

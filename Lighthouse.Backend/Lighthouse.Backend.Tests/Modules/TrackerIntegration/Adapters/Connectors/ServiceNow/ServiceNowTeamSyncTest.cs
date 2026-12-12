@@ -220,7 +220,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         // AC5. ServiceNow cannot supply transition history on a read-only account, so the connector
-        // says so rather than guessing: WorkItemService's sync-delta fallback is what fills the gap,
+        // says so rather than guessing: the Team refresh's sync-delta fallback is what fills the gap,
         // and it only runs when the connector declares the history unsupported. That the mapper
         // leaves SyncedTransitions empty is a field initializer rather than behaviour — the
         // assertion carrying AC5 end to end is CurrentStateEnteredAt in the acceptance test.
