@@ -71,6 +71,110 @@
 "stimulus": "F263",
 "user_result": "F265"
 }
+],
+"S2": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F281",
+"test": "TheFeatureTransitionWriter_IsTheOnlyTypeThatWritesFeatureStateTransitions",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureTransitionSoleWriterArchUnitTest.cs"
+},
+"expected": "F279",
+"stimulus": "F278",
+"user_result": "F280"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F285",
+"test": "EachEdgeOfTheFeatureHalfIntoAnotherContext_IsHeldByTheOneClassThatUsesIt",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureTransitionSoleWriterArchUnitTest.cs"
+},
+"expected": "F283",
+"stimulus": "F282",
+"user_result": "F284"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F289",
+"test": "EachClassOfTheFeatureHalf_IsCalledByTheRefresh",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureTransitionSoleWriterArchUnitTest.cs"
+},
+"expected": "F287",
+"stimulus": "F286",
+"user_result": "F288"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F293",
+"test": "A_Portfolios_next_refresh_stores_the_new_states_without_moves_and_opens_the_blocked_period_of_the_waiting_Feature",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/RefreshesStayTheSameTest.cs"
+},
+"expected": "F291",
+"stimulus": "F290",
+"user_result": "F292"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F297",
+"test": "WorkItemServiceFeatureTransitionIntegrationTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFeatureTransitionIntegrationTest.cs"
+},
+"expected": "F295",
+"stimulus": "F294",
+"user_result": "F296"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F301",
+"test": "WorkItemServiceFetchDecisionTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFetchDecisionTest.cs"
+},
+"expected": "F299",
+"stimulus": "F298",
+"user_result": "F300"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F305",
+"test": "PortfolioBlockedHistoryAcceptanceTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/PortfolioBlockedHistoryAcceptanceTest.cs"
+},
+"expected": "F303",
+"stimulus": "F302",
+"user_result": "F304"
+}
 ]
 },
 "counters": {
@@ -78,7 +182,7 @@
 "C": 2,
 "D": 14,
 "E": 8,
-"F": 277,
+"F": 305,
 "K": 6,
 "L": 4,
 "N": 1,
@@ -2198,10 +2302,38 @@
 "F275": "Every Work Items Application class is read, instance and static fields, for the percentile and guess caches it holds",
 "F276": "Only the default-size class holds them, both of them, as any dictionary kind keyed by unit id; today the refresh service holds them",
 "F277": "A cache kept in a collection that is not a dictionary keyed by unit id, or in a property computed on demand, is accepted",
+"F278": "The compiled production code is read for every type that depends on the store of Feature state transitions",
+"F279": "Apart from the store's own adapter, the Flow metrics reader and the start-up registration, only the Feature transition writer depends on it; today the refresh service does",
 "F28": "Passing rules do not show they were not loosened; that needs comparison with the earlier rule set.",
+"F280": "A Feature's state moves are recorded once, by one rule, so its cycle time and time in each state stay as before",
+"F281": "The Flow metrics reader, which the rule names as a sanctioned reader, starts to write transitions; or the one writer records the wrong moves, which the existing Feature transition tests catch, not this rule",
+"F282": "The compiled Work Items code is read for which of its types reach the Feature ordering of Organisation set-up and the parent choice of Tracker integration",
+"F283": "Only the Feature sync reaches the Feature ordering and only the parent placement policy reaches the parent choice (the module that registers them does not count); today the refresh service reaches both",
+"F284": "Features keep their order and their parents as before, and the architecture rules name the one class that holds each edge into another context",
+"F285": "A type outside Work Items starts to reach the Feature ordering or the parent choice; the rule looks at Work Items only",
+"F286": "The compiled production code is read for which classes call each class of the Portfolio Feature half: the Portfolio refresh (directly or through its port), the Feature sync, the Feature download, the transition writer, the blocked events, the stored Feature update, the parent Feature refresh, the fetch shape store, the parent placement policy and the findings reporter",
+"F287": "Each exists and is called by at least one other production class, the parent placement policy and the findings reporter by at least two because both halves use them; the module that registers them and the class itself do not count; today none exists",
+"F288": "A Portfolio refresh runs each step of the Feature half from its own class, and the Team and Portfolio refreshes place parents and report unread settings by one shared rule",
+"F289": "A class is called for a trivial member while a copy of its step still runs in the old service; the sole-writer and edge rules and the unchanged refresh tests narrow this, the rule alone does not",
 "F29": "Every architecture rule list that once named WorkItemService names its successor, and no list keeps the old WorkItemService key.",
+"F290": "A Portfolio's first and next refresh run through the Portfolio refresh entry over a scenario database of its own and an uploaded CSV connection",
+"F291": "The same outcome line, the same stored Features under the same parents with the same sizes, the same stored state moves and blocked periods, and the same announcements in the same order as before the split",
+"F292": "A Portfolio refresh stores and announces exactly what it did before",
+"F293": "A change only to remaining work or default sizes, which these scenarios do not read; those are pinned by the remaining-work tests",
+"F294": "A Portfolio refresh syncs Features whose state moved, whose history was corrected, or that are new",
+"F295": "The Feature state transitions saved and the time each Feature entered its current state are the same as before the split",
+"F296": "Feature cycle times and time in each state are unchanged after a refresh",
+"F297": "A transition written by a second class with the same content; the sole-writer rule catches that",
+"F298": "A Portfolio refresh runs with an unchanged, a changed and a never-recorded fetch shape",
+"F299": "The same choice between a full and a delta fetch, the same reason on the outcome, and the fetch shape recorded only after the fetch completed, as before the split",
 "F3": "A Team refresh and a Portfolio refresh behave exactly as before the split: the same sync outcomes, the same saved Work Items, Features and state transitions, the same remaining work and default sizes, and the same published domain events in the same order; the existing tests stay green unmodified apart from construction sites and file moves.",
 "F30": "A stale key in a list that no probe prints would not be seen.",
+"F300": "A Portfolio refresh fetches as much from the tracker as it did before, and says why",
+"F301": "The update time recorded after instead of before the fingerprint; the order of those two writes is not read here",
+"F302": "A Feature that is blocked, unblocked and leaves its Portfolio over several refreshes",
+"F303": "Its blocked periods open and close and a departed Feature's open period is swept, as before the split",
+"F304": "The blocked history of a Portfolio's Features reads the same",
+"F305": "The blocked and unblocked announcements published in another order; the order is read by the Portfolio refresh scenarios",
 "F31": "The three connector-capability oracle files sit together in the Tracker integration test folder, their assertions unchanged, and they still run green (backend-tests with a connector capability fragment).",
 "F32": "File location and unchanged assertions are not observable through a pass count alone.",
 "F33": "ADR-270 and ARCHITECTURE.md describe the split shape (the two ports and their use-case classes) and no longer describe WorkItemService as existing.",

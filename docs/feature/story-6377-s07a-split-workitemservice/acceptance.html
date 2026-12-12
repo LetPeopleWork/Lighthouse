@@ -269,6 +269,205 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The compiled production code is read for every type that depends on the store of Feature state transitions
+</code></pre>
+
+<pre><code>Apart from the store&#x27;s own adapter, the Flow metrics reader and the start-up registration, only the Feature transition writer depends on it; today the refresh service does
+</code></pre>
+
+<pre><code>A Feature&#x27;s state moves are recorded once, by one rule, so its cycle time and time in each state stay as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureTransitionSoleWriterArchUnitTest.cs</p>
+
+<p>TheFeatureTransitionWriter_IsTheOnlyTypeThatWritesFeatureStateTransitions</p>
+
+<pre><code>The Flow metrics reader, which the rule names as a sanctioned reader, starts to write transitions; or the one writer records the wrong moves, which the existing Feature transition tests catch, not this rule
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The compiled Work Items code is read for which of its types reach the Feature ordering of Organisation set-up and the parent choice of Tracker integration
+</code></pre>
+
+<pre><code>Only the Feature sync reaches the Feature ordering and only the parent placement policy reaches the parent choice (the module that registers them does not count); today the refresh service reaches both
+</code></pre>
+
+<pre><code>Features keep their order and their parents as before, and the architecture rules name the one class that holds each edge into another context
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureTransitionSoleWriterArchUnitTest.cs</p>
+
+<p>EachEdgeOfTheFeatureHalfIntoAnotherContext_IsHeldByTheOneClassThatUsesIt</p>
+
+<pre><code>A type outside Work Items starts to reach the Feature ordering or the parent choice; the rule looks at Work Items only
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>The compiled production code is read for which classes call each class of the Portfolio Feature half: the Portfolio refresh (directly or through its port), the Feature sync, the Feature download, the transition writer, the blocked events, the stored Feature update, the parent Feature refresh, the fetch shape store, the parent placement policy and the findings reporter
+</code></pre>
+
+<pre><code>Each exists and is called by at least one other production class, the parent placement policy and the findings reporter by at least two because both halves use them; the module that registers them and the class itself do not count; today none exists
+</code></pre>
+
+<pre><code>A Portfolio refresh runs each step of the Feature half from its own class, and the Team and Portfolio refreshes place parents and report unread settings by one shared rule
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureTransitionSoleWriterArchUnitTest.cs</p>
+
+<p>EachClassOfTheFeatureHalf_IsCalledByTheRefresh</p>
+
+<pre><code>A class is called for a trivial member while a copy of its step still runs in the old service; the sole-writer and edge rules and the unchanged refresh tests narrow this, the rule alone does not
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A Portfolio&#x27;s first and next refresh run through the Portfolio refresh entry over a scenario database of its own and an uploaded CSV connection
+</code></pre>
+
+<pre><code>The same outcome line, the same stored Features under the same parents with the same sizes, the same stored state moves and blocked periods, and the same announcements in the same order as before the split
+</code></pre>
+
+<pre><code>A Portfolio refresh stores and announces exactly what it did before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/RefreshesStayTheSameTest.cs</p>
+
+<p>A_Portfolios_next_refresh_stores_the_new_states_without_moves_and_opens_the_blocked_period_of_the_waiting_Feature</p>
+
+<pre><code>A change only to remaining work or default sizes, which these scenarios do not read; those are pinned by the remaining-work tests
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A Portfolio refresh syncs Features whose state moved, whose history was corrected, or that are new
+</code></pre>
+
+<pre><code>The Feature state transitions saved and the time each Feature entered its current state are the same as before the split
+</code></pre>
+
+<pre><code>Feature cycle times and time in each state are unchanged after a refresh
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFeatureTransitionIntegrationTest.cs</p>
+
+<p>WorkItemServiceFeatureTransitionIntegrationTest</p>
+
+<pre><code>A transition written by a second class with the same content; the sole-writer rule catches that
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A Portfolio refresh runs with an unchanged, a changed and a never-recorded fetch shape
+</code></pre>
+
+<pre><code>The same choice between a full and a delta fetch, the same reason on the outcome, and the fetch shape recorded only after the fetch completed, as before the split
+</code></pre>
+
+<pre><code>A Portfolio refresh fetches as much from the tracker as it did before, and says why
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFetchDecisionTest.cs</p>
+
+<p>WorkItemServiceFetchDecisionTest</p>
+
+<pre><code>The update time recorded after instead of before the fingerprint; the order of those two writes is not read here
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A Feature that is blocked, unblocked and leaves its Portfolio over several refreshes
+</code></pre>
+
+<pre><code>Its blocked periods open and close and a departed Feature&#x27;s open period is swept, as before the split
+</code></pre>
+
+<pre><code>The blocked history of a Portfolio&#x27;s Features reads the same
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/PortfolioBlockedHistoryAcceptanceTest.cs</p>
+
+<p>PortfolioBlockedHistoryAcceptanceTest</p>
+
+<pre><code>The blocked and unblocked announcements published in another order; the order is read by the Portfolio refresh scenarios
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
