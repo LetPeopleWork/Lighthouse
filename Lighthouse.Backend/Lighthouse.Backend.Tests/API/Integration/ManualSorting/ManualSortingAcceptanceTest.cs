@@ -484,7 +484,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ManualSorting
 
         /// <summary>
         /// Drives one real work-item refresh for a Portfolio through the production
-        /// <see cref="IWorkItemService"/>, with the connector handing back the rows given. This is the
+        /// <see cref="IPortfolioFeatureRefresh"/>, with the connector handing back the rows given. This is the
         /// path that overwrites <c>WorkItemBase.Order</c> on every sync (S2) — the thing AC-2.2 asserts
         /// no longer moves anybody.
         /// </summary>
@@ -514,7 +514,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ManualSorting
             var portfolio = portfolioRepository.GetById(portfolioId)
                 ?? throw new InvalidOperationException($"Portfolio {portfolioId} not found");
 
-            await sp.GetRequiredService<IWorkItemService>().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
+            await sp.GetRequiredService<IPortfolioFeatureRefresh>().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
         }
 
         // --- Driven-port probes (the store, read directly — see the red-classification note on AC-5.2) ---

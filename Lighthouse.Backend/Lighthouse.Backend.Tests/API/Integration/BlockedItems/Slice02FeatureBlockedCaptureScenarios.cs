@@ -6,7 +6,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
     /// DISTILL acceptance scenarios (portfolio-blocked-history, ADO #5524) — Slice 02 / US-02:
     /// capture feature blocked spells and surface blocked duration. Job: job-flow-coach-see-how-long-blocked.
     /// Persona: flow-coach (Priya). Driving ports: the portfolio refresh service port
-    /// (IWorkItemService.UpdateFeaturesForPortfolio — real service, real EF, real dispatcher; only the
+    /// (IPortfolioFeatureRefresh.UpdateFeaturesForPortfolio — real service, real EF, real dispatcher; only the
     /// connector boundary is faked, per the project infrastructure policy) and the portfolio metrics
     /// wip read port. Row-level spell semantics (open/close/re-block new spell, idempotent handlers,
     /// id-timing second pass, departure sweep + empty-refresh guard) are DELIVER inner-loop unit tests

@@ -261,7 +261,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             using var scope = installation.NewScope();
             var portfolios = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
-            await scope.ServiceProvider.GetRequiredService<IWorkItemService>().UpdateFeaturesForPortfolio(portfolios.GetAll().Single(portfolio => portfolio.Name == Checkout).OnItsConnection());
+            await scope.ServiceProvider.GetRequiredService<IPortfolioFeatureRefresh>().UpdateFeaturesForPortfolio(portfolios.GetAll().Single(portfolio => portfolio.Name == Checkout).OnItsConnection());
             await portfolios.Save();
         }
 

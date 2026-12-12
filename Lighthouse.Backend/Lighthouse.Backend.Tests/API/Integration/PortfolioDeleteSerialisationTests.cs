@@ -29,14 +29,14 @@ namespace Lighthouse.Backend.Tests.API.Integration
         private TestWebApplicationFactory<Program> factory;
         private WebApplicationFactory<Program> hostedFactory;
         private HttpClient client;
-        private GateableWorkItemService gateableWorkItemService;
+        private GateablePortfolioFeatureRefresh gateablePortfolioFeatureRefresh;
         private CapturedLogMessages capturedLogMessages;
 
         [SetUp]
         public void Init()
         {
             factory = new TestWebApplicationFactory<Program>();
-            gateableWorkItemService = new GateableWorkItemService();
+            gateablePortfolioFeatureRefresh = new GateablePortfolioFeatureRefresh();
             capturedLogMessages = new CapturedLogMessages();
 
             var permissiveLicense = new Mock<ILicenseService>();
@@ -46,8 +46,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
             {
                 builder.ConfigureServices(services =>
                 {
-                    services.RemoveAll<IWorkItemService>();
-                    services.AddSingleton<IWorkItemService>(gateableWorkItemService);
+                    services.RemoveAll<IPortfolioFeatureRefresh>();
+                    services.AddSingleton<IPortfolioFeatureRefresh>(gateablePortfolioFeatureRefresh);
                     services.RemoveAll<ILicenseService>();
                     services.AddSingleton<ILicenseService>(permissiveLicense.Object);
                 });
@@ -93,7 +93,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         public async Task DeletePortfolio_WhileQueueTaskInFlight_AwaitsQueueDrain_Returns204_NoConcurrencyException()
         {
             var portfolio = await SeedPortfolioWithFeatureAndTeam();
-            gateableWorkItemService.GateNextCallFor(portfolio.Id);
+            gateablePortfolioFeatureRefresh.GateNextCallFor(portfolio.Id);
 
             var unitRefresh = hostedFactory.Services.GetRequiredService<IUnitRefresh>();
             unitRefresh.TriggerUpdate(UnitId.ForPortfolio(portfolio.Id));
@@ -105,7 +105,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             await deleteTask.FinishesWithinAsync(TimeSpan.FromMilliseconds(500));
             Assert.That(deleteTask.IsCompleted, Is.False, "DELETE must not complete while the queued update is gated");
 
-            gateableWorkItemService.ReleaseAll();
+            gateablePortfolioFeatureRefresh.ReleaseAll();
 
             var deleteResponse = await deleteTask.WaitAsync(TimeSpan.FromSeconds(15));
 
@@ -198,7 +198,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         public async Task DeleteDuringInFlightUpdate_QueueDrainsWithoutConcurrencyException_StatusEndpointReturnsClean()
         {
             var portfolio = await SeedPortfolioWithFeatureAndTeam();
-            gateableWorkItemService.GateNextCallFor(portfolio.Id);
+            gateablePortfolioFeatureRefresh.GateNextCallFor(portfolio.Id);
 
             var unitRefresh = hostedFactory.Services.GetRequiredService<IUnitRefresh>();
             unitRefresh.TriggerUpdate(UnitId.ForPortfolio(portfolio.Id));
@@ -209,7 +209,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
             await Task.Delay(200);
 
-            gateableWorkItemService.ReleaseAll();
+            gateablePortfolioFeatureRefresh.ReleaseAll();
 
             var deleteResponse = await deleteTask.WaitAsync(TimeSpan.FromSeconds(15));
 
@@ -317,7 +317,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             throw new TimeoutException("Timed out waiting for active updates to drain");
         }
 
-        private sealed class GateableWorkItemService : IWorkItemService
+        private sealed class GateablePortfolioFeatureRefresh : IPortfolioFeatureRefresh
         {
             private readonly ConcurrentDictionary<int, TaskCompletionSource<bool>> gates = new();
 
@@ -344,10 +344,6 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 return SyncOutcome.None;
             }
 
-            public Task<SyncOutcome> UpdateWorkItemsForTeam(TeamOnItsConnection teamOnItsConnection)
-            {
-                return Task.FromResult(SyncOutcome.None);
-            }
         }
     }
 }

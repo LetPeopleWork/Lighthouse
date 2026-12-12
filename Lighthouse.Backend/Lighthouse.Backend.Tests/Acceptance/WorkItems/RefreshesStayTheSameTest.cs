@@ -331,7 +331,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             var portfolioRepository = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
             var portfolio = portfolioRepository.GetById(portfolioId)!;
 
-            var outcome = await scope.ServiceProvider.GetRequiredService<IWorkItemService>().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
+            var outcome = await scope.ServiceProvider.GetRequiredService<IPortfolioFeatureRefresh>().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
             await portfolioRepository.Save();
 
             return outcome;

@@ -9,7 +9,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 {
     public class TeamDataServiceTest
     {
-        private Mock<IWorkItemService> workItemServiceMock;
+        private Mock<ITeamWorkItemRefresh> teamWorkItemRefreshMock;
         private Mock<IDomainEventDispatcher> domainEventDispatcherMock;
 
         private int idCounter = 0;
@@ -17,7 +17,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         [SetUp]
         public void Setup()
         {
-            workItemServiceMock = new Mock<IWorkItemService>();
+            teamWorkItemRefreshMock = new Mock<ITeamWorkItemRefresh>();
             domainEventDispatcherMock = new Mock<IDomainEventDispatcher>();
             domainEventDispatcherMock
                 .Setup(x => x.PublishAsync(It.IsAny<TeamDataRefreshed>(), It.IsAny<CancellationToken>()))
@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             await subject.UpdateTeamData(team.OnItsConnection());
 
-            workItemServiceMock.Verify(x => x.UpdateWorkItemsForTeam(team.OnItsConnection()), Times.Once);
+            teamWorkItemRefreshMock.Verify(x => x.UpdateWorkItemsForTeam(team.OnItsConnection()), Times.Once);
         }
 
         [Test]
@@ -66,7 +66,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
         private TeamDataService CreateSubject()
         {
-            return new TeamDataService(Mock.Of<ILogger<TeamDataService>>(), workItemServiceMock.Object, domainEventDispatcherMock.Object);
+            return new TeamDataService(Mock.Of<ILogger<TeamDataService>>(), teamWorkItemRefreshMock.Object, domainEventDispatcherMock.Object);
         }
     }
 }

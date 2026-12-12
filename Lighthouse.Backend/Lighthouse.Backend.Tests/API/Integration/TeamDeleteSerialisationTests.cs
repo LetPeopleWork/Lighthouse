@@ -29,14 +29,14 @@ namespace Lighthouse.Backend.Tests.API.Integration
         private TestWebApplicationFactory<Program> factory;
         private WebApplicationFactory<Program> hostedFactory;
         private HttpClient client;
-        private GateableWorkItemService gateableWorkItemService;
+        private GateableTeamWorkItemRefresh gateableTeamWorkItemRefresh;
         private CapturedLogMessages capturedLogMessages;
 
         [SetUp]
         public void Init()
         {
             factory = new TestWebApplicationFactory<Program>();
-            gateableWorkItemService = new GateableWorkItemService();
+            gateableTeamWorkItemRefresh = new GateableTeamWorkItemRefresh();
             capturedLogMessages = new CapturedLogMessages();
 
             var permissiveLicense = new Mock<ILicenseService>();
@@ -46,8 +46,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
             {
                 builder.ConfigureServices(services =>
                 {
-                    services.RemoveAll<IWorkItemService>();
-                    services.AddSingleton<IWorkItemService>(gateableWorkItemService);
+                    services.RemoveAll<ITeamWorkItemRefresh>();
+                    services.AddSingleton<ITeamWorkItemRefresh>(gateableTeamWorkItemRefresh);
                     services.RemoveAll<ILicenseService>();
                     services.AddSingleton<ILicenseService>(permissiveLicense.Object);
                 });
@@ -94,7 +94,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         {
             var team = await SeedTeamWithFeatureWork();
             await SeedRefreshLogForTeam(team.Id);
-            gateableWorkItemService.GateNextTeamCallFor(team.Id);
+            gateableTeamWorkItemRefresh.GateNextTeamCallFor(team.Id);
 
             var unitRefresh = hostedFactory.Services.GetRequiredService<IUnitRefresh>();
             unitRefresh.TriggerUpdate(UnitId.ForTeam(team.Id));
@@ -106,7 +106,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             await deleteTask.FinishesWithinAsync(TimeSpan.FromMilliseconds(500));
             Assert.That(deleteTask.IsCompleted, Is.False, "DELETE must not complete while the gated team update is in flight");
 
-            gateableWorkItemService.ReleaseAll();
+            gateableTeamWorkItemRefresh.ReleaseAll();
 
             var deleteResponse = await deleteTask.WaitAsync(TimeSpan.FromSeconds(15));
 
@@ -252,7 +252,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             throw new TimeoutException("Timed out waiting for active updates to drain");
         }
 
-        private sealed class GateableWorkItemService : IWorkItemService
+        private sealed class GateableTeamWorkItemRefresh : ITeamWorkItemRefresh
         {
             private readonly ConcurrentDictionary<int, TaskCompletionSource<bool>> teamGates = new();
 
@@ -267,11 +267,6 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 {
                     gate.TrySetResult(true);
                 }
-            }
-
-            public Task<SyncOutcome> UpdateFeaturesForPortfolio(PortfolioOnItsConnection portfolioOnItsConnection)
-            {
-                return Task.FromResult(SyncOutcome.None);
             }
 
             public async Task<SyncOutcome> UpdateWorkItemsForTeam(TeamOnItsConnection teamOnItsConnection)

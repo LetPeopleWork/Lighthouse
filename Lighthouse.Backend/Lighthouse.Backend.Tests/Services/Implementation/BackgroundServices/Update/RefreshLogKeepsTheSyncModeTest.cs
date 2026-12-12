@@ -98,8 +98,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var projectRepoMock = UnitRepositoryDoubles.Portfolios();
             projectRepoMock.Setup(x => x.GetAll()).Returns([portfolio]);
             projectRepoMock.Setup(x => x.GetById(portfolio.Id)).Returns(portfolio);
-            var workItemServiceMock = new Mock<IWorkItemService>();
-            workItemServiceMock.Setup(x => x.UpdateFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>())).ReturnsAsync(SyncOutcome.DeltaSync(3, 0));
+            var portfolioFeatureRefreshMock = new Mock<IPortfolioFeatureRefresh>();
+            portfolioFeatureRefreshMock.Setup(x => x.UpdateFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>())).ReturnsAsync(SyncOutcome.DeltaSync(3, 0));
             var teamRepoMock = UnitRepositoryDoubles.Teams();
             teamRepoMock.Setup(x => x.GetAll()).Returns([]);
             var dispatcherMock = new Mock<IDomainEventDispatcher>();
@@ -108,7 +108,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var appSettingServiceMock = new Mock<IAppSettingService>();
             appSettingServiceMock.Setup(x => x.GetFeatureRefreshSettings()).Returns(new RefreshSettings { Interval = 10, RefreshAfter = 10, StartDelay = 0 });
             SetupServiceProviderMock<IRepository<Portfolio>>(projectRepoMock.Object);
-            SetupServiceProviderMock(workItemServiceMock.Object);
+            SetupServiceProviderMock(portfolioFeatureRefreshMock.Object);
             SetupServiceProviderMock<IRepository<Team>>(teamRepoMock.Object);
             SetupServiceProviderMock<IUnitReader>(new UnitReader(teamRepoMock.Object, projectRepoMock.Object));
             SetupServiceProviderMock(TestDoubles.ConnectionsOfTheUnitsRead.Of(teamRepoMock, projectRepoMock));

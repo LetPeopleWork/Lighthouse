@@ -25,12 +25,12 @@ namespace Lighthouse.Backend.Tests.API.Integration.DeliverySources
         /// </summary>
         protected override void AlsoSwap(IServiceCollection services)
         {
-            var featureFetch = new Mock<IWorkItemService>();
+            var featureFetch = new Mock<IPortfolioFeatureRefresh>();
             featureFetch
                 .Setup(fetch => fetch.UpdateFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>()))
                 .ReturnsAsync(SyncOutcome.None);
 
-            services.RemoveAll<IWorkItemService>();
+            services.RemoveAll<IPortfolioFeatureRefresh>();
             services.AddScoped(_ => featureFetch.Object);
         }
 

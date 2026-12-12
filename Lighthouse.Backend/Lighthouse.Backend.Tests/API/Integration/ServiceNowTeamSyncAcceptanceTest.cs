@@ -118,7 +118,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
         // US-02 AC5, and after slice 04 (#5577) this is the DOWNGRADE case rather than the only case.
         // This instance measures no state spans, so SupportsTransitionHistory is false, the connector
-        // brings no fabricated history, and WorkItemService's sync-delta fallback fills the gap — a
+        // brings no fabricated history, and the Team refresh's sync-delta fallback fills the gap — a
         // time-in-state widget shows something honest rather than a blank chart or a confidently
         // wrong number.
         //
@@ -131,13 +131,13 @@ namespace Lighthouse.Backend.Tests.API.Integration
             await SeedDatabase();
 
             var team = await GivenATeamReadingItsOwnServiceNowQuery();
-            var workItemService = ServiceProvider.GetRequiredService<IWorkItemService>();
+            var teamWorkItemRefresh = ServiceProvider.GetRequiredService<ITeamWorkItemRefresh>();
 
             instance.StateOfTheFirstRecord = ("In Progress", "2");
-            await workItemService.UpdateWorkItemsForTeam(team.OnItsConnection());
+            await teamWorkItemRefresh.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             instance.StateOfTheFirstRecord = ("Resolved", "6");
-            await workItemService.UpdateWorkItemsForTeam(team.OnItsConnection());
+            await teamWorkItemRefresh.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             var persisted = DatabaseContext.WorkItems.FirstOrDefault(item => item.ReferenceId == "INC0000001");
 
@@ -164,10 +164,10 @@ namespace Lighthouse.Backend.Tests.API.Integration
             await SeedDatabase();
 
             var team = await GivenATeamReadingItsOwnServiceNowQuery();
-            var workItemService = ServiceProvider.GetRequiredService<IWorkItemService>();
+            var teamWorkItemRefresh = ServiceProvider.GetRequiredService<ITeamWorkItemRefresh>();
 
             instance.StateOfTheFirstRecord = ("In Progress", "2");
-            await workItemService.UpdateWorkItemsForTeam(team.OnItsConnection());
+            await teamWorkItemRefresh.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             var persisted = DatabaseContext.WorkItems.FirstOrDefault(item => item.ReferenceId == "INC0000001");
 

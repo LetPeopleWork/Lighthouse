@@ -121,11 +121,11 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                         return;
                     }
 
-                    var workItemService = serviceProvider.GetRequiredService<IWorkItemService>();
+                    var portfolioFeatureRefresh = serviceProvider.GetRequiredService<IPortfolioFeatureRefresh>();
                     var deliveryRepository = serviceProvider.GetRequiredService<IDeliveryRepository>();
                     var deliveryRuleService = serviceProvider.GetRequiredService<IDeliveryRuleService>();
 
-                    outcome = await workItemService.UpdateFeaturesForPortfolio(new PortfolioOnItsConnection(project, connection));
+                    outcome = await portfolioFeatureRefresh.UpdateFeaturesForPortfolio(new PortfolioOnItsConnection(project, connection));
                     await domainEventDispatcher.PublishAsync(new PortfolioFeaturesRefreshed(project.Id));
 
                     var deliverySourceSyncService = serviceProvider.GetRequiredService<IDeliverySourceSyncService>();
