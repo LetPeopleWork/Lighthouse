@@ -44,7 +44,7 @@ The compiled Work Items code is read for which classes call the remaining-work c
 ```
 
 ```text
-Each is called by at least one refresh entry class, and by no other class; today neither exists
+Each is called by at least one refresh entry class (the module that registers it does not count), and by no other class; today neither exists
 ```
 
 ```text
@@ -60,7 +60,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RemainingWorkRefr
 TheRefresh\_CallsTheClassThatTookOverItsWorkFromTheClassThatOwnsTheRefreshEntry
 
 ```text
-A call from a refresh entry class that runs the step outside the right refresh is accepted; and a class that is registered but never reached is only caught here, the lost saves are caught by the existing refresh tests
+A call from a refresh entry class that runs the step outside the right refresh is accepted; a lost save is caught by the existing refresh tests, not here
 ```
 
 ###### Obligations
@@ -73,11 +73,11 @@ P1
 P3
 
 ```text
-Every Work Items Application class is read for the percentile and guess caches it holds
+Every Work Items Application class is read, instance and static fields, for the percentile and guess caches it holds
 ```
 
 ```text
-Only the default-size class holds them, both of them; today the refresh service holds them
+Only the default-size class holds them, both of them, as any dictionary kind keyed by unit id; today the refresh service holds them
 ```
 
 ```text
@@ -93,7 +93,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RemainingWorkRefr
 TheDefaultSizeCaches\_LiveInTheDefaultFeatureSizeAndInNoOtherApplicationClass
 
 ```text
-One cache moves and the other stays in the default-size class beside a copy kept elsewhere is refused; a cache held as a different collection type than a dictionary keyed by Feature id would be accepted
+A cache kept in a collection that is not a dictionary keyed by unit id, or in a property computed on demand, is accepted
 ```
 
 ###### Obligations

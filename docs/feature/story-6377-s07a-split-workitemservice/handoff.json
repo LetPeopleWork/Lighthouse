@@ -27,11 +27,11 @@
 "obligations": [
 "L1"
 ],
-"still_passes_if": "F269",
+"still_passes_if": "F274",
 "test": "TheRefresh_CallsTheClassThatTookOverItsWorkFromTheClassThatOwnsTheRefreshEntry",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RemainingWorkRefreshSplitArchUnitTest.cs"
 },
-"expected": "F268",
+"expected": "F273",
 "stimulus": "F267",
 "user_result": "F257"
 },
@@ -45,12 +45,12 @@
 "obligations": [
 "L2"
 ],
-"still_passes_if": "F272",
+"still_passes_if": "F277",
 "test": "TheDefaultSizeCaches_LiveInTheDefaultFeatureSizeAndInNoOtherApplicationClass",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RemainingWorkRefreshSplitArchUnitTest.cs"
 },
-"expected": "F271",
-"stimulus": "F270",
+"expected": "F276",
+"stimulus": "F275",
 "user_result": "F261"
 },
 {
@@ -78,7 +78,7 @@
 "C": 2,
 "D": 14,
 "E": 8,
-"F": 272,
+"F": 277,
 "K": 6,
 "L": 4,
 "N": 1,
@@ -2192,12 +2192,12 @@
 "F265": "Each refresh sees its own default-size guesses and none outlives the refresh",
 "F266": "A singleton or transient registration is accepted if only the first of two registrations is looked at; the rule requires exactly one registration and that it is scoped",
 "F267": "The compiled Work Items code is read for which classes call the remaining-work class and the class that finds the Portfolios fed by a Team",
-"F268": "Each is called by at least one refresh entry class, and by no other class; today neither exists",
-"F269": "A call from a refresh entry class that runs the step outside the right refresh is accepted; and a class that is registered but never reached is only caught here, the lost saves are caught by the existing refresh tests",
 "F27": "The architecture rules (architecture-rules probe) pass and express one sole writer of Work Item transitions, one sole writer of Feature transitions, and an acyclic graph of successor classes from the two ports down, with no rule weakened or removed relative to before.",
-"F270": "Every Work Items Application class is read for the percentile and guess caches it holds",
-"F271": "Only the default-size class holds them, both of them; today the refresh service holds them",
-"F272": "One cache moves and the other stays in the default-size class beside a copy kept elsewhere is refused; a cache held as a different collection type than a dictionary keyed by Feature id would be accepted",
+"F273": "Each is called by at least one refresh entry class (the module that registers it does not count), and by no other class; today neither exists",
+"F274": "A call from a refresh entry class that runs the step outside the right refresh is accepted; a lost save is caught by the existing refresh tests, not here",
+"F275": "Every Work Items Application class is read, instance and static fields, for the percentile and guess caches it holds",
+"F276": "Only the default-size class holds them, both of them, as any dictionary kind keyed by unit id; today the refresh service holds them",
+"F277": "A cache kept in a collection that is not a dictionary keyed by unit id, or in a property computed on demand, is accepted",
 "F28": "Passing rules do not show they were not loosened; that needs comparison with the earlier rule set.",
 "F29": "Every architecture rule list that once named WorkItemService names its successor, and no list keeps the old WorkItemService key.",
 "F3": "A Team refresh and a Portfolio refresh behave exactly as before the split: the same sync outcomes, the same saved Work Items, Features and state transitions, the same remaining work and default sizes, and the same published domain events in the same order; the existing tests stay green unmodified apart from construction sites and file moves.",

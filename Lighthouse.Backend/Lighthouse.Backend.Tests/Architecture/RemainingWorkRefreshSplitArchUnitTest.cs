@@ -2,6 +2,7 @@ using System.Reflection;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.WorkItems;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
+using System.Collections.Concurrent;
 using Microsoft.Extensions.DependencyInjection;
 using Mono.Cecil;
 
@@ -26,9 +27,11 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string WorkItemsNamespaces = @"^Lighthouse\.Backend\.Modules\.WorkItems(\.|$)";
 
-        private const string PortfolioMetricsService = "Lighthouse.Backend.Modules.FlowMetrics.Contracts.IPortfolioMetricsService";
-
-        private const string PercentileCalculator = "Lighthouse.Backend.Modules.FlowMetrics.Domain.PercentileCalculator";
+        private static readonly string[] FlowMetricsEdges =
+        [
+            "Lighthouse.Backend.Modules.FlowMetrics.Contracts.IPortfolioMetricsService",
+            "Lighthouse.Backend.Modules.FlowMetrics.Domain.PercentileCalculator",
+        ];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(Feature).Assembly));
 
@@ -41,8 +44,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             }
         }
 
-        [TestCase(PortfolioMetricsService)]
-        [TestCase(PercentileCalculator)]
+        [TestCaseSource(nameof(FlowMetricsEdges))]
         public void TheDefaultFeatureSizeAlone_HoldsEachFlowMetricsEdgeOfWorkItems(string flowMetricsType)
         {
             var dependents = IlDependencies.DependentsIn(ProductionModule.Value, WorkItemsNamespaces, type => type.FullName == flowMetricsType);
@@ -62,7 +64,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             var callers = IlDependencies.DependentsIn(ProductionModule.Value, WorkItemsNamespaces, type => type.FullName == successor)
                 .Select(dependent => dependent.TypeName)
-                .Where(caller => caller != successor)
+                .Where(caller => caller != successor && caller != typeof(WorkItemsModule).FullName)
                 .ToList();
 
             using (Assert.EnterMultipleScope())
@@ -70,7 +72,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 Assert.That(
                     callers,
                     Is.Not.Empty,
-                    $"Expected some Work Items class to call {successor}. Why it matters: a class that exists but is never called leaves " +
+                    $"Expected some Work Items class to call {successor}. Why it matters: the module only registers it, and a class that exists but is never called leaves " +
                     "its step out of every refresh, and the remaining work or the fed Portfolios would not be refreshed. How to fix: " +
                     "have the class that owns the refresh entry call it, in the place the step ran before.");
                 Assert.That(
@@ -100,7 +102,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                     "once per refresh scope. How to fix: move both dictionaries into the default-size class.");
                 Assert.That(
                     holders.Where(holder => holder.Name == DefaultFeatureSize).SelectMany(holder => holder.Caches).ToList(),
-                    Is.EquivalentTo(CacheKinds),
+                    Is.EquivalentTo(CacheValueKinds),
                     $"Expected {DefaultFeatureSize} to exist and hold the percentile cache and the guess cache. Why it matters: a " +
                     "refresh that loses either cache asks the store or the percentile again for every Feature. How to fix: create " +
                     "the class and move both dictionaries into it.");
@@ -134,21 +136,26 @@ namespace Lighthouse.Backend.Tests.Architecture
             PortfoliosFedByTeam,
         ];
 
-        private static readonly Type[] CacheKinds =
+        // The default-size caches are dictionaries keyed by unit id, one holding the percentile and one the guess.
+        private static readonly Type[] CacheValueKinds = [typeof(int), typeof(DefaultSizeGuessValues)];
+
+        private static readonly Type[] DictionaryKinds =
         [
-            typeof(Dictionary<int, int>),
-            typeof(Dictionary<int, DefaultSizeGuessValues>),
+            typeof(Dictionary<,>),
+            typeof(IDictionary<,>),
+            typeof(IReadOnlyDictionary<,>),
+            typeof(ConcurrentDictionary<,>),
         ];
 
         private static IEnumerable<Type> ApplicationTypes()
             => typeof(Feature).Assembly.GetTypes().Where(type => type.Namespace == Application.TrimEnd('.'));
 
-        private static List<Type> CachesHeldBy(Type? holder)
-            => holder is null
-                ? []
-                : [.. holder
-                    .GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-                    .Select(field => field.FieldType)
-                    .Where(kind => CacheKinds.Contains(kind))];
+        private static List<Type> CachesHeldBy(Type holder)
+            => [.. holder
+                .GetFields(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
+                .Select(field => field.FieldType)
+                .Where(kind => kind.IsGenericType && DictionaryKinds.Contains(kind.GetGenericTypeDefinition()) && kind.GetGenericArguments()[0] == typeof(int))
+                .Select(kind => kind.GetGenericArguments()[1])
+                .Where(value => CacheValueKinds.Contains(value))];
     }
 }

@@ -192,7 +192,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>The compiled Work Items code is read for which classes call the remaining-work class and the class that finds the Portfolios fed by a Team
 </code></pre>
 
-<pre><code>Each is called by at least one refresh entry class, and by no other class; today neither exists
+<pre><code>Each is called by at least one refresh entry class (the module that registers it does not count), and by no other class; today neither exists
 </code></pre>
 
 <pre><code>A Team refresh still refreshes the remaining work and the Portfolios it feeds
@@ -206,7 +206,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>TheRefresh_CallsTheClassThatTookOverItsWorkFromTheClassThatOwnsTheRefreshEntry</p>
 
-<pre><code>A call from a refresh entry class that runs the step outside the right refresh is accepted; and a class that is registered but never reached is only caught here, the lost saves are caught by the existing refresh tests
+<pre><code>A call from a refresh entry class that runs the step outside the right refresh is accepted; a lost save is caught by the existing refresh tests, not here
 </code></pre>
 
 <h6>Obligations</h6>
@@ -218,10 +218,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P3</p>
 
-<pre><code>Every Work Items Application class is read for the percentile and guess caches it holds
+<pre><code>Every Work Items Application class is read, instance and static fields, for the percentile and guess caches it holds
 </code></pre>
 
-<pre><code>Only the default-size class holds them, both of them; today the refresh service holds them
+<pre><code>Only the default-size class holds them, both of them, as any dictionary kind keyed by unit id; today the refresh service holds them
 </code></pre>
 
 <pre><code>Default sizes are found once per refresh as before, never shown stale
@@ -235,7 +235,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>TheDefaultSizeCaches_LiveInTheDefaultFeatureSizeAndInNoOtherApplicationClass</p>
 
-<pre><code>One cache moves and the other stays in the default-size class beside a copy kept elsewhere is refused; a cache held as a different collection type than a dictionary keyed by Feature id would be accepted
+<pre><code>A cache kept in a collection that is not a dictionary keyed by unit id, or in a property computed on demand, is accepted
 </code></pre>
 
 <h6>Obligations</h6>
