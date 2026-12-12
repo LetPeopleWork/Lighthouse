@@ -188,7 +188,7 @@ them from the code or the walk, and the maintainer accepted them with the ADR.
 | Promises → Tracker integration | customer/supplier: Promises is a customer of the connector port (Deliveries read their source, and publish forecasts back, through the factory and the capability interfaces) | **Through the ACL's port since Story 6359 (2026-11-17):** `DeliverySourceResolver` and `DeliveryForecastPublishingService` take `IWorkTrackingConnectorFactory` and type-test for `IDeliverySourceProvider` and `IDeliveryForecastPublisher`, all in `Modules.TrackerIntegration.Application`, never `Adapters`. Listed by name in the Application inbound list (R-T4) until Story 6362 (2026-11-17), which moved both callers into `Modules.Promises.Application`: Promises' `Application` now reaches Tracker integration's `Application` by namespace, and the two entries are gone from R-T4 | Yes, derived: the factory and the capability interfaces are the port (ADR-285), so a customer of the port is a legal edge. Ratchet candidate 3, answered | **Derived** (from code) |
 | Organisation set-up → every other context | open host: everyone conforms to its structure (units, levels, names, defaults, calendar) | Queries through its contract; reactions to its events | Since Story 6468 (2026-11-25) the settings, Terminology, calendar, Feature ordering and ranking and connection defaults are reached through `Modules.OrganisationSetup` `Domain` and `Application`, legal by namespace for every downstream module; the structure itself (the Team and Portfolio entities) is still reached through the kernel, since Epic 6474 feature A the unit events through its `Contracts` (`UnitCreated`, `UnitDeleted`), and since feature B the unit id through the shared kernel (`UnitId`) | |
 | Work Items → Flow metrics | upstream publishes, downstream reacts (domain events) | Reacts to the refresh events; reads stored history through read ports. Since Story 6360 (2026-11-16) this includes updating a Team's metrics after its refresh: `TeamDataRefreshedTeamMetricsUpdateHandler` in Flow metrics' `Application/Policies` handles `TeamDataRefreshed`, registered first among that event's handlers so the later reactions read fresh metrics | Not drawn in §4. Works today only because the events sit in the kernel. Becomes a legal edge once event types move to Work Items | |
-| Flow metrics → Work Items (Work Items calls Flow metrics, beyond the event) | none designed; a direct call | `WorkItemService` queries `IPortfolioMetricsService` and the Domain's `PercentileCalculator` for the default-size guess. The command is gone: since Story 6360 (2026-11-16) `TeamDataService` no longer calls `ITeamMetricsService.UpdateTeamMetrics`; it publishes `TeamDataRefreshed` and Flow metrics reacts (row above, ratchet candidate 1) | **Not legal** (WorkItems/Sync may not depend on Metrics). Measured 2026-11-09. The two query edges stay ratcheted, by name, in Flow metrics' R3 and R4 lists and in Work Items' own Application outbound list, until Flow metrics answers the default-size guess itself (Epic 6474 slice 10) or `WorkItemService` is split (S07a) | **Derived** (from code, Story 6358) |
+| Flow metrics → Work Items (Work Items calls Flow metrics, beyond the event) | none designed; a direct call | `DefaultFeatureSize` (split out of the former `WorkItemService`, Story 6377) queries `IPortfolioMetricsService` and the Domain's `PercentileCalculator` for the default-size guess. The command is gone: since Story 6360 (2026-11-16) `TeamDataService` no longer calls `ITeamMetricsService.UpdateTeamMetrics`; it publishes `TeamDataRefreshed` and Flow metrics reacts (row above, ratchet candidate 1) | **Not legal** (WorkItems/Sync may not depend on Metrics). Measured 2026-11-09. The two query edges stay ratcheted, by name, in Flow metrics' R3 and R4 lists and in Work Items' own Application outbound list, until Flow metrics answers the default-size guess itself (Epic 6474 slice 10). `WorkItemService` was split in Story 6377, so one class, `DefaultFeatureSize`, now holds both edges | **Derived** (from code, Story 6358) |
 | Forecasting → Flow metrics (Flow metrics calls Forecasting) | none | **Removed by Story 6361 (2026-11-15).** Flow metrics asks three ports of its own, in its Contracts: `IThroughputFilter`, `ITeamForecastWindow` (which days a Team's forecasts draw from) and `IHowManyForecaster`. Forecasting implements them (`ForecastFilterRuleService`, `ForecastingAnswersToFlowMetrics`), so Flow metrics names no Forecasting type and works out neither the forecast window nor the filter (Epic 6455, 2026-12-11) | **Not legal** (Metrics may not depend on Forecasting). The R5 list is empty and stays, compared both ways, so a new edge fails | **Derived** (from code, Story 6358) |
 | Flow metrics → Forecasting (Forecasting calls Flow metrics) | customer/supplier | Forecasting reads `Throughput` through Flow metrics' Contracts (`ITeamMetricsService`) and turns it into its own `ForecastThroughputStatus` (`IForecastThroughput`, since Epic 6455, 2026-12-11: the window, the filter and whether the data is enough are Forecasting's), and implements Flow metrics' three ports (row above) | **Yes**, decided by Story 6361 (2026-11-15): a forecast is made from throughput, and throughput is a flow metric. Forecasting is a legal caller of Flow metrics' Application by namespace, so it left the R4 list | **Derived** (from code, Story 6358; made legal by Story 6361) |
 | Flow metrics → Platform lane | none designed | `DatabaseMaintenanceGate` reaches the module's Application | Platform is the composition root's infrastructure, not a context. **Decided by Story 6364 (2026-11-24):** the edge stays listed in Flow metrics' R4 list, now naming `Platform.DatabaseManagement.DatabaseMaintenanceGate`, so Flow metrics' inbound rule governs it and the platform lane's rules do not list it a second time. Turning it round (Flow metrics owns a port that the gate implements) is a catalogue note only, not scheduled | **Derived** (from code, Story 6358) |
@@ -299,12 +299,12 @@ and call the shared `ModuleRules` with Work Items' namespaces and a `ModuleWordi
 | Domain inbound | Outside types reach `Domain` only from the list | 3: `Program`, `Connections.ConnectionSaveService` (it compares fetch fingerprints) and `API.Helpers.WorkTrackingSystemOptionsOwnerExtensions` |
 | Application inbound | `API`, the composition root, Flow metrics, Forecasting and Refinement by namespace (legal), plus the list | 7: the Team and Portfolio updaters and `UpdateNotificationHub` (the refresh pipelines that stay in the update code), `DeliveryRuleService` (Promises has no namespace of its own yet), `FeatureListService`, `FeatureListRead`, `Seeding.RefreshLogSeeder` |
 | Application outbound | No EF Core, `Data`, `API` or module `Adapters` type | empty |
-| Application outbound to Flow metrics | Only through the list | 2: `WorkItemService` → `IPortfolioMetricsService` and → `PercentileCalculator` (the default-size guess) |
+| Application outbound to Flow metrics | Only through the list | 2: `WorkItemService` → `IPortfolioMetricsService` and → `PercentileCalculator` (the default-size guess). Since Story 6377 the edges belong to `DefaultFeatureSize` |
 | Application outbound to Access, Licensing, Organisation set-up and the update queue | Only through the list | 6: `DependencyDecision` → `ILicenseService`, `FeatureDependencyRendering` → `IRbacAdministrationService`, `WorkItemService` → `UpdateCancellationContext`, `IFeatureOrdering` and `ILighthouseClock`, `RefreshLogService` → `IAppSettingService`. Organisation set-up had no namespace of its own then, so these edges were listed too: stricter than the 4 the design expected, never looser. Since Story 6468 (2026-11-25) the two edges into Organisation set-up (`WorkItemService` → `IFeatureOrdering`, `RefreshLogService` → `IAppSettingService`) are legal by namespace and left the list |
 | Policies | `Application/Policies` holds only domain-event handlers | the six Work Items reactions |
 | Connectors | No connector reaches a Work Items type (Tracker integration stays a leaf) | empty. The three source selectors the connectors call stay outside the module for that reason |
-| Flow metrics R3, Domain inbound | Unchanged | 6; the Work Items entry is now `Modules.WorkItems.Application.WorkItemService` |
-| Flow metrics R4, Application inbound | Work Items no longer commands Flow metrics | 5 → **4**: `TeamDataService` left. Left: `WorkItemService`, `WriteBackTriggerService`, `FeatureListActiveWork`, `DatabaseMaintenanceGate` |
+| Flow metrics R3, Domain inbound | Unchanged | 6; the Work Items entry is now `Modules.WorkItems.Application.WorkItemService` (since Story 6377: `Modules.WorkItems.Application.DefaultFeatureSize`) |
+| Flow metrics R4, Application inbound | Work Items no longer commands Flow metrics | 5 → **4**: `TeamDataService` left. Left: `WorkItemService`, `WriteBackTriggerService`, `FeatureListActiveWork`, `DatabaseMaintenanceGate`. Since Story 6377 `DefaultFeatureSize` takes the place of `WorkItemService` |
 
 How the Team metrics update became a reaction, with the same metrics:
 
@@ -336,7 +336,7 @@ lists below are what the IL showed, and every difference is an edge that exists 
 |---|---|---|
 | R-T1, layers | Every listed Tracker integration type lives in its layer, and none is left under `Services` or `Factories` | the lists in the four layout tests |
 | R-T2, Domain outbound | Tracker integration's `Domain` depends only on the kernel (`Models`) and the .NET base library | empty |
-| R-T3, Domain inbound | Outside types reach `Domain` only from the list | 1: `Modules.WorkItems.Application.WorkItemService` (it reads the parent source selector). `Program` does not reach `Domain` |
+| R-T3, Domain inbound | Outside types reach `Domain` only from the list | 1: `Modules.WorkItems.Application.WorkItemService` (it reads the parent source selector; since Story 6377 the entry is `Modules.WorkItems.Application.ParentPlacementPolicy`). `Program` does not reach `Domain` |
 | R-T4, Application inbound | `API`, the composition root and Work Items by namespace (legal), plus the list | 5: `WriteBackService`, `TeamUpdater`, `PortfolioUpdater` and `UpdateServiceBase` (the refresh pipelines that stay in the update code), `DemoDataFactory` (it reads the system factory; the design did not expect it). Promises' two callers left with Story 6362. An edge into `IConnectionReader` or `IConnectionStore` in `Contracts` is not counted: they are the module's published ports (Story 6373). `ConnectionSaveService` and the Encryption readers do not appear |
 | R-T5, Adapters inbound | Only the composition root reaches `Adapters`, plus the list | 2: `WorkTrackingSystemConnectionController` and `WorkTrackingSystemConnectionsController` (both read `JiraSiteAddress`). The two demo backfill handlers of Flow metrics no longer reach a connector |
 | R-T6, Application outbound | No EF Core, `Data`, `API` or module `Adapters` type; the stored records, the key ring and demo data only through the list | 11: five edges where `AuthenticationMethodSchema`, `WorkTrackingConnectorFactory` and `WorkTrackingSystemFactory` name a connector (the factory and the schema stay in `Application` until the composition root builds the connectors, S09a); `ConnectionHealthService` → `ConnectionSecrets`, `ICryptoService`, `ConnectionHealthVerdictRepository` and `RepositoryBase<T>` (its own verdict records; since Story 6373 it reads connections through `IConnectionReader`); `OAuthService` → `ICryptoService` and `UnreadableSecretException` (since Story 6735 its OAuth credentials go through Tracker integration's own `IOAuthCredentialStore`, and other contexts read them through `IOAuthCredentialReader` in its Contracts) |
@@ -609,7 +609,7 @@ What the Story changed in the neighbours' rules and checks:
 - Every rule names Organisation set-up by `Modules.OrganisationSetup` alone; no rule constant or string literal in the test
   project still names a moved type by its former `Services` place, and no alternative matches a look-alike namespace
   (`OrganisationSetupRulesNameOnlyTheModuleArchUnitTest`).
-- The two Work Items edges into set-up (`WorkItemService` to `IFeatureOrdering`, `RefreshLogService` to `IAppSettingService`)
+- The two Work Items edges into set-up (the former `WorkItemService` to `IFeatureOrdering`, `RefreshLogService` to `IAppSettingService`)
   left that list, and Refinement's and Reports' lists lost their set-up edges, because set-up is open to them
   (`OrganisationSetupIsAnOpenHostArchUnitTest`).
 - The unit tests of the moved types sit under `Tests/Modules/OrganisationSetup/{Domain,Application,Application/Connections}`,
@@ -628,11 +628,30 @@ behaviour. The edges below are read from the compiled IL after the move; they re
 | Forecasting R4, Application inbound | `API`, the composition root, Refinement and Reports by namespace (legal), plus the list | 5: `PortfolioUpdater`, `UpdateQueueService`, `UpdateQueueService+HeldUpdate`, `TeamUpdater`, `UpdateServiceBase`1`. The last four hold round types until the update code is replaced (S09a) |
 | Forecasting, licence | The licence only along the list | 2: `ForecastFilterRuleService` and `WriteBackTriggerService` → `ILicenseService` |
 | R-WB2, Tracker integration | Only `WriteBackService` reaches Tracker integration from inside Forecasting | 3 listed edges: `IWorkTrackingConnector`, `IWorkTrackingConnectorFactory`, `IWriteBackTarget`; one caller type |
-| Flow metrics R4, Application inbound | Forecasting is a legal caller by namespace | 4 → **3**: `WriteBackTriggerService` left. Left: `WorkItemService`, `FeatureListActiveWork`, `DatabaseMaintenanceGate` |
+| Flow metrics R4, Application inbound | Forecasting is a legal caller by namespace | 4 → **3**: `WriteBackTriggerService` left. Left: `WorkItemService` (now `DefaultFeatureSize`), `FeatureListActiveWork`, `DatabaseMaintenanceGate` |
 | R-WB1, R-WB3, R-WB4 | Every round type lives in `Application/WriteBack` and none is left under `Services`; Promises, Access and Licensing reach no round type; inside Forecasting only `ForecastUpdater` and the round reach the round | empty |
 
 Every other rule now names the round by `Modules.Forecasting.Application.WriteBack` only. The Work Items rule keeps
 the round's new full names as listed edges; that list is not changed here.
+
+### Edges after splitting WorkItemService (Story 6377, 2026-12-12)
+
+`WorkItemService` was split along its use cases into `TeamWorkItemRefresh` and `PortfolioFeatureRefresh` (the two
+published ports, `ITeamWorkItemRefresh` and `IPortfolioFeatureRefresh`) and the classes they use: `TeamItemSync`,
+`TeamItemDownload`, `FeatureSync`, `FeatureDownload`, `ParentFeatureRefresh`, `RemainingWorkRefresh`,
+`DefaultFeatureSize`, `PortfoliosFedByTeam`, `ParentPlacementPolicy`, `RefreshFindingsReporter` and the writers and
+event classes beside them. The move changed no behaviour. The ratchet lists name the new classes, and each old key left
+in the commit that added its new one.
+
+| Rule | Reads | After the split |
+|---|---|---|
+| Flow metrics R3 and R4, Work Items entry | Outside types reach Flow metrics' `Domain` and `Application` only from the list | `DefaultFeatureSize` replaces `WorkItemService` in both lists |
+| Work Items, Application outbound to Flow metrics | Only through the list | `DefaultFeatureSize` alone reaches `IPortfolioMetricsService` and `PercentileCalculator` |
+| Work Items, Application outbound to the update queue and the clock | Only through the list | `DefaultFeatureSize`, `FeatureDownload`, `TeamItemDownload` → `UpdateCancellationContext`; `DefaultFeatureSize`, `FetchShapeStore`, `TeamItemSync`, `WorkItemRefreshEvents` → `ILighthouseClock` |
+| Tracker integration R-T3, Domain inbound | Outside types reach `Domain` only from the list | 1: `Modules.WorkItems.Application.ParentPlacementPolicy` |
+
+The three connector-capability oracles (`FeatureSourceCapabilityTest`, `WriteBackTargetCapabilityTest` and
+`IncrementalSourceCapabilityTest`) sit together under `Tests/Modules/TrackerIntegration/Application`.
 
 ### Ratchet candidates
 
@@ -890,7 +909,7 @@ the maintainer). The refresh process itself is still called sync.
 | Work Item | An item the leaf unit works on | `WorkItem` (and `WorkItemBase`, also the base of `Feature`) | **Overloaded**: a Team's item, any tracker record, and the base type of a Feature. With one item model, "Work Item" in the model means an item on any level, so the leaf's item needs a name of its own: a naming decision for Epic 6455 |
 | Feature | Lighthouse's level-1 unit of work: the item Work Items roll up into and that is forecast. Not SAFe's Feature, which sits a level higher (what Lighthouse calls a Feature, a SAFe customer may call an Epic) | `Feature` | A parent above it is stored as a `Feature` row flagged `IsParentFeature`: one type, two meanings. Since Bug 6665 the clean-up no longer reads the flag; a parent stays while a Feature in a Portfolio names it |
 | Orphaned Feature | A Feature in no Portfolio that no Feature in a Portfolio names as its parent. The clean-up deletes it, after every Portfolio refresh, at start and when a Portfolio is deleted; a parent kept outside every Portfolio keeps only its name, with no remaining work | `OrphanedFeatureCleanupService` | Target: with one unit per item (Epic 6455), "in no Portfolio" becomes "has no unit" |
-| Refresh | Bringing a unit's copy of the work up to date | one `UnitUpdater` loop for every unit (Epic 6474 slice 12), running the steps of the unit's level through `IUnitRefreshSteps`; `WorkItemService` | Users care that data is fresh and a failure is visible, not about the steps |
+| Refresh | Bringing a unit's copy of the work up to date | one `UnitUpdater` loop for every unit (Epic 6474 slice 12), running the steps of the unit's level through `IUnitRefreshSteps`; `TeamWorkItemRefresh` and `PortfolioFeatureRefresh` | Users care that data is fresh and a failure is visible, not about the steps |
 | Data freshness | How old a unit's data may get before it is refreshed: one value per level, in minutes, set on Refresh & ordering (Epic 6474 slice 16) | `DataFreshness` on the level (Organisation set-up), read through `IDataFreshnessPolicy`; Start Delay is the appsettings key `PeriodicRefresh:StartDelayMinutes` | |
 | Default-size guess | The remaining work assumed for a Feature with no children | `IsUsingDefaultFeatureSize`; the Portfolio's settings for it are Work Items' own record `DefaultSizeGuess` keyed by the Portfolio id (Epic 6474 slice 10) | |
 
@@ -960,8 +979,8 @@ constants and the domain events it publishes. It promises a shape, not an implem
 
 ### Role names instead of `*Service`
 
-A class name says which role it plays. The generic `*Service` suffix hides it: `WorkItemService` runs both the Team
-and the Portfolio sync, and `TeamDataService`, `AppSettingService` and `LicenseService` say nothing about what they
+A class name says which role it plays. The generic `*Service` suffix hides it: the former `WorkItemService` ran both the Team
+and the Portfolio sync (Story 6377 split it into `TeamWorkItemRefresh` and `PortfolioFeatureRefresh`), and `TeamDataService`, `AppSettingService` and `LicenseService` say nothing about what they
 do. New and moved classes take a role name; existing ones are renamed when their context is packaged.
 
 | Role | What it is | Example today |
@@ -1248,7 +1267,7 @@ Two things fixed ahead of the pilot's lessons amendment, which is written when t
   edge for two dependencies that exist in today's code: **Flow metrics ↔ Forecasting** (Forecasting reads
   `ITeamMetricsService` and `ForecastThroughputStatus`; the metrics services take `IForecastFilterRuleService` and
   resolve `IForecastService` through the service locator) and **Work Items → Flow metrics** beyond the event reaction
-  (`TeamDataService`, `WorkItemService`). The pilot names them in inline ratchet lists; whether the map or the code
+  (`TeamDataService`, `WorkItemService`, since split by Story 6377 into the refresh classes). The pilot names them in inline ratchet lists; whether the map or the code
   moves is decided in the amendment.
 
 ## Lessons from the Flow metrics pilot, 2026-11-09
@@ -1341,7 +1360,7 @@ of the map need a decision. The changes:
    metrics asks through three ports of its own, which Forecasting implements (see "Every edge" and "Edges measured by
    packaging Forecasting").
    *Done for Work Items (Story 6360, 2026-11-16):* Work Items no longer commands Flow metrics. The Team metrics update
-   is a Flow metrics reaction to `TeamDataRefreshed`; the two queries `WorkItemService` makes for the default-size
-   guess stay ratcheted by name (see "Every edge" and "Edges measured by packaging Work Items").
+   is a Flow metrics reaction to `TeamDataRefreshed`; the two queries `WorkItemService` made for the default-size
+   guess (now `DefaultFeatureSize`'s) stay ratcheted by name (see "Every edge" and "Edges measured by packaging Work Items").
 
 Changes 1, 2 and 4 apply to every S03* Story from its start.

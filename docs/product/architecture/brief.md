@@ -11547,8 +11547,8 @@ type derived from it included, and on lambdas, local functions and async bodies 
 wrote them. The inline list went from 22 entries to 2: the 20 of CSV, Linear and ServiceNow are gone, and 2 genuine
 cases stay: Jira
 `SweepIdentities` (deployment not yet known) and Azure DevOps `ConvertAuthorizationHeaderToVssCredentials` (unknown
-authorization scheme). Made-up connectors prove each case. Capability oracles: `WriteBackTargetCapabilityArchUnitTest`,
-`FeatureSourceCapabilityArchUnitTest`, `IncrementalSourceCapabilityTest`, `ConnectorPortSpeaksPortfolioArchUnitTest`.
+authorization scheme). Made-up connectors prove each case. Capability oracles: `WriteBackTargetCapabilityTest`,
+`FeatureSourceCapabilityTest`, `IncrementalSourceCapabilityTest`, `ConnectorPortSpeaksPortfolioArchUnitTest`.
 Examiner command: `connector-throws-count` (Csv 0, Linear 0, ServiceNow 0).
 
 ### Left
