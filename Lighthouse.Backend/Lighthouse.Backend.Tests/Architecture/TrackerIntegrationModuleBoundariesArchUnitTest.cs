@@ -121,7 +121,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         // The outside types that reach Tracker integration's Domain. The list only shrinks.
         private static readonly string[] OutsideTypesReachingTheDomain =
         [
-            "Lighthouse.Backend.Modules.WorkItems.Application.WorkItemService",
+            "Lighthouse.Backend.Modules.WorkItems.Application.ParentPlacementPolicy",
         ];
 
         // The outside types, besides the API, the composition root, Work Items and Promises' Application, that reach Tracker

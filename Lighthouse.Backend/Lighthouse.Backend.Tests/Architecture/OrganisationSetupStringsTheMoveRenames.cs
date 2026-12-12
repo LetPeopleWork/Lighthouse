@@ -52,8 +52,8 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "Lighthouse.Backend.Modules.WorkItems.Application.RefreshLogService -> Lighthouse.Backend.Services.Interfaces.IAppSettingService",
                 "Lighthouse.Backend.Modules.WorkItems.Application.RefreshLogService -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IAppSettingService", MayLeave: true),
             new(Architecture + "WorkItemsModuleBoundariesArchUnitTest.cs",
-                "Lighthouse.Backend.Modules.WorkItems.Application.WorkItemService -> Lighthouse.Backend.Services.Interfaces.IFeatureOrdering",
-                "Lighthouse.Backend.Modules.WorkItems.Application.WorkItemService -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IFeatureOrdering", MayLeave: true),
+                "Lighthouse.Backend.Modules.WorkItems.Application.FeatureSync -> Lighthouse.Backend.Services.Interfaces.IFeatureOrdering",
+                "Lighthouse.Backend.Modules.WorkItems.Application.FeatureSync -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IFeatureOrdering", MayLeave: true),
 
             new(Architecture + "RefinementModuleBoundariesArchUnitTest.cs",
                 "Lighthouse.Backend.Modules.Refinement.Application.RefinementNeedCalculator -> Lighthouse.Backend.Services.Interfaces.IBlackoutPeriodService",

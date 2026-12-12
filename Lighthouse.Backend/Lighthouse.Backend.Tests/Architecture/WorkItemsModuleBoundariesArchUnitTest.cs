@@ -113,6 +113,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             [
                 "WorkItemService", "IWorkItemService", "BlockedItemService", "TeamDataService", "ITeamDataService",
                 "RemainingWorkRefresh", "DefaultFeatureSize", "PortfoliosFedByTeam",
+                "PortfolioFeatureRefresh", "IPortfolioFeatureRefresh", "FeatureSync", "FeatureDownload", "FeatureTransitionWriter", "FeatureBlockedEvents",
+                "StoredFeatureUpdate", "ParentFeatureRefresh", "ParentPlacementPolicy", "RefreshFindingsReporter", "FetchShapeStore",
                 "RuleEvaluator`1", "WorkItemFieldProvider", "FeatureFieldProvider",
                 "ParentPlacementReport", "RecordPlacement", "RefreshLogService",
             ],
@@ -164,6 +166,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.WorkItems.Application.WorkItemService -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
             "Lighthouse.Backend.Modules.WorkItems.Application.DefaultFeatureSize -> Lighthouse.Backend.Platform.UpdateQueue.UpdateCancellationContext",
             "Lighthouse.Backend.Modules.WorkItems.Application.DefaultFeatureSize -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
+            "Lighthouse.Backend.Modules.WorkItems.Application.FeatureDownload -> Lighthouse.Backend.Platform.UpdateQueue.UpdateCancellationContext",
+            "Lighthouse.Backend.Modules.WorkItems.Application.FetchShapeStore -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
         ];
 
         private static string TheLayersBelowTheApplication =>

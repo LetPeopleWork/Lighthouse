@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] Moves =
         [
             "WorkItemsModule",
-            "WorkItemService", "IWorkItemService", "RemainingWorkRefresh", "DefaultFeatureSize", "PortfoliosFedByTeam", "BlockedItemService", "IBlockedItemService", "SyncModeResolver", "FetchFingerprint", "UnitFetchState", "IUnitFetchStateStore", "UnitFetchStateStore", "UnitFetchStateConfiguration",
+            "WorkItemService", "IWorkItemService", "RemainingWorkRefresh", "DefaultFeatureSize", "PortfoliosFedByTeam", "PortfolioFeatureRefresh", "IPortfolioFeatureRefresh", "FeatureSync", "FeatureDownload", "FeatureTransitionWriter", "FeatureBlockedEvents", "StoredFeatureUpdate", "ParentFeatureRefresh", "ParentPlacementPolicy", "RefreshFindingsReporter", "FetchShapeStore", "BlockedItemService", "IBlockedItemService", "SyncModeResolver", "FetchFingerprint", "UnitFetchState", "IUnitFetchStateStore", "UnitFetchStateStore", "UnitFetchStateConfiguration",
             "TeamDataService", "ITeamDataService",
             "RuleEvaluator", "RuleSetSemantics", "IRuleEvaluator", "IRuleFieldProvider", "WorkItemFieldProvider", "FeatureFieldProvider",
             "DependencyDecision", "DependencyHonourPolicy", "DependencyReconciler", "DependencyRefreshReporter", "DependencyCycleDetector",

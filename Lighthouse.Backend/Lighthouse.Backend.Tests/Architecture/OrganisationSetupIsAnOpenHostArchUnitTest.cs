@@ -68,7 +68,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] WorkItemsEdgesIntoSetUpThatBecomeLegal =
         [
             "Lighthouse.Backend.Modules.WorkItems.Application.RefreshLogService -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IAppSettingService",
-            "Lighthouse.Backend.Modules.WorkItems.Application.WorkItemService -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IFeatureOrdering",
+            "Lighthouse.Backend.Modules.WorkItems.Application.FeatureSync -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IFeatureOrdering",
         ];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(Feature).Assembly));

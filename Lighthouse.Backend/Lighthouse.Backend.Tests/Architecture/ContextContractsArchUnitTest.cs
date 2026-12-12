@@ -57,7 +57,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Edge("Refinement.Application.VoterIdentityResolver", "Access.Application.CurrentUserProfileService"), // owner: Access
             Edge("Reports.Application.Metrics.DailySeriesSummary", "FlowMetrics.Domain.PercentileCalculator"), // owner: Flow metrics
             Edge("WorkItems.Application.DefaultFeatureSize", "FlowMetrics.Domain.PercentileCalculator"), // owner: Flow metrics
-            Edge("WorkItems.Application.WorkItemService", "TrackerIntegration.Domain.ParentSourceSelector"), // owner: Tracker integration
+            Edge("WorkItems.Application.ParentPlacementPolicy", "TrackerIntegration.Domain.ParentSourceSelector"), // owner: Tracker integration
         ];
 
         private static IReadOnlyList<string> ContractsEdgesBeyondTheKernelAndOtherContracts => [];
