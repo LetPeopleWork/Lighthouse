@@ -198,21 +198,20 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                     new FeaturesHeldByThePortfolios(id => featureRepository.GetAll().Where(feature => feature.Portfolios.Exists(owner => owner.Id == id)))),
                 fetchShapes);
 
-            return new(
-                logger,
-                workTrackingConnectorFactory,
-                workItemRepository,
-                new UnitStore(teamRepository, storedPortfolios),
-                stateTransitionRepository,
-                domainEventDispatcher,
-                new BlockedItemService(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider()),
-                cancellationContext,
-                clock,
+            var teamWorkItemRefresh = new TeamWorkItemRefresh(
+                new TheServiceLog<TeamWorkItemRefresh>(logger),
+                new TeamItemSync(
+                    new TheServiceLog<TeamItemSync>(logger),
+                    clock,
+                    workItemRepository,
+                    new TeamItemDownload(new TheServiceLog<TeamItemDownload>(logger), cancellationContext, workTrackingConnectorFactory, parentPlacement, refreshFindings),
+                    new WorkItemTransitionWriter(stateTransitionRepository),
+                    new WorkItemRefreshEvents(new BlockedItemService(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider()), clock, domainEventDispatcher)),
                 new PortfoliosFedByTeam(featureWork, unitReader, ConnectionsOfTheUnitsRead.Of(), remainingWork),
-                portfolioFeatureRefresh,
-                parentPlacement,
-                refreshFindings,
+                new UnitStore(teamRepository, storedPortfolios),
                 fetchShapes);
+
+            return new(portfolioFeatureRefresh, teamWorkItemRefresh);
         }
 
         /// <summary>

@@ -60,6 +60,11 @@ namespace Lighthouse.Backend.Modules.WorkItems
             services.AddScoped<ParentPlacementPolicy>();
             services.AddScoped<RefreshFindingsReporter>();
             services.AddScoped<FetchShapeStore>();
+            services.AddScoped<ITeamWorkItemRefresh, TeamWorkItemRefresh>();
+            services.AddScoped<TeamItemSync>();
+            services.AddScoped<TeamItemDownload>();
+            services.AddScoped<WorkItemTransitionWriter>();
+            services.AddScoped<WorkItemRefreshEvents>();
 
             return services;
         }
