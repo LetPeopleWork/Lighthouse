@@ -358,6 +358,397 @@ The blocked and unblocked announcements published in another order; the order is
 
 None.
 
+### S3
+
+##### Covers
+
+P3
+
+```text
+The compiled production code is read for every type that depends on the store of Work Item state transitions
+```
+
+```text
+Apart from the store's own adapter, the Flow metrics reader and the start-up registration, only the Work Item transition writer depends on it; today the refresh service does
+```
+
+```text
+A Work Item's state moves and the moment it entered its current state are recorded once, by one rule, so its cycle time and time in each state stay as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemTransitionSoleWriterArchUnitTest\.cs
+
+TheWorkItemTransitionWriter\_IsTheOnlyTypeThatWritesWorkItemStateTransitions
+
+```text
+The Flow metrics reader, which the rule names as a sanctioned reader, starts to write transitions; or the one writer records the wrong moves, which the transition-sync, fallback and seam tests catch, not this rule
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+A Team's first and next refresh run through the Team refresh entry over a scenario database of its own and an uploaded CSV connection
+```
+
+```text
+The same outcome line, the same stored Work Items, the same stored state moves and blocked periods, what left the upload dropped, and the same announcements in the same order as before the split
+```
+
+```text
+A Team refresh stores and announces exactly what it did before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/RefreshesStayTheSameTest\.cs
+
+RefreshesStayTheSameTest
+
+```text
+Remaining work or the fetch shape recorded differently; those are read by the Work Item refresh unit tests
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A Team refresh syncs Work Items whose tracker reports their state history
+```
+
+```text
+The stored transitions are added, corrected and removed by the same diff rule, and the moment each Work Item entered its current state is the same, as before the split
+```
+
+```text
+State moves and current-state times of a Team's Work Items read the same
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/WorkItemServiceTransitionSyncIntegrationTest\.cs
+
+WorkItemServiceTransitionSyncIntegrationTest
+
+```text
+A transition written by a second class with the same content; the sole-writer rule catches that
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A Team refresh syncs Work Items from a tracker that reports no state history
+```
+
+```text
+A state that moved between two downloads sets the current-state time from that move, an unchanged state invents no transition, and a tracker with history keeps its real transitions, as before the split
+```
+
+```text
+A Team on a tracker without history still gets its state moves and cycle times
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/WorkItemServiceTransitionFallbackIntegrationTest\.cs
+
+WorkItemServiceTransitionFallbackIntegrationTest
+
+```text
+The move between two downloads stamped a little later than the sync time; the scenarios read the current-state time, not every field of the move
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A Team refresh reads Work Items from an uploaded CSV with state-entered dates
+```
+
+```text
+Each Work Item's current-state time and transitions come from the uploaded dates, as before the split
+```
+
+```text
+A CSV Team's time in state reads the same
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/WorkItemServiceCsvStateEnteredSeamIntegrationTest\.cs
+
+WorkItemServiceCsvStateEnteredSeamIntegrationTest
+
+```text
+A CSV without state-entered dates handled differently; the fallback tests read that
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A Team refresh reads the demo data's Work Items
+```
+
+```text
+Each Work Item's current-state time and transitions come from the demo data's dates, as before the split
+```
+
+```text
+The demo Teams show the same time in state
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DemoDataStateEnteredSeamIntegrationTest\.cs
+
+DemoDataStateEnteredSeamIntegrationTest
+
+```text
+A demo Work Item without dates handled differently; the fallback tests read that
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A Team refresh syncs a state change while one handler of the announcement fails
+```
+
+```text
+The Work Item transitioned announcement is published and its other handler runs, the item and its current-state time stay saved, a republish drives the reaction again, and the transition table holds no rows for the announcements, as before the split
+```
+
+```text
+A failing reaction never loses a Team's synced state change
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/DomainEvents\/WorkItemDomainEventsGoldTest\.cs
+
+WorkItemDomainEventsGoldTest
+
+```text
+The blocked and stale announcements published in another order; the Team refresh scenarios read that order
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A ServiceNow Team refreshes its Work Items from a local ServiceNow instance, with and without the instance's state metrics
+```
+
+```text
+Its work arrives as Work Items on the right days, and its time in state comes from the instance's history or from the changes the refresh observed, as before the split
+```
+
+```text
+A ServiceNow Team refresh reads the same
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ServiceNowTeamSyncAcceptanceTest\.cs
+
+ServiceNowTeamSync
+
+```text
+A change only another tracker's download would show; the CSV and demo scenarios read those
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A Team refresh runs over many fixtures: parents placed, items removed, blocked and stale Work Items, scan, delta and full fetches, remaining work
+```
+
+```text
+The same saved Work Items, transitions, outcomes, logs and announcements as before the split
+```
+
+```text
+Every Team refresh case the unit tests know behaves as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/WorkItemServiceTest\.cs
+
+WorkItemServiceTest
+
+```text
+A behaviour only the stored database shows, which the integration and port scenarios read
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P3
+
+```text
+The compiled production code is read for which classes call the Team refresh, directly or through its port
+```
+
+```text
+It exists and at least one production class other than the module that registers it calls it; today it does not exist
+```
+
+```text
+A Team refresh runs from its own class
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemTransitionSoleWriterArchUnitTest\.cs
+
+TheTeamRefresh\_IsCalledFromOutsideTheTeamHalf
+
+```text
+The Team refresh is called for a trivial member while the old service still runs the Team half itself; the sync and step rules below and the sole-writer rule narrow this
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P3
+
+```text
+The compiled production code is read for which classes run the Team Work Item sync
+```
+
+```text
+Exactly one class runs it, the Team refresh (the module that registers it does not count); today the sync does not exist
+```
+
+```text
+A Team's Work Items are synced only as a step of the Team refresh, after the fetch shape is decided and before the remaining work is updated
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemTransitionSoleWriterArchUnitTest\.cs
+
+TheTeamItemSync\_IsRunOnlyByTheTeamRefresh
+
+```text
+The Team refresh runs the sync but in a different place in its sequence; the refresh and fetch decision tests read that order, not this rule
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P3
+
+```text
+The compiled production code is read for which classes run the Team download, the Work Item transition writer and the Work Item refresh events
+```
+
+```text
+Each exists and the Team Work Item sync is among the classes that run it (another class may share it; the module that registers it does not count); today none exists
+```
+
+```text
+A Team refresh downloads, records state moves and announces its events from their own classes, run by the sync in the order they ran before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemTransitionSoleWriterArchUnitTest\.cs
+
+EachStepOfTheTeamHalf\_IsRunByTheStepBeforeIt
+
+```text
+A step is also run from another class with a copy of the old code; the sole-writer rule closes that for the transition writer, and the unchanged refresh tests for the outcomes
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

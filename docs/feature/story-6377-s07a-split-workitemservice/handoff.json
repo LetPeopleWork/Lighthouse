@@ -175,6 +175,182 @@
 "stimulus": "F302",
 "user_result": "F304"
 }
+],
+"S3": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F309",
+"test": "TheWorkItemTransitionWriter_IsTheOnlyTypeThatWritesWorkItemStateTransitions",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemTransitionSoleWriterArchUnitTest.cs"
+},
+"expected": "F307",
+"stimulus": "F306",
+"user_result": "F308"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F313",
+"test": "RefreshesStayTheSameTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/RefreshesStayTheSameTest.cs"
+},
+"expected": "F311",
+"stimulus": "F310",
+"user_result": "F312"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F297",
+"test": "WorkItemServiceTransitionSyncIntegrationTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTransitionSyncIntegrationTest.cs"
+},
+"expected": "F315",
+"stimulus": "F314",
+"user_result": "F316"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F320",
+"test": "WorkItemServiceTransitionFallbackIntegrationTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTransitionFallbackIntegrationTest.cs"
+},
+"expected": "F318",
+"stimulus": "F317",
+"user_result": "F319"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F324",
+"test": "WorkItemServiceCsvStateEnteredSeamIntegrationTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceCsvStateEnteredSeamIntegrationTest.cs"
+},
+"expected": "F322",
+"stimulus": "F321",
+"user_result": "F323"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F328",
+"test": "DemoDataStateEnteredSeamIntegrationTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DemoDataStateEnteredSeamIntegrationTest.cs"
+},
+"expected": "F326",
+"stimulus": "F325",
+"user_result": "F327"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F332",
+"test": "WorkItemDomainEventsGoldTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/WorkItemDomainEventsGoldTest.cs"
+},
+"expected": "F330",
+"stimulus": "F329",
+"user_result": "F331"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F336",
+"test": "ServiceNowTeamSync",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ServiceNowTeamSyncAcceptanceTest.cs"
+},
+"expected": "F334",
+"stimulus": "F333",
+"user_result": "F335"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F340",
+"test": "WorkItemServiceTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs"
+},
+"expected": "F338",
+"stimulus": "F337",
+"user_result": "F339"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F344",
+"test": "TheTeamRefresh_IsCalledFromOutsideTheTeamHalf",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemTransitionSoleWriterArchUnitTest.cs"
+},
+"expected": "F342",
+"stimulus": "F341",
+"user_result": "F343"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F348",
+"test": "TheTeamItemSync_IsRunOnlyByTheTeamRefresh",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemTransitionSoleWriterArchUnitTest.cs"
+},
+"expected": "F346",
+"stimulus": "F345",
+"user_result": "F347"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F352",
+"test": "EachStepOfTheTeamHalf_IsRunByTheStepBeforeIt",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemTransitionSoleWriterArchUnitTest.cs"
+},
+"expected": "F350",
+"stimulus": "F349",
+"user_result": "F351"
+}
 ]
 },
 "counters": {
@@ -182,7 +358,7 @@
 "C": 2,
 "D": 14,
 "E": 8,
-"F": 305,
+"F": 352,
 "K": 6,
 "L": 4,
 "N": 1,
@@ -2334,11 +2510,58 @@
 "F303": "Its blocked periods open and close and a departed Feature's open period is swept, as before the split",
 "F304": "The blocked history of a Portfolio's Features reads the same",
 "F305": "The blocked and unblocked announcements published in another order; the order is read by the Portfolio refresh scenarios",
+"F306": "The compiled production code is read for every type that depends on the store of Work Item state transitions",
+"F307": "Apart from the store's own adapter, the Flow metrics reader and the start-up registration, only the Work Item transition writer depends on it; today the refresh service does",
+"F308": "A Work Item's state moves and the moment it entered its current state are recorded once, by one rule, so its cycle time and time in each state stay as before",
+"F309": "The Flow metrics reader, which the rule names as a sanctioned reader, starts to write transitions; or the one writer records the wrong moves, which the transition-sync, fallback and seam tests catch, not this rule",
 "F31": "The three connector-capability oracle files sit together in the Tracker integration test folder, their assertions unchanged, and they still run green (backend-tests with a connector capability fragment).",
+"F310": "A Team's first and next refresh run through the Team refresh entry over a scenario database of its own and an uploaded CSV connection",
+"F311": "The same outcome line, the same stored Work Items, the same stored state moves and blocked periods, what left the upload dropped, and the same announcements in the same order as before the split",
+"F312": "A Team refresh stores and announces exactly what it did before",
+"F313": "Remaining work or the fetch shape recorded differently; those are read by the Work Item refresh unit tests",
+"F314": "A Team refresh syncs Work Items whose tracker reports their state history",
+"F315": "The stored transitions are added, corrected and removed by the same diff rule, and the moment each Work Item entered its current state is the same, as before the split",
+"F316": "State moves and current-state times of a Team's Work Items read the same",
+"F317": "A Team refresh syncs Work Items from a tracker that reports no state history",
+"F318": "A state that moved between two downloads sets the current-state time from that move, an unchanged state invents no transition, and a tracker with history keeps its real transitions, as before the split",
+"F319": "A Team on a tracker without history still gets its state moves and cycle times",
 "F32": "File location and unchanged assertions are not observable through a pass count alone.",
+"F320": "The move between two downloads stamped a little later than the sync time; the scenarios read the current-state time, not every field of the move",
+"F321": "A Team refresh reads Work Items from an uploaded CSV with state-entered dates",
+"F322": "Each Work Item's current-state time and transitions come from the uploaded dates, as before the split",
+"F323": "A CSV Team's time in state reads the same",
+"F324": "A CSV without state-entered dates handled differently; the fallback tests read that",
+"F325": "A Team refresh reads the demo data's Work Items",
+"F326": "Each Work Item's current-state time and transitions come from the demo data's dates, as before the split",
+"F327": "The demo Teams show the same time in state",
+"F328": "A demo Work Item without dates handled differently; the fallback tests read that",
+"F329": "A Team refresh syncs a state change while one handler of the announcement fails",
 "F33": "ADR-270 and ARCHITECTURE.md describe the split shape (the two ports and their use-case classes) and no longer describe WorkItemService as existing.",
+"F330": "The Work Item transitioned announcement is published and its other handler runs, the item and its current-state time stay saved, a republish drives the reaction again, and the transition table holds no rows for the announcements, as before the split",
+"F331": "A failing reaction never loses a Team's synced state change",
+"F332": "The blocked and stale announcements published in another order; the Team refresh scenarios read that order",
+"F333": "A ServiceNow Team refreshes its Work Items from a local ServiceNow instance, with and without the instance's state metrics",
+"F334": "Its work arrives as Work Items on the right days, and its time in state comes from the instance's history or from the changes the refresh observed, as before the split",
+"F335": "A ServiceNow Team refresh reads the same",
+"F336": "A change only another tracker's download would show; the CSV and demo scenarios read those",
+"F337": "A Team refresh runs over many fixtures: parents placed, items removed, blocked and stale Work Items, scan, delta and full fetches, remaining work",
+"F338": "The same saved Work Items, transitions, outcomes, logs and announcements as before the split",
+"F339": "Every Team refresh case the unit tests know behaves as before",
 "F34": "Prose accuracy is not machine-checked; the probes do not read documents.",
+"F340": "A behaviour only the stored database shows, which the integration and port scenarios read",
+"F341": "The compiled production code is read for which classes call the Team refresh, directly or through its port",
+"F342": "It exists and at least one production class other than the module that registers it calls it; today it does not exist",
+"F343": "A Team refresh runs from its own class",
+"F344": "The Team refresh is called for a trivial member while the old service still runs the Team half itself; the sync and step rules below and the sole-writer rule narrow this",
+"F345": "The compiled production code is read for which classes run the Team Work Item sync",
+"F346": "Exactly one class runs it, the Team refresh (the module that registers it does not count); today the sync does not exist",
+"F347": "A Team's Work Items are synced only as a step of the Team refresh, after the fetch shape is decided and before the remaining work is updated",
+"F348": "The Team refresh runs the sync but in a different place in its sequence; the refresh and fetch decision tests read that order, not this rule",
+"F349": "The compiled production code is read for which classes run the Team download, the Work Item transition writer and the Work Item refresh events",
 "F35": "Split WorkItemService into use-case classes: thirteen of its 21 dependencies belong to one cluster, so the split follows the data and every class stays at 6 constructor parameters or fewer without a parameter object or an S107 suppression",
+"F350": "Each exists and the Team Work Item sync is among the classes that run it (another class may share it; the module that registers it does not count); today none exists",
+"F351": "A Team refresh downloads, records state moves and announces its events from their own classes, run by the sync in the order they ran before",
+"F352": "A step is also run from another class with a copy of the old code; the sole-writer rule closes that for the transition writer, and the unchanged refresh tests for the outcomes",
 "F36": "Two public ports replace IWorkItemService: ITeamWorkItemRefresh.UpdateWorkItemsForTeam and IPortfolioFeatureRefresh.UpdateFeaturesForPortfolio keep today's signatures, so TeamDataService and PortfolioUpdater only change the type they ask for; a facade would be a pass-through layer",
 "F37": "Keep WorkItemService as shrinking owner until slice 4: each slice stays green and releasable, WorkItemService delegates to the extracted classes, and it is deleted with IWorkItemService and its S107 pragma in slice 4",
 "F38": "Add FetchShapeStore for the A2 fingerprint store: A2 added IUnitFetchStateStore to both entries, which would give PortfolioFeatureRefresh 7 parameters; FetchShapeStore (IUnitFetchStateStore, clock) owns FetchShape, reads the last fingerprint and records a completed fetch, for a Portfolio RefreshUpdateTime then the fingerprint, in today's order",
