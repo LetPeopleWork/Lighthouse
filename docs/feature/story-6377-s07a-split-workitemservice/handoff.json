@@ -351,6 +351,127 @@
 "stimulus": "F349",
 "user_result": "F351"
 }
+],
+"S4": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F356",
+"test": "NoSingleServiceRunsBothRefreshes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs"
+},
+"expected": "F354",
+"stimulus": "F353",
+"user_result": "F355"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F360",
+"test": "EachRefreshIsAskedThroughItsPort",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs"
+},
+"expected": "F358",
+"stimulus": "F357",
+"user_result": "F359"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F364",
+"test": "EveryApplicationClass_TakesAtMostSixConstructorParameters",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs"
+},
+"expected": "F362",
+"stimulus": "F361",
+"user_result": "F363"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F368",
+"test": "NoStepDependsOnAPort_AndNoLowerClassDependsOnAStepOrAPort",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs"
+},
+"expected": "F366",
+"stimulus": "F365",
+"user_result": "F367"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F372",
+"test": "TheClassesBehindThePorts_FormNoCycle",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs"
+},
+"expected": "F370",
+"stimulus": "F369",
+"user_result": "F371"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F376",
+"test": "EveryNamedClassOfTheShape_Exists",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs"
+},
+"expected": "F374",
+"stimulus": "F373",
+"user_result": "F375"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F380",
+"test": "TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs"
+},
+"expected": "F378",
+"stimulus": "F377",
+"user_result": "F379"
+}
 ]
 },
 "counters": {
@@ -358,7 +479,7 @@
 "C": 2,
 "D": 14,
 "E": 8,
-"F": 352,
+"F": 380,
 "K": 6,
 "L": 4,
 "N": 1,
@@ -2562,9 +2683,37 @@
 "F350": "Each exists and the Team Work Item sync is among the classes that run it (another class may share it; the module that registers it does not count); today none exists",
 "F351": "A Team refresh downloads, records state moves and announces its events from their own classes, run by the sync in the order they ran before",
 "F352": "A step is also run from another class with a copy of the old code; the sole-writer rule closes that for the transition writer, and the unchanged refresh tests for the outcomes",
+"F353": "The production assembly is searched for a type named WorkItemService or IWorkItemService",
+"F354": "Neither type exists",
+"F355": "The refresh has no single facade beside the two ports",
+"F356": "A renamed facade or one left in another namespace of another name",
+"F357": "The Team data service and the Portfolio updater are read for what they depend on",
+"F358": "Team data service depends on ITeamWorkItemRefresh, Portfolio updater on IPortfolioFeatureRefresh",
+"F359": "Each refresh is reached through its own port",
 "F36": "Two public ports replace IWorkItemService: ITeamWorkItemRefresh.UpdateWorkItemsForTeam and IPortfolioFeatureRefresh.UpdateFeaturesForPortfolio keep today's signatures, so TeamDataService and PortfolioUpdater only change the type they ask for; a facade would be a pass-through layer",
+"F360": "A caller that reaches the refresh by another route while the port is registered but unused",
+"F361": "Every Work Items Application class has its constructors counted",
+"F362": "None takes more than six parameters",
+"F363": "No Work Items class needs a suppression for too many parameters",
+"F364": "A seven-parameter class with a parameter object hiding collaborators",
+"F365": "The classes behind the ports are read for their dependencies",
+"F366": "No step depends on a port; no download, writer, event, policy or store class depends on a step or a port",
+"F367": "The refresh keeps its shape: ports run steps, steps use lower classes",
+"F368": "A dependency that runs upward through an interface not named in the lists",
+"F369": "The dependency graph among the ports and their classes is walked",
 "F37": "Keep WorkItemService as shrinking owner until slice 4: each slice stays green and releasable, WorkItemService delegates to the extracted classes, and it is deleted with IWorkItemService and its S107 pragma in slice 4",
+"F370": "No cycle and every named class exists",
+"F371": "The container can always build the refresh classes",
+"F372": "A cycle through a class outside the named set; a renamed class removes its edges (existence is pinned by EveryNamedClassOfTheShape_Exists)",
+"F373": "The names used by the layer rules are looked up in the production assembly",
+"F374": "Every named class and port exists",
+"F375": "A renamed class cannot silently leave a rule empty",
+"F376": "A new class added behind the ports that no list names",
+"F377": "Production source files are scanned for a pragma disabling the too-many-parameters rule",
+"F378": "Exactly the 18 listed files carry it and none is in Work Items",
+"F379": "The Work Items file left the list, 18 remain; the design's grep counted 19 only because it also matched a different rule, S1075, in StubOAuthProvider",
 "F38": "Add FetchShapeStore for the A2 fingerprint store: A2 added IUnitFetchStateStore to both entries, which would give PortfolioFeatureRefresh 7 parameters; FetchShapeStore (IUnitFetchStateStore, clock) owns FetchShape, reads the last fingerprint and records a completed fetch, for a Portfolio RefreshUpdateTime then the fingerprint, in today's order",
+"F380": "A pragma that lists several rule codes in one line is caught; a SuppressMessage attribute instead of a pragma is not",
 "F39": "Rename successor ParentPlacement to ParentPlacementPolicy: Lighthouse.Backend.Models.ParentPlacement already exists and RecordPlacement holds one, so a Work Items class of that name would shadow it",
 "F40": "PortfoliosFedByTeam reads IFeatureWorkReader, not IPortfolioRepository: A2 moved GetPortfolioIdsForTeam to Work Items' own contract IFeatureWorkReader",
 "F41": "Default-size caches live in DefaultFeatureSize: it is the only shared mutable state; the Feature half builds PortfolioFeatures with false, which models/refresh_caches.qnt shows changes no answer while one scope runs one entry point",

@@ -811,6 +811,197 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The production assembly is searched for a type named WorkItemService or IWorkItemService
+</code></pre>
+
+<pre><code>Neither type exists
+</code></pre>
+
+<pre><code>The refresh has no single facade beside the two ports
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<p>NoSingleServiceRunsBothRefreshes</p>
+
+<pre><code>A renamed facade or one left in another namespace of another name
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The Team data service and the Portfolio updater are read for what they depend on
+</code></pre>
+
+<pre><code>Team data service depends on ITeamWorkItemRefresh, Portfolio updater on IPortfolioFeatureRefresh
+</code></pre>
+
+<pre><code>Each refresh is reached through its own port
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<p>EachRefreshIsAskedThroughItsPort</p>
+
+<pre><code>A caller that reaches the refresh by another route while the port is registered but unused
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Every Work Items Application class has its constructors counted
+</code></pre>
+
+<pre><code>None takes more than six parameters
+</code></pre>
+
+<pre><code>No Work Items class needs a suppression for too many parameters
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<p>EveryApplicationClass_TakesAtMostSixConstructorParameters</p>
+
+<pre><code>A seven-parameter class with a parameter object hiding collaborators
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The classes behind the ports are read for their dependencies
+</code></pre>
+
+<pre><code>No step depends on a port; no download, writer, event, policy or store class depends on a step or a port
+</code></pre>
+
+<pre><code>The refresh keeps its shape: ports run steps, steps use lower classes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<p>NoStepDependsOnAPort_AndNoLowerClassDependsOnAStepOrAPort</p>
+
+<pre><code>A dependency that runs upward through an interface not named in the lists
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The dependency graph among the ports and their classes is walked
+</code></pre>
+
+<pre><code>No cycle and every named class exists
+</code></pre>
+
+<pre><code>The container can always build the refresh classes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<p>TheClassesBehindThePorts_FormNoCycle</p>
+
+<pre><code>A cycle through a class outside the named set; a renamed class removes its edges (existence is pinned by EveryNamedClassOfTheShape_Exists)
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The names used by the layer rules are looked up in the production assembly
+</code></pre>
+
+<pre><code>Every named class and port exists
+</code></pre>
+
+<pre><code>A renamed class cannot silently leave a rule empty
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<p>EveryNamedClassOfTheShape_Exists</p>
+
+<pre><code>A new class added behind the ports that no list names
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Production source files are scanned for a pragma disabling the too-many-parameters rule
+</code></pre>
+
+<pre><code>Exactly the 18 listed files carry it and none is in Work Items
+</code></pre>
+
+<pre><code>The Work Items file left the list, 18 remain; the design&#x27;s grep counted 19 only because it also matched a different rule, S1075, in StubOAuthProvider
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<p>TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile</p>
+
+<pre><code>A pragma that lists several rule codes in one line is caught; a SuppressMessage attribute instead of a pragma is not
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

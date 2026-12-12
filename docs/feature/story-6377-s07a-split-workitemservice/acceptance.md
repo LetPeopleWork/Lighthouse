@@ -749,6 +749,225 @@ A step is also run from another class with a copy of the old code; the sole-writ
 
 None.
 
+### S4
+
+##### Covers
+
+P2
+
+```text
+The production assembly is searched for a type named WorkItemService or IWorkItemService
+```
+
+```text
+Neither type exists
+```
+
+```text
+The refresh has no single facade beside the two ports
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
+
+NoSingleServiceRunsBothRefreshes
+
+```text
+A renamed facade or one left in another namespace of another name
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The Team data service and the Portfolio updater are read for what they depend on
+```
+
+```text
+Team data service depends on ITeamWorkItemRefresh, Portfolio updater on IPortfolioFeatureRefresh
+```
+
+```text
+Each refresh is reached through its own port
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
+
+EachRefreshIsAskedThroughItsPort
+
+```text
+A caller that reaches the refresh by another route while the port is registered but unused
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Every Work Items Application class has its constructors counted
+```
+
+```text
+None takes more than six parameters
+```
+
+```text
+No Work Items class needs a suppression for too many parameters
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
+
+EveryApplicationClass\_TakesAtMostSixConstructorParameters
+
+```text
+A seven-parameter class with a parameter object hiding collaborators
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The classes behind the ports are read for their dependencies
+```
+
+```text
+No step depends on a port; no download, writer, event, policy or store class depends on a step or a port
+```
+
+```text
+The refresh keeps its shape: ports run steps, steps use lower classes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
+
+NoStepDependsOnAPort\_AndNoLowerClassDependsOnAStepOrAPort
+
+```text
+A dependency that runs upward through an interface not named in the lists
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The dependency graph among the ports and their classes is walked
+```
+
+```text
+No cycle and every named class exists
+```
+
+```text
+The container can always build the refresh classes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
+
+TheClassesBehindThePorts\_FormNoCycle
+
+```text
+A cycle through a class outside the named set; a renamed class removes its edges (existence is pinned by EveryNamedClassOfTheShape_Exists)
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The names used by the layer rules are looked up in the production assembly
+```
+
+```text
+Every named class and port exists
+```
+
+```text
+A renamed class cannot silently leave a rule empty
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
+
+EveryNamedClassOfTheShape\_Exists
+
+```text
+A new class added behind the ports that no list names
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Production source files are scanned for a pragma disabling the too-many-parameters rule
+```
+
+```text
+Exactly the 18 listed files carry it and none is in Work Items
+```
+
+```text
+The Work Items file left the list, 18 remain; the design's grep counted 19 only because it also matched a different rule, S1075, in StubOAuthProvider
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
+
+TheFilesSilencingTheParameterCountRule\_AreTheListedOnesAndNoWorkItemsFile
+
+```text
+A pragma that lists several rule codes in one line is caught; a SuppressMessage attribute instead of a pragma is not
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
