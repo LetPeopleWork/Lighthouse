@@ -734,7 +734,7 @@
 "C": 1,
 "D": 3,
 "E": 7,
-"F": 509,
+"F": 513,
 "K": 3,
 "L": 8,
 "N": 3,
@@ -3702,15 +3702,9 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ForecastThroughputStatus.cs:5",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ForecastThroughputStatus.cs:5",
 "reason": "F134",
 "symbol": "ForecastThroughputStatus"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IForecastDataSufficiency.cs:8",
-"reason": "F135",
-"symbol": "IForecastDataSufficiency"
 },
 {
 "decision": "Extend",
@@ -4363,16 +4357,6 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Models/Metrics/RunChartData.cs",
 "reason": "F133"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ForecastThroughputStatus.cs",
-"reason": "F134"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IForecastDataSufficiency.cs",
-"reason": "F135"
 },
 {
 "change": "Extend",
@@ -6371,7 +6355,7 @@
 "promises": [
 "P5"
 ],
-"stimulus": "F301"
+"stimulus": "F510"
 },
 "records": {
 "agreement": [
@@ -6427,7 +6411,9 @@
 "F307",
 "F308",
 "F309",
-"F310"
+"F511",
+"F512",
+"F513"
 ],
 "impact": [
 {
@@ -7202,7 +7188,6 @@
 "F3": "Every address and answer of the API that names a level uses the level's number: 1 for the Teams, 2 for the level above. The words Team and Portfolio are no longer accepted or returned there",
 "F30": "Any unit kind a row can hold",
 "F300": "RefreshType, if the catalogue lists it by file",
-"F301": "On an SQLite file at the schema before this slice: store rows of every kind in the nine tables with plain SQL, upgrade, and read the column. Then write rows of every kind through the services and read it again. Try the same unit and day twice in a history table.",
 "F302": "Team rows say 1, Portfolio and forecast rows 2, rows without a unit nothing, old and new alike. The second row for one day is refused.",
 "F303": "A column missing or empty in an old or a new row; a forecast log without a level; a System Admin row with one; two rows for one day",
 "F304": "RefreshType moves from RefreshLog.cs to RefreshType.cs, and the number of a level key from LevelId to UnitId, so that the row types can ask for it",
@@ -7212,7 +7197,6 @@
 "F308": "The four daily history tables: whole number, not empty, default 0, because every row has a unit; their unique index of unit and day gets the level as well, beside the kind. The other five tables: may be empty.",
 "F309": "Migration for both providers: add the columns, fill them from the kind with one plain UPDATE per table, then replace the four indexes. The kind is stored as a number everywhere but in UnitTypeLossNotices: OwnerType 0 and 1, PermissionScopeType 1 and 2 (0 and 3 have none), RefreshType 0 is level 1 and 1 and 2 are level 2.",
 "F31": "The LevelId column of each table",
-"F310": "The number of a level key moves from LevelId (set-up's Domain) to UnitId in Models, which the row types and StoredUnitKind can reach; LevelId asks it. Still one table.",
 "F311": "No API answer shows the new value: a row type that is answered as it is hides it. No reader and no query uses it yet.",
 "F312": "HistoricalSchemaPatch lists each new column of a table an old-schema fixture fills through today's model. ExpandOnlyMigrationGuard and NoPendingModelChangesTest stay green.",
 "F313": "Knows which stored kind is which level",
@@ -7434,6 +7418,10 @@
 "F508": "A unit still has one history row per day, so nothing is counted twice.",
 "F509": "The new unique index drops the unit or the day, so a duplicate is accepted.",
 "F51": "A failed insert, or a setting lost after coming back",
+"F510": "On an SQLite file at the schema before this slice: store rows of every kind in the nine tables with plain SQL, upgrade, and read the column. Then write rows of every kind through the stored models that every writer uses, and read it again. Try the same unit and day twice in a history table.",
+"F511": "The number of a level key moves from LevelId (set-up's Domain) to UnitId in Models, which the row types and StoredUnitKind can reach; LevelId asks it. Still one table. UnitId keeps only the lookup from a level key to its number. LevelKeyOf, the text answered for a number that names no level, becomes private to LevelId, next to LevelIdTest's pin of that fallback; its only caller is LevelId.FromNumber.",
+"F512": "Nine row types write LevelId in their own kind setter, as nine explicit setters. The kinds are three different enums plus text; StoredUnitKind is the one owner of the mapping from a kind to a number; a shared base type for the entities would add inheritance to save one line each. The slice review's writer audit found that every production writer of the nine tables (TeamUpdater, PortfolioUpdater, ForecastRoundFinishedRefreshLogHandler, ApiKeyService, RbacAdministrationService, OrganisationStructureMigrator, the snapshot writers and recording handlers, the demo backfills) sets the kind on the model, whose setter writes the level, and that no production raw SQL or ExecuteUpdate touches these tables. So the oracle writes through the stored models; driving nine services would add set-up and no defect it could find.",
+"F513": "The four daily unique indexes include LevelId. That adds no uniqueness, because the level follows from the kind. No test reads index columns and none should: a schema-shape test would fail with no defect behind it. The Postgres migration is measured by the full backend gate's container migration tests if they apply every migration; otherwise it is not measured in this slice and is measured in A2.",
 "F52": "Rows without a level number",
 "F53": "Second set, walked through: a Team with no settings record, an organization without the level above, a Team with nothing finished, a connection or unit deleted while its settings are open",
 "F54": "Each answers as today: the store copies the columns, level 2 is not found, the throughput is empty, 404",

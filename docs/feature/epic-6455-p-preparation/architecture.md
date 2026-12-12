@@ -3356,22 +3356,6 @@ Extend
 Loses what only throughput used
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Contracts\/ForecastThroughputStatus\.cs
-
-Extend
-
-```text
-Moves to Forecasting; this file goes
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Contracts\/IForecastDataSufficiency\.cs
-
-Extend
-
-```text
-Nobody asks any more; this file goes
-```
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Contracts\/IHowManyForecaster\.cs
 
 Extend
@@ -4425,22 +4409,12 @@ Moved out of RunChartDataDto.cs
 
 ForecastThroughputStatus
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Contracts\/ForecastThroughputStatus\.cs\:5
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/ForecastThroughputStatus\.cs\:5
 
 Extend
 
 ```text
 Moves to Forecasting; this file goes
-```
-
-IForecastDataSufficiency
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Contracts\/IForecastDataSufficiency\.cs\:8
-
-Extend
-
-```text
-Nobody asks any more; this file goes
 ```
 
 IHowManyForecaster
@@ -9837,7 +9811,7 @@ None.
 #### Public oracle
 
 ```text
-On an SQLite file at the schema before this slice: store rows of every kind in the nine tables with plain SQL, upgrade, and read the column. Then write rows of every kind through the services and read it again. Try the same unit and day twice in a history table.
+On an SQLite file at the schema before this slice: store rows of every kind in the nine tables with plain SQL, upgrade, and read the column. Then write rows of every kind through the stored models that every writer uses, and read it again. Try the same unit and day twice in a history table.
 ```
 
 ```text
@@ -9891,7 +9865,15 @@ Migration for both providers: add the columns, fill them from the kind with one 
 ```
 
 ```text
-The number of a level key moves from LevelId (set-up's Domain) to UnitId in Models, which the row types and StoredUnitKind can reach; LevelId asks it. Still one table.
+The number of a level key moves from LevelId (set-up's Domain) to UnitId in Models, which the row types and StoredUnitKind can reach; LevelId asks it. Still one table. UnitId keeps only the lookup from a level key to its number. LevelKeyOf, the text answered for a number that names no level, becomes private to LevelId, next to LevelIdTest's pin of that fallback; its only caller is LevelId.FromNumber.
+```
+
+```text
+Nine row types write LevelId in their own kind setter, as nine explicit setters. The kinds are three different enums plus text; StoredUnitKind is the one owner of the mapping from a kind to a number; a shared base type for the entities would add inheritance to save one line each. The slice review's writer audit found that every production writer of the nine tables (TeamUpdater, PortfolioUpdater, ForecastRoundFinishedRefreshLogHandler, ApiKeyService, RbacAdministrationService, OrganisationStructureMigrator, the snapshot writers and recording handlers, the demo backfills) sets the kind on the model, whose setter writes the level, and that no production raw SQL or ExecuteUpdate touches these tables. So the oracle writes through the stored models; driving nine services would add set-up and no defect it could find.
+```
+
+```text
+The four daily unique indexes include LevelId. That adds no uniqueness, because the level follows from the kind. No test reads index columns and none should: a schema-shape test would fail with no defect behind it. The Postgres migration is measured by the full backend gate's container migration tests if they apply every migration; otherwise it is not measured in this slice and is measured in A2.
 ```
 
 ##### Constraints

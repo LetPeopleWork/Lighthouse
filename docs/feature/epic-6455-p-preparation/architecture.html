@@ -3147,20 +3147,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>Loses what only throughput used
 </code></pre>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ForecastThroughputStatus.cs</p>
-
-<p>Extend</p>
-
-<pre><code>Moves to Forecasting; this file goes
-</code></pre>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IForecastDataSufficiency.cs</p>
-
-<p>Extend</p>
-
-<pre><code>Nobody asks any more; this file goes
-</code></pre>
-
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IHowManyForecaster.cs</p>
 
 <p>Extend</p>
@@ -4082,20 +4068,11 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <p>ForecastThroughputStatus</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ForecastThroughputStatus.cs:5</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ForecastThroughputStatus.cs:5</p>
 
 <p>Extend</p>
 
 <pre><code>Moves to Forecasting; this file goes
-</code></pre>
-
-<p>IForecastDataSufficiency</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/IForecastDataSufficiency.cs:8</p>
-
-<p>Extend</p>
-
-<pre><code>Nobody asks any more; this file goes
 </code></pre>
 
 <p>IHowManyForecaster</p>
@@ -8914,7 +8891,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <h4>Public oracle</h4>
 
-<pre><code>On an SQLite file at the schema before this slice: store rows of every kind in the nine tables with plain SQL, upgrade, and read the column. Then write rows of every kind through the services and read it again. Try the same unit and day twice in a history table.
+<pre><code>On an SQLite file at the schema before this slice: store rows of every kind in the nine tables with plain SQL, upgrade, and read the column. Then write rows of every kind through the stored models that every writer uses, and read it again. Try the same unit and day twice in a history table.
 </code></pre>
 
 <pre><code>Team rows say 1, Portfolio and forecast rows 2, rows without a unit nothing, old and new alike. The second row for one day is refused.
@@ -8958,7 +8935,13 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>Migration for both providers: add the columns, fill them from the kind with one plain UPDATE per table, then replace the four indexes. The kind is stored as a number everywhere but in UnitTypeLossNotices: OwnerType 0 and 1, PermissionScopeType 1 and 2 (0 and 3 have none), RefreshType 0 is level 1 and 1 and 2 are level 2.
 </code></pre>
 
-<pre><code>The number of a level key moves from LevelId (set-up&#x27;s Domain) to UnitId in Models, which the row types and StoredUnitKind can reach; LevelId asks it. Still one table.
+<pre><code>The number of a level key moves from LevelId (set-up&#x27;s Domain) to UnitId in Models, which the row types and StoredUnitKind can reach; LevelId asks it. Still one table. UnitId keeps only the lookup from a level key to its number. LevelKeyOf, the text answered for a number that names no level, becomes private to LevelId, next to LevelIdTest&#x27;s pin of that fallback; its only caller is LevelId.FromNumber.
+</code></pre>
+
+<pre><code>Nine row types write LevelId in their own kind setter, as nine explicit setters. The kinds are three different enums plus text; StoredUnitKind is the one owner of the mapping from a kind to a number; a shared base type for the entities would add inheritance to save one line each. The slice review&#x27;s writer audit found that every production writer of the nine tables (TeamUpdater, PortfolioUpdater, ForecastRoundFinishedRefreshLogHandler, ApiKeyService, RbacAdministrationService, OrganisationStructureMigrator, the snapshot writers and recording handlers, the demo backfills) sets the kind on the model, whose setter writes the level, and that no production raw SQL or ExecuteUpdate touches these tables. So the oracle writes through the stored models; driving nine services would add set-up and no defect it could find.
+</code></pre>
+
+<pre><code>The four daily unique indexes include LevelId. That adds no uniqueness, because the level follows from the kind. No test reads index columns and none should: a schema-shape test would fail with no defect behind it. The Postgres migration is measured by the full backend gate&#x27;s container migration tests if they apply every migration; otherwise it is not measured in this slice and is measured in A2.
 </code></pre>
 
 <h5>Constraints</h5>
