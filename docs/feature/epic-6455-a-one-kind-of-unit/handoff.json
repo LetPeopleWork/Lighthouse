@@ -1,0 +1,129 @@
+{
+"counters": {
+"F": 17,
+"P": 8,
+"S": 4
+},
+"facts": {
+"F1": "Epic 6455, feature A (one kind of unit), Stories 6850, 6838, 6839 and 6840: Teams and Portfolios become units in one table keyed by level and id, with no id, link, role or history entry changed; a Feature belongs to one Portfolio and the other says which; an API client reads and changes any unit through one set of routes, the old ones still answering, marked deprecated; a unit opens at one kind of page address and old links redirect.",
+"F10": "Every unit page opens at /levels/{level}/units/{unit}/..., and old /teams/... and /portfolios/... links and bookmarks redirect there",
+"F11": "No third level and no new page: those start with feature B",
+"F12": "No write-back above level 2 and no shared defaults per connection and level: Epic 6349",
+"F13": "The removal of the deprecated /teams and /portfolios routes: a later major version",
+"F14": "Teams and Portfolios live in one Units table keyed by level and id, and new units get their ids from one counter, with nothing visible changed",
+"F15": "A Feature that two Portfolios read belongs to one, the other names it, and System Admins see which Features moved",
+"F16": "Any unit is read and changed through /levels/{level id}/units/{unit id}, with the old routes marked deprecated",
+"F17": "Every unit page has one kind of address and old links redirect",
+"F2": "Every unit, on any level, is one kind of thing to store, ask for and open",
+"F3": "After the upgrade every Team and Portfolio is still there with the same id, name, settings, links, roles, reports, history and forecasts, on SQLite and Postgres; nothing anyone sees changes",
+"F4": "A new Team or Portfolio gets an id that no unit on any level already has",
+"F5": "The upgrade runs by itself at start-up, and the docs say it has a short outage and that going back a release means restoring a backup",
+"F6": "When two Portfolios read the same Feature, it belongs to one of them: after the upgrade the one with the lowest id, later the one that holds it for as long as its query returns it; the other Portfolio names the owner",
+"F7": "After the upgrade, System Admins see which Features moved; a Feature that moves leaves active Deliveries, and archived Deliveries keep it",
+"F8": "A Work Item that two Teams read still counts for both, with one warning in the log per Team refresh",
+"F9": "An API client reads and changes any unit at /levels/{level id}/units/{unit id}; /teams and /portfolios still answer as before, marked deprecated"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F8"
+},
+{
+"id": "P7",
+"kind": "Outcome",
+"text": "F9"
+},
+{
+"id": "P8",
+"kind": "Outcome",
+"text": "F10"
+}
+],
+"scope_out": [
+"F11",
+"F12",
+"F13"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F14",
+"promises": [
+"P1",
+"P2",
+"P3"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F15",
+"promises": [
+"P4",
+"P5",
+"P6"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S3",
+"observation": "F16",
+"promises": [
+"P7"
+]
+},
+{
+"depends_on": [
+"S3"
+],
+"id": "S4",
+"observation": "F17",
+"promises": [
+"P8"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "epic-6455-a-one-kind-of-unit",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "L",
+"value": "F2"
+}
+}
