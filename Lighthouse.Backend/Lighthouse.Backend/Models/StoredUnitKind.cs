@@ -20,6 +20,21 @@ namespace Lighthouse.Backend.Models
 
         public static PermissionScopeType PermissionScopeTypeOf(UnitId unit) => KindNamedBy<PermissionScopeType>(unit);
 
+        /// <summary>The level number of the unit an owner kind names: always a level, because an owner is a unit.</summary>
+        public static int LevelNumberOf(OwnerType kind) => LevelNumberNamedBy(kind) ?? throw NoLevel(kind);
+
+        /// <summary>The level number a permission scope names, or nothing for the whole system and for all units.</summary>
+        public static int? LevelNumberOf(PermissionScopeType kind) => LevelNumberNamedBy(kind);
+
+        /// <summary>The level number a refresh concerns. A forecast is run for a Portfolio, so it has the Portfolio's level.</summary>
+        public static int LevelNumberOf(RefreshType kind) => kind == RefreshType.Forecast ? UnitId.LevelNumberOf(UnitId.PortfolioLevel)!.Value : LevelNumberNamedBy(kind) ?? throw NoLevel(kind);
+
+        private static int? LevelNumberNamedBy<TKind>(TKind kind)
+            where TKind : struct, Enum => UnitId.LevelNumberOf(kind.ToString());
+
+        private static ArgumentOutOfRangeException NoLevel<TKind>(TKind kind)
+            where TKind : struct, Enum => new(nameof(kind), kind, $"The stored {typeof(TKind).Name} '{kind}' names no level. Decide '{kind}' where it is stored.");
+
         // The stored kinds and the level keys share their names, which is what lets every stored row keep its value.
         private static UnitId UnitNamedBy<TKind>(TKind kind, int id)
             where TKind : struct, Enum

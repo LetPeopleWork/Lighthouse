@@ -82,6 +82,15 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             new("Portfolios", "WorkItemTypesAsWritten", "TEXT", "AddUnitItemTypeSubsets", PostgresType: "text[]"),
             new("ConnectionLevelMappings", "Origin", "TEXT", "AddConnectionLevelMappingOrigin", PostgresType: "text", Default: "'FilledFromUnits'", TableAddedByMigration: "AddOrganisationStructure"),
             new("ConnectionLevelMappings", "ConcurrencyToken", "TEXT", "AddConnectionLevelMappingOrigin", PostgresType: "uuid", TableAddedByMigration: "AddOrganisationStructure"),
+            new("BlockedCountSnapshots", "LevelId", "INTEGER", "AddLevelIdToUnitRows"),
+            new("PercentilesOverTimeSnapshots", "LevelId", "INTEGER", "AddLevelIdToUnitRows"),
+            new("ProcessBehaviorSnapshots", "LevelId", "INTEGER", "AddLevelIdToUnitRows"),
+            new("WithinSleSnapshots", "LevelId", "INTEGER", "AddLevelIdToUnitRows"),
+            new("UserPermissions", "LevelId", "INTEGER", "AddLevelIdToUnitRows"),
+            new("RbacGroupMappings", "LevelId", "INTEGER", "AddLevelIdToUnitRows"),
+            new("ApiKeyPermissions", "LevelId", "INTEGER", "AddLevelIdToUnitRows"),
+            new("RefreshLogs", "LevelId", "INTEGER", "AddLevelIdToUnitRows"),
+            new("UnitTypeLossNotices", "LevelId", "INTEGER", "AddLevelIdToUnitRows"),
         ];
 
         /// <summary>Call right after rolling back, before seeding through the EF model.</summary>

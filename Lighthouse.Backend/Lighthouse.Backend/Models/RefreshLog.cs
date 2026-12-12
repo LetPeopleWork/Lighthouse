@@ -1,19 +1,23 @@
 namespace Lighthouse.Backend.Models
 {
-    // Append new members only. A member inserted above an existing one shifts the numbers already
-    // written to the Type column of the refresh log, which would relabel every refresh recorded so far.
-    public enum RefreshType
-    {
-        Team,
-        Portfolio,
-        Forecast
-    }
-
     public class RefreshLog : IEntity
     {
         public int Id { get; set; }
 
-        public RefreshType Type { get; set; }
+        private RefreshType type;
+
+        public RefreshType Type
+        {
+            get => type;
+            set
+            {
+                type = value;
+                LevelId = StoredUnitKind.LevelNumberOf(value);
+            }
+        }
+
+        /// <summary>The number of the level the refresh concerns, 1 for a Team and 2 for the level above or a forecast. It follows the type and is set nowhere else.</summary>
+        public int? LevelId { get; private set; } = StoredUnitKind.LevelNumberOf(default(RefreshType));
 
         public int EntityId { get; set; }
 

@@ -15,7 +15,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261211201611_AddInfersDefaultFeatureSizeToDefaultSizeGuesses";
+    public override string LastMigrationId => "20261212062102_AddLevelIdToUnitRows";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -241,6 +241,9 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("GrantedAt")
                     .HasColumnType("TEXT");
 
+                b.Property<int?>("LevelId")
+                    .HasColumnType("INTEGER");
+
                 b.Property<int>("Role")
                     .HasColumnType("INTEGER");
 
@@ -291,6 +294,9 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("TEXT");
 
+                b.Property<int?>("LevelId")
+                    .HasColumnType("INTEGER");
+
                 b.Property<int>("Role")
                     .HasColumnType("INTEGER");
 
@@ -318,6 +324,9 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT");
 
                 b.Property<int?>("GrantedByUserProfileId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int?>("LevelId")
                     .HasColumnType("INTEGER");
 
                 b.Property<int>("Role")
@@ -370,6 +379,9 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<int>("BlockedCount")
                     .HasColumnType("INTEGER");
 
+                b.Property<int>("LevelId")
+                    .HasColumnType("INTEGER");
+
                 b.Property<int>("OwnerId")
                     .HasColumnType("INTEGER");
 
@@ -381,7 +393,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("OwnerId", "OwnerType", "RecordedAt")
+                b.HasIndex("OwnerId", "OwnerType", "LevelId", "RecordedAt")
                     .IsUnique();
 
                 b.ToTable("BlockedCountSnapshots");
@@ -977,6 +989,9 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<int?>("Horizon")
                     .HasColumnType("INTEGER");
 
+                b.Property<int>("LevelId")
+                    .HasColumnType("INTEGER");
+
                 b.Property<int>("MetricType")
                     .HasColumnType("INTEGER");
 
@@ -1003,7 +1018,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("OwnerId", "OwnerType", "MetricType", "Horizon", "RecordedAt")
+                b.HasIndex("OwnerId", "OwnerType", "LevelId", "MetricType", "Horizon", "RecordedAt")
                     .IsUnique();
 
                 b.ToTable("PercentilesOverTimeSnapshots");
@@ -1206,6 +1221,9 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Average")
                     .HasColumnType("INTEGER");
 
+                b.Property<int>("LevelId")
+                    .HasColumnType("INTEGER");
+
                 b.Property<int>("Lnpl")
                     .HasColumnType("INTEGER");
 
@@ -1226,7 +1244,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("OwnerId", "OwnerType", "MetricType", "RecordedAt")
+                b.HasIndex("OwnerId", "OwnerType", "LevelId", "MetricType", "RecordedAt")
                     .IsUnique();
 
                 b.ToTable("ProcessBehaviorSnapshots");
@@ -1344,6 +1362,9 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT");
 
                 b.Property<int>("ItemCount")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int?>("LevelId")
                     .HasColumnType("INTEGER");
 
                 b.Property<int>("Mode")
@@ -1695,6 +1716,9 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Horizon")
                     .HasColumnType("INTEGER");
 
+                b.Property<int>("LevelId")
+                    .HasColumnType("INTEGER");
+
                 b.Property<int>("Origin")
                     .HasColumnType("INTEGER");
 
@@ -1718,7 +1742,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("OwnerId", "OwnerType", "Horizon", "RecordedAt")
+                b.HasIndex("OwnerId", "OwnerType", "LevelId", "Horizon", "RecordedAt")
                     .IsUnique();
 
                 b.ToTable("WithinSleSnapshots");
@@ -2145,6 +2169,9 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
             {
                 b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<int?>("LevelId")
                     .HasColumnType("INTEGER");
 
                 b.Property<string>("LostType")

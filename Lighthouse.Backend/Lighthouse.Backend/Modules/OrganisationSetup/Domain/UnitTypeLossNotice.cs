@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Models;
+
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain
 {
     /// <summary>An item type a unit stopped reading because its connection no longer maps it to the unit's level.</summary>
@@ -5,7 +7,20 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain
     {
         public int Id { get; set; }
 
-        public string StoredKind { get; set; } = string.Empty;
+        private string storedKind = string.Empty;
+
+        public string StoredKind
+        {
+            get => storedKind;
+            set
+            {
+                storedKind = value;
+                LevelId = UnitId.LevelNumberOf(value);
+            }
+        }
+
+        /// <summary>The number of the level of the unit, empty when the stored kind names no level. It follows the stored kind and is set nowhere else.</summary>
+        public int? LevelId { get; private set; }
 
         public int UnitNumber { get; set; }
 

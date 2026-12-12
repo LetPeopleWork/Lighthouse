@@ -460,7 +460,7 @@ namespace Lighthouse.Backend.Data
             {
                 entity.HasKey(s => s.Id);
 
-                entity.HasIndex(s => new { s.OwnerId, s.OwnerType, s.RecordedAt })
+                entity.HasIndex(s => new { s.OwnerId, s.OwnerType, s.LevelId, s.RecordedAt })
                       .IsUnique();
             });
 
@@ -468,7 +468,7 @@ namespace Lighthouse.Backend.Data
             {
                 entity.HasKey(s => s.Id);
 
-                entity.HasIndex(s => new { s.OwnerId, s.OwnerType, s.MetricType, s.Horizon, s.RecordedAt })
+                entity.HasIndex(s => new { s.OwnerId, s.OwnerType, s.LevelId, s.MetricType, s.Horizon, s.RecordedAt })
                       .IsUnique();
             });
 
@@ -476,7 +476,7 @@ namespace Lighthouse.Backend.Data
             {
                 entity.HasKey(s => s.Id);
 
-                entity.HasIndex(s => new { s.OwnerId, s.OwnerType, s.MetricType, s.RecordedAt })
+                entity.HasIndex(s => new { s.OwnerId, s.OwnerType, s.LevelId, s.MetricType, s.RecordedAt })
                       .IsUnique();
             });
 
@@ -484,7 +484,7 @@ namespace Lighthouse.Backend.Data
             {
                 entity.HasKey(s => s.Id);
 
-                entity.HasIndex(s => new { s.OwnerId, s.OwnerType, s.Horizon, s.RecordedAt })
+                entity.HasIndex(s => new { s.OwnerId, s.OwnerType, s.LevelId, s.Horizon, s.RecordedAt })
                       .IsUnique();
             });
 
