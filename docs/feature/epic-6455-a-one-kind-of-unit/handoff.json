@@ -1,27 +1,2759 @@
 {
 "counters": {
-"F": 17,
+"B": 2,
+"C": 2,
+"D": 6,
+"F": 292,
+"K": 6,
+"L": 8,
+"N": 2,
 "P": 8,
-"S": 4
+"S": 4,
+"T": 7,
+"Y": 8
+},
+"design": {
+"adrs": [
+{
+"key": "014",
+"status": "Accepted",
+"title": "Every unit lives in one table keyed by level and number"
+},
+{
+"key": "015",
+"status": "Accepted",
+"title": "An item above the Teams is held by one unit"
+},
+{
+"key": "016",
+"status": "Accepted",
+"title": "A unit is addressed by its level and number"
+}
+],
+"paradigm": "object_oriented",
+"shared": {
+"boundaries": {
+"dependency_direction": "F33",
+"driven_ports": [
+"F31",
+"F32"
+],
+"driving_port": "F30"
+},
+"claims": [
+{
+"admitted_input": "F41",
+"bypass": "F43",
+"constructor": "UnitId(LevelId, int)",
+"consumer": "IUnitStore, per-module stores, controllers",
+"harm": "F40",
+"id": "C1",
+"owner": "UnitId",
+"proposition": "F39",
+"public_observation": "F42"
+},
+{
+"admitted_input": "F46",
+"bypass": "F48",
+"constructor": "check constraints in the migration",
+"consumer": "every reader of unit references",
+"harm": "F45",
+"id": "C2",
+"owner": "LighthouseAppContext",
+"proposition": "F44",
+"public_observation": "F47"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"slices": [
+"S1"
+],
+"text": "F24"
+},
+{
+"id": "K2",
+"slices": [
+"S1"
+],
+"text": "F25"
+},
+{
+"id": "K3",
+"slices": [
+"S4"
+],
+"text": "F26"
+},
+{
+"id": "K4",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F27"
+},
+{
+"id": "K5",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F28"
+},
+{
+"id": "K6",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F29"
+}
+],
+"constructors": [
+{
+"name": "UnitId",
+"signature": "UnitId(LevelId level, int number)"
+},
+{
+"name": "LevelId",
+"signature": "LevelId(int id); LevelId.Team = 1, LevelId.Portfolio = 2"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F18"
+},
+{
+"id": "D2",
+"slices": [
+"S1",
+"S3",
+"S4"
+],
+"text": "F19"
+},
+{
+"id": "D3",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F20"
+},
+{
+"id": "D4",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F21"
+},
+{
+"id": "D5",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F22"
+},
+{
+"id": "D6",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F23"
+}
+],
+"equality": [
+{
+"definition": "F38",
+"under": "unit observation"
+}
+],
+"models": [
+{
+"assumptions": [
+"F52",
+"F53"
+],
+"atoms": [
+{
+"kind": "State",
+"name": "counter",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitCounter.cs",
+"symbol": "UnitCounter.Next"
+},
+{
+"atomicity": "F51",
+"kind": "Action",
+"name": "take",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitCounter.cs",
+"symbol": "UnitCounter.TakeNext"
+},
+{
+"kind": "Action",
+"name": "save",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs",
+"symbol": "UnitStore.Add plus SaveChanges"
+},
+{
+"kind": "Constant",
+"name": "START",
+"site": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs",
+"symbol": "migration counter seed"
+}
+],
+"language": "Quint",
+"mutants": [
+{
+"description": "F54",
+"id": "N1",
+"kills": [
+"distinctNumbers"
+]
+},
+{
+"description": "F55",
+"id": "N2",
+"kills": [
+"freshNumbers"
+]
+}
+],
+"path": "docs/feature/epic-6455-deeper-hierarchies/design/models/unit_counter.qnt",
+"properties": [
+{
+"kind": "Invariant",
+"name": "distinctNumbers",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitCounter.cs",
+"statement": "F49",
+"symbol": "UnitCounter"
+},
+{
+"kind": "Invariant",
+"name": "freshNumbers",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs",
+"statement": "F50",
+"symbol": "units migration counter start"
+}
+]
+},
+{
+"assumptions": [
+"F56"
+],
+"language": "Quint",
+"path": "docs/feature/epic-6455-deeper-hierarchies/design/models/item_ownership.qnt"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F35",
+"description": "F34",
+"result_type": "UnitView"
+},
+{
+"cannot_distinguish": "F37",
+"description": "F36",
+"result_type": "set of (table, row id, level id, unit id)"
+}
+],
+"risks": [
+{
+"allowed": "F59",
+"forbidden": "F60",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "chart/templates/deployment-api.yaml (Recreate)",
+"preserved": "F58",
+"residue": "F61",
+"source": "F57"
+},
+{
+"allowed": "F64",
+"forbidden": "F65",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "chart/templates/deployment-api.yaml",
+"preserved": "F63",
+"residue": "F66",
+"source": "F62"
+},
+{
+"allowed": "F69",
+"forbidden": "F70",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "docs/Installation",
+"preserved": "F68",
+"residue": "F71",
+"source": "F67"
+},
+{
+"allowed": "F74",
+"forbidden": "F75",
+"id": "Y4",
+"kind": "Stressor",
+"owner": "UnitCounter",
+"preserved": "F73",
+"residue": "F76",
+"source": "F72"
+},
+{
+"allowed": "F79",
+"forbidden": "F80",
+"id": "Y5",
+"kind": "Bypass",
+"owner": "docs/Installation/kubernetes.md",
+"preserved": "F78",
+"residue": "F81",
+"source": "F77"
+},
+{
+"allowed": "F84",
+"forbidden": "F85",
+"id": "Y6",
+"kind": "SinglePointOfFailure",
+"owner": "nw-solution-architect",
+"preserved": "F83",
+"residue": "F86",
+"source": "F82"
+},
+{
+"allowed": "F89",
+"forbidden": "F90",
+"id": "Y7",
+"kind": "Stressor",
+"owner": "LighthouseAppContext",
+"preserved": "F88",
+"residue": "F91",
+"source": "F87"
+},
+{
+"allowed": "F79",
+"forbidden": "F94",
+"id": "Y8",
+"kind": "Stressor",
+"owner": "Platform/DemoData/DemoDataService.cs",
+"preserved": "F93",
+"residue": "F95",
+"source": "F92"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UnitsTableUpgradeTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs",
+"move": "F184",
+"preserved": "F185",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NumbersStayTheSameTest|FullyQualifiedName~RowsSayTheLevelOfTheirUnitTest|FullyQualifiedName~UnitIdTest|FullyQualifiedName~LevelIdTest|FullyQualifiedName~RefinementSettingsJsonTest\""
+]
+},
+"public_oracle": {
+"expected": "F182",
+"falsifier": "F183",
+"promises": [
+"P1",
+"P2",
+"P3"
+],
+"stimulus": "F181"
+},
+"records": {
+"agreement": [
+{
+"contract": "Stored database schema",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"party": "Producer",
+"reason": "F205"
+},
+{
+"contract": "Stored database schema",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:38",
+"party": "Consumer",
+"reason": "F206"
+},
+{
+"contract": "Stored database schema",
+"decision": "Incompatible",
+"locator": "chart/templates/deployment-api.yaml:1",
+"party": "Consumer",
+"reason": "F207"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NothingNamesTheOldUnitTablesArchUnitTest\"",
+"id": "T4",
+"obligation": "F246",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NothingNamesTheOldUnitTablesArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~OnlyTheOwnerWritesItsTablesArchUnitTest|FullyQualifiedName~EveryTableHasOneOwnerArchUnitTest|FullyQualifiedName~UnitColumnsKeptInTwoPlacesArchUnitTest\"",
+"id": "T5",
+"obligation": "F247",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F210",
+"driven_ports": [
+"F209"
+],
+"driving_port": "F208",
+"failures": [
+{
+"condition": "F211",
+"id": "B1",
+"observation": "F212",
+"outcome": "Refusal"
+},
+{
+"condition": "F213",
+"id": "B2",
+"observation": "F214",
+"outcome": "Indeterminate"
+}
+]
+},
+"closure": [
+{
+"axis": "Safety",
+"basis": "F237",
+"design": "Pass",
+"evidence": [
+"docs/feature/epic-6455-deeper-hierarchies/design/models/units_migration_probe.py"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F236"
+},
+{
+"axis": "Safety",
+"basis": "F239",
+"design": "Pass",
+"evidence": [
+"docs/feature/epic-6455-deeper-hierarchies/design/models/unit_counter.qnt"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F238"
+},
+{
+"axis": "Inhabitation",
+"basis": "F241",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F240"
+},
+{
+"axis": "PublicReachability",
+"basis": "F243",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F242"
+},
+{
+"axis": "Liveness",
+"basis": "F245",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F244"
+}
+],
+"contract_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~UnitsTableUpgradeOnPostgresTests\"",
+"consumer": "this release's migration and EF model",
+"contract": "Stored database schema",
+"id": "T6",
+"obligation": "F248",
+"observation": "F249",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/UnitsTableUpgradeOnPostgresTests.cs",
+"producer": "previous release migrations"
+}
+],
+"decisions": [
+"F280",
+"F281"
+],
+"impact": [
+{
+"decision": "Migrated",
+"kind": "schema",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:38",
+"reason": "F198"
+},
+{
+"decision": "Changed",
+"kind": "consumer-tests",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/HistoricalSchemaPatch.cs:1",
+"reason": "F199"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "tests-using-context",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs:10",
+"reason": "F200"
+},
+{
+"decision": "Changed",
+"kind": "deployment",
+"locator": "chart/templates/deployment-api.yaml:92",
+"reason": "F201"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/UnitId.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/StoredUnitKind.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/LevelId.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStore.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Startup/LeafCapacitySeeder.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Startup/ForecastFingerprintSeeder.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Startup/DefaultSizeGuessSeeder.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/TeamRepository.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/ThroughputHistoryValidator.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/LeafCapacity.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "schema",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "schema",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UnitColumnsKeptInTwoPlacesArchUnitTest.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnership.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Startup/ForecastFingerprintSeederTest.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/UnitIdTest.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/StoredUnitKindTest.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/Structure/LevelIdTest.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigratorTest.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "deployment",
+"locator": "chart/tests/unit/render_test.yaml:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "deployment",
+"locator": "chart/tests/upgrade-path/run.sh:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "docs",
+"locator": "docs/Installation/kubernetes.md:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "docs",
+"locator": "docs/Installation/installation.md:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Unit.cs:1",
+"reason": "F202"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitCounter.cs:1",
+"reason": "F203"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Adapters/Persistence/UnitRefinementSettingsRecord.cs:1",
+"reason": "F204"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NothingNamesTheOldUnitTablesArchUnitTest.cs:1",
+"reason": "F118"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/UnitFetchState.cs:1",
+"reason": "F287"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/UnitFetchStateStore.cs:1",
+"reason": "F288"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
+"reason": "F289"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs:1",
+"reason": "F290"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WritesIntoAnotherContextsTable.cs:1",
+"reason": "F291"
+},
+{
+"decision": "Migrated",
+"kind": "schema",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F292"
+}
+],
+"laws": [
+{
+"evidence": [
+"docs/feature/epic-6455-deeper-hierarchies/design/models/units_migration_probe.py"
+],
+"id": "L5",
+"kind": "Invariant",
+"layer": "Infrastructure",
+"owner": "units migration",
+"statement": "F215",
+"treatment": {
+"falsifier": "F222",
+"generator": {
+"domain": "F216",
+"must_include": [
+"F217",
+"F218",
+"F219"
+],
+"seed_policy": "fixed seed list printed on failure",
+"shrinking": "F220",
+"size_bound": "60 rows per database, 20 databases per run"
+},
+"independent_observation": "F221",
+"kind": "Broad"
+}
+},
+{
+"evidence": [
+"docs/feature/epic-6455-deeper-hierarchies/design/models/unit_counter.qnt"
+],
+"id": "L6",
+"kind": "Invariant",
+"layer": "Infrastructure",
+"owner": "UnitCounter",
+"statement": "F223",
+"treatment": {
+"cases": [
+"F224",
+"F225",
+"F226",
+"F227"
+],
+"kind": "Finite",
+"reason": "F228"
+}
+},
+{
+"id": "L7",
+"kind": "RoundTrip",
+"layer": "Domain",
+"owner": "UnitId",
+"statement": "F229",
+"treatment": {
+"cases": [
+"F230",
+"F231",
+"F232"
+],
+"kind": "Finite",
+"reason": "F233"
+}
+}
+],
+"reuse": [
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs:5",
+"reason": "F186",
+"symbol": "WorkTrackingSystemOptionsOwner"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/UnitId.cs:4",
+"reason": "F187",
+"symbol": "UnitId"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/LevelId.cs:6",
+"reason": "F188",
+"symbol": "LevelId"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitStore.cs:9",
+"reason": "F189",
+"symbol": "IUnitStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs:1",
+"reason": "F190",
+"symbol": "UnitCounter"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Refinement/RefinementSettings.cs:1",
+"reason": "F191",
+"symbol": "RefinementSettings"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureWipUpgradeMigrationTests.cs:22",
+"reason": "F192",
+"symbol": "FeatureWipUpgradeMigrationTests"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/SharedPostgresContainer.cs:11",
+"reason": "F193",
+"symbol": "SharedPostgresContainer"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs:1",
+"reason": "F105",
+"symbol": "Team"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1",
+"reason": "F105",
+"symbol": "Portfolio"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/StoredUnitKind.cs:1",
+"reason": "F105",
+"symbol": "StoredUnitKind"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
+"reason": "F105",
+"symbol": "LighthouseAppContext"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs:1",
+"reason": "F105",
+"symbol": "LeafCapacityStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStore.cs:1",
+"reason": "F105",
+"symbol": "DefaultSizeGuessStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs:1",
+"reason": "F105",
+"symbol": "ForecastInputFingerprintStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Startup/LeafCapacitySeeder.cs:1",
+"reason": "F105",
+"symbol": "LeafCapacitySeeder"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Startup/ForecastFingerprintSeeder.cs:1",
+"reason": "F105",
+"symbol": "ForecastFingerprintSeeder"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Startup/DefaultSizeGuessSeeder.cs:1",
+"reason": "F105",
+"symbol": "DefaultSizeGuessSeeder"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs:1",
+"reason": "F105",
+"symbol": "OrganisationStructureMigrator"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1",
+"reason": "F105",
+"symbol": "PortfolioRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/TeamRepository.cs:1",
+"reason": "F105",
+"symbol": "TeamRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs:1",
+"reason": "F105",
+"symbol": "DemoDataService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:1",
+"reason": "F105",
+"symbol": "TeamExtensions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/ThroughputHistoryValidator.cs:1",
+"reason": "F105",
+"symbol": "ThroughputHistoryValidator"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/LeafCapacity.cs:1",
+"reason": "F105",
+"symbol": "LeafCapacity"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F105",
+"symbol": "LighthouseAppContextModelSnapshot"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F105",
+"symbol": "LighthouseAppContextModelSnapshot"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/HistoricalSchemaPatch.cs:1",
+"reason": "F105",
+"symbol": "HistoricalSchemaPatch"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UnitColumnsKeptInTwoPlacesArchUnitTest.cs:1",
+"reason": "F105",
+"symbol": "UnitColumnsKeptInTwoPlacesArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnership.cs:1",
+"reason": "F105",
+"symbol": "TableOwnership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs:1",
+"reason": "F105",
+"symbol": "NavigationsIntoAnotherContext"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Startup/ForecastFingerprintSeederTest.cs:1",
+"reason": "F105",
+"symbol": "ForecastFingerprintSeederTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/UnitIdTest.cs:1",
+"reason": "F105",
+"symbol": "UnitIdTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/StoredUnitKindTest.cs:1",
+"reason": "F105",
+"symbol": "StoredUnitKindTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/Structure/LevelIdTest.cs:1",
+"reason": "F105",
+"symbol": "LevelIdTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigratorTest.cs:1",
+"reason": "F105",
+"symbol": "OrganisationStructureMigratorTest"
+},
+{
+"decision": "Extend",
+"locator": "chart/templates/deployment-api.yaml:1",
+"reason": "F105",
+"symbol": "include"
+},
+{
+"decision": "Extend",
+"locator": "chart/tests/unit/render_test.yaml:1",
+"reason": "F105",
+"symbol": "suite"
+},
+{
+"decision": "Extend",
+"locator": "chart/tests/upgrade-path/run.sh:1",
+"reason": "F105",
+"symbol": "run"
+},
+{
+"decision": "Extend",
+"locator": "docs/Installation/kubernetes.md:1",
+"reason": "F105",
+"symbol": "kubernetes"
+},
+{
+"decision": "Extend",
+"locator": "docs/Installation/installation.md:1",
+"reason": "F105",
+"symbol": "title"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Unit.cs:1",
+"reason": "F194",
+"symbol": "Unit"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitCounter.cs:1",
+"reason": "F195",
+"symbol": "UnitCounter"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Adapters/Persistence/UnitRefinementSettingsRecord.cs:1",
+"reason": "F196",
+"symbol": "UnitRefinementSettingsRecord"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NothingNamesTheOldUnitTablesArchUnitTest.cs:1",
+"reason": "F197",
+"symbol": "NothingNamesTheOldUnitTablesArchUnitTest"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/UnitFetchState.cs:1",
+"reason": "F282",
+"symbol": "UnitFetchState"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/UnitFetchStateStore.cs:1",
+"reason": "F283",
+"symbol": "UnitFetchStateStore"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/FetchFingerprint.cs:1",
+"reason": "F284",
+"symbol": "FetchFingerprint"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
+"reason": "F285",
+"symbol": "WorkItemService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs:1",
+"reason": "F278",
+"symbol": "ConnectionSaveService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WritesIntoAnotherContextsTable.cs:1",
+"reason": "F286",
+"symbol": "WritesIntoAnotherContextsTable"
+}
+],
+"states": [
+{
+"kind": "Excluded",
+"owner": "LighthouseAppContext",
+"state": "F234"
+},
+{
+"kind": "Unknown",
+"owner": "nw-solution-architect",
+"state": "F235"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/UnitsTableUpgradeOnPostgresTests.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Unit.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitCounter.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Adapters/Persistence/UnitRefinementSettingsRecord.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/UnitId.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/StoredUnitKind.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/LevelId.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStore.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Startup/LeafCapacitySeeder.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Startup/ForecastFingerprintSeeder.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Startup/DefaultSizeGuessSeeder.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/TeamRepository.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/ThroughputHistoryValidator.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/LeafCapacity.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs",
+"reason": "F176"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/HistoricalSchemaPatch.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UnitColumnsKeptInTwoPlacesArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnership.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Startup/ForecastFingerprintSeederTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/UnitIdTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/StoredUnitKindTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/Structure/LevelIdTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigratorTest.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NothingNamesTheOldUnitTablesArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "chart/templates/deployment-api.yaml",
+"reason": "F177"
+},
+{
+"change": "Extend",
+"path": "chart/tests/unit/render_test.yaml"
+},
+{
+"change": "Extend",
+"path": "chart/tests/upgrade-path/run.sh",
+"reason": "F178"
+},
+{
+"change": "Extend",
+"path": "docs/Installation/kubernetes.md",
+"reason": "F179"
+},
+{
+"change": "Extend",
+"path": "docs/Installation/installation.md",
+"reason": "F180"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/UnitFetchState.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/UnitFetchStateStore.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs",
+"reason": "F277"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs",
+"reason": "F278"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WritesIntoAnotherContextsTable.cs",
+"reason": "F279"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~UnitsTableUpgradeTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~UnitsTableUpgradeOnPostgresTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NumbersStayTheSameTest|FullyQualifiedName~RowsSayTheLevelOfTheirUnitTest|FullyQualifiedName~NoPendingModelChangesTest|FullyQualifiedName~ExpandOnlyMigrationGuardTest|FullyQualifiedName~JoinTablesArePinnedTest|FullyQualifiedName~UnitIdTest|FullyQualifiedName~LevelIdTest|FullyQualifiedName~StoredUnitKindTest\"",
+"helm unittest -f 'tests/unit/*.yaml' ./chart",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~OnlyTheOwnerWritesItsTablesArchUnitTest|FullyQualifiedName~EveryTableHasOneOwnerArchUnitTest\""
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/OneHolderPerFeatureTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs",
+"move": "F100",
+"preserved": "F101",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NumbersStayTheSameTest|FullyQualifiedName~FeatureRepositoryTest|FullyQualifiedName~PortfolioFeaturesJoinWithoutANavigationTest\""
+]
+},
+"public_oracle": {
+"expected": "F98",
+"falsifier": "F99",
+"promises": [
+"P4",
+"P5",
+"P6"
+],
+"stimulus": "F97"
+},
+"records": {
+"agreement": [
+{
+"contract": "Upgrade notes answer",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UpgradeNotesView.cs:1",
+"party": "Producer",
+"reason": "F119"
+},
+{
+"contract": "Upgrade notes answer",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx:1",
+"party": "Consumer",
+"reason": "F120"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~OnlyTheHolderStoreWritesTheHolderArchUnitTest\"",
+"id": "T1",
+"obligation": "F146",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyTheHolderStoreWritesTheHolderArchUnitTest.cs"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F140",
+"design": "Pass",
+"evidence": [
+"docs/feature/epic-6455-deeper-hierarchies/design/models/item_ownership.qnt"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F139"
+},
+{
+"axis": "Inhabitation",
+"basis": "F142",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F141"
+},
+{
+"axis": "PublicReachability",
+"basis": "F143",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F141"
+},
+{
+"axis": "Liveness",
+"basis": "F145",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F144"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "schema",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:314",
+"reason": "F111"
+},
+{
+"decision": "Changed",
+"kind": "wire",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UpgradeNotesView.cs:1",
+"reason": "F112"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UpgradeNoteSources.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IUpgradeNoteSources.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "schema",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "schema",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioFeatureList.tsx:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Events/ItemLeftUnit.cs:1",
+"reason": "F114"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureHolderStore.cs:1",
+"reason": "F115"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/ItemLeftUnitDeliveryHandler.cs:1",
+"reason": "F116"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/FeaturesHeldElsewhereNote.tsx:1",
+"reason": "F117"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyTheHolderStoreWritesTheHolderArchUnitTest.cs:1",
+"reason": "F118"
+}
+],
+"laws": [
+{
+"evidence": [
+"docs/feature/epic-6455-deeper-hierarchies/design/models/item_ownership.qnt"
+],
+"id": "L1",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "Feature",
+"statement": "F122",
+"treatment": {
+"falsifier": "F129",
+"generator": {
+"domain": "F123",
+"must_include": [
+"F124",
+"F125",
+"F126"
+],
+"seed_policy": "fixed seeds, printed on failure",
+"shrinking": "F127",
+"size_bound": "30 steps"
+},
+"independent_observation": "F128",
+"kind": "Broad"
+}
+},
+{
+"id": "L2",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "ItemLeftUnitDeliveryHandler",
+"statement": "F130",
+"treatment": {
+"cases": [
+"F131",
+"F132",
+"F133"
+],
+"kind": "Finite",
+"reason": "F134"
+}
+},
+{
+"id": "L3",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "WorkItemService",
+"statement": "F135",
+"treatment": {
+"cases": [
+"F136",
+"F137"
+],
+"kind": "Finite",
+"reason": "F138"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F121"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IUpgradeNoteSources.cs:4",
+"reason": "F102",
+"symbol": "IUpgradeNoteSources"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Events/IDomainEvent.cs:1",
+"reason": "F103",
+"symbol": "IDomainEvent"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
+"reason": "F104",
+"symbol": "FeatureHolderStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:1",
+"reason": "F105",
+"symbol": "Feature"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
+"reason": "F105",
+"symbol": "LighthouseAppContext"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
+"reason": "F105",
+"symbol": "WorkItemService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UpgradeNoteSources.cs:1",
+"reason": "F105",
+"symbol": "UpgradeNoteSources"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UpgradeNotesView.cs:1",
+"reason": "F105",
+"symbol": "UpgradeNotesView"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs:1",
+"reason": "F105",
+"symbol": "DeliveryRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F105",
+"symbol": "LighthouseAppContextModelSnapshot"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F105",
+"symbol": "LighthouseAppContextModelSnapshot"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioFeatureList.tsx:1",
+"reason": "F105",
+"symbol": "PortfolioFeatureList"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx:1",
+"reason": "F105",
+"symbol": "UpgradeNotesBox"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Events/ItemLeftUnit.cs:1",
+"reason": "F106",
+"symbol": "ItemLeftUnit"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureHolderStore.cs:1",
+"reason": "F107",
+"symbol": "FeatureHolderStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/ItemLeftUnitDeliveryHandler.cs:1",
+"reason": "F108",
+"symbol": "ItemLeftUnitDeliveryHandler"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/FeaturesHeldElsewhereNote.tsx:1",
+"reason": "F109",
+"symbol": "FeaturesHeldElsewhereNote"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyTheHolderStoreWritesTheHolderArchUnitTest.cs:1",
+"reason": "F110",
+"symbol": "OnlyTheHolderStoreWritesTheHolderArchUnitTest"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/pages/Portfolios/Detail/FeaturesHeldElsewhereNote.test.tsx"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UpgradeNoteSources.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UpgradeNotesView.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IUpgradeNoteSources.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Events/ItemLeftUnit.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureHolderStore.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/ItemLeftUnitDeliveryHandler.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs",
+"reason": "F96"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioFeatureList.tsx"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/FeaturesHeldElsewhereNote.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyTheHolderStoreWritesTheHolderArchUnitTest.cs"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~OneHolderPerFeatureTest\"",
+"pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/FeaturesHeldElsewhereNote.test.tsx"
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/UnitRoutesTest.cs",
+"public_oracle": {
+"expected": "F148",
+"falsifier": "F149",
+"promises": [
+"P7"
+],
+"stimulus": "F147"
+},
+"records": {
+"agreement": [
+{
+"contract": "Public HTTP API (OpenAPI document)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs:1",
+"party": "Producer",
+"reason": "F158"
+},
+{
+"contract": "Public HTTP API (OpenAPI document)",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Frontend/src/services/Api/TeamService.ts:1",
+"party": "Consumer",
+"reason": "F159"
+},
+{
+"contract": "Public HTTP API (OpenAPI document)",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:24",
+"party": "Consumer",
+"reason": "F160"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DeprecatedUnitControllersOnlyForwardArchUnitTest\"",
+"id": "T2",
+"obligation": "F173",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeprecatedUnitControllersOnlyForwardArchUnitTest.cs"
+}
+],
+"closure": [
+{
+"axis": "PublicReachability",
+"basis": "F171",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F170"
+},
+{
+"axis": "Liveness",
+"basis": "F172",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F170"
+}
+],
+"contract_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~UnitRoutesWireContractTest\"",
+"consumer": "clients of /teams and /portfolios",
+"contract": "Public HTTP API (OpenAPI document)",
+"id": "T3",
+"obligation": "F174",
+"observation": "F175",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitRoutesWireContractTest.cs",
+"producer": "UnitController"
+}
+],
+"decisions": [
+"F276"
+],
+"impact": [
+{
+"decision": "UnchangedCompatible",
+"kind": "public-api",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:34",
+"reason": "F155"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitLifecycle.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitSettings.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs:1",
+"reason": "F156"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UnitsController.cs:1",
+"reason": "F157"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeprecatedUnitControllersOnlyForwardArchUnitTest.cs:1",
+"reason": "F118"
+}
+],
+"laws": [
+{
+"id": "L4",
+"kind": "Refinement",
+"layer": "Application",
+"owner": "UnitController",
+"statement": "F162",
+"treatment": {
+"cases": [
+"F163",
+"F164",
+"F165",
+"F166",
+"F167",
+"F168"
+],
+"kind": "Finite",
+"reason": "F169"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F161"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitLifecycle.cs:1",
+"reason": "F150",
+"symbol": "IUnitLifecycle"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:37",
+"reason": "F151",
+"symbol": "TeamController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:34",
+"reason": "F151",
+"symbol": "PortfolioController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:1",
+"reason": "F105",
+"symbol": "TeamsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:1",
+"reason": "F105",
+"symbol": "PortfoliosController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitSettings.cs:1",
+"reason": "F105",
+"symbol": "IUnitSettings"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs:1",
+"reason": "F152",
+"symbol": "UnitController"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UnitsController.cs:1",
+"reason": "F153",
+"symbol": "UnitsController"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeprecatedUnitControllersOnlyForwardArchUnitTest.cs:1",
+"reason": "F154",
+"symbol": "DeprecatedUnitControllersOnlyForwardArchUnitTest"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitRoutesWireContractTest.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/UnitsController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitLifecycle.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitSettings.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeprecatedUnitControllersOnlyForwardArchUnitTest.cs"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~UnitRoutesTest|FullyQualifiedName~UnitRoutesWireContractTest\""
+]
+},
+"S4": {
+"oracle": "Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetail.test.tsx",
+"move": "F253",
+"preserved": "F254",
+"verification": [
+"pnpm --dir Lighthouse.Frontend test src/pages/Teams/Detail/TeamDetail.test.tsx src/pages/Portfolios/Detail/PortfolioDetail.test.tsx"
+]
+},
+"public_oracle": {
+"expected": "F251",
+"falsifier": "F252",
+"promises": [
+"P8"
+],
+"stimulus": "F250"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "pnpm --dir Lighthouse.Frontend test src/unitAddress.enforcement.test.ts",
+"id": "T7",
+"obligation": "F275",
+"oracle": "Lighthouse.Frontend/src/unitAddress.enforcement.test.ts"
+}
+],
+"closure": [
+{
+"axis": "PublicReachability",
+"basis": "F273",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F272"
+},
+{
+"axis": "Liveness",
+"basis": "F274",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F272"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "routes",
+"locator": "Lighthouse.Frontend/src/App.tsx:257",
+"reason": "F260"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "e2e",
+"locator": "Lighthouse.EndToEndTests/package.json:1",
+"reason": "F261"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetail.tsx:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetail.tsx:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamFeatureList.tsx:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.tsx:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.tsx:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.tsx:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/components/Common/QuickSettings/PortfolioFeatureWipQuickSetting.tsx:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ActiveWorkIndicator.tsx:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.tsx:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.tsx:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/services/UsageData/usageDataRouteKeys.ts:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/services/UsageData/usageDataFeaturesHeld.ts:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/pages/Units/Detail/UnitDetail.tsx:1",
+"reason": "F262"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/models/Units/unitAddress.ts:1",
+"reason": "F263"
+}
+],
+"laws": [
+{
+"id": "L8",
+"kind": "RoundTrip",
+"layer": "Adapter",
+"owner": "unitAddress",
+"statement": "F266",
+"treatment": {
+"cases": [
+"F267",
+"F268",
+"F269",
+"F270"
+],
+"kind": "Finite",
+"reason": "F271"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "agreement",
+"reason": "F264"
+},
+{
+"analysis": "contract_tests",
+"reason": "F265"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetail.tsx:1",
+"reason": "F255",
+"symbol": "TeamDetail"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/App.tsx:257",
+"reason": "F256",
+"symbol": "unitAddress"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/UsageData/usageDataRouteKeys.ts:110",
+"reason": "F257",
+"symbol": "usageDataRouteKeyFor"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetail.tsx:1",
+"reason": "F105",
+"symbol": "PortfolioDetail"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamFeatureList.tsx:1",
+"reason": "F105",
+"symbol": "TeamFeatureList"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx:22",
+"reason": "F105",
+"symbol": "EditTeamPage"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.tsx:1",
+"reason": "F105",
+"symbol": "EditPortfolio"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx:1",
+"reason": "F105",
+"symbol": "OverviewDashboard"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.tsx:1",
+"reason": "F105",
+"symbol": "DataOverviewTable"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.tsx:1",
+"reason": "F105",
+"symbol": "DeliveriesChips"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/QuickSettings/PortfolioFeatureWipQuickSetting.tsx:1",
+"reason": "F105",
+"symbol": "PortfolioFeatureWipQuickSetting"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ActiveWorkIndicator.tsx:1",
+"reason": "F105",
+"symbol": "ActiveWorkIndicator"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.tsx:1",
+"reason": "F105",
+"symbol": "FeatureProgressIndicator"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.tsx:1",
+"reason": "F105",
+"symbol": "OnboardingStepper"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx:1",
+"reason": "F105",
+"symbol": "MARGINAL_LIKELIHOOD_HEADER"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/UsageData/usageDataFeaturesHeld.ts:1",
+"reason": "F105",
+"symbol": "held"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/pages/Units/Detail/UnitDetail.tsx:1",
+"reason": "F258",
+"symbol": "UnitDetail"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/models/Units/unitAddress.ts:1",
+"reason": "F259",
+"symbol": "unitAddress"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/unitAddress.enforcement.test.ts"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Units/Detail/UnitDetail.tsx"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/models/Units/unitAddress.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/App.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetail.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetail.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamFeatureList.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/QuickSettings/PortfolioFeatureWipQuickSetting.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ActiveWorkIndicator.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/UsageData/usageDataRouteKeys.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/UsageData/usageDataFeaturesHeld.ts"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend test src/pages/Units/Detail/UnitAddress.test.tsx src/unitAddress.enforcement.test.ts"
+]
+}
+}
 },
 "facts": {
 "F1": "Epic 6455, feature A (one kind of unit), Stories 6850, 6838, 6839 and 6840: Teams and Portfolios become units in one table keyed by level and id, with no id, link, role or history entry changed; a Feature belongs to one Portfolio and the other says which; an API client reads and changes any unit through one set of routes, the old ones still answering, marked deprecated; a unit opens at one kind of page address and old links redirect.",
 "F10": "Every unit page opens at /levels/{level}/units/{unit}/..., and old /teams/... and /portfolios/... links and bookmarks redirect there",
+"F100": "Behavior-free commit: the unit's Features read through one query owned by Work Items (the holder's queries out of FeatureRepository), and a Portfolio refresh reads its Features once. Follow-up made easier: switching that one query from claim to holder",
+"F101": "Features shown per Portfolio and every forecast recorded by NumbersStayTheSameTest",
+"F102": "Existing upgrade-note channel for System Admins",
+"F103": "Domain-event bus carries ItemLeftUnit from Work Items to Promises",
+"F104": "Only writer of the holder, one conditional update; FeatureRepository keeps reads",
+"F105": "Existing owner of this part; extended in place, no other owner decides it",
+"F106": "No event says an item left a unit",
+"F107": "Sole writer of the holder by one conditional update; FeatureRepository keeps reads",
+"F108": "Promises reacts to the event like the existing deletion handlers",
+"F109": "The approved info alert; no note component lists held-elsewhere items",
 "F11": "No third level and no new page: those start with feature B",
+"F110": "No existing rule guards the holder",
+"F111": "Nullable holder (level, unit) on Features beside the FeaturePortfolio claim",
+"F112": "Adds the moved-Features note",
+"F113": "Changed by this slice; its consumers are in the same deployable and change in the same commit",
+"F114": "Published by Work Items, consumed by Promises",
+"F115": "Used by the refresh only",
+"F116": "New handler, registered with the event bus",
+"F117": "Rendered by PortfolioFeatureList",
+"F118": "New test",
+"F119": "Adds moved Features",
 "F12": "No write-back above level 2 and no shared defaults per connection and level: Epic 6349",
+"F120": "Shows them; zod model extended",
+"F121": "Upgrade notes producer and consumer ship in one deployable and change in the same commit; the primary oracle covers them",
+"F122": "At most one holder per Feature; the holder's query returns it; the holder keeps it while its query returns it; only the holder's refresh writes it",
+"F123": "sequences of refreshes and deletions over 2-3 Portfolios whose queries return subsets of 1-4 Features",
+"F124": "two Portfolios returning the same Feature",
+"F125": "the holder deleted",
+"F126": "the holder's query stops returning it",
+"F127": "No native PBT library: failing seed replayed, no automatic shrinking",
+"F128": "a dictionary reference model of claims and holders in the test",
+"F129": "claiming without the empty-holder condition",
 "F13": "The removal of the deprecated /teams and /portfolios routes: a later major version",
+"F130": "A Feature that moves leaves the losing unit's active Deliveries; archived Deliveries keep it; the upgrade gives it to the lowest Portfolio number with a claim",
+"F131": "active Delivery loses it",
+"F132": "archived Delivery keeps it",
+"F133": "upgrade with claims by Portfolios 4 and 9 gives 4",
+"F134": "Finite cases of one event",
+"F135": "A Team refresh logs one warning with the count of its Work Items another Team also reads, none when zero",
+"F136": "count 0",
+"F137": "count 12",
+"F138": "One query, two outcomes",
+"F139": "one holder",
 "F14": "Teams and Portfolios live in one Units table keyed by level and id, and new units get their ids from one counter, with nothing visible changed",
+"F140": "item_ownership.qnt run and Apalache verify, six mutants killed",
+"F141": "holder note",
+"F142": "refresh -> FeatureHolderStore -> FeatureRepository holder query -> Portfolio feature list answer",
+"F143": "Portfolio features route and the upgrade notes route",
+"F144": "release",
+"F145": "No liveness claim: taking a released item is asserted one refresh later as a safety step; whether refreshes run is the scheduler's existing behavior",
+"F146": "Only the holder store writes the holder, whole assembly",
+"F147": "Through the unit controller on the service port: GET, PUT, DELETE, refresh, items and settings at /levels/1/units/n and /levels/2/units/n, and the same requests at /teams/n and /portfolios/n",
+"F148": "Each unit route answers what the old route answers for the same unit (status and body); an unknown level or number answers 404; the same roles and licence rules apply; the OpenAPI file marks /teams and /portfolios deprecated and lists the unit routes",
+"F149": "A unit route that answers the Team for /levels/2/units/n, skips a role check, or an old route not marked deprecated",
 "F15": "A Feature that two Portfolios read belongs to one, the other names it, and System Admins see which Features moved",
+"F150": "Capability port the unit controller drives",
+"F151": "Kept, forwards to the unit controller, deprecated",
+"F152": "One controller for a unit on any level; the Team and Portfolio controllers forward to it",
+"F153": "One list and create controller for a level; Teams and Portfolios controllers forward",
+"F154": "No rule says the old controllers only forward",
+"F155": "Same routes and bodies, marked deprecated",
+"F156": "New routes /levels/{level id}/units/{unit id}",
+"F157": "New routes /levels/{level id}/units",
+"F158": "New unit routes; deprecations",
+"F159": "Old routes still answer",
 "F16": "Any unit is read and changed through /levels/{level id}/units/{unit id}, with the old routes marked deprecated",
+"F160": "Lighthouse-Clients CLI/MCP read old routes; a major version records the deprecations",
+"F161": "TeamController and PortfolioController are rewritten to forward in the slice itself; no behavior-free move makes the unit controller easier",
+"F162": "For every operation, /levels/1/units/n answers as /teams/n and /levels/2/units/n as /portfolios/n",
+"F163": "GET",
+"F164": "PUT",
+"F165": "DELETE",
+"F166": "refresh",
+"F167": "settings",
+"F168": "unknown level 404",
+"F169": "Finite operation set",
 "F17": "Every unit page has one kind of address and old links redirect",
+"F170": "unit routes",
+"F171": "UnitController -> IUnitLifecycle/IUnitSettings -> IUnitStore",
+"F172": "No liveness claim: synchronous request/response",
+"F173": "Deprecated Team and Portfolio controllers depend on no application service other than through the unit controller",
+"F174": "Old and unit routes answer the same wire body for the same unit",
+"F175": "status and JSON body",
+"F176": "Generated by Create-Migration.ps1 with the timestamped migration beside it",
+"F177": "strategy Recreate; startupProbe failureThreshold 360",
+"F178": "scenario: switch a running Deployment to Recreate",
+"F179": "short outage, scale to zero when skipping the chart version, rollback means restore, Argo CD unchecked",
+"F18": "Units: one Units table keyed (LevelId int, Id int) holds every unit; Team 3 becomes (1, 3), Portfolio 3 becomes (2, 3). WorkTrackingSystemOptionsOwner becomes the entity Unit (Models/Unit.cs) holding all state a unit has; Team and Portfolio stay empty subclasses mapped by one Kind column nobody reads, checked to be Team exactly when LevelId is 1. Each module keeps its own per-unit record keyed (level id, unit id). Owner: Organisation set-up.",
+"F180": "back up first; going back a release means restoring the backup; a broken SQLite upgrade: keep the key folder",
+"F181": "Build an old-schema SQLite file through the previous release's migrations (up to AddLevelIdToUnitRows), seed Teams, Portfolios, a deleted highest unit still named by a role and a snapshot, Work Items, Features, Deliveries, reports, roles and snapshots; run this release's migration through the product's database start-up; then create a Team and a Portfolio through IUnitLifecycle from two writers at once",
+"F182": "Every unit is readable through the unit services as (1, n) or (2, n) with its name and settings unchanged; every stored reference names the same unit as in the kept Teams and Portfolios snapshot tables; nothing dangles; the two new units get two different numbers, both above every number any row ever named. The Postgres support runs the same seeding and comparison on the shared Postgres container",
+"F183": "A fill rule that maps a Portfolio number to level 1, a counter started from the remaining units only, or a read-then-write counter: a reference names a different unit, or a new unit reuses the deleted unit's number, or two new units share one",
+"F184": "Commit 1, behavior-free: rewrite every lookup and join a two-column key breaks (LeafCapacityStore and DefaultSizeGuessStore FindAsync by number, the FeaturePortfolio join mapping, PortfolioRepository.TeamIdsOf and GetPortfolioIdsForTeams moved into Work Items), UnitId as (LevelId, int) with LevelId an integer, RefinementSettings into a Refinement record keyed (level id, unit id). Each touched file holds one type; no split needed. Follow-up made easier: commit 2 maps Unit onto the Units table with the migration",
+"F185": "Every unit number, item count, throughput, Work Item Age and When forecast recorded by NumbersStayTheSameTest; stored rows and level ids pinned by RowsSayTheLevelOfTheirUnitTest",
+"F186": "Becomes Unit with all state a unit has; the rename is a mechanical commit",
+"F187": "Already the unit identity; its level becomes an integer LevelId",
+"F188": "Already the level identity; becomes an integer",
+"F189": "The unit port stays; only its adapter changes table",
+"F19": "Level ids are integers given once: Teams 1, today's Portfolios 2. LevelId (Modules/OrganisationSetup/Domain/Structure/LevelId.cs) becomes an integer value object and UnitId (Models/UnitId.cs) becomes (LevelId, int); the text keys Team and Portfolio leave stored rows, Levels, ConnectionLevelMappings and dismissals in S1.",
+"F190": "SQLite cannot number a two-column key; no existing numbering covers levels",
+"F191": "The value keeps its JSON shape; only its record moves into Refinement",
+"F192": "Pattern for migrating a database built by the previous release's migrations on both providers",
+"F193": "The one shared Postgres fixture",
+"F194": "WorkTrackingSystemOptionsOwner renamed to Unit, the one class with all state a unit has; Team and Portfolio stay empty subclasses",
+"F195": "No numbering exists for a two-column key on SQLite; one counter row for all levels",
+"F196": "Refinement owns its settings; no Refinement record per unit exists",
+"F197": "No existing rule covers the old tables",
+"F198": "Teams and Portfolios map onto Units; every foreign key gains a level column with its check",
+"F199": "Builds historical schemas; must know the Units table",
 "F2": "Every unit, on any level, is one kind of thing to store, ask for and open",
+"F20": "Paradigm object_oriented, ports and adapters. Domain decisions sit on their owner: Unit (leaf or not, its own settings or the connection default), UnitId/LevelId (identity), the holder on Feature (S2). Application services (UnitLifecycleService, UnitSettingsService, WorkItemService) coordinate ports; adapters (UnitStore, UnitCounter, EF mapping, controllers) hold no rule. Errors are named outcomes (UnitSaveOutcome, DeletionOutcome); no new exception type.",
+"F200": "About 120 test files use context.Teams and context.Portfolios; DbSet of the subclasses stays, so they keep compiling",
+"F201": "Recreate and a 30-minute start limit",
+"F202": "Takes the members of WorkTrackingSystemOptionsOwner, Team and Portfolio; about 90 files naming the old class change in the rename commit",
+"F203": "New adapter used only by UnitStore",
+"F204": "New table owned by Refinement, filled by the migration from the Team column",
+"F205": "This release's migration writes Units and the level columns",
+"F206": "The EF model reads only Units",
+"F207": "An older release reads the old tables; accepted: going back means restoring the backup, Recreate stops it running beside",
+"F208": "Database start-up migration (DatabaseConfigurator) and IUnitLifecycle create",
+"F209": "Units table through LighthouseAppContext and UnitCounter",
+"F21": "Cross-layer algebra. Domain: states = units per (level, number), Features with at most one holder; operations = create unit, delete unit, refresh unit, claim, release; observation = what a unit holds and which unit holds a Feature. Application: unit read/change outcomes found, not found (404), refused (400/403), saved. Adapter/infrastructure: migration once before any read under the existing start-up lock, counter UPDATE RETURNING inside the insert transaction, a refused save leaves a gap; crash mid SQLite migration is recovered only by restoring the backup.",
+"F210": "Start-up and unit services depend on IUnitStore; UnitStore and UnitCounter are adapters",
+"F211": "Migration fails on Postgres",
+"F212": "Transaction rolled back, start-up fails loudly, data as before",
+"F213": "Migration interrupted on SQLite",
+"F214": "Lighthouse may not start; restore the backup",
+"F215": "The upgrade keeps every reference: each row naming Team n names (1, n), Portfolio n names (2, n), unit counts per level equal the snapshot tables, nothing dangles",
+"F216": "old-schema databases: 0-6 Teams, 0-6 Portfolios, 0-30 Work Items, 0-10 Features, roles, reports, snapshots, Deliveries; Team and Portfolio sharing numbers",
+"F217": "the highest unit deleted while a role and a snapshot still name it",
+"F218": "Team n and Portfolio n both present",
+"F219": "no units at all",
+"F22": "Checkers: the unit counter (two writers, refused save, counter start over a deleted unit still named) is modelled in Quint at docs/feature/epic-6455-deeper-hierarchies/design/models/unit_counter.qnt, quint run plus quint verify (Apalache), one mutant per invariant. The one-holder protocol (S2) reuses item_ownership.qnt (Quint run and verify, six mutants). The migration's reference preservation is no state machine: it is checked by the seeded old-schema migration oracle and by the reference-encoding probe units_migration_probe.py; no model. The route equivalence (S3) and redirects (S4) are finite request/response mappings: examples, no model.",
+"F220": "No native PBT library: a failing seed is printed and replayed; no automatic shrinking (limitation)",
+"F221": "raw SQL over the kept Teams and Portfolios snapshot tables against the new references",
+"F222": "a fill rule mapping a Portfolio number to level 1",
+"F223": "No two units share a number on any level, and no new unit takes a number a deleted unit's rows still name",
+"F224": "two writers create a Team and a Portfolio at once on SQLite",
+"F225": "the same on Postgres",
+"F226": "delete the highest unit, upgrade, create one",
+"F227": "a refused save leaves a gap and the next unit takes the following number",
+"F228": "Interleavings are covered by the Quint model; the default suite runs the projection on the real adapter",
+"F229": "UnitId round trip: a stored (level id, number) read back gives the same UnitId; LevelId.Team is 1 and LevelId.Portfolio is 2 in both directions",
+"F23": "Order: S1, then the improvement Stories 6377 (split WorkItemService) and 6714 (OpenAPI file) run as their own items, then S2, then S3 (needs 6714's committed OpenAPI file), then S4. Delivery is serial (one slice at a time).",
+"F230": "(1, n)",
+"F231": "(2, n)",
+"F232": "unknown level id answers not found",
+"F233": "Closed two-level domain in this feature",
+"F234": "A Team row with LevelId other than 1, or a Work Item naming an upper unit",
+"F235": "EF mapping of Unit with two empty subclasses onto a two-column key",
+"F236": "references kept",
+"F237": "Probe over 500 random databases (reference encoding); oracle pins it on both providers",
+"F238": "unit counter",
+"F239": "Quint run 20000 samples and Apalache verify 6 steps, two mutants killed",
+"F24": "New units take numbers from one counter for all levels, starting above the highest number ever used anywhere (both old sequences, both tables, and every table naming a unit without a foreign key). No upper bound on unit numbers beyond the 32-bit integer column; gaps after refused saves are allowed (P2).",
+"F240": "new unit",
+"F241": "IUnitLifecycle create -> UnitCounter -> UnitStore -> Units row",
+"F242": "unit read",
+"F243": "Existing /teams and /portfolios routes and unit services read Units",
+"F244": "upgrade",
+"F245": "No liveness claim: one synchronous migration at start-up; its finishing time is a deployment limit (failureThreshold), not a scheduling property",
+"F246": "Nothing but migrations names the old Teams and Portfolios tables",
+"F247": "Every table has one owner and only the owner writes it, with Units owned by Organisation set-up and the refinement record by Refinement",
+"F248": "A database written by the previous release is read correctly by this one on both providers",
+"F249": "references compared with the snapshot tables",
+"F25": "The upgrade is one EF migration of plain SQL per provider, generated with Lighthouse.Backend/Create-Migration.ps1 (never dotnet ef migrations add directly); the generated DROP of Teams and Portfolios is removed by hand; old tables stay as an unread snapshot. Going back a release means restoring the backup (P3).",
+"F250": "Render the app router at /levels/1/units/7/settings, /levels/2/units/7/deliveries, /teams/7/settings, /portfolios/7/reports/3 and follow unit links on the Overview and Feature lists",
+"F251": "Unit pages open at /levels/{level}/units/{unit}/... for Teams too; /teams/7/x and /portfolios/7/x replace the address with /levels/1/units/7/x and /levels/2/units/7/x keeping tab and report; every unit link points at the new address; loading and failure states as today",
+"F252": "A Team link still building /teams/7, a redirect dropping the tab, or level 2 opening the Team page",
+"F253": "Behavior-free commit: one detail page built from its parts, TeamDetail and PortfolioDetail composing the same shell. Follow-up made easier: one route serves both levels",
+"F254": "Team and Portfolio detail tabs as pinned by their tests",
+"F255": "Its parts compose the one detail page",
+"F256": "Unit links are built in about 15 places by hand; one owner of the page address",
+"F257": "New addresses map to the old usage-data keys",
+"F258": "One detail page from the parts of TeamDetail and PortfolioDetail",
+"F259": "Unit links are built by hand in about 15 places; one owner of the page address",
+"F26": "Usage-data route keys stay /teams/:id and /portfolios/:id after the app's own addresses change, so counts stay comparable; no new usage-data event in this feature.",
+"F260": "/levels/:level/units/:unit routes; /teams and /portfolios redirect",
+"F261": "Page objects that open /teams/... follow the redirect; run E2E once",
+"F262": "Served by the /levels/:level/units/:unit route",
+"F263": "Used by every unit link and the redirects",
+"F264": "Browser addresses are not a shared machine contract; old links redirect and usage-data keys stay unchanged",
+"F265": "No separately deployed consumer of page addresses",
+"F266": "Old address /teams/n/rest and /portfolios/n/rest redirect to /levels/1/units/n/rest and /levels/2/units/n/rest, rest kept",
+"F267": "no tab",
+"F268": "tab",
+"F269": "tab and report id",
+"F27": "No unit id, link, role, report, snapshot or history entry changes in the upgrade; numbers are kept, only the level part is added (P1).",
+"F270": "edit/n",
+"F271": "Finite route table",
+"F272": "unit page address",
+"F273": "App router -> UnitDetail -> existing tabs",
+"F274": "No liveness claim: synchronous client routing",
+"F275": "Only unitAddress builds a unit page address; no other source builds /teams/ or /portfolios/ page links, apart from the redirect routes and usage-data keys",
+"F276": "UnitController serves one unit at /levels/{level id}/units/{unit id}, UnitsController a level's collection at /levels/{level id}/units (a different resource); the old Team and Portfolio controllers only forward, ratcheted by DeprecatedUnitControllersOnlyForwardArchUnitTest. The Lighthouse-Clients major version comes at D3; S3 adds only the deprecation marks",
+"F277": "Fetch fingerprint read and written through UnitFetchStateStore",
+"F278": "Reads the fingerprint per unit; follows the move",
+"F279": "WorkItemService -> Team and -> Portfolio entries removed",
+"F28": "Every test that starts no host and no container runs in the fast lane; the Postgres case of the migration is the only container test this feature adds. No nWave scenario tags in test names. Comments never cite decision ids.",
+"F280": "Work Items' per-unit refresh state (FetchFingerprint) leaves the unit row: a Work Items record UnitFetchState keyed (level id, unit id) in its own table, written only by UnitFetchStateStore; WorkItemService reads and writes it through that store, not through the unit; the migration copies the column; the WorkItemService -> Team and WorkItemService -> Portfolio entries leave the owner-only-writes exception list in the same change",
+"F281": "S1 is crafted in four dispatches, one commit or more each, in order: (1) behavior-free lookups, joins, UnitId/LevelId as integers, Refinement settings; (2) mechanical rename of WorkTrackingSystemOptionsOwner to Unit; (3) Units mapping, migration on both providers, counter, seeders deleted, HistoricalSchemaPatch, demo data, the Work Items fetch-state table; the oracle turns green here; (4) chart Recreate and start limit, upgrade-path scenario, docs, then the host's DL1 timing and DL2 kind/Helm check",
+"F282": "Work Items owns its refresh state; FetchFingerprint computes the value, nothing stores it per unit outside the unit row",
+"F283": "Only writer of the Work Items fetch-state table, like LeafCapacityStore for Forecasting",
+"F284": "Computes the fingerprint; unchanged",
+"F285": "Writes the fingerprint through the new store instead of the unit",
+"F286": "Exception list shrinks by the two WorkItemService entries",
+"F287": "New Work Items record keyed (level id, unit id)",
+"F288": "New store, registered in the Work Items module",
+"F289": "Fingerprint through the store; no write into the unit row",
+"F29": "Scope out: no third level, no new page, no write-back above level 2, no removal of /teams and /portfolios routes.",
+"F290": "Reads fingerprints from Work Items' record",
+"F291": "Two exception entries removed; the owner-only-writes test then refuses any write back into the unit row",
+"F292": "Fetch-state table added and filled from the Teams/Portfolios FetchFingerprint column in the same migration",
 "F3": "After the upgrade every Team and Portfolio is still there with the same id, name, settings, links, roles, reports, history and forecasts, on SQLite and Postgres; nothing anyone sees changes",
+"F30": "Unit application services: IUnitLifecycle, IUnitSettings, IUnitItemTypes (Modules/OrganisationSetup/Application/Units), the refresh services, and the HTTP controllers that forward to them",
+"F31": "IUnitStore (Modules/OrganisationSetup/Contracts/IUnitStore.cs) and per-module stores keyed (level id, unit id)",
+"F32": "LighthouseAppContext EF mapping and the provider migrations",
+"F33": "Controllers and start-up depend on application ports; application depends on domain and driven ports; adapters (EF, stores, counter) depend inward; no module reads another module's table",
+"F34": "A unit as read through the unit services: level id, number, name, settings",
+"F35": "Which table or row layout stores the unit",
+"F36": "Every stored reference to a unit after the upgrade, compared with the snapshot tables",
+"F37": "Physical row order and SQLite rowids",
+"F38": "Two units are equal when level id and number agree; two stored states are equal when every reference set and every unit view agrees",
+"F39": "A unit key always names its level: UnitId cannot be built without a LevelId, and LevelId only from an integer id",
 "F4": "A new Team or Portfolio gets an id that no unit on any level already has",
+"F40": "A Portfolio number read as a Team number names the wrong unit",
+"F41": "level id and number from a route, a stored row or a unit",
+"F42": "GET /levels/{level id}/units/{unit id} answers that unit or 404",
+"F43": "About 220 files still pass a Portfolio as a bare int; safe only because one counter keeps numbers unique across levels; EF materialization; raw SQL in OrganisationStructureMigrator",
+"F44": "A Team row is exactly a level-1 row: database check Kind = Team iff LevelId = 1; leaf references (WorkItems, FeatureWork, LeafCapacities, SizingLogEntries) checked LevelId = 1; upper references checked LevelId <> 1",
+"F45": "A Work Item pointing at an upper unit",
+"F46": "rows written by EF or migration SQL",
+"F47": "an insert breaking the rule is refused by the database",
+"F48": "Database edits outside Lighthouse; the old snapshot tables, which nothing reads",
+"F49": "No two units share a number, whatever their levels",
 "F5": "The upgrade runs by itself at start-up, and the docs say it has a short outage and that going back a release means restoring a backup",
+"F50": "A new unit never takes a number a deleted unit's rows still name",
+"F51": "one UPDATE RETURNING statement",
+"F52": "The database runs UPDATE ... RETURNING atomically inside the insert's transaction on SQLite and Postgres",
+"F53": "Two writers; levels 1 and 2; one deleted unit still named by rows without a foreign key",
+"F54": "Read the counter in one statement and write it in another (non-atomic)",
+"F55": "Start the counter from the units left in the tables only, ignoring rows that name a deleted unit",
+"F56": "Three units, one item; a refresh observes the holder through one conditional update",
+"F57": "Assumption: no old copy runs during the upgrade. Negated: Kubernetes rolling update keeps the old pod",
+"F58": "Units and references as migrated",
+"F59": "Short outage",
 "F6": "When two Portfolios read the same Feature, it belongs to one of them: after the upgrade the one with the lowest id, later the one that holds it for as long as its query returns it; the other Portfolio names the owner",
+"F60": "Settings saved into the old tables and lost",
+"F61": "Argo CD and own set-ups unchecked; docs say scale to zero first",
+"F62": "Assumption: the migration finishes within the start limit. Negated: a large database takes over 150 s",
+"F63": "Postgres rolls back and retries",
+"F64": "Slow first start up to 30 minutes",
+"F65": "A migration that never finishes because the pod is restarted",
+"F66": "failureThreshold 360; DL1 timing on the curated dev backup",
+"F67": "Assumption: SQLite migration is atomic. Negated: crash mid table rebuild with foreign keys off",
+"F68": "The backup taken before the upgrade",
+"F69": "Lighthouse does not start",
 "F7": "After the upgrade, System Admins see which Features moved; a Feature that moves leaves active Deliveries, and archived Deliveries keep it",
+"F70": "Silent half-migrated data read as valid",
+"F71": "Restore the backup (documented: keep the key folder)",
+"F72": "Assumption: the counter starts above every number. Negated: SQLite sequence reset by an EF table rebuild forgot a deleted unit still named by a role or snapshot",
+"F73": "Old roles and snapshots keep meaning their unit",
+"F74": "Gaps in numbers",
+"F75": "A new unit inheriting a deleted unit's roles or history",
+"F76": "Counter start takes the max over sequences, tables and every keyless reference",
+"F77": "helm rollback without restoring the backup",
+"F78": "New release data in Units",
+"F79": "None",
 "F8": "A Work Item that two Teams read still counts for both, with one warning in the log per Team refresh",
-"F9": "An API client reads and changes any unit at /levels/{level id}/units/{unit id}; /teams and /portfolios still answer as before, marked deprecated"
+"F80": "Old release silently saving into tables the new release never reads",
+"F81": "Documented only: go back, then restore at once",
+"F82": "EF mapping of Unit with two empty subclasses onto a two-column key is unverified",
+"F83": "Design shape",
+"F84": "Adjust the mapping inside S1",
+"F85": "Changing keys or numbers to make EF fit",
+"F86": "First hour of S1: if EF cannot map it, the crafter stops and returns to the architect",
+"F87": "Second set, walkthrough only: deleting a connection cascades into the old snapshot tables",
+"F88": "Units table untouched by the cascade except through its own FK",
+"F89": "Snapshot loses that connection's units",
+"F9": "An API client reads and changes any unit at /levels/{level id}/units/{unit id}; /teams and /portfolios still answer as before, marked deprecated",
+"F90": "Units rows deleted through the snapshot",
+"F91": "None found in the walkthrough",
+"F92": "Second set, walkthrough only: demo data stores units without per-module records",
+"F93": "Demo installs start",
+"F94": "Demo units with no LeafCapacity or DefaultSizeGuess after the seeders are deleted",
+"F95": "DemoDataService must write the records itself in S1",
+"F96": "Holder column on Features, filled with the lowest Portfolio number with a claim",
+"F97": "Through the service-port harness: two Portfolios whose queries return the same Feature refresh in either order; the holder's query stops returning it; the holder is deleted; the upgrade runs over two claims; two Teams read one Work Item and refresh",
+"F98": "Each Feature has one holder: after the upgrade the lowest Portfolio number with a claim, later the one that keeps returning it; the other Portfolio lists it as held by the holder; a Feature that moves leaves the loser's active Deliveries and stays in archived ones; the upgrade note lists the moved Features for System Admins; a Work Item read by two Teams counts for both with one warning per Team refresh naming the count",
+"F99": "Both Portfolios write the Feature, the holder changes while its query still returns it, an archived Delivery loses the Feature, or a warning per Work Item"
 },
 "product": {
 "promises": [

@@ -156,18 +156,3994 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Paradigm</h2>
 
-<p>None.</p>
+<p>object_oriented</p>
 
 <h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Units: one Units table keyed (LevelId int, Id int) holds every unit; Team 3 becomes (1, 3), Portfolio 3 becomes (2, 3). WorkTrackingSystemOptionsOwner becomes the entity Unit (Models/Unit.cs) holding all state a unit has; Team and Portfolio stay empty subclasses mapped by one Kind column nobody reads, checked to be Team exactly when LevelId is 1. Each module keeps its own per-unit record keyed (level id, unit id). Owner: Organisation set-up.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D2</h4>
+
+<pre><code>Level ids are integers given once: Teams 1, today&#x27;s Portfolios 2. LevelId (Modules/OrganisationSetup/Domain/Structure/LevelId.cs) becomes an integer value object and UnitId (Models/UnitId.cs) becomes (LevelId, int); the text keys Team and Portfolio leave stored rows, Levels, ConnectionLevelMappings and dismissals in S1.
+</code></pre>
+<p>Governed slices: S1, S3, S4</p>
+
+<h4>D3</h4>
+
+<pre><code>Paradigm object_oriented, ports and adapters. Domain decisions sit on their owner: Unit (leaf or not, its own settings or the connection default), UnitId/LevelId (identity), the holder on Feature (S2). Application services (UnitLifecycleService, UnitSettingsService, WorkItemService) coordinate ports; adapters (UnitStore, UnitCounter, EF mapping, controllers) hold no rule. Errors are named outcomes (UnitSaveOutcome, DeletionOutcome); no new exception type.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D4</h4>
+
+<pre><code>Cross-layer algebra. Domain: states = units per (level, number), Features with at most one holder; operations = create unit, delete unit, refresh unit, claim, release; observation = what a unit holds and which unit holds a Feature. Application: unit read/change outcomes found, not found (404), refused (400/403), saved. Adapter/infrastructure: migration once before any read under the existing start-up lock, counter UPDATE RETURNING inside the insert transaction, a refused save leaves a gap; crash mid SQLite migration is recovered only by restoring the backup.
+</code></pre>
+<p>Governed slices: S1, S2, S3</p>
+
+<h4>D5</h4>
+
+<pre><code>Checkers: the unit counter (two writers, refused save, counter start over a deleted unit still named) is modelled in Quint at docs/feature/epic-6455-deeper-hierarchies/design/models/unit_counter.qnt, quint run plus quint verify (Apalache), one mutant per invariant. The one-holder protocol (S2) reuses item_ownership.qnt (Quint run and verify, six mutants). The migration&#x27;s reference preservation is no state machine: it is checked by the seeded old-schema migration oracle and by the reference-encoding probe units_migration_probe.py; no model. The route equivalence (S3) and redirects (S4) are finite request/response mappings: examples, no model.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D6</h4>
+
+<pre><code>Order: S1, then the improvement Stories 6377 (split WorkItemService) and 6714 (OpenAPI file) run as their own items, then S2, then S3 (needs 6714&#x27;s committed OpenAPI file), then S4. Delivery is serial (one slice at a time).
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>New units take numbers from one counter for all levels, starting above the highest number ever used anywhere (both old sequences, both tables, and every table naming a unit without a foreign key). No upper bound on unit numbers beyond the 32-bit integer column; gaps after refused saves are allowed (P2).
+</code></pre>
+<p>Governed slices: S1</p>
+
+<h4>K2</h4>
+
+<pre><code>The upgrade is one EF migration of plain SQL per provider, generated with Lighthouse.Backend/Create-Migration.ps1 (never dotnet ef migrations add directly); the generated DROP of Teams and Portfolios is removed by hand; old tables stay as an unread snapshot. Going back a release means restoring the backup (P3).
+</code></pre>
+<p>Governed slices: S1</p>
+
+<h4>K3</h4>
+
+<pre><code>Usage-data route keys stay /teams/:id and /portfolios/:id after the app&#x27;s own addresses change, so counts stay comparable; no new usage-data event in this feature.
+</code></pre>
+<p>Governed slices: S4</p>
+
+<h4>K4</h4>
+
+<pre><code>No unit id, link, role, report, snapshot or history entry changes in the upgrade; numbers are kept, only the level part is added (P1).
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K5</h4>
+
+<pre><code>Every test that starts no host and no container runs in the fast lane; the Postgres case of the migration is the only container test this feature adds. No nWave scenario tags in test names. Comments never cite decision ids.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K6</h4>
+
+<pre><code>Scope out: no third level, no new page, no write-back above level 2, no removal of /teams and /portfolios routes.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h3>Reuse</h3>
+
+<p>None.</p>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>None.</p>
+
+<h3>Not applicable</h3>
+
+<p>None.</p>
+
+<h3>Boundaries</h3>
+
+<pre><code>Unit application services: IUnitLifecycle, IUnitSettings, IUnitItemTypes (Modules/OrganisationSetup/Application/Units), the refresh services, and the HTTP controllers that forward to them
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>IUnitStore (Modules/OrganisationSetup/Contracts/IUnitStore.cs) and per-module stores keyed (level id, unit id)
+</code></pre>
+
+<pre><code>LighthouseAppContext EF mapping and the provider migrations
+</code></pre>
+
+<pre><code>Controllers and start-up depend on application ports; application depends on domain and driven ports; adapters (EF, stores, counter) depend inward; no module reads another module&#x27;s table
+</code></pre>
+
+<h4>Failures</h4>
+
+<p>None.</p>
+
+<h3>Observations</h3>
+
+<pre><code>A unit as read through the unit services: level id, number, name, settings
+</code></pre>
+
+<p>UnitView</p>
+
+<pre><code>Which table or row layout stores the unit
+</code></pre>
+
+<pre><code>Every stored reference to a unit after the upgrade, compared with the snapshot tables
+</code></pre>
+
+<p>set of (table, row id, level id, unit id)</p>
+
+<pre><code>Physical row order and SQLite rowids
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>unit observation</p>
+
+<pre><code>Two units are equal when level id and number agree; two stored states are equal when every reference set and every unit view agrees
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>UnitId</p>
+
+<p>UnitId(LevelId level, int number)</p>
+
+<p>LevelId</p>
+
+<p>LevelId(int id); LevelId.Team = 1, LevelId.Portfolio = 2</p>
+
+<h3>Laws</h3>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<h4>C1</h4>
+
+<pre><code>A unit key always names its level: UnitId cannot be built without a LevelId, and LevelId only from an integer id
+</code></pre>
+
+<pre><code>A Portfolio number read as a Team number names the wrong unit
+</code></pre>
+
+<p>UnitId</p>
+
+<pre><code>level id and number from a route, a stored row or a unit
+</code></pre>
+
+<p>UnitId(LevelId, int)</p>
+
+<p>IUnitStore, per-module stores, controllers</p>
+
+<pre><code>GET /levels/{level id}/units/{unit id} answers that unit or 404
+</code></pre>
+
+<pre><code>About 220 files still pass a Portfolio as a bare int; safe only because one counter keeps numbers unique across levels; EF materialization; raw SQL in OrganisationStructureMigrator
+</code></pre>
+
+<h4>C2</h4>
+
+<pre><code>A Team row is exactly a level-1 row: database check Kind = Team iff LevelId = 1; leaf references (WorkItems, FeatureWork, LeafCapacities, SizingLogEntries) checked LevelId = 1; upper references checked LevelId &lt;&gt; 1
+</code></pre>
+
+<pre><code>A Work Item pointing at an upper unit
+</code></pre>
+
+<p>LighthouseAppContext</p>
+
+<pre><code>rows written by EF or migration SQL
+</code></pre>
+
+<p>check constraints in the migration</p>
+
+<p>every reader of unit references</p>
+
+<pre><code>an insert breaking the rule is refused by the database
+</code></pre>
+
+<pre><code>Database edits outside Lighthouse; the old snapshot tables, which nothing reads
+</code></pre>
+
+<h3>States</h3>
+
+<p>None.</p>
+
+<h3>Models</h3>
+
+<p>Quint</p>
+
+<p>docs/feature/epic-6455-deeper-hierarchies/design/models/unit_counter.qnt</p>
+
+<h5>Properties</h5>
+
+<p>distinctNumbers</p>
+
+<p>Invariant</p>
+
+<pre><code>No two units share a number, whatever their levels
+</code></pre>
+
+<p>UnitCounter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitCounter.cs</p>
+
+<p>freshNumbers</p>
+
+<p>Invariant</p>
+
+<pre><code>A new unit never takes a number a deleted unit&#x27;s rows still name
+</code></pre>
+
+<p>units migration counter start</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs</p>
+
+<h5>Atoms</h5>
+
+<p>State</p>
+
+<p>counter</p>
+
+<p>UnitCounter.Next</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitCounter.cs</p>
+
+<p>None.</p>
+
+<p>Action</p>
+
+<p>take</p>
+
+<p>UnitCounter.TakeNext</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitCounter.cs</p>
+
+<pre><code>one UPDATE RETURNING statement
+</code></pre>
+
+<p>Action</p>
+
+<p>save</p>
+
+<p>UnitStore.Add plus SaveChanges</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs</p>
+
+<p>None.</p>
+
+<p>Constant</p>
+
+<p>START</p>
+
+<p>migration counter seed</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs</p>
+
+<p>None.</p>
+
+<h5>Assumptions</h5>
+
+<pre><code>The database runs UPDATE ... RETURNING atomically inside the insert&#x27;s transaction on SQLite and Postgres
+</code></pre>
+
+<pre><code>Two writers; levels 1 and 2; one deleted unit still named by rows without a foreign key
+</code></pre>
+
+<h5>Mutants</h5>
+
+<h6>N1</h6>
+
+<pre><code>Read the counter in one statement and write it in another (non-atomic)
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>distinctNumbers</p>
+
+<h6>N2</h6>
+
+<pre><code>Start the counter from the units left in the tables only, ignoring rows that name a deleted unit
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>freshNumbers</p>
+
+<p>Quint</p>
+
+<p>docs/feature/epic-6455-deeper-hierarchies/design/models/item_ownership.qnt</p>
+
+<h5>Properties</h5>
+
+<p>None.</p>
+
+<h5>Atoms</h5>
+
+<p>None.</p>
+
+<h5>Assumptions</h5>
+
+<pre><code>Three units, one item; a refresh observes the holder through one conditional update
+</code></pre>
+
+<h5>Mutants</h5>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: no old copy runs during the upgrade. Negated: Kubernetes rolling update keeps the old pod
+</code></pre>
+
+<pre><code>Units and references as migrated
+</code></pre>
+
+<pre><code>Short outage
+</code></pre>
+
+<pre><code>Settings saved into the old tables and lost
+</code></pre>
+
+<pre><code>Argo CD and own set-ups unchecked; docs say scale to zero first
+</code></pre>
+
+<p>chart/templates/deployment-api.yaml (Recreate)</p>
+
+<h4>Y2</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: the migration finishes within the start limit. Negated: a large database takes over 150 s
+</code></pre>
+
+<pre><code>Postgres rolls back and retries
+</code></pre>
+
+<pre><code>Slow first start up to 30 minutes
+</code></pre>
+
+<pre><code>A migration that never finishes because the pod is restarted
+</code></pre>
+
+<pre><code>failureThreshold 360; DL1 timing on the curated dev backup
+</code></pre>
+
+<p>chart/templates/deployment-api.yaml</p>
+
+<h4>Y3</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: SQLite migration is atomic. Negated: crash mid table rebuild with foreign keys off
+</code></pre>
+
+<pre><code>The backup taken before the upgrade
+</code></pre>
+
+<pre><code>Lighthouse does not start
+</code></pre>
+
+<pre><code>Silent half-migrated data read as valid
+</code></pre>
+
+<pre><code>Restore the backup (documented: keep the key folder)
+</code></pre>
+
+<p>docs/Installation</p>
+
+<h4>Y4</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: the counter starts above every number. Negated: SQLite sequence reset by an EF table rebuild forgot a deleted unit still named by a role or snapshot
+</code></pre>
+
+<pre><code>Old roles and snapshots keep meaning their unit
+</code></pre>
+
+<pre><code>Gaps in numbers
+</code></pre>
+
+<pre><code>A new unit inheriting a deleted unit&#x27;s roles or history
+</code></pre>
+
+<pre><code>Counter start takes the max over sequences, tables and every keyless reference
+</code></pre>
+
+<p>UnitCounter</p>
+
+<h4>Y5</h4>
+
+<p>Bypass</p>
+
+<pre><code>helm rollback without restoring the backup
+</code></pre>
+
+<pre><code>New release data in Units
+</code></pre>
+
+<pre><code>None
+</code></pre>
+
+<pre><code>Old release silently saving into tables the new release never reads
+</code></pre>
+
+<pre><code>Documented only: go back, then restore at once
+</code></pre>
+
+<p>docs/Installation/kubernetes.md</p>
+
+<h4>Y6</h4>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>EF mapping of Unit with two empty subclasses onto a two-column key is unverified
+</code></pre>
+
+<pre><code>Design shape
+</code></pre>
+
+<pre><code>Adjust the mapping inside S1
+</code></pre>
+
+<pre><code>Changing keys or numbers to make EF fit
+</code></pre>
+
+<pre><code>First hour of S1: if EF cannot map it, the crafter stops and returns to the architect
+</code></pre>
+
+<p>nw-solution-architect</p>
+
+<h4>Y7</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second set, walkthrough only: deleting a connection cascades into the old snapshot tables
+</code></pre>
+
+<pre><code>Units table untouched by the cascade except through its own FK
+</code></pre>
+
+<pre><code>Snapshot loses that connection&#x27;s units
+</code></pre>
+
+<pre><code>Units rows deleted through the snapshot
+</code></pre>
+
+<pre><code>None found in the walkthrough
+</code></pre>
+
+<p>LighthouseAppContext</p>
+
+<h4>Y8</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second set, walkthrough only: demo data stores units without per-module records
+</code></pre>
+
+<pre><code>Demo installs start
+</code></pre>
+
+<pre><code>None
+</code></pre>
+
+<pre><code>Demo units with no LeafCapacity or DefaultSizeGuess after the seeders are deleted
+</code></pre>
+
+<pre><code>DemoDataService must write the records itself in S1
+</code></pre>
+
+<p>Platform/DemoData/DemoDataService.cs</p>
+
+<h3>Architectural tests</h3>
+
+<p>None.</p>
+
+<h3>Contract tests</h3>
 
 <p>None.</p>
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Unit.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitCounter.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Adapters/Persistence/UnitRefinementSettingsRecord.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UnitId.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/StoredUnitKind.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/LevelId.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStore.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Startup/LeafCapacitySeeder.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Startup/ForecastFingerprintSeeder.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Startup/DefaultSizeGuessSeeder.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/TeamRepository.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/ThroughputHistoryValidator.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/LeafCapacity.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Generated by Create-Migration.ps1 with the timestamped migration beside it
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Generated by Create-Migration.ps1 with the timestamped migration beside it
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/HistoricalSchemaPatch.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UnitColumnsKeptInTwoPlacesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnership.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Startup/ForecastFingerprintSeederTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/UnitIdTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/StoredUnitKindTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/Structure/LevelIdTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigratorTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NothingNamesTheOldUnitTablesArchUnitTest.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>chart/templates/deployment-api.yaml</p>
+
+<p>Extend</p>
+
+<pre><code>strategy Recreate; startupProbe failureThreshold 360
+</code></pre>
+
+<p>chart/tests/unit/render_test.yaml</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>chart/tests/upgrade-path/run.sh</p>
+
+<p>Extend</p>
+
+<pre><code>scenario: switch a running Deployment to Recreate
+</code></pre>
+
+<p>docs/Installation/kubernetes.md</p>
+
+<p>Extend</p>
+
+<pre><code>short outage, scale to zero when skipping the chart version, rollback means restore, Argo CD unchecked
+</code></pre>
+
+<p>docs/Installation/installation.md</p>
+
+<p>Extend</p>
+
+<pre><code>back up first; going back a release means restoring the backup; a broken SQLite upgrade: keep the key folder
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/UnitFetchState.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/UnitFetchStateStore.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Fetch fingerprint read and written through UnitFetchStateStore
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Reads the fingerprint per unit; follows the move
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WritesIntoAnotherContextsTable.cs</p>
+
+<p>Extend</p>
+
+<pre><code>WorkItemService -&gt; Team and -&gt; Portfolio entries removed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UnitsTableUpgradeTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~UnitsTableUpgradeTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~UnitsTableUpgradeOnPostgresTests&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~NumbersStayTheSameTest|FullyQualifiedName~RowsSayTheLevelOfTheirUnitTest|FullyQualifiedName~NoPendingModelChangesTest|FullyQualifiedName~ExpandOnlyMigrationGuardTest|FullyQualifiedName~JoinTablesArePinnedTest|FullyQualifiedName~UnitIdTest|FullyQualifiedName~LevelIdTest|FullyQualifiedName~StoredUnitKindTest&quot;
+helm unittest -f &#x27;tests/unit/*.yaml&#x27; ./chart
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~OnlyTheOwnerWritesItsTablesArchUnitTest|FullyQualifiedName~EveryTableHasOneOwnerArchUnitTest&quot;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/UnitsTableUpgradeOnPostgresTests.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Build an old-schema SQLite file through the previous release&#x27;s migrations (up to AddLevelIdToUnitRows), seed Teams, Portfolios, a deleted highest unit still named by a role and a snapshot, Work Items, Features, Deliveries, reports, roles and snapshots; run this release&#x27;s migration through the product&#x27;s database start-up; then create a Team and a Portfolio through IUnitLifecycle from two writers at once
+</code></pre>
+
+<pre><code>Every unit is readable through the unit services as (1, n) or (2, n) with its name and settings unchanged; every stored reference names the same unit as in the kept Teams and Portfolios snapshot tables; nothing dangles; the two new units get two different numbers, both above every number any row ever named. The Postgres support runs the same seeding and comparison on the shared Postgres container
+</code></pre>
+
+<pre><code>A fill rule that maps a Portfolio number to level 1, a counter started from the remaining units only, or a read-then-write counter: a reference names a different unit, or a new unit reuses the deleted unit&#x27;s number, or two new units share one
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Commit 1, behavior-free: rewrite every lookup and join a two-column key breaks (LeafCapacityStore and DefaultSizeGuessStore FindAsync by number, the FeaturePortfolio join mapping, PortfolioRepository.TeamIdsOf and GetPortfolioIdsForTeams moved into Work Items), UnitId as (LevelId, int) with LevelId an integer, RefinementSettings into a Refinement record keyed (level id, unit id). Each touched file holds one type; no split needed. Follow-up made easier: commit 2 maps Unit onto the Units table with the migration
+</code></pre>
+
+<pre><code>Every unit number, item count, throughput, Work Item Age and When forecast recorded by NumbersStayTheSameTest; stored rows and level ids pinned by RowsSayTheLevelOfTheirUnitTest
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~NumbersStayTheSameTest|FullyQualifiedName~RowsSayTheLevelOfTheirUnitTest|FullyQualifiedName~UnitIdTest|FullyQualifiedName~LevelIdTest|FullyQualifiedName~RefinementSettingsJsonTest&quot;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Work Items&#x27; per-unit refresh state (FetchFingerprint) leaves the unit row: a Work Items record UnitFetchState keyed (level id, unit id) in its own table, written only by UnitFetchStateStore; WorkItemService reads and writes it through that store, not through the unit; the migration copies the column; the WorkItemService -&gt; Team and WorkItemService -&gt; Portfolio entries leave the owner-only-writes exception list in the same change
+</code></pre>
+
+<pre><code>S1 is crafted in four dispatches, one commit or more each, in order: (1) behavior-free lookups, joins, UnitId/LevelId as integers, Refinement settings; (2) mechanical rename of WorkTrackingSystemOptionsOwner to Unit; (3) Units mapping, migration on both providers, counter, seeders deleted, HistoricalSchemaPatch, demo data, the Work Items fetch-state table; the oracle turns green here; (4) chart Recreate and start limit, upgrade-path scenario, docs, then the host&#x27;s DL1 timing and DL2 kind/Helm check
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>WorkTrackingSystemOptionsOwner</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs:5</p>
+
+<p>Replace</p>
+
+<pre><code>Becomes Unit with all state a unit has; the rename is a mechanical commit
+</code></pre>
+
+<p>UnitId</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UnitId.cs:4</p>
+
+<p>Extend</p>
+
+<pre><code>Already the unit identity; its level becomes an integer LevelId
+</code></pre>
+
+<p>LevelId</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/LevelId.cs:6</p>
+
+<p>Extend</p>
+
+<pre><code>Already the level identity; becomes an integer
+</code></pre>
+
+<p>IUnitStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitStore.cs:9</p>
+
+<p>Reuse</p>
+
+<pre><code>The unit port stays; only its adapter changes table
+</code></pre>
+
+<p>UnitCounter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>SQLite cannot number a two-column key; no existing numbering covers levels
+</code></pre>
+
+<p>RefinementSettings</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Refinement/RefinementSettings.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>The value keeps its JSON shape; only its record moves into Refinement
+</code></pre>
+
+<p>FeatureWipUpgradeMigrationTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureWipUpgradeMigrationTests.cs:22</p>
+
+<p>Reuse</p>
+
+<pre><code>Pattern for migrating a database built by the previous release&#x27;s migrations on both providers
+</code></pre>
+
+<p>SharedPostgresContainer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/SharedPostgresContainer.cs:11</p>
+
+<p>Reuse</p>
+
+<pre><code>The one shared Postgres fixture
+</code></pre>
+
+<p>Team</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>Portfolio</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>StoredUnitKind</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/StoredUnitKind.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>LighthouseAppContext</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>LeafCapacityStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>DefaultSizeGuessStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStore.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>ForecastInputFingerprintStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>LeafCapacitySeeder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Startup/LeafCapacitySeeder.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>ForecastFingerprintSeeder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Startup/ForecastFingerprintSeeder.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>DefaultSizeGuessSeeder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Startup/DefaultSizeGuessSeeder.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>OrganisationStructureMigrator</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>PortfolioRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>TeamRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/TeamRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>DemoDataService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>TeamExtensions</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>ThroughputHistoryValidator</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/ThroughputHistoryValidator.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>LeafCapacity</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/LeafCapacity.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>LighthouseAppContextModelSnapshot</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>LighthouseAppContextModelSnapshot</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>HistoricalSchemaPatch</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/HistoricalSchemaPatch.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>UnitColumnsKeptInTwoPlacesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UnitColumnsKeptInTwoPlacesArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>TableOwnership</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnership.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>NavigationsIntoAnotherContext</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>ForecastFingerprintSeederTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Startup/ForecastFingerprintSeederTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>UnitIdTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/UnitIdTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>StoredUnitKindTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/StoredUnitKindTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>LevelIdTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/Structure/LevelIdTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>OrganisationStructureMigratorTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigratorTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>include</p>
+
+<p>chart/templates/deployment-api.yaml:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>suite</p>
+
+<p>chart/tests/unit/render_test.yaml:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>run</p>
+
+<p>chart/tests/upgrade-path/run.sh:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>kubernetes</p>
+
+<p>docs/Installation/kubernetes.md:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>title</p>
+
+<p>docs/Installation/installation.md:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>Unit</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Unit.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>WorkTrackingSystemOptionsOwner renamed to Unit, the one class with all state a unit has; Team and Portfolio stay empty subclasses
+</code></pre>
+
+<p>UnitCounter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitCounter.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No numbering exists for a two-column key on SQLite; one counter row for all levels
+</code></pre>
+
+<p>UnitRefinementSettingsRecord</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Adapters/Persistence/UnitRefinementSettingsRecord.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Refinement owns its settings; no Refinement record per unit exists
+</code></pre>
+
+<p>NothingNamesTheOldUnitTablesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NothingNamesTheOldUnitTablesArchUnitTest.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing rule covers the old tables
+</code></pre>
+
+<p>UnitFetchState</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/UnitFetchState.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Work Items owns its refresh state; FetchFingerprint computes the value, nothing stores it per unit outside the unit row
+</code></pre>
+
+<p>UnitFetchStateStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/UnitFetchStateStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Only writer of the Work Items fetch-state table, like LeafCapacityStore for Forecasting
+</code></pre>
+
+<p>FetchFingerprint</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/FetchFingerprint.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Computes the fingerprint; unchanged
+</code></pre>
+
+<p>WorkItemService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Writes the fingerprint through the new store instead of the unit
+</code></pre>
+
+<p>ConnectionSaveService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Reads the fingerprint per unit; follows the move
+</code></pre>
+
+<p>WritesIntoAnotherContextsTable</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WritesIntoAnotherContextsTable.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Exception list shrinks by the two WorkItemService entries
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>schema</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:38</p>
+
+<p>Migrated</p>
+
+<pre><code>Teams and Portfolios map onto Units; every foreign key gains a level column with its check
+</code></pre>
+
+<p>consumer-tests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/HistoricalSchemaPatch.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Builds historical schemas; must know the Units table
+</code></pre>
+
+<p>tests-using-context</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs:10</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>About 120 test files use context.Teams and context.Portfolios; DbSet of the subclasses stays, so they keep compiling
+</code></pre>
+
+<p>deployment</p>
+
+<p>chart/templates/deployment-api.yaml:92</p>
+
+<p>Changed</p>
+
+<pre><code>Recreate and a 30-minute start limit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UnitId.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/StoredUnitKind.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/LevelId.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Startup/LeafCapacitySeeder.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Startup/ForecastFingerprintSeeder.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Startup/DefaultSizeGuessSeeder.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/TeamRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/ThroughputHistoryValidator.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/LeafCapacity.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>schema</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>schema</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UnitColumnsKeptInTwoPlacesArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnership.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Startup/ForecastFingerprintSeederTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/UnitIdTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/StoredUnitKindTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/Structure/LevelIdTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigratorTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>deployment</p>
+
+<p>chart/tests/unit/render_test.yaml:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>deployment</p>
+
+<p>chart/tests/upgrade-path/run.sh:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>docs</p>
+
+<p>docs/Installation/kubernetes.md:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>docs</p>
+
+<p>docs/Installation/installation.md:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Unit.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Takes the members of WorkTrackingSystemOptionsOwner, Team and Portfolio; about 90 files naming the old class change in the rename commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitCounter.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New adapter used only by UnitStore
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Adapters/Persistence/UnitRefinementSettingsRecord.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New table owned by Refinement, filled by the migration from the Team column
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NothingNamesTheOldUnitTablesArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New test
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/UnitFetchState.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New Work Items record keyed (level id, unit id)
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/UnitFetchStateStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New store, registered in the Work Items module
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Fingerprint through the store; no write into the unit row
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Reads fingerprints from Work Items&#x27; record
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WritesIntoAnotherContextsTable.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Two exception entries removed; the owner-only-writes test then refuses any write back into the unit row
+</code></pre>
+
+<p>schema</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Fetch-state table added and filled from the Teams/Portfolios FetchFingerprint column in the same migration
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>Stored database schema</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>This release&#x27;s migration writes Units and the level columns
+</code></pre>
+
+<p>Stored database schema</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:38</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>The EF model reads only Units
+</code></pre>
+
+<p>Stored database schema</p>
+
+<p>chart/templates/deployment-api.yaml:1</p>
+
+<p>Consumer</p>
+
+<p>Incompatible</p>
+
+<pre><code>An older release reads the old tables; accepted: going back means restoring the backup, Recreate stops it running beside
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<pre><code>Database start-up migration (DatabaseConfigurator) and IUnitLifecycle create
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>Units table through LighthouseAppContext and UnitCounter
+</code></pre>
+
+<pre><code>Start-up and unit services depend on IUnitStore; UnitStore and UnitCounter are adapters
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B1</p>
+
+<pre><code>Migration fails on Postgres
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>Transaction rolled back, start-up fails loudly, data as before
+</code></pre>
+
+<p>####### B2</p>
+
+<pre><code>Migration interrupted on SQLite
+</code></pre>
+
+<p>Indeterminate</p>
+
+<pre><code>Lighthouse may not start; restore the backup
+</code></pre>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L5</h6>
+
+<pre><code>The upgrade keeps every reference: each row naming Team n names (1, n), Portfolio n names (2, n), unit counts per level equal the snapshot tables, nothing dangles
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Infrastructure</p>
+
+<p>units migration</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>old-schema databases: 0-6 Teams, 0-6 Portfolios, 0-30 Work Items, 0-10 Features, roles, reports, snapshots, Deliveries; Team and Portfolio sharing numbers
+</code></pre>
+
+<p>60 rows per database, 20 databases per run</p>
+
+<p>fixed seed list printed on failure</p>
+
+<h6>Must include</h6>
+
+<pre><code>the highest unit deleted while a role and a snapshot still name it
+</code></pre>
+
+<pre><code>Team n and Portfolio n both present
+</code></pre>
+
+<pre><code>no units at all
+</code></pre>
+
+<p>None.</p>
+
+<pre><code>No native PBT library: a failing seed is printed and replayed; no automatic shrinking (limitation)
+</code></pre>
+
+<pre><code>raw SQL over the kept Teams and Portfolios snapshot tables against the new references
+</code></pre>
+
+<pre><code>a fill rule mapping a Portfolio number to level 1
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/epic-6455-deeper-hierarchies/design/models/units_migration_probe.py</p>
+
+<h6>L6</h6>
+
+<pre><code>No two units share a number on any level, and no new unit takes a number a deleted unit&#x27;s rows still name
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Infrastructure</p>
+
+<p>UnitCounter</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>two writers create a Team and a Portfolio at once on SQLite
+</code></pre>
+
+<pre><code>the same on Postgres
+</code></pre>
+
+<pre><code>delete the highest unit, upgrade, create one
+</code></pre>
+
+<pre><code>a refused save leaves a gap and the next unit takes the following number
+</code></pre>
+
+<pre><code>Interleavings are covered by the Quint model; the default suite runs the projection on the real adapter
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/epic-6455-deeper-hierarchies/design/models/unit_counter.qnt</p>
+
+<h6>L7</h6>
+
+<pre><code>UnitId round trip: a stored (level id, number) read back gives the same UnitId; LevelId.Team is 1 and LevelId.Portfolio is 2 in both directions
+</code></pre>
+
+<p>RoundTrip</p>
+
+<p>Domain</p>
+
+<p>UnitId</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>(1, n)
+</code></pre>
+
+<pre><code>(2, n)
+</code></pre>
+
+<pre><code>unknown level id answers not found
+</code></pre>
+
+<pre><code>Closed two-level domain in this feature
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>Excluded</p>
+
+<pre><code>A Team row with LevelId other than 1, or a Work Item naming an upper unit
+</code></pre>
+
+<p>LighthouseAppContext</p>
+
+<p>Unknown</p>
+
+<pre><code>EF mapping of Unit with two empty subclasses onto a two-column key
+</code></pre>
+
+<p>nw-solution-architect</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>references kept
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Probe over 500 random databases (reference encoding); oracle pins it on both providers
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/epic-6455-deeper-hierarchies/design/models/units_migration_probe.py</p>
+
+<pre><code>unit counter
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Quint run 20000 samples and Apalache verify 6 steps, two mutants killed
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/epic-6455-deeper-hierarchies/design/models/unit_counter.qnt</p>
+
+<pre><code>new unit
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>IUnitLifecycle create -&gt; UnitCounter -&gt; UnitStore -&gt; Units row
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>unit read
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Existing /teams and /portfolios routes and unit services read Units
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>upgrade
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>No liveness claim: one synchronous migration at start-up; its finishing time is a deployment limit (failureThreshold), not a scheduling property
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T4</h6>
+
+<pre><code>Nothing but migrations names the old Teams and Portfolios tables
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NothingNamesTheOldUnitTablesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~NothingNamesTheOldUnitTablesArchUnitTest&quot;
+</code></pre>
+
+<h6>T5</h6>
+
+<pre><code>Every table has one owner and only the owner writes it, with Units owned by Organisation set-up and the refinement record by Refinement
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~OnlyTheOwnerWritesItsTablesArchUnitTest|FullyQualifiedName~EveryTableHasOneOwnerArchUnitTest|FullyQualifiedName~UnitColumnsKeptInTwoPlacesArchUnitTest&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<h6>T6</h6>
+
+<pre><code>A database written by the previous release is read correctly by this one on both providers
+</code></pre>
+
+<p>Stored database schema</p>
+
+<p>previous release migrations</p>
+
+<p>this release&#x27;s migration and EF model</p>
+
+<pre><code>references compared with the snapshot tables
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/UnitsTableUpgradeOnPostgresTests.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~UnitsTableUpgradeOnPostgresTests&quot;
+</code></pre>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UpgradeNoteSources.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UpgradeNotesView.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IUpgradeNoteSources.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Events/ItemLeftUnit.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureHolderStore.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/ItemLeftUnitDeliveryHandler.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Holder column on Features, filled with the lowest Portfolio number with a claim
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioFeatureList.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/FeaturesHeldElsewhereNote.tsx</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyTheHolderStoreWritesTheHolderArchUnitTest.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/OneHolderPerFeatureTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~OneHolderPerFeatureTest&quot;
+pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/FeaturesHeldElsewhereNote.test.tsx
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/FeaturesHeldElsewhereNote.test.tsx</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Through the service-port harness: two Portfolios whose queries return the same Feature refresh in either order; the holder&#x27;s query stops returning it; the holder is deleted; the upgrade runs over two claims; two Teams read one Work Item and refresh
+</code></pre>
+
+<pre><code>Each Feature has one holder: after the upgrade the lowest Portfolio number with a claim, later the one that keeps returning it; the other Portfolio lists it as held by the holder; a Feature that moves leaves the loser&#x27;s active Deliveries and stays in archived ones; the upgrade note lists the moved Features for System Admins; a Work Item read by two Teams counts for both with one warning per Team refresh naming the count
+</code></pre>
+
+<pre><code>Both Portfolios write the Feature, the holder changes while its query still returns it, an archived Delivery loses the Feature, or a warning per Work Item
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Behavior-free commit: the unit&#x27;s Features read through one query owned by Work Items (the holder&#x27;s queries out of FeatureRepository), and a Portfolio refresh reads its Features once. Follow-up made easier: switching that one query from claim to holder
+</code></pre>
+
+<pre><code>Features shown per Portfolio and every forecast recorded by NumbersStayTheSameTest
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~NumbersStayTheSameTest|FullyQualifiedName~FeatureRepositoryTest|FullyQualifiedName~PortfolioFeaturesJoinWithoutANavigationTest&quot;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>IUpgradeNoteSources</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IUpgradeNoteSources.cs:4</p>
+
+<p>Extend</p>
+
+<pre><code>Existing upgrade-note channel for System Admins
+</code></pre>
+
+<p>IDomainEvent</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Events/IDomainEvent.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Domain-event bus carries ItemLeftUnit from Work Items to Promises
+</code></pre>
+
+<p>FeatureHolderStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Only writer of the holder, one conditional update; FeatureRepository keeps reads
+</code></pre>
+
+<p>Feature</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>LighthouseAppContext</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>WorkItemService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>UpgradeNoteSources</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UpgradeNoteSources.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>UpgradeNotesView</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UpgradeNotesView.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>DeliveryRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>LighthouseAppContextModelSnapshot</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>LighthouseAppContextModelSnapshot</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>PortfolioFeatureList</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioFeatureList.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>UpgradeNotesBox</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>ItemLeftUnit</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Events/ItemLeftUnit.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No event says an item left a unit
+</code></pre>
+
+<p>FeatureHolderStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureHolderStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Sole writer of the holder by one conditional update; FeatureRepository keeps reads
+</code></pre>
+
+<p>ItemLeftUnitDeliveryHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/ItemLeftUnitDeliveryHandler.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Promises reacts to the event like the existing deletion handlers
+</code></pre>
+
+<p>FeaturesHeldElsewhereNote</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/FeaturesHeldElsewhereNote.tsx:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>The approved info alert; no note component lists held-elsewhere items
+</code></pre>
+
+<p>OnlyTheHolderStoreWritesTheHolderArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyTheHolderStoreWritesTheHolderArchUnitTest.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing rule guards the holder
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>schema</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:314</p>
+
+<p>Changed</p>
+
+<pre><code>Nullable holder (level, unit) on Features beside the FeaturePortfolio claim
+</code></pre>
+
+<p>wire</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UpgradeNotesView.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Adds the moved-Features note
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UpgradeNoteSources.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IUpgradeNoteSources.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>schema</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>schema</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioFeatureList.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Events/ItemLeftUnit.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Published by Work Items, consumed by Promises
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureHolderStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Used by the refresh only
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/ItemLeftUnitDeliveryHandler.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New handler, registered with the event bus
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/FeaturesHeldElsewhereNote.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Rendered by PortfolioFeatureList
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyTheHolderStoreWritesTheHolderArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New test
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>Upgrade notes answer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UpgradeNotesView.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Adds moved Features
+</code></pre>
+
+<p>Upgrade notes answer</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Shows them; zod model extended
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>contract_tests</p>
+
+<pre><code>Upgrade notes producer and consumer ship in one deployable and change in the same commit; the primary oracle covers them
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L1</h6>
+
+<pre><code>At most one holder per Feature; the holder&#x27;s query returns it; the holder keeps it while its query returns it; only the holder&#x27;s refresh writes it
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>Feature</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>sequences of refreshes and deletions over 2-3 Portfolios whose queries return subsets of 1-4 Features
+</code></pre>
+
+<p>30 steps</p>
+
+<p>fixed seeds, printed on failure</p>
+
+<h6>Must include</h6>
+
+<pre><code>two Portfolios returning the same Feature
+</code></pre>
+
+<pre><code>the holder deleted
+</code></pre>
+
+<pre><code>the holder&#x27;s query stops returning it
+</code></pre>
+
+<p>None.</p>
+
+<pre><code>No native PBT library: failing seed replayed, no automatic shrinking
+</code></pre>
+
+<pre><code>a dictionary reference model of claims and holders in the test
+</code></pre>
+
+<pre><code>claiming without the empty-holder condition
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/epic-6455-deeper-hierarchies/design/models/item_ownership.qnt</p>
+
+<h6>L2</h6>
+
+<pre><code>A Feature that moves leaves the losing unit&#x27;s active Deliveries; archived Deliveries keep it; the upgrade gives it to the lowest Portfolio number with a claim
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>ItemLeftUnitDeliveryHandler</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>active Delivery loses it
+</code></pre>
+
+<pre><code>archived Delivery keeps it
+</code></pre>
+
+<pre><code>upgrade with claims by Portfolios 4 and 9 gives 4
+</code></pre>
+
+<pre><code>Finite cases of one event
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L3</h6>
+
+<pre><code>A Team refresh logs one warning with the count of its Work Items another Team also reads, none when zero
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>WorkItemService</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>count 0
+</code></pre>
+
+<pre><code>count 12
+</code></pre>
+
+<pre><code>One query, two outcomes
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>one holder
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>item_ownership.qnt run and Apalache verify, six mutants killed
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/epic-6455-deeper-hierarchies/design/models/item_ownership.qnt</p>
+
+<pre><code>holder note
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>refresh -&gt; FeatureHolderStore -&gt; FeatureRepository holder query -&gt; Portfolio feature list answer
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>holder note
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Portfolio features route and the upgrade notes route
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>release
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>No liveness claim: taking a released item is asserted one refresh later as a safety step; whether refreshes run is the scheduler&#x27;s existing behavior
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T1</h6>
+
+<pre><code>Only the holder store writes the holder, whole assembly
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyTheHolderStoreWritesTheHolderArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~OnlyTheHolderStoreWritesTheHolderArchUnitTest&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitsController.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitLifecycle.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitSettings.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeprecatedUnitControllersOnlyForwardArchUnitTest.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/UnitRoutesTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~UnitRoutesTest|FullyQualifiedName~UnitRoutesWireContractTest&quot;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitRoutesWireContractTest.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Through the unit controller on the service port: GET, PUT, DELETE, refresh, items and settings at /levels/1/units/n and /levels/2/units/n, and the same requests at /teams/n and /portfolios/n
+</code></pre>
+
+<pre><code>Each unit route answers what the old route answers for the same unit (status and body); an unknown level or number answers 404; the same roles and licence rules apply; the OpenAPI file marks /teams and /portfolios deprecated and lists the unit routes
+</code></pre>
+
+<pre><code>A unit route that answers the Team for /levels/2/units/n, skips a role check, or an old route not marked deprecated
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>UnitController serves one unit at /levels/{level id}/units/{unit id}, UnitsController a level&#x27;s collection at /levels/{level id}/units (a different resource); the old Team and Portfolio controllers only forward, ratcheted by DeprecatedUnitControllersOnlyForwardArchUnitTest. The Lighthouse-Clients major version comes at D3; S3 adds only the deprecation marks
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>IUnitLifecycle</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitLifecycle.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Capability port the unit controller drives
+</code></pre>
+
+<p>TeamController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:37</p>
+
+<p>Extend</p>
+
+<pre><code>Kept, forwards to the unit controller, deprecated
+</code></pre>
+
+<p>PortfolioController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:34</p>
+
+<p>Extend</p>
+
+<pre><code>Kept, forwards to the unit controller, deprecated
+</code></pre>
+
+<p>TeamsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>PortfoliosController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>IUnitSettings</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitSettings.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>UnitController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>One controller for a unit on any level; the Team and Portfolio controllers forward to it
+</code></pre>
+
+<p>UnitsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitsController.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>One list and create controller for a level; Teams and Portfolios controllers forward
+</code></pre>
+
+<p>DeprecatedUnitControllersOnlyForwardArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeprecatedUnitControllersOnlyForwardArchUnitTest.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No rule says the old controllers only forward
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>public-api</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:34</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Same routes and bodies, marked deprecated
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitLifecycle.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitSettings.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New routes /levels/{level id}/units/{unit id}
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitsController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New routes /levels/{level id}/units
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeprecatedUnitControllersOnlyForwardArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New test
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>Public HTTP API (OpenAPI document)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>New unit routes; deprecations
+</code></pre>
+
+<p>Public HTTP API (OpenAPI document)</p>
+
+<p>Lighthouse.Frontend/src/services/Api/TeamService.ts:1</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Old routes still answer
+</code></pre>
+
+<p>Public HTTP API (OpenAPI document)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:24</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Lighthouse-Clients CLI/MCP read old routes; a major version records the deprecations
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>TeamController and PortfolioController are rewritten to forward in the slice itself; no behavior-free move makes the unit controller easier
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L4</h6>
+
+<pre><code>For every operation, /levels/1/units/n answers as /teams/n and /levels/2/units/n as /portfolios/n
+</code></pre>
+
+<p>Refinement</p>
+
+<p>Application</p>
+
+<p>UnitController</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>GET
+</code></pre>
+
+<pre><code>PUT
+</code></pre>
+
+<pre><code>DELETE
+</code></pre>
+
+<pre><code>refresh
+</code></pre>
+
+<pre><code>settings
+</code></pre>
+
+<pre><code>unknown level 404
+</code></pre>
+
+<pre><code>Finite operation set
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>unit routes
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>UnitController -&gt; IUnitLifecycle/IUnitSettings -&gt; IUnitStore
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>unit routes
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>No liveness claim: synchronous request/response
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T2</h6>
+
+<pre><code>Deprecated Team and Portfolio controllers depend on no application service other than through the unit controller
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeprecatedUnitControllersOnlyForwardArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~DeprecatedUnitControllersOnlyForwardArchUnitTest&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<h6>T3</h6>
+
+<pre><code>Old and unit routes answer the same wire body for the same unit
+</code></pre>
+
+<p>Public HTTP API (OpenAPI document)</p>
+
+<p>UnitController</p>
+
+<p>clients of /teams and /portfolios</p>
+
+<pre><code>status and JSON body
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitRoutesWireContractTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~UnitRoutesWireContractTest&quot;
+</code></pre>
+
+<h3>S4</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UnitDetail.tsx</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/models/Units/unitAddress.ts</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/App.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetail.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetail.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamFeatureList.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/QuickSettings/PortfolioFeatureWipQuickSetting.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ActiveWorkIndicator.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/services/UsageData/usageDataRouteKeys.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/services/UsageData/usageDataFeaturesHeld.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx</p>
+
+<h4>Verification</h4>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/pages/Units/Detail/UnitAddress.test.tsx src/unitAddress.enforcement.test.ts
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/unitAddress.enforcement.test.ts</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Render the app router at /levels/1/units/7/settings, /levels/2/units/7/deliveries, /teams/7/settings, /portfolios/7/reports/3 and follow unit links on the Overview and Feature lists
+</code></pre>
+
+<pre><code>Unit pages open at /levels/{level}/units/{unit}/... for Teams too; /teams/7/x and /portfolios/7/x replace the address with /levels/1/units/7/x and /levels/2/units/7/x keeping tab and report; every unit link points at the new address; loading and failure states as today
+</code></pre>
+
+<pre><code>A Team link still building /teams/7, a redirect dropping the tab, or level 2 opening the Team page
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Behavior-free commit: one detail page built from its parts, TeamDetail and PortfolioDetail composing the same shell. Follow-up made easier: one route serves both levels
+</code></pre>
+
+<pre><code>Team and Portfolio detail tabs as pinned by their tests
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetail.test.tsx</p>
+
+<h5>Verification</h5>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/pages/Teams/Detail/TeamDetail.test.tsx src/pages/Portfolios/Detail/PortfolioDetail.test.tsx
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>TeamDetail</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetail.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>Its parts compose the one detail page
+</code></pre>
+
+<p>unitAddress</p>
+
+<p>Lighthouse.Frontend/src/App.tsx:257</p>
+
+<p>CreateNew</p>
+
+<pre><code>Unit links are built in about 15 places by hand; one owner of the page address
+</code></pre>
+
+<p>usageDataRouteKeyFor</p>
+
+<p>Lighthouse.Frontend/src/services/UsageData/usageDataRouteKeys.ts:110</p>
+
+<p>Extend</p>
+
+<pre><code>New addresses map to the old usage-data keys
+</code></pre>
+
+<p>PortfolioDetail</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetail.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>TeamFeatureList</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamFeatureList.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>EditTeamPage</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx:22</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>EditPortfolio</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>OverviewDashboard</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>DataOverviewTable</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>DeliveriesChips</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>PortfolioFeatureWipQuickSetting</p>
+
+<p>Lighthouse.Frontend/src/components/Common/QuickSettings/PortfolioFeatureWipQuickSetting.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>ActiveWorkIndicator</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ActiveWorkIndicator.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>FeatureProgressIndicator</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>OnboardingStepper</p>
+
+<p>Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>MARGINAL_LIKELIHOOD_HEADER</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>held</p>
+
+<p>Lighthouse.Frontend/src/services/UsageData/usageDataFeaturesHeld.ts:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this part; extended in place, no other owner decides it
+</code></pre>
+
+<p>UnitDetail</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UnitDetail.tsx:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>One detail page from the parts of TeamDetail and PortfolioDetail
+</code></pre>
+
+<p>unitAddress</p>
+
+<p>Lighthouse.Frontend/src/models/Units/unitAddress.ts:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Unit links are built by hand in about 15 places; one owner of the page address
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>routes</p>
+
+<p>Lighthouse.Frontend/src/App.tsx:257</p>
+
+<p>Changed</p>
+
+<pre><code>/levels/:level/units/:unit routes; /teams and /portfolios redirect
+</code></pre>
+
+<p>e2e</p>
+
+<p>Lighthouse.EndToEndTests/package.json:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Page objects that open /teams/... follow the redirect; run E2E once
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetail.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetail.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamFeatureList.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Frontend/src/components/Common/QuickSettings/PortfolioFeatureWipQuickSetting.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/ActiveWorkIndicator.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Frontend/src/services/UsageData/usageDataRouteKeys.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Frontend/src/services/UsageData/usageDataFeaturesHeld.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UnitDetail.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Served by the /levels/:level/units/:unit route
+</code></pre>
+
+<p>code</p>
+
+<p>Lighthouse.Frontend/src/models/Units/unitAddress.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>Used by every unit link and the redirects
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>agreement</p>
+
+<pre><code>Browser addresses are not a shared machine contract; old links redirect and usage-data keys stay unchanged
+</code></pre>
+
+<p>contract_tests</p>
+
+<pre><code>No separately deployed consumer of page addresses
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L8</h6>
+
+<pre><code>Old address /teams/n/rest and /portfolios/n/rest redirect to /levels/1/units/n/rest and /levels/2/units/n/rest, rest kept
+</code></pre>
+
+<p>RoundTrip</p>
+
+<p>Adapter</p>
+
+<p>unitAddress</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>no tab
+</code></pre>
+
+<pre><code>tab
+</code></pre>
+
+<pre><code>tab and report id
+</code></pre>
+
+<pre><code>edit/n
+</code></pre>
+
+<pre><code>Finite route table
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>unit page address
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>App router -&gt; UnitDetail -&gt; existing tabs
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>unit page address
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>No liveness claim: synchronous client routing
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T7</h6>
+
+<pre><code>Only unitAddress builds a unit page address; no other source builds /teams/ or /portfolios/ page links, apart from the redirect routes and usage-data keys
+</code></pre>
+
+<p>Lighthouse.Frontend/src/unitAddress.enforcement.test.ts</p>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/unitAddress.enforcement.test.ts
+</code></pre>
+
+<h5>Contract tests</h5>
+
 <p>None.</p>
 
 <h2>ADRs</h2>
 
-<p>None.</p>
+<p>- 014 Every unit lives in one table keyed by level and number — Accepted</p>
+<p>- 015 An item above the Teams is held by one unit — Accepted</p>
+<p>- 016 A unit is addressed by its level and number — Accepted</p>
 
 </body></html>
