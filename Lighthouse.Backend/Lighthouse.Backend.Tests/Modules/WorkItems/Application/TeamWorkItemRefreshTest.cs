@@ -363,7 +363,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             {
                 Assert.That(outcome.RecordsPlacedFromLinksNamingMoreThanOneParent, Is.Zero);
                 Assert.That(outcome.RecordsWhoseLinksNamedMoreThanOneParent, Is.Zero);
-                Assert.That(whatTheServiceWrote.Warnings, Is.Empty);
+                Assert.That(whatTheRefreshWrote.Warnings, Is.Empty);
                 Assert.That(WhatTheStoredRecordShows(TheRecordWithALinkToAFeature), Is.EqualTo((TheStoredFeature, (string?)TheStoredFeature)),
                     "positive control: the lone Feature was judged and kept, so the silence above is not the placing step having been skipped.");
                 Assert.That(WhatTheStoredRecordShows(TheRecordWithOneLink), Is.EqualTo((TheTrackersOwnParent, (string?)string.Empty)),
@@ -577,7 +577,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         }
 
         private List<string> TheParentSourceLines()
-            => [.. whatTheServiceWrote.Written(LogLevel.Debug).Where(line => line.StartsWith("Parent sources for ", StringComparison.Ordinal))];
+            => [.. whatTheRefreshWrote.Written(LogLevel.Debug).Where(line => line.StartsWith("Parent sources for ", StringComparison.Ordinal))];
 
         private Team ATeamReadingLinksThenItsOwnParent()
         {
@@ -650,7 +650,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     "A record its links could not place hangs under the next source, here the tracker's own parent, and the link's field shows nothing.");
                 Assert.That(WhatTheStoredRecordShows(TheRecordWithOneLink), Is.EqualTo((TheTrackersOwnParent, (string?)string.Empty)),
                     "A lone link to something that is no stored Feature is judged like several: the record moves on to the next source.");
-                Assert.That(whatTheServiceWrote.Warnings.Where(line => line.Contains(TheRecordWithOneLink, StringComparison.Ordinal)), Is.Empty,
+                Assert.That(whatTheRefreshWrote.Warnings.Where(line => line.Contains(TheRecordWithOneLink, StringComparison.Ordinal)), Is.Empty,
                     "The lines say the links name more than one issue, which a lone link does not.");
                 Assert.That(WhatTheStoredRecordShows(TheRecordWithNoLink), Is.EqualTo((TheTrackersOwnParent, (string?)string.Empty)),
                     "A record with no link is not a question: the record keeps exactly what the tracker gave it.");
@@ -704,7 +704,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             {
                 Assert.That(outcome.Findings, Is.EqualTo(new[] { finding }),
                     "Refresh History reads a Team's findings off what its refresh returns, once per kind and setting.");
-                Assert.That(whatTheServiceWrote.Warnings, Has.One.EqualTo(
+                Assert.That(whatTheRefreshWrote.Warnings, Has.One.EqualTo(
                     $"Team {team.Name}: its Parent sources list names 'Contoso.DependsOn-Forward', an Azure DevOps relation type, "
                     + "which only the Dependency Field reads, so it was skipped."));
             }

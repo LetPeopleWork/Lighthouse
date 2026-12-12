@@ -360,7 +360,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         }
 
         private int TimesTheLinesName(string referenceId)
-            => whatTheServiceWrote.Warnings.Sum(line => line.Split($"{referenceId} under ", StringSplitOptions.None).Length - 1);
+            => whatTheRefreshWrote.Warnings.Sum(line => line.Split($"{referenceId} under ", StringSplitOptions.None).Length - 1);
 
         /// <summary>
         /// A Dependency Field naming a link type, or a phrase both its ends share, cannot say which end waits,
@@ -385,7 +385,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
             var theFinding = outcome.Findings.Count > 0 ? outcome.Findings[0] : null;
-            var linesNamingIt = whatTheServiceWrote.Warnings.Where(line => line.Contains($"'{named}'", StringComparison.Ordinal)).ToList();
+            var linesNamingIt = whatTheRefreshWrote.Warnings.Where(line => line.Contains($"'{named}'", StringComparison.Ordinal)).ToList();
 
             using (Assert.EnterMultipleScope())
             {
@@ -417,7 +417,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
-            Assert.That(whatTheServiceWrote.Warnings, Has.One.EqualTo(
+            Assert.That(whatTheRefreshWrote.Warnings, Has.One.EqualTo(
                 $"Portfolio {portfolio.Name}: its Dependency Field names 'Dependency', which points both ways. "
                 + "Name one end: 'depends on' or 'is depended on by'."));
         }
@@ -447,7 +447,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(outcome.Findings, Has.Count.EqualTo(1), "A finding per Feature buries the rest of the refresh under it.");
-                Assert.That(whatTheServiceWrote.Warnings.Where(line => line.Contains("'depends on'", StringComparison.Ordinal)), Has.Exactly(1).Items);
+                Assert.That(whatTheRefreshWrote.Warnings.Where(line => line.Contains("'depends on'", StringComparison.Ordinal)), Has.Exactly(1).Items);
             }
         }
 
@@ -469,7 +469,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
-            Assert.That(whatTheServiceWrote.Warnings, Has.One.EqualTo(
+            Assert.That(whatTheRefreshWrote.Warnings, Has.One.EqualTo(
                 $"Portfolio {portfolio.Name}: its Dependency Field names 'depends on', and no Feature carries that link. "
                 + "Links seen: is blocked by, relates to."));
         }
@@ -492,7 +492,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
-            Assert.That(whatTheServiceWrote.Warnings, Has.One.EqualTo(
+            Assert.That(whatTheRefreshWrote.Warnings, Has.One.EqualTo(
                 $"Portfolio {portfolio.Name}: its Dependency Field names 'System.LinkTypes.Related', which has no direction. "
                 + "Name a relation type with two ends, such as 'System.LinkTypes.Dependency-Reverse'."));
         }
@@ -515,7 +515,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
-            Assert.That(whatTheServiceWrote.Warnings, Has.One.EqualTo(
+            Assert.That(whatTheRefreshWrote.Warnings, Has.One.EqualTo(
                 $"Portfolio {portfolio.Name}: its Dependency Field names 'Contoso.DependsOn' without its end. "
                 + "Name one end: 'Contoso.DependsOn-Forward' or 'Contoso.DependsOn-Reverse'."));
         }
@@ -542,7 +542,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
-            Assert.That(whatTheServiceWrote.Warnings.Where(line => line.Contains("'depends on'", StringComparison.Ordinal)), Has.Exactly(1).Items);
+            Assert.That(whatTheRefreshWrote.Warnings.Where(line => line.Contains("'depends on'", StringComparison.Ordinal)), Has.Exactly(1).Items);
         }
 
         /// <summary>
@@ -567,7 +567,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
-            Assert.That(whatTheServiceWrote.Warnings, Has.One.EqualTo(
+            Assert.That(whatTheRefreshWrote.Warnings, Has.One.EqualTo(
                 $"Portfolio {portfolio.Name}: its Parent sources list names 'Contoso.DependsOn', which the refresh could not read as configured. "
                 + "What it saw: 'depends on', 'is depended on by'"));
         }
@@ -590,7 +590,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
-            Assert.That(whatTheServiceWrote.Warnings, Has.One.EqualTo(
+            Assert.That(whatTheRefreshWrote.Warnings, Has.One.EqualTo(
                 $"Portfolio {portfolio.Name}: its Parent sources list names 'Contoso.DependsOn-Forward', an Azure DevOps relation type, "
                 + "which only the Dependency Field reads, so it was skipped."));
         }
@@ -615,7 +615,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
             Assert.That(
-                whatTheServiceWrote.Warnings.Where(written => written.StartsWith($"Portfolio {portfolio.Name}:", StringComparison.Ordinal)),
+                whatTheRefreshWrote.Warnings.Where(written => written.StartsWith($"Portfolio {portfolio.Name}:", StringComparison.Ordinal)),
                 Is.EqualTo(new[] { string.Format(CultureInfo.InvariantCulture, warning, portfolio.Name) }));
         }
 
@@ -639,7 +639,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
-            Assert.That(whatTheServiceWrote.Warnings.Where(line => line.Contains("'Contoso.DependsOn'", StringComparison.Ordinal)), Has.Exactly(1).Items,
+            Assert.That(whatTheRefreshWrote.Warnings.Where(line => line.Contains("'Contoso.DependsOn'", StringComparison.Ordinal)), Has.Exactly(1).Items,
                 "A finding with a sentence of its own is not followed by the catch-all line as well.");
         }
 
@@ -669,7 +669,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(outcome.Findings, Is.Empty);
-                Assert.That(whatTheServiceWrote.Warnings, Has.None.Contains("Dependency Field"));
+                Assert.That(whatTheRefreshWrote.Warnings, Has.None.Contains("Dependency Field"));
             }
         }
 
@@ -738,7 +738,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             {
                 Assert.That(outcome.Mode, Is.EqualTo(SyncMode.Delta), "positive control: every stored Feature moved, so this refresh has to be the cheap one.");
                 Assert.That(outcome.Findings, Is.Empty);
-                Assert.That(whatTheServiceWrote.Warnings, Has.None.Contains("'Dependency'"));
+                Assert.That(whatTheRefreshWrote.Warnings, Has.None.Contains("'Dependency'"));
             }
         }
 
@@ -983,7 +983,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             {
                 Assert.That(theIssueAbove.ParentReferenceId, Is.EqualTo("INC-5602"),
                     "Nothing was stored when the Feature half placed it, so the lowest key decided, and that is the parent it keeps.");
-                Assert.That(whatTheServiceWrote.Warnings.Count(line => line.Contains($"{TheIssueAbove} under ", StringComparison.Ordinal)), Is.EqualTo(1),
+                Assert.That(whatTheRefreshWrote.Warnings.Count(line => line.Contains($"{TheIssueAbove} under ", StringComparison.Ordinal)), Is.EqualTo(1),
                     "One refresh places a record once, so only one line names where it went.");
                 Assert.That(outcome.RecordsPlacedFromLinksNamingMoreThanOneParent, Is.EqualTo(1),
                     "It is one of the Portfolio's own Features, so its row counts it, once.");

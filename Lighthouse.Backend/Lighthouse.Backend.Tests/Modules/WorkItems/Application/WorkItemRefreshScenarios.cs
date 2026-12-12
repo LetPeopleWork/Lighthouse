@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
     /// </summary>
     public abstract class WorkItemRefreshScenarios
     {
-        // The service reads each Portfolio's default-size guess by id; these fixtures hold no database, so the guess is
+        // A refresh reads each Portfolio's default-size guess by id; these fixtures hold no database, so the guess is
         // answered from the columns of the Portfolio the test hands to the refresh.
         private protected readonly Dictionary<int, Portfolio> portfoliosRefreshed = [];
 
@@ -75,7 +75,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         private protected Mock<IWorkItemStateTransitionRepository> stateTransitionRepositoryMock;
         private protected Mock<IFeatureStateTransitionRepository> featureStateTransitionRepositoryMock;
         private protected Mock<IDomainEventDispatcher> domainEventDispatcherMock;
-        private protected RecordingLogger<WorkItemRefreshScenarios> whatTheServiceWrote;
+        private protected RecordingLogger<WorkItemRefreshScenarios> whatTheRefreshWrote;
 
         private protected int idCounter;
         private protected List<WorkItem> workItems;
@@ -97,7 +97,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             stateTransitionRepositoryMock = new Mock<IWorkItemStateTransitionRepository>();
             featureStateTransitionRepositoryMock = new Mock<IFeatureStateTransitionRepository>();
             domainEventDispatcherMock = new Mock<IDomainEventDispatcher>();
-            whatTheServiceWrote = new RecordingLogger<WorkItemRefreshScenarios>();
+            whatTheRefreshWrote = new RecordingLogger<WorkItemRefreshScenarios>();
 
             featureStateTransitionRepositoryMock.Setup(x => x.TransitionsOfFeatures(It.IsAny<IReadOnlyCollection<int>>()))
                 .Returns(new List<FeatureStateTransition>());
@@ -237,7 +237,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .WithStateTransitionRepository(stateTransitionRepositoryMock.Object)
                 .WithFeatureStateTransitionRepository(featureStateTransitionRepositoryMock.Object)
                 .WithDomainEventDispatcher(domainEventDispatcherMock.Object)
-                .WithLogger(whatTheServiceWrote);
+                .WithLogger(whatTheRefreshWrote);
         }
     }
 }

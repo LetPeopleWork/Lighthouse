@@ -53,14 +53,14 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
         private Lighthouse.Backend.Modules.WorkItems.Contracts.IUnitFetchStateStore fetchStates = new FetchStatesHeldInMemory();
 
-        /// <summary>What each unit's last completed refresh asked for, which the service compares against and records.</summary>
+        /// <summary>What each unit's last completed refresh asked for, which the refresh compares against and records.</summary>
         public WorkItemRefreshTestBuilder WithFetchStates(Lighthouse.Backend.Modules.WorkItems.Contracts.IUnitFetchStateStore states)
         {
             fetchStates = states;
             return this;
         }
 
-        /// <summary>The default-size guess the service sizes Features without children from.</summary>
+        /// <summary>The default-size guess the refresh sizes Features without children from.</summary>
         public WorkItemRefreshTestBuilder WithDefaultSizeGuessStore(Lighthouse.Backend.Modules.WorkItems.Contracts.IDefaultSizeGuessStore store)
         {
             defaultSizeGuessStore = store;
@@ -68,7 +68,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         }
 
         /// <summary>
-        /// The connector the service is to talk to. Wrapping it in a factory is what every call site did by
+        /// The connector the refresh is to talk to. Wrapping it in a factory is what every call site did by
         /// hand, and no fixture has ever cared which factory answered - only which connector it handed back.
         /// </summary>
         public WorkItemRefreshTestBuilder WithConnector(IWorkTrackingConnector connector)
