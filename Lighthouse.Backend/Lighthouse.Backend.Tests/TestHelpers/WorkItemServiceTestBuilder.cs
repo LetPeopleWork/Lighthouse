@@ -157,15 +157,27 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         }
 
         public WorkItemService Build()
-            => new(
+        {
+            var unitReader = new UnitReader(UnitRepositoryDoubles.TeamsReadFrom(teamRepository), UnitRepositoryDoubles.PortfoliosReadFrom(storedPortfolios));
+            var cancellationContext = new UpdateCancellationContext();
+            var remainingWork = new RemainingWorkRefresh(
+                Mock.Of<ILogger<RemainingWorkRefresh>>(),
+                featureRepository,
+                workItemRepository,
+                unitReader,
+                new DefaultFeatureSize(
+                    Mock.Of<ILogger<DefaultFeatureSize>>(),
+                    clock,
+                    cancellationContext,
+                    defaultSizeGuessStore ?? new SizeGuessFromTheColumns(id => storedPortfolios.GetById(id)),
+                    portfolioMetricsService));
+
+            return new(
                 logger,
                 workTrackingConnectorFactory,
                 featureRepository,
                 workItemRepository,
-                portfolioMetricsService,
-                new UnitReader(UnitRepositoryDoubles.TeamsReadFrom(teamRepository), UnitRepositoryDoubles.PortfoliosReadFrom(storedPortfolios)),
                 new UnitStore(teamRepository, storedPortfolios),
-                featureWork,
                 stateTransitionRepository,
                 featureStateTransitionRepository,
                 domainEventDispatcher,
@@ -181,11 +193,12 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                     UnitsOfTheTeams.Of([]),
                     Mock.Of<ILogger<DependencyRefreshReporter>>(),
                     new FeaturesHeldByThePortfolios(id => featureRepository.GetAll().Where(feature => feature.Portfolios.Exists(owner => owner.Id == id)))),
-                new UpdateCancellationContext(),
+                cancellationContext,
                 clock,
-                defaultSizeGuessStore ?? new SizeGuessFromTheColumns(id => storedPortfolios.GetById(id)),
-                ConnectionsOfTheUnitsRead.Of(),
-                fetchStates);
+                fetchStates,
+                remainingWork,
+                new PortfoliosFedByTeam(featureWork, unitReader, ConnectionsOfTheUnitsRead.Of(), remainingWork));
+        }
 
         /// <summary>
         /// Licensed, because these fixtures are about what a refresh stores and none of them is about what

@@ -25,10 +25,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         IWorkTrackingConnectorFactory workTrackingConnectorFactory,
         IFeatureRepository featureRepository,
         IWorkItemRepository workItemRepository,
-        IPortfolioMetricsService portfolioMetricsService,
-        IUnitReader unitReader,
         IUnitStore unitStore,
-        IFeatureWorkReader featureWork,
         IWorkItemStateTransitionRepository stateTransitionRepository,
         IFeatureStateTransitionRepository featureStateTransitionRepository,
         IDomainEventDispatcher domainEventDispatcher,
@@ -39,16 +36,12 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         IDependencyRefreshReporter dependencyRefreshReporter,
         UpdateCancellationContext cancellationContext,
         ILighthouseClock clock,
-        IDefaultSizeGuessStore defaultSizeGuessStore,
-        IConnectionReader connectionReader,
-        IUnitFetchStateStore unitFetchStates)
+        IUnitFetchStateStore unitFetchStates,
+        RemainingWorkRefresh remainingWorkRefresh,
+        PortfoliosFedByTeam portfoliosFedByTeam)
         : IWorkItemService
 #pragma warning restore S107
     {
-        private readonly Dictionary<int, int> defaultWorkItemsBasedOnPercentile = new();
-
-        private readonly Dictionary<int, DefaultSizeGuessValues> defaultSizeGuesses = new();
-
         /// <summary>
         /// Whether the refresh this call belongs to has been told to stop. Read from the ambient context the
         /// update queue sets and handed to the connector explicitly: the pipeline is where the ambient
@@ -80,7 +73,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             await RefreshParentFeatures(portfolioOnItsConnection, fetchShape.Changed, featureHalf.Downloaded);
             var outcome = featureHalf.Outcome with { Reason = fetchShape.Reason };
 
-            await UpdateRemainingWorkForPortfolio(portfolio, new Lazy<PortfolioOnItsConnection?>(portfolioOnItsConnection));
+            await remainingWorkRefresh.UpdateRemainingWorkForPortfolio(portfolio, new Lazy<PortfolioOnItsConnection?>(portfolioOnItsConnection));
 
             await dependencyRefreshReporter.ReportOn(portfolio);
 
@@ -113,19 +106,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             // What is left under a feature is the sum of its teams' open work, so a team that just
             // refreshed changes that sum for every portfolio it delivers into. A team reaches a portfolio
             // by working on one of its features and by nothing else.
-            var connectionsRead = new Dictionary<int, WorkTrackingSystemConnection?> { [teamOnItsConnection.Connection.Id] = teamOnItsConnection.Connection };
-
-            foreach (var portfolioId in featureWork.GetPortfolioIdsForTeam(team.Id))
-            {
-                var portfolio = unitReader.FindPortfolio(portfolioId);
-
-                if (portfolio != null)
-                {
-                    await UpdateRemainingWorkForPortfolio(
-                        portfolio,
-                        new Lazy<PortfolioOnItsConnection?>(() => OnItsConnection(portfolio, connectionsRead)));
-                }
-            }
+            await portfoliosFedByTeam.UpdateRemainingWork(teamOnItsConnection);
 
             // The team half has no RefreshUpdateTime on this path, so this write has to save itself.
             await unitFetchStates.Record(UnitId.ForTeam(team.Id), fetchShape.Fingerprint, CancellationToken.None);
@@ -736,243 +717,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 : matchingTransitions.Max();
         }
 
-        // Most Portfolios need no default size, and those that do often share a connection, so each one is read when it
-        // is first needed and then kept for the rest of the refresh.
-        private PortfolioOnItsConnection? OnItsConnection(Portfolio portfolio, Dictionary<int, WorkTrackingSystemConnection?> connectionsRead)
-        {
-            var connectionId = portfolio.WorkTrackingSystemConnectionId;
-
-            if (!connectionsRead.TryGetValue(connectionId, out var connection))
-            {
-                connection = connectionReader.Find(connectionId);
-                connectionsRead[connectionId] = connection;
-            }
-
-            return connection is null ? null : new PortfolioOnItsConnection(portfolio, connection);
-        }
-
-        private async Task UpdateRemainingWorkForPortfolio(Portfolio portfolio, Lazy<PortfolioOnItsConnection?> portfolioOnItsConnection)
-        {
-            // Stryker disable once all: entry trace of the remaining-work pass; the pass itself is the statements below, which Stryker mutates on their own.
-            logger.LogDebug("Updating Remaining Work for Portfolio {PortfolioName}", portfolio.Name);
-            defaultWorkItemsBasedOnPercentile.Remove(portfolio.Id);
-            defaultSizeGuesses[portfolio.Id] = await defaultSizeGuessStore.For(UnitId.ForPortfolio(portfolio.Id), cancellationContext.Current);
-
-            var held = HeldBy(portfolio);
-
-            RefreshRemainingWork(held);
-
-            ExtrapolateNotBrokenDownFeatures(portfolio, portfolioOnItsConnection, held);
-
-            await featureRepository.Save();
-
-            // Stryker disable once all: exit trace of that same pass; nothing branches on it and no caller reads it.
-            logger.LogDebug("Done Updating Remaining Work for Portfolio {PortfolioName}", portfolio.Name);
-        }
-
         private PortfolioFeatures HeldBy(Portfolio portfolio)
-            => new(portfolio, featureRepository.EveryFeatureOfPortfolio(portfolio.Id),
-                defaultSizeGuesses.TryGetValue(portfolio.Id, out var guess) && guess.InfersDefaultFeatureSize);
-
-        private void RefreshRemainingWork(PortfolioFeatures portfolioFeatures)
-        {
-            var held = portfolioFeatures.All;
-            foreach (var feature in held)
-            {
-                feature.ClearFeatureWork();
-                feature.IsUsingDefaultFeatureSize = false;
-
-                var allWorkForFeature = workItemRepository.ItemsWithParent(feature.ReferenceId);
-
-                var teamsWithWork = allWorkForFeature
-                    .Where(w => w.Team != null)
-                    .Select(w => w.Team)
-                    .DistinctBy(t => t.Id)
-                    .ToList();
-
-                foreach (var team in teamsWithWork)
-                {
-                    var totalWorkForFeatureForTeam = allWorkForFeature.Where(f => f.TeamId == team.Id).ToList();
-                    var remainingWorkForFeatureForTeam = totalWorkForFeatureForTeam.Where(x => x.StateCategory != StateCategories.Done).ToList();
-
-                    feature.AddOrUpdateWorkForTeam(team, remainingWorkForFeatureForTeam.Count, totalWorkForFeatureForTeam.Count);
-                }
-            }
-
-            foreach (var feature in held)
-            {
-                feature.FeatureWork.RemoveAll(f => f.TotalWorkItems == 0);
-            }
-        }
-
-        private void ExtrapolateNotBrokenDownFeatures(Portfolio portfolio, Lazy<PortfolioOnItsConnection?> portfolioOnItsConnection, PortfolioFeatures held)
-        {
-            var allTeams = new Lazy<IReadOnlyList<Team>>(() => [.. unitReader.AllTeams()]);
-
-            foreach (var feature in held.ToOverrideWithDefaultSize(defaultSizeGuesses[portfolio.Id].OverrideRealChildCountStates))
-            {
-                var actualTotal = feature.FeatureWork.Sum(x => x.TotalWorkItems);
-                var defaultSize = GetDefaultRemainingWork(portfolio);
-
-                if (actualTotal < defaultSize)
-                {
-                    feature.ClearFeatureWork();
-                }
-            }
-
-            // Stryker disable once all: per-record narration. Its control asserts the set is present at Debug by fragment, so emptying one line deliberately leaves the others.
-            logger.LogDebug("Extrapolating Not Broken Down Features for Portfolio {PortfolioName}", portfolio.Name);
-
-            foreach (var feature in held.ToExtrapolate())
-            {
-                // Its connection was deleted while this refresh ran, and the Portfolio goes with it.
-                if (portfolioOnItsConnection.Value is not { } onItsConnection)
-                {
-                    return;
-                }
-
-                // Stryker disable once all: same set — the extrapolation decision it narrates is the assignment below, whose own mutant is killed.
-                logger.LogDebug("Feature {FeatureName} has no Work - Extrapolating", feature.Name);
-                feature.IsUsingDefaultFeatureSize = true;
-
-                var remainingWork = GetExtrapolatedRemainingWork(portfolio, feature);
-
-                AssignExtrapolatedWorkToTeams(onItsConnection, feature, remainingWork, held, allTeams);
-
-                // Stryker disable once all: same set — the work it reports was assigned by AssignExtrapolatedWorkToTeams above, whose mutants are killed.
-                logger.LogDebug("Added {RemainingWork} Items to Feature {FeatureName}", remainingWork, feature.Name);
-            }
-        }
-
-        private void AssignExtrapolatedWorkToTeams(PortfolioOnItsConnection portfolio, Feature feature, int remainingWork, PortfolioFeatures held, Lazy<IReadOnlyList<Team>> allTeams)
-        {
-            if (remainingWork <= 0)
-            {
-                return;
-            }
-
-            var involvedTeams = held.LeafUnitIds
-                .Select(id => allTeams.Value.FirstOrDefault(team => team.Id == id))
-                .OfType<Team>()
-                .ToList();
-
-            var owningTeams = involvedTeams.Count > 0
-                ? involvedTeams
-                : allTeams.Value.ToList();
-
-            if (portfolio.Portfolio.OwningTeam != null)
-            {
-                // Stryker disable once all: trace of the owning-team branch; the null guard it sits under is mutated on its own and killed.
-                logger.LogDebug("Owning Team for Portfolio is {TeamName} - using this for Default Work Assignment", portfolio.Portfolio.OwningTeam.Name);
-                owningTeams = [portfolio.Portfolio.OwningTeam];
-            }
-
-            var featureOwnerValue =
-                feature.GetAdditionalFieldValue(portfolio.FeatureOwnerAdditionalFieldDefinitionId);
-
-            if (!string.IsNullOrEmpty(featureOwnerValue))
-            {
-                // Stryker disable once all: trace of the feature-owner branch; the IsNullOrEmpty guard it sits under is mutated on its own and killed.
-                logger.LogDebug("Feature Owner Field for Project is configured - Getting value for Feature {FeatureName}: {OwnerValue}", feature.Name, featureOwnerValue);
-
-                var featureOwners = allTeams.Value.Where(t => featureOwnerValue.Contains(t.Name)).ToList();
-
-                // Stryker disable once all: covers the join separator too — the joined string is built for this message and read nowhere else.
-                logger.LogDebug("Found following teams defined in Feature Owner field: {Owners}", string.Join(",", featureOwners.Select(t => t.Name)));
-                if (featureOwners.Count > 0)
-                {
-                    owningTeams = featureOwners;
-                }
-            }
-
-            var numberOfTeams = owningTeams.Count;
-            if (numberOfTeams == 0)
-            {
-                logger.LogWarning("No teams available for extrapolation of feature {FeatureName} in portfolio {PortfolioName}", feature.Name, portfolio.Portfolio.Name);
-                return;
-            }
-
-            var buckets = SplitIntoBuckets(remainingWork, numberOfTeams);
-            for (var index = 0; index < numberOfTeams; index++)
-            {
-                var team = owningTeams[index];
-                var totalWork = buckets[index];
-                feature.AddOrUpdateWorkForTeam(team, totalWork, totalWork);
-
-                // Stryker disable once all: narrates the AddOrUpdateWorkForTeam call above, whose removal is killed.
-                logger.LogDebug("Added {TotalWork} Items for Feature {FeatureName} to Team {TeamName}", totalWork, feature.Name, team.Name);
-            }
-        }
-
-        private int GetExtrapolatedRemainingWork(Portfolio project, Feature feature)
-        {
-            if (feature.EstimatedSize > 0)
-            {
-                return feature.EstimatedSize;
-            }
-
-            return GetDefaultRemainingWork(project);
-        }
-
-        private int GetDefaultRemainingWork(Portfolio project)
-        {
-            if (defaultWorkItemsBasedOnPercentile.TryGetValue(project.Id, out var defaultItems))
-            {
-                return defaultItems;
-            }
-
-            var guess = defaultSizeGuesses[project.Id];
-            defaultItems = guess.DefaultAmountOfWorkItemsPerFeature;
-
-            if (guess.UsePercentileToCalculateDefaultAmountOfWorkItems)
-            {
-                // Stryker disable once all: trace of the percentile branch; the UsePercentileToCalculateDefaultAmountOfWorkItems guard above is mutated on its own and killed.
-                logger.LogDebug("Using Percentile to Calculate Default Amount of Work Items for Project {Project}", project.Name);
-
-                // Bug #5567 decision 4: both stay UTC instants. A history window is an offset from now,
-                // not a calendar day; an off-by-one only widens the percentile's sample.
-                var endDate = clock.Now.UtcDateTime;
-
-                var historyInDays = guess.PercentileHistoryInDays is int configuredDays and > 0 ? configuredDays : Portfolio.DefaultPercentileHistoryInDays;
-                var startDate = endDate.AddDays(-historyInDays);
-                var closedFeatures = portfolioMetricsService.GetCycleTimeDataForPortfolio(project, startDate, endDate);
-
-                var historicalFeatureSize = closedFeatures.Where(f => f.Size > 0).Select(f => f.Size);
-
-                // Stryker disable once all: covers the join separator too — the joined sample exists for this message; the percentile is computed from the sequence, not the string.
-                logger.LogDebug("Features had following number of child items: {ChildItems}", string.Join(",", historicalFeatureSize));
-
-                if (historicalFeatureSize.Any())
-                {
-                    defaultItems = PercentileCalculator.CalculatePercentile(historicalFeatureSize.ToList(), guess.DefaultWorkItemPercentile);
-
-                    // Stryker disable once all: reports the value CalculatePercentile just returned; the value is what the caller uses, the sentence is not.
-                    logger.LogDebug("{Percentile} Percentile Based on Last {Days} days is {DefaultItems}", guess.DefaultWorkItemPercentile, historyInDays, defaultItems);
-                }
-            }
-
-            defaultWorkItemsBasedOnPercentile.Add(project.Id, defaultItems);
-            return defaultItems;
-        }
-
-        private static int[] SplitIntoBuckets(int itemCount, int numBuckets)
-        {
-            var buckets = new int[numBuckets];
-            int quotient = itemCount / numBuckets;
-            int remainder = itemCount % numBuckets;
-
-            for (int i = 0; i < numBuckets; i++)
-            {
-                buckets[i] = quotient;
-            }
-
-            for (int i = 0; i < remainder; i++)
-            {
-                buckets[i]++;
-            }
-
-            return buckets;
-        }
+            => new(portfolio, featureRepository.EveryFeatureOfPortfolio(portfolio.Id), false);
 
         private async Task<(SyncOutcome Outcome, HashSet<string> Downloaded)> RefreshFeatures(PortfolioOnItsConnection portfolio, bool fetchShapeChanged)
         {
