@@ -31,30 +31,30 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         public IReadOnlyList<string> OverrideRealChildCountStates(Portfolio portfolio)
             => defaultSizeGuesses[portfolio.Id].OverrideRealChildCountStates;
 
-        public int GetExtrapolatedRemainingWork(Portfolio project, Feature feature)
+        public int GetExtrapolatedRemainingWork(Portfolio portfolio, Feature feature)
         {
             if (feature.EstimatedSize > 0)
             {
                 return feature.EstimatedSize;
             }
 
-            return GetDefaultRemainingWork(project);
+            return GetDefaultRemainingWork(portfolio);
         }
 
-        public int GetDefaultRemainingWork(Portfolio project)
+        public int GetDefaultRemainingWork(Portfolio portfolio)
         {
-            if (defaultWorkItemsBasedOnPercentile.TryGetValue(project.Id, out var defaultItems))
+            if (defaultWorkItemsBasedOnPercentile.TryGetValue(portfolio.Id, out var defaultItems))
             {
                 return defaultItems;
             }
 
-            var guess = defaultSizeGuesses[project.Id];
+            var guess = defaultSizeGuesses[portfolio.Id];
             defaultItems = guess.DefaultAmountOfWorkItemsPerFeature;
 
             if (guess.UsePercentileToCalculateDefaultAmountOfWorkItems)
             {
                 // Stryker disable once all: trace of the percentile branch; the UsePercentileToCalculateDefaultAmountOfWorkItems guard above is mutated on its own and killed.
-                logger.LogDebug("Using Percentile to Calculate Default Amount of Work Items for Project {Project}", project.Name);
+                logger.LogDebug("Using Percentile to Calculate Default Amount of Work Items for Project {Project}", portfolio.Name);
 
                 // Bug #5567 decision 4: both stay UTC instants. A history window is an offset from now,
                 // not a calendar day; an off-by-one only widens the percentile's sample.
@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
                 var historyInDays = guess.PercentileHistoryInDays is int configuredDays and > 0 ? configuredDays : Portfolio.DefaultPercentileHistoryInDays;
                 var startDate = endDate.AddDays(-historyInDays);
-                var closedFeatures = portfolioMetricsService.GetCycleTimeDataForPortfolio(project, startDate, endDate);
+                var closedFeatures = portfolioMetricsService.GetCycleTimeDataForPortfolio(portfolio, startDate, endDate);
 
                 var historicalFeatureSize = closedFeatures.Where(f => f.Size > 0).Select(f => f.Size);
 
@@ -78,7 +78,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 }
             }
 
-            defaultWorkItemsBasedOnPercentile.Add(project.Id, defaultItems);
+            defaultWorkItemsBasedOnPercentile.Add(portfolio.Id, defaultItems);
             return defaultItems;
         }
     }
