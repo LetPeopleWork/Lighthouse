@@ -292,3 +292,7 @@ Test substrate: NUnit 4.6 `Lighthouse.Backend.Tests`, already references the bac
 - Slices 1 to 5 approved as listed, delivered in that order after Epic 6455's A2 is pushed.
 - D6 accepted: the document says `hasupdate` returns a bool and date-only parameters are dates; no release notes now (D3).
 - D7: the `API-Breaking-Change: <why>` commit trailer stays the marker.
+
+## Wave: DELIVER / [REF] Rigor (2026-12-12)
+
+Standard for all five slices (maintainer): sonnet crafts and designs the oracles, haiku reviews and examines. Push per slice, after the Epic 6455 A2 push.
