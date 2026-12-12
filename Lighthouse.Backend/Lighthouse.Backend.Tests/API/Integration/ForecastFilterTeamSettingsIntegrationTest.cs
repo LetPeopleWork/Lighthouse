@@ -4,6 +4,7 @@ using System.Text.Json;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.WorkItemRules;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -123,7 +124,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), body);
-                var persisted = LoadTeamFromDatabase(seededTeamId).ForecastFilterRuleSetJson;
+                var persisted = StoredCapacity(seededTeamId).ForecastFilterRuleSetJson;
                 Assert.That(persisted, Is.Not.Null.And.Contains("workitem.type"), $"Persisted JSON: {persisted}");
             }
         }
@@ -250,7 +251,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), body);
-                var persisted = LoadTeamFromDatabase(seededTeamId).ForecastFilterRuleSetJson;
+                var persisted = StoredCapacity(seededTeamId).ForecastFilterRuleSetJson;
                 Assert.That(persisted, Is.Not.Null);
                 var ruleSet = JsonSerializer.Deserialize<WorkItemRuleSet>(persisted!);
                 Assert.That(ruleSet, Is.Not.Null);
@@ -273,7 +274,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), body);
-                var persisted = LoadTeamFromDatabase(seededTeamId).ForecastFilterRuleSetJson;
+                var persisted = StoredCapacity(seededTeamId).ForecastFilterRuleSetJson;
                 Assert.That(persisted, Is.Not.Null.And.Contains("maintenance"));
             }
         }
@@ -311,12 +312,12 @@ namespace Lighthouse.Backend.Tests.API.Integration
             seededAdditionalFieldId = additionalField.Id;
         }
 
-        private Team LoadTeamFromDatabase(int teamId)
+        // A settings save keeps the capacity, with its throughput window and forecast filter, in the capacity's own
+        // record, not in the Team's columns.
+        private LeafCapacityView StoredCapacity(int teamId)
         {
             using var scope = factory.Services.CreateScope();
-            var repository = scope.ServiceProvider.GetRequiredService<IRepository<Team>>();
-            return repository.GetById(teamId)
-                ?? throw new InvalidOperationException($"Team {teamId} not found");
+            return scope.ServiceProvider.GetRequiredService<ILeafCapacityStore>().ForTeam(UnitId.ForTeam(teamId));
         }
 
         private TeamSettingDto BuildTeamSettingDto()

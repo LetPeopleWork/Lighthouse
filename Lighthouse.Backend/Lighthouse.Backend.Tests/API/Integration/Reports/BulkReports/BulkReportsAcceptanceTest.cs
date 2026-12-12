@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Lighthouse.Backend.Data;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
@@ -118,9 +119,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             var days = TodayInTheExamples.DayNumber - since.DayNumber;
             using var scope = Factory.Services.CreateScope();
             var database = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database;
-            _ = owner.Kind == OwnerKind.Team
-                ? database.ExecuteSql($"UPDATE \"Teams\" SET \"DoneItemsCutoffDays\" = {days} WHERE \"Id\" = {owner.Id}")
-                : database.ExecuteSql($"UPDATE \"Portfolios\" SET \"DoneItemsCutoffDays\" = {days} WHERE \"Id\" = {owner.Id}");
+            var level = LevelOf(owner);
+            _ = database.ExecuteSql($"UPDATE \"Units\" SET \"DoneItemsCutoffDays\" = {days} WHERE \"LevelId\" = {level} AND \"Id\" = {owner.Id}");
         }
 
         /// <summary>Gone from the database, with every report it held, the way deleting it in Lighthouse removes it.</summary>
@@ -128,10 +128,11 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
         {
             using var scope = Factory.Services.CreateScope();
             var database = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database;
-            _ = owner.Kind == OwnerKind.Team
-                ? database.ExecuteSql($"DELETE FROM \"Teams\" WHERE \"Id\" = {owner.Id}")
-                : database.ExecuteSql($"DELETE FROM \"Portfolios\" WHERE \"Id\" = {owner.Id}");
+            var level = LevelOf(owner);
+            _ = database.ExecuteSql($"DELETE FROM \"Units\" WHERE \"LevelId\" = {level} AND \"Id\" = {owner.Id}");
         }
+
+        private static int LevelOf(OwnerUnderTest owner) => owner.Kind == OwnerKind.Team ? LevelId.Team.Id : LevelId.Portfolio.Id;
 
         // --- Who is asking ---
 

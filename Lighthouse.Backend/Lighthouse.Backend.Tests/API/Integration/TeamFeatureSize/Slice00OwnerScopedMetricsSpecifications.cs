@@ -38,17 +38,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.TeamFeatureSize
 
         // --- Given ---
 
-        private void GivenATeamAndAPortfolioWithTheSameNumber()
+        private void GivenATeamAndAPortfolio()
         {
             teamId = TeamNamed(Gravity);
             portfolioId = PortfolioNamed(OceanExplorer);
-        }
-
-        private void GivenATeamWhoseNumberNoPortfolioShares()
-        {
-            TeamNamed(Gravity);
-            portfolioId = PortfolioNamed(OceanExplorer);
-            teamId = TeamNamed(Zenith);
         }
 
         private void GivenTheTeamFinishedThreeWorkItemsAndThePortfolioClosedFiveFeatures()
@@ -103,18 +96,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.TeamFeatureSize
         /// The first Team and the first Portfolio of a fresh instance are both number 1. If that ever
         /// stopped holding here, the collision scenarios would pass without testing anything.
         /// </summary>
-        private void ThenTheTeamAndThePortfolioShareANumber()
-        {
-            Assert.That(portfolioId, Is.EqualTo(teamId),
-                "The scenario needs a Team and a Portfolio that share a number, as every instance's first two do.");
-        }
-
-        private void ThenTheTeamsNumberIsNotThePortfolios()
-        {
-            Assert.That(teamId, Is.Not.EqualTo(portfolioId),
-                "The scenario needs a Team whose number the only Portfolio does not have.");
-        }
-
         private void ThenEachSawItsOwn(RememberedMetric metric)
         {
             var (team, portfolio) = metric == RememberedMetric.TotalThroughput

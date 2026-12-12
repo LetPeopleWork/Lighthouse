@@ -172,10 +172,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 .OrderBy(day => day.Key)
                 .Select(day => $"{day.Key}:{day.Value}"));
 
-            var fingerprint = await context.Portfolios.AsNoTracking()
-                .Where(portfolio => portfolio.Id == portfolioId)
-                .Select(portfolio => portfolio.ForecastInputFingerprint)
-                .SingleAsync();
+            var fingerprint = await new ForecastInputFingerprintStore(context).Read(UnitId.ForPortfolio(portfolioId), CancellationToken.None);
 
             return new StoredForecast(
                 $"{forecast.TotalTrials} runs [{histogram}]",

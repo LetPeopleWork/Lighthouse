@@ -167,11 +167,11 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             var found = new PortfolioRepository(context, Mock.Of<ILogger<PortfolioRepository>>()).GetById(wanted.Id);
 
-            var portfolioQuery = sent.Commands.First(command => command.Contains("FROM \"Portfolios\""));
+            var portfolioQuery = sent.Commands.First(command => command.Contains("FROM \"Units\""));
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(found?.Name, Is.EqualTo("Wanted"));
-                Assert.That(portfolioQuery, Does.Contain("WHERE \"p\".\"Id\" = @"));
+                Assert.That(portfolioQuery, Does.Match(@"WHERE .*""\w+""\.""Id"" = @"));
             }
         }
 

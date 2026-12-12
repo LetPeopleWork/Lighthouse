@@ -5,10 +5,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.TeamFeatureSize
     /// reads Total Throughput 3 and Cycle Time 50th 2, whichever page was opened first, never
     /// Ocean Explorer's 5 and 21.
     ///
-    /// Teams and Portfolios are numbered in separate tables, so the first Team and the first Portfolio
-    /// of every instance are both number 1. Both remember their metrics in one cache, under names
-    /// built from the number and the metric alone, so the owner asked second is served the first
-    /// owner's answer, and refreshing either one forgets the other's answers too.
+    /// Teams and Portfolios remember their metrics in one cache. Each owner is served its own answer
+    /// whichever is asked first, and refreshing one leaves the answers remembered for the other alone.
     /// </summary>
     [TestFixture]
     [Category("acceptance")]
@@ -24,15 +22,14 @@ namespace Lighthouse.Backend.Tests.API.Integration.TeamFeatureSize
         [Category("walking_skeleton")]
         [Category("error")]
         [Category("contract-shape:unbounded-preservation")]
-        public async Task A_Team_and_a_Portfolio_with_the_same_number_each_see_their_own_numbers_whichever_is_asked_first(
+        public async Task A_Team_and_a_Portfolio_each_see_their_own_numbers_whichever_is_asked_first(
             RememberedMetric metric, Owner askedFirst)
         {
-            GivenATeamAndAPortfolioWithTheSameNumber();
+            GivenATeamAndAPortfolio();
             GivenTheTeamFinishedThreeWorkItemsAndThePortfolioClosedFiveFeatures();
 
             await WhenBothAreAskedFor(metric, askedFirst);
 
-            ThenTheTeamAndThePortfolioShareANumber();
             ThenEachSawItsOwn(metric);
         }
 
@@ -47,34 +44,16 @@ namespace Lighthouse.Backend.Tests.API.Integration.TeamFeatureSize
         [Category("contract-shape:bounded-change")]
         public async Task Refreshing_one_owner_leaves_the_numbers_remembered_for_the_other_alone(Owner refreshed)
         {
-            GivenATeamAndAPortfolioWithTheSameNumber();
+            GivenATeamAndAPortfolio();
             GivenTheTeamFinishedThreeWorkItemsAndThePortfolioClosedFiveFeatures();
 
             await WhenEachShowsItsTotalThroughputForItsOwnWindow();
-            ThenTheTeamAndThePortfolioShareANumber();
             ThenEachShowedWhatItHadFinished();
 
             GivenEachHasFinishedOneMore();
             WhenOnlyThisOneIsRefreshed(refreshed);
 
             await ThenTheRefreshedOneCountsTheNewWorkAndTheOtherStillShowsWhatItRemembered(refreshed);
-        }
-
-        // Zenith is the instance's second Team and no Portfolio is number 2, so nothing it remembers
-        // could ever be mistaken for a Portfolio's. Green before and after this story.
-        [TestCase(RememberedMetric.TotalThroughput)]
-        [TestCase(RememberedMetric.CycleTimePercentiles)]
-        [Category("us-00")]
-        [Category("contract-shape:unbounded-preservation")]
-        public async Task A_Team_whose_number_no_Portfolio_shares_reads_its_own_numbers(RememberedMetric metric)
-        {
-            GivenATeamWhoseNumberNoPortfolioShares();
-            GivenTheTeamFinishedThreeWorkItemsAndThePortfolioClosedFiveFeatures();
-
-            await WhenBothAreAskedFor(metric, askedFirst: Owner.Portfolio);
-
-            ThenTheTeamsNumberIsNotThePortfolios();
-            ThenEachSawItsOwn(metric);
         }
     }
 }

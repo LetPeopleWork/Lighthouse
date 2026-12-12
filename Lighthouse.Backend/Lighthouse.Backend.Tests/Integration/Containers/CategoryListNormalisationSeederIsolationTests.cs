@@ -63,7 +63,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                     await database.OpenAsync();
                     await using (var command = database.CreateCommand())
                     {
-                        command.CommandText = $"CREATE TRIGGER refuse_one_owner BEFORE UPDATE ON \"Teams\" WHEN NEW.\"Id\" = {refusedTeamId} BEGIN SELECT RAISE(ABORT, 'refused'); END";
+                        command.CommandText = $"CREATE TRIGGER refuse_one_owner BEFORE UPDATE ON \"Units\" WHEN NEW.\"LevelId\" = 1 AND NEW.\"Id\" = {refusedTeamId} BEGIN SELECT RAISE(ABORT, 'refused'); END";
                         await command.ExecuteNonQueryAsync();
                     }
 

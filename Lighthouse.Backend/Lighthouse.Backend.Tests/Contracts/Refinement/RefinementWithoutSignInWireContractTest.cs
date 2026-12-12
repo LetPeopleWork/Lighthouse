@@ -177,7 +177,9 @@ namespace Lighthouse.Backend.Tests.Contracts.Refinement
                 team.ToDoStates,
                 team.DoingStates,
                 team.DoneStates,
-                team.ThroughputHistory,
+                // A settings save keeps the Throughput history in the Team's capacity record, not in the Team's column.
+                ThroughputHistory = scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Modules.Forecasting.Contracts.ILeafCapacityStore>()
+                    .ForTeam(Lighthouse.Backend.Models.UnitId.ForTeam(teamId)).ThroughputHistoryDays,
                 RefinementSettings = scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Modules.Refinement.Application.IRefinementSettingsStore>().Of(teamId),
             });
         }

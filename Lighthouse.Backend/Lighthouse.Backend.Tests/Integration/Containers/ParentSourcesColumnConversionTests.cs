@@ -191,7 +191,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         private async Task StoreTextOnTheTeam(string text)
         {
             await using var context = AContext();
-            await context.Database.ExecuteSqlAsync($"""UPDATE "Teams" SET "ParentSources" = {text} WHERE "Id" = {teamId}""");
+            await context.Database.ExecuteSqlAsync($"""UPDATE "Units" SET "ParentSources" = {text} WHERE "LevelId" = {LevelId.Team.Id} AND "Id" = {teamId}""");
         }
 
         private LighthouseAppContext AContext() => new(options, new FakeCryptoService(), NullLogger<LighthouseAppContext>.Instance);

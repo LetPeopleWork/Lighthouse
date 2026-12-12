@@ -89,29 +89,22 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             var connection = new WorkTrackingSystemFactory(NullLogger<WorkTrackingSystemFactory>.Instance)
                 .CreateDefaultConnectionForWorkTrackingSystem(WorkTrackingSystems.Jira);
-            context.WorkTrackingSystemConnections.Add(connection);
-            await context.SaveChangesAsync();
+            var connectionId = await OldSchemaRows.InsertConnectionAsync(context, connection);
 
             foreach (var (featureWip, adjustsItself) in WhatThePreviousReleaseStored)
             {
-                var team = new Team
+                var teamId = await OldSchemaRows.InsertAsync(context, "Teams", new Dictionary<string, object?>
                 {
-                    Name = $"Team holding {featureWip}",
-                    WorkTrackingSystemConnectionId = connection.Id,
-                    DataRetrievalValue = "project = PAY",
-                    WorkItemTypes = ["User Story"],
-                    ToDoStates = ["To Do"],
-                    DoingStates = ["In Progress"],
-                    DoneStates = ["Done"],
-                    ThroughputHistory = 30,
-                };
-                context.Teams.Add(team);
-                await context.SaveChangesAsync();
+                    ["Name"] = $"Team holding {featureWip}",
+                    ["WorkTrackingSystemConnectionId"] = connectionId,
+                    ["ThroughputHistory"] = 30,
+                    ["FeatureWIP"] = featureWip,
+                    ["AutomaticallyAdjustFeatureWIP"] = adjustsItself,
+                });
 
-                await context.Database.ExecuteSqlAsync($"""UPDATE "Teams" SET "FeatureWIP" = {featureWip}, "AutomaticallyAdjustFeatureWIP" = {adjustsItself} WHERE "Id" = {team.Id}""");
                 await context.Database.ExecuteSqlAsync($"""
                     INSERT INTO "LeafCapacities" ("TeamId", "FeatureWip", "AutomaticallyAdjustFeatureWip", "UseFixedDatesForThroughput", "ThroughputHistoryDays")
-                    VALUES ({team.Id}, {featureWip}, {adjustsItself}, {false}, {30})
+                    VALUES ({teamId}, {featureWip}, {adjustsItself}, {false}, {30})
                     """);
             }
         }
@@ -129,17 +122,17 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             // Qualified with the table on purpose: SQLite reads an unknown double-quoted name on its own as a string,
             // so a dropped column would still seem to answer.
-            var teamFeatureWips = await database.SqlQuery<int>($"""SELECT team."FeatureWIP" AS "Value" FROM "Teams" AS team ORDER BY team."Id" """).ToListAsync();
-            var teamFlags = await database.SqlQuery<bool>($"""SELECT team."AutomaticallyAdjustFeatureWIP" AS "Value" FROM "Teams" AS team ORDER BY team."Id" """).ToListAsync();
+            var teamFeatureWips = await database.SqlQuery<int>($"""SELECT team."FeatureWIP" AS "Value" FROM "Units" AS team WHERE team."LevelId" = {LevelId.Team.Id} ORDER BY team."Id" """).ToListAsync();
+            var teamFlags = await database.SqlQuery<bool>($"""SELECT team."AutomaticallyAdjustFeatureWIP" AS "Value" FROM "Units" AS team WHERE team."LevelId" = {LevelId.Team.Id} ORDER BY team."Id" """).ToListAsync();
             var capacityFeatureWips = await database.SqlQuery<int>($"""SELECT capacity."FeatureWip" AS "Value" FROM "LeafCapacities" AS capacity ORDER BY capacity."TeamId" """).ToListAsync();
             var capacityFlags = await database.SqlQuery<bool>($"""SELECT capacity."AutomaticallyAdjustFeatureWip" AS "Value" FROM "LeafCapacities" AS capacity ORDER BY capacity."TeamId" """).ToListAsync();
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(teamFeatureWips, Is.EqualTo(TheFeatureWipsAfterTheUpgrade),
-                    $"WHAT: the Teams' own Feature WIP reads [{string.Join(", ", teamFeatureWips)}] after the upgrade, expected [{string.Join(", ", TheFeatureWipsAfterTheUpgrade)}]. WHY: a Feature WIP is at least 1, a stored 0 already forecast as 1, and a Team that auto-adjusted keeps its last value. HOW: set every Feature WIP below 1 to 1 in Teams.");
+                    $"WHAT: the Teams' own Feature WIP reads [{string.Join(", ", teamFeatureWips)}] after the upgrade, expected [{string.Join(", ", TheFeatureWipsAfterTheUpgrade)}]. WHY: a Feature WIP is at least 1, a stored 0 already forecast as 1, and a Team that auto-adjusted keeps its last value. HOW: set every Feature WIP below 1 to 1 in the Teams' own columns, so the copy into Units carries it.");
                 Assert.That(teamFlags, Is.EqualTo(NoTeamAdjustsItself),
-                    $"WHAT: the Teams' auto-adjust reads [{string.Join(", ", teamFlags)}] after the upgrade. WHY: a rolled-back release must not resume adjusting the Feature WIP. HOW: set AutomaticallyAdjustFeatureWIP to false in Teams.");
+                    $"WHAT: the Teams' auto-adjust reads [{string.Join(", ", teamFlags)}] after the upgrade. WHY: a rolled-back release must not resume adjusting the Feature WIP. HOW: set AutomaticallyAdjustFeatureWIP to false in the Teams' own columns, so the copy into Units carries it.");
                 Assert.That(capacityFeatureWips, Is.EqualTo(TheFeatureWipsAfterTheUpgrade),
                     $"WHAT: the forecasting inputs' Feature WIP reads [{string.Join(", ", capacityFeatureWips)}] after the upgrade, expected [{string.Join(", ", TheFeatureWipsAfterTheUpgrade)}]. WHY: the forecast reads Feature WIP from the forecasting inputs, so they must hold the same values as the Teams. HOW: set every Feature WIP below 1 to 1 in LeafCapacities too.");
                 Assert.That(capacityFlags, Is.EqualTo(NoTeamAdjustsItself),

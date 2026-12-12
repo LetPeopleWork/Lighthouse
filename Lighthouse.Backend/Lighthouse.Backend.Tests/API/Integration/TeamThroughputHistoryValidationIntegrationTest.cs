@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -146,7 +147,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             {
                 Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest), body);
                 Assert.That(body, Does.Contain(ThroughputHistoryError));
-                Assert.That(LoadTeamFromDatabase(seededTeamId).ThroughputHistory, Is.EqualTo(StoredThroughputHistory));
+                Assert.That(StoredCapacity(seededTeamId).ThroughputHistoryDays, Is.EqualTo(StoredThroughputHistory));
             }
         }
 
@@ -165,11 +166,12 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
             var body = await response.Content.ReadAsStringAsync();
             var storedTeam = LoadTeamFromDatabase(seededTeamId);
+            var storedCapacity = StoredCapacity(seededTeamId);
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), body);
                 Assert.That(storedTeam.SystemWIPLimit, Is.EqualTo(7));
-                Assert.That(storedTeam.ThroughputHistory, Is.Zero);
+                Assert.That(storedCapacity.ThroughputHistoryDays, Is.Zero);
             }
         }
 
@@ -190,7 +192,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             {
                 Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest), body);
                 Assert.That(body, Does.Contain(ThroughputHistoryError));
-                Assert.That(LoadTeamFromDatabase(seededTeamId).ThroughputHistory, Is.Zero);
+                Assert.That(StoredCapacity(seededTeamId).ThroughputHistoryDays, Is.Zero);
             }
         }
 
@@ -211,7 +213,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), body);
-                Assert.That(LoadTeamFromDatabase(seededTeamId).UseFixedDatesForThroughput, Is.True);
+                Assert.That(StoredCapacity(seededTeamId).UseFixedDatesForThroughput, Is.True);
             }
         }
 
@@ -273,6 +275,14 @@ namespace Lighthouse.Backend.Tests.API.Integration
         {
             using var scope = factory.Services.CreateScope();
             return scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetAll().Count();
+        }
+
+        // A settings save keeps the capacity, with its throughput window and forecast filter, in the capacity's own
+        // record, not in the Team's columns.
+        private LeafCapacityView StoredCapacity(int teamId)
+        {
+            using var scope = factory.Services.CreateScope();
+            return scope.ServiceProvider.GetRequiredService<ILeafCapacityStore>().ForTeam(UnitId.ForTeam(teamId));
         }
 
         private Team LoadTeamFromDatabase(int teamId)
