@@ -130,7 +130,6 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] RefreshEntryOwners =
         [
-            Application + "WorkItemService",
             Application + "PortfolioFeatureRefresh",
             Application + "TeamWorkItemRefresh",
             PortfoliosFedByTeam,

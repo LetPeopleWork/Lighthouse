@@ -86,11 +86,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Platform/DemoData/DemoDataService.cs",
         ];
 
-        // The one old key left on purpose: the earlier split rule lists the former entry class among the allowed callers, and
-        // it names no type once the class is gone.
-        private static readonly (string File, string Line) AcceptedLeftover =
-            ("RemainingWorkRefreshSplitArchUnitTest.cs", "Application + \"WorkItemService\",");
-
         private static readonly string[] ExcludedPathSegments = ["/obj/", "/bin/", "/StrykerOutput"];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(Feature).Assembly));
@@ -133,8 +128,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 .Where(file => Path.GetFileName(file) != nameof(WorkItemRefreshShapeArchUnitTest) + ".cs")
                 .SelectMany(file => File.ReadAllLines(file)
                     .Select((line, index) => (File: Path.GetFileName(file), Number: index + 1, Line: line.Trim()))
-                    .Where(entry => entry.Line.Contains('"') && RemovedServiceName().IsMatch(entry.Line))
-                    .Where(entry => !(entry.File == AcceptedLeftover.File && entry.Line == AcceptedLeftover.Line)))
+                    .Where(entry => entry.Line.Contains('"') && RemovedServiceName().IsMatch(entry.Line)))
                 .Select(entry => $"{entry.File}:{entry.Number}")
                 .ToList();
 
