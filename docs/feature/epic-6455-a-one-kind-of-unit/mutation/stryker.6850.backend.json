@@ -1,0 +1,22 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": ["Lighthouse.Backend.Tests.csproj"],
+    "mutate": [
+      "**/Models/UnitId.cs",
+      "**/Models/LevelId.cs",
+      "**/Models/StoredUnitKind.cs",
+      "**/Models/Unit.cs",
+      "**/API/Helpers/TeamExtensions.cs",
+      "**/Modules/WorkItems/Domain/FetchFingerprint.cs"
+    ],
+    "thresholds": { "high": 80, "low": 70, "break": 0 },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~Tests.Models.|FullyQualifiedName~.LevelIdTest|FullyQualifiedName~.EffectiveAccessTest|FullyQualifiedName~.TeamExtensionsTest|FullyQualifiedName~.TeamDtoTest|FullyQualifiedName~.SettingsOwnerDtoRoundTripTest|FullyQualifiedName~.RefinementReadinessSyncTest|FullyQualifiedName~.StateMappingSyncTest|FullyQualifiedName~.TeamListSyncRawStatesTest|FullyQualifiedName~.BaselineSettingsSyncTest|FullyQualifiedName~.BlockedRuleSetSyncTest|FullyQualifiedName~.EstimationFieldSyncTest|FullyQualifiedName~.TeamsControllerTest|FullyQualifiedName~.TeamControllerTest|FullyQualifiedName~.TeamCreateChecksSettingsTest|FullyQualifiedName~.FetchFingerprint|FullyQualifiedName~.JiraReadingVersionFingerprintTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": ["progress", "json", "cleartext"],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

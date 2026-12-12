@@ -1,0 +1,26 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": ["Lighthouse.Backend.Tests.csproj"],
+    "mutate": [
+      "**/API/Helpers/TeamExtensions.cs",
+      "**/Models/StoredUnitKind.cs",
+      "**/Models/Unit.cs",
+      "**/Data/UnitLevelValueGenerator.cs",
+      "**/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingStore.cs",
+      "**/Modules/OrganisationSetup/Adapters/Persistence/MappingVersion.cs",
+      "**/Modules/OrganisationSetup/Adapters/Persistence/UnitCounter.cs",
+      "**/Modules/Refinement/Adapters/Persistence/RefinementSettingsStore.cs",
+      "**/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStore.cs",
+      "**/Modules/WorkItems/Adapters/Persistence/FeatureWorkReader.cs"
+    ],
+    "thresholds": { "high": 80, "low": 70, "break": 0 },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~Tests.Models.|FullyQualifiedName~.TeamExtensionsTest|FullyQualifiedName~.TeamDtoTest|FullyQualifiedName~.SettingsOwnerDtoRoundTripTest|FullyQualifiedName~.RefinementReadinessSyncTest|FullyQualifiedName~.StateMappingSyncTest|FullyQualifiedName~.TeamListSyncRawStatesTest|FullyQualifiedName~.BaselineSettingsSyncTest|FullyQualifiedName~.BlockedRuleSetSyncTest|FullyQualifiedName~.EstimationFieldSyncTest|FullyQualifiedName~.TeamsControllerTest|FullyQualifiedName~.TeamControllerTest|FullyQualifiedName~.TeamCreateChecksSettingsTest|FullyQualifiedName~.UnitLevelValueGeneratorTest|FullyQualifiedName~.UnitCounterTest|FullyQualifiedName~.ConnectionMappingStoreTest|FullyQualifiedName~.ConnectionMappingAdministrationServiceTest|FullyQualifiedName~.MappingVersionTest|FullyQualifiedName~.RefinementSettingsStoreTest|FullyQualifiedName~.DefaultSizeGuessStoreTest|FullyQualifiedName~.FeatureWorkReaderTest|FullyQualifiedName~.ForecastGatherReaderRelationalTest|FullyQualifiedName~.UnitStoreTest|FullyQualifiedName~.TeamUpdaterLogsTheTrackedItemCountTest|FullyQualifiedName~.ServicePortHarnessTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": ["progress", "json", "cleartext"],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

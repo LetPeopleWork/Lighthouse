@@ -1,0 +1,37 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/OrganisationSetup/Adapters/Persistence/UnitCounter.cs",
+      "**/Modules/OrganisationSetup/Adapters/Persistence/UnitNumberGenerator.cs",
+      "**/Data/UnitLevelValueGenerator.cs",
+      "**/Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs",
+      "**/Modules/Refinement/Adapters/Persistence/RefinementSettingsStore.cs",
+      "**/Modules/WorkItems/Adapters/Persistence/UnitFetchStateStore.cs",
+      "**/Modules/WorkItems/Adapters/Persistence/FeatureWorkReader.cs",
+      "**/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs",
+      "**/Modules/OrganisationSetup/Adapters/Persistence/MappingVersion.cs",
+      "**/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingStore.cs",
+      "**/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStore.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.ForecastConfirmationRepositoryRelationalTest|FullyQualifiedName~.ForecastRoundWritesThroughTheStoreRelationalTest|FullyQualifiedName~.ForecastGatherReaderRelationalTest|FullyQualifiedName~.FeatureWorkReaderTest|FullyQualifiedName~.UnitFetchStateStoreTest|FullyQualifiedName~.RefinementSettingsStoreTest|FullyQualifiedName~.DefaultSizeGuessStoreTest|FullyQualifiedName~.ConnectionMappingStoreTest|FullyQualifiedName~.OrganisationStructureMigratorTest|FullyQualifiedName~.MappingVersionTest|FullyQualifiedName~.TeamUpdaterLogsTheTrackedItemCountTest|FullyQualifiedName~.ServicePortHarnessTest|FullyQualifiedName~.UnitStoreTest|FullyQualifiedName~.UnitReaderTest|FullyQualifiedName~.LevelUnitCountTest|FullyQualifiedName~.ConnectionSaveAtThePortTest|FullyQualifiedName~.ConnectionMappingAdministrationServiceTest|FullyQualifiedName~.UnitSettingsServiceTest|FullyQualifiedName~.UnitLifecycleServiceTest|FullyQualifiedName~.UnitItemTypesTest|FullyQualifiedName~.LevelAdministrationServiceTest|FullyQualifiedName~.OrganisationStructureStoreTest|FullyQualifiedName~.OrganisationStructureQueryTest|FullyQualifiedName~.LevelFreshnessSeederTest|FullyQualifiedName~.PortfolioCreateBeforeTheUpgradeTest|FullyQualifiedName~.LevelAboveBeforeTheUpgradeTest|FullyQualifiedName~.LeafCapacityStoreTest|FullyQualifiedName~.DefaultSizeGuessConfigurationTest|FullyQualifiedName~.TrackedWorkItemCountTest|FullyQualifiedName~.PortfolioRepositoryTest|FullyQualifiedName~.UnitReadsByConnectionTest|FullyQualifiedName~.ForecastRowsAreNotLoadedUnlessAskedRelationalTest|FullyQualifiedName~.PortfolioCatalogueReaderRelationalTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
