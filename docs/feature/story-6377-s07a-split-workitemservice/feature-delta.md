@@ -374,3 +374,17 @@ Re-checked against `main` at `79aca041d`, after A2 (`2b2eb15ad` one Units table,
 - Both register or build the class by hand (`RefreshesStayTheSameTest.cs:545`, and seven more `AddScoped<IWorkItemService, WorkItemService>()` sites in `Acceptance/`). Slice 1 adds one registration owner, `WorkItemsModule.AddWorkItemRefresh()`, called by `AddWorkItems` and by these eight sites, so later slices change the registrations in one place.
 
 Model `models/refresh_caches.qnt` re-run unchanged after A2 (the fingerprint store touches no cache): typecheck exit 0; `quint run` 2000 samples, 12 steps: no violation; `quint verify --max-steps=8`: no violation; the one-entry-per-scope mutant is violated in 13 ms.
+
+## Wave: DELIVER / [REF] Host decisions for S3 (2026-12-12)
+
+The five owner questions S2 left open, decided by the host (engineering choices with a clear option; behaviour-free either way):
+
+| # | Question | Decision | Why |
+|---|---|---|---|
+| Q1 | Owner of `IdentityScan` and `HasMoved`, which both downloads use | One small internal static class in Work Items Application that both `FeatureDownload` and `TeamItemDownload` call | Same knowledge for both halves; a static class costs no constructor parameter, and neither half then depends on the other |
+| Q2 | `Stopping` and the scan try/catch, copied three times | Stay with each download | One line each, and each logs its own message; a shared owner would couple the halves for little gain |
+| Q3 | `RefreshFindingsReporter.TheSettingIsRead(Portfolio, …)` onto `Portfolio` | No | `Portfolio` is becoming an empty subclass of `Unit` (Epic #6455 DD24); new behaviour does not go onto it |
+| Q4 | Extract the second pass of `FeatureSync.RefreshFeatures` | Not in S3 | S2 code, already reviewed; S3 stays on the Team half. Revisit in the final refactor pass only if cheap |
+| Q5 | Owner of `IsTheSameMove` and `MayReplaceTheStoredHistory` | One internal static class of transition rules that both transition writers call | Same rule for Feature and Work Item transitions; neither writer then calls the other |
+
+Also for the crafter: `RefreshWorkItems` calls `stateTransitionRepository.Save()` itself today; after the split that save goes through `WorkItemTransitionWriter`, or the sole-writer rule stays red.
