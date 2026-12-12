@@ -423,7 +423,9 @@ namespace Lighthouse.Backend.Tests.StoredData
                 }
             }
 
-            return references;
+            // A row can name its unit through two keys at once (an old database may keep a legacy key beside the
+            // current one); it is still one reference.
+            return [.. references.Distinct()];
         }
 
         // Before the upgrade a key into Teams names a level 1 unit and a key into Portfolios a level 2 unit, and the

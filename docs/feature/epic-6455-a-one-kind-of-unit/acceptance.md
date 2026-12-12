@@ -82,11 +82,11 @@ P1
 P3
 
 ```text
-The same installation, started by this release on Postgres
+The same installation, started by this release on Postgres, where one table still carries a legacy key into Portfolios beside its current one
 ```
 
 ```text
-The same units, references, kept old tables and refresh state as on SQLite
+The same units, references, kept old tables, refresh state and item-type mapping as on SQLite; a row that names its unit through two keys counts as one reference
 ```
 
 ```text
@@ -102,7 +102,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/UnitsT
 After\_the\_upgrade\_on\_Postgres\_every\_Team\_and\_Portfolio\_and\_everything\_that\_named\_one\_still\_names\_the\_same\_unit
 
 ```text
-A migration correct on the seed but too slow on a large database
+A migration correct on the seed but too slow on a large database; a row whose duplicate key is dropped while its other key stays correct
 ```
 
 ###### Obligations
