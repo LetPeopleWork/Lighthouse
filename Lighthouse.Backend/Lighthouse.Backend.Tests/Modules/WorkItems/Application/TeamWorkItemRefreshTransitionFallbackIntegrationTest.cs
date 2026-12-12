@@ -13,7 +13,7 @@ using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 {
-    public class WorkItemServiceTransitionFallbackIntegrationTest
+    public class TeamWorkItemRefreshTransitionFallbackIntegrationTest
     {
         private ServicePortHarness harness = null!;
 

@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
     /// Team and for a Portfolio. Every row starts from records the tracker has stamped and has not changed
     /// since, so the stored fingerprint is the only thing that can make the refresh download everything.
     /// </summary>
-    public class WorkItemServiceFetchDecisionTest
+    public class RefreshFetchDecisionTest
     {
         private static readonly string[] TheStoredRecords = ["ITEM-1", "ITEM-2", "ITEM-3"];
         private static readonly DateTime TheDayEverythingWasLastRead = new(2026, 9, 1, 9, 0, 0, DateTimeKind.Utc);

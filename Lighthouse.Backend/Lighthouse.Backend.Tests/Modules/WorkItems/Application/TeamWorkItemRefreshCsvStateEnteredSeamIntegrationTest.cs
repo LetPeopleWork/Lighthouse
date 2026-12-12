@@ -13,7 +13,7 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 
 namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 {
-    public class WorkItemServiceCsvStateEnteredSeamIntegrationTest : IntegrationTestBase
+    public class TeamWorkItemRefreshCsvStateEnteredSeamIntegrationTest : IntegrationTestBase
     {
         private const string StateSinceColumn = "StateSince";
 
