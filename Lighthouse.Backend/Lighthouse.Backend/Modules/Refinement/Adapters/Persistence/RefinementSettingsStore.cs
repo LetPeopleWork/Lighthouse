@@ -24,9 +24,9 @@ namespace Lighthouse.Backend.Modules.Refinement.Adapters.Persistence
 
         public void Stage(Team team, RefinementSettings settings)
         {
-            // A Team added in this unit of work already has its number but no row yet, so the record must name it
-            // through the Team itself for the Team's row to be written first.
-            if (context.Entry(team).State == EntityState.Added)
+            // A Team not stored yet has no row, and no number either while the create has not added it, so the record
+            // must name it through the Team itself: the save then gives the Team its number and writes its row first.
+            if (IsNotStoredYet(team))
             {
                 Records.Add(UnitRefinementSettingsRecord.ForNewTeam(team, settings));
                 return;
@@ -41,6 +41,14 @@ namespace Lighthouse.Backend.Modules.Refinement.Adapters.Persistence
             readWithoutRecord.Remove(team.Id);
             Records.Add(UnitRefinementSettingsRecord.For(team.Id, settings));
         }
+
+        private bool IsNotStoredYet(Team team)
+            => context.Entry(team).State switch
+            {
+                EntityState.Added => true,
+                EntityState.Detached => team.Id == 0,
+                _ => false,
+            };
 
         private UnitRefinementSettingsRecord? Held(int teamId)
         {
