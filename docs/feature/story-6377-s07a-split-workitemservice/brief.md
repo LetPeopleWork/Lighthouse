@@ -37,12 +37,18 @@ None.
 Outcome
 
 ```text
-WorkItemService and IWorkItemService no longer exist: the Team refresh runs through ITeamWorkItemRefresh and the Portfolio refresh through IPortfolioFeatureRefresh, carried by use-case classes that each take at most six constructor parameters, and Work Items carries no S107 suppression (the inline list of production files with an S107 suppression shrinks from 19 to 18).
+WorkItemService and IWorkItemService no longer exist: the Team refresh runs through ITeamWorkItemRefresh and the Portfolio refresh through IPortfolioFeatureRefresh, carried by use-case classes that each take at most six constructor parameters, and Work Items carries no S107 suppression (the inline list of production files with an S107 suppression loses exactly the Work Items file: 20 to 19 at the re-count of 2026-12-12).
 ```
 
 #### Amendment
 
-None.
+```text
+Maintainer decision 2026-12-12 (feature-delta.md, Q7): add an inline list of the production S107 files in slice 4; continuous-improvement.md: every number in a brief is re-measured against today's code at pick-up
+```
+
+```text
+The A2 re-count found 20 production files with an S107 suppression today, not 19 (RefinementViewQuery.cs was added after DESIGN); the promise is unchanged: exactly the Work Items file leaves the list
+```
 
 ### P3
 

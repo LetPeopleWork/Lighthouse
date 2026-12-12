@@ -4,7 +4,7 @@
 "C": 2,
 "D": 14,
 "E": 8,
-"F": 247,
+"F": 250,
 "K": 6,
 "L": 4,
 "N": 1,
@@ -2102,7 +2102,10 @@
 "F245": "Remaining targets need no owner search: each new class file is CreateNew for a cluster whose source method is recorded as Replace above (no other type owns that refresh step); test files, harness registrations and rule lists are construction sites or ratchet entries that keep their owner",
 "F246": "Per file: IWorkItemService.cs, TeamDataService.cs, PortfolioUpdater.cs, WorkItemsModule.cs hold one top-level type each; WorkItemService.cs is deleted; test files change construction lines, mocks or comments, and their nested fixtures are not touched; the WorkItemServiceTest split is the slice own move commit",
 "F247": "At most 6 constructor parameters in Work Items Application; successors acyclic from the two ports down; no WorkItemService or IWorkItemService type; inline two-way list of production files carrying disable S107",
+"F248": "WorkItemService and IWorkItemService no longer exist: the Team refresh runs through ITeamWorkItemRefresh and the Portfolio refresh through IPortfolioFeatureRefresh, carried by use-case classes that each take at most six constructor parameters, and Work Items carries no S107 suppression (the inline list of production files with an S107 suppression loses exactly the Work Items file: 20 to 19 at the re-count of 2026-12-12).",
+"F249": "Maintainer decision 2026-12-12 (feature-delta.md, Q7): add an inline list of the production S107 files in slice 4; continuous-improvement.md: every number in a brief is re-measured against today's code at pick-up",
 "F25": "The Work Items area carries no S107 suppression, and the inline list of production files with an S107 suppression has 18 entries instead of 19.",
+"F250": "The A2 re-count found 20 production files with an S107 suppression today, not 19 (RefinementViewQuery.cs was added after DESIGN); the promise is unchanged: exactly the Work Items file leaves the list",
 "F26": "The count is visible only if a rule or test pins the list; suppressions in other forms (editorconfig, pragma variants) are not seen.",
 "F27": "The architecture rules (architecture-rules probe) pass and express one sole writer of Work Item transitions, one sole writer of Feature transitions, and an acyclic graph of successor classes from the two ports down, with no rule weakened or removed relative to before.",
 "F28": "Passing rules do not show they were not loosened; that needs comparison with the earlier rule set.",
@@ -2118,7 +2121,6 @@
 "F37": "Keep WorkItemService as shrinking owner until slice 4: each slice stays green and releasable, WorkItemService delegates to the extracted classes, and it is deleted with IWorkItemService and its S107 pragma in slice 4",
 "F38": "Add FetchShapeStore for the A2 fingerprint store: A2 added IUnitFetchStateStore to both entries, which would give PortfolioFeatureRefresh 7 parameters; FetchShapeStore (IUnitFetchStateStore, clock) owns FetchShape, reads the last fingerprint and records a completed fetch, for a Portfolio RefreshUpdateTime then the fingerprint, in today's order",
 "F39": "Rename successor ParentPlacement to ParentPlacementPolicy: Lighthouse.Backend.Models.ParentPlacement already exists and RecordPlacement holds one, so a Work Items class of that name would shadow it",
-"F4": "WorkItemService and IWorkItemService no longer exist: the Team refresh runs through ITeamWorkItemRefresh and the Portfolio refresh through IPortfolioFeatureRefresh, carried by use-case classes that each take at most six constructor parameters, and Work Items carries no S107 suppression (the inline list of production files with an S107 suppression shrinks from 19 to 18).",
 "F40": "PortfoliosFedByTeam reads IFeatureWorkReader, not IPortfolioRepository: A2 moved GetPortfolioIdsForTeam to Work Items' own contract IFeatureWorkReader",
 "F41": "Default-size caches live in DefaultFeatureSize: it is the only shared mutable state; the Feature half builds PortfolioFeatures with false, which models/refresh_caches.qnt shows changes no answer while one scope runs one entry point",
 "F42": "Register every successor AddScoped in one place: WorkItemsModule.AddWorkItemRefresh() is called by AddWorkItems and by the eight acceptance harnesses that register the refresh by hand, so later slices change registrations once",
@@ -2193,9 +2195,13 @@
 "text": "F3"
 },
 {
+"amendment": {
+"authority": "F249",
+"reason": "F250"
+},
 "id": "P2",
 "kind": "Outcome",
-"text": "F4"
+"text": "F248"
 },
 {
 "id": "P3",
