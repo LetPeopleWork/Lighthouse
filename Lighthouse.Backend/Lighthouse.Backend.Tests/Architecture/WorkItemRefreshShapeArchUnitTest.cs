@@ -88,6 +88,11 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Platform/DemoData/DemoDataService.cs",
         ];
 
+        // The one old key left on purpose: the earlier split rule lists the former entry class among the allowed callers, and
+        // it names no type once the class is gone.
+        private static readonly (string File, string Line) AcceptedLeftover =
+            ("RemainingWorkRefreshSplitArchUnitTest.cs", "Application + \"WorkItemService\",");
+
         private static readonly string[] ExcludedPathSegments = ["/obj/", "/bin/", "/StrykerOutput"];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(Feature).Assembly));
@@ -116,6 +121,31 @@ namespace Lighthouse.Backend.Tests.Architecture
                 $"Expected no production type named {typeName}. Why it matters: a facade left beside the two ports keeps a third way in " +
                 "to the Team refresh and the Portfolio refresh, and the callers could drift back to it. How to fix: delete the type and " +
                 "point each caller at the port of the refresh it runs.");
+        }
+
+        [Test]
+        public void NoArchitectureRuleKeepsAKeyForTheRemovedServices()
+        {
+            var architectureFolder = Path.Combine(
+                Path.GetDirectoryName(ProductionRoot())!,
+                "Lighthouse.Backend.Tests",
+                "Architecture");
+
+            var oldKeys = Directory.EnumerateFiles(architectureFolder, "*.cs", SearchOption.TopDirectoryOnly)
+                .Where(file => Path.GetFileName(file) != nameof(WorkItemRefreshShapeArchUnitTest) + ".cs")
+                .SelectMany(file => File.ReadAllLines(file)
+                    .Select((line, index) => (File: Path.GetFileName(file), Number: index + 1, Line: line.Trim()))
+                    .Where(entry => entry.Line.Contains('"') && RemovedServiceName().IsMatch(entry.Line))
+                    .Where(entry => !(entry.File == AcceptedLeftover.File && entry.Line == AcceptedLeftover.Line)))
+                .Select(entry => $"{entry.File}:{entry.Number}")
+                .ToList();
+
+            Assert.That(
+                oldKeys,
+                Is.Empty,
+                "Expected no architecture rule to keep a quoted WorkItemService or IWorkItemService key. Why it matters: a key for a type " +
+                "that is gone leaves a stale entry that can hide the next real edge, and the rule lists must name the successors " +
+                "instead. How to fix: re-key each listed line to the class that holds the dependency now, or to another made-up name in a fixture.");
         }
 
         [Test]
@@ -249,6 +279,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         [GeneratedRegex(@"^[ \t]*#pragma warning disable[ \t]+(?<codes>[A-Za-z0-9_]+(?:[ \t]*,[ \t]*[A-Za-z0-9_]+)*)", RegexOptions.Multiline)]
         private static partial Regex DisablePragma();
 
+        [GeneratedRegex(@"\bI?WorkItemService\b(?!\.cs)")]
+        private static partial Regex RemovedServiceName();
+
         private static bool DisablesTheParameterCountRule(string source)
             => DisablePragma().Matches(source)
                 .Any(match => match.Groups["codes"].Value.Split(',').Select(code => code.Trim()).Contains("S107"));
@@ -263,6 +296,20 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             var inside = names.ToHashSet(StringComparer.Ordinal);
 
+            var edges = ReadEdgesWithin(inside);
+
+            Assert.That(
+                edges,
+                Does.Contain((From: Application + "TeamWorkItemRefresh", To: Application + "TeamItemSync")),
+                "Expected the graph the layer and cycle rules walk to hold the edge from the Team refresh port class to the Team item sync. " +
+                "Why it matters: a graph read as empty makes both rules pass over nothing. How to fix: make the IL reading return the edges " +
+                "the constructors and fields declare.");
+
+            return edges;
+        }
+
+        private static List<(string From, string To)> ReadEdgesWithin(HashSet<string> inside)
+        {
             return [.. IlDependencies.DependentsIn(ProductionModule.Value, ApplicationNamespaces, type => inside.Contains(OutermostName(type.FullName.Replace('/', '+'))))
                 .SelectMany(dependent => dependent.Targets.Select(target => (From: OutermostName(dependent.TypeName), To: OutermostName(target))))
                 .Where(edge => inside.Contains(edge.From) && edge.From != edge.To)
