@@ -1,21 +1,14 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Reflection;
-using ArchUnitNET.NUnit;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
-using Lighthouse.Backend.Services.Implementation.Repositories;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Modules.WorkItems.Application;
-using ArchitectureModel = ArchUnitNET.Domain.Architecture;
-using static ArchUnitNET.Fluent.ArchRuleDefinition;
 
 namespace Lighthouse.Backend.Tests.Architecture
 {
     [TestFixture]
     public class TimeInStateSeamArchUnitTest
     {
-        private static readonly ArchitectureModel Architecture = LighthouseArchitecture.Production;
-
         [Test]
         public void WorkItem_HasNoMappedNavigationProperty_ToWorkItemStateTransition()
         {
@@ -44,26 +37,52 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "update the architectural decision record first and amend this test.");
         }
 
+        // The two transition writers derive the moment from the stored state moves; the Flow metrics services set it
+        // only on the copies they build to answer a read, never on a stored Work Item or Feature.
+        private static readonly string[] TypesSettingTheMomentTheCurrentStateWasEntered =
+        [
+            typeof(WorkItemTransitionWriter).FullName!,
+            typeof(FeatureTransitionWriter).FullName!,
+            typeof(TeamMetricsService).FullName!,
+            typeof(PortfolioMetricsService).FullName!,
+        ];
+
         [Test]
-        public void WorkItemService_IsSoleWriter_OfTransitionsAndCurrentStateEnteredAt()
+        public void TheTransitionWriters_AreTheOnlyRefreshTypesThatSetTheMomentTheCurrentStateWasEntered()
         {
-            Classes().That()
-                .AreNot(typeof(WorkItemService)).And()
-                .AreNot(typeof(WorkItemStateTransitionRepository)).And()
-                .AreNot(typeof(TeamMetricsService)).And()
-                .AreNot(typeof(Lighthouse.Backend.Program))
-                .Should().NotDependOnAny(typeof(IWorkItemStateTransitionRepository))
-                .Because(
-                    "DDD-6 / ADR-016 / ADR-017 architectural enforcement: WorkItemService is the sole writer " +
-                    "of WorkItemStateTransition rows and the sole mutator of WorkItem.CurrentStateEnteredAt. " +
-                    "Only the sanctioned consumers may take a dependency on IWorkItemStateTransitionRepository: " +
-                    "WorkItemService (the writer), the repository adapter that implements it, and the metrics-service " +
-                    "readers sanctioned per ADR-019/DDD-9 (TeamMetricsService reads transitions to compute per-state " +
-                    "age-in-state percentiles). The composition root (Program) is the sanctioned DI-registration site " +
-                    "and is excluded. Route transition writes through WorkItemService.UpdateWorkItemsForTeam instead. " +
-                    "If a new writer or reader is genuinely required, update the architectural decision record first and amend this test.")
-                .Check(Architecture);
+            var setters = TypesCalling(typeof(WorkItemBase).FullName!, "set_" + nameof(WorkItemBase.CurrentStateEnteredAt));
+
+            Assert.That(
+                setters,
+                Is.EquivalentTo(TypesSettingTheMomentTheCurrentStateWasEntered),
+                $"Expected only [{string.Join(", ", TypesSettingTheMomentTheCurrentStateWasEntered)}] to set CurrentStateEnteredAt, " +
+                $"found [{string.Join(", ", setters)}]. Why it matters: a Work Item's time in its current state is derived from " +
+                "its stored state moves by the Work Item transition writer, which a Team refresh reaches only through " +
+                "ITeamWorkItemRefresh.UpdateWorkItemsForTeam; a second type that sets it can disagree with the stored moves, " +
+                "so aging and staleness would be wrong. How to fix: let the transition writer derive it from the moves it " +
+                "records; a type that only builds a copy for a read goes on the list with the reason.");
         }
+
+        private static List<string> TypesCalling(string declaringType, string methodName)
+        {
+            var module = IlDependencies.ReadModule(typeof(WorkItem).Assembly);
+
+            return [.. module.Types
+                .SelectMany(TypeAndItsNestedTypes)
+                .Where(type => type.Methods.Any(method => method.HasBody && method.Body.Instructions.Any(instruction =>
+                    instruction.Operand is Mono.Cecil.MethodReference called
+                    && called.Name == methodName
+                    && called.DeclaringType.FullName == declaringType)))
+                .Select(type => IlDependencies.DeclaringTypeOf(OutermostTypeOf(type).FullName))
+                .Distinct(StringComparer.Ordinal)
+                .Order(StringComparer.Ordinal)];
+        }
+
+        private static IEnumerable<Mono.Cecil.TypeDefinition> TypeAndItsNestedTypes(Mono.Cecil.TypeDefinition type)
+            => [type, .. type.NestedTypes.SelectMany(TypeAndItsNestedTypes)];
+
+        private static Mono.Cecil.TypeDefinition OutermostTypeOf(Mono.Cecil.TypeDefinition type)
+            => type.DeclaringType is null ? type : OutermostTypeOf(type.DeclaringType);
 
         private static IEnumerable<MemberInfo> WorkItemPersistedMembers()
         {
