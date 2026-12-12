@@ -652,12 +652,6 @@ Create
 
 None.
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/WorkTrackingSystemOptionsOwner\.cs
-
-Extend
-
-None.
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Team\.cs
 
 Extend
@@ -1008,20 +1002,24 @@ Work Items' per-unit refresh state (FetchFingerprint) leaves the unit row: a Wor
 S1 is crafted in four dispatches, in order, each ending green on its named check. (1) Behavior-free: lookups and joins a two-column key breaks, PortfolioRepository's FeatureWork readers into Work Items, Refinement settings into their own record; LevelId and UnitId stay text, so stored keys are untouched; green: NumbersStayTheSameTest, RowsSayTheLevelOfTheirUnitTest, RefinementSettingsJsonTest, NoPendingModelChangesTest, Test-Fast.ps1. (2) Mechanical rename of WorkTrackingSystemOptionsOwner to Unit, no schema change; green: Test-Fast.ps1 and the same named tests. (3) The Units mapping and migration on both providers, LevelId and UnitId as integers together with the stored-key change of Levels, ConnectionLevelMappings and dismissals in the same migration (no temporary value converter), the counter, seeders deleted, HistoricalSchemaPatch, demo data, the Work Items fetch-state table; green: the S1 oracle UnitsTableUpgradeTest, its Postgres support, UnitIdTest, LevelIdTest, StoredUnitKindTest and the named preservation tests. (4) Chart Recreate and start limit, upgrade-path scenario, docs; green: helm unittest; then the host's DL1 timing and DL2 kind/Helm check
 ```
 
+```text
+Every new unit number comes from UnitCounter through an EF value generator on Unit.Id (async, one UPDATE ... RETURNING on the context's own connection), so UnitStore, DemoDataService and test set-ups that add a unit with Id 0 all draw from the one counter; this replaces 'UnitCounter is used only by UnitStore'. UnitStore.Add opens the transaction first so the counter update and the insert commit together; an add outside a transaction takes its number in its own statement, and if the insert then fails the number stays used (a gap). A number is never given back and never reused, as unit_counter.qnt states. At the database Units.Id is never generated: on Postgres the Npgsql identity strategy is switched off for Units.Id (value generation strategy None, no identity column in the migration or snapshot); on SQLite a two-column key gets no AUTOINCREMENT. NoPendingModelChangesTest and the S1 Postgres support catch a drift
+```
+
 ##### Constraints
 
 None.
 
 ##### Reuse
 
-WorkTrackingSystemOptionsOwner
+Unit
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/WorkTrackingSystemOptionsOwner\.cs\:5
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Unit\.cs\:5
 
 Replace
 
 ```text
-Becomes Unit with all state a unit has; the rename is a mechanical commit
+WorkTrackingSystemOptionsOwner became Unit with all state a unit has; the rename is a mechanical commit
 ```
 
 UnitId
@@ -1574,16 +1572,6 @@ Changed
 
 ```text
 Recreate and a 30-minute start limit
-```
-
-code
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/WorkTrackingSystemOptionsOwner\.cs\:1
-
-Changed
-
-```text
-Changed by this slice; its consumers are in the same deployable and change in the same commit
 ```
 
 code

@@ -725,12 +725,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs</p>
-
-<p>Extend</p>
-
-<p>None.</p>
-
 <p>Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs</p>
 
 <p>Extend</p>
@@ -1062,19 +1056,22 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>S1 is crafted in four dispatches, in order, each ending green on its named check. (1) Behavior-free: lookups and joins a two-column key breaks, PortfolioRepository&#x27;s FeatureWork readers into Work Items, Refinement settings into their own record; LevelId and UnitId stay text, so stored keys are untouched; green: NumbersStayTheSameTest, RowsSayTheLevelOfTheirUnitTest, RefinementSettingsJsonTest, NoPendingModelChangesTest, Test-Fast.ps1. (2) Mechanical rename of WorkTrackingSystemOptionsOwner to Unit, no schema change; green: Test-Fast.ps1 and the same named tests. (3) The Units mapping and migration on both providers, LevelId and UnitId as integers together with the stored-key change of Levels, ConnectionLevelMappings and dismissals in the same migration (no temporary value converter), the counter, seeders deleted, HistoricalSchemaPatch, demo data, the Work Items fetch-state table; green: the S1 oracle UnitsTableUpgradeTest, its Postgres support, UnitIdTest, LevelIdTest, StoredUnitKindTest and the named preservation tests. (4) Chart Recreate and start limit, upgrade-path scenario, docs; green: helm unittest; then the host&#x27;s DL1 timing and DL2 kind/Helm check
 </code></pre>
 
+<pre><code>Every new unit number comes from UnitCounter through an EF value generator on Unit.Id (async, one UPDATE ... RETURNING on the context&#x27;s own connection), so UnitStore, DemoDataService and test set-ups that add a unit with Id 0 all draw from the one counter; this replaces &#x27;UnitCounter is used only by UnitStore&#x27;. UnitStore.Add opens the transaction first so the counter update and the insert commit together; an add outside a transaction takes its number in its own statement, and if the insert then fails the number stays used (a gap). A number is never given back and never reused, as unit_counter.qnt states. At the database Units.Id is never generated: on Postgres the Npgsql identity strategy is switched off for Units.Id (value generation strategy None, no identity column in the migration or snapshot); on SQLite a two-column key gets no AUTOINCREMENT. NoPendingModelChangesTest and the S1 Postgres support catch a drift
+</code></pre>
+
 <h5>Constraints</h5>
 
 <p>None.</p>
 
 <h5>Reuse</h5>
 
-<p>WorkTrackingSystemOptionsOwner</p>
+<p>Unit</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs:5</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Unit.cs:5</p>
 
 <p>Replace</p>
 
-<pre><code>Becomes Unit with all state a unit has; the rename is a mechanical commit
+<pre><code>WorkTrackingSystemOptionsOwner became Unit with all state a unit has; the rename is a mechanical commit
 </code></pre>
 
 <p>UnitId</p>
@@ -1572,15 +1569,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <p>Changed</p>
 
 <pre><code>Recreate and a 30-minute start limit
-</code></pre>
-
-<p>code</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs:1</p>
-
-<p>Changed</p>
-
-<pre><code>Changed by this slice; its consumers are in the same deployable and change in the same commit
 </code></pre>
 
 <p>code</p>

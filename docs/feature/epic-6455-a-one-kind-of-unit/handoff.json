@@ -170,7 +170,7 @@
 "C": 2,
 "D": 6,
 "E": 8,
-"F": 369,
+"F": 371,
 "K": 6,
 "L": 8,
 "N": 5,
@@ -688,7 +688,8 @@
 ],
 "decisions": [
 "F325",
-"F320"
+"F320",
+"F370"
 ],
 "impact": [
 {
@@ -714,12 +715,6 @@
 "kind": "deployment",
 "locator": "chart/templates/deployment-api.yaml:92",
 "reason": "F201"
-},
-{
-"decision": "Changed",
-"kind": "code",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs:1",
-"reason": "F113"
 },
 {
 "decision": "Changed",
@@ -1052,9 +1047,9 @@
 "reuse": [
 {
 "decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs:5",
-"reason": "F186",
-"symbol": "WorkTrackingSystemOptionsOwner"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Unit.cs:5",
+"reason": "F371",
+"symbol": "Unit"
 },
 {
 "decision": "Extend",
@@ -1391,10 +1386,6 @@
 {
 "change": "Create",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Adapters/Persistence/UnitRefinementSettingsRecord.cs"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs"
 },
 {
 "change": "Extend",
@@ -2840,7 +2831,6 @@
 "F181": "Build an old-schema SQLite file through the previous release's migrations (up to AddLevelIdToUnitRows), seed Teams, Portfolios, a deleted highest unit still named by a role and a snapshot, Work Items, Features, Deliveries, reports, roles and snapshots; run this release's migration through the product's database start-up; then create a Team and a Portfolio through IUnitLifecycle from two writers at once",
 "F182": "Every unit is readable through the unit services as (1, n) or (2, n) with its name and settings unchanged; every stored reference names the same unit as in the kept Teams and Portfolios snapshot tables; nothing dangles; the two new units get two different numbers, both above every number any row ever named. The Postgres support runs the same seeding and comparison on the shared Postgres container",
 "F183": "A fill rule that maps a Portfolio number to level 1, a counter started from the remaining units only, or a read-then-write counter: a reference names a different unit, or a new unit reuses the deleted unit's number, or two new units share one",
-"F186": "Becomes Unit with all state a unit has; the rename is a mechanical commit",
 "F187": "Already the unit identity; its level becomes an integer LevelId",
 "F188": "Already the level identity; becomes an integer",
 "F189": "The unit port stays; only its adapter changes table",
@@ -3035,6 +3025,8 @@
 "F368": "After the upgrade every Team and Portfolio is there with the same id, name, settings, links, roles, reports, history and forecasts, and new units can be created on the same connections, with no manual step",
 "F369": "Setting values inside per-module records changed while their unit references stay; upgrade-note dismissals are not read back; a mapping key left as the old text Team or Portfolio is read as its level",
 "F37": "Physical row order and SQLite rowids",
+"F370": "Every new unit number comes from UnitCounter through an EF value generator on Unit.Id (async, one UPDATE ... RETURNING on the context's own connection), so UnitStore, DemoDataService and test set-ups that add a unit with Id 0 all draw from the one counter; this replaces 'UnitCounter is used only by UnitStore'. UnitStore.Add opens the transaction first so the counter update and the insert commit together; an add outside a transaction takes its number in its own statement, and if the insert then fails the number stays used (a gap). A number is never given back and never reused, as unit_counter.qnt states. At the database Units.Id is never generated: on Postgres the Npgsql identity strategy is switched off for Units.Id (value generation strategy None, no identity column in the migration or snapshot); on SQLite a two-column key gets no AUTOINCREMENT. NoPendingModelChangesTest and the S1 Postgres support catch a drift",
+"F371": "WorkTrackingSystemOptionsOwner became Unit with all state a unit has; the rename is a mechanical commit",
 "F38": "Two units are equal when level id and number agree; two stored states are equal when every reference set and every unit view agrees",
 "F39": "A unit key always names its level: UnitId cannot be built without a LevelId, and LevelId only from an integer id",
 "F4": "A new Team or Portfolio gets an id that no unit on any level already has",
