@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             var featuresWithTransitions = new List<FeatureTransitionWriter.FeatureWithTransitions>();
             var syncedFeatures = new List<FeatureBlockedEvents.SyncedFeature>();
 
-            // Read BEFORE UpdateFeatures below clears the collection: what the portfolio already stores is
+            // Read BEFORE the Replace below rewrites who holds what: what the portfolio already stores is
             // the resolver's input, and an empty or unstamped set is what keeps an upgraded instance on the
             // full path for one cycle.
             var held = HeldBy(portfolio.Portfolio);
@@ -85,10 +85,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         /// <summary>
         /// The portfolio's Feature set, resolved against storage from the reference ids the query still
         /// returns. A cycle that downloads only what moved still holds everything the query answers with,
-        /// and UpdateFeatures is Clear + AddRange - so handing it the downloads would drop every quiet
-        /// Feature's claim and let the orphaned-Feature cleanup delete the row. Resolution goes through the
-        /// repository rather than through the portfolio's own collection, because a Feature another
-        /// portfolio's cycle already stored is stored and still new to this one.
+        /// and Replace drops the Portfolio from every Feature it is not handed - so handing it the downloads
+        /// would drop every quiet Feature's claim and let the orphaned-Feature cleanup delete the row.
+        /// Resolution goes through the repository rather than through the portfolio's own collection,
+        /// because a Feature another portfolio's cycle already stored is stored and still new to this one.
         /// </summary>
         private List<Feature> TheFeaturesTheQueryStillReturns(List<string> stillOnTheTracker, List<Feature> downloadedFeatures)
         {

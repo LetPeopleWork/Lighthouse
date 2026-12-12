@@ -64,10 +64,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         }
 
         /// <summary>
-        /// The portfolio half of the same decision, mirroring the team path deliberately rather than
-        /// sharing it: a Feature is not a Work Item, so the two download different records into different
-        /// shapes. It scans unconditionally for the same reason the team path does: a scan that fails or is
-        /// refused downloads every Feature.
+        /// Whether to download every Feature of the portfolio or only those that moved. It mirrors the
+        /// Team's Work Item download deliberately rather than sharing it: a Feature is not a Work Item, so
+        /// the two download different records into different shapes. It scans unconditionally for the same
+        /// reason the team path does: a scan that fails or is refused downloads every Feature.
         /// </summary>
         public async Task<RemoteFeatureFetch> ResolveRemoteFeatureFetch(PortfolioOnItsConnection portfolio, List<Feature> storedFeatures, bool fetchShapeChanged)
         {
@@ -149,7 +149,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         }
 
         /// <summary>
-        /// The parent half of the same decision, over the keys the portfolio STORES. The download is the
+        /// The same decision for the parent Features, over the keys the portfolio STORES. The download is the
         /// existing keyed <c>GetParentFeaturesDetails</c> asked for a shorter key list, and the mode goes
         /// through the same resolver - over the stored PARENTS, which are not members of
         /// <c>portfolio.Features</c> and so are resolved from storage by reference id. A parent whose links
