@@ -1089,3 +1089,14 @@ watches this; Lighthouse has no central monitoring of installations.
 - **The addresses sent stay** `/teams/:id/...` and `/portfolios/:id/...`, also after A5 changes the app's own addresses, so counts stay
   comparable. `PortfolioCreated` and the other Portfolio events then mean any unit above the Teams; A5 and B2 correct their wording in the docs.
 - **All other slices: N/A.** P, A and B3 bring no new action; B2, B4 and B5 use the levels B1 counts; C and D extend things already counted.
+
+## Wave: DELIVER / [REF] Maintainer decisions before feature A (2026-12-12)
+
+| # | Decision |
+|---|---|
+| DL1 | **The timed run on a real database uses the curated dev backup** (`Restore-DbBackup.ps1`, months of recorded history). A2 copies it out of the checkout, runs the migration on it on SQLite and on the shared Postgres, times both, and compares the number of Teams and Portfolios before and after. This settles DEVOPS' "once by hand on a copy of a real database". |
+| DL2 | **The switch to `Recreate` is checked on a local `kind` cluster with Helm during A2**: an upgrade from the current chart to A2's chart on a running Deployment. Argo CD stays unchecked; A2's docs say so. |
+| DL3 | **Rigor of feature A**: A2 and A3 thorough (opus crafts, sonnet reviews), A4 and A5 standard (sonnet crafts, haiku reviews). |
+| DL4 | **Sketches approved** (design.md, section 14): A5 (every unit page at `/levels/{level}/units/{unit}/...`, Teams too; `/teams/7/...` and `/portfolios/7/...` redirect), B1 (today's `LevelsBox`: "+" adds a level above its row; Remove only on an empty top level), B2 Overview (one table per level, highest first, each with its own Add), and the unit page of B2, B4 and B5 (Progress counts the items one level below; no date names its reason; the tabs of C come with their slices). The A3 note was approved on 2026-12-11. Still to sketch: C and D. |
+| DL5 | **A unit page looks the same on every level above the Teams** once this Epic is done: a level-2 page (Portfolio) and a level-3 page (Change) differ only where the design says so, no default-size settings above level 2 (DD9) and write-back only on levels 1 and 2 until Epic #6349 (DD27). Progress follows one rule everywhere: the items of the level directly below, which on level 2 are the Work Items. |
+| DL6 | **Delivery stays serial**: one slice at a time. Only the preparation of the improvement Stories runs beside it, in its own worktree: #6377 from 2026-12-12 (beside feature P's close and A2), #6714 beside A3, #6386 beside B5. |
