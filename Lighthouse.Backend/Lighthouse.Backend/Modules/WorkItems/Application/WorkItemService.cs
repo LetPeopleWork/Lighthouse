@@ -188,16 +188,16 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         private sealed record RemoteFetch(List<WorkItem> WorkItems, HashSet<string> StillOnTheTracker, SyncOutcome Outcome);
 
         /// <summary>The scan: the same query, asking only for identity plus the remote change stamp.</summary>
-        private async Task<FeatureDownload.IdentityScan> ScanRemoteIdentities(IWorkTrackingConnector connector, TeamOnItsConnection team)
+        private async Task<IncrementalSync.IdentityScan> ScanRemoteIdentities(IWorkTrackingConnector connector, TeamOnItsConnection team)
         {
             if (connector is not IIncrementalSource source || !source.SupportsIncrementalSync(team.Connection))
             {
-                return FeatureDownload.IdentityScan.NotScannable;
+                return IncrementalSync.IdentityScan.NotScannable;
             }
 
             try
             {
-                return new FeatureDownload.IdentityScan(source, Succeeded: true, Stamps: [.. await source.SweepWorkItemsForTeam(team, Stopping)]);
+                return new IncrementalSync.IdentityScan(source, Succeeded: true, Stamps: [.. await source.SweepWorkItemsForTeam(team, Stopping)]);
             }
             // A half-scanned query is the one answer never allowed, so any scan failure falls back to the
             // whole query - loudly, or nobody learns the cheap path stopped working.
@@ -219,7 +219,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                     "Identity scan failed for Team {TeamName} - downloading the whole query instead.",
                     team.Team.Name);
 
-                return new FeatureDownload.IdentityScan(source, Succeeded: false, Stamps: []);
+                return new IncrementalSync.IdentityScan(source, Succeeded: false, Stamps: []);
             }
         }
 
@@ -239,7 +239,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         {
             var sweptOnce = refreshFindings.DeduplicateByReferenceId(sweptRecords, team.Team.Name, record => record.ReferenceId);
             var movedReferenceIds = sweptOnce
-                .FindAll(record => FeatureDownload.HasMoved(record, storedWorkItems))
+                .FindAll(record => IncrementalSync.HasMoved(record, storedWorkItems))
                 .ConvertAll(record => record.ReferenceId);
 
             List<WorkItem> downloaded = movedReferenceIds.Count == 0
@@ -443,7 +443,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             List<WorkItemStateTransition> existingTransitions = [.. stateTransitionRepository.TransitionsOfWorkItems([workItem.Id])];
 
             var addedTransitions = syncedTransitions
-                .Where(transition => !existingTransitions.Exists(stored => FeatureTransitionWriter.IsTheSameMove(stored.ToState, stored.TransitionedAt, transition)))
+                .Where(transition => !existingTransitions.Exists(stored => StateTransitionRules.IsTheSameMove(stored.ToState, stored.TransitionedAt, transition)))
                 .Select(transition => new WorkItemStateTransition
                 {
                     WorkItemId = workItem.Id,
@@ -453,8 +453,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 })
                 .ToList();
 
-            var removedTransitions = FeatureTransitionWriter.MayReplaceTheStoredHistory(syncedTransitions, syncedItem.TransitionsAreItsWholeHistory)
-                ? existingTransitions.FindAll(stored => !syncedTransitions.Any(transition => FeatureTransitionWriter.IsTheSameMove(stored.ToState, stored.TransitionedAt, transition)))
+            var removedTransitions = StateTransitionRules.MayReplaceTheStoredHistory(syncedTransitions, syncedItem.TransitionsAreItsWholeHistory)
+                ? existingTransitions.FindAll(stored => !syncedTransitions.Any(transition => StateTransitionRules.IsTheSameMove(stored.ToState, stored.TransitionedAt, transition)))
                 : [];
 
             addedTransitions.ForEach(stateTransitionRepository.Add);

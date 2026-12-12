@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             List<FeatureStateTransition> existingTransitions = [.. featureStateTransitionRepository.TransitionsOfFeatures([feature.Id])];
 
             var addedTransitions = syncedTransitions
-                .Where(transition => !existingTransitions.Exists(stored => IsTheSameMove(stored.ToState, stored.TransitionedAt, transition)))
+                .Where(transition => !existingTransitions.Exists(stored => StateTransitionRules.IsTheSameMove(stored.ToState, stored.TransitionedAt, transition)))
                 .Select(transition => new FeatureStateTransition
                 {
                     FeatureId = feature.Id,
@@ -25,8 +25,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 })
                 .ToList();
 
-            var removedTransitions = MayReplaceTheStoredHistory(syncedTransitions, featureWithTransitions.TransitionsAreItsWholeHistory)
-                ? existingTransitions.FindAll(stored => !syncedTransitions.Any(transition => IsTheSameMove(stored.ToState, stored.TransitionedAt, transition)))
+            var removedTransitions = StateTransitionRules.MayReplaceTheStoredHistory(syncedTransitions, featureWithTransitions.TransitionsAreItsWholeHistory)
+                ? existingTransitions.FindAll(stored => !syncedTransitions.Any(transition => StateTransitionRules.IsTheSameMove(stored.ToState, stored.TransitionedAt, transition)))
                 : [];
 
             addedTransitions.ForEach(featureStateTransitionRepository.Add);
@@ -36,14 +36,6 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         }
 
         public Task Save() => featureStateTransitionRepository.Save();
-
-        internal static bool IsTheSameMove(string storedToState, DateTime storedTransitionedAt, WorkItemStateTransition transition)
-            => storedToState == transition.ToState && storedTransitionedAt == transition.TransitionedAt;
-
-        // Only a whole history may stand in for what is stored. An empty one never does: a reading that
-        // brought back nothing is far more likely to have lost the history than to have found none.
-        internal static bool MayReplaceTheStoredHistory(IReadOnlyList<WorkItemStateTransition> syncedTransitions, bool transitionsAreItsWholeHistory)
-            => transitionsAreItsWholeHistory && syncedTransitions.Count > 0;
 
         private static DateTime? DeriveCurrentStateEnteredAt(Feature feature, IEnumerable<FeatureStateTransition> transitions)
         {

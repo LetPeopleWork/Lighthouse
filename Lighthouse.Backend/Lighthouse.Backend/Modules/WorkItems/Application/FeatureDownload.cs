@@ -27,29 +27,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         /// </summary>
         public sealed record RemoteFeatureFetch(List<Feature> Features, List<string> StillOnTheTracker, SyncOutcome Outcome);
 
-        /// <summary>
-        /// What a scan learned, and the source that answered it, so the records that moved are fetched from that same source.
-        /// A scan has no source when the connector cannot sweep, or cannot sweep this connection yet.
-        /// </summary>
-        internal sealed record IdentityScan(IIncrementalSource? Source, bool Succeeded, List<RemoteRecordStamp> Stamps)
-        {
-            public bool TrackerCanBeScanned => Source is not null;
-
-            public static IdentityScan NotScannable { get; } = new(Source: null, Succeeded: false, Stamps: []);
-        }
-
         private IWorkTrackingConnector ConnectorFor(PortfolioOnItsConnection portfolio)
         {
             return workTrackingConnectorFactory.GetWorkTrackingConnector(portfolio.Connection.WorkTrackingSystem);
-        }
-
-        // Compared per item against the stored stamp. No global watermark, so clock skew and
-        // server-time drift stay out of the design. A record nobody stored yet has always moved.
-        internal static bool HasMoved<TStored>(RemoteRecordStamp record, List<TStored> storedRecords) where TStored : WorkItemBase
-        {
-            var stored = storedRecords.Find(candidate => candidate.ReferenceId == record.ReferenceId);
-
-            return stored?.LastChangedRemote != record.ChangedAt;
         }
 
         private async Task<RemoteFeatureFetch> FetchEveryFeature(IWorkTrackingConnector connector, PortfolioOnItsConnection portfolio, CancellationToken stopping)
@@ -91,16 +71,16 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         }
 
         /// <summary>The scan for the portfolio: the same Feature query, asking only for identity plus the remote change stamp.</summary>
-        private async Task<IdentityScan> ScanRemoteFeatureIdentities(IWorkTrackingConnector connector, PortfolioOnItsConnection portfolio)
+        private async Task<IncrementalSync.IdentityScan> ScanRemoteFeatureIdentities(IWorkTrackingConnector connector, PortfolioOnItsConnection portfolio)
         {
             if (connector is not IIncrementalSource source || !source.SupportsIncrementalSync(portfolio.Connection))
             {
-                return IdentityScan.NotScannable;
+                return IncrementalSync.IdentityScan.NotScannable;
             }
 
             try
             {
-                return new IdentityScan(source, Succeeded: true, Stamps: [.. await source.SweepFeaturesForPortfolio(portfolio, Stopping)]);
+                return new IncrementalSync.IdentityScan(source, Succeeded: true, Stamps: [.. await source.SweepFeaturesForPortfolio(portfolio, Stopping)]);
             }
             // A half-scanned query is the one answer never allowed, so any scan failure falls back to the
             // whole query - loudly, or nobody learns the cheap path stopped working.
@@ -122,7 +102,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                     "Identity scan failed for Portfolio {PortfolioName} - downloading the whole query instead.",
                     portfolio.Portfolio.Name);
 
-                return new IdentityScan(source, Succeeded: false, Stamps: []);
+                return new IncrementalSync.IdentityScan(source, Succeeded: false, Stamps: []);
             }
         }
 
@@ -135,7 +115,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         {
             var sweptOnce = refreshFindings.DeduplicateByReferenceId(sweptRecords, portfolio.Portfolio.Name, record => record.ReferenceId);
             var movedReferenceIds = sweptOnce
-                .FindAll(record => HasMoved(record, storedFeatures))
+                .FindAll(record => IncrementalSync.HasMoved(record, storedFeatures))
                 .ConvertAll(record => record.ReferenceId);
 
             List<Feature> downloaded = movedReferenceIds.Count == 0
@@ -179,16 +159,16 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         }
 
         /// <summary>The scan for the parent half: the same keyed query, asking only for identity plus the remote change stamp.</summary>
-        private async Task<IdentityScan> ScanRemoteParentFeatureIdentities(IWorkTrackingConnector connector, PortfolioOnItsConnection portfolio, List<string> parentFeatureIds)
+        private async Task<IncrementalSync.IdentityScan> ScanRemoteParentFeatureIdentities(IWorkTrackingConnector connector, PortfolioOnItsConnection portfolio, List<string> parentFeatureIds)
         {
             if (connector is not IIncrementalSource source || !source.SupportsIncrementalSync(portfolio.Connection))
             {
-                return IdentityScan.NotScannable;
+                return IncrementalSync.IdentityScan.NotScannable;
             }
 
             try
             {
-                return new IdentityScan(source, Succeeded: true, Stamps: [.. await source.SweepParentFeatures(portfolio, parentFeatureIds, Stopping)]);
+                return new IncrementalSync.IdentityScan(source, Succeeded: true, Stamps: [.. await source.SweepParentFeatures(portfolio, parentFeatureIds, Stopping)]);
             }
             // Same rule again: a half-scanned key list falls back to downloading every parent, and says so.
             // A cancel is not a tracker failure. Caught below it is logged as a scan that broke, and the
@@ -209,7 +189,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                     "Parent Feature identity scan failed for Portfolio {PortfolioName} - downloading every parent instead.",
                     portfolio.Portfolio.Name);
 
-                return new IdentityScan(source, Succeeded: false, Stamps: []);
+                return new IncrementalSync.IdentityScan(source, Succeeded: false, Stamps: []);
             }
         }
 
@@ -236,7 +216,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         {
             var swept = sweptOnce.Find(record => record.ReferenceId == parentFeatureId);
 
-            return swept == null || HasMoved(swept, storedParentFeatures);
+            return swept == null || IncrementalSync.HasMoved(swept, storedParentFeatures);
         }
 
         // A tracker with no records a Portfolio could roll up over fails the refresh here, before anything is written.

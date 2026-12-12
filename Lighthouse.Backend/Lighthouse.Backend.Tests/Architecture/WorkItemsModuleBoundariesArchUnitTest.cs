@@ -114,7 +114,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "WorkItemService", "IWorkItemService", "BlockedItemService", "TeamDataService", "ITeamDataService",
                 "RemainingWorkRefresh", "DefaultFeatureSize", "PortfoliosFedByTeam",
                 "PortfolioFeatureRefresh", "IPortfolioFeatureRefresh", "FeatureSync", "FeatureDownload", "FeatureTransitionWriter", "FeatureBlockedEvents",
-                "StoredFeatureUpdate", "ParentFeatureRefresh", "ParentPlacementPolicy", "RefreshFindingsReporter", "FetchShapeStore",
+                "StoredFeatureUpdate", "ParentFeatureRefresh", "ParentPlacementPolicy", "RefreshFindingsReporter", "FetchShapeStore", "IncrementalSync", "StateTransitionRules",
                 "RuleEvaluator`1", "WorkItemFieldProvider", "FeatureFieldProvider",
                 "ParentPlacementReport", "RecordPlacement", "RefreshLogService",
             ],
