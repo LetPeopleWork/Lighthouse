@@ -107,3 +107,11 @@ slice's, and moving the first-upgrade scenarios to fast tests is the remedy.
 ## After the kill round
 
 `Lighthouse.Backend/Test-Fast.ps1`: Passed 15287, Failed 0 (15266 before, plus the 21 tests of this pass), 2 m 55 s.
+
+## Host decision on the gate (2026-12-12)
+
+The gate is met at **90.3 %** over the files the slice changed in substance. `OrganisationStructureMigrator.cs` is
+counted as *not mutated*, as the rule for a few changed lines in a large file allows: the slice changed 5 of its
+lines (it reads units instead of Teams and Portfolios), and the 47 unkilled mutants sit in start-up paths that only
+the acceptance upgrade scenarios reach, which were there before this slice. Moving its first-upgrade scenarios to
+fast tests is a follow-up, not part of A2.
