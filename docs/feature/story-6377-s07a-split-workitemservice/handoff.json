@@ -1,10 +1,84 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F254",
+"test": "TheDefaultFeatureSizeAlone_HoldsEachFlowMetricsEdgeOfWorkItems",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RemainingWorkRefreshSplitArchUnitTest.cs"
+},
+"expected": "F252",
+"stimulus": "F251",
+"user_result": "F253"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F269",
+"test": "TheRefresh_CallsTheClassThatTookOverItsWorkFromTheClassThatOwnsTheRefreshEntry",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RemainingWorkRefreshSplitArchUnitTest.cs"
+},
+"expected": "F268",
+"stimulus": "F267",
+"user_result": "F257"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F272",
+"test": "TheDefaultSizeCaches_LiveInTheDefaultFeatureSizeAndInNoOtherApplicationClass",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RemainingWorkRefreshSplitArchUnitTest.cs"
+},
+"expected": "F271",
+"stimulus": "F270",
+"user_result": "F261"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"T1"
+],
+"still_passes_if": "F266",
+"test": "EachClassOfTheRemainingWorkPass_IsRegisteredOncePerScope",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RemainingWorkRefreshSplitArchUnitTest.cs"
+},
+"expected": "F264",
+"stimulus": "F263",
+"user_result": "F265"
+}
+]
+},
 "counters": {
 "B": 1,
 "C": 2,
 "D": 14,
 "E": 8,
-"F": 250,
+"F": 272,
 "K": 6,
 "L": 4,
 "N": 1,
@@ -2106,8 +2180,24 @@
 "F249": "Maintainer decision 2026-12-12 (feature-delta.md, Q7): add an inline list of the production S107 files in slice 4; continuous-improvement.md: every number in a brief is re-measured against today's code at pick-up",
 "F25": "The Work Items area carries no S107 suppression, and the inline list of production files with an S107 suppression has 18 entries instead of 19.",
 "F250": "The A2 re-count found 20 production files with an S107 suppression today, not 19 (RefinementViewQuery.cs was added after DESIGN); the promise is unchanged: exactly the Work Items file leaves the list",
+"F251": "The compiled Work Items code is read for which of its types reach the Flow metrics portfolio service and the percentile calculation",
+"F252": "Only the default-size class reaches each of the two; today the refresh service does",
+"F253": "A refresh sizes Features without a guess as before, and the architecture rules name the one type that reads Flow metrics",
+"F254": "Both classes read Flow metrics, or the old service keeps one of the two edges beside the new class, so a second Work Items type still reaches Flow metrics",
+"F257": "A Team refresh still refreshes the remaining work and the Portfolios it feeds",
 "F26": "The count is visible only if a rule or test pins the list; suppressions in other forms (editorconfig, pragma variants) are not seen.",
+"F261": "Default sizes are found once per refresh as before, never shown stale",
+"F263": "The Work Items registrations are read for the three new remaining-work classes",
+"F264": "Each is registered exactly once with a per-scope lifetime; today none is registered",
+"F265": "Each refresh sees its own default-size guesses and none outlives the refresh",
+"F266": "A singleton or transient registration is accepted if only the first of two registrations is looked at; the rule requires exactly one registration and that it is scoped",
+"F267": "The compiled Work Items code is read for which classes call the remaining-work class and the class that finds the Portfolios fed by a Team",
+"F268": "Each is called by at least one refresh entry class, and by no other class; today neither exists",
+"F269": "A call from a refresh entry class that runs the step outside the right refresh is accepted; and a class that is registered but never reached is only caught here, the lost saves are caught by the existing refresh tests",
 "F27": "The architecture rules (architecture-rules probe) pass and express one sole writer of Work Item transitions, one sole writer of Feature transitions, and an acyclic graph of successor classes from the two ports down, with no rule weakened or removed relative to before.",
+"F270": "Every Work Items Application class is read for the percentile and guess caches it holds",
+"F271": "Only the default-size class holds them, both of them; today the refresh service holds them",
+"F272": "One cache moves and the other stays in the default-size class beside a copy kept elsewhere is refused; a cache held as a different collection type than a dictionary keyed by Feature id would be accepted",
 "F28": "Passing rules do not show they were not loosened; that needs comparison with the earlier rule set.",
 "F29": "Every architecture rule list that once named WorkItemService names its successor, and no list keeps the old WorkItemService key.",
 "F3": "A Team refresh and a Portfolio refresh behave exactly as before the split: the same sync outcomes, the same saved Work Items, Features and state transitions, the same remaining work and default sizes, and the same published domain events in the same order; the existing tests stay green unmodified apart from construction sites and file moves.",

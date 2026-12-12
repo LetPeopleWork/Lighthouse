@@ -2,7 +2,134 @@
 
 ## Slices
 
-None.
+### S1
+
+##### Covers
+
+P3
+
+```text
+The compiled Work Items code is read for which of its types reach the Flow metrics portfolio service and the percentile calculation
+```
+
+```text
+Only the default-size class reaches each of the two; today the refresh service does
+```
+
+```text
+A refresh sizes Features without a guess as before, and the architecture rules name the one type that reads Flow metrics
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RemainingWorkRefreshSplitArchUnitTest\.cs
+
+TheDefaultFeatureSizeAlone\_HoldsEachFlowMetricsEdgeOfWorkItems
+
+```text
+Both classes read Flow metrics, or the old service keeps one of the two edges beside the new class, so a second Work Items type still reaches Flow metrics
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The compiled Work Items code is read for which classes call the remaining-work class and the class that finds the Portfolios fed by a Team
+```
+
+```text
+Each is called by at least one refresh entry class, and by no other class; today neither exists
+```
+
+```text
+A Team refresh still refreshes the remaining work and the Portfolios it feeds
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RemainingWorkRefreshSplitArchUnitTest\.cs
+
+TheRefresh\_CallsTheClassThatTookOverItsWorkFromTheClassThatOwnsTheRefreshEntry
+
+```text
+A call from a refresh entry class that runs the step outside the right refresh is accepted; and a class that is registered but never reached is only caught here, the lost saves are caught by the existing refresh tests
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Every Work Items Application class is read for the percentile and guess caches it holds
+```
+
+```text
+Only the default-size class holds them, both of them; today the refresh service holds them
+```
+
+```text
+Default sizes are found once per refresh as before, never shown stale
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RemainingWorkRefreshSplitArchUnitTest\.cs
+
+TheDefaultSizeCaches\_LiveInTheDefaultFeatureSizeAndInNoOtherApplicationClass
+
+```text
+One cache moves and the other stays in the default-size class beside a copy kept elsewhere is refused; a cache held as a different collection type than a dictionary keyed by Feature id would be accepted
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The Work Items registrations are read for the three new remaining-work classes
+```
+
+```text
+Each is registered exactly once with a per-scope lifetime; today none is registered
+```
+
+```text
+Each refresh sees its own default-size guesses and none outlives the refresh
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RemainingWorkRefreshSplitArchUnitTest\.cs
+
+EachClassOfTheRemainingWorkPass\_IsRegisteredOncePerScope
+
+```text
+A singleton or transient registration is accepted if only the first of two registrations is looked at; the rule requires exactly one registration and that it is scoped
+```
+
+###### Obligations
+
+
 
 ## Expectations
 
