@@ -1242,4 +1242,96 @@ None.
 
 ## Examination
 
+### E1
+
+met
+
+#### Observations
+
+```text
+Probe refresh-answers-compare base 012dab620 vs candidate 37457f656: 343 answers over 9 scenarios plus parent-placement 2136 compared, 0 different; VERDICT IDENTICAL. Probe refresh-reactions-compare: 3 observable reactions identical; 4 blocked-period reactions NOT OBSERVABLE on either side (limit).
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Probe backend-tests fragments: RefreshesStayTheSame 4/4, WorkItemRefresh 70/70, TeamDataService 5/5, CapabilityTest 16/16 passed. Own diff base..HEAD of tests: 83 files, removed assert-like lines 202 vs added 278, test attribute count 16301->16368; not a per-assertion proof.
+```
+
+```text
+Probe refresh-answers-compare base 012dab620 vs candidate 37457f656: 343 answers over 9 scenarios plus parent-placement 2136 compared, 0 different; VERDICT IDENTICAL. Probe refresh-reactions-compare: 3 observable reactions identical; 4 blocked-period reactions NOT OBSERVABLE on either side (limit).
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+Probe architecture-rules: 2990/2990 passed (includes the Architecture namespace and the three capability test classes). Probe workitems-edge-show: 103/103 passed. Git grep: WorkItemService.cs absent from Modules/WorkItems/Application; production code has no WorkItemService/IWorkItemService references; remaining mentions are the shape rule's own negative cases (WorkItemRefreshShapeArchUnitTest pins both names as forbidden keys, with a regex guard) and one placement-test string; ITeamWorkItemRefresh and IPortfolioFeatureRefresh exist in Application. Per-class ctor arity not directly read; enforced by the passing shape rule per the packet.
+```
+
+### E4
+
+unmet
+
+#### Observations
+
+```text
+Own git grep of 'disable S107' in production Lighthouse.Backend/*.cs: base 012dab620 had 20 files incl Modules/WorkItems/Application/WorkItemService.cs; HEAD has 19 files, 0 under Modules/WorkItems. This matches P2 (20 to 19). Expectation E4 text says '18 entries instead of 19', which contradicts P2.
+```
+
+expectation_defect
+
+#### Waiver
+
 None.
+
+### E5
+
+met
+
+#### Observations
+
+```text
+Probe architecture-rules: 2990/2990 passed (includes the Architecture namespace and the three capability test classes). Probe workitems-edge-show: 103/103 passed. Git grep: WorkItemService.cs absent from Modules/WorkItems/Application; production code has no WorkItemService/IWorkItemService references; remaining mentions are the shape rule's own negative cases (WorkItemRefreshShapeArchUnitTest pins both names as forbidden keys, with a regex guard) and one placement-test string; ITeamWorkItemRefresh and IPortfolioFeatureRefresh exist in Application. Per-class ctor arity not directly read; enforced by the passing shape rule per the packet.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+Probe architecture-rules: 2990/2990 passed (includes the Architecture namespace and the three capability test classes). Probe workitems-edge-show: 103/103 passed. Git grep: WorkItemService.cs absent from Modules/WorkItems/Application; production code has no WorkItemService/IWorkItemService references; remaining mentions are the shape rule's own negative cases (WorkItemRefreshShapeArchUnitTest pins both names as forbidden keys, with a regex guard) and one placement-test string; ITeamWorkItemRefresh and IPortfolioFeatureRefresh exist in Application. Per-class ctor arity not directly read; enforced by the passing shape rule per the packet.
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+Moved capability oracles: FeatureSourceCapabilityTest.cs, WriteBackTargetCapabilityTest.cs and IncrementalSourceCapabilityTest.cs all in Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application. Diff of old Architecture/*CapabilityArchUnitTest.cs vs new: only namespace, class name and test-builder construction lines (WorkItemServiceTestBuilder.Build -> WorkItemRefreshTestBuilder.BuildPortfolioRefresh) differ; no assertion changed. CapabilityTest run 16/16 passed.
+```
+
+```text
+Probe backend-tests fragments: RefreshesStayTheSame 4/4, WorkItemRefresh 70/70, TeamDataService 5/5, CapabilityTest 16/16 passed. Own diff base..HEAD of tests: 83 files, removed assert-like lines 202 vs added 278, test attribute count 16301->16368; not a per-assertion proof.
+```
+
+### E8
+
+met
+
+#### Observations
+
+```text
+Docs read via git grep: ARCHITECTURE.md row 2 names ITeamWorkItemRefresh/IPortfolioFeatureRefresh, TeamWorkItemRefresh/PortfolioFeatureRefresh and the use-case classes, says Story 6377 split the former WorkItemService. ADR-270 has section 'Edges after splitting WorkItemService (Story 6377, 2026-12-12)' and older table rows annotated 'since Story 6377' with DefaultFeatureSize/ParentPlacementPolicy replacing WorkItemService; remaining WorkItemService mentions are historical, marked former/split.
+```

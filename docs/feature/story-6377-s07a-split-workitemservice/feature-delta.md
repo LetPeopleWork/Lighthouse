@@ -388,3 +388,29 @@ The five owner questions S2 left open, decided by the host (engineering choices 
 | Q5 | Owner of `IsTheSameMove` and `MayReplaceTheStoredHistory` | One internal static class of transition rules that both transition writers call | Same rule for Feature and Work Item transitions; neither writer then calls the other |
 
 Also for the crafter: `RefreshWorkItems` calls `stateTransitionRepository.Save()` itself today; after the split that save goes through `WorkItemTransitionWriter`, or the sole-writer rule stays red.
+
+## Resume notes (2026-12-13, AFK hold)
+
+**Where it stands.** All five slices are pushed (last `b3d99ec92`); the whole-candidate review accepted with no
+findings (`37457f656`); the full gates are green (18656 passed, build 0 warnings). ADO #6377 is Resolved.
+
+**Blocker: EXAMINE recorded `rejected`** on one expectation, E4. E1–E3 and E5–E8 are met. The examiner counted
+production files with `git grep 'disable S107'`, which also matches the one `disable S1075` file
+(`Modules/TrackerIntegration/Adapters/OAuth/StubOAuthProvider.cs`), and so got 20 → 19 where E4 says 19 → 18.
+Counted on the rule alone (`git grep -lE 'disable S107\b'`): 19 at the base `012dab620`, 18 at HEAD, none under Work
+Items. E4 and the product agree; the examiner's count is wrong. The same mix-up is already explained in the
+baseline re-count above.
+
+**Next step (the maintainer's choice):**
+1. Waive E4 as an examiner miscount (the host records the waiver, as for the preparation feature), or
+2. run one more EXAMINE (`nwdes prompt --role nw-user-examiner --task examine`, reviewer model sonnet).
+
+Then: finalize. `evolution-draft.md` in this folder is the record, ready to move to
+`docs/evolution/story-6377-s07a-split-workitemservice/evolution.md` with the finalize checklist below it. The
+answers: docs prose, screenshots, demo data, website assets, clients, usage data and release notes are N/A because
+the Story changes no behaviour; context map and `ARCHITECTURE.md` were updated in S5 (`ccf2f61e1`); mutation is
+recorded in `mutation/results.md`. Then move #6377 to Closed (its last code push's CI must be green).
+
+**Not started: #6714 S1.** Its lane `.claude/worktrees/story-6714-openapi` is 124 commits behind `main` and still
+holds the pre-rebase copies of the A2 commits. It needs a rebase onto `origin/main` (dropping those copies) before
+any work; that rebase was left to the maintainer.
