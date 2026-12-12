@@ -172,19 +172,22 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                     defaultSizeGuessStore ?? new SizeGuessFromTheColumns(id => storedPortfolios.GetById(id)),
                     portfolioMetricsService));
 
-            return new(
-                logger,
-                workTrackingConnectorFactory,
-                featureRepository,
-                workItemRepository,
-                new UnitStore(teamRepository, storedPortfolios),
-                stateTransitionRepository,
-                featureStateTransitionRepository,
-                domainEventDispatcher,
-                new BlockedItemService(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider()),
-                NoOpenBlockedSpells(),
-                FeatureOrderingTestHelper.FollowingTheTracker(),
-                new DependencyReconciler(),
+            var parentPlacement = new ParentPlacementPolicy(new TheServiceLog<ParentPlacementPolicy>(logger), featureRepository);
+            var refreshFindings = new RefreshFindingsReporter(new TheServiceLog<RefreshFindingsReporter>(logger));
+            var featureDownload = new FeatureDownload(new TheServiceLog<FeatureDownload>(logger), cancellationContext, workTrackingConnectorFactory, parentPlacement, refreshFindings);
+            var storedFeatureUpdate = new StoredFeatureUpdate(new TheServiceLog<StoredFeatureUpdate>(logger), featureRepository, new DependencyReconciler());
+            var fetchShapes = new FetchShapeStore(fetchStates, clock);
+            var portfolioFeatureRefresh = new PortfolioFeatureRefresh(
+                new TheServiceLog<PortfolioFeatureRefresh>(logger),
+                new FeatureSync(
+                    featureRepository,
+                    FeatureOrderingTestHelper.FollowingTheTracker(),
+                    featureDownload,
+                    new FeatureTransitionWriter(featureStateTransitionRepository),
+                    new FeatureBlockedEvents(new BlockedItemService(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider()), NoOpenBlockedSpells(), domainEventDispatcher),
+                    storedFeatureUpdate),
+                new ParentFeatureRefresh(new TheServiceLog<ParentFeatureRefresh>(logger), featureRepository, featureDownload, storedFeatureUpdate),
+                remainingWork,
                 // The real one: it only reads what the refresh already holds and writes a log line, so a
                 // fixture that faked it would be hiding the one thing it does.
                 new DependencyRefreshReporter(
@@ -193,11 +196,37 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                     UnitsOfTheTeams.Of([]),
                     Mock.Of<ILogger<DependencyRefreshReporter>>(),
                     new FeaturesHeldByThePortfolios(id => featureRepository.GetAll().Where(feature => feature.Portfolios.Exists(owner => owner.Id == id)))),
+                fetchShapes);
+
+            return new(
+                logger,
+                workTrackingConnectorFactory,
+                workItemRepository,
+                new UnitStore(teamRepository, storedPortfolios),
+                stateTransitionRepository,
+                domainEventDispatcher,
+                new BlockedItemService(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider()),
                 cancellationContext,
                 clock,
-                fetchStates,
-                remainingWork,
-                new PortfoliosFedByTeam(featureWork, unitReader, ConnectionsOfTheUnitsRead.Of(), remainingWork));
+                new PortfoliosFedByTeam(featureWork, unitReader, ConnectionsOfTheUnitsRead.Of(), remainingWork),
+                portfolioFeatureRefresh,
+                parentPlacement,
+                refreshFindings,
+                fetchShapes);
+        }
+
+        /// <summary>
+        /// The refresh writes through one logger per class, and a fixture reads them as the one log an
+        /// operator sees, so every class of the refresh writes into the logger the fixture handed over.
+        /// </summary>
+        private sealed class TheServiceLog<T>(ILogger serviceLog) : ILogger<T>
+        {
+            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => serviceLog.BeginScope(state);
+
+            public bool IsEnabled(LogLevel logLevel) => serviceLog.IsEnabled(logLevel);
+
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+                => serviceLog.Log(logLevel, eventId, state, exception, formatter);
         }
 
         /// <summary>

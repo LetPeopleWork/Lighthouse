@@ -50,6 +50,16 @@ namespace Lighthouse.Backend.Modules.WorkItems
             services.AddScoped<RemainingWorkRefresh>();
             services.AddScoped<DefaultFeatureSize>();
             services.AddScoped<PortfoliosFedByTeam>();
+            services.AddScoped<IPortfolioFeatureRefresh, PortfolioFeatureRefresh>();
+            services.AddScoped<FeatureSync>();
+            services.AddScoped<FeatureDownload>();
+            services.AddScoped<FeatureTransitionWriter>();
+            services.AddScoped<FeatureBlockedEvents>();
+            services.AddScoped<StoredFeatureUpdate>();
+            services.AddScoped<ParentFeatureRefresh>();
+            services.AddScoped<ParentPlacementPolicy>();
+            services.AddScoped<RefreshFindingsReporter>();
+            services.AddScoped<FetchShapeStore>();
 
             return services;
         }
