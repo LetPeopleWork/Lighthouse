@@ -3,7 +3,6 @@ using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
-using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Lighthouse.Backend.Models;

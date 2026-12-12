@@ -89,9 +89,9 @@ namespace Lighthouse.Backend.Models
 
         public abstract int DoneItemsCutoffDays { get; set; }
 
-        public virtual int StalenessThresholdDays { get; set; }
+        public int StalenessThresholdDays { get; set; }
 
-        public virtual int BlockedStalenessThresholdDays { get; set; }
+        public int BlockedStalenessThresholdDays { get; set; }
 
         /// <summary>The thresholds as stored, whatever days the rows hold.</summary>
         [NotMapped]
@@ -145,7 +145,7 @@ namespace Lighthouse.Backend.Models
         [NotMapped]
         public bool FollowsEstimationDefault => Estimation.FollowsTheDefault;
 
-        /// <summary>The estimation this owner's pages read when its connection holds the given default: its own bundle, or the default while it follows.</summary>
+        /// <summary>The estimation this unit's pages read when its connection holds the given default: its own bundle, or the default while it follows.</summary>
         public EstimationBundle EstimationWith(EstimationBundle connectionDefault) => Estimation.ReadWith(connectionDefault);
 
         public void FollowEstimationDefault() => Estimation = StoredEstimation.FollowingTheDefault;
@@ -153,7 +153,7 @@ namespace Lighthouse.Backend.Models
         /// <param name="bundle">A bundle without a field is a deliberate None: no estimation, whatever the default says.</param>
         public void OwnEstimation(EstimationBundle bundle) => Estimation = StoredEstimation.Owning(bundle);
 
-        /// <summary>The Estimation Field this owner would hold as its own once the sent bundle is taken; null when it would follow, or own none.</summary>
+        /// <summary>The Estimation Field this unit would hold as its own once the sent bundle is taken; null when it would follow, or own none.</summary>
         public int? EstimationOwnedOnceTaken(SettingSource? sentSource, EstimationBundle sentBundle, EstimationBundle connectionDefault)
             => Estimation.OwnedOnceTaking(sentSource, sentBundle, connectionDefault);
 
@@ -178,7 +178,7 @@ namespace Lighthouse.Backend.Models
         [Column("ParentOverrideAdditionalFieldDefinitionId")]
         public int? OwnParentOverrideAdditionalFieldDefinitionId { get; private set; }
 
-        // Stored in each owner's own table, and a new owner follows the connection's default.
+        // A new unit follows the connection's default.
         private SettingSource storedParentOverrideSource = SettingSource.ConnectionDefault;
 
         [NotMapped]
@@ -187,28 +187,28 @@ namespace Lighthouse.Backend.Models
         [NotMapped]
         public bool FollowsParentOverrideDefault => ParentOverride.FollowsTheDefault;
 
-        /// <summary>The field this owner reads a parent from when its connection holds the given default; null means the tracker's own parent.</summary>
+        /// <summary>The field this unit reads a parent from when its connection holds the given default; null means the tracker's own parent.</summary>
         public int? ParentOverrideWith(int? connectionDefault) => ParentOverride.ReadWith(connectionDefault);
 
         public void FollowParentOverrideDefault() => HoldParentOverride(StoredSetting.FollowingTheDefault);
 
-        /// <summary>This owner's own list. Null while it follows, which is not the same as an empty list: a list always names at least one place.</summary>
+        /// <summary>This unit's own list. Null while it follows, which is not the same as an empty list: a list always names at least one place.</summary>
         public ParentSources? ParentSources { get; private set; }
 
-        /// <summary>The list becomes this owner's own, and the old column keeps what a build one release back can read of it.</summary>
+        /// <summary>The list becomes this unit's own, and the old column keeps what a build one release back can read of it.</summary>
         public void OwnParentSources(ParentSources list)
         {
             ParentOverride = StoredSetting.Owning(list.ToTheLegacyField());
             ParentSources = list;
         }
 
-        /// <summary>The owner's own list while it owns one, else the given connection default, else the tracker's own parent alone.</summary>
+        /// <summary>The unit's own list while it owns one, else the given connection default, else the tracker's own parent alone.</summary>
         public ParentSources ParentSourcesWith(ParentSources? connectionDefault)
             => (FollowsParentOverrideDefault ? null : ParentSources)
                 ?? connectionDefault
                 ?? ParentSources.OnlyTheTrackersOwnParent;
 
-        /// <summary>The additional fields this owner holds as its own settings, so a field in use can name who uses it; a setting that follows a default adds a null.</summary>
+        /// <summary>The additional fields this unit holds as its own settings, so a field in use can name who uses it; a setting that follows a default adds a null.</summary>
         public virtual IReadOnlyCollection<int?> OwnFieldIds() => [.. OwnParentSourceFieldIds(), OwnEstimationAdditionalFieldDefinitionId];
 
         protected IReadOnlyList<int> OwnParentSourceFieldIds() => ParentSources?.AdditionalFieldIds() ?? [];
@@ -216,14 +216,14 @@ namespace Lighthouse.Backend.Models
         /// <param name="additionalFieldDefinitionId">Null is a deliberate None: the tracker's own parent, whatever the default says.</param>
         public void OwnParentOverride(int? additionalFieldDefinitionId) => HoldParentOverride(StoredSetting.Owning(additionalFieldDefinitionId));
 
-        /// <summary>The field this owner would hold as its own once the sent setting is taken; null when it would follow, or choose None.</summary>
+        /// <summary>The field this unit would hold as its own once the sent setting is taken; null when it would follow, or choose None.</summary>
         public int? ParentOverrideOwnedOnceTaken(SettingSource? sentSource, int? sentField, int? connectionDefault)
             => ParentOverride.OwnedOnceTaking(sentSource, sentField, connectionDefault);
 
         public void TakeParentOverrideAsSent(SettingSource? sentSource, int? sentField, int? connectionDefault)
             => HoldParentOverride(ParentOverride.Taking(sentSource, sentField, connectionDefault));
 
-        /// <summary>Whether this owner reads the given connection default; false for every default its kind is not offered.</summary>
+        /// <summary>Whether this unit reads the given connection default; false for every default its kind is not offered.</summary>
         public virtual bool FollowsConnectionDefault(ConnectionDefaultSetting setting) => false;
 
         [NotMapped]
@@ -253,10 +253,10 @@ namespace Lighthouse.Backend.Models
                 : ParentSources.FromTheLegacyField(setting.OwnValue);
         }
 
-        /// <summary>The category of a raw tracker state, read through the owner's normaliser, so a list that still holds a group's name answers for the group's states too.</summary>
+        /// <summary>The category of a raw tracker state, read through the unit's normaliser, so a list that still holds a group's name answers for the group's states too.</summary>
         public StateCategories MapStateToStateCategory(string state) => CategoryLists().CategoryOfRawState(state);
 
-        /// <summary>This owner's To Do, Doing and Done lists, read against its mappings.</summary>
+        /// <summary>This unit's To Do, Doing and Done lists, read against its mappings.</summary>
         public StateCategoryLists CategoryLists() => new(ToDoStates, DoingStates, DoneStates, StateMappings);
 
         /// <summary>The category's raw states as the charts show them: each state replaced by its mapping's name, the group at its first member's position.</summary>

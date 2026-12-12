@@ -4,7 +4,6 @@ using Lighthouse.Backend.Modules.Licensing.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
 namespace Lighthouse.Backend.Modules.Licensing.Adapters.Http
 {

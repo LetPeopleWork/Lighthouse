@@ -1,4 +1,3 @@
-using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
@@ -10,7 +9,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
     /// </summary>
     public sealed class UnitCounter
     {
-        public const int TheOnlyRow = 1;
+        public const string TableName = "UnitCounter";
+
+        private const int TheOnlyRow = 1;
+
+        private const string TakeTheNextNumber = """UPDATE "UnitCounter" SET "Next" = "Next" + 1 WHERE "Id" = 1 RETURNING "Next" - 1""";
 
         public int Id { get; private set; } = TheOnlyRow;
 
@@ -21,13 +24,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
         /// Takes the next number in one statement on the context's own connection and transaction, so two writers never
         /// read the same value. A database without SQL keeps the row in the context and moves it there.
         /// </summary>
-        public static async Task<int> TakeNext(DbContext context, CancellationToken cancellationToken)
-        {
-            if (!context.Database.IsRelational())
-            {
-                return await TakeNextInTheContext(context, cancellationToken);
-            }
+        public static Task<int> TakeNext(DbContext context, CancellationToken cancellationToken)
+            => context.Database.IsRelational()
+                ? TakeNextInOneStatement(context, cancellationToken)
+                : TakeNextInTheContext(context, cancellationToken);
 
+        private static async Task<int> TakeNextInOneStatement(DbContext context, CancellationToken cancellationToken)
+        {
             var connection = context.Database.GetDbConnection();
             var openedHere = connection.State != System.Data.ConnectionState.Open;
             if (openedHere)
@@ -50,10 +53,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
                 }
             }
         }
-
-        public const string TableName = "UnitCounter";
-
-        private const string TakeTheNextNumber = """UPDATE "UnitCounter" SET "Next" = "Next" + 1 WHERE "Id" = 1 RETURNING "Next" - 1""";
 
         private static int NumberFrom(object? taken)
             => taken is null or DBNull

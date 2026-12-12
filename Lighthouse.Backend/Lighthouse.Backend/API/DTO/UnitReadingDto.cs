@@ -1,5 +1,4 @@
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
-using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
 namespace Lighthouse.Backend.API.DTO
 {

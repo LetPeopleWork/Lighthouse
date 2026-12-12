@@ -1,6 +1,5 @@
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Models.Reports;
-using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
 namespace Lighthouse.Backend.Models
 {
