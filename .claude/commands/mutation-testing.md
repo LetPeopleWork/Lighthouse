@@ -25,6 +25,12 @@ survivor is acceptable.
 
 ## Before you start
 
+0. **Run the config check first, every backend run, kill rounds included:**
+   `python3 .claude/scripts/check-stryker-config.py <stryker.<id>.backend.json>`. It refuses a filter that
+   selects an acceptance, integration, host or container suite, or no filter at all. Do not start Stryker
+   until it says `OK`. A host that dispatches a mutation agent reads that output before the run goes on.
+   This is not optional advice: Epic 6455 A2 lost 28 minutes to an initial test run over
+   `Tests.Acceptance.OneStructure` while this file already said to leave acceptance suites out.
 1. **Nothing else may touch the build output.** Stryker builds the solution and reruns the suite
    hundreds of times. Running `dotnet test`, `dotnet build` or a second Stryker against the same
    `bin/` **crashes the test host** mid-run (`The active test run was aborted. Reason: Test host
