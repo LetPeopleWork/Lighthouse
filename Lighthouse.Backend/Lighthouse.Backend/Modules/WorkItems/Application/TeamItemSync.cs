@@ -49,8 +49,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         }
 
         /// <summary>
-        /// Downloaded payloads only. SyncWorkItem, WithSyncDeltaTransition and SyncStateTransitions all
-        /// write, so an item whose remote stamp did not move must never reach this loop.
+        /// Downloaded payloads only. SyncWorkItem writes the item and WithSyncDeltaTransition dates a move at
+        /// this sync, so an item whose remote stamp did not move must never reach this loop.
         /// </summary>
         private List<SyncedItem> SyncDownloadedItems(IWorkTrackingConnector connector, TeamOnItsConnection team, List<WorkItem> storedWorkItems, List<WorkItem> downloaded, DateTime syncTime)
         {
