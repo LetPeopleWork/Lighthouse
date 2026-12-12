@@ -276,6 +276,18 @@ units migration counter start
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/LighthouseAppContext\.cs
 
+counterAbove
+
+Invariant
+
+```text
+A refused save does not give its number back: the counter stays at or above every number used or taken
+```
+
+UnitCounter
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/UnitCounter\.cs
+
 ##### Atoms
 
 State
@@ -320,6 +332,16 @@ Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\/LighthouseAppCo
 
 None.
 
+Action
+
+refuse
+
+insert transaction rolled back after UnitCounter\.TakeNext
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/UnitStore\.cs
+
+None.
+
 ##### Assumptions
 
 ```text
@@ -332,7 +354,17 @@ Two writers; levels 1 and 2; one deleted unit still named by rows without a fore
 
 ##### Mutants
 
-###### N1
+###### N3
+
+```text
+A refused save rolls the counter back by one
+```
+
+###### Kills
+
+counterAbove
+
+###### N4
 
 ```text
 Read the counter in one statement and write it in another (non-atomic)
@@ -342,7 +374,7 @@ Read the counter in one statement and write it in another (non-atomic)
 
 distinctNumbers
 
-###### N2
+###### N5
 
 ```text
 Start the counter from the units left in the tables only, ignoring rows that name a deleted unit
@@ -896,6 +928,14 @@ Extend
 WorkItemService -> Team and -> Portfolio entries removed
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitsOnLevelsTest\.cs
+
+Extend
+
+```text
+Dispatch 3: it expects a new Portfolio 3 and a new Team 6 from two sequences; with one counter both take the next number above the highest used anywhere
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/UnitsTableUpgradeTest\.cs
 
 #### Verification
@@ -961,7 +1001,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 ##### Decisions
 
 ```text
-Work Items' per-unit refresh state (FetchFingerprint) leaves the unit row: a Work Items record UnitFetchState keyed (level id, unit id) in its own table, written only by UnitFetchStateStore; WorkItemService reads and writes it through that store, not through the unit; the migration copies the column; the WorkItemService -> Team and WorkItemService -> Portfolio entries leave the owner-only-writes exception list in the same change
+Work Items' per-unit refresh state (FetchFingerprint) leaves the unit row: a Work Items record UnitFetchState keyed (level id, unit id) in its own table UnitFetchStates, written only by UnitFetchStateStore; WorkItemService reads and writes it through that store, not through the unit; the migration copies the column; the WorkItemService -> Team and WorkItemService -> Portfolio entries leave the owner-only-writes exception list in the same change
 ```
 
 ```text
@@ -1484,6 +1524,16 @@ Extend
 Exception list shrinks by the two WorkItemService entries
 ```
 
+UnitsOnLevelsTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitsOnLevelsTest\.cs\:1
+
+Extend
+
+```text
+Pinned test whose expected numbers change with the one counter
+```
+
 ##### Impact
 
 schema
@@ -1966,6 +2016,16 @@ Migrated
 Fetch-state table added and filled from the Teams/Portfolios FetchFingerprint column in the same migration
 ```
 
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitsOnLevelsTest\.cs\:1
+
+Changed
+
+```text
+Expected new unit numbers follow the one counter
+```
+
 ##### Agreement
 
 Stored database schema
@@ -2125,7 +2185,7 @@ docs\/feature\/epic\-6455\-deeper\-hierarchies\/design\/models\/units\_migration
 ###### L6
 
 ```text
-No two units share a number on any level, and no new unit takes a number a deleted unit's rows still name
+No two units share a number on any level, and no new unit takes a number a deleted unit's rows still name; a save the database refuses after the counter moved does not give its number back
 ```
 
 Invariant
@@ -2153,11 +2213,7 @@ delete the highest unit, upgrade, create one
 ```
 
 ```text
-a refused save leaves a gap and the next unit takes the following number
-```
-
-```text
-Interleavings are covered by the Quint model; the default suite runs the projection on the real adapter
+The refused-save gap has no public seam: every refusal IUnitLifecycle returns comes before a number is taken. It is carried by unit_counter.qnt (refuse action, invariant counterAbove, ROLLBACK mutant killed); the default suite runs the other cases on the real adapter
 ```
 
 ###### Evidence

@@ -156,7 +156,260 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
-<p>None.</p>
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>An installation the previous release left (Teams 1 to 3 and Portfolios 1 to 3 sharing numbers, a deleted Team 9 still named by a role and a snapshot, Work Items, Features, Deliveries, reports, forecasts, roles, snapshots, refresh history and refresh state) is started by this release, on SQLite
+</code></pre>
+
+<pre><code>Every Team n is unit (1, n) and every Portfolio n unit (2, n) with the same name, query, connection, done cut-off and staleness; every row that named a unit names the same one through the units table and nothing dangles; roles, snapshots and history keep their level and number; the old Teams and Portfolios tables stay as they were; each unit refresh state sits in a record of its own
+</code></pre>
+
+<pre><code>After the upgrade every Team and Portfolio is there with the same id, name, settings, links, roles, reports, history and forecasts, with no manual step
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UnitsTableUpgradeTest.cs</p>
+
+<p>After_the_upgrade_every_Team_and_Portfolio_and_everything_that_named_one_still_names_the_same_unit</p>
+
+<pre><code>Setting values inside per-module records changed while their unit references stay (only references are compared there)
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>After the upgrade of that installation, two people create a Team and a Portfolio at the same time, on SQLite
+</code></pre>
+
+<pre><code>Both are saved, with two different numbers, both above 9, the highest number any row ever named
+</code></pre>
+
+<pre><code>A new Team or Portfolio gets an id that no unit on any level has, not even a deleted one that roles or history still name
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UnitsTableUpgradeTest.cs</p>
+
+<p>A_Team_and_a_Portfolio_created_at_once_after_the_upgrade_take_two_numbers_no_row_ever_named</p>
+
+<pre><code>A refused save that leaves no gap; only one interleaving of the two writers is observed (the Quint model covers the rest)
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>The same installation, started by this release on Postgres
+</code></pre>
+
+<pre><code>The same units, references, kept old tables and refresh state as on SQLite
+</code></pre>
+
+<pre><code>The upgrade keeps everything on Postgres too
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/UnitsTableUpgradeOnPostgresTests.cs</p>
+
+<p>After_the_upgrade_on_Postgres_every_Team_and_Portfolio_and_everything_that_named_one_still_names_the_same_unit</p>
+
+<pre><code>A migration correct on the seed but too slow on a large database
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>After the upgrade on Postgres, two people create a Team and a Portfolio at the same time
+</code></pre>
+
+<pre><code>Two different numbers, both above 9
+</code></pre>
+
+<pre><code>A new unit id is unique on Postgres too
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/UnitsTableUpgradeOnPostgresTests.cs</p>
+
+<p>A_Team_and_a_Portfolio_created_at_once_after_the_upgrade_on_Postgres_take_two_numbers_no_row_ever_named</p>
+
+<pre><code>A counter started from the old sequences only, since Postgres sequences remember the deleted number; the SQLite row catches that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Someone reads the installation docs before upgrading
+</code></pre>
+
+<pre><code>The docs say the upgrade has a short outage, to back up first, and that going back a release means restoring the backup
+</code></pre>
+
+<pre><code>People know the outage and the way back before they upgrade
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Documentation prose: the test rules pin no prose and no declared locator reads the docs; the chart Recreate strategy and start limit are pinned by the declared helm unittest
+</code></pre>
+
+<p>nw-user-examiner</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A unit identity is built from a level id and a number and read back
+</code></pre>
+
+<pre><code>(1, n) and (2, n) round-trip to the same unit; an unknown level id answers not found
+</code></pre>
+
+<pre><code>A Team and a Portfolio with the same number are never confused
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/Structure/LevelIdTest.cs</p>
+
+<p>LevelIdTest</p>
+
+<pre><code>Extended by the crafter in this slice as declared by the design; the oracle does not author it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The test assembly scans production code for names of the old Teams and Portfolios tables
+</code></pre>
+
+<pre><code>Only migrations name them
+</code></pre>
+
+<pre><code>Nothing reads the kept old tables, so nothing a user saves goes to them
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NothingNamesTheOldUnitTablesArchUnitTest.cs</p>
+
+<p>NothingNamesTheOldUnitTablesArchUnitTest</p>
+
+<pre><code>Created by the crafter at the design-declared locator; the oracle does not author it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The table ownership rules run over every table
+</code></pre>
+
+<pre><code>Units owned by Organisation set-up, the refinement record by Refinement, and only the owner writes each table
+</code></pre>
+
+<pre><code>Each unit table has one writer, so no other part of Lighthouse can change a unit behind its owner
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs</p>
+
+<p>OnlyTheOwnerWritesItsTablesArchUnitTest</p>
+
+<pre><code>The ownership list is extended by the crafter at the design-declared locator; the oracle does not author it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An installation the previous release left with a connection and its item types but no Team or Portfolio ever created is started by this release, then two people create a Team and a Portfolio at the same time, on SQLite
+</code></pre>
+
+<pre><code>Both are saved with two different numbers
+</code></pre>
+
+<pre><code>The first Team and the first Portfolio of a new installation never share an id
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UnitsTableUpgradeTest.cs</p>
+
+<p>On_an_installation_that_never_had_a_unit_the_first_Team_and_Portfolio_created_at_once_take_two_different_numbers</p>
+
+<pre><code>A counter that starts at a number other than 1 on an empty installation (any start above 0 is accepted)
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 
 <h2>Expectations</h2>
 

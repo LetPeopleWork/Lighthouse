@@ -397,6 +397,17 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs</p>
 
+<p>counterAbove</p>
+
+<p>Invariant</p>
+
+<pre><code>A refused save does not give its number back: the counter stays at or above every number used or taken
+</code></pre>
+
+<p>UnitCounter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitCounter.cs</p>
+
 <h5>Atoms</h5>
 
 <p>State</p>
@@ -440,6 +451,16 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<p>Action</p>
+
+<p>refuse</p>
+
+<p>insert transaction rolled back after UnitCounter.TakeNext</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs</p>
+
+<p>None.</p>
+
 <h5>Assumptions</h5>
 
 <pre><code>The database runs UPDATE ... RETURNING atomically inside the insert&#x27;s transaction on SQLite and Postgres
@@ -450,7 +471,16 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Mutants</h5>
 
-<h6>N1</h6>
+<h6>N3</h6>
+
+<pre><code>A refused save rolls the counter back by one
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>counterAbove</p>
+
+<h6>N4</h6>
 
 <pre><code>Read the counter in one statement and write it in another (non-atomic)
 </code></pre>
@@ -459,7 +489,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>distinctNumbers</p>
 
-<h6>N2</h6>
+<h6>N5</h6>
 
 <pre><code>Start the counter from the units left in the tables only, ignoring rows that name a deleted unit
 </code></pre>
@@ -962,6 +992,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>WorkItemService -&gt; Team and -&gt; Portfolio entries removed
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Dispatch 3: it expects a new Portfolio 3 and a new Team 6 from two sequences; with one counter both take the next number above the highest used anywhere
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UnitsTableUpgradeTest.cs</p>
 
 <h4>Verification</h4>
@@ -1019,7 +1056,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <h5>Decisions</h5>
 
-<pre><code>Work Items&#x27; per-unit refresh state (FetchFingerprint) leaves the unit row: a Work Items record UnitFetchState keyed (level id, unit id) in its own table, written only by UnitFetchStateStore; WorkItemService reads and writes it through that store, not through the unit; the migration copies the column; the WorkItemService -&gt; Team and WorkItemService -&gt; Portfolio entries leave the owner-only-writes exception list in the same change
+<pre><code>Work Items&#x27; per-unit refresh state (FetchFingerprint) leaves the unit row: a Work Items record UnitFetchState keyed (level id, unit id) in its own table UnitFetchStates, written only by UnitFetchStateStore; WorkItemService reads and writes it through that store, not through the unit; the migration copies the column; the WorkItemService -&gt; Team and WorkItemService -&gt; Portfolio entries leave the owner-only-writes exception list in the same change
 </code></pre>
 
 <pre><code>S1 is crafted in four dispatches, in order, each ending green on its named check. (1) Behavior-free: lookups and joins a two-column key breaks, PortfolioRepository&#x27;s FeatureWork readers into Work Items, Refinement settings into their own record; LevelId and UnitId stay text, so stored keys are untouched; green: NumbersStayTheSameTest, RowsSayTheLevelOfTheirUnitTest, RefinementSettingsJsonTest, NoPendingModelChangesTest, Test-Fast.ps1. (2) Mechanical rename of WorkTrackingSystemOptionsOwner to Unit, no schema change; green: Test-Fast.ps1 and the same named tests. (3) The Units mapping and migration on both providers, LevelId and UnitId as integers together with the stored-key change of Levels, ConnectionLevelMappings and dismissals in the same migration (no temporary value converter), the counter, seeders deleted, HistoricalSchemaPatch, demo data, the Work Items fetch-state table; green: the S1 oracle UnitsTableUpgradeTest, its Postgres support, UnitIdTest, LevelIdTest, StoredUnitKindTest and the named preservation tests. (4) Chart Recreate and start limit, upgrade-path scenario, docs; green: helm unittest; then the host&#x27;s DL1 timing and DL2 kind/Helm check
@@ -1490,6 +1527,15 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>Exception list shrinks by the two WorkItemService entries
 </code></pre>
 
+<p>UnitsOnLevelsTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Pinned test whose expected numbers change with the one counter
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>schema</p>
@@ -1924,6 +1970,15 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>Fetch-state table added and filled from the Teams/Portfolios FetchFingerprint column in the same migration
 </code></pre>
 
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Expected new unit numbers follow the one counter
+</code></pre>
+
 <h5>Agreement</h5>
 
 <p>Stored database schema</p>
@@ -2064,7 +2119,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <h6>L6</h6>
 
-<pre><code>No two units share a number on any level, and no new unit takes a number a deleted unit&#x27;s rows still name
+<pre><code>No two units share a number on any level, and no new unit takes a number a deleted unit&#x27;s rows still name; a save the database refuses after the counter moved does not give its number back
 </code></pre>
 
 <p>Invariant</p>
@@ -2088,10 +2143,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>delete the highest unit, upgrade, create one
 </code></pre>
 
-<pre><code>a refused save leaves a gap and the next unit takes the following number
-</code></pre>
-
-<pre><code>Interleavings are covered by the Quint model; the default suite runs the projection on the real adapter
+<pre><code>The refused-save gap has no public seam: every refusal IUnitLifecycle returns comes before a number is taken. It is carried by unit_counter.qnt (refuse action, invariant counterAbove, ROLLBACK mutant killed); the default suite runs the other cases on the real adapter
 </code></pre>
 
 <h6>Evidence</h6>

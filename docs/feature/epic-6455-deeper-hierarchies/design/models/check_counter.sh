@@ -16,5 +16,6 @@ mutant() { # name, text, replacement, invariant
 }
 mutant ATOMIC 'counter + 1' 'reads.get(w) + 1' distinctNumbers
 mutant START '.union(NAMED_WITHOUT_KEY)' '' freshNumbers
+mutant ROLLBACK "counter' = counter," "counter' = counter - 1," counterAbove
 echo "== verify (Apalache), all executions of up to 6 steps"
 timeout 180 quint verify unit_counter.qnt --invariant=safe --max-steps=6 --verbosity=1 | tail -2

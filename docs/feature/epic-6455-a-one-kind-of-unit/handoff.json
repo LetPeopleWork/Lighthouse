@@ -1,13 +1,179 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"T6",
+"L5/F217",
+"L5/F218",
+"L7/F230",
+"L7/F231"
+],
+"still_passes_if": "F333",
+"test": "After_the_upgrade_every_Team_and_Portfolio_and_everything_that_named_one_still_names_the_same_unit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UnitsTableUpgradeTest.cs"
+},
+"expected": "F331",
+"stimulus": "F330",
+"user_result": "F332"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6",
+"L6/F224",
+"L6/F226"
+],
+"still_passes_if": "F337",
+"test": "A_Team_and_a_Portfolio_created_at_once_after_the_upgrade_take_two_numbers_no_row_ever_named",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UnitsTableUpgradeTest.cs"
+},
+"expected": "F335",
+"stimulus": "F334",
+"user_result": "F336"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"T6"
+],
+"still_passes_if": "F341",
+"test": "After_the_upgrade_on_Postgres_every_Team_and_Portfolio_and_everything_that_named_one_still_names_the_same_unit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/UnitsTableUpgradeOnPostgresTests.cs"
+},
+"expected": "F339",
+"stimulus": "F338",
+"user_result": "F340"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6",
+"L6/F225"
+],
+"still_passes_if": "F345",
+"test": "A_Team_and_a_Portfolio_created_at_once_after_the_upgrade_on_Postgres_take_two_numbers_no_row_ever_named",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/UnitsTableUpgradeOnPostgresTests.cs"
+},
+"expected": "F343",
+"stimulus": "F342",
+"user_result": "F344"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-user-examiner",
+"reason": "F349"
+},
+"expected": "F347",
+"stimulus": "F346",
+"user_result": "F348"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7",
+"L7/F232"
+],
+"still_passes_if": "F353",
+"test": "LevelIdTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/Structure/LevelIdTest.cs"
+},
+"expected": "F351",
+"stimulus": "F350",
+"user_result": "F352"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F357",
+"test": "NothingNamesTheOldUnitTablesArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NothingNamesTheOldUnitTablesArchUnitTest.cs"
+},
+"expected": "F355",
+"stimulus": "F354",
+"user_result": "F356"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F361",
+"test": "OnlyTheOwnerWritesItsTablesArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs"
+},
+"expected": "F359",
+"stimulus": "F358",
+"user_result": "F360"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6",
+"L5/F219"
+],
+"still_passes_if": "F365",
+"test": "On_an_installation_that_never_had_a_unit_the_first_Team_and_Portfolio_created_at_once_take_two_different_numbers",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UnitsTableUpgradeTest.cs"
+},
+"expected": "F363",
+"stimulus": "F362",
+"user_result": "F364"
+}
+]
+},
 "counters": {
 "B": 2,
 "C": 2,
 "D": 6,
 "E": 8,
-"F": 321,
+"F": 365,
 "K": 6,
 "L": 8,
-"N": 2,
+"N": 5,
 "P": 8,
 "S": 4,
 "T": 7,
@@ -225,20 +391,33 @@
 "name": "START",
 "site": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs",
 "symbol": "migration counter seed"
+},
+{
+"kind": "Action",
+"name": "refuse",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs",
+"symbol": "insert transaction rolled back after UnitCounter.TakeNext"
 }
 ],
 "language": "Quint",
 "mutants": [
 {
+"description": "F323",
+"id": "N3",
+"kills": [
+"counterAbove"
+]
+},
+{
 "description": "F54",
-"id": "N1",
+"id": "N4",
 "kills": [
 "distinctNumbers"
 ]
 },
 {
 "description": "F55",
-"id": "N2",
+"id": "N5",
 "kills": [
 "freshNumbers"
 ]
@@ -259,6 +438,13 @@
 "site": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs",
 "statement": "F50",
 "symbol": "units migration counter start"
+},
+{
+"kind": "Invariant",
+"name": "counterAbove",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitCounter.cs",
+"statement": "F322",
+"symbol": "UnitCounter"
 }
 ]
 },
@@ -501,7 +687,7 @@
 }
 ],
 "decisions": [
-"F280",
+"F325",
 "F320"
 ],
 "impact": [
@@ -792,6 +978,12 @@
 "kind": "schema",
 "locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
 "reason": "F292"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs:1",
+"reason": "F327"
 }
 ],
 "laws": [
@@ -829,16 +1021,15 @@
 "kind": "Invariant",
 "layer": "Infrastructure",
 "owner": "UnitCounter",
-"statement": "F223",
+"statement": "F328",
 "treatment": {
 "cases": [
 "F224",
 "F225",
-"F226",
-"F227"
+"F226"
 ],
 "kind": "Finite",
-"reason": "F228"
+"reason": "F329"
 }
 },
 {
@@ -1164,6 +1355,12 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WritesIntoAnotherContextsTable.cs:1",
 "reason": "F286",
 "symbol": "WritesIntoAnotherContextsTable"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs:1",
+"reason": "F326",
+"symbol": "UnitsOnLevelsTest"
 }
 ],
 "states": [
@@ -1375,6 +1572,11 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WritesIntoAnotherContextsTable.cs",
 "reason": "F279"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs",
+"reason": "F324"
 }
 ],
 "verification": [
@@ -2680,12 +2882,9 @@
 "F220": "No native PBT library: a failing seed is printed and replayed; no automatic shrinking (limitation)",
 "F221": "raw SQL over the kept Teams and Portfolios snapshot tables against the new references",
 "F222": "a fill rule mapping a Portfolio number to level 1",
-"F223": "No two units share a number on any level, and no new unit takes a number a deleted unit's rows still name",
 "F224": "two writers create a Team and a Portfolio at once on SQLite",
 "F225": "the same on Postgres",
 "F226": "delete the highest unit, upgrade, create one",
-"F227": "a refused save leaves a gap and the next unit takes the following number",
-"F228": "Interleavings are covered by the Quint model; the default suite runs the projection on the real adapter",
 "F229": "UnitId round trip: a stored (level id, number) read back gives the same UnitId; LevelId.Team is 1 and LevelId.Portfolio is 2 in both directions",
 "F23": "Order: S1, then the improvement Stories 6377 (split WorkItemService) and 6714 (OpenAPI file) run as their own items, then S2, then S3 (needs 6714's committed OpenAPI file), then S4. Delivery is serial (one slice at a time).",
 "F230": "(1, n)",
@@ -2742,7 +2941,6 @@
 "F277": "Fetch fingerprint read and written through UnitFetchStateStore",
 "F278": "Reads the fingerprint per unit; follows the move",
 "F279": "WorkItemService -> Team and -> Portfolio entries removed",
-"F280": "Work Items' per-unit refresh state (FetchFingerprint) leaves the unit row: a Work Items record UnitFetchState keyed (level id, unit id) in its own table, written only by UnitFetchStateStore; WorkItemService reads and writes it through that store, not through the unit; the migration copies the column; the WorkItemService -> Team and WorkItemService -> Portfolio entries leave the owner-only-writes exception list in the same change",
 "F282": "Work Items owns its refresh state; FetchFingerprint computes the value, nothing stores it per unit outside the unit row",
 "F283": "Only writer of the Work Items fetch-state table, like LeafCapacityStore for Forecasting",
 "F284": "Computes the fingerprint; unchanged",
@@ -2788,10 +2986,54 @@
 "F32": "LighthouseAppContext EF mapping and the provider migrations",
 "F320": "S1 is crafted in four dispatches, in order, each ending green on its named check. (1) Behavior-free: lookups and joins a two-column key breaks, PortfolioRepository's FeatureWork readers into Work Items, Refinement settings into their own record; LevelId and UnitId stay text, so stored keys are untouched; green: NumbersStayTheSameTest, RowsSayTheLevelOfTheirUnitTest, RefinementSettingsJsonTest, NoPendingModelChangesTest, Test-Fast.ps1. (2) Mechanical rename of WorkTrackingSystemOptionsOwner to Unit, no schema change; green: Test-Fast.ps1 and the same named tests. (3) The Units mapping and migration on both providers, LevelId and UnitId as integers together with the stored-key change of Levels, ConnectionLevelMappings and dismissals in the same migration (no temporary value converter), the counter, seeders deleted, HistoricalSchemaPatch, demo data, the Work Items fetch-state table; green: the S1 oracle UnitsTableUpgradeTest, its Postgres support, UnitIdTest, LevelIdTest, StoredUnitKindTest and the named preservation tests. (4) Chart Recreate and start limit, upgrade-path scenario, docs; green: helm unittest; then the host's DL1 timing and DL2 kind/Helm check",
 "F321": "The holder fill (each Feature to the lowest Portfolio number with a claim) is provider-specific SQL in each generated migration, so it is proven on both: the SQLite oracle case and a separate Postgres support, FeatureHolderUpgradeOnPostgresTests, which seeds claims by two Portfolios through the previous migrations on the shared Postgres container, runs the upgrade and reads every holder",
+"F322": "A refused save does not give its number back: the counter stays at or above every number used or taken",
+"F323": "A refused save rolls the counter back by one",
+"F324": "Dispatch 3: it expects a new Portfolio 3 and a new Team 6 from two sequences; with one counter both take the next number above the highest used anywhere",
+"F325": "Work Items' per-unit refresh state (FetchFingerprint) leaves the unit row: a Work Items record UnitFetchState keyed (level id, unit id) in its own table UnitFetchStates, written only by UnitFetchStateStore; WorkItemService reads and writes it through that store, not through the unit; the migration copies the column; the WorkItemService -> Team and WorkItemService -> Portfolio entries leave the owner-only-writes exception list in the same change",
+"F326": "Pinned test whose expected numbers change with the one counter",
+"F327": "Expected new unit numbers follow the one counter",
+"F328": "No two units share a number on any level, and no new unit takes a number a deleted unit's rows still name; a save the database refuses after the counter moved does not give its number back",
+"F329": "The refused-save gap has no public seam: every refusal IUnitLifecycle returns comes before a number is taken. It is carried by unit_counter.qnt (refuse action, invariant counterAbove, ROLLBACK mutant killed); the default suite runs the other cases on the real adapter",
 "F33": "Controllers and start-up depend on application ports; application depends on domain and driven ports; adapters (EF, stores, counter) depend inward; no module reads another module's table",
+"F330": "An installation the previous release left (Teams 1 to 3 and Portfolios 1 to 3 sharing numbers, a deleted Team 9 still named by a role and a snapshot, Work Items, Features, Deliveries, reports, forecasts, roles, snapshots, refresh history and refresh state) is started by this release, on SQLite",
+"F331": "Every Team n is unit (1, n) and every Portfolio n unit (2, n) with the same name, query, connection, done cut-off and staleness; every row that named a unit names the same one through the units table and nothing dangles; roles, snapshots and history keep their level and number; the old Teams and Portfolios tables stay as they were; each unit refresh state sits in a record of its own",
+"F332": "After the upgrade every Team and Portfolio is there with the same id, name, settings, links, roles, reports, history and forecasts, with no manual step",
+"F333": "Setting values inside per-module records changed while their unit references stay (only references are compared there)",
+"F334": "After the upgrade of that installation, two people create a Team and a Portfolio at the same time, on SQLite",
+"F335": "Both are saved, with two different numbers, both above 9, the highest number any row ever named",
+"F336": "A new Team or Portfolio gets an id that no unit on any level has, not even a deleted one that roles or history still name",
+"F337": "A refused save that leaves no gap; only one interleaving of the two writers is observed (the Quint model covers the rest)",
+"F338": "The same installation, started by this release on Postgres",
+"F339": "The same units, references, kept old tables and refresh state as on SQLite",
 "F34": "A unit as read through the unit services: level id, number, name, settings",
+"F340": "The upgrade keeps everything on Postgres too",
+"F341": "A migration correct on the seed but too slow on a large database",
+"F342": "After the upgrade on Postgres, two people create a Team and a Portfolio at the same time",
+"F343": "Two different numbers, both above 9",
+"F344": "A new unit id is unique on Postgres too",
+"F345": "A counter started from the old sequences only, since Postgres sequences remember the deleted number; the SQLite row catches that",
+"F346": "Someone reads the installation docs before upgrading",
+"F347": "The docs say the upgrade has a short outage, to back up first, and that going back a release means restoring the backup",
+"F348": "People know the outage and the way back before they upgrade",
+"F349": "Documentation prose: the test rules pin no prose and no declared locator reads the docs; the chart Recreate strategy and start limit are pinned by the declared helm unittest",
 "F35": "Which table or row layout stores the unit",
+"F350": "A unit identity is built from a level id and a number and read back",
+"F351": "(1, n) and (2, n) round-trip to the same unit; an unknown level id answers not found",
+"F352": "A Team and a Portfolio with the same number are never confused",
+"F353": "Extended by the crafter in this slice as declared by the design; the oracle does not author it",
+"F354": "The test assembly scans production code for names of the old Teams and Portfolios tables",
+"F355": "Only migrations name them",
+"F356": "Nothing reads the kept old tables, so nothing a user saves goes to them",
+"F357": "Created by the crafter at the design-declared locator; the oracle does not author it",
+"F358": "The table ownership rules run over every table",
+"F359": "Units owned by Organisation set-up, the refinement record by Refinement, and only the owner writes each table",
 "F36": "Every stored reference to a unit after the upgrade, compared with the snapshot tables",
+"F360": "Each unit table has one writer, so no other part of Lighthouse can change a unit behind its owner",
+"F361": "The ownership list is extended by the crafter at the design-declared locator; the oracle does not author it",
+"F362": "An installation the previous release left with a connection and its item types but no Team or Portfolio ever created is started by this release, then two people create a Team and a Portfolio at the same time, on SQLite",
+"F363": "Both are saved with two different numbers",
+"F364": "The first Team and the first Portfolio of a new installation never share an id",
+"F365": "A counter that starts at a number other than 1 on an empty installation (any start above 0 is accepted)",
 "F37": "Physical row order and SQLite rowids",
 "F38": "Two units are equal when level id and number agree; two stored states are equal when every reference set and every unit view agrees",
 "F39": "A unit key always names its level: UnitId cannot be built without a LevelId, and LevelId only from an integer id",

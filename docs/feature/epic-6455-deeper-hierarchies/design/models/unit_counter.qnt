@@ -51,7 +51,7 @@ module unit_counter {
     taken.get(w) != 0,
     taken' = taken.set(w, 0),
     units' = units,
-    counter' = counter,
+    counter' = counter, // MUTANT-ROLLBACK
     reads' = reads,
   }
 
@@ -75,5 +75,8 @@ module unit_counter {
   // A new unit never takes a number a deleted unit's rows still name.
   val freshNumbers: bool = newUnits.forall(u => not(NAMED_WITHOUT_KEY.contains(u._2)))
 
-  val safe: bool = distinctNumbers and freshNumbers
+  // A refused save does not give its number back: the counter stays at or above every number taken or used.
+  val counterAbove: bool = units.forall(u => u._2 <= counter) and WRITERS.forall(w => taken.get(w) <= counter)
+
+  val safe: bool = distinctNumbers and freshNumbers and counterAbove
 }
