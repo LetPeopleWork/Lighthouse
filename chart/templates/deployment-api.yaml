@@ -10,6 +10,12 @@ metadata:
     app.kubernetes.io/component: api
 spec:
   replicas: {{ .Values.replicaCount }}
+  # An upgrade can move the database to tables the previous release no longer reads, so the old pod
+  # stops before the new one starts: a copy left running beside the upgrade would keep saving into the
+  # old tables. A rolling update does not wait for a stopping pod, whatever its surge settings. The
+  # price is a short outage on every chart upgrade.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       {{- include "lighthouse.api.selectorLabels" . | nindent 6 }}
@@ -85,11 +91,13 @@ spec:
                   key: Authentication__ClientSecret
             {{- end }}
           # epic-5305 #5310 health probes: rollout gates on real readiness.
+          # The database upgrade runs before the web server answers, and a stopped upgrade starts over,
+          # so a large database needs up to 30 minutes here. A normal start passes on an early try.
           startupProbe:
             httpGet:
               path: /health/startup
               port: http
-            failureThreshold: 30
+            failureThreshold: 360
             periodSeconds: 5
           livenessProbe:
             httpGet:

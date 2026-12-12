@@ -203,3 +203,27 @@ tests:
     asserts:
       - hasDocuments:
           count: 0
+
+  - it: the API stops every old pod before a new one starts
+    set:
+      postgresql.auth.password: testpass
+    template: templates/deployment-api.yaml
+    asserts:
+      - equal:
+          path: spec.strategy
+          value:
+            type: Recreate
+
+  - it: the API has 30 minutes to start, so a slow database upgrade can finish
+    set:
+      postgresql.auth.password: testpass
+    template: templates/deployment-api.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].startupProbe
+          value:
+            httpGet:
+              path: /health/startup
+              port: http
+            failureThreshold: 360
+            periodSeconds: 5

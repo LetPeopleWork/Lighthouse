@@ -188,10 +188,27 @@ install_new_chart() {
   return $?
 }
 
+# The heading in the Kubernetes docs whose command an existing install runs once before its first upgrade
+# to the new chart. Helm 4 applies a release server-side, and that keeps the rolling-update settings
+# Kubernetes filled in itself, so the switch to stopping the API before starting it is refused without it.
+readonly STOP_BEFORE_START_HEADING="### Before the first upgrade to chart 0.1.27"
+
+# Runs the command the docs give before the upgrade. It changes nothing once the API already stops before
+# it starts, so it runs before every upgrade.
+stop_api_before_start_as_documented() {
+  local ns="$1" command
+  command="$(documented_block "$STOP_BEFORE_START_HEADING")"
+  [[ "$command" == "kubectl patch "* ]] \
+    || fail "no kubectl patch command found under \"$STOP_BEFORE_START_HEADING\" in $KUBERNETES_DOCS"
+  run_as_documented "$ns" "$command" >/dev/null
+  return $?
+}
+
 # No --wait: a database that crash-loops would hold Helm for its whole timeout, and the wait below
 # notices a crash loop and reports its log at once.
 upgrade_to_new_chart() {
   local ns="$1"
+  stop_api_before_start_as_documented "$ns"
   helm upgrade "$RELEASE" "$NEW_CHART" -n "$ns" "${VALUES[@]}" "${@:2}" >/dev/null
   return $?
 }
@@ -794,6 +811,7 @@ reuse_values_stays_on_18_and_says_so() {
   local ns="reuse-values" output line
   install_with_data "$ns"
 
+  stop_api_before_start_as_documented "$ns"
   output="$(helm upgrade "$RELEASE" "$NEW_CHART" -n "$ns" --reuse-values)"
 
   wait_postgres_ready "$ns"
@@ -830,6 +848,7 @@ upgrade_with_reset_then_reuse_values_keeps_every_row() {
   install_with_data "$ns"
   counts="$(public_row_counts "$ns")"
 
+  stop_api_before_start_as_documented "$ns"
   helm upgrade "$RELEASE" "$NEW_CHART" -n "$ns" --reset-then-reuse-values >/dev/null
 
   assert_carried_across "$ns" "$counts"
@@ -850,6 +869,64 @@ upgrade_by_rendered_manifests_keeps_every_row() {
 
   assert_carried_across "$ns" "$counts"
   assert_upgrade_note "$ns"
+  return $?
+}
+
+readonly STOP_BEFORE_START_NS="stop-before-start"
+
+api_strategy() {
+  local ns="$1"
+  kubectl -n "$ns" get deployment "$API" -o jsonpath='{.spec.strategy}'
+  return $?
+}
+
+api_pod_uids() {
+  local ns="$1"
+  kubectl -n "$ns" get pods -l "app.kubernetes.io/instance=$RELEASE,app.kubernetes.io/component=api" \
+    -o jsonpath='{range .items[*]}{.metadata.uid}{"\n"}{end}'
+  return $?
+}
+
+# Writes one line per look at the API pods in $1 to file $2, until file $3 exists: every API pod there
+# is, a terminating one included, as "uid:ready" pairs.
+watch_api_pods() {
+  local ns="$1" samples="$2" stop="$3"
+  until [[ -f "$stop" ]]; do
+    kubectl -n "$ns" get pods -l "app.kubernetes.io/instance=$RELEASE,app.kubernetes.io/component=api" \
+      -o jsonpath='{range .items[*]}{.metadata.uid}:{.status.containerStatuses[0].ready} {end}{"\n"}' \
+      >>"$samples" 2>/dev/null || true
+    sleep 0.5
+  done
+  return 0
+}
+
+# The new release may move the database to tables the old one no longer reads, so a plain upgrade of a
+# running API from chart 0.1.26, after the step the docs give, must stop the old pod before a new one
+# starts: at no moment of the upgrade do two API pods exist.
+running_api_stops_before_new_one_starts() {
+  local ns="$STOP_BEFORE_START_NS" old_pod new_pods samples stop watcher crowded
+  install_before_chart "$ns"
+  wait_api_ready "$ns"
+  old_pod="$(api_pod_uids "$ns")"
+  samples="$(mktemp)"
+  stop="$(mktemp -u)"
+  watch_api_pods "$ns" "$samples" "$stop" &
+  watcher=$!
+
+  upgrade_to_new_chart "$ns"
+  wait_api_ready "$ns"
+  touch "$stop"
+  wait "$watcher" || true
+
+  new_pods="$(api_pod_uids "$ns")"
+  [[ "$(wc -l <<<"$new_pods")" == "1" && "$new_pods" != "$old_pod" ]] \
+    || fail "the API in $ns runs the pods $(tr '\n' ' ' <<<"$new_pods")rather than one new pod in place of $old_pod"
+  echo "  $(wc -l <"$samples") looks at the API pods during the upgrade"
+  crowded="$(awk 'NF > 1' "$samples" | head -1)"
+  rm -f "$samples" "$stop"
+  [[ -z "$crowded" ]] || fail "two API pods existed at once in $ns during the upgrade: $crowded"
+  [[ "$(api_strategy "$ns")" == '{"type":"Recreate"}' ]] \
+    || fail "the API in $ns runs the update strategy $(api_strategy "$ns") rather than Recreate alone"
   return $?
 }
 
@@ -2300,6 +2377,7 @@ readonly HAPPY=(
   upgrade_after_unclean_stop_keeps_every_row
   interrupted_upgrade_is_redone_from_start
   foreign_upgrade_source_refuses_and_touches_nothing
+  running_api_stops_before_new_one_starts
 )
 
 readonly REFUSALS=(
@@ -2366,6 +2444,7 @@ namespaces_of() {
     upgrade_by_rendered_manifests_keeps_every_row) echo rendered-manifests ;;
     reuse_values_stays_on_18_and_says_so) echo reuse-values ;;
     upgrade_after_unclean_stop_keeps_every_row) echo unclean-stop ;;
+    running_api_stops_before_new_one_starts) echo "$STOP_BEFORE_START_NS" ;;
     too_little_room_refuses_and_touches_nothing | grown_volume_lets_refused_upgrade_proceed) echo "$SMALL_NS" ;;
     two_majors_behind_refuses_and_touches_nothing | pinning_to_data_major_starts_without_other_step) echo "$DATA17_NS" ;;
     cleanup_then_rollback_refuses_and_touches_nothing | newer_data_without_kept_copy_refuses) echo "$CLEANED_NS" ;;

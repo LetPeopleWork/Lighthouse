@@ -323,6 +323,46 @@ external MCP client can auto-discover the IdP and run the browser OAuth flow. Au
 > registration (e.g. Keycloak) work out of the box; Microsoft Entra needs a pre-registered public client
 > (no DCR) and serves its metadata under the tenant path, so configure the client app explicitly there.
 
+## Upgrading to chart 0.1.27: Teams and Portfolios move into one table
+
+On its first start, the Lighthouse release in chart 0.1.27 moves every Team and every Portfolio into one
+table. **Take a backup first**, under *Settings → System → Database* (see
+[Database Management](../settings/databasemanagement.html#backup)). The backup does not hold the encryption
+key, so keep the key you install with as well.
+
+The old release must not run beside the new one while it moves the data: it would keep saving into the old
+tables, which the new release no longer reads. So from chart 0.1.27 on, the API stops its old pod before it
+starts the new one (the `Recreate` strategy). **The API is down during every chart upgrade.** On a large
+database the first start can take several minutes; the chart waits up to 30 minutes for it. A normal start
+is not slower.
+
+### Before the first upgrade to chart 0.1.27
+
+An existing install runs this once, before its first upgrade to chart 0.1.27. It tells the running API to
+stop before it starts, and does not restart it:
+
+```sh
+kubectl patch deployment l8e-lighthouse-api -p '{"spec":{"strategy":{"type":"Recreate","rollingUpdate":null}}}'
+```
+
+Later upgrades and new installs need nothing. Without the command, an install that Helm 4 manages with
+server-side apply (the default for a release Helm 4 installed) refuses the upgrade with
+`spec.strategy.rollingUpdate: Forbidden: may not be specified when strategy type is 'Recreate'`. If you
+already saw that error, run the command and then the `helm upgrade` again.
+
+Argo CD has not been checked with this upgrade. If you deploy with Argo CD, run the command before the sync.
+
+### How to tell the upgrade worked
+
+`/health/ready` answers, and the Overview shows as many Teams and Portfolios as before the upgrade.
+
+### Going back
+
+Going back needs two steps, done together: install the previous release (`helm rollback`), then at once
+restore the backup you took before the upgrade. **A `helm rollback` without the restore looks fine and is
+wrong:** the old release reads its old tables, so it shows your Teams and Portfolios as they were at the
+upgrade, and everything it saves goes into tables the new release never reads.
+
 ## Upgrading the bundled PostgreSQL
 
 The chart's default `postgresql.image` moves to a new PostgreSQL major from time to time (it is

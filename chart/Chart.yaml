@@ -55,7 +55,12 @@ type: application
 #         `helm upgrade`, keeping the 18 copy for `helm rollback`. postgresql.upgrade.image moves to
 #         postgres:18-trixie. An upgrade with `--reuse-values` keeps the old image values and stays on 18;
 #         one that sets only postgresql.image to 19 is refused before anything is written, because the
-#         reused upgrade image still reads 17.
+#         reused upgrade image still reads 17. Also: the API Deployment stops its old pod before the
+#         new one starts (strategy Recreate), because this release moves every Team and Portfolio into
+#         one table on its first start; every chart upgrade has a short outage. The API may take 30
+#         minutes to start, so a slow database upgrade can finish. An existing install needs the one
+#         kubectl patch the Kubernetes docs give before its first upgrade to this chart. No chart
+#         values changed.
 version: 0.1.26
 # appVersion — the default Lighthouse image tag the chart ships (mirrors values.image.tag).
 appVersion: "26.11.28.7"

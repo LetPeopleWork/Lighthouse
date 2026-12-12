@@ -650,6 +650,19 @@ Feature: An upgrade that moves the bundled Postgres to a new major carries the d
     And it says an upgrade leaves about twice the data, and briefly needs room for one more copy while it runs
     And it says the automatic upgrade moves one major per chart release, so a skipped release is upgraded to first
 
+  # ------------------------------------------------------------------------------------------------
+  # The API stops before the new release starts, because the new release moves Teams and Portfolios
+  # into one table
+  # ------------------------------------------------------------------------------------------------
+
+  Scenario: An upgrade of a running API stops the old pod before the new one starts
+    Given Lighthouse was installed from chart 0.1.26, and its API is running
+    When the operator runs the one-time command the Kubernetes docs give before the first upgrade to chart 0.1.27
+    And runs a plain "helm upgrade" to the new chart with no other flags
+    Then at no moment of the upgrade do two API pods exist
+    And Lighthouse reports itself ready
+    And one new API pod runs in place of the old one
+
 # Deliberately NOT acceptance-tested here, with the reason recorded in the feature delta (DISTILL / Upstream
 # findings): the exact space threshold (needed = 1.1 x data + 64 MiB) is not pinned to the byte, because a
 # tmpfs in a kind node cannot be sized that precisely; arm64 (CI runners are amd64 only); settings changed
