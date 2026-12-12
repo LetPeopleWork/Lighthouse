@@ -9,6 +9,10 @@ namespace Lighthouse.Backend.Tests.API.Helpers
     [Category("epic-5510-5881-refinement")]
     public class RefinementReadinessSyncTest
     {
+        private static readonly string[] Ready = ["Ready"];
+
+        private static readonly string[] Backlog = ["Backlog"];
+
         [Test]
         public void A_saved_readiness_is_stored_with_what_it_leaves_out_kept()
         {
@@ -33,6 +37,50 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 Assert.That(readiness?.DiscussWhen.No, Is.EqualTo(2));
                 Assert.That(readiness?.DiscussWhen.YesIf, Is.EqualTo(3));
             }
+        }
+
+        [Test]
+        public void The_states_a_save_chooses_replace_the_stored_ones()
+        {
+            var save = new TeamSettingDto
+            {
+                ToDoStates = ["Backlog", "Ready"],
+                Refinement = new RefinementSettingsDto { States = [new RefinementStateSettingDto { State = "Ready" }] },
+            };
+
+            Assert.That(StatesAfter(save), Is.EqualTo(Ready));
+        }
+
+        [Test]
+        public void A_save_that_sends_no_refinement_keeps_the_stored_states()
+        {
+            var save = new TeamSettingDto { ToDoStates = ["Backlog", "Ready"] };
+
+            Assert.That(StatesAfter(save), Is.EqualTo(Backlog));
+        }
+
+        [Test]
+        public void A_saved_band_is_stored()
+        {
+            var save = ASave(null);
+            save.Refinement!.Band = new RefinementBandDto { LowPercentile = 30, HighPercentile = 70 };
+            var team = new Team { ToDoStates = ["Backlog"] }.OnAConnectionWithoutDefaults();
+            team.SyncTeamWithTeamSettings(save);
+
+            var band = team.RefinementSettingsAsSaved(save, StoredWithReadiness())?.Band;
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(band?.LowPercentile, Is.EqualTo(30));
+                Assert.That(band?.HighPercentile, Is.EqualTo(70));
+            }
+        }
+
+        private static IEnumerable<string>? StatesAfter(TeamSettingDto save)
+        {
+            var team = new Team { ToDoStates = ["Backlog", "Ready"] }.OnAConnectionWithoutDefaults();
+            team.SyncTeamWithTeamSettings(save);
+            return team.RefinementSettingsAsSaved(save, StoredWithReadiness())?.States.Select(setting => setting.State);
         }
 
         private static ReadinessSetting? ReadinessAfter(TeamSettingDto save)

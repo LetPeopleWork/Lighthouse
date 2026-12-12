@@ -97,6 +97,77 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
         }
 
         [Test]
+        public async Task A_version_a_read_answered_takes_each_of_its_levels_once()
+        {
+            var connection = await AStoredConnection();
+            await InAScope(async (store, _) => { await store.Save(Written(connection, Story, Epic), CancellationToken.None); return 0; });
+            var version = (await InAScope((store, _) => store.LoadForChange(connection, CancellationToken.None))).Version;
+            LevelId[] both = [LevelId.Team, LevelId.Portfolio];
+
+            var first = await InAScope((store, _) => store.TakeIfUnchanged(connection, both, version, CancellationToken.None));
+            var second = await InAScope((store, _) => store.TakeIfUnchanged(connection, both, version, CancellationToken.None));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(first, Is.True, "The first write sent with the version it read takes its rows.");
+                Assert.That(second, Is.False, "A second write sent with the same version read rows the first one changed.");
+            }
+        }
+
+        [Test]
+        public async Task A_level_read_without_a_row_is_taken_only_while_it_still_has_none()
+        {
+            var connection = await AStoredConnection();
+            var nothingStored = await InAScope((store, _) => store.LoadForChange(connection, CancellationToken.None));
+            await InAScope(async (store, _) => { await store.Save(Written(connection, Story), CancellationToken.None); return 0; });
+            var teamOnly = (await InAScope((store, _) => store.LoadForChange(connection, CancellationToken.None))).Version;
+
+            var levelAboveStillEmpty = await InAScope((store, _) => store.TakeIfUnchanged(connection, [LevelId.Portfolio], teamOnly, CancellationToken.None));
+            var teamLevelNowStored = await InAScope((store, _) => store.TakeIfUnchanged(connection, [LevelId.Team], nothingStored.Version, CancellationToken.None));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(nothingStored.Version, Is.EqualTo(MappingVersion.NothingStored));
+                Assert.That(levelAboveStillEmpty, Is.True);
+                Assert.That(teamLevelNowStored, Is.False, "A row written since the read was not seen by the write.");
+            }
+        }
+
+        [Test]
+        public async Task Confirming_a_level_read_in_this_unit_of_work_writes_its_token_back_and_leaves_the_other_level_alone()
+        {
+            var connection = await AStoredConnection();
+            await InAScope(async (store, _) => { await store.Save(Written(connection, Story, Epic), CancellationToken.None); return 0; });
+
+            var confirmed = await InAScope(async (store, context) =>
+            {
+                await store.ForConnection(connection, CancellationToken.None);
+                await store.ConfirmUnchanged(connection, LevelId.Team, CancellationToken.None);
+                return context.ChangeTracker.Entries<ConnectionLevelMappingRecord>()
+                    .Where(entry => entry.Property(record => record.ConcurrencyToken).IsModified)
+                    .Select(entry => entry.Entity.LevelKey)
+                    .ToList();
+            });
+
+            Assert.That(confirmed, Is.EqualTo(new[] { LevelId.Team.Id }));
+        }
+
+        [Test]
+        public async Task Asking_for_the_mapping_of_an_unmapped_connection_stages_its_create_defaults_once()
+        {
+            var connection = await AStoredConnection();
+
+            var staged = await InAScope(async (store, context) =>
+            {
+                await store.ForConnection(connection, CancellationToken.None);
+                await store.ForConnection(connection, CancellationToken.None);
+                return context.ConnectionMappings.Local.Count;
+            });
+
+            Assert.That(staged, Is.EqualTo(1));
+        }
+
+        [Test]
         public async Task A_staged_mapping_is_what_the_same_unit_of_work_reads_before_it_is_saved()
         {
             var connection = await AStoredConnection();

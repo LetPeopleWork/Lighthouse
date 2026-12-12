@@ -130,6 +130,42 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Adapters.Persistence
         }
 
         [Test]
+        public async Task A_Team_read_without_settings_is_not_read_again_in_the_same_unit_of_work()
+        {
+            var teamId = await AStoredTeam("Platform");
+            using var scope = harness.NewScope();
+            var store = new RefinementSettingsStore(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>());
+            var before = store.Of(teamId);
+
+            await Staged(teamId, Refining(Analysis));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(before, Is.Null);
+                Assert.That(store.Of(teamId), Is.Null,
+                    "A save reads a Team's settings once, so a check and the answer of the same save judge the same settings.");
+            }
+        }
+
+        [Test]
+        public async Task Only_a_Team_whose_settings_choose_a_state_refines()
+        {
+            var refining = await AStoredTeam("Platform");
+            var choosingNothing = await AStoredTeam("Mobile");
+            await Staged(refining, Refining(Analysis));
+            await Staged(choosingNothing, Refining([]));
+            using var scope = harness.NewScope();
+            var store = new RefinementSettingsStore(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>());
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(store.HasRefinementStates(refining), Is.True);
+                Assert.That(store.HasRefinementStates(choosingNothing), Is.False);
+                Assert.That(store.TeamsWithRefinementStates(), Is.EquivalentTo(new[] { refining }));
+            }
+        }
+
+        [Test]
         public async Task A_Team_that_never_had_settings_reads_none()
         {
             var team = await AStoredTeam("Platform");

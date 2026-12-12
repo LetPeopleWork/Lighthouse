@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
+using Lighthouse.Backend.Models.Reports;
 
 namespace Lighthouse.Backend.Tests.Models
 {
@@ -37,6 +38,27 @@ namespace Lighthouse.Backend.Tests.Models
         public void A_refresh_concerns_the_level_of_the_unit_it_runs_for(RefreshType kind, int level)
         {
             Assert.That(StoredUnitKind.LevelNumberOf(kind), Is.EqualTo(level));
+        }
+
+        [Test]
+        public void A_unit_on_the_Team_or_Portfolio_level_is_stored_as_that_kind()
+        {
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(StoredUnitKind.OwnerTypeOf(UnitId.ForTeam(4)), Is.EqualTo(OwnerType.Team));
+                Assert.That(StoredUnitKind.ReportOwnerKindOf(UnitId.ForPortfolio(4)), Is.EqualTo(ReportOwnerKind.Portfolio));
+                Assert.That(StoredUnitKind.PermissionScopeTypeOf(UnitId.ForPortfolio(4)), Is.EqualTo(PermissionScopeType.Portfolio));
+            }
+        }
+
+        [Test]
+        public void A_Team_and_a_Portfolio_sit_on_the_level_of_their_kind()
+        {
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(new Team().LevelId, Is.EqualTo(1));
+                Assert.That(new Portfolio().LevelId, Is.EqualTo(2));
+            }
         }
 
         [TestCase(3)]

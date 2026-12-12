@@ -156,6 +156,29 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Persistence
             Assert.That(portfolioIds, Is.EquivalentTo(new[] { shared.Id, ownedByOnboarding.Id }));
         }
 
+        [Test]
+        public async Task FeaturesWithTheirWork_AskedOutOfOrder_AnswersThemInIdOrderWithTheirWork()
+        {
+            var connection = CreateConnection();
+            var team = new Team { Name = "Team1", StoredOn = connection };
+            context.Teams.Add(team);
+            await context.SaveChangesAsync();
+            var first = new Feature { Name = "First", Order = "1" };
+            first.FeatureWork.Add(new FeatureWork(team, 3, 5, first));
+            var second = new Feature { Name = "Second", Order = "2" };
+            context.Features.AddRange(first, second);
+            await context.SaveChangesAsync();
+            context.ChangeTracker.Clear();
+
+            var features = await Subject().FeaturesWithTheirWork([second.Id, first.Id]);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(features.Select(feature => feature.Id), Is.EqualTo(new[] { first.Id, second.Id }));
+                Assert.That(features[0].FeatureWork, Has.Count.EqualTo(1));
+            }
+        }
+
         private FeatureWorkReader Subject() => new(context);
 
         private Portfolio APortfolioWorkedOnBy(string name, WorkTrackingSystemConnection connection, params Team[] teams)

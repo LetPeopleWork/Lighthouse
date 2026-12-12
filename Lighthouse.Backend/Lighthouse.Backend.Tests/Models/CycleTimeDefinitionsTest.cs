@@ -9,7 +9,14 @@ namespace Lighthouse.Backend.Tests.Models
         [Test]
         public void TakeCycleTimes_KeepsAnIdTheUnitHoldsAndNumbersTheOthersAfterItsHighest()
         {
-            var team = new Team { CycleTimeDefinitions = [new CycleTimeDefinition { Id = 7, Name = "Held", StartState = "Backlog", EndState = "Done" }] };
+            var team = new Team
+            {
+                CycleTimeDefinitions =
+                [
+                    new CycleTimeDefinition { Id = 3, Name = "Dropped", StartState = "Backlog", EndState = "Done" },
+                    new CycleTimeDefinition { Id = 7, Name = "Held", StartState = "Backlog", EndState = "Done" },
+                ],
+            };
             var taken = CycleTimeDefinitions.Stored(
             [
                 new CycleTimeDefinition { Id = 7, Name = " Held ", StartState = " Backlog", EndState = "Done " },

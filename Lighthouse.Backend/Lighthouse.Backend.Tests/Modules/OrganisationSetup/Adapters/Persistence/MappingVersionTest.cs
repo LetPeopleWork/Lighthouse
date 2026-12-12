@@ -19,6 +19,29 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
             Assert.That(MappingVersion.Parse("none"), Is.Empty);
         }
 
+        [Test]
+        public void A_version_names_each_level_by_its_number_in_level_order_whatever_order_the_rows_come_in()
+        {
+            var levelAbove = new ConnectionLevelMappingRecord { LevelKey = 2, ConcurrencyToken = Guid.Parse("22222222-2222-2222-2222-222222222222") };
+            var teamLevel = new ConnectionLevelMappingRecord { LevelKey = 1, ConcurrencyToken = Guid.Parse("11111111-1111-1111-1111-111111111111") };
+
+            Assert.That(MappingVersion.Of([levelAbove, teamLevel]),
+                Is.EqualTo("1=11111111111111111111111111111111;2=22222222222222222222222222222222"));
+        }
+
+        [Test]
+        public void A_version_a_read_answered_reads_back_as_the_token_of_each_level()
+        {
+            var teamToken = Guid.Parse("11111111-1111-1111-1111-111111111111");
+            var levelAboveToken = Guid.Parse("22222222-2222-2222-2222-222222222222");
+            var version = MappingVersion.Of([
+                new ConnectionLevelMappingRecord { LevelKey = 1, ConcurrencyToken = teamToken },
+                new ConnectionLevelMappingRecord { LevelKey = 2, ConcurrencyToken = levelAboveToken },
+            ]);
+
+            Assert.That(MappingVersion.Parse(version), Is.EquivalentTo(new Dictionary<string, Guid?> { ["1"] = teamToken, ["2"] = levelAboveToken }));
+        }
+
         [TestCase("")]
         [TestCase(";")]
         [TestCase("Team")]

@@ -120,6 +120,26 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Persistence
         }
 
         [Test]
+        public async Task Staging_twice_in_one_save_for_a_Portfolio_without_a_record_writes_one_record_with_the_second_values()
+        {
+            var roadmap = await AStoredPortfolio("Roadmap", WhatTheColumnsHold);
+            using (var scope = harness.NewScope())
+            {
+                var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+                var store = new DefaultSizeGuessStore(context);
+                await store.Stage(UnitId.ForPortfolio(roadmap), WhatTheColumnsHold, CancellationToken.None);
+                await store.Stage(UnitId.ForPortfolio(roadmap), WhatASaveAsksFor, CancellationToken.None);
+                await context.SaveChangesAsync();
+            }
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(await ThePortfoliosWithARecord(), Is.EqualTo(new[] { roadmap }));
+                Assert.That(Describe(await TheGuessOf(roadmap)), Is.EqualTo(Describe(WhatASaveAsksFor)));
+            }
+        }
+
+        [Test]
         public async Task Staging_for_a_Portfolio_with_a_record_replaces_the_records_values_and_the_record_wins_over_the_columns()
         {
             var roadmap = await AStoredPortfolio("Roadmap", WhatTheColumnsHold);
