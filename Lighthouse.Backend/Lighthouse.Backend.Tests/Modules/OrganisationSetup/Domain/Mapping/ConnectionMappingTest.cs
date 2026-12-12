@@ -181,7 +181,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Mapping
             var withAPortfolioLevel = OrganisationStructure.Seed(new TermPair("Team", "Teams"), new TermPair("Work Item", "Work Items"), new TermPair("Portfolio", "Portfolios"), new TermPair("Feature", "Features"));
             var withoutOne = new OrganisationStructure([
                 new Level(LevelId.Team, 1, new TermPair("Team", "Teams"), new TermPair("Work Item", "Work Items")),
-                new Level(new LevelId("Programme"), 2, new TermPair("Programme", "Programmes"), new TermPair("Outcome", "Outcomes")),
+                new Level(new LevelId(3), 2, new TermPair("Programme", "Programmes"), new TermPair("Outcome", "Outcomes")),
             ]);
 
             using (Assert.EnterMultipleScope())

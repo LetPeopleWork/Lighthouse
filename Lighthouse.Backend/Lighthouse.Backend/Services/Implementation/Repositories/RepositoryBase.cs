@@ -35,8 +35,13 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         public virtual bool Exists(int id)
         {
             logger.LogDebug("Check if item exists with id {Id}", id);
-            return dbSetGetter(Context).Find(id) != null;
+            return FindByNumber(id) != null;
         }
+
+        // A unit's key is its level and number, so it is looked up by number on its own set rather than by key; an entity
+        // added in this scope and not saved yet is found too, as a lookup by key finds it.
+        private T? FindByNumber(int id)
+            => dbSetGetter(Context).Local.FirstOrDefault(item => item.Id == id) ?? dbSetGetter(Context).SingleOrDefault(item => item.Id == id);
 
         protected bool Exists(Expression<Func<T, bool>> predicate)
         {
@@ -69,7 +74,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             // otherwise write a few hundred lines for an operator to scroll past, and the count already
             // reaches the update summary. The individual ids matter only to somebody debugging the pruning.
             logger.LogDebug("Removing item with Id {Id}", id);
-            var itemToRemove = dbSetGetter(Context).Find(id);
+            var itemToRemove = FindByNumber(id);
 
             Remove(itemToRemove);
         }

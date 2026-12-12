@@ -7,6 +7,7 @@ using Lighthouse.Backend.Platform.Encryption;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
 namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 {
@@ -61,7 +62,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         {
             GivenSnapshotsOf((OwnerType.Team, 3), (OwnerType.Portfolio, 3));
 
-            await WhenDeleted(new UnitId("Program", 3));
+            await WhenDeleted(new UnitId(new LevelId(3), 3));
 
             Assert.That(SnapshotsKept(), Is.EqualTo(EveryTableOf((OwnerType.Team, 3), (OwnerType.Portfolio, 3))));
         }

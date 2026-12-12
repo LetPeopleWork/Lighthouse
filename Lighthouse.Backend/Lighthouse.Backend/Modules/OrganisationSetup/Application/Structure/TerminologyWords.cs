@@ -38,7 +38,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 
             return level == LevelId.Portfolio
                 ? ThePortfolioLevelKeys
-                : throw new ArgumentOutOfRangeException(nameof(level), level.Key, $"Only the levels {LevelId.Team.Key} and {LevelId.Portfolio.Key} have Terminology rows.");
+                : throw new ArgumentOutOfRangeException(nameof(level), level, $"Only the levels {LevelId.Team} and {LevelId.Portfolio} have Terminology rows.");
         }
 
         public static TerminologyWords From(IEnumerable<TerminologyEntry> entries)

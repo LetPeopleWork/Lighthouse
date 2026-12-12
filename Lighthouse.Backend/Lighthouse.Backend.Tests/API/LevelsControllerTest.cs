@@ -4,6 +4,8 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Moq;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Tests.API
 {
@@ -53,7 +55,7 @@ namespace Lighthouse.Backend.Tests.API
         private static LevelsController RenamingWith(LevelNames names, LevelWriteOutcome outcome)
         {
             var levelAdministration = new Mock<ILevelAdministration>();
-            levelAdministration.Setup(administration => administration.Rename("Team", names)).ReturnsAsync(outcome);
+            levelAdministration.Setup(administration => administration.Rename(LevelId.Team, names)).ReturnsAsync(outcome);
             return new LevelsController(Mock.Of<IOrganisationStructureQuery>(), levelAdministration.Object).AnsweringWithProblemDetails();
         }
 

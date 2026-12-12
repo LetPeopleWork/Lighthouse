@@ -25,9 +25,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 
         private const int QuietCadenceInMonths = 6;
 
-        public RefreshSettings GetFeatureRefreshSettings() => RefreshSettingsOf(UnitId.PortfolioLevel);
+        public RefreshSettings GetFeatureRefreshSettings() => RefreshSettingsOf(LevelId.Portfolio);
 
-        public RefreshSettings GetTeamDataRefreshSettings() => RefreshSettingsOf(UnitId.TeamLevel);
+        public RefreshSettings GetTeamDataRefreshSettings() => RefreshSettingsOf(LevelId.Team);
 
         public int GetRefreshLogRetentionRuns()
         {
@@ -160,7 +160,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
         }
 
         // The level's freshness value is the one source now, so a new install, which has no old rows, answers too.
-        private RefreshSettings RefreshSettingsOf(string level)
+        private RefreshSettings RefreshSettingsOf(LevelId level)
             => DataFreshness.StoredOrDefault(store.FindFreshnessMinutes(level)).AsRefreshSettings();
 
     }

@@ -142,7 +142,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
         {
             using var scope = harness.NewScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await dbContext.Database.ExecuteSqlAsync($"""UPDATE "Teams" SET "AutomaticallyAdjustFeatureWIP" = {adjustsItself} WHERE "Id" = {payments}""");
+            await dbContext.Database.ExecuteSqlAsync($"""UPDATE "Units" SET "AutomaticallyAdjustFeatureWIP" = {adjustsItself} WHERE "LevelId" = 1 AND "Id" = {payments}""");
         }
 
         /// <summary>A Team the previous release stored with no forecasting inputs of its own, which the next start copies from its columns.</summary>
@@ -159,7 +159,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             dbContext.Teams.Add(team);
             await dbContext.SaveChangesAsync();
             payments = team.Id;
-            await dbContext.Database.ExecuteSqlAsync($"""UPDATE "Teams" SET "FeatureWIP" = {featureWip} WHERE "Id" = {payments}""");
+            await dbContext.Database.ExecuteSqlAsync($"""UPDATE "Units" SET "FeatureWIP" = {featureWip} WHERE "LevelId" = 1 AND "Id" = {payments}""");
         }
 
         /// <summary>A rolled-back release writes only the Team's own column.</summary>
@@ -167,7 +167,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
         {
             using var scope = harness.NewScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await dbContext.Database.ExecuteSqlAsync($"""UPDATE "Teams" SET "FeatureWIP" = {featureWip} WHERE "Id" = {payments}""");
+            await dbContext.Database.ExecuteSqlAsync($"""UPDATE "Units" SET "FeatureWIP" = {featureWip} WHERE "LevelId" = 1 AND "Id" = {payments}""");
         }
 
         private async Task GivenTeamPaymentsWorksOnFeatures(int count)
@@ -276,7 +276,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
         {
             using var scope = harness.NewScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            var inTheTeam = await dbContext.Database.SqlQuery<int>($"""SELECT team."FeatureWIP" AS "Value" FROM "Teams" AS team WHERE team."Id" = {payments}""").SingleAsync();
+            var inTheTeam = await dbContext.Database.SqlQuery<int>($"""SELECT team."FeatureWIP" AS "Value" FROM "Units" AS team WHERE team."LevelId" = 1 AND team."Id" = {payments}""").SingleAsync();
             var capacity = await scope.ServiceProvider.GetRequiredService<ILeafCapacityStore>().ForTeam(UnitId.ForTeam(payments), CancellationToken.None);
             return (inTheTeam, capacity.FeatureWip);
         }

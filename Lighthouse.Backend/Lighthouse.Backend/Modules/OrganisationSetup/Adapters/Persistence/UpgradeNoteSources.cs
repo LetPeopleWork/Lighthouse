@@ -15,11 +15,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
         {
             var teams = await context.Teams.AsNoTracking()
                 .Where(team => team.NeedsItemTypes)
-                .Select(team => new UnitReadingNoTypes(UnitId.TeamLevel, team.Id, team.Name, team.WorkTrackingSystemConnectionId))
+                .Select(team => new UnitReadingNoTypes(LevelId.Team, team.Id, team.Name, team.WorkTrackingSystemConnectionId))
                 .ToListAsync(cancellationToken);
             var portfolios = await context.Portfolios.AsNoTracking()
                 .Where(portfolio => portfolio.NeedsItemTypes)
-                .Select(portfolio => new UnitReadingNoTypes(UnitId.PortfolioLevel, portfolio.Id, portfolio.Name, portfolio.WorkTrackingSystemConnectionId))
+                .Select(portfolio => new UnitReadingNoTypes(LevelId.Portfolio, portfolio.Id, portfolio.Name, portfolio.WorkTrackingSystemConnectionId))
                 .ToListAsync(cancellationToken);
 
             return [.. teams, .. portfolios];

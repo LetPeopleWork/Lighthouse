@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             foreach (var level in structure.Levels.OrderBy(level => level.Ordinal))
             {
                 var units = await unitCount.UnitsOn(level.Id, cancellationToken);
-                levels.Add(new LevelView(level.Id.Key, level.Ordinal, level.UnitName.Singular, level.UnitName.Plural, level.ItemName.Singular, level.ItemName.Plural)
+                levels.Add(new LevelView(level.Id, level.Ordinal, level.UnitName.Singular, level.UnitName.Plural, level.ItemName.Singular, level.ItemName.Plural)
                 {
                     UnitCount = units,
                 });
@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 
             return [.. mappings.Select(mapping => new ConnectionMappingView(
                 mapping.ConnectionId,
-                mapping.MappedLevels.ToDictionary(level => level.Key, mapping.TypesOn, StringComparer.Ordinal),
+                mapping.MappedLevels.ToDictionary(level => level.ToString(), mapping.TypesOn, StringComparer.Ordinal),
                 mapping.TypesOnBothLevels()))];
         }
 

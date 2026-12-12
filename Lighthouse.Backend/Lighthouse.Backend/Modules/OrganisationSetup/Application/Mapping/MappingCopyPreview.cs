@@ -1,3 +1,6 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
+using Lighthouse.Backend.Models;
+
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 {
     /// <param name="TargetVersion">The version of the target mapping a copy sends back.</param>
@@ -18,7 +21,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
         IReadOnlyList<UnitReading> LeftWithNone,
         bool AlreadyTheSame)
     {
-        /// <param name="Level">The stored level key, such as Team or Portfolio.</param>
-        public sealed record RemovedTypeView(string Level, string Type);
+        public sealed record RemovedTypeView(LevelId Level, string Type);
     }
 }

@@ -150,6 +150,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             // --- Excluded: identity and infrastructure ---
             new("Id", Cost.Nothing, "Identity, not a setting."),
+            new(nameof(Unit.LevelId), Cost.Nothing, "Identity: a unit's level never changes on a refresh, and hashing it would recompute every fingerprint after the upgrade."),
             new("ConcurrencyToken", Cost.Nothing, "Optimistic-concurrency infrastructure."),
             new("Name", Cost.Nothing, "A label. It reaches the tracker only as the subject of a log line."),
             new("UpdateTime", Cost.Nothing, "Sync-owned, written by the cycle itself. In the fingerprint it would invalidate on every cycle."),

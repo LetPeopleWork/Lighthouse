@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Models;
+
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
 {
     public sealed class Level

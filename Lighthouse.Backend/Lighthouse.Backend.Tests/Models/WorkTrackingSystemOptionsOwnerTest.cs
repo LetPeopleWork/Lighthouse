@@ -467,6 +467,11 @@ namespace Lighthouse.Backend.Tests.Models
 
     internal class WorkTrackingSystemOptionsOwnerTestClass : Unit
     {
+        public WorkTrackingSystemOptionsOwnerTestClass()
+            : base(Lighthouse.Backend.Models.LevelId.Team)
+        {
+        }
+
         public override List<string> WorkItemTypes { get; set; } = new List<string>();
         public override int DoneItemsCutoffDays { get; set; } = 180;
     }

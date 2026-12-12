@@ -1,7 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
-using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 {
@@ -18,7 +17,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             return new PlannedSubset(UnitOf(unit), types, ConnectionMapping.NeedsItemTypes(tracker, types));
         }
 
-        internal static UnitId UnitOf(Unit unit) => new(LevelId.Of(unit).Key, unit.Id);
+        internal static UnitId UnitOf(Unit unit) => new(LevelId.Of(unit), unit.Id);
 
         internal IReadOnlyList<string> TypesDroppedFrom(Unit unit)
             => [.. unit.WorkItemTypes.Where(type => !Types.Contains(type, StringComparer.OrdinalIgnoreCase))];

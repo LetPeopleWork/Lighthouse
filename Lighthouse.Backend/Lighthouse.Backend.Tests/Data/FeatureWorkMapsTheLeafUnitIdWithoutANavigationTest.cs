@@ -12,19 +12,19 @@ namespace Lighthouse.Backend.Tests.StoredData
 {
     /// <summary>
     /// A Feature's work belongs to Work Items and the Team it is assigned to belongs to the Organisation, so the work row
-    /// holds only the Team's id. Loading a Feature must not be able to load a Team through it. The row still points at its
+    /// holds only the Team's level and id. Loading a Feature must not be able to load a Team through it. The row still points at its
     /// Team in the database exactly as today: the same column, constraint, required-ness, cascade and unique index, on
     /// both database providers. The models read here are the ones EF builds from the mapping code; nothing is connected to.
     /// </summary>
     [TestFixture]
     public class FeatureWorkMapsTheLeafUnitIdWithoutANavigationTest
     {
-        private static readonly string[] TheTeamIdAlone = ["TeamId"];
-        private static readonly string[] TheTeamKey = ["Id"];
+        private static readonly string[] TheTeamLevelAndId = ["TeamLevelId", "TeamId"];
+        private static readonly string[] TheUnitKey = ["LevelId", "Id"];
         private static readonly string[] OneRowPerFeatureAndTeam = ["FeatureId", "TeamId"];
 
         private const string WorkTable = "FeatureWork";
-        private const string TodaysConstraint = "FK_FeatureWork_Teams_TeamId";
+        private const string TodaysConstraint = "FK_FeatureWork_Units_TeamLevelId_TeamId";
         private const string TodaysUniqueIndex = "IX_FeatureWork_FeatureId_TeamId";
 
         private static readonly string[] Providers = ["SQLite", "PostgreSQL"];
@@ -63,17 +63,17 @@ namespace Lighthouse.Backend.Tests.StoredData
 
             Assert.That(toTeam, Is.Not.Null,
                 $"On {provider} a Feature's work has no foreign key to its Team. Without it the database keeps work rows for a deleted Team. "
-                + "Map TeamId as the foreign key to Team.");
+                + "Map (TeamLevelId, TeamId) as the foreign key to Team.");
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(toTeam!.Properties.Select(p => p.GetColumnName()), Is.EqualTo(TheTeamIdAlone),
-                    $"On {provider} the work refers to its Team by a column other than TeamId. The column is today's schema. Keep TeamId as the foreign key.");
-                Assert.That(toTeam.PrincipalKey.Properties.Select(p => p.Name), Is.EqualTo(TheTeamKey),
-                    $"On {provider} the work's foreign key points at a Team column other than its id. Point it at Team.Id.");
+                Assert.That(toTeam!.Properties.Select(p => p.GetColumnName()), Is.EqualTo(TheTeamLevelAndId),
+                    $"On {provider} the work refers to its Team by columns other than (TeamLevelId, TeamId). A Team is a unit on the Team level, so its key is its level and its number. Keep (TeamLevelId, TeamId) as the foreign key.");
+                Assert.That(toTeam.PrincipalKey.Properties.Select(p => p.Name), Is.EqualTo(TheUnitKey),
+                    $"On {provider} the work's foreign key points at Team columns other than its level and number. Point it at the unit key (LevelId, Id).");
                 Assert.That(toTeam.IsRequired, Is.True,
                     $"On {provider} a Feature's work may exist without a Team. Today every work row belongs to one. Keep the foreign key required.");
                 Assert.That(toTeam.DeleteBehavior, Is.EqualTo(DeleteBehavior.Cascade),
-                    $"On {provider} deleting a Team no longer deletes the work rows assigned to it. Keep the cascade on the TeamId foreign key.");
+                    $"On {provider} deleting a Team no longer deletes the work rows assigned to it. Keep the cascade on the (TeamLevelId, TeamId) foreign key.");
                 Assert.That(toTeam.GetConstraintName(), Is.EqualTo(TodaysConstraint),
                     $"On {provider} the foreign key from the work to its Team is named {toTeam.GetConstraintName()}. A renamed constraint is a schema change. Keep {TodaysConstraint}.");
             }

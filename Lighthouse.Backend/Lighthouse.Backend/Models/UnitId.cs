@@ -1,36 +1,26 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
+
 namespace Lighthouse.Backend.Models
 {
-    /// <summary>A unit is named by the stored key of its level and its number on that level.</summary>
-    public readonly record struct UnitId(string Level, int Number)
+    /// <summary>A unit is named by its level and its number on that level.</summary>
+    public readonly record struct UnitId(LevelId Level, int Number)
     {
-        public const string TeamLevel = "Team";
+        public bool IsTeam => Level == LevelId.Team;
 
-        public const string PortfolioLevel = "Portfolio";
+        public bool IsPortfolio => Level == LevelId.Portfolio;
 
-        public bool IsTeam => Level == TeamLevel;
-
-        public bool IsPortfolio => Level == PortfolioLevel;
-
-        public LevelRole Role => Level switch
+        public LevelRole Role => this switch
         {
-            TeamLevel => LevelRole.Leaf,
-            PortfolioLevel => LevelRole.FeatureLevel,
-            _ => throw new InvalidOperationException($"The unit {Number} names the level '{Level}', which is neither '{TeamLevel}' nor '{PortfolioLevel}'. Name the unit with UnitId.ForTeam or UnitId.ForPortfolio."),
+            { IsTeam: true } => LevelRole.Leaf,
+            { IsPortfolio: true } => LevelRole.FeatureLevel,
+            _ => throw new InvalidOperationException($"The unit {Number} names the level '{Level}', which is neither '{LevelId.Team}' nor '{LevelId.Portfolio}'. Name the unit with UnitId.ForTeam or UnitId.ForPortfolio."),
         };
 
         /// <summary>The number of the unit's level: 1 for the Team level, 2 for the level above.</summary>
-        public int? LevelNumber => LevelNumberOf(Level);
+        public int LevelNumber => Level.Id;
 
-        /// <summary>The number a level key is addressed by, or nothing when no level has that key.</summary>
-        public static int? LevelNumberOf(string levelKey) => levelKey switch
-        {
-            TeamLevel => 1,
-            PortfolioLevel => 2,
-            _ => null,
-        };
+        public static UnitId ForTeam(int number) => new(LevelId.Team, number);
 
-        public static UnitId ForTeam(int number) => new(TeamLevel, number);
-
-        public static UnitId ForPortfolio(int number) => new(PortfolioLevel, number);
+        public static UnitId ForPortfolio(int number) => new(LevelId.Portfolio, number);
     }
 }

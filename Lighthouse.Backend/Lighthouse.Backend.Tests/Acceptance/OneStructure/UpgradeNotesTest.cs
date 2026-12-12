@@ -316,7 +316,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             using var scope = harness.NewScope();
             var notes = await scope.ServiceProvider.GetRequiredService<IOrganisationStructureQuery>().UpgradeNotes(CancellationToken.None);
             return new NotesRead(
-                [.. notes.NeedsItemTypes.Select(line => $"{$"{line.UnitKind}".ToLowerInvariant()} {line.UnitId} {line.UnitName} on {line.ConnectionName}")],
+                [.. notes.NeedsItemTypes.Select(line => $"{$"{line.Level}".ToLowerInvariant()} {line.UnitId} {line.UnitName} on {line.ConnectionName}")],
                 [.. notes.TypesOnBothLevels.Select(line => $"{line.Type} on {line.ConnectionName}")]);
         }
 

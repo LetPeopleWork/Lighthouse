@@ -217,8 +217,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
             var freshness = scope.ServiceProvider.GetRequiredService<ILevelFreshnessSettings>();
 
             // A level is checked every quarter of its value, so these values check every hour and every six hours.
-            await freshness.Save(UnitId.TeamLevel, 4 * anHour, CancellationToken.None);
-            await freshness.Save(UnitId.PortfolioLevel, 4 * andSixHours, CancellationToken.None);
+            await freshness.Save(LevelId.Team, 4 * anHour, CancellationToken.None);
+            await freshness.Save(LevelId.Portfolio, 4 * andSixHours, CancellationToken.None);
         }
 
         // --- Given: the tracker ---

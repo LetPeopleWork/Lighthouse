@@ -3,6 +3,8 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Moq;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Tests.API
 {
@@ -14,9 +16,9 @@ namespace Lighthouse.Backend.Tests.API
     [TestFixture]
     public class LevelsControllerLevelAboveTest
     {
-        private static readonly LevelView Squads = new("Team", 1, "Squad", "Squads", "Task", "Tasks");
+        private static readonly LevelView Squads = new(LevelId.Team, 1, "Squad", "Squads", "Task", "Tasks");
 
-        private static readonly LevelView Initiatives = new("Portfolio", 2, "Initiative", "Initiatives", "Feature", "Features");
+        private static readonly LevelView Initiatives = new(LevelId.Portfolio, 2, "Initiative", "Initiatives", "Feature", "Features");
 
         private Mock<ILevelAdministration> levelAdministration = null!;
 

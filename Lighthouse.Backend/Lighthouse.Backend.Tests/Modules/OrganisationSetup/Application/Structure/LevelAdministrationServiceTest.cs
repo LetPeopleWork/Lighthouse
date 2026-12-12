@@ -91,7 +91,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
 
             var outcome = await new LevelAdministrationService(
                     structureStore.Object, Mock.Of<IConnectionMappingStore>(), Mock.Of<IUpgradeNoteDismissalStore>(), domainEvents.Object, Mock.Of<ILevelUnitCount>(), NoRows(), new LevelAddBack(structureStore.Object, NoRows()))
-                .Rename("Team", new LevelNames("Squad", "Squads", "Task", "Tasks"));
+                .Rename(LevelId.Team, new LevelNames("Squad", "Squads", "Task", "Tasks"));
 
             using (Assert.EnterMultipleScope())
             {

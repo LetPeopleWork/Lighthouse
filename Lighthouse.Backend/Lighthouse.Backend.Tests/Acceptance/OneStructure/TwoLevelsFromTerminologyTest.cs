@@ -62,8 +62,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
             await WhenTheApplicationStarts(installation);
 
             await ThenTheLevelsAre(installation,
-                new LevelView("Team", 1, "Squad", "Squads", "Work Item", "Work Items") { UnitCount = 5 },
-                new LevelView("Portfolio", 2, "Initiative", "Initiatives", "Feature", "Features") { UnitCount = 2 });
+                new LevelView(LevelId.Team, 1, "Squad", "Squads", "Work Item", "Work Items") { UnitCount = 5 },
+                new LevelView(LevelId.Portfolio, 2, "Initiative", "Initiatives", "Feature", "Features") { UnitCount = 2 });
         }
 
         [Test]
@@ -74,8 +74,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
             await WhenTheApplicationStarts(installation);
 
             await ThenTheLevelsAre(installation,
-                new LevelView("Team", 1, "Team", "Teams", "Work Item", "Work Items"),
-                new LevelView("Portfolio", 2, "Portfolio", "Portfolios", "Feature", "Features"));
+                new LevelView(LevelId.Team, 1, "Team", "Teams", "Work Item", "Work Items"),
+                new LevelView(LevelId.Portfolio, 2, "Portfolio", "Portfolios", "Feature", "Features"));
             await ThenNoConnectionHasAMapping(installation);
         }
 
@@ -123,12 +123,12 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
             await using var installation = await GivenAnUpgradedInstallation(database);
             var before = TheEightWordsAsTerminologyAnswers(installation);
 
-            await WhenALevelIsRenamed(installation, "Team", new LevelNames("Crew", "Crews", "Work Item", "Work Items"));
-            await WhenALevelIsRenamed(installation, "Portfolio", new LevelNames("Initiative", "Initiatives", "Outcome", "Outcomes"));
+            await WhenALevelIsRenamed(installation, LevelId.Team, new LevelNames("Crew", "Crews", "Work Item", "Work Items"));
+            await WhenALevelIsRenamed(installation, LevelId.Portfolio, new LevelNames("Initiative", "Initiatives", "Outcome", "Outcomes"));
 
             await ThenTheLevelsAre(installation,
-                new LevelView("Team", 1, "Crew", "Crews", "Work Item", "Work Items") { UnitCount = 5 },
-                new LevelView("Portfolio", 2, "Initiative", "Initiatives", "Outcome", "Outcomes") { UnitCount = 2 });
+                new LevelView(LevelId.Team, 1, "Crew", "Crews", "Work Item", "Work Items") { UnitCount = 5 },
+                new LevelView(LevelId.Portfolio, 2, "Initiative", "Initiatives", "Outcome", "Outcomes") { UnitCount = 2 });
             ThenTheEightWordsAre(installation, WithValues(before, ("team", "Crew"), ("teams", "Crews"), ("feature", "Outcome"), ("features", "Outcomes")));
         }
 
@@ -175,7 +175,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
             }
         }
 
-        private static async Task WhenALevelIsRenamed(Installation installation, string level, LevelNames names)
+        private static async Task WhenALevelIsRenamed(Installation installation, LevelId level, LevelNames names)
         {
             using var scope = installation.Services.CreateScope();
             var outcome = await scope.ServiceProvider.GetRequiredService<ILevelAdministration>().Rename(level, names);
@@ -206,15 +206,15 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
         private static void ThenTheConnectionLists(Installation installation, IReadOnlyList<ConnectionMappingView> mappings, string connection, string[] team, string[] portfolio)
         {
             ThenTheConnectionListsOnTheTeamLevel(installation, mappings, connection, team);
-            ThenTheLevelLists(installation, MappingOf(installation, mappings, connection), connection, "Portfolio", portfolio);
+            ThenTheLevelLists(installation, MappingOf(installation, mappings, connection), connection, LevelId.Portfolio, portfolio);
         }
 
         private static void ThenTheConnectionListsOnTheTeamLevel(Installation installation, IReadOnlyList<ConnectionMappingView> mappings, string connection, string[] team)
-            => ThenTheLevelLists(installation, MappingOf(installation, mappings, connection), connection, "Team", team);
+            => ThenTheLevelLists(installation, MappingOf(installation, mappings, connection), connection, LevelId.Team, team);
 
-        private static void ThenTheLevelLists(Installation installation, ConnectionMappingView mapping, string connection, string level, string[] expected)
+        private static void ThenTheLevelLists(Installation installation, ConnectionMappingView mapping, string connection, LevelId level, string[] expected)
         {
-            var listed = mapping.TypesByLevel.TryGetValue(level, out var types) ? types : [];
+            var listed = mapping.TypesByLevel.TryGetValue(level.ToString(), out var types) ? types : [];
 
             Assert.That(listed, Is.EquivalentTo(expected).Using((IEqualityComparer<string>)StringComparer.OrdinalIgnoreCase),
                 $"On {installation.Database} the {level} level of {connection} lists [{string.Join(", ", listed)}], expected [{string.Join(", ", expected)}] once each whatever the case. A level of a connection lists every type its units on that level read, a type both levels read sits on both, and a level with no units gets today's create defaults (User Story and Bug for Teams, Epic for Portfolios, nothing on a tracker without types).");
@@ -283,7 +283,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
             var levels = await TheStructure(installation) is StructureRead.Migrated migrated ? migrated.Structure.Levels.ToList() : [];
             var mappings = (await TheConnectionMappings(installation))
                 .OrderBy(mapping => mapping.ConnectionId)
-                .Select(mapping => $"{mapping.ConnectionId}: " + string.Join(" | ", mapping.TypesByLevel.OrderBy(level => level.Key, StringComparer.Ordinal).Select(level => $"{level.Key}=[{string.Join(", ", level.Value)}]")))
+                .Select(mapping => $"{mapping.ConnectionId}: " + string.Join(" | ", mapping.TypesByLevel.OrderBy(level => level.Key, StringComparer.Ordinal).Select(level => $"{level}=[{string.Join(", ", level.Value)}]")))
                 .ToList();
             return new StructureSnapshot(string.Join("; ", levels), string.Join("; ", mappings));
         }

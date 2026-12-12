@@ -1,5 +1,5 @@
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
-using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Mapping
 {

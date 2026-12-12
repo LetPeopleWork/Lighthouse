@@ -6,6 +6,7 @@ using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
 namespace Lighthouse.Backend.Tests.API
 {
@@ -43,7 +44,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task A_refused_write_says_why_and_what_to_do(MappingWriteOutcome outcome, int status, string code, string title, string detail)
         {
             var administration = new Mock<IConnectionMappingAdministration>();
-            administration.Setup(each => each.Add(ConnectionId, "99", "Story", "v1")).ReturnsAsync(outcome);
+            administration.Setup(each => each.Add(ConnectionId, new LevelId(99), "Story", "v1")).ReturnsAsync(outcome);
 
             var response = await Subject(administration).AddType(ConnectionId, 99, new ItemTypeAddRequest("Story", "v1"));
 
@@ -73,7 +74,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task Reading_who_reads_a_type_on_a_level_that_does_not_exist_is_refused_naming_the_level()
         {
             var administration = new Mock<IConnectionMappingAdministration>();
-            administration.Setup(each => each.ReadersOf(ConnectionId, "99", "Story")).ReturnsAsync(new ReadersRead.LevelNotFound());
+            administration.Setup(each => each.ReadersOf(ConnectionId, new LevelId(99), "Story")).ReturnsAsync(new ReadersRead.LevelNotFound());
 
             var response = await Subject(administration).GetReaders(ConnectionId, 99, "Story");
 
@@ -84,9 +85,9 @@ namespace Lighthouse.Backend.Tests.API
         public async Task A_request_without_a_type_or_a_version_hands_the_mapping_empty_text_so_it_refuses_rather_than_fails()
         {
             var administration = new Mock<IConnectionMappingAdministration>();
-            administration.Setup(each => each.ReadersOf(ConnectionId, "Team", string.Empty)).ReturnsAsync(new ReadersRead.Found([]));
-            administration.Setup(each => each.Add(ConnectionId, "Team", string.Empty, string.Empty)).ReturnsAsync(new MappingWriteOutcome.TypeMissing());
-            administration.Setup(each => each.Remove(ConnectionId, "Team", string.Empty, string.Empty, It.Is<IReadOnlyList<UnitId>>(units => units.Count == 0)))
+            administration.Setup(each => each.ReadersOf(ConnectionId, LevelId.Team, string.Empty)).ReturnsAsync(new ReadersRead.Found([]));
+            administration.Setup(each => each.Add(ConnectionId, LevelId.Team, string.Empty, string.Empty)).ReturnsAsync(new MappingWriteOutcome.TypeMissing());
+            administration.Setup(each => each.Remove(ConnectionId, LevelId.Team, string.Empty, string.Empty, It.Is<IReadOnlyList<UnitId>>(units => units.Count == 0)))
                 .ReturnsAsync(new MappingWriteOutcome.TypeMissing());
             var subject = Subject(administration);
 

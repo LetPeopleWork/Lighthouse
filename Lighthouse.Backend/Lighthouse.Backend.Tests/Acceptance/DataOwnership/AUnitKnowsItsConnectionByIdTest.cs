@@ -716,7 +716,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             => Assert.That(
                 reads.OfUnits,
                 Is.EqualTo(times),
-                $"WHAT: {step} read Teams and Portfolios {reads.OfUnits} times, not {times}: {reads}. WHY: a read per row or per item makes long lists slow. HOW: {how}");
+                $"WHAT: {step} read the units {reads.OfUnits} times, not {times}: {reads}. WHY: a read per row or per item makes long lists slow. HOW: {how}");
 
         private void ThenConnectionsWereRead(int times, string step, string how)
             => Assert.That(
@@ -926,7 +926,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
         {
             private const string Connections = "WorkTrackingSystemConnections";
 
-            private static readonly string[] Units = ["Teams", "Portfolios"];
+            private static readonly string[] Units = ["Units"];
 
             private readonly List<(string Table, bool JoinsAnother)> statements = [];
 

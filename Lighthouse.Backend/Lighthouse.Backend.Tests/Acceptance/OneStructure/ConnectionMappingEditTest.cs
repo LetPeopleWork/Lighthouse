@@ -11,6 +11,7 @@ using Lighthouse.Backend.Services.Implementation.Seeding;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
 namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 {
@@ -32,9 +33,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private const string Linear = "linear.app/letpeoplework";
 
-        private const string TeamLevel = "Team";
+        private static readonly LevelId TeamLevel = LevelId.Team;
 
-        private const string PortfolioLevel = "Portfolio";
+        private static readonly LevelId PortfolioLevel = LevelId.Portfolio;
 
         private const string TeamA = "Team A";
 
@@ -330,7 +331,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             yield return Refused("adding bug next to Bug", (admin, jira, _, version) => admin.Add(jira, TeamLevel, "bug", version), new MappingWriteOutcome.AlreadyOnLevel("Bug"));
             yield return Refused("adding a blank type", (admin, jira, _, version) => admin.Add(jira, TeamLevel, "   ", version), new MappingWriteOutcome.TypeMissing());
-            yield return Refused("adding to a level the structure does not hold", (admin, jira, _, version) => admin.Add(jira, "Programme", "Task", version), new MappingWriteOutcome.LevelNotFound());
+            yield return Refused("adding to a level the structure does not hold", (admin, jira, _, version) => admin.Add(jira, new LevelId(3), "Task", version), new MappingWriteOutcome.LevelNotFound());
             yield return Refused("adding to a connection that does not exist", (admin, _, missing, version) => admin.Add(missing, TeamLevel, "Task", version), new MappingWriteOutcome.ConnectionNotFound());
             yield return Refused("removing a type the level does not list", (admin, jira, _, version) => admin.Remove(jira, TeamLevel, "Task", version, []), new MappingWriteOutcome.NotOnLevel("Task"));
         }
@@ -364,7 +365,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private async Task<string> GivenTheAdminReadTheVersion(string connection) => (await MappingOf(connection)).Version;
 
-        private async Task<IReadOnlyList<UnitReading>> GivenTheAdminSawWhoReads(string level, string type)
+        private async Task<IReadOnlyList<UnitReading>> GivenTheAdminSawWhoReads(LevelId level, string type)
         {
             using var scope = harness.NewScope();
             var read = await scope.ServiceProvider.GetRequiredService<IConnectionMappingAdministration>().ReadersOf(ConnectionNamed(Jira), level, type);
@@ -373,10 +374,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             return ((ReadersRead.Found)read).Units;
         }
 
-        private async Task GivenAnAdminAdded(string level, string type)
+        private async Task GivenAnAdminAdded(LevelId level, string type)
             => ThenTheWriteIsDone(await WhenAnAdminAdds(level, type, await GivenTheAdminReadTheVersion(Jira)));
 
-        private async Task GivenAnAdminRemoved(string level, string type)
+        private async Task GivenAnAdminRemoved(LevelId level, string type)
         {
             var version = await GivenTheAdminReadTheVersion(Jira);
             ThenTheWriteIsDone(await WhenAnAdminRemoves(level, type, version, await GivenTheAdminSawWhoReads(level, type)));
@@ -395,7 +396,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.Done>(), $"Setting up the scenario: removing level 2 answered {outcome}.");
         }
 
-        private WriteInBetween<MappingWriteOutcome> GivenARemovalCommitsWhileTheNextSaveIsUnderWay(string level, string type, string version, IReadOnlyList<UnitReading> shown)
+        private WriteInBetween<MappingWriteOutcome> GivenARemovalCommitsWhileTheNextSaveIsUnderWay(LevelId level, string type, string version, IReadOnlyList<UnitReading> shown)
         {
             var jira = ConnectionNamed(Jira);
             return another.WillWrite(provider => provider.GetRequiredService<IConnectionMappingAdministration>()
@@ -411,16 +412,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private async Task<ConnectionMappingDetail> WhenTheMappingIsRead(string connection) => await MappingOf(connection);
 
-        private Task<MappingWriteOutcome> WhenAnAdminAdds(string level, string type, string version) => WhenAnAdminAddsTo(Jira, level, type, version);
+        private Task<MappingWriteOutcome> WhenAnAdminAdds(LevelId level, string type, string version) => WhenAnAdminAddsTo(Jira, level, type, version);
 
-        private async Task<MappingWriteOutcome> WhenAnAdminAddsTo(string connection, string level, string type, string version)
+        private async Task<MappingWriteOutcome> WhenAnAdminAddsTo(string connection, LevelId level, string type, string version)
         {
             var id = ConnectionNamed(connection);
             using var scope = harness.NewScope();
             return await scope.ServiceProvider.GetRequiredService<IConnectionMappingAdministration>().Add(id, level, type, version);
         }
 
-        private async Task<MappingWriteOutcome> WhenAnAdminRemoves(string level, string type, string version, IReadOnlyList<UnitReading> confirmed)
+        private async Task<MappingWriteOutcome> WhenAnAdminRemoves(LevelId level, string type, string version, IReadOnlyList<UnitReading> confirmed)
         {
             var id = ConnectionNamed(Jira);
             using var scope = harness.NewScope();

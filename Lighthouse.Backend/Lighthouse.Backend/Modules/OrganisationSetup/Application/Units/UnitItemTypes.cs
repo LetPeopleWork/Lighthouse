@@ -1,7 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
-using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
@@ -45,7 +44,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
                     unit.ReadOnly(subset.Types, ConnectionMapping.NeedsItemTypes(connection.WorkTrackingSystem, subset.Types));
                     return null;
                 default:
-                    throw new InvalidOperationException($"Resolving the item types of {level.Key} {unit.Id} answered {resolved}, which no save knows how to take.");
+                    throw new InvalidOperationException($"Resolving the item types of {level} {unit.Id} answered {resolved}, which no save knows how to take.");
             }
         }
 

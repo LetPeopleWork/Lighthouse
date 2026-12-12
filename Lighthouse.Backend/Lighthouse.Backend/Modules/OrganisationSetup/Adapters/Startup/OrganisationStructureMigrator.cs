@@ -156,7 +156,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
             {
                 context.UnitTypeLossNotices.Add(new UnitTypeLossNotice
                 {
-                    StoredKind = LevelId.Of(unit).Key,
+                    StoredKind = unit is Team ? nameof(Team) : nameof(Portfolio),
                     UnitNumber = unit.Id,
                     LostType = lost,
                     RecordedAt = clock.Now.UtcDateTime,
@@ -175,7 +175,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
                     ?? ConnectionMapping.From(unit.WorkTrackingSystemConnectionId, new Dictionary<LevelId, IReadOnlyList<string>>());
                 return unit.WorkItemTypes
                     .Where(type => !mapping.Lists(level, type))
-                    .Select(type => $"{level.Key} {unit.Id} ({unit.Name}) reads {type}, which connection {unit.WorkTrackingSystemConnectionId} does not list on that level");
+                    .Select(type => $"{level} {unit.Id} ({unit.Name}) reads {type}, which connection {unit.WorkTrackingSystemConnectionId} does not list on that level");
             })];
         }
     }

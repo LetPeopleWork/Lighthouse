@@ -48,6 +48,7 @@ namespace Lighthouse.Backend.Modules.WorkItems
         public static IServiceCollection AddDefaultSizeGuess(this IServiceCollection services)
         {
             services.AddScoped<IDefaultSizeGuessStore, DefaultSizeGuessStore>();
+            services.AddScoped<IUnitFetchStateStore, UnitFetchStateStore>();
             services.AddScoped<ISeeder, DefaultSizeGuessSeeder>();
 
             return services;

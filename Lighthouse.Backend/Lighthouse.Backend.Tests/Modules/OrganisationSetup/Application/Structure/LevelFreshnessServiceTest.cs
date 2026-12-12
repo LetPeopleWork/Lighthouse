@@ -26,11 +26,11 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         {
             store.Setup(x => x.Load(It.IsAny<CancellationToken>())).ReturnsAsync(AStructure(teamMinutes: 240, portfolioMinutes: 600));
 
-            var refusal = await Subject().Save("Programme", 60, CancellationToken.None);
+            var refusal = await Subject().Save(new LevelId(3), 60, CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(refusal, Is.EqualTo("There is no level Programme. Save the value for one of the levels the organisation has, as GET api/latest/appsettings/DataFreshness lists them."));
+                Assert.That(refusal, Is.EqualTo("There is no level 3. Save the value for one of the levels the organisation has, as GET api/latest/appsettings/DataFreshness lists them."));
                 store.Verify(x => x.Save(It.IsAny<OrganisationStructure>(), It.IsAny<CancellationToken>()), Times.Never);
             }
         }

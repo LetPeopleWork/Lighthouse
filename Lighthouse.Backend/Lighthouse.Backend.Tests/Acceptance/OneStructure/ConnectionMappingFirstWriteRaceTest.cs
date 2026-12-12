@@ -61,7 +61,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             await GivenTheUpgradedInstallationHasStarted();
             await GivenAConnectionWasAddedAfterTheUpgrade();
             var version = await GivenTheAdminReadTheVersion(AddedJira);
-            var addition = GivenAnAdditionCommitsWhileTheNextSaveIsUnderWay(AddedJira, "Team", "Spike", version);
+            var addition = GivenAnAdditionCommitsWhileTheNextSaveIsUnderWay(AddedJira, LevelId.Team, "Spike", version);
 
             var outcome = await WhenTeamAIsMovedTo(AddedJira, "User Story", "Bug");
 
@@ -116,7 +116,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             return ((MappingRead.Found)read).Mapping.Version;
         }
 
-        private WriteInBetween<MappingWriteOutcome> GivenAnAdditionCommitsWhileTheNextSaveIsUnderWay(string connection, string level, string type, string version)
+        private WriteInBetween<MappingWriteOutcome> GivenAnAdditionCommitsWhileTheNextSaveIsUnderWay(string connection, LevelId level, string type, string version)
         {
             var id = ConnectionNamed(connection);
             return another.WillWrite(provider => provider.GetRequiredService<IConnectionMappingAdministration>().Add(id, level, type, version));

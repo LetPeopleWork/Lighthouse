@@ -2,8 +2,8 @@ using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
-using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Microsoft.EntityFrameworkCore;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
 {
@@ -77,7 +77,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
 
             foreach (var level in levels)
             {
-                if (!await TakeIfUnchanged(connectionId, level, tokens.GetValueOrDefault(level.Key), cancellationToken))
+                if (!await TakeIfUnchanged(connectionId, level, tokens.GetValueOrDefault(MappingVersion.KeyOf(level.Id)), cancellationToken))
                 {
                     return false;
                 }
@@ -89,7 +89,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
         public Task ConfirmUnchanged(int connectionId, LevelId level, CancellationToken cancellationToken)
         {
             var read = context.ChangeTracker.Entries<ConnectionLevelMappingRecord>()
-                .FirstOrDefault(entry => entry.Entity.ConnectionId == connectionId && entry.Entity.LevelKey == level.Key && entry.State == EntityState.Unchanged);
+                .FirstOrDefault(entry => entry.Entity.ConnectionId == connectionId && entry.Entity.LevelKey == level.Id && entry.State == EntityState.Unchanged);
 
             // Written back with the token it was read with: the save then fails as a conflict once an admin edit has
             // changed the row, and two unit saves that confirm the same row do not refuse each other.
@@ -128,7 +128,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
 
         private async Task<bool> TakeIfUnchanged(int connectionId, LevelId level, Guid? readToken, CancellationToken cancellationToken)
         {
-            var rows = context.ConnectionLevelMappings.Where(row => row.ConnectionId == connectionId && row.LevelKey == level.Key);
+            var rows = context.ConnectionLevelMappings.Where(row => row.ConnectionId == connectionId && row.LevelKey == level.Id);
             if (readToken is not { } token)
             {
                 return !await rows.AnyAsync(cancellationToken);
@@ -171,10 +171,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
 
             foreach (var level in mapping.MappedLevels)
             {
-                var record = stored.Levels.Find(candidate => candidate.LevelKey == level.Key);
+                var record = stored.Levels.Find(candidate => candidate.LevelKey == level.Id);
                 if (record is null)
                 {
-                    record = new ConnectionLevelMappingRecord { ConnectionId = mapping.ConnectionId, LevelKey = level.Key };
+                    record = new ConnectionLevelMappingRecord { ConnectionId = mapping.ConnectionId, LevelKey = level.Id };
                     stored.Levels.Add(record);
                 }
 

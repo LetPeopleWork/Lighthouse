@@ -8,18 +8,18 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 
         /// <param name="level">The stored level key, such as Team or Portfolio.</param>
         /// <param name="type">The item type as the caller wrote it.</param>
-        Task<ReadersRead> ReadersOf(int connectionId, string level, string type);
+        Task<ReadersRead> ReadersOf(int connectionId, LevelId level, string type);
 
         /// <param name="level">The stored level key, such as Team or Portfolio.</param>
         /// <param name="type">The item type as the caller wrote it; an empty or blank one is refused.</param>
         /// <param name="version">The version the mapping read answered; the add is refused when the mapping moved since.</param>
-        Task<MappingWriteOutcome> Add(int connectionId, string level, string type, string version);
+        Task<MappingWriteOutcome> Add(int connectionId, LevelId level, string type, string version);
 
         /// <param name="level">The stored level key, such as Team or Portfolio.</param>
         /// <param name="type">The item type as the caller wrote it.</param>
         /// <param name="version">The version the mapping read answered; the removal is refused when the mapping moved since.</param>
         /// <param name="confirmedUnits">The units the admin was shown as reading the type; the removal is refused when they differ from the units found.</param>
-        Task<MappingWriteOutcome> Remove(int connectionId, string level, string type, string version, IReadOnlyList<UnitId> confirmedUnits);
+        Task<MappingWriteOutcome> Remove(int connectionId, LevelId level, string type, string version, IReadOnlyList<UnitId> confirmedUnits);
 
         /// <summary>What copying the source's mapping onto the target would change, and which units would stop reading a type.</summary>
         Task<CopyPreviewRead> CopyPreview(int targetConnectionId, int sourceConnectionId);

@@ -7,6 +7,6 @@ namespace Lighthouse.Backend.API.DTO
     public sealed record LevelDto(int Level, int Ordinal, string UnitSingular, string UnitPlural, string ItemSingular, string ItemPlural, int UnitCount)
     {
         public static LevelDto From(LevelView view)
-            => new(new LevelId(view.Level).ToNumber(), view.Ordinal, view.UnitSingular, view.UnitPlural, view.ItemSingular, view.ItemPlural, view.UnitCount);
+            => new(view.Level.ToNumber(), view.Ordinal, view.UnitSingular, view.UnitPlural, view.ItemSingular, view.ItemPlural, view.UnitCount);
     }
 }

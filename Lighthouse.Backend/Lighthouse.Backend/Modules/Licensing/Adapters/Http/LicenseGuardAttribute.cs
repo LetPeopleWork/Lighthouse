@@ -4,6 +4,7 @@ using Lighthouse.Backend.Modules.Licensing.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
 namespace Lighthouse.Backend.Modules.Licensing.Adapters.Http
 {
@@ -46,16 +47,16 @@ namespace Lighthouse.Backend.Modules.Licensing.Adapters.Http
 
             if (CheckTeamConstraint)
             {
-                await RefuseAboveTheLimit(context, UnitId.TeamLevel, TeamLimitOverride, units => units.TeamCount());
+                await RefuseAboveTheLimit(context, LevelId.Team, TeamLimitOverride, units => units.TeamCount());
             }
 
             if (CheckPortfolioConstraint)
             {
-                await RefuseAboveTheLimit(context, UnitId.PortfolioLevel, PortfolioLimitOverride, units => units.PortfolioCount());
+                await RefuseAboveTheLimit(context, LevelId.Portfolio, PortfolioLimitOverride, units => units.PortfolioCount());
             }
         }
 
-        private static async Task RefuseAboveTheLimit(AuthorizationFilterContext context, string level, int routeLimit, Func<IUnitReader, int> storedUnits)
+        private static async Task RefuseAboveTheLimit(AuthorizationFilterContext context, LevelId level, int routeLimit, Func<IUnitReader, int> storedUnits)
         {
             var services = context.HttpContext.RequestServices;
             var units = services.GetService<IUnitReader>();
@@ -81,11 +82,11 @@ namespace Lighthouse.Backend.Modules.Licensing.Adapters.Http
             };
         }
 
-        private static async Task<(string Singular, string Plural)> UnitWordsOf(IOrganisationStructureQuery structure, string level, CancellationToken cancellationToken)
+        private static async Task<(string Singular, string Plural)> UnitWordsOf(IOrganisationStructureQuery structure, LevelId level, CancellationToken cancellationToken)
             => await structure.Structure(cancellationToken) switch
             {
                 StructureRead.Migrated migrated when migrated.Structure.Levels.FirstOrDefault(view => view.Level == level) is { } view => (view.UnitSingular, view.UnitPlural),
-                _ => (level, $"{level}s"),
+                _ => level == LevelId.Team ? ("Team", "Teams") : ("Portfolio", "Portfolios"),
             };
     }
 }

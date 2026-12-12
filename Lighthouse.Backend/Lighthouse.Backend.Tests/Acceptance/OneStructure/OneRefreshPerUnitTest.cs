@@ -53,9 +53,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private const int Mobile = 3;
 
-        private const int Checkout = 1;
+        private const int Checkout = 6;
 
-        private const int Roadmap = 2;
+        private const int Roadmap = 7;
 
         private static readonly int[] EveryTeam = [1, 2, 3, 4, 5];
 

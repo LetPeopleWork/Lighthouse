@@ -6,6 +6,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.Platform.Seeding;
 using Microsoft.EntityFrameworkCore;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
 {
@@ -37,7 +38,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
             {
                 var freshness = await PreviousValueOf(level) ?? DataFreshness.NewInstallDefault;
                 structure.SetFreshness(level, freshness);
-                logger.LogInformation("Level {Level} keeps its data younger than {Minutes} minutes", level.Key, freshness.MaxAgeMinutes);
+                logger.LogInformation("Level {Level} keeps its data younger than {Minutes} minutes", level, freshness.MaxAgeMinutes);
             }
 
             await store.Save(structure, CancellationToken.None);

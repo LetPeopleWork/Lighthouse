@@ -61,7 +61,7 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Adapters.Http
             services.AddSingleton(TeamsCounted(10));
             services.AddSingleton(StructureOf(new StructureRead.Migrated(new OrganisationStructureView(
             [
-                new LevelView(UnitId.PortfolioLevel, 1, "Initiative", "Initiatives", "Feature", "Features"),
+                new LevelView(LevelId.Portfolio, 1, "Initiative", "Initiatives", "Feature", "Features"),
             ]))));
             var context = ContextWith(services);
 

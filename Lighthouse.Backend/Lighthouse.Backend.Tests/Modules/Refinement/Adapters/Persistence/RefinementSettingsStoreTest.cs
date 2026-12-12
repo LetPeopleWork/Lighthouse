@@ -4,6 +4,7 @@ using Lighthouse.Backend.Models.Refinement;
 using Lighthouse.Backend.Modules.Refinement.Adapters.Persistence;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Tests.TestHelpers;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -59,7 +60,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Adapters.Persistence
         {
             using var scope = harness.NewScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            var team = await context.Teams.FindAsync(teamId) ?? throw new AssertionException($"Team {teamId} is not stored.");
+            var team = await context.Teams.SingleOrDefaultAsync(stored => stored.Id == teamId) ?? throw new AssertionException($"Team {teamId} is not stored.");
             new RefinementSettingsStore(context).Stage(team, settings);
             await context.SaveChangesAsync();
         }
@@ -87,7 +88,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Adapters.Persistence
             using var scope = harness.NewScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             var store = new RefinementSettingsStore(context);
-            var team = await context.Teams.FindAsync(teamId) ?? throw new AssertionException($"Team {teamId} is not stored.");
+            var team = await context.Teams.SingleOrDefaultAsync(stored => stored.Id == teamId) ?? throw new AssertionException($"Team {teamId} is not stored.");
 
             var before = store.Of(teamId);
             store.Stage(team, Refining(Analysis));

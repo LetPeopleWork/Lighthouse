@@ -395,7 +395,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         {
             yield return Case(nameof(Unit.Name), p => p.Name = "Renamed");
             yield return Case(nameof(Unit.UpdateTime), p => p.RefreshUpdateTime(TestToday.FrozenNow.UtcDateTime));
-            yield return Case(nameof(Unit.FetchFingerprint), p => p.FetchFingerprint = "whatever the last cycle wrote");
             yield return Case(nameof(WorkTrackingSystemConnection.AuthenticationMethodKey), p => p.StoredOn.AuthenticationMethodKey = "RotatedToken");
             yield return Case(nameof(WorkTrackingSystemConnection.Options), p => p.StoredOn.Options.Add(new WorkTrackingSystemConnectionOption { Key = "ApiToken", Value = "rotated" }));
             yield return Case(nameof(Unit.StalenessThresholdDays), p => p.StalenessThresholdDays = 14);

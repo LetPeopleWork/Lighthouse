@@ -7,6 +7,7 @@ using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Platform.UpdateQueue;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Moq;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
 {
@@ -59,7 +60,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
             {
                 unitStoreMock.Verify(x => x.Add(team), Times.Once);
                 unitStoreMock.Verify(x => x.SaveChanges(), Times.Once);
-                Assert.That(outcome, Is.EqualTo(new UnitSaveOutcome.UnitSaved(new UnitId("Team", 7))));
+                Assert.That(outcome, Is.EqualTo(new UnitSaveOutcome.UnitSaved(new UnitId(LevelId.Team, 7))));
             }
         }
 
@@ -90,7 +91,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
             {
                 unitStoreMock.Verify(x => x.Add(portfolio), Times.Once);
                 unitStoreMock.Verify(x => x.SaveChanges(), Times.Once);
-                Assert.That(outcome, Is.EqualTo(new UnitSaveOutcome.UnitSaved(new UnitId("Portfolio", 9))));
+                Assert.That(outcome, Is.EqualTo(new UnitSaveOutcome.UnitSaved(new UnitId(LevelId.Portfolio, 9))));
                 domainEventDispatcherMock.Verify(x => x.PublishAsync(new UnitCreated(UnitId.ForPortfolio(9)), CancellationToken.None), Times.Once);
             }
         }

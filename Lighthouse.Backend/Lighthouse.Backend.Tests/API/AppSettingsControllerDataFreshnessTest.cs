@@ -3,6 +3,7 @@ using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Tests.API
 {
@@ -15,7 +16,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var levelFreshnessSettings = new Mock<ILevelFreshnessSettings>();
             levelFreshnessSettings.Setup(x => x.All(It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new Dictionary<string, int> { ["Team"] = 240, ["Portfolio"] = 600 });
+                .ReturnsAsync(new Dictionary<LevelId, int> { [LevelId.Team] = 240, [LevelId.Portfolio] = 600 });
             var subject = new AppSettingsController(Mock.Of<IAppSettingService>(), levelFreshnessSettings.Object);
 
             var response = await subject.GetDataFreshness(CancellationToken.None);

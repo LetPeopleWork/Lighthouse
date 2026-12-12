@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure
 {
@@ -54,10 +55,10 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure
             var refusal = Assert.Throws<ArgumentException>(() => _ = new OrganisationStructure([
                 new Level(LevelId.Team, 1, Squad, Ticket),
                 new Level(LevelId.Portfolio, 2, Programme, Outcome),
-                new Level(new LevelId("Division"), 3, Programme, Outcome),
+                new Level(new LevelId(3), 3, Programme, Outcome),
             ]));
 
-            Assert.That(refusal!.Message, Does.Contain("[Team, Portfolio, Division]").And.Contain("at most one level above it"));
+            Assert.That(refusal!.Message, Does.Contain("[Team, Portfolio, 3]").And.Contain("at most one level above it"));
         }
 
         [Test]
@@ -144,7 +145,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure
         public void Renaming_a_level_the_organisation_does_not_have_is_refused_and_changes_nothing()
         {
             var structure = Seeded();
-            var division = new LevelId("Division");
+            var division = new LevelId(3);
 
             var outcome = structure.Rename(division, new TermPair("Crew", "Crews"), new TermPair("Job", "Jobs"));
 
@@ -178,7 +179,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure
         public void Setting_the_freshness_of_a_level_the_organisation_does_not_have_is_refused_and_changes_nothing()
         {
             var structure = Seeded();
-            var division = new LevelId("Division");
+            var division = new LevelId(3);
 
             var outcome = structure.SetFreshness(division, DataFreshness.NewInstallDefault);
 

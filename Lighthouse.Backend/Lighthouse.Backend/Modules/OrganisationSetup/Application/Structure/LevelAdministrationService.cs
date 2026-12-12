@@ -3,6 +3,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.Platform.DomainEvents;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 {
@@ -15,7 +16,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
         LevelTerminologyRows terminologyRows,
         LevelAddBack levelAddBack) : ILevelAdministration
     {
-        public async Task<LevelWriteOutcome> Rename(string level, LevelNames names)
+        public async Task<LevelWriteOutcome> Rename(LevelId level, LevelNames names)
         {
             var read = await structureStore.LoadForChange(CancellationToken.None);
             if (read is null)
@@ -23,7 +24,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
                 return new LevelWriteOutcome.NotFound();
             }
 
-            var renamed = new LevelId(level);
+            var renamed = level;
             return read.Structure.Rename(renamed, names.UnitName, names.ItemName) switch
             {
                 RenameOutcome.Renamed => await SaveTheRename(read, renamed),
@@ -81,12 +82,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
         private Task<LevelWriteOutcome> SaveTheRename(StructureForChange read, LevelId level)
         {
             terminologyRows.Follow(read.Structure, level);
-            return SavedAndAnnounced(read, new LevelRenamed(level.Key));
+            return SavedAndAnnounced(read, new LevelRenamed(level));
         }
 
         // The rows of a removed level stay as they are, so a previous release rolled back to still finds words in them.
         private Task<LevelWriteOutcome> SaveTheRemoval(StructureForChange read, LevelId level)
-            => SavedAndAnnounced(read, new LevelRemoved(level.Key));
+            => SavedAndAnnounced(read, new LevelRemoved(level));
 
         // The announcement goes out only once the compare-and-set has saved, so a lost save announces nothing.
         private async Task<LevelWriteOutcome> SavedAndAnnounced<TEvent>(StructureForChange read, TEvent announcement)

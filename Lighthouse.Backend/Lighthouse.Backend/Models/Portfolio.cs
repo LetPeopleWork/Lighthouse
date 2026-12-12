@@ -4,6 +4,11 @@ namespace Lighthouse.Backend.Models
 {
     public class Portfolio : Unit
     {
+        public Portfolio()
+            : base(Models.LevelId.Portfolio)
+        {
+        }
+
         public const int DefaultPercentileHistoryInDays = 90;
 
         public override List<string> WorkItemTypes { get; set; } = ["Epic"];
@@ -67,10 +72,6 @@ namespace Lighthouse.Backend.Models
         public int DefaultWorkItemPercentile { get; set; } = 85;
 
         public override int DoneItemsCutoffDays { get; set; } = 365;
-
-        public override int StalenessThresholdDays { get; set; }
-
-        public override int BlockedStalenessThresholdDays { get; set; }
 
         public List<string> OverrideRealChildCountStates { get; set; } = [];
 

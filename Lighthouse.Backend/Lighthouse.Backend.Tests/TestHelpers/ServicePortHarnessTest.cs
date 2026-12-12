@@ -220,7 +220,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(writes.StatementsThatWrote, Has.Some.Contains("INSERT INTO \"Teams\""));
+                Assert.That(writes.StatementsThatWrote, Has.Some.Contains("INSERT INTO \"Units\""));
                 Assert.That(writes.TheFileChanged, Is.True);
             }
         }

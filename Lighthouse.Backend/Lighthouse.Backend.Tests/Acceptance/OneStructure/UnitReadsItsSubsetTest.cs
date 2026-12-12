@@ -78,21 +78,21 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private const int Platform = 2;
 
-        private const int Search = 6;
+        private const int Search = 8;
 
-        private const int Growth = 7;
+        private const int Growth = 9;
 
-        private const int Release = 8;
+        private const int Release = 10;
 
-        private const int Imports = 9;
+        private const int Imports = 11;
 
-        private const int Checkout = 1;
+        private const int Checkout = 6;
 
-        private const int Partners = 3;
+        private const int Partners = 12;
 
-        private const int TheNextTeam = 10;
+        private const int TheNextTeam = 13;
 
-        private const int TheNextPortfolio = 4;
+        private const int TheNextPortfolio = 13;
 
         private const string ForecastInputsReadBeforeTheRefresh = "confirmed against the data before the refresh";
 
@@ -147,7 +147,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 Reads.MarkedTeam(Release),
                 Reads.MarkedTeam(Imports),
                 Reads.Portfolio(Checkout, ["Epic", "Change"]),
-                Reads.Portfolio(2, ["Epic"]),
+                Reads.Portfolio(7, ["Epic"]),
                 Reads.MarkedPortfolio(Partners));
         }
 
@@ -796,7 +796,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             var mapping = (await TheMappings()).SingleOrDefault(each => each.ConnectionId == connectionId);
             var listed = mapping is null
                 ? "no list"
-                : $"Team [{string.Join(", ", mapping.TypesByLevel.GetValueOrDefault(LevelId.Team.Key, []))}], Portfolio [{string.Join(", ", mapping.TypesByLevel.GetValueOrDefault(LevelId.Portfolio.Key, []))}]";
+                : $"Team [{string.Join(", ", mapping.TypesByLevel.GetValueOrDefault(LevelId.Team.ToString(), []))}], Portfolio [{string.Join(", ", mapping.TypesByLevel.GetValueOrDefault(LevelId.Portfolio.ToString(), []))}]";
             var expected = $"Team [{string.Join(", ", team)}], Portfolio [{string.Join(", ", portfolio)}]";
             Assert.That(listed, Is.EqualTo(expected),
                 $"{connection}, added after the upgrade, lists {listed}, expected {expected}. A connection without a list gets today's defaults the first time a unit needs one; while a level holds only its defaults a new unit adds the types it names after the listed ones, and a level the upgrade filled or an admin wrote keeps its list.");
@@ -861,7 +861,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private static string DescribeMappings(IReadOnlyList<ConnectionMappingView> mappings)
             => string.Join("; ", mappings.OrderBy(mapping => mapping.ConnectionId).Select(mapping =>
-                $"{mapping.ConnectionId}: {string.Join(" | ", mapping.TypesByLevel.OrderBy(level => level.Key, StringComparer.Ordinal).Select(level => $"{level.Key} [{string.Join(", ", level.Value)}]"))}"));
+                $"{mapping.ConnectionId}: {string.Join(" | ", mapping.TypesByLevel.OrderBy(level => level.Key, StringComparer.Ordinal).Select(level => $"{level} [{string.Join(", ", level.Value)}]"))}"));
 
         private static Team ATeam(string name, int connectionId, string query, List<string> types) => new()
         {
@@ -1005,9 +1005,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         };
 
         private static string DescribeRead(IEnumerable<string> types, LevelId level, IEnumerable<string> team, MappingOrigin teamOrigin, IEnumerable<string> portfolio, MappingOrigin portfolioOrigin)
-            => $"{level.Key} reads [{string.Join(", ", types)}]; Team level lists [{string.Join(", ", team)}] as {teamOrigin}; Portfolio level lists [{string.Join(", ", portfolio)}] as {portfolioOrigin}";
+            => $"{level} reads [{string.Join(", ", types)}]; Team level lists [{string.Join(", ", team)}] as {teamOrigin}; Portfolio level lists [{string.Join(", ", portfolio)}] as {portfolioOrigin}";
 
-        private static string DescribeRefusal(string type, LevelId level, int connectionId) => $"refused naming {type} on {level.Key} of connection {connectionId}";
+        private static string DescribeRefusal(string type, LevelId level, int connectionId) => $"refused naming {type} on {level} of connection {connectionId}";
 
         private sealed record ResolveCase(string[] Team, string[] Portfolio, LevelId Level, string[] Requested, MappingOrigin TeamOrigin, MappingOrigin PortfolioOrigin)
         {
@@ -1035,7 +1035,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             }
 
             public override string ToString()
-                => $"[{string.Join(", ", Requested)}] on the {Level.Key} level of a connection listing Team [{string.Join(", ", Team)}] as {TeamOrigin} and Portfolio [{string.Join(", ", Portfolio)}] as {PortfolioOrigin}";
+                => $"[{string.Join(", ", Requested)}] on the {Level} level of a connection listing Team [{string.Join(", ", Team)}] as {TeamOrigin} and Portfolio [{string.Join(", ", Portfolio)}] as {PortfolioOrigin}";
         }
 
         /// <summary>What one unit reads: the types it reads now, the list the previous release reads, and whether it needs item types.</summary>

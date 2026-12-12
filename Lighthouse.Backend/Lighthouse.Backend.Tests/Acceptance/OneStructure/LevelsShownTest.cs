@@ -53,8 +53,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             var read = await WhenTheLevelsAreRead();
 
             ThenTheLevelsAre(read,
-                new LevelView("Team", 1, "Squad", "Squads", "Task", "Tasks"),
-                new LevelView("Portfolio", 2, "Portfolio", "Portfolios", "Feature", "Features"));
+                new LevelView(LevelId.Team, 1, "Squad", "Squads", "Task", "Tasks"),
+                new LevelView(LevelId.Portfolio, 2, "Portfolio", "Portfolios", "Feature", "Features"));
         }
 
         [Test]
@@ -205,8 +205,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         public sealed record LevelsCase(LevelNames LevelOne, LevelNames LevelTwo, IReadOnlyDictionary<string, string> Rows)
         {
             public Dictionary<string, string> Words() => WordsOf(
-                new LevelView("Team", 1, LevelOne.UnitSingular, LevelOne.UnitPlural, LevelOne.ItemSingular, LevelOne.ItemPlural),
-                new LevelView("Portfolio", 2, LevelTwo.UnitSingular, LevelTwo.UnitPlural, LevelTwo.ItemSingular, LevelTwo.ItemPlural));
+                new LevelView(LevelId.Team, 1, LevelOne.UnitSingular, LevelOne.UnitPlural, LevelOne.ItemSingular, LevelOne.ItemPlural),
+                new LevelView(LevelId.Portfolio, 2, LevelTwo.UnitSingular, LevelTwo.UnitPlural, LevelTwo.ItemSingular, LevelTwo.ItemPlural));
 
             public override string ToString()
                 => $"level 1 [{LevelOne}], level 2 [{LevelTwo}], rows [{string.Join(", ", Rows.Select(row => $"{row.Key}='{row.Value}'"))}]";

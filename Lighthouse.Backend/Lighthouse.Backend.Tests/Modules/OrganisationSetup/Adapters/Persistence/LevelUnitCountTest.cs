@@ -1,7 +1,6 @@
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
-using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
@@ -44,7 +43,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(await count.UnitsOn(LevelId.Portfolio, CancellationToken.None), Is.EqualTo(1));
-            Assert.That(await count.UnitsOn(new LevelId("Program"), CancellationToken.None), Is.Zero);
+            Assert.That(await count.UnitsOn(new LevelId(3), CancellationToken.None), Is.Zero);
         }
     }
 }

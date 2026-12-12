@@ -34,23 +34,24 @@ using Lighthouse.Backend.Tests.Architecture;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
 namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 {
     /// <summary>
-    /// Every Team is a unit on the Team level and every Portfolio a unit on the Portfolio level, numbered as before.
-    /// Creating one puts its unit on its level and announces it; deleting one removes the unit, announces which other
-    /// units referred to it, and cleans up after it as today: its reports and its refresh history go, the Portfolios
-    /// that depended on a deleted Team forecast again, and nothing of a unit with the same number on the other level
-    /// is touched. The scenarios ask Organisation set-up directly, with no web host; the reactions to a deleted unit
-    /// are registered exactly as the start-up code registers them.
+    /// Every Team is a unit on the Team level and every Portfolio a unit on the Portfolio level, each keeping the number
+    /// it had; a new unit draws the next number from one counter for all levels. Creating one puts its unit on its level
+    /// and announces it; deleting one removes the unit, announces which other units referred to it, and cleans up after
+    /// it as today: its reports and its refresh history go, the Portfolios that depended on a deleted Team forecast
+    /// again, and nothing of any other unit is touched. The scenarios ask Organisation set-up directly, with no web host;
+    /// the reactions to a deleted unit are registered exactly as the start-up code registers them.
     /// </summary>
     [TestFixture]
     public class UnitsOnLevelsTest
     {
-        private const string TeamLevel = "Team";
+        private static readonly LevelId TeamLevel = LevelId.Team;
 
-        private const string PortfolioLevel = "Portfolio";
+        private static readonly LevelId PortfolioLevel = LevelId.Portfolio;
 
         private const string Jira = "letpeoplework.atlassian.net";
 
@@ -101,7 +102,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             ThenTheUnitsAre(TeamLevel, teams,
                 ATeamUnit(1, "Payments", Jira), ATeamUnit(2, "Platform", AzureDevOps), ATeamUnit(3, "Mobile", Linear),
                 ATeamUnit(4, "Service Desk", ServiceNow), ATeamUnit(5, "Data", CsvUpload));
-            ThenTheUnitsAre(PortfolioLevel, portfolios, APortfolioUnit(1, "Checkout", Jira), APortfolioUnit(2, "Roadmap", AzureDevOps));
+            ThenTheUnitsAre(PortfolioLevel, portfolios, APortfolioUnit(6, "Checkout", Jira), APortfolioUnit(7, "Roadmap", AzureDevOps));
         }
 
         [Test]
@@ -111,11 +112,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             var outcome = await WhenATeamIsCreated("Search", Jira);
 
-            ThenTheUnitWasSaved(outcome, UnitId.ForTeam(6));
-            ThenOnlyTheCreationOfThisUnitWasAnnounced(UnitId.ForTeam(6));
+            ThenTheUnitWasSaved(outcome, UnitId.ForTeam(8));
+            ThenOnlyTheCreationOfThisUnitWasAnnounced(UnitId.ForTeam(8));
             ThenTheUnitsAre(TeamLevel, await TheUnitsOn(TeamLevel),
                 ATeamUnit(1, "Payments", Jira), ATeamUnit(2, "Platform", AzureDevOps), ATeamUnit(3, "Mobile", Linear),
-                ATeamUnit(4, "Service Desk", ServiceNow), ATeamUnit(5, "Data", CsvUpload), ATeamUnit(6, "Search", Jira));
+                ATeamUnit(4, "Service Desk", ServiceNow), ATeamUnit(5, "Data", CsvUpload), ATeamUnit(8, "Search", Jira));
         }
 
         [Test]
@@ -125,45 +126,45 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             var outcome = await WhenAPortfolioIsCreated("Checkout Revamp", Jira);
 
-            ThenTheUnitWasSaved(outcome, UnitId.ForPortfolio(3));
-            ThenOnlyTheCreationOfThisUnitWasAnnounced(UnitId.ForPortfolio(3));
+            ThenTheUnitWasSaved(outcome, UnitId.ForPortfolio(8));
+            ThenOnlyTheCreationOfThisUnitWasAnnounced(UnitId.ForPortfolio(8));
             ThenTheUnitsAre(PortfolioLevel, await TheUnitsOn(PortfolioLevel),
-                APortfolioUnit(1, "Checkout", Jira), APortfolioUnit(2, "Roadmap", AzureDevOps), APortfolioUnit(3, "Checkout Revamp", Jira));
+                APortfolioUnit(6, "Checkout", Jira), APortfolioUnit(7, "Roadmap", AzureDevOps), APortfolioUnit(8, "Checkout Revamp", Jira));
         }
 
         [Test]
-        public async Task Deleting_Team_3_cleans_up_after_it_reforecasts_the_Portfolio_it_owned_and_leaves_Portfolio_3_as_it_was()
+        public async Task Deleting_Team_3_cleans_up_after_it_reforecasts_the_Portfolio_it_owned_and_leaves_Portfolio_8_as_it_was()
         {
             await GivenAnUpgradedInstallationShapedLikeTheOnesPeopleUpgradeFrom();
             await GivenAPortfolioIsCreated("Checkout Revamp", Jira);
             await GivenTeamMobileOwnsPortfolioRoadmap();
-            await GivenReportsFor(UnitId.ForTeam(3), UnitId.ForPortfolio(3));
-            await GivenRefreshHistoryFor(UnitId.ForTeam(1), UnitId.ForTeam(3), UnitId.ForPortfolio(3));
+            await GivenReportsFor(UnitId.ForTeam(3), UnitId.ForPortfolio(8));
+            await GivenRefreshHistoryFor(UnitId.ForTeam(1), UnitId.ForTeam(3), UnitId.ForPortfolio(8));
 
             var outcome = await WhenTheUnitIsDeleted(UnitId.ForTeam(3));
 
-            ThenTheUnitWasDeleted(outcome, UnitId.ForTeam(3), referencedBy: [UnitId.ForPortfolio(2)]);
-            ThenOnlyTheDeletionOfThisUnitWasAnnounced(UnitId.ForTeam(3), referencedBy: [UnitId.ForPortfolio(2)]);
+            ThenTheUnitWasDeleted(outcome, UnitId.ForTeam(3), referencedBy: [UnitId.ForPortfolio(7)]);
+            ThenOnlyTheDeletionOfThisUnitWasAnnounced(UnitId.ForTeam(3), referencedBy: [UnitId.ForPortfolio(7)]);
             ThenTheUnitNumbersAre(TeamLevel, await TheUnitsOn(TeamLevel), 1, 2, 4, 5);
-            ThenTheUnitNumbersAre(PortfolioLevel, await TheUnitsOn(PortfolioLevel), 1, 2, 3);
-            ThenTheRefreshHistoryHoldsOnlyEntriesFor(UnitId.ForTeam(1), UnitId.ForPortfolio(3));
-            ThenTheReportsBelongOnlyTo(UnitId.ForPortfolio(3));
-            ThenThePortfoliosForecastAgainAre(2);
+            ThenTheUnitNumbersAre(PortfolioLevel, await TheUnitsOn(PortfolioLevel), 6, 7, 8);
+            ThenTheRefreshHistoryHoldsOnlyEntriesFor(UnitId.ForTeam(1), UnitId.ForPortfolio(8));
+            ThenTheReportsBelongOnlyTo(UnitId.ForPortfolio(8));
+            ThenThePortfoliosForecastAgainAre(7);
         }
 
         [Test]
-        public async Task Deleting_Portfolio_3_removes_its_refresh_history_and_leaves_Team_3s()
+        public async Task Deleting_Portfolio_8_removes_its_refresh_history_and_leaves_Team_3s()
         {
             await GivenAnUpgradedInstallationShapedLikeTheOnesPeopleUpgradeFrom();
             await GivenAPortfolioIsCreated("Checkout Revamp", Jira);
-            await GivenRefreshHistoryFor(UnitId.ForTeam(3), UnitId.ForPortfolio(1), UnitId.ForPortfolio(3));
+            await GivenRefreshHistoryFor(UnitId.ForTeam(3), UnitId.ForPortfolio(6), UnitId.ForPortfolio(8));
 
-            var outcome = await WhenTheUnitIsDeleted(UnitId.ForPortfolio(3));
+            var outcome = await WhenTheUnitIsDeleted(UnitId.ForPortfolio(8));
 
-            ThenTheUnitWasDeleted(outcome, UnitId.ForPortfolio(3), referencedBy: []);
-            ThenOnlyTheDeletionOfThisUnitWasAnnounced(UnitId.ForPortfolio(3), referencedBy: []);
-            ThenTheUnitNumbersAre(PortfolioLevel, await TheUnitsOn(PortfolioLevel), 1, 2);
-            ThenTheRefreshHistoryHoldsOnlyEntriesFor(UnitId.ForTeam(3), UnitId.ForPortfolio(1));
+            ThenTheUnitWasDeleted(outcome, UnitId.ForPortfolio(8), referencedBy: []);
+            ThenOnlyTheDeletionOfThisUnitWasAnnounced(UnitId.ForPortfolio(8), referencedBy: []);
+            ThenTheUnitNumbersAre(PortfolioLevel, await TheUnitsOn(PortfolioLevel), 6, 7);
+            ThenTheRefreshHistoryHoldsOnlyEntriesFor(UnitId.ForTeam(3), UnitId.ForPortfolio(6));
         }
 
         [Test]
@@ -175,7 +176,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             ThenTheUnitWasNotFound(outcome, UnitId.ForPortfolio(9));
             ThenNothingWasAnnounced();
-            ThenTheUnitNumbersAre(PortfolioLevel, await TheUnitsOn(PortfolioLevel), 1, 2);
+            ThenTheUnitNumbersAre(PortfolioLevel, await TheUnitsOn(PortfolioLevel), 6, 7);
         }
 
         // --- Given ---
@@ -300,17 +301,17 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         // --- Then ---
 
-        private static void ThenTheUnitsAre(string level, IReadOnlyList<UnitView> listed, params UnitView[] expected)
+        private static void ThenTheUnitsAre(LevelId level, IReadOnlyList<UnitView> listed, params UnitView[] expected)
             => Assert.That(listed, Is.EqualTo(expected),
                 $"The {level} level lists [{Describe(listed)}], expected [{Describe(expected)}]. Every unit of a level is listed by its number on that level, which is the id it had as a Team or Portfolio, with its name and its connection, in the order of the numbers.");
 
-        private static void ThenTheUnitNumbersAre(string level, IReadOnlyList<UnitView> listed, params int[] expected)
+        private static void ThenTheUnitNumbersAre(LevelId level, IReadOnlyList<UnitView> listed, params int[] expected)
             => Assert.That(listed.Select(unit => unit.Id), Is.EqualTo(expected.Select(number => new UnitId(level, number))),
                 $"The {level} level lists [{Describe(listed)}], expected the units numbered [{string.Join(", ", expected)}]. A deleted unit leaves its level and every other unit stays where it was, under its number.");
 
         private static void ThenTheUnitWasSaved(UnitSaveOutcome outcome, UnitId expected)
             => Assert.That(outcome, Is.EqualTo(new UnitSaveOutcome.UnitSaved(expected)),
-                $"Creating the unit answered {outcome}, expected it saved as {expected}. A new Team takes the next Team number and a new Portfolio the next Portfolio number.");
+                $"Creating the unit answered {outcome}, expected it saved as {expected}. A new unit takes the next number of the one counter for all levels, whatever its level.");
 
         private void ThenOnlyTheCreationOfThisUnitWasAnnounced(UnitId unit)
             => Assert.That(seen.Announcements, Is.EqualTo(new[] { $"created {unit}" }),
@@ -350,7 +351,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             var expected = units.Select(unit => $"{unit.Level} {unit.Number}").Order().ToList();
 
             Assert.That(held, Is.EqualTo(expected),
-                $"The refresh history holds entries for [{string.Join(", ", held)}], expected only [{string.Join(", ", expected)}]. Deleting a unit removes its own refresh history, on either level, and leaves the history of every other unit, including a unit with the same number on the other level.");
+                $"The refresh history holds entries for [{string.Join(", ", held)}], expected only [{string.Join(", ", expected)}]. Deleting a unit removes its own refresh history, on either level, and leaves the history of every other unit, on either level.");
         }
 
         private void ThenTheReportsBelongOnlyTo(params UnitId[] units)
@@ -361,7 +362,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             var expected = units.Select(unit => $"{unit.Level} {unit.Number}").Order().ToList();
 
             Assert.That(owners, Is.EqualTo(expected),
-                $"The reports belong to [{string.Join(", ", owners)}], expected [{string.Join(", ", expected)}]. A deleted unit's reports go with it; the reports of a unit with the same number on the other level stay.");
+                $"The reports belong to [{string.Join(", ", owners)}], expected [{string.Join(", ", expected)}]. A deleted unit's reports go with it; the reports of every other unit stay.");
         }
 
         private void ThenThePortfoliosForecastAgainAre(params int[] portfolioIds)
@@ -370,7 +371,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         // --- Reading ---
 
-        private async Task<IReadOnlyList<UnitView>> TheUnitsOn(string level)
+        private async Task<IReadOnlyList<UnitView>> TheUnitsOn(LevelId level)
         {
             using var scope = harness.NewScope();
             return await scope.ServiceProvider.GetRequiredService<IUnitDirectory>().UnitsOn(level, CancellationToken.None);
@@ -390,7 +391,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             => scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().WorkTrackingSystemConnections.Single(stored => stored.Name == connection).Id;
 
         private static List<UnitId> InOrder(IEnumerable<UnitId> units)
-            => [.. units.OrderBy(unit => unit.Level, StringComparer.Ordinal).ThenBy(unit => unit.Number)];
+            => [.. units.OrderBy(unit => unit.Level.Id).ThenBy(unit => unit.Number)];
 
         private static string Describe(IEnumerable<UnitView> units)
             => string.Join(", ", units.Select(unit => $"{unit.Id.Level} {unit.Id.Number} {unit.Name} on connection {unit.ConnectionId}"));
@@ -400,27 +401,27 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             await GivenAnUpgradedInstallationShapedLikeTheOnesPeopleUpgradeFrom();
             await GivenAPortfolioIsCreated("Checkout Revamp", Jira);
-            await GivenMembersReportsSnapshotsAndKeysFor(UnitId.ForTeam(3), UnitId.ForPortfolio(3), UnitId.ForTeam(1));
-            await GivenKeysSharedBy([UnitId.ForTeam(3), UnitId.ForTeam(1)], [UnitId.ForTeam(3), UnitId.ForPortfolio(3)]);
+            await GivenMembersReportsSnapshotsAndKeysFor(UnitId.ForTeam(3), UnitId.ForPortfolio(8), UnitId.ForTeam(1));
+            await GivenKeysSharedBy([UnitId.ForTeam(3), UnitId.ForTeam(1)], [UnitId.ForTeam(3), UnitId.ForPortfolio(8)]);
 
             await WhenTheUnitIsDeleted(UnitId.ForTeam(3));
 
             ThenWhatIsKeyedToUnitsIs(
-                [.. UnitKeyedRows.EverythingOf(UnitId.ForTeam(1)), .. UnitKeyedRows.EverythingOf(UnitId.ForPortfolio(3)),
+                [.. UnitKeyedRows.EverythingOf(UnitId.ForTeam(1)), .. UnitKeyedRows.EverythingOf(UnitId.ForPortfolio(8)),
                  UnitKeyedRows.KeyLimitedTo([UnitId.ForTeam(3), UnitId.ForTeam(1)], UnitId.ForTeam(1)),
-                 UnitKeyedRows.KeyLimitedTo([UnitId.ForTeam(3), UnitId.ForPortfolio(3)], UnitId.ForPortfolio(3))]);
+                 UnitKeyedRows.KeyLimitedTo([UnitId.ForTeam(3), UnitId.ForPortfolio(8)], UnitId.ForPortfolio(8))]);
         }
 
         [Test]
-        public async Task Deleting_Portfolio_3_after_Team_3_removes_its_rows_and_deletes_the_key_the_two_shared()
+        public async Task Deleting_Portfolio_8_after_Team_3_removes_its_rows_and_deletes_the_key_the_two_shared()
         {
             await GivenAnUpgradedInstallationShapedLikeTheOnesPeopleUpgradeFrom();
             await GivenAPortfolioIsCreated("Checkout Revamp", Jira);
-            await GivenMembersReportsSnapshotsAndKeysFor(UnitId.ForTeam(3), UnitId.ForPortfolio(3), UnitId.ForTeam(1));
-            await GivenKeysSharedBy([UnitId.ForTeam(3), UnitId.ForTeam(1)], [UnitId.ForTeam(3), UnitId.ForPortfolio(3)]);
+            await GivenMembersReportsSnapshotsAndKeysFor(UnitId.ForTeam(3), UnitId.ForPortfolio(8), UnitId.ForTeam(1));
+            await GivenKeysSharedBy([UnitId.ForTeam(3), UnitId.ForTeam(1)], [UnitId.ForTeam(3), UnitId.ForPortfolio(8)]);
             await GivenTheUnitIsDeleted(UnitId.ForTeam(3));
 
-            await WhenTheUnitIsDeleted(UnitId.ForPortfolio(3));
+            await WhenTheUnitIsDeleted(UnitId.ForPortfolio(8));
 
             ThenWhatIsKeyedToUnitsIs(
                 [.. UnitKeyedRows.EverythingOf(UnitId.ForTeam(1)),
@@ -450,7 +451,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             var held = UnitKeyedRows.WhatIsKeyedToUnits(scope.ServiceProvider);
 
             Assert.That(held, Is.EqualTo(expected.Order(StringComparer.Ordinal).ToList()),
-                $"What is kept for units:{Environment.NewLine}  {string.Join($"{Environment.NewLine}  ", held)}{Environment.NewLine}expected:{Environment.NewLine}  {string.Join($"{Environment.NewLine}  ", expected.Order(StringComparer.Ordinal))}{Environment.NewLine}Deleting a unit removes its user permissions, group mappings, reports, snapshots and its rows on API keys; a key left with no unit is deleted, never widened to its owner's full access; a key that still names another unit stays limited to it; nothing of a unit with the same number on the other level, or of any other unit, is touched.");
+                $"What is kept for units:{Environment.NewLine}  {string.Join($"{Environment.NewLine}  ", held)}{Environment.NewLine}expected:{Environment.NewLine}  {string.Join($"{Environment.NewLine}  ", expected.Order(StringComparer.Ordinal))}{Environment.NewLine}Deleting a unit removes its user permissions, group mappings, reports, snapshots and its rows on API keys; a key left with no unit is deleted, never widened to its owner's full access; a key that still names another unit stays limited to it; nothing of any other unit, on either level, is touched.");
         }
 
         // --- Organisation set-up as the product builds it, with the update queue and the forecast trigger as doubles ---

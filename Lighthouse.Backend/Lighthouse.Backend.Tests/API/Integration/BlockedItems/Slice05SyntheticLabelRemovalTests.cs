@@ -77,6 +77,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
         private sealed class FlaggedFieldQueryOwner : Unit
         {
             public FlaggedFieldQueryOwner()
+                : base(Lighthouse.Backend.Models.LevelId.Team)
             {
                 ToDoStates = ["New"];
                 DoingStates = ["In Progress"];

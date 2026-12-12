@@ -37,9 +37,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
     {
         private const string Jira = "letpeoplework.atlassian.net";
 
-        private const string TeamLevel = "Team";
+        private static readonly LevelId TeamLevel = LevelId.Team;
 
-        private const string PortfolioLevel = "Portfolio";
+        private static readonly LevelId PortfolioLevel = LevelId.Portfolio;
 
         private static readonly DateOnly Today = new(2026, 12, 1);
 
@@ -53,7 +53,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private static readonly string[] SquadWords = ["Squad", "Squads"];
 
-        private static readonly string[] BothLevels = [TeamLevel, PortfolioLevel];
+        private static readonly LevelId[] BothLevels = [TeamLevel, PortfolioLevel];
 
         private ServicePortHarness harness = null!;
 
@@ -432,7 +432,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.Done>(), $"level 2 must be added back before the scenario's step; the add answered {outcome}");
         }
 
-        private async Task GivenTheLevelsAreRenamed(IReadOnlyList<(string Level, LevelNames Names)> renames)
+        private async Task GivenTheLevelsAreRenamed(IReadOnlyList<(LevelId Level, LevelNames Names)> renames)
         {
             foreach (var (level, names) in renames)
             {
@@ -522,7 +522,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 $"WHAT: the levels read [{string.Join("; ", levels)}], expected [{string.Join("; ", expected)}]. WHY: the Levels box shows what this read answers, "
                 + "and offers Remove only for a level whose unit count is 0. HOW: answer the levels the structure holds, with the units counted on each.");
 
-        private void ThenTheLevelsAnnouncedAsRemovedAre(string[] levels)
+        private void ThenTheLevelsAnnouncedAsRemovedAre(LevelId[] levels)
             => Assert.That(removed.Levels, Is.EqualTo(levels),
                 $"WHAT: the levels announced as removed are [{string.Join(", ", removed.Levels)}], expected [{string.Join(", ", levels)}]. WHY: whoever reacts to a "
                 + "removal counts one per removal and none for a refused one or an add-back. HOW: publish LevelRemoved once, after the removal is saved.");
@@ -618,7 +618,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             DoneStates = ["Done"],
         };
 
-        public sealed record AddBackCase(string Name, IReadOnlyList<(string Level, LevelNames Names)> Renames, string[] Leaf)
+        public sealed record AddBackCase(string Name, IReadOnlyList<(LevelId Level, LevelNames Names)> Renames, string[] Leaf)
         {
             public override string ToString() => Name;
         }
@@ -627,11 +627,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
     /// <summary>Every level announced as removed, in the order it was announced.</summary>
     internal sealed class LevelsRemovedSeen : IDomainEventHandler<LevelRemoved>
     {
-        private readonly List<string> levels = [];
+        private readonly List<LevelId> levels = [];
 
         private readonly Lock guard = new();
 
-        public IReadOnlyList<string> Levels
+        public IReadOnlyList<LevelId> Levels
         {
             get
             {
@@ -684,7 +684,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 var crew = Crews[turn % Crews.Length];
                 Queue(async services =>
                 {
-                    var outcome = await services.GetRequiredService<ILevelAdministration>().Rename("Team", new LevelNames(crew, $"{crew}s", "Job", "Jobs"));
+                    var outcome = await services.GetRequiredService<ILevelAdministration>().Rename(LevelId.Team, new LevelNames(crew, $"{crew}s", "Job", "Jobs"));
                     Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.Done>(), $"the other admin's rename to {crew} must be saved; it answered {outcome}");
                 });
             }

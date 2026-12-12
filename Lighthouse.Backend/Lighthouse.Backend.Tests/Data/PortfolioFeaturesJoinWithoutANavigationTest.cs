@@ -13,7 +13,7 @@ namespace Lighthouse.Backend.Tests.StoredData
     /// <summary>
     /// The Features a Portfolio holds belong to Work Items, so a Portfolio has no way to load them: the link between the
     /// two is kept only on the Feature, which lists the Portfolios holding it. The link is still stored in today's
-    /// FeaturePortfolio table, with the same two columns, each going with its row when that row is deleted, on both
+    /// FeaturePortfolio table, with the Feature column and the Portfolio's level and number columns, each going with its row when that row is deleted, on both
     /// database providers. This is checked on the model EF builds from the mapping code, not against the migrations, so
     /// a new migration that renames a column cannot make it pass. Nothing is connected to.
     /// </summary>
@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Tests.StoredData
         private const string JoinTable = "FeaturePortfolio";
         private const string TheFeaturesListOfAFeature = "Portfolios";
         private const string FeatureColumn = "FeaturesId";
-        private const string PortfolioColumn = "PortfoliosId";
+        private const string PortfolioColumn = "PortfoliosLevelId, PortfoliosId";
 
         private static readonly string[] Providers = ["SQLite", "PostgreSQL"];
 
@@ -96,7 +96,7 @@ namespace Lighthouse.Backend.Tests.StoredData
         {
             var table = StoreObjectIdentifier.Table(JoinTable);
             var foreignKey = join.GetForeignKeys()
-                .SingleOrDefault(fk => fk.Properties.Count == 1 && fk.Properties[0].GetColumnName(table) == column);
+                .SingleOrDefault(fk => string.Join(", ", fk.Properties.Select(p => p.GetColumnName(table))) == column);
 
             Assert.That(foreignKey, Is.Not.Null,
                 $"On {provider} the link of a Feature to its Portfolios has no foreign key in column {column}. The column is today's schema, "

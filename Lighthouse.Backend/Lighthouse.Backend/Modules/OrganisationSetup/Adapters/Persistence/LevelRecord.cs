@@ -2,8 +2,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
 {
     public class LevelRecord
     {
-        /// <summary>The stored level key, such as Team or Portfolio.</summary>
-        public string Key { get; set; } = string.Empty;
+        /// <summary>The level id: 1 for the Team level, 2 for the level above.</summary>
+        public int Key { get; set; }
 
         public int OrganisationStructureId { get; set; }
 

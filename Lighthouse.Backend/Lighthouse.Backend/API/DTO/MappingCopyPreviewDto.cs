@@ -25,8 +25,8 @@ namespace Lighthouse.Backend.API.DTO
                 preview.TargetVersion,
                 preview.SourceVersion,
                 [.. preview.Levels.Select(MappedLevelDto.From)],
-                [.. preview.Removed.Select(removed => new RemovedDto(new LevelId(removed.Level).ToNumber(), removed.Type))],
-                [.. preview.StopReading.Select(stopping => new StoppingDto(new LevelId(stopping.Unit.Level).ToNumber(), stopping.Unit.Number, stopping.Name, stopping.Types))],
+                [.. preview.Removed.Select(removed => new RemovedDto(removed.Level.ToNumber(), removed.Type))],
+                [.. preview.StopReading.Select(stopping => new StoppingDto(stopping.Unit.Level.ToNumber(), stopping.Unit.Number, stopping.Name, stopping.Types))],
                 [.. preview.LeftWithNone.Select(UnitReadingDto.From)],
                 preview.AlreadyTheSame);
     }

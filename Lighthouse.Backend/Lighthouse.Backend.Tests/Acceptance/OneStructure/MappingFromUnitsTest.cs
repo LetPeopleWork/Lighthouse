@@ -130,7 +130,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                     var sameTypesOnceEach = planned.Count == expected.Count && expected.All(type => planned.Contains(type, StringComparer.OrdinalIgnoreCase));
                     if (!sameTypesOnceEach)
                     {
-                        wrong.Add($"connection {connection.Id} ({connection.WorkTrackingSystem}), {level.Key} level: planned [{string.Join(", ", planned)}], expected [{string.Join(", ", expected)}]");
+                        wrong.Add($"connection {connection.Id} ({connection.WorkTrackingSystem}), {level} level: planned [{string.Join(", ", planned)}], expected [{string.Join(", ", expected)}]");
                     }
                 }
             }

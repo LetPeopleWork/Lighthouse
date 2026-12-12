@@ -7,6 +7,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.API
 {
@@ -58,8 +59,8 @@ namespace Lighthouse.Backend.API
             }
 
             var leaf = levels.MinBy(held => held.Ordinal)!;
-            var key = LevelId.FromNumber(level).Key;
-            if (string.Equals(key, leaf.Level, StringComparison.Ordinal))
+            var key = LevelId.FromNumber(level);
+            if (key == leaf.Level)
             {
                 return this.RefusedWithCode(
                     StatusCodes.Status400BadRequest,
@@ -68,7 +69,7 @@ namespace Lighthouse.Backend.API
                     "The level where the work is done cannot be removed.");
             }
 
-            if (!levels.Any(held => held != leaf && string.Equals(held.Level, key, StringComparison.Ordinal)))
+            if (!levels.Any(held => held != leaf && held.Level == key))
             {
                 return NoLevelAboveToRemove(leaf);
             }
@@ -123,7 +124,7 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public async Task<ActionResult> RenameLevel(int level, [FromBody] LevelRenameRequest request)
         {
-            var outcome = await levelAdministration.Rename(LevelId.FromNumber(level).Key, request.ToNames());
+            var outcome = await levelAdministration.Rename(LevelId.FromNumber(level), request.ToNames());
             return outcome switch
             {
                 LevelWriteOutcome.Done => NoContent(),

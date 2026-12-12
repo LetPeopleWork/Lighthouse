@@ -5,7 +5,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
-using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.API
 {
@@ -31,14 +31,14 @@ namespace Lighthouse.Backend.API
         public async Task<ActionResult<IEnumerable<DataFreshnessDto>>> GetDataFreshness(CancellationToken cancellationToken)
         {
             var values = await levelFreshnessSettings.All(cancellationToken);
-            return Ok(values.Select(value => new DataFreshnessDto { LevelId = new LevelId(value.Key).ToNumber(), MaxAgeMinutes = value.Value }).ToList());
+            return Ok(values.Select(value => new DataFreshnessDto { LevelId = value.Key.ToNumber(), MaxAgeMinutes = value.Value }).ToList());
         }
 
         [HttpPut("DataFreshness")]
         [RbacGuard]
         public async Task<ActionResult> UpdateDataFreshness(DataFreshnessDto freshness, CancellationToken cancellationToken)
         {
-            var refusal = await levelFreshnessSettings.Save(LevelId.FromNumber(freshness.LevelId).Key, freshness.MaxAgeMinutes, cancellationToken);
+            var refusal = await levelFreshnessSettings.Save(LevelId.FromNumber(freshness.LevelId), freshness.MaxAgeMinutes, cancellationToken);
             return refusal is null ? Ok() : BadRequest(refusal);
         }
 

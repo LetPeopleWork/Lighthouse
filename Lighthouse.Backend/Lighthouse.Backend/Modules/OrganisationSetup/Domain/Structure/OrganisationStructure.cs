@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Models;
+
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
 {
     /// <summary>
@@ -19,8 +21,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
             if (!IsALeafWithAtMostOneLevelAbove(ordered))
             {
                 throw new ArgumentException(
-                    $"An organisation holds the level {LevelId.Team.Key}, where the work is done, and at most one level above it with another key, "
-                    + $"but [{string.Join(", ", ordered.Select(level => level.Id.Key))}] were given. "
+                    $"An organisation holds the level {LevelId.Team}, where the work is done, and at most one level above it with another key, "
+                    + $"but [{string.Join(", ", ordered.Select(level => level.Id))}] were given. "
                     + "Build a structure through OrganisationStructure.Seed, or load the stored one, which the start-up step writes with the level where the work is done.",
                     nameof(levels));
             }

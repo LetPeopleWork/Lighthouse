@@ -4,6 +4,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistence
 {
@@ -29,9 +30,9 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(subject.FindFreshnessMinutes("Team"), Is.EqualTo(30));
-                Assert.That(subject.FindFreshnessMinutes("Portfolio"), Is.EqualTo(90));
-                Assert.That(subject.FindFreshnessMinutes("Programme"), Is.Null);
+                Assert.That(subject.FindFreshnessMinutes(LevelId.Team), Is.EqualTo(30));
+                Assert.That(subject.FindFreshnessMinutes(LevelId.Portfolio), Is.EqualTo(90));
+                Assert.That(subject.FindFreshnessMinutes(new LevelId(3)), Is.Null);
             }
         }
 

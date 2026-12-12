@@ -55,7 +55,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
         [Test]
         public async Task A_request_for_a_unit_on_another_level_forgets_nothing()
         {
-            await CreateSubject().HandleAsync(new UnitRefreshRequested(new UnitId("Programme", 5)), CancellationToken.None);
+            await CreateSubject().HandleAsync(new UnitRefreshRequested(new UnitId(new LevelId(3), 5)), CancellationToken.None);
 
             Assert.That(invalidated, Is.Empty);
             featureWorkMock.Verify(repository => repository.GetPortfolioIdsForTeam(It.IsAny<int>()), Times.Never);

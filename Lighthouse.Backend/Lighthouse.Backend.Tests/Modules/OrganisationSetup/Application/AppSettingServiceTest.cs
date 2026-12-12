@@ -122,7 +122,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [TestCase(3, 1, 2)]
         public void GetFeatureRefreshSettings_FollowTheSchedulePortfolioFreshnessValueImplies(int freshnessMinutes, int interval, int refreshAfter)
         {
-            storeMock.Setup(x => x.FindFreshnessMinutes(UnitId.PortfolioLevel)).Returns(freshnessMinutes);
+            storeMock.Setup(x => x.FindFreshnessMinutes(LevelId.Portfolio)).Returns(freshnessMinutes);
 
             var settings = CreateService().GetFeatureRefreshSettings();
 
@@ -136,7 +136,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [Test]
         public void GetTeamDataRefreshSettings_FollowTheScheduleTheTeamFreshnessValueImplies()
         {
-            storeMock.Setup(x => x.FindFreshnessMinutes(UnitId.TeamLevel)).Returns(90);
+            storeMock.Setup(x => x.FindFreshnessMinutes(LevelId.Team)).Returns(90);
 
             var settings = CreateService().GetTeamDataRefreshSettings();
 
@@ -150,7 +150,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [Test]
         public void GetTeamDataRefreshSettings_ALevelWithoutAValue_FollowsTheNewInstallDefault()
         {
-            storeMock.Setup(x => x.FindFreshnessMinutes(It.IsAny<string>())).Returns((int?)null);
+            storeMock.Setup(x => x.FindFreshnessMinutes(It.IsAny<LevelId>())).Returns((int?)null);
 
             var settings = CreateService().GetTeamDataRefreshSettings();
 

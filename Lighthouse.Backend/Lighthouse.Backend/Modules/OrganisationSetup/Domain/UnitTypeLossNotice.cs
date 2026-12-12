@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain
             set
             {
                 storedKind = value;
-                LevelId = UnitId.LevelNumberOf(value);
+                LevelId = value switch { "Team" => 1, "Portfolio" => 2, _ => null };
             }
         }
 

@@ -4,6 +4,7 @@ using Lighthouse.Backend.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
@@ -15,7 +16,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212062102_AddLevelIdToUnitRows";
+    public override string LastMigrationId => "20261212105211_MoveUnitsIntoOneTable";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -27,14 +28,22 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<int>("FeaturesId")
                     .HasColumnType("INTEGER");
 
+                b.Property<int>("PortfoliosLevelId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(2);
+
                 b.Property<int>("PortfoliosId")
                     .HasColumnType("INTEGER");
 
-                b.HasKey("FeaturesId", "PortfoliosId");
+                b.HasKey("FeaturesId", "PortfoliosLevelId", "PortfoliosId");
 
-                b.HasIndex("PortfoliosId");
+                b.HasIndex("PortfoliosLevelId", "PortfoliosId");
 
-                b.ToTable("FeaturePortfolio");
+                b.ToTable("FeaturePortfolio", t =>
+                    {
+                        t.HasCheckConstraint("CK_FeaturePortfolio_PortfoliosLevelId", "\"PortfoliosLevelId\" = 2");
+                    });
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.AdditionalFieldDefinition", b =>
@@ -459,6 +468,11 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<int>("PortfolioId")
                     .HasColumnType("INTEGER");
 
+                b.Property<int>("PortfolioLevelId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(2);
+
                 b.Property<bool>("PublishForecastToSource")
                     .HasColumnType("INTEGER");
 
@@ -485,9 +499,12 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("PortfolioId");
+                b.HasIndex("PortfolioLevelId", "PortfolioId");
 
-                b.ToTable("Deliveries");
+                b.ToTable("Deliveries", t =>
+                    {
+                        t.HasCheckConstraint("CK_Deliveries_PortfolioLevelId", "\"PortfolioLevelId\" = 2");
+                    });
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.DeliveryClosureRecord", b =>
@@ -740,13 +757,23 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<int>("PortfolioId")
                     .HasColumnType("INTEGER");
 
+                b.Property<int>("PortfolioLevelId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(2);
+
                 b.HasKey("Id");
 
                 b.HasIndex("FeatureId", "PortfolioId");
 
                 b.HasIndex("PortfolioId", "EnteredAt");
 
-                b.ToTable("FeatureBlockedTransitions");
+                b.HasIndex("PortfolioLevelId", "PortfolioId");
+
+                b.ToTable("FeatureBlockedTransitions", t =>
+                    {
+                        t.HasCheckConstraint("CK_FeatureBlockedTransitions_PortfolioLevelId", "\"PortfolioLevelId\" = 2");
+                    });
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.FeatureDependencyReference", b =>
@@ -815,17 +842,25 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<int>("TeamId")
                     .HasColumnType("INTEGER");
 
+                b.Property<int>("TeamLevelId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(1);
+
                 b.Property<int>("TotalWorkItems")
                     .HasColumnType("INTEGER");
 
                 b.HasKey("Id");
 
-                b.HasIndex("TeamId");
-
                 b.HasIndex("FeatureId", "TeamId")
                     .IsUnique();
 
-                b.ToTable("FeatureWork");
+                b.HasIndex("TeamLevelId", "TeamId");
+
+                b.ToTable("FeatureWork", t =>
+                    {
+                        t.HasCheckConstraint("CK_FeatureWork_TeamLevelId", "\"TeamLevelId\" = 1");
+                    });
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.Forecast.ForecastBase", b =>
@@ -1024,194 +1059,6 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.ToTable("PercentilesOverTimeSnapshots");
             });
 
-        modelBuilder.Entity("Lighthouse.Backend.Models.Portfolio", b =>
-            {
-                b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER");
-
-                b.Property<string>("BlockedRuleSetJson")
-                    .HasColumnType("TEXT");
-
-                b.Property<int>("BlockedStalenessThresholdDays")
-                    .HasColumnType("INTEGER");
-
-                b.Property<Guid>("ConcurrencyToken")
-                    .IsConcurrencyToken()
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("CycleTimeDefinitions")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("DataRetrievalValue")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
-                b.Property<int>("DefaultAmountOfWorkItemsPerFeature")
-                    .HasColumnType("INTEGER");
-
-                b.Property<int>("DefaultWorkItemPercentile")
-                    .HasColumnType("INTEGER");
-
-                b.PrimitiveCollection<string>("DoingStates")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
-                b.Property<int>("DoneItemsCutoffDays")
-                    .HasColumnType("INTEGER");
-
-                b.PrimitiveCollection<string>("DoneStates")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("FetchFingerprint")
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("ForecastInputFingerprint")
-                    .HasColumnType("TEXT");
-
-                b.Property<bool>("IgnoreDependencies")
-                    .HasColumnType("INTEGER");
-
-                b.Property<bool>("InfersDefaultFeatureSize")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER")
-                    .HasDefaultValue(true);
-
-                b.PrimitiveCollection<string>("ItemTypeSubset")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
-                b.Property<bool>("NeedsItemTypes")
-                    .HasColumnType("INTEGER");
-
-                b.PrimitiveCollection<string>("OverrideRealChildCountStates")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
-                b.Property<int?>("OwnDependencyOverrideAdditionalFieldDefinitionId")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("DependencyOverrideAdditionalFieldDefinitionId");
-
-                b.Property<int?>("OwnEstimationAdditionalFieldDefinitionId")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("EstimationAdditionalFieldDefinitionId");
-
-                b.PrimitiveCollection<string>("OwnEstimationCategoryValues")
-                    .IsRequired()
-                    .HasColumnType("TEXT")
-                    .HasColumnName("EstimationCategoryValues");
-
-                b.Property<string>("OwnEstimationUnit")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("EstimationUnit");
-
-                b.Property<int?>("OwnFeatureOwnerAdditionalFieldDefinitionId")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("FeatureOwnerAdditionalFieldDefinitionId");
-
-                b.Property<int?>("OwnParentOverrideAdditionalFieldDefinitionId")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("ParentOverrideAdditionalFieldDefinitionId");
-
-                b.Property<int?>("OwnSizeEstimateAdditionalFieldDefinitionId")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("SizeEstimateAdditionalFieldDefinitionId");
-
-                b.Property<bool>("OwnUseNonNumericEstimation")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("UseNonNumericEstimation");
-
-                b.Property<int?>("OwningTeamId")
-                    .HasColumnType("INTEGER");
-
-                b.Property<string>("ParentSources")
-                    .HasColumnType("TEXT");
-
-                b.Property<int?>("PercentileHistoryInDays")
-                    .HasColumnType("INTEGER");
-
-                b.Property<DateTime?>("ProcessBehaviourChartBaselineEndDate")
-                    .HasColumnType("TEXT");
-
-                b.Property<DateTime?>("ProcessBehaviourChartBaselineStartDate")
-                    .HasColumnType("TEXT");
-
-                b.Property<int>("ServiceLevelExpectationProbability")
-                    .HasColumnType("INTEGER");
-
-                b.Property<int>("ServiceLevelExpectationRange")
-                    .HasColumnType("INTEGER");
-
-                b.Property<int>("StalenessThresholdDays")
-                    .HasColumnType("INTEGER");
-
-                b.Property<string>("StateMappings")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
-                b.Property<int>("SystemWIPLimit")
-                    .HasColumnType("INTEGER");
-
-                b.PrimitiveCollection<string>("ToDoStates")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
-                b.Property<DateTime>("UpdateTime")
-                    .HasColumnType("TEXT");
-
-                b.Property<bool>("UsePercentileToCalculateDefaultAmountOfWorkItems")
-                    .HasColumnType("INTEGER");
-
-                b.PrimitiveCollection<string>("WaitStates")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
-                b.PrimitiveCollection<string>("WorkItemTypes")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
-                b.PrimitiveCollection<string>("WorkItemTypesAsWritten")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
-                b.Property<int>("WorkTrackingSystemConnectionId")
-                    .HasColumnType("INTEGER");
-
-                b.Property<int>("storedDependencyFieldSource")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("DependencyFieldSource");
-
-                b.Property<int>("storedEstimationSource")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("EstimationSource");
-
-                b.Property<int>("storedFeatureOwnerFieldSource")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("FeatureOwnerFieldSource");
-
-                b.Property<int>("storedParentOverrideSource")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("ParentOverrideSource");
-
-                b.Property<int>("storedSizeEstimateFieldSource")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("SizeEstimateFieldSource");
-
-                b.HasKey("Id");
-
-                b.HasIndex("OwningTeamId");
-
-                b.HasIndex("WorkTrackingSystemConnectionId");
-
-                b.ToTable("Portfolios");
-            });
-
         modelBuilder.Entity("Lighthouse.Backend.Models.ProcessBehaviorSnapshot", b =>
             {
                 b.Property<int>("Id")
@@ -1303,6 +1150,11 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<int>("TeamId")
                     .HasColumnType("INTEGER");
 
+                b.Property<int>("TeamLevelId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(1);
+
                 b.Property<string>("VoterDisplayName")
                     .IsRequired()
                     .HasColumnType("TEXT");
@@ -1331,9 +1183,14 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("VoterProfileId");
 
+                b.HasIndex("TeamLevelId", "TeamId");
+
                 b.HasIndex("TeamId", "WorkItemReferenceId", "Id");
 
-                b.ToTable("SizingLogEntries");
+                b.ToTable("SizingLogEntries", t =>
+                    {
+                        t.HasCheckConstraint("CK_SizingLogEntries_TeamLevelId", "\"TeamLevelId\" = 1");
+                    });
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.RefreshLog", b =>
@@ -1420,12 +1277,22 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<int?>("PortfolioId")
                     .HasColumnType("INTEGER");
 
+                b.Property<int>("PortfolioLevelId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(2);
+
                 b.Property<string>("ShownMetricKeysJson")
                     .IsRequired()
                     .HasColumnType("TEXT");
 
                 b.Property<int?>("TeamId")
                     .HasColumnType("INTEGER");
+
+                b.Property<int>("TeamLevelId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(1);
 
                 b.Property<string>("TemplateKey")
                     .IsRequired()
@@ -1438,13 +1305,17 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("PortfolioId");
+                b.HasIndex("PortfolioLevelId", "PortfolioId");
 
-                b.HasIndex("TeamId");
+                b.HasIndex("TeamLevelId", "TeamId");
 
                 b.ToTable("Reports", t =>
                     {
                         t.HasCheckConstraint("CK_Reports_ExactlyOneOwner", "(\"TeamId\" IS NOT NULL AND \"PortfolioId\" IS NULL) OR (\"TeamId\" IS NULL AND \"PortfolioId\" IS NOT NULL)");
+
+                        t.HasCheckConstraint("CK_Reports_PortfolioLevelId", "\"PortfolioLevelId\" = 2");
+
+                        t.HasCheckConstraint("CK_Reports_TeamLevelId", "\"TeamLevelId\" = 1");
                     });
             });
 
@@ -1483,14 +1354,45 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.ToTable("ReportNotes");
             });
 
-        modelBuilder.Entity("Lighthouse.Backend.Models.Team", b =>
+        modelBuilder.Entity("Lighthouse.Backend.Models.TerminologyEntry", b =>
             {
                 b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("INTEGER");
 
-                b.Property<bool>("AutomaticallyAdjustFeatureWIP")
+                b.Property<string>("DefaultValue")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Key")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Value")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Key")
+                    .IsUnique();
+
+                b.ToTable("TerminologyEntries");
+            });
+
+        modelBuilder.Entity("Lighthouse.Backend.Models.Unit", b =>
+            {
+                b.Property<int>("LevelId")
                     .HasColumnType("INTEGER");
+
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
                 b.Property<string>("BlockedRuleSetJson")
                     .HasColumnType("TEXT");
@@ -1521,17 +1423,13 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("TEXT");
 
-                b.Property<int>("FeatureWIP")
-                    .HasColumnType("INTEGER");
-
-                b.Property<string>("FetchFingerprint")
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("ForecastFilterRuleSetJson")
-                    .HasColumnType("TEXT");
-
                 b.PrimitiveCollection<string>("ItemTypeSubset")
                     .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(13)
                     .HasColumnType("TEXT");
 
                 b.Property<string>("Name")
@@ -1571,9 +1469,6 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime?>("ProcessBehaviourChartBaselineStartDate")
                     .HasColumnType("TEXT");
 
-                b.Property<string>("RefinementSettings")
-                    .HasColumnType("TEXT");
-
                 b.Property<int>("ServiceLevelExpectationProbability")
                     .HasColumnType("INTEGER");
 
@@ -1590,24 +1485,12 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<int>("SystemWIPLimit")
                     .HasColumnType("INTEGER");
 
-                b.Property<int>("ThroughputHistory")
-                    .HasColumnType("INTEGER");
-
-                b.Property<DateTime?>("ThroughputHistoryEndDate")
-                    .HasColumnType("TEXT");
-
-                b.Property<DateTime?>("ThroughputHistoryStartDate")
-                    .HasColumnType("TEXT");
-
                 b.PrimitiveCollection<string>("ToDoStates")
                     .IsRequired()
                     .HasColumnType("TEXT");
 
                 b.Property<DateTime>("UpdateTime")
                     .HasColumnType("TEXT");
-
-                b.Property<bool>("UseFixedDatesForThroughput")
-                    .HasColumnType("INTEGER");
 
                 b.PrimitiveCollection<string>("WaitStates")
                     .IsRequired()
@@ -1632,41 +1515,18 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .HasColumnType("INTEGER")
                     .HasColumnName("ParentOverrideSource");
 
-                b.HasKey("Id");
+                b.HasKey("LevelId", "Id");
 
                 b.HasIndex("WorkTrackingSystemConnectionId");
 
-                b.ToTable("Teams");
-            });
+                b.ToTable("Units", t =>
+                    {
+                        t.HasCheckConstraint("CK_Units_KindIsTeamExactlyOnLevel1", "(\"Kind\" = 'Team') = (\"LevelId\" = 1)");
+                    });
 
-        modelBuilder.Entity("Lighthouse.Backend.Models.TerminologyEntry", b =>
-            {
-                b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER");
+                b.HasDiscriminator<string>("Kind").HasValue("Unit");
 
-                b.Property<string>("DefaultValue")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("Description")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("Key")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("Value")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
-                b.HasKey("Id");
-
-                b.HasIndex("Key")
-                    .IsUnique();
-
-                b.ToTable("TerminologyEntries");
+                b.UseTphMappingStrategy();
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.UsageData.UsageDataConsent", b =>
@@ -1803,6 +1663,11 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<int>("TeamId")
                     .HasColumnType("INTEGER");
 
+                b.Property<int>("TeamLevelId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(1);
+
                 b.Property<string>("Type")
                     .IsRequired()
                     .HasColumnType("TEXT");
@@ -1815,9 +1680,12 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("TeamId");
+                b.HasIndex("TeamLevelId", "TeamId");
 
-                b.ToTable("WorkItems");
+                b.ToTable("WorkItems", t =>
+                    {
+                        t.HasCheckConstraint("CK_WorkItems_TeamLevelId", "\"TeamLevelId\" = 1");
+                    });
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.WorkItemBlockedTransition", b =>
@@ -2013,9 +1881,20 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Fingerprint")
                     .HasColumnType("TEXT");
 
+                b.Property<int>("PortfolioLevelId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(2);
+
                 b.HasKey("PortfolioId");
 
-                b.ToTable("ForecastFingerprints");
+                b.HasIndex("PortfolioLevelId", "PortfolioId")
+                    .IsUnique();
+
+                b.ToTable("ForecastFingerprints", t =>
+                    {
+                        t.HasCheckConstraint("CK_ForecastFingerprints_PortfolioLevelId", "\"PortfolioLevelId\" = 2");
+                    });
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Modules.Forecasting.Domain.LeafCapacity", b =>
@@ -2032,6 +1911,11 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<string>("ForecastFilterRuleSetJson")
                     .HasColumnType("TEXT");
 
+                b.Property<int>("TeamLevelId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(1);
+
                 b.Property<int>("ThroughputHistoryDays")
                     .HasColumnType("INTEGER");
 
@@ -2046,7 +1930,13 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("TeamId");
 
-                b.ToTable("LeafCapacities");
+                b.HasIndex("TeamLevelId", "TeamId")
+                    .IsUnique();
+
+                b.ToTable("LeafCapacities", t =>
+                    {
+                        t.HasCheckConstraint("CK_LeafCapacities_TeamLevelId", "\"TeamLevelId\" = 1");
+                    });
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.ConnectionLevelMappingRecord", b =>
@@ -2054,8 +1944,8 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<int>("ConnectionId")
                     .HasColumnType("INTEGER");
 
-                b.Property<string>("LevelKey")
-                    .HasColumnType("TEXT");
+                b.Property<int>("LevelKey")
+                    .HasColumnType("INTEGER");
 
                 b.Property<Guid>("ConcurrencyToken")
                     .IsConcurrencyToken()
@@ -2088,8 +1978,8 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.LevelRecord", b =>
             {
-                b.Property<string>("Key")
-                    .HasColumnType("TEXT");
+                b.Property<int>("Key")
+                    .HasColumnType("INTEGER");
 
                 b.Property<int?>("FreshnessMinutes")
                     .HasColumnType("INTEGER");
@@ -2135,6 +2025,26 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("OrganisationStructures");
+            });
+
+        modelBuilder.Entity("Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.UnitCounter", b =>
+            {
+                b.Property<int>("Id")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("Next")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Id");
+
+                b.ToTable("UnitCounter");
+
+                b.HasData(
+                    new
+                    {
+                        Id = 1,
+                        Next = 1
+                    });
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.UpgradeNoteDismissalRecord", b =>
@@ -2193,6 +2103,31 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.ToTable("UnitTypeLossNotices");
             });
 
+        modelBuilder.Entity("Lighthouse.Backend.Modules.Refinement.Adapters.Persistence.UnitRefinementSettingsRecord", b =>
+            {
+                b.Property<int>("TeamId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Settings")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("RefinementSettings");
+
+                b.Property<int>("TeamLevelId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(1);
+
+                b.HasKey("TeamId");
+
+                b.HasIndex("TeamLevelId", "TeamId")
+                    .IsUnique();
+
+                b.ToTable("UnitRefinementSettings", t =>
+                    {
+                        t.HasCheckConstraint("CK_UnitRefinementSettings_TeamLevelId", "\"TeamLevelId\" = 1");
+                    });
+            });
+
         modelBuilder.Entity("Lighthouse.Backend.Modules.WorkItems.Domain.DefaultSizeGuess", b =>
             {
                 b.Property<int>("PortfolioId")
@@ -2214,12 +2149,41 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<int?>("PercentileHistoryInDays")
                     .HasColumnType("INTEGER");
 
+                b.Property<int>("PortfolioLevelId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(2);
+
                 b.Property<bool>("UsePercentileToCalculateDefaultAmountOfWorkItems")
                     .HasColumnType("INTEGER");
 
                 b.HasKey("PortfolioId");
 
-                b.ToTable("DefaultSizeGuesses");
+                b.HasIndex("PortfolioLevelId", "PortfolioId")
+                    .IsUnique();
+
+                b.ToTable("DefaultSizeGuesses", t =>
+                    {
+                        t.HasCheckConstraint("CK_DefaultSizeGuesses_PortfolioLevelId", "\"PortfolioLevelId\" = 2");
+                    });
+            });
+
+        modelBuilder.Entity("Lighthouse.Backend.Modules.WorkItems.Domain.UnitFetchState", b =>
+            {
+                b.Property<int>("LevelId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("UnitNumber")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("UnitId");
+
+                b.Property<string>("Fingerprint")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.HasKey("LevelId", "UnitNumber");
+
+                b.ToTable("UnitFetchStates");
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.Forecast.StartForecast", b =>
@@ -2230,13 +2194,23 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .HasColumnType("INTEGER")
                     .HasColumnName("StartFeatureId");
 
+                b.Property<int?>("StartTeamLevelId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(1);
+
                 b.Property<int?>("TeamId")
                     .HasColumnType("INTEGER")
                     .HasColumnName("StartTeamId");
 
                 b.HasIndex("FeatureId");
 
-                b.HasIndex("TeamId");
+                b.HasIndex("StartTeamLevelId", "TeamId");
+
+                b.ToTable(t =>
+                    {
+                        t.HasCheckConstraint("CK_ForecastBase_StartTeamLevelId", "\"StartTeamLevelId\" IS NULL OR \"StartTeamLevelId\" = 1");
+                    });
 
                 b.HasDiscriminator().HasValue("StartForecast");
             });
@@ -2263,11 +2237,129 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<int?>("TeamId")
                     .HasColumnType("INTEGER");
 
+                b.Property<int?>("TeamLevelId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(1);
+
                 b.HasIndex("FeatureId");
 
-                b.HasIndex("TeamId");
+                b.HasIndex("TeamLevelId", "TeamId");
+
+                b.ToTable(t =>
+                    {
+                        t.HasCheckConstraint("CK_ForecastBase_TeamLevelId", "\"TeamLevelId\" IS NULL OR \"TeamLevelId\" = 1");
+                    });
 
                 b.HasDiscriminator().HasValue("WhenForecast");
+            });
+
+        modelBuilder.Entity("Lighthouse.Backend.Models.Portfolio", b =>
+            {
+                b.HasBaseType("Lighthouse.Backend.Models.Unit");
+
+                b.Property<int>("DefaultAmountOfWorkItemsPerFeature")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("DefaultWorkItemPercentile")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("ForecastInputFingerprint")
+                    .HasColumnType("TEXT");
+
+                b.Property<bool>("IgnoreDependencies")
+                    .HasColumnType("INTEGER");
+
+                b.Property<bool>("InfersDefaultFeatureSize")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(true);
+
+                b.PrimitiveCollection<string>("OverrideRealChildCountStates")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<int?>("OwnDependencyOverrideAdditionalFieldDefinitionId")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("DependencyOverrideAdditionalFieldDefinitionId");
+
+                b.Property<int?>("OwnFeatureOwnerAdditionalFieldDefinitionId")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("FeatureOwnerAdditionalFieldDefinitionId");
+
+                b.Property<int?>("OwnSizeEstimateAdditionalFieldDefinitionId")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("SizeEstimateAdditionalFieldDefinitionId");
+
+                b.Property<int?>("OwningTeamId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int?>("OwningTeamLevelId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(1);
+
+                b.Property<int?>("PercentileHistoryInDays")
+                    .HasColumnType("INTEGER");
+
+                b.Property<bool>("UsePercentileToCalculateDefaultAmountOfWorkItems")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("storedDependencyFieldSource")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("DependencyFieldSource");
+
+                b.Property<int>("storedFeatureOwnerFieldSource")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("FeatureOwnerFieldSource");
+
+                b.Property<int>("storedSizeEstimateFieldSource")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("SizeEstimateFieldSource");
+
+                b.HasIndex("OwningTeamLevelId", "OwningTeamId");
+
+                b.ToTable(t =>
+                    {
+                        t.HasCheckConstraint("CK_Units_KindIsTeamExactlyOnLevel1", "(\"Kind\" = 'Team') = (\"LevelId\" = 1)");
+
+                        t.HasCheckConstraint("CK_Units_OwningTeamLevelId", "\"OwningTeamLevelId\" IS NULL OR \"OwningTeamLevelId\" = 1");
+                    });
+
+                b.HasDiscriminator().HasValue("Portfolio");
+            });
+
+        modelBuilder.Entity("Lighthouse.Backend.Models.Team", b =>
+            {
+                b.HasBaseType("Lighthouse.Backend.Models.Unit");
+
+                b.Property<bool>("AutomaticallyAdjustFeatureWIP")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("FeatureWIP")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("ForecastFilterRuleSetJson")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("ThroughputHistory")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime?>("ThroughputHistoryEndDate")
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime?>("ThroughputHistoryStartDate")
+                    .HasColumnType("TEXT");
+
+                b.Property<bool>("UseFixedDatesForThroughput")
+                    .HasColumnType("INTEGER");
+
+                b.ToTable(t =>
+                    {
+                        t.HasCheckConstraint("CK_Units_KindIsTeamExactlyOnLevel1", "(\"Kind\" = 'Team') = (\"LevelId\" = 1)");
+                    });
+
+                b.HasDiscriminator().HasValue("Team");
             });
 
         modelBuilder.Entity("FeaturePortfolio", b =>
@@ -2280,7 +2372,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.HasOne("Lighthouse.Backend.Models.Portfolio", null)
                     .WithMany()
-                    .HasForeignKey("PortfoliosId")
+                    .HasForeignKey("PortfoliosLevelId", "PortfoliosId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
@@ -2343,7 +2435,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("Lighthouse.Backend.Models.Portfolio", null)
                     .WithMany()
-                    .HasForeignKey("PortfolioId")
+                    .HasForeignKey("PortfolioLevelId", "PortfolioId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
@@ -2405,7 +2497,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.HasOne("Lighthouse.Backend.Models.Portfolio", null)
                     .WithMany()
-                    .HasForeignKey("PortfolioId")
+                    .HasForeignKey("PortfolioLevelId", "PortfolioId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
@@ -2438,7 +2530,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.HasOne("Lighthouse.Backend.Models.Team", null)
                     .WithMany()
-                    .HasForeignKey("TeamId")
+                    .HasForeignKey("TeamLevelId", "TeamId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
@@ -2465,46 +2557,30 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
-        modelBuilder.Entity("Lighthouse.Backend.Models.Portfolio", b =>
-            {
-                b.HasOne("Lighthouse.Backend.Models.Team", "OwningTeam")
-                    .WithMany()
-                    .HasForeignKey("OwningTeamId")
-                    .OnDelete(DeleteBehavior.SetNull);
-
-                b.HasOne("Lighthouse.Backend.Models.WorkTrackingSystemConnection", null)
-                    .WithMany()
-                    .HasForeignKey("WorkTrackingSystemConnectionId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.Navigation("OwningTeam");
-            });
-
         modelBuilder.Entity("Lighthouse.Backend.Models.Refinement.SizingLogEntry", b =>
             {
-                b.HasOne("Lighthouse.Backend.Models.Team", null)
-                    .WithMany()
-                    .HasForeignKey("TeamId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
                 b.HasOne("Lighthouse.Backend.Models.Auth.UserProfile", null)
                     .WithMany()
                     .HasForeignKey("VoterProfileId")
                     .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Lighthouse.Backend.Models.Team", null)
+                    .WithMany()
+                    .HasForeignKey("TeamLevelId", "TeamId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.Reports.Report", b =>
             {
                 b.HasOne("Lighthouse.Backend.Models.Portfolio", null)
                     .WithMany()
-                    .HasForeignKey("PortfolioId")
+                    .HasForeignKey("PortfolioLevelId", "PortfolioId")
                     .OnDelete(DeleteBehavior.Cascade);
 
                 b.HasOne("Lighthouse.Backend.Models.Team", null)
                     .WithMany()
-                    .HasForeignKey("TeamId")
+                    .HasForeignKey("TeamLevelId", "TeamId")
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
@@ -2522,7 +2598,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
-        modelBuilder.Entity("Lighthouse.Backend.Models.Team", b =>
+        modelBuilder.Entity("Lighthouse.Backend.Models.Unit", b =>
             {
                 b.HasOne("Lighthouse.Backend.Models.WorkTrackingSystemConnection", null)
                     .WithMany()
@@ -2535,7 +2611,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("Lighthouse.Backend.Models.Team", "Team")
                     .WithMany()
-                    .HasForeignKey("TeamId")
+                    .HasForeignKey("TeamLevelId", "TeamId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
@@ -2593,7 +2669,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("Lighthouse.Backend.Models.Portfolio", null)
                     .WithOne()
-                    .HasForeignKey("Lighthouse.Backend.Modules.Forecasting.Domain.ForecastFingerprint", "PortfolioId")
+                    .HasForeignKey("Lighthouse.Backend.Modules.Forecasting.Domain.ForecastFingerprint", "PortfolioLevelId", "PortfolioId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
@@ -2602,7 +2678,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("Lighthouse.Backend.Models.Team", "Team")
                     .WithOne()
-                    .HasForeignKey("Lighthouse.Backend.Modules.Forecasting.Domain.LeafCapacity", "TeamId")
+                    .HasForeignKey("Lighthouse.Backend.Modules.Forecasting.Domain.LeafCapacity", "TeamLevelId", "TeamId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
@@ -2636,15 +2712,36 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("Lighthouse.Backend.Modules.Refinement.Adapters.Persistence.UnitRefinementSettingsRecord", b =>
+            {
+                b.HasOne("Lighthouse.Backend.Models.Team", "Team")
+                    .WithOne()
+                    .HasForeignKey("Lighthouse.Backend.Modules.Refinement.Adapters.Persistence.UnitRefinementSettingsRecord", "TeamLevelId", "TeamId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Team");
+            });
+
         modelBuilder.Entity("Lighthouse.Backend.Modules.WorkItems.Domain.DefaultSizeGuess", b =>
             {
                 b.HasOne("Lighthouse.Backend.Models.Portfolio", "Portfolio")
                     .WithOne()
-                    .HasForeignKey("Lighthouse.Backend.Modules.WorkItems.Domain.DefaultSizeGuess", "PortfolioId")
+                    .HasForeignKey("Lighthouse.Backend.Modules.WorkItems.Domain.DefaultSizeGuess", "PortfolioLevelId", "PortfolioId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
                 b.Navigation("Portfolio");
+            });
+
+
+        modelBuilder.Entity("Lighthouse.Backend.Modules.WorkItems.Domain.UnitFetchState", b =>
+            {
+                b.HasOne("Lighthouse.Backend.Models.Unit", null)
+                    .WithOne()
+                    .HasForeignKey("Lighthouse.Backend.Modules.WorkItems.Domain.UnitFetchState", "LevelId", "UnitNumber")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.Forecast.StartForecast", b =>
@@ -2657,7 +2754,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.HasOne("Lighthouse.Backend.Models.Team", null)
                     .WithMany()
-                    .HasForeignKey("TeamId")
+                    .HasForeignKey("StartTeamLevelId", "TeamId")
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
@@ -2671,8 +2768,18 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.HasOne("Lighthouse.Backend.Models.Team", null)
                     .WithMany()
-                    .HasForeignKey("TeamId")
+                    .HasForeignKey("TeamLevelId", "TeamId")
                     .OnDelete(DeleteBehavior.SetNull);
+            });
+
+        modelBuilder.Entity("Lighthouse.Backend.Models.Portfolio", b =>
+            {
+                b.HasOne("Lighthouse.Backend.Models.Team", "OwningTeam")
+                    .WithMany()
+                    .HasForeignKey("OwningTeamLevelId", "OwningTeamId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.Navigation("OwningTeam");
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.Delivery", b =>

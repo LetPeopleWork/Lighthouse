@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Startup
     [TestFixture]
     public class OrganisationStructureMigratorTest
     {
-        private static readonly string[] TheLevelWhereTheWorkIsDoneAlone = ["Team"];
+        private static readonly LevelId[] TheLevelWhereTheWorkIsDoneAlone = [LevelId.Team];
 
         private ServicePortHarness harness = null!;
 
@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Startup
 
             using var reading = harness.NewScope();
             var stored = await new OrganisationStructureStore(reading.ServiceProvider.GetRequiredService<LighthouseAppContext>()).Load(CancellationToken.None);
-            Assert.That(stored?.Levels.Select(level => level.Id.Key), Is.EqualTo(TheLevelWhereTheWorkIsDoneAlone),
+            Assert.That(stored?.Levels.Select(level => level.Id), Is.EqualTo(TheLevelWhereTheWorkIsDoneAlone),
                 "WHAT: a start with no Portfolio added the removed level above back. WHY: only Portfolios a previous release created need that level. "
                 + "HOW: add the level back only when the structure lacks it and Portfolios are stored.");
         }

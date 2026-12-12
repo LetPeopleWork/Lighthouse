@@ -1,5 +1,4 @@
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
-using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using System.Net;
 using System.Text;
 using System.Text.Json;

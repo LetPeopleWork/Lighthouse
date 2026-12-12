@@ -1,6 +1,8 @@
+using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Modules.WorkItems.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
 {
@@ -15,7 +17,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
             builder.ToTable("DefaultSizeGuesses");
             builder.HasKey(guess => guess.PortfolioId);
             builder.Property(guess => guess.PortfolioId).ValueGeneratedNever();
-            builder.HasOne(guess => guess.Portfolio).WithOne().HasForeignKey<DefaultSizeGuess>(guess => guess.PortfolioId).OnDelete(DeleteBehavior.Cascade);
+            builder.HasOne(guess => guess.Portfolio).WithOne().HasForeignKey<DefaultSizeGuess>(UnitLevelColumn.For(builder, nameof(DefaultSizeGuess.PortfolioId), LevelId.Portfolio)).OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

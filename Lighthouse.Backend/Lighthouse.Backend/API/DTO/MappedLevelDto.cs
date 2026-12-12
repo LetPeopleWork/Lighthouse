@@ -6,6 +6,6 @@ namespace Lighthouse.Backend.API.DTO
     /// <param name="Level">The number of the level: 1 for the Teams, 2 for the level above.</param>
     public sealed record MappedLevelDto(int Level, int UnitCount, IReadOnlyList<MappedType> Types)
     {
-        public static MappedLevelDto From(MappedLevel level) => new(new LevelId(level.Level).ToNumber(), level.UnitCount, level.Types);
+        public static MappedLevelDto From(MappedLevel level) => new(level.Level.ToNumber(), level.UnitCount, level.Types);
     }
 }

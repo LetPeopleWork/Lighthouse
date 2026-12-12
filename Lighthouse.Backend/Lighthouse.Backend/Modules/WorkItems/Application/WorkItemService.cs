@@ -40,7 +40,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         UpdateCancellationContext cancellationContext,
         ILighthouseClock clock,
         IDefaultSizeGuessStore defaultSizeGuessStore,
-        IConnectionReader connectionReader)
+        IConnectionReader connectionReader,
+        IUnitFetchStateStore unitFetchStates)
         : IWorkItemService
 #pragma warning restore S107
     {
@@ -73,7 +74,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             logger.LogInformation("Updating Features for Portfolio {PortfolioName}", portfolio.Name);
 
-            var fetchShape = FetchShape.Of(portfolioOnItsConnection);
+            var fetchShape = FetchShape.Of(portfolioOnItsConnection, await unitFetchStates.LastFetched(UnitId.ForPortfolio(portfolio.Id), CancellationToken.None));
 
             var featureHalf = await RefreshFeatures(portfolioOnItsConnection, fetchShape.Changed);
             await RefreshParentFeatures(portfolioOnItsConnection, fetchShape.Changed, featureHalf.Downloaded);
@@ -86,7 +87,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             portfolio.RefreshUpdateTime(clock.Now.UtcDateTime);
 
             // Recorded beside UpdateTime, and only once the fetch it describes actually completed.
-            portfolio.FetchFingerprint = fetchShape.Fingerprint;
+            await unitFetchStates.Record(UnitId.ForPortfolio(portfolio.Id), fetchShape.Fingerprint, CancellationToken.None);
 
             // Stryker disable once all: what an update completed is now said by the one "Update completed" summary line (Epic #5687), whose text UpdateServiceBase pins; this is Debug trace.
             logger.LogDebug("Done Updating Features for Portfolio {PortfolioName}", portfolio.Name);
@@ -105,7 +106,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             logger.LogInformation("Updating Work Items for Team {TeamName}", team.Name);
 
-            var fetchShape = FetchShape.Of(teamOnItsConnection);
+            var fetchShape = FetchShape.Of(teamOnItsConnection, await unitFetchStates.LastFetched(UnitId.ForTeam(team.Id), CancellationToken.None));
 
             var outcome = (await RefreshWorkItems(teamOnItsConnection, fetchShape.Changed)) with { Reason = fetchShape.Reason };
 
@@ -127,7 +128,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             }
 
             // The team half has no RefreshUpdateTime on this path, so this write has to save itself.
-            team.FetchFingerprint = fetchShape.Fingerprint;
+            await unitFetchStates.Record(UnitId.ForTeam(team.Id), fetchShape.Fingerprint, CancellationToken.None);
             await unitStore.SaveChanges();
 
             // Stryker disable once all: the team half of the same trace — the summary line, not this one, is what an operator reads.
@@ -152,11 +153,11 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             /// Nothing recorded reads as changed, which is what gives an instance upgrading into this
             /// release one full cycle.
             /// </summary>
-            public static FetchShape Of(UnitOnItsConnection queryOwner)
+            public static FetchShape Of(UnitOnItsConnection queryOwner, string? lastFetched)
             {
                 var fingerprint = FetchFingerprint.For(queryOwner);
-                var changed = queryOwner.Unit.FetchFingerprint != fingerprint;
-                var reason = changed && queryOwner.Unit.FetchFingerprint != null ? SyncOutcome.ConfigurationChanged : null;
+                var changed = lastFetched != fingerprint;
+                var reason = changed && lastFetched != null ? SyncOutcome.ConfigurationChanged : null;
 
                 return new FetchShape(fingerprint, changed, reason);
             }

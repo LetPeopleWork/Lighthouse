@@ -22,6 +22,8 @@ namespace Lighthouse.Backend.Tests.StoredData
     {
         private static readonly string[] ThePortfolioIdAlone = ["PortfolioId"];
 
+        private static readonly string[] ThePortfolioLevelAndId = ["PortfolioLevelId", "PortfolioId"];
+
         private IModel model = null!;
 
         [OneTimeSetUp]
@@ -35,7 +37,7 @@ namespace Lighthouse.Backend.Tests.StoredData
             model = context.GetService<IDesignTimeModel>().Model;
         }
 
-        [TestCase("FeaturePortfolio", "FeaturesId", typeof(Feature), "PortfoliosId", typeof(Portfolio))]
+        [TestCase("FeaturePortfolio", "FeaturesId", typeof(Feature), "PortfoliosLevelId, PortfoliosId", typeof(Portfolio))]
         [TestCase("DeliveryFeature", "DeliveryId", typeof(Delivery), "FeaturesId", typeof(Feature))]
         public void JoinTableKeepsTodaysTableColumnsKeyIndexAndCascade(
             string table, string firstColumn, Type firstOwner, string secondColumn, Type secondOwner)
@@ -57,7 +59,7 @@ namespace Lighthouse.Backend.Tests.StoredData
             ThenAManyToManyNavigationStillGoesThroughIt(JoinEntity(table), table);
         }
 
-        [TestCase("FeaturePortfolio", "FeaturesId", "PortfoliosId")]
+        [TestCase("FeaturePortfolio", "FeaturesId", "PortfoliosLevelId, PortfoliosId")]
         [TestCase("DeliveryFeature", "DeliveryId", "FeaturesId")]
         public void JoinTableIsConfiguredExplicitlySoRemovingANavigationCannotRenameItsColumns(
             string table, string firstColumn, string secondColumn)
@@ -81,17 +83,17 @@ namespace Lighthouse.Backend.Tests.StoredData
             var toPortfolio = fingerprint.GetForeignKeys().SingleOrDefault(fk => fk.PrincipalEntityType.ClrType == typeof(Portfolio));
 
             Assert.That(toPortfolio, Is.Not.Null,
-                "The forecast fingerprint has no foreign key to its Portfolio. Without it a deleted Portfolio leaves its fingerprint behind. Keep the key from PortfolioId to Portfolio.");
+                "The forecast fingerprint has no foreign key to its Portfolio. Without it a deleted Portfolio leaves its fingerprint behind. Keep the key from (PortfolioLevelId, PortfolioId) to Portfolio.");
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(toPortfolio!.Properties.Select(p => p.Name), Is.EqualTo(ThePortfolioIdAlone),
-                    "The forecast fingerprint refers to its Portfolio by a column other than PortfolioId. The column is today's schema. Keep PortfolioId as the foreign key.");
+                Assert.That(toPortfolio!.Properties.Select(p => p.Name), Is.EqualTo(ThePortfolioLevelAndId),
+                    "The forecast fingerprint refers to its Portfolio by columns other than (PortfolioLevelId, PortfolioId). A Portfolio is a unit on its level, so its key is its level and its number. Keep (PortfolioLevelId, PortfolioId) as the foreign key.");
                 Assert.That(fingerprint.FindPrimaryKey()!.Properties.Select(p => p.Name), Is.EqualTo(ThePortfolioIdAlone),
                     "The forecast fingerprint is no longer keyed by its Portfolio's id, so a Portfolio could hold more than one. Keep PortfolioId as its key.");
                 Assert.That(toPortfolio.IsRequired, Is.True,
                     "The forecast fingerprint may exist without a Portfolio. Today every fingerprint belongs to one. Keep the foreign key required.");
                 Assert.That(toPortfolio.DeleteBehavior, Is.EqualTo(DeleteBehavior.Cascade),
-                    "Deleting a Portfolio no longer deletes its forecast fingerprint in the database. Keep the cascade on the PortfolioId foreign key.");
+                    "Deleting a Portfolio no longer deletes its forecast fingerprint in the database. Keep the cascade on the (PortfolioLevelId, PortfolioId) foreign key.");
             }
         }
 
@@ -140,13 +142,13 @@ namespace Lighthouse.Backend.Tests.StoredData
         private static void ThenItsKeyIs(IEntityType join, string table, string firstColumn, string secondColumn)
         {
             var key = join.FindPrimaryKey()!.Properties.Select(p => p.GetColumnName(Table(table)));
-            Assert.That(key, Is.EqualTo(new[] { firstColumn, secondColumn }),
+            Assert.That(string.Join(", ", key), Is.EqualTo($"{firstColumn}, {secondColumn}"),
                 $"The key of {table} is ({string.Join(", ", key)}). Another key, or the same columns in another order, is a schema change. Keep the key ({firstColumn}, {secondColumn}).");
         }
 
         private static void ThenTheColumnGoesWithItsRowWhenTheRowIsDeleted(IEntityType join, string table, string column, Type owner)
         {
-            var foreignKey = join.GetForeignKeys().SingleOrDefault(fk => fk.Properties.Count == 1 && fk.Properties[0].GetColumnName(Table(table)) == column);
+            var foreignKey = join.GetForeignKeys().SingleOrDefault(fk => string.Join(", ", fk.Properties.Select(p => p.GetColumnName(Table(table)))) == column);
             Assert.That(foreignKey, Is.Not.Null,
                 $"{table} has no foreign key in column {column}. The column is today's schema, and EF names it after a navigation unless the mapping states it. Map {table}.{column} as the foreign key to {owner.Name}.");
             using (Assert.EnterMultipleScope())
@@ -188,7 +190,7 @@ namespace Lighthouse.Backend.Tests.StoredData
 
         private static void ThenTheMappingNamesTheColumnAndItsDeleteBehaviour(IConventionEntityType join, string table, string column)
         {
-            var foreignKey = join.GetForeignKeys().Single(fk => fk.Properties.Count == 1 && fk.Properties[0].GetColumnName() == column);
+            var foreignKey = join.GetForeignKeys().Single(fk => string.Join(", ", fk.Properties.Select(p => p.GetColumnName())) == column);
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(foreignKey.GetPropertiesConfigurationSource(), Is.EqualTo(ConfigurationSource.Explicit),

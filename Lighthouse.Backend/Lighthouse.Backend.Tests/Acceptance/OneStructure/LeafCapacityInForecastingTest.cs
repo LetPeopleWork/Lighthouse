@@ -58,7 +58,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
     {
         private const int Payments = 1;
 
-        private const int Planning = 6;
+        private const int Planning = 8;
 
         private const string Checkout = "Checkout";
 

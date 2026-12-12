@@ -6,6 +6,7 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Moq;
 using NUnit.Framework;
+using Lighthouse.Backend.Tests.TestDoubles;
 
 namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 {
@@ -27,9 +28,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         private List<WorkItem> storedWorkItems;
         private int nextId;
 
+        private FetchStatesHeldInMemory fetchStates = new();
+
         [SetUp]
         public void SetUp()
         {
+            fetchStates = new FetchStatesHeldInMemory();
             connector = new Mock<IWorkTrackingConnector>();
             scanner = connector.As<IIncrementalSource>();
             featureSource = connector.As<IFeatureSource>();
@@ -49,7 +53,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         public async Task UpdateWorkItemsForTeam_TheQueryWasEditedSinceTheLastRefresh_DownloadsTheWholeQueryAndSaysAConfigurationChangeIsWhy()
         {
             var team = ATeamWhoseRecordsHaveNotMovedSinceItWasLastRefreshed();
-            var fingerprintOfTheLastRefresh = team.FetchFingerprint;
+            var fingerprintOfTheLastRefresh = fetchStates.Of(team);
             team.DataRetrievalValue = "project = SOMETHING-ELSE";
 
             var outcome = await TheServiceRefreshing().UpdateWorkItemsForTeam(team.OnItsConnection());
@@ -59,8 +63,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 Assert.That(outcome.Mode, Is.EqualTo(SyncMode.Full), "An edited query has to download the whole query: a delta would skip records the new query now returns.");
                 Assert.That(outcome.RecordsFetched, Is.EqualTo(TheStoredRecords.Length));
                 Assert.That(outcome.Reason, Is.EqualTo("configuration-changed"), "The operator has to be told that their edit is why everything was downloaded.");
-                Assert.That(team.FetchFingerprint, Is.EqualTo(FetchFingerprint.For(team.OnItsConnection())), "The refresh has to remember what it asked for, or the next one downloads everything again.");
-                Assert.That(team.FetchFingerprint, Is.Not.EqualTo(fingerprintOfTheLastRefresh));
+                Assert.That(fetchStates.Of(team), Is.EqualTo(FetchFingerprint.For(team.OnItsConnection())), "The refresh has to remember what it asked for, or the next one downloads everything again.");
+                Assert.That(fetchStates.Of(team), Is.Not.EqualTo(fingerprintOfTheLastRefresh));
             }
 
             scanner.Verify(source => source.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -71,7 +75,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         public async Task UpdateWorkItemsForTeam_NoFingerprintWasEverStored_DownloadsTheWholeQueryWithoutNamingAReason()
         {
             var team = ATeamWhoseRecordsHaveNotMovedSinceItWasLastRefreshed();
-            team.FetchFingerprint = null;
+            fetchStates.Hold(team, null);
 
             var outcome = await TheServiceRefreshing().UpdateWorkItemsForTeam(team.OnItsConnection());
 
@@ -80,7 +84,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 Assert.That(outcome.Mode, Is.EqualTo(SyncMode.Full), "An instance that upgraded into this release has no fingerprint, and has to download everything once.");
                 Assert.That(outcome.RecordsFetched, Is.EqualTo(TheStoredRecords.Length));
                 Assert.That(outcome.Reason, Is.Null, "Nobody changed anything, so no configuration change may be named as the reason.");
-                Assert.That(team.FetchFingerprint, Is.EqualTo(FetchFingerprint.For(team.OnItsConnection())), "The refresh has to remember what it asked for, or the next one downloads everything again.");
+                Assert.That(fetchStates.Of(team), Is.EqualTo(FetchFingerprint.For(team.OnItsConnection())), "The refresh has to remember what it asked for, or the next one downloads everything again.");
             }
 
             scanner.Verify(source => source.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -91,7 +95,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         public async Task UpdateWorkItemsForTeam_NothingWasEditedSinceTheLastRefresh_DownloadsOnlyWhatMovedAndNamesNoReason()
         {
             var team = ATeamWhoseRecordsHaveNotMovedSinceItWasLastRefreshed();
-            var fingerprintOfTheLastRefresh = team.FetchFingerprint;
+            var fingerprintOfTheLastRefresh = fetchStates.Of(team);
 
             var outcome = await TheServiceRefreshing().UpdateWorkItemsForTeam(team.OnItsConnection());
 
@@ -101,7 +105,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 Assert.That(outcome.RecordsScanned, Is.EqualTo(TheStoredRecords.Length));
                 Assert.That(outcome.RecordsFetched, Is.Zero, "No record moved, so none is downloaded.");
                 Assert.That(outcome.Reason, Is.Null);
-                Assert.That(team.FetchFingerprint, Is.EqualTo(fingerprintOfTheLastRefresh));
+                Assert.That(fetchStates.Of(team), Is.EqualTo(fingerprintOfTheLastRefresh));
             }
 
             connector.Verify(source => source.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -111,7 +115,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         public async Task UpdateFeaturesForPortfolio_TheQueryWasEditedSinceTheLastRefresh_DownloadsEveryFeatureAndSaysAConfigurationChangeIsWhy()
         {
             var portfolio = APortfolioWhoseFeaturesHaveNotMovedSinceItWasLastRefreshed();
-            var fingerprintOfTheLastRefresh = portfolio.FetchFingerprint;
+            var fingerprintOfTheLastRefresh = fetchStates.Of(portfolio);
             portfolio.DataRetrievalValue = "project = SOMETHING-ELSE";
 
             var outcome = await TheServiceRefreshing().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
@@ -121,8 +125,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 Assert.That(outcome.Mode, Is.EqualTo(SyncMode.Full), "An edited query has to download every Feature: a delta would skip Features the new query now returns.");
                 Assert.That(outcome.RecordsFetched, Is.EqualTo(TheStoredRecords.Length));
                 Assert.That(outcome.Reason, Is.EqualTo("configuration-changed"), "The operator has to be told that their edit is why everything was downloaded.");
-                Assert.That(portfolio.FetchFingerprint, Is.EqualTo(FetchFingerprint.For(portfolio.OnItsConnection())), "The refresh has to remember what it asked for, or the next one downloads everything again.");
-                Assert.That(portfolio.FetchFingerprint, Is.Not.EqualTo(fingerprintOfTheLastRefresh));
+                Assert.That(fetchStates.Of(portfolio), Is.EqualTo(FetchFingerprint.For(portfolio.OnItsConnection())), "The refresh has to remember what it asked for, or the next one downloads everything again.");
+                Assert.That(fetchStates.Of(portfolio), Is.Not.EqualTo(fingerprintOfTheLastRefresh));
             }
 
             scanner.Verify(source => source.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -133,7 +137,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         public async Task UpdateFeaturesForPortfolio_NoFingerprintWasEverStored_DownloadsEveryFeatureWithoutNamingAReason()
         {
             var portfolio = APortfolioWhoseFeaturesHaveNotMovedSinceItWasLastRefreshed();
-            portfolio.FetchFingerprint = null;
+            fetchStates.Hold(portfolio, null);
 
             var outcome = await TheServiceRefreshing().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
 
@@ -142,7 +146,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 Assert.That(outcome.Mode, Is.EqualTo(SyncMode.Full), "An instance that upgraded into this release has no fingerprint, and has to download everything once.");
                 Assert.That(outcome.RecordsFetched, Is.EqualTo(TheStoredRecords.Length));
                 Assert.That(outcome.Reason, Is.Null, "Nobody changed anything, so no configuration change may be named as the reason.");
-                Assert.That(portfolio.FetchFingerprint, Is.EqualTo(FetchFingerprint.For(portfolio.OnItsConnection())), "The refresh has to remember what it asked for, or the next one downloads everything again.");
+                Assert.That(fetchStates.Of(portfolio), Is.EqualTo(FetchFingerprint.For(portfolio.OnItsConnection())), "The refresh has to remember what it asked for, or the next one downloads everything again.");
             }
 
             scanner.Verify(source => source.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -153,7 +157,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         public async Task UpdateFeaturesForPortfolio_NothingWasEditedSinceTheLastRefresh_DownloadsOnlyWhatMovedAndNamesNoReason()
         {
             var portfolio = APortfolioWhoseFeaturesHaveNotMovedSinceItWasLastRefreshed();
-            var fingerprintOfTheLastRefresh = portfolio.FetchFingerprint;
+            var fingerprintOfTheLastRefresh = fetchStates.Of(portfolio);
 
             var outcome = await TheServiceRefreshing().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
 
@@ -163,7 +167,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 Assert.That(outcome.RecordsScanned, Is.EqualTo(TheStoredRecords.Length));
                 Assert.That(outcome.RecordsFetched, Is.Zero, "No Feature moved, so none is downloaded.");
                 Assert.That(outcome.Reason, Is.Null);
-                Assert.That(portfolio.FetchFingerprint, Is.EqualTo(fingerprintOfTheLastRefresh));
+                Assert.That(fetchStates.Of(portfolio), Is.EqualTo(fingerprintOfTheLastRefresh));
             }
 
             featureSource.Verify(source => source.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -174,7 +178,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var team = new Team { Id = nextId++, Name = "Team" };
             team.WorkItemTypes.Add("User Story");
             team.StoredOn = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.Jira };
-            team.FetchFingerprint = FetchFingerprint.For(team.OnItsConnection());
+            fetchStates.Hold(team, FetchFingerprint.For(team.OnItsConnection()));
 
             foreach (var referenceId in TheStoredRecords)
             {
@@ -210,7 +214,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             portfolio.WorkItemTypes.Add("Feature");
             portfolio.StoredOn = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.Jira };
             portfolio.UpdateTime = TheDayEverythingWasLastRead;
-            portfolio.FetchFingerprint = FetchFingerprint.For(portfolio.OnItsConnection());
+            fetchStates.Hold(portfolio, FetchFingerprint.For(portfolio.OnItsConnection()));
             Feature[] heldFeatures = [.. TheStoredRecords.Select(AFeature)];
             foreach (var held in heldFeatures)
             {
@@ -235,6 +239,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
         private WorkItemService TheServiceRefreshing()
             => new WorkItemServiceTestBuilder()
+                .WithFetchStates(fetchStates)
                 .WithConnector(connector.Object)
                 .WithWorkItemRepository(workItemRepository.Object)
                 .WithFeatureRepository(featureRepository.Object)

@@ -191,8 +191,8 @@ public class LicenseGuardAttributeTest
         var structure = new Mock<IOrganisationStructureQuery>();
         structure.Setup(query => query.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(new StructureRead.Migrated(new OrganisationStructureView(
         [
-            new LevelView(UnitId.TeamLevel, 0, "Squad", "Squads", "Work Item", "Work Items"),
-            new LevelView(UnitId.PortfolioLevel, 1, "Initiative", "Initiatives", "Feature", "Features"),
+            new LevelView(LevelId.Team, 0, "Squad", "Squads", "Work Item", "Work Items"),
+            new LevelView(LevelId.Portfolio, 1, "Initiative", "Initiatives", "Feature", "Features"),
         ])));
         return structure.Object;
     }

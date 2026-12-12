@@ -12,13 +12,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
     {
         private OrganisationStructure? loaded;
 
-        public async Task<IReadOnlyDictionary<string, int>> All(CancellationToken cancellationToken)
+        public async Task<IReadOnlyDictionary<LevelId, int>> All(CancellationToken cancellationToken)
         {
             var levels = await LevelsOf(cancellationToken);
-            return levels.ToDictionary(level => level.Id.Key, level => FreshnessOf(level).MaxAgeMinutes);
+            return levels.ToDictionary(level => level.Id, level => FreshnessOf(level).MaxAgeMinutes);
         }
 
-        public async Task<string?> Save(string level, int maxAgeMinutes, CancellationToken cancellationToken)
+        public async Task<string?> Save(LevelId level, int maxAgeMinutes, CancellationToken cancellationToken)
         {
             if (DataFreshness.Create(maxAgeMinutes) is not FreshnessCreation.Created created)
             {
@@ -26,7 +26,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             }
 
             var structure = await store.Load(cancellationToken);
-            if (structure is null || structure.SetFreshness(new LevelId(level), created.Freshness) is FreshnessOutcome.LevelNotFound)
+            if (structure is null || structure.SetFreshness(level, created.Freshness) is FreshnessOutcome.LevelNotFound)
             {
                 return $"There is no level {level}. Save the value for one of the levels the organisation has, as GET api/latest/appsettings/DataFreshness lists them.";
             }
@@ -58,7 +58,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
         private async Task<DataFreshness> FreshnessOf(UnitId unit, CancellationToken cancellationToken)
         {
             var levels = await LevelsOf(cancellationToken);
-            var level = levels.FirstOrDefault(candidate => candidate.Id.Key == unit.Level);
+            var level = levels.FirstOrDefault(candidate => candidate.Id == unit.Level);
             return level is null ? DataFreshness.NewInstallDefault : FreshnessOf(level);
         }
 

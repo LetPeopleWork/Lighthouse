@@ -13,6 +13,7 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using Lighthouse.Backend.Tests.Acceptance.SystemWideAccess;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
 namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 {
@@ -44,7 +45,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             var unit = StoredUnitKind.UnitOf(kind, id);
 
-            ThenTheUnitIs(unit, new UnitId(level, id), $"owner kind {kind} {id}");
+            ThenTheUnitIs(unit, new UnitId(level == "Team" ? LevelId.Team : LevelId.Portfolio, id), $"owner kind {kind} {id}");
             Assert.That(StoredUnitKind.OwnerTypeOf(unit), Is.EqualTo(kind), $"WHAT: the unit {unit.Level} {unit.Number} reads back as owner kind {StoredUnitKind.OwnerTypeOf(unit)}, not {kind}. WHY: a forecast, a snapshot or a metric stored for {kind} {id} must still be found under it. HOW: translate the level key back to the owner kind of the same name.");
         }
 
@@ -55,7 +56,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             var unit = StoredUnitKind.UnitOf(kind, id);
 
-            ThenTheUnitIs(unit, new UnitId(level, id), $"report owner kind {kind} {id}");
+            ThenTheUnitIs(unit, new UnitId(level == "Team" ? LevelId.Team : LevelId.Portfolio, id), $"report owner kind {kind} {id}");
             Assert.That(StoredUnitKind.ReportOwnerKindOf(unit), Is.EqualTo(kind), $"WHAT: the unit {unit.Level} {unit.Number} reads back as report owner kind {StoredUnitKind.ReportOwnerKindOf(unit)}, not {kind}. WHY: a saved report of {kind} {id} must still belong to it. HOW: translate the level key back to the report owner kind of the same name.");
         }
 
@@ -66,7 +67,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             var unit = StoredUnitKind.UnitOf(scope, id);
 
-            ThenTheUnitIs(unit, new UnitId(level, id), $"permission scope {scope} {id}");
+            ThenTheUnitIs(unit, new UnitId(level == "Team" ? LevelId.Team : LevelId.Portfolio, id), $"permission scope {scope} {id}");
             Assert.That(StoredUnitKind.PermissionScopeTypeOf(unit), Is.EqualTo(scope), $"WHAT: the unit {unit.Level} {unit.Number} reads back as scope {StoredUnitKind.PermissionScopeTypeOf(unit)}, not {scope}. WHY: a permission stored on {scope} {id} must still grant on that unit and no other. HOW: translate the level key back to the scope of the same name.");
         }
 

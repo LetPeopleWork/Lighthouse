@@ -128,7 +128,7 @@ namespace Lighthouse.Backend.Tests.Contracts
         {
             using var scope = NewScope();
             var outcome = await scope.ServiceProvider.GetRequiredService<ILevelAdministration>()
-                .Rename("Team", new LevelNames(word, plural, "Work Item", "Work Items"));
+                .Rename(LevelId.Team, new LevelNames(word, plural, "Work Item", "Work Items"));
 
             Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.Done>(), "the Team level must take the organisation's word before the test can read it back");
         }

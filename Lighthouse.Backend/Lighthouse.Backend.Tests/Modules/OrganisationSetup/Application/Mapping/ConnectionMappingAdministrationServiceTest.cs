@@ -71,8 +71,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Mapping
             var mapping = ((MappingRead.Found)read).Mapping;
             Assert.That(mapping.Levels, Is.EqualTo(new[]
             {
-                new MappedLevel("Team", 2, [new MappedType("Story", false), new MappedType("Epic", true)]),
-                new MappedLevel("Portfolio", 1, [new MappedType("Epic", true), new MappedType("Initiative", false)]),
+                new MappedLevel(LevelId.Team, 2, [new MappedType("Story", false), new MappedType("Epic", true)]),
+                new MappedLevel(LevelId.Portfolio, 1, [new MappedType("Epic", true), new MappedType("Initiative", false)]),
             }).Using<MappedLevel>((left, right) => left.Level == right.Level && left.UnitCount == right.UnitCount && left.Types.SequenceEqual(right.Types)),
                 "WHAT: the read before the upgrade did not list Team then Portfolio with Epic flagged on both. WHY: until the levels are built the two levels of today are the "
                 + "ones a mapping lists. HOW: read the Team and the Portfolio level when no structure is stored.");
@@ -89,8 +89,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Mapping
             unitReader.Setup(reader => reader.FindPortfolio(12)).Returns(trackedLater);
             unitReader.Setup(reader => reader.FindPortfolio(3)).Returns(trackedEarlier);
 
-            var readers = await service.ReadersOf(ConnectionId, "Portfolio", "Initiative");
-            var outcome = await service.Remove(ConnectionId, "Portfolio", "Initiative", Version, [UnitId.ForPortfolio(3), UnitId.ForPortfolio(12)]);
+            var readers = await service.ReadersOf(ConnectionId, LevelId.Portfolio, "Initiative");
+            var outcome = await service.Remove(ConnectionId, LevelId.Portfolio, "Initiative", Version, [UnitId.ForPortfolio(3), UnitId.ForPortfolio(12)]);
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(((ReadersRead.Found)readers).Units, Is.EqualTo(new[] { new UnitReading(UnitId.ForPortfolio(3), "Portfolio 3"), new UnitReading(UnitId.ForPortfolio(12), "Portfolio 12") }),
@@ -110,7 +110,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Mapping
         {
             GivenThePortfolios(APortfolio(3, "Epic"));
 
-            var outcome = await service.Remove(ConnectionId, "Portfolio", "Initiative", Version, []);
+            var outcome = await service.Remove(ConnectionId, LevelId.Portfolio, "Initiative", Version, []);
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(outcome, Is.TypeOf<MappingWriteOutcome.Done>());

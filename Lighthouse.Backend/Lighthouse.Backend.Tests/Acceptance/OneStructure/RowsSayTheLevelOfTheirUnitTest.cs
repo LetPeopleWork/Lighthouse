@@ -13,6 +13,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Moq;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
 namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 {
@@ -188,7 +189,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 context.Add(new PercentilesOverTimeSnapshot { OwnerId = unit.Number, OwnerType = StoredUnitKind.OwnerTypeOf(unit), RecordedAt = Day, Horizon = PercentilesOverTimeSnapshot.NoHorizon });
                 context.Add(new ProcessBehaviorSnapshot { OwnerId = unit.Number, OwnerType = StoredUnitKind.OwnerTypeOf(unit), RecordedAt = Day, Unpl = 9, Average = 5, Lnpl = 1 });
                 context.Add(new WithinSleSnapshot { OwnerId = unit.Number, OwnerType = StoredUnitKind.OwnerTypeOf(unit), RecordedAt = Day, Horizon = 30, ClosedCount = 4, WithinCount = 3, SlePercentile = 85, SleDays = 10 });
-                context.Add(new UnitTypeLossNotice { StoredKind = unit.Level, UnitNumber = unit.Number, LostType = "Bug", RecordedAt = At });
+                context.Add(new UnitTypeLossNotice { StoredKind = unit.IsTeam ? "Team" : "Portfolio", UnitNumber = unit.Number, LostType = "Bug", RecordedAt = At });
                 context.Add(new UserPermission { UserProfileId = person.Id, Role = UserRole.Viewer, ScopeType = StoredUnitKind.PermissionScopeTypeOf(unit), ScopeId = unit.Number, GrantedAt = At });
                 context.Add(new RbacGroupMapping { GroupValue = $"group of {unit.Level}", Role = UserRole.Viewer, ScopeType = StoredUnitKind.PermissionScopeTypeOf(unit), ScopeId = unit.Number, ConcurrencyToken = Guid.NewGuid() });
                 context.Add(new ApiKeyPermission { ApiKeyId = key.Id, Role = UserRole.Viewer, ScopeType = StoredUnitKind.PermissionScopeTypeOf(unit), ScopeId = unit.Number, GrantedAt = At });

@@ -265,7 +265,7 @@ namespace Lighthouse.Backend.Tests.Contracts
             var refused = answers.Where(answer => answer.Status == HttpStatusCode.Conflict && answer.Code == "concurrency-conflict").ToList();
             var described = string.Join("; ", answers.Select(answer => $"{answer.Name} reading {answer.Type}: {(int)answer.Status} {answer.Code ?? "no code"}"));
             var lists = (await TheLists()).Where(list => list.ConnectionId == connectionId).ToList();
-            string[] teamLevel = lists.Count == 1 ? [.. lists[0].TypesByLevel.GetValueOrDefault(LevelId.Team.Key, [])] : [];
+            string[] teamLevel = lists.Count == 1 ? [.. lists[0].TypesByLevel.GetValueOrDefault(LevelId.Team.ToString(), [])] : [];
             var teams = TeamsOn(connectionId);
             string[] expectedLevel = added.Count == 1 ? [.. listedBefore, added[0].Type] : ["one saved Team's type"];
             string[] expectedTeams = added.Count == 1 ? [.. teamsBefore, added[0].Name] : ["one saved Team"];

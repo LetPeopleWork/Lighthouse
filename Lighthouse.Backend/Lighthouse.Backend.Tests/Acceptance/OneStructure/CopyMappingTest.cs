@@ -46,9 +46,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private const string OpsTeam = "Ops Team";
 
-        private const string TeamLevel = "Team";
+        private static readonly LevelId TeamLevel = LevelId.Team;
 
-        private const string PortfolioLevel = "Portfolio";
+        private static readonly LevelId PortfolioLevel = LevelId.Portfolio;
 
         private const string TheTargetBefore = "Team (2 units): Story, Spike, Bug | Portfolio (0 units): Epic";
 
@@ -442,7 +442,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             Assert.That(Describe(await MappingOf(Target)), Is.EqualTo(TheTargetBefore), "Setting up the scenario: the target connection does not list what the scenario starts from.");
         }
 
-        private async Task GivenAnAdminAdded(string connection, string level, string type)
+        private async Task GivenAnAdminAdded(string connection, LevelId level, string type)
         {
             var version = (await MappingOf(connection)).Version;
             var id = ConnectionNamed(connection);

@@ -50,6 +50,15 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
         private Lighthouse.Backend.Modules.WorkItems.Contracts.IDefaultSizeGuessStore? defaultSizeGuessStore;
 
+        private Lighthouse.Backend.Modules.WorkItems.Contracts.IUnitFetchStateStore fetchStates = new FetchStatesHeldInMemory();
+
+        /// <summary>What each unit's last completed refresh asked for, which the service compares against and records.</summary>
+        public WorkItemServiceTestBuilder WithFetchStates(Lighthouse.Backend.Modules.WorkItems.Contracts.IUnitFetchStateStore states)
+        {
+            fetchStates = states;
+            return this;
+        }
+
         /// <summary>The default-size guess the service sizes Features without children from.</summary>
         public WorkItemServiceTestBuilder WithDefaultSizeGuessStore(Lighthouse.Backend.Modules.WorkItems.Contracts.IDefaultSizeGuessStore store)
         {
@@ -175,7 +184,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 new UpdateCancellationContext(),
                 clock,
                 defaultSizeGuessStore ?? new SizeGuessFromTheColumns(id => storedPortfolios.GetById(id)),
-                ConnectionsOfTheUnitsRead.Of());
+                ConnectionsOfTheUnitsRead.Of(),
+                fetchStates);
 
         /// <summary>
         /// Licensed, because these fixtures are about what a refresh stores and none of them is about what

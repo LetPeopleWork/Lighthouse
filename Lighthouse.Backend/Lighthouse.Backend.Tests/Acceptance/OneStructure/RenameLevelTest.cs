@@ -62,20 +62,20 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             await GivenTheApplicationHasStarted();
 
-            var outcome = await WhenLevelIsRenamed("Team", Squad);
+            var outcome = await WhenLevelIsRenamed(LevelId.Team, Squad);
 
             using var _ = Assert.EnterMultipleScope();
             ThenTheRenameIsDone(outcome);
             ThenTheLevelsAre(await LevelsRead(),
-                new LevelView("Team", 1, "Squad", "Squads", "Task", "Tasks"),
-                new LevelView("Portfolio", 2, "Portfolio", "Portfolios", "Feature", "Features"));
+                new LevelView(LevelId.Team, 1, "Squad", "Squads", "Task", "Tasks"),
+                new LevelView(LevelId.Portfolio, 2, "Portfolio", "Portfolios", "Feature", "Features"));
             ThenTerminologyShows(TerminologyShown(), new Dictionary<string, string>
             {
                 ["team"] = "Squad", ["teams"] = "Squads", ["workItem"] = "Task", ["workItems"] = "Tasks",
                 ["portfolio"] = "Portfolio", ["portfolios"] = "Portfolios", ["feature"] = "Feature", ["features"] = "Features",
             });
             ThenTheTerminologyRowsOfLevelOneHold("Squad", "Squads", "Task", "Tasks");
-            ThenTheLevelsAnnouncedAre(["Team"]);
+            ThenTheLevelsAnnouncedAre([LevelId.Team]);
         }
 
         /// <summary>A rename with any field empty or blank is refused naming every such field, and nothing changes.</summary>
@@ -86,7 +86,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             var levelsBefore = await LevelsRead();
             var terminologyBefore = TerminologyShown();
 
-            var outcome = await WhenLevelIsRenamed("Team", example.Names);
+            var outcome = await WhenLevelIsRenamed(LevelId.Team, example.Names);
 
             using var _ = Assert.EnterMultipleScope();
             ThenTheRenameIsRefusedNaming(outcome, example.EmptyFields);
@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             var levelsBefore = await LevelsRead();
             var terminologyBefore = TerminologyShown();
 
-            var outcome = await WhenLevelIsRenamed("Epic", Squad);
+            var outcome = await WhenLevelIsRenamed(new LevelId(3), Squad);
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.NotFound>(),
@@ -119,7 +119,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             await GivenTheApplicationHasStarted();
             otherAdmin.WillRenameLevelOneOnce();
 
-            var outcome = await WhenLevelIsRenamed("Team", Squad);
+            var outcome = await WhenLevelIsRenamed(LevelId.Team, Squad);
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.ChangedMeanwhile>(),
@@ -127,8 +127,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 + "chose Squad looking at words that are no longer there, so the save must not silently overwrite Crew. HOW: save by compare-and-set "
                 + "on the read token and answer ChangedMeanwhile when it was lost.");
             ThenTheLevelsAre(await LevelsRead(),
-                new LevelView("Team", 1, "Crew", "Crews", "Job", "Jobs"),
-                new LevelView("Portfolio", 2, "Portfolio", "Portfolios", "Feature", "Features"));
+                new LevelView(LevelId.Team, 1, "Crew", "Crews", "Job", "Jobs"),
+                new LevelView(LevelId.Portfolio, 2, "Portfolio", "Portfolios", "Feature", "Features"));
             ThenTheLevelsAnnouncedAre([]);
         }
 
@@ -226,14 +226,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             var random = new Random(Seed);
             for (var number = 0; number < Cases; number++)
             {
-                var level = random.Next(2) == 0 ? "Team" : "Portfolio";
+                var level = random.Next(2) == 0 ? LevelId.Team : LevelId.Portfolio;
                 var names = number switch
                 {
                     0 => new LevelNames("Team", "Teams", "Work Item", "Work Items"),
                     1 => new LevelNames("portfolio", "PORTFOLIOS", "feature", "FEATURES"),
                     _ => new LevelNames(AName(random), AName(random), AName(random), AName(random)),
                 };
-                level = number switch { 0 => "Team", 1 => "Portfolio", _ => level };
+                level = number switch { 0 => LevelId.Team, 1 => LevelId.Portfolio, _ => level };
 
                 // The first cases keep every row empty, the case that hides a rename when an empty row is answered as stored.
                 var rowsBefore = number < 3 || random.Next(2) == 0
@@ -275,7 +275,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             return random.Next(3) == 0 ? $"  {name} " : name;
         }
 
-        private static string[] KeysOf(string level) => level == "Team" ? TheEightKeys[..4] : TheEightKeys[4..];
+        private static string[] KeysOf(LevelId level) => level == LevelId.Team ? TheEightKeys[..4] : TheEightKeys[4..];
 
         // --- The product ---
 
@@ -329,7 +329,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         // --- When ---
 
-        private async Task<LevelWriteOutcome> WhenLevelIsRenamed(string level, LevelNames names)
+        private async Task<LevelWriteOutcome> WhenLevelIsRenamed(LevelId level, LevelNames names)
         {
             using var scope = harness.NewScope();
             return await scope.ServiceProvider.GetRequiredService<ILevelAdministration>().Rename(level, names);
@@ -405,7 +405,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 "WHAT: a refused rename changed what Terminology shows. WHY: a refusal saves nothing. HOW: write the rows only after the rename is decided.");
         }
 
-        private void ThenTheLevelsAnnouncedAre(string[] levels)
+        private void ThenTheLevelsAnnouncedAre(LevelId[] levels)
             => Assert.That(announced.Levels, Is.EqualTo(levels),
                 $"WHAT: the levels announced as renamed are [{string.Join(", ", announced.Levels)}], expected [{string.Join(", ", levels)}]. WHY: "
                 + "whoever reacts to a rename counts one per saved rename and none for a refused one. HOW: publish LevelRenamed once, after the save.");
@@ -442,7 +442,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             public override string ToString() => $"[{string.Join(", ", EmptyFields)}] left as '{LeftAs}'";
         }
 
-        public sealed record RenameCase(string Level, LevelNames Names, IReadOnlyDictionary<string, string> RowsBefore)
+        public sealed record RenameCase(LevelId Level, LevelNames Names, IReadOnlyDictionary<string, string> RowsBefore)
         {
             public override string ToString()
                 => $"{Level} renamed to ['{Names.UnitSingular}', '{Names.UnitPlural}', '{Names.ItemSingular}', '{Names.ItemPlural}'], rows before [{Show(RowsBefore)}]";
@@ -457,11 +457,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
     /// <summary>Every level announced as renamed, in the order it was announced.</summary>
     internal sealed class LevelsRenamedSeen : IDomainEventHandler<LevelRenamed>
     {
-        private readonly List<string> levels = [];
+        private readonly List<LevelId> levels = [];
 
         private readonly Lock guard = new();
 
-        public IReadOnlyList<string> Levels
+        public IReadOnlyList<LevelId> Levels
         {
             get
             {

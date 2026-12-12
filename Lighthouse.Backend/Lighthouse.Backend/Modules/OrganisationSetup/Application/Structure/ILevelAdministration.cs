@@ -1,9 +1,11 @@
+using Lighthouse.Backend.Models;
+
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 {
     public interface ILevelAdministration
     {
         /// <param name="level">The stored level key, such as Team or Portfolio.</param>
-        Task<LevelWriteOutcome> Rename(string level, LevelNames names);
+        Task<LevelWriteOutcome> Rename(LevelId level, LevelNames names);
 
         Task<LevelWriteOutcome> DismissTypeOnBothLevels(int connectionId, string type);
 

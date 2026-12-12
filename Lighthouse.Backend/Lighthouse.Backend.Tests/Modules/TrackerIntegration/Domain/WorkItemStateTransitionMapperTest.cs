@@ -98,6 +98,11 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain
 
         private sealed class TestQueryOwner : Unit
         {
+            public TestQueryOwner()
+                : base(Lighthouse.Backend.Models.LevelId.Team)
+            {
+            }
+
             public override List<string> WorkItemTypes { get; set; } = [];
             public override int DoneItemsCutoffDays { get; set; }
         }

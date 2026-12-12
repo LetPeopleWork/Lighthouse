@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         [Test]
         public async Task The_Team_level_lists_the_Teams_by_number()
         {
-            Assert.That(await Subject().UnitsOn(UnitId.TeamLevel, CancellationToken.None), Is.EqualTo(new[]
+            Assert.That(await Subject().UnitsOn(LevelId.Team, CancellationToken.None), Is.EqualTo(new[]
             {
                 new UnitView(UnitId.ForTeam(1), "First", 3),
                 new UnitView(UnitId.ForTeam(5), "Later", 2),
@@ -37,13 +37,13 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         [Test]
         public async Task The_Portfolio_level_lists_the_Portfolios()
         {
-            Assert.That(await Subject().UnitsOn(UnitId.PortfolioLevel, CancellationToken.None), Is.EqualTo(new[] { new UnitView(UnitId.ForPortfolio(9), "Programme", 4) }));
+            Assert.That(await Subject().UnitsOn(LevelId.Portfolio, CancellationToken.None), Is.EqualTo(new[] { new UnitView(UnitId.ForPortfolio(9), "Programme", 4) }));
         }
 
         [Test]
         public async Task A_level_the_organisation_does_not_have_lists_no_units()
         {
-            Assert.That(await Subject().UnitsOn("Division", CancellationToken.None), Is.Empty);
+            Assert.That(await Subject().UnitsOn(new LevelId(3), CancellationToken.None), Is.Empty);
         }
     }
 }

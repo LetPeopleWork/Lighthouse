@@ -3,6 +3,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Moq;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structure
 {
@@ -62,8 +63,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
 
             Assert.That((read as StructureRead.Migrated)?.Structure.Levels, Is.EqualTo(new[]
             {
-                new LevelView("Team", 1, "Squad", "Squads", "Ticket", "Tickets"),
-                new LevelView("Portfolio", 2, "Programme", "Programmes", "Outcome", "Outcomes"),
+                new LevelView(LevelId.Team, 1, "Squad", "Squads", "Ticket", "Tickets"),
+                new LevelView(LevelId.Portfolio, 2, "Programme", "Programmes", "Outcome", "Outcomes"),
             }));
         }
 
@@ -107,11 +108,11 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         public async Task A_unit_whose_connection_no_longer_exists_reads_with_no_connection_name()
         {
             GivenTheLevelsAreBuilt();
-            GivenTheConnections(new Dictionary<int, string>(), [new UnitReadingNoTypes("Team", 3, "Platform", 9)]);
+            GivenTheConnections(new Dictionary<int, string>(), [new UnitReadingNoTypes(LevelId.Team, 3, "Platform", 9)]);
 
             var notes = await Subject().UpgradeNotes(CancellationToken.None);
 
-            Assert.That(notes.NeedsItemTypes, Is.EqualTo(new[] { new NeedsItemTypesNote("Team", 3, "Platform", null) }),
+            Assert.That(notes.NeedsItemTypes, Is.EqualTo(new[] { new NeedsItemTypesNote(LevelId.Team, 3, "Platform", null) }),
                 "WHAT: a unit whose connection 9 is gone was named with a connection name. WHY: the box would then read empty brackets after the unit. HOW: leave the connection name out (null) when the connection no longer exists.");
         }
 

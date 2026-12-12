@@ -85,9 +85,9 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         [Test]
         public void A_level_the_organisation_does_not_have_has_no_keys()
         {
-            var refusal = Assert.Throws<ArgumentOutOfRangeException>(() => TerminologyWords.KeysOf(new LevelId("Epic")));
+            var refusal = Assert.Throws<ArgumentOutOfRangeException>(() => TerminologyWords.KeysOf(new LevelId(3)));
 
-            Assert.That(refusal!.Message, Does.Contain("Only the levels Team and Portfolio have Terminology rows.").And.Contain("Epic"));
+            Assert.That(refusal!.Message, Does.Contain("Only the levels Team and Portfolio have Terminology rows.").And.Contain("Actual value was 3."));
         }
     }
 }

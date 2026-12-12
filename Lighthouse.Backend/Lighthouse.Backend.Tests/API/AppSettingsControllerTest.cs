@@ -29,7 +29,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task A_freshness_value_the_level_refuses_is_answered_with_400_and_the_reason()
         {
             levelFreshnessSettingsMock
-                .Setup(x => x.Save("Team", 0, It.IsAny<CancellationToken>()))
+                .Setup(x => x.Save(LevelId.Team, 0, It.IsAny<CancellationToken>()))
                 .ReturnsAsync("At least 1 minute");
             var subject = CreateSubject();
 
@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task A_freshness_value_the_level_stores_is_answered_with_200()
         {
             levelFreshnessSettingsMock
-                .Setup(x => x.Save("Team", 90, It.IsAny<CancellationToken>()))
+                .Setup(x => x.Save(LevelId.Team, 90, It.IsAny<CancellationToken>()))
                 .ReturnsAsync((string?)null);
             var subject = CreateSubject();
 

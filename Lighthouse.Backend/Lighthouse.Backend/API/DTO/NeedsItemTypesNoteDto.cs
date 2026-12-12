@@ -7,6 +7,6 @@ namespace Lighthouse.Backend.API.DTO
     /// <param name="ConnectionName">Null when the unit's connection no longer exists, so the box can leave the name out rather than show it empty.</param>
     public sealed record NeedsItemTypesNoteDto(int Level, int UnitId, string UnitName, string? ConnectionName)
     {
-        public static NeedsItemTypesNoteDto From(NeedsItemTypesNote note) => new(new LevelId(note.UnitKind).ToNumber(), note.UnitId, note.UnitName, note.ConnectionName);
+        public static NeedsItemTypesNoteDto From(NeedsItemTypesNote note) => new(note.Level.ToNumber(), note.UnitId, note.UnitName, note.ConnectionName);
     }
 }

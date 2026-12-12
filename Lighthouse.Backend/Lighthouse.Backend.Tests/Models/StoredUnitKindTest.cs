@@ -39,12 +39,12 @@ namespace Lighthouse.Backend.Tests.Models
             Assert.That(StoredUnitKind.LevelNumberOf(kind), Is.EqualTo(level));
         }
 
-        [TestCase("System")]
-        [TestCase("AllUnits")]
-        public void A_unit_on_a_level_named_like_a_non_unit_scope_has_no_stored_scope(string level)
+        [TestCase(3)]
+        [TestCase(99)]
+        public void A_unit_on_a_level_named_like_a_non_unit_scope_has_no_stored_scope(int level)
         {
             Assert.That(
-                () => StoredUnitKind.PermissionScopeTypeOf(new UnitId(level, 4)),
+                () => StoredUnitKind.PermissionScopeTypeOf(new UnitId(new LevelId(level), 4)),
                 Throws.InstanceOf<ArgumentOutOfRangeException>().With.Message.Contains($"names the level '{level}'"),
                 "WHAT: a unit off the Team and Portfolio levels read as a stored scope. WHY: a scope name that is not a level is not a unit. HOW: check the level key before parsing the kind.");
         }

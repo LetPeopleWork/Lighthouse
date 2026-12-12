@@ -44,7 +44,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private const int Platform = 2;
 
-        private const int Roadmap = 2;
+        private const int Roadmap = 7;
 
         private const string OnlyBugs = """{"version":1,"mode":"and","conditions":[{"fieldKey":"workitem.type","operator":"equals","value":"Bug"}]}""";
 

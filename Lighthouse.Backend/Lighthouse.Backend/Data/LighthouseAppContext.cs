@@ -23,6 +23,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
 namespace Lighthouse.Backend.Data
 {
@@ -252,11 +253,13 @@ namespace Lighthouse.Backend.Data
                 .Property(t => t.DefaultValue)
                 .IsRequired();
 
-            modelBuilder.Entity<FeatureWork>()
+            ConfigureUnits(modelBuilder);
+
+            modelBuilder.Entity<FeatureWork>(work => work
                 .HasOne<Team>()
                 .WithMany()
-                .HasForeignKey(fw => fw.TeamId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .HasForeignKey(UnitLevelColumn.For(work, nameof(FeatureWork.TeamId), LevelId.Team))
+                .OnDelete(DeleteBehavior.Cascade));
 
             modelBuilder.Entity<FeatureWork>()
                 .HasOne(fw => fw.Feature)
@@ -297,11 +300,11 @@ namespace Lighthouse.Backend.Data
             // indistinguishable from the Feature's own row, which is the one whose team is null by
             // design. A Feature would then report one team's start as its own until the next forecast
             // happened to rewrite it, silently and with no way for a reader to tell.
-            modelBuilder.Entity<StartForecast>()
+            modelBuilder.Entity<StartForecast>(start => start
                 .HasOne<Team>()
                 .WithMany()
-                .HasForeignKey(sf => sf.TeamId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .HasForeignKey(UnitLevelColumn.For(start, nameof(StartForecast.TeamId), LevelId.Team, "StartTeamLevelId", nullable: true))
+                .OnDelete(DeleteBehavior.Cascade));
 
             modelBuilder.Entity<IndividualSimulationResult>()
                 .HasOne(isr => isr.Forecast)
@@ -316,13 +319,14 @@ namespace Lighthouse.Backend.Data
                 .WithMany()
                 .UsingEntity(
                     "FeaturePortfolio",
-                    toPortfolio => toPortfolio.HasOne(typeof(Portfolio)).WithMany().HasForeignKey("PortfoliosId").OnDelete(DeleteBehavior.Cascade),
+                    toPortfolio => toPortfolio.HasOne(typeof(Portfolio)).WithMany().HasForeignKey("PortfoliosLevelId", "PortfoliosId").OnDelete(DeleteBehavior.Cascade),
                     toFeature => toFeature.HasOne(typeof(Feature)).WithMany().HasForeignKey("FeaturesId").OnDelete(DeleteBehavior.Cascade),
                     join =>
                     {
                         join.ToTable("FeaturePortfolio");
-                        join.HasKey("FeaturesId", "PortfoliosId");
-                        join.HasIndex("PortfoliosId");
+                        UnitLevelColumn.For(join, "PortfoliosId", LevelId.Portfolio);
+                        join.HasKey("FeaturesId", "PortfoliosLevelId", "PortfoliosId");
+                        join.HasIndex("PortfoliosLevelId", "PortfoliosId");
                     });
 
             modelBuilder.Entity<Feature>()
@@ -352,7 +356,7 @@ namespace Lighthouse.Backend.Data
             {
                 capacity.HasKey(c => c.TeamId);
                 capacity.Property(c => c.TeamId).ValueGeneratedNever();
-                capacity.HasOne(c => c.Team).WithOne().HasForeignKey<LeafCapacity>(c => c.TeamId).OnDelete(DeleteBehavior.Cascade);
+                capacity.HasOne(c => c.Team).WithOne().HasForeignKey<LeafCapacity>(UnitLevelColumn.For(capacity, nameof(LeafCapacity.TeamId), LevelId.Team)).OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(LighthouseAppContext).Assembly);
@@ -361,15 +365,11 @@ namespace Lighthouse.Backend.Data
             {
                 fingerprint.HasKey(f => f.PortfolioId);
                 fingerprint.Property(f => f.PortfolioId).ValueGeneratedNever();
-                fingerprint.HasOne<Portfolio>().WithOne().HasForeignKey<ForecastFingerprint>(f => f.PortfolioId).OnDelete(DeleteBehavior.Cascade);
+                fingerprint.HasOne<Portfolio>().WithOne().HasForeignKey<ForecastFingerprint>(UnitLevelColumn.For(fingerprint, nameof(ForecastFingerprint.PortfolioId), LevelId.Portfolio)).OnDelete(DeleteBehavior.Cascade);
             });
 
-            modelBuilder.Entity<Team>()
-                .Property(t => t.ConcurrencyToken)
-                .IsConcurrencyToken();
-
-            modelBuilder.Entity<Portfolio>()
-                .Property(p => p.ConcurrencyToken)
+            modelBuilder.Entity<Unit>()
+                .Property(unit => unit.ConcurrencyToken)
                 .IsConcurrencyToken();
 
             modelBuilder.Entity<WorkTrackingSystemConnection>()
@@ -407,13 +407,9 @@ namespace Lighthouse.Backend.Data
                 .Property(p => p.ForecastInputFingerprint)
                 .Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Ignore);
 
-            modelBuilder.Entity<Team>()
+            modelBuilder.Entity<Unit>()
                 .Property<SettingSource>("storedParentOverrideSource")
-                .HasColumnName(nameof(Team.ParentOverrideSource));
-
-            modelBuilder.Entity<Portfolio>()
-                .Property<SettingSource>("storedParentOverrideSource")
-                .HasColumnName(nameof(Portfolio.ParentOverrideSource));
+                .HasColumnName(nameof(Unit.ParentOverrideSource));
 
             modelBuilder.Entity<Portfolio>()
                 .Property<SettingSource>("storedDependencyFieldSource")
@@ -427,17 +423,14 @@ namespace Lighthouse.Backend.Data
                 .Property<SettingSource>("storedFeatureOwnerFieldSource")
                 .HasColumnName(nameof(Portfolio.FeatureOwnerFieldSource));
 
-            modelBuilder.Entity<Team>()
+            modelBuilder.Entity<Unit>()
                 .Property<SettingSource>("storedEstimationSource")
-                .HasColumnName(nameof(Team.EstimationSource));
+                .HasColumnName(nameof(Unit.EstimationSource));
 
-            modelBuilder.Entity<Portfolio>()
-                .Property<SettingSource>("storedEstimationSource")
-                .HasColumnName(nameof(Portfolio.EstimationSource));
-
-            modelBuilder.Entity<WorkItem>()
+            modelBuilder.Entity<WorkItem>(item => item
                 .HasOne(wi => wi.Team)
-                .WithMany();
+                .WithMany()
+                .HasForeignKey(UnitLevelColumn.For(item, nameof(WorkItem.TeamId), LevelId.Team)));
 
             modelBuilder.Entity<WorkItemStateTransition>()
                 .HasOne<WorkItem>()
@@ -504,11 +497,11 @@ namespace Lighthouse.Backend.Data
                 .HasForeignKey(t => t.FeatureId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            modelBuilder.Entity<FeatureBlockedTransition>()
+            modelBuilder.Entity<FeatureBlockedTransition>(transition => transition
                 .HasOne<Portfolio>()
                 .WithMany()
-                .HasForeignKey(t => t.PortfolioId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .HasForeignKey(UnitLevelColumn.For(transition, nameof(FeatureBlockedTransition.PortfolioId), LevelId.Portfolio))
+                .OnDelete(DeleteBehavior.Cascade));
 
             modelBuilder.Entity<FeatureBlockedTransition>()
                 .HasIndex(t => new { t.PortfolioId, t.EnteredAt });
@@ -516,29 +509,23 @@ namespace Lighthouse.Backend.Data
             modelBuilder.Entity<FeatureBlockedTransition>()
                 .HasIndex(t => new { t.FeatureId, t.PortfolioId });
 
-            modelBuilder.Entity<Portfolio>()
+            modelBuilder.Entity<Portfolio>(portfolio => portfolio
                 .HasOne(p => p.OwningTeam)
                 .WithMany()
-                .HasForeignKey(p => p.OwningTeamId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .HasForeignKey(UnitLevelColumn.For(portfolio, nameof(Portfolio.OwningTeamId), LevelId.Team, nullable: true))
+                .OnDelete(DeleteBehavior.SetNull));
 
-            modelBuilder.Entity<WhenForecast>()
+            modelBuilder.Entity<WhenForecast>(when => when
                 .HasOne<Team>()
                 .WithMany()
-                .HasForeignKey(wf => wf.TeamId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .HasForeignKey(UnitLevelColumn.For(when, nameof(WhenForecast.TeamId), LevelId.Team, nullable: true))
+                .OnDelete(DeleteBehavior.SetNull));
 
             // A unit keeps the id of its connection alone, so the key and its cascade are stated here: no navigation says them.
-            modelBuilder.Entity<Team>()
+            modelBuilder.Entity<Unit>()
                 .HasOne<WorkTrackingSystemConnection>()
                 .WithMany()
-                .HasForeignKey(team => team.WorkTrackingSystemConnectionId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            modelBuilder.Entity<Portfolio>()
-                .HasOne<WorkTrackingSystemConnection>()
-                .WithMany()
-                .HasForeignKey(portfolio => portfolio.WorkTrackingSystemConnectionId)
+                .HasForeignKey(unit => unit.WorkTrackingSystemConnectionId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<WorkTrackingSystemConnection>(entity =>
@@ -613,11 +600,11 @@ namespace Lighthouse.Backend.Data
                 .HasConversion(dictionaryConverter)
                 .Metadata.SetValueComparer(dictionaryComparer);
 
-            modelBuilder.Entity<Delivery>()
+            modelBuilder.Entity<Delivery>(delivery => delivery
                 .HasOne<Portfolio>()
                 .WithMany()
-                .HasForeignKey(d => d.PortfolioId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .HasForeignKey(UnitLevelColumn.For(delivery, nameof(Delivery.PortfolioId), LevelId.Portfolio))
+                .OnDelete(DeleteBehavior.Cascade));
 
             modelBuilder.Entity<Delivery>().Ignore(d => d.FeatureIds);
 
@@ -731,13 +718,8 @@ namespace Lighthouse.Backend.Data
                 c => JsonSerializer.Deserialize<List<StateMapping>>(JsonSerializer.Serialize(c, (JsonSerializerOptions?)null), (JsonSerializerOptions?)null)!
             );
 
-            modelBuilder.Entity<Team>()
-                .Property(t => t.StateMappings)
-                .HasConversion(stateMappingsConverter)
-                .Metadata.SetValueComparer(stateMappingsComparer);
-
-            modelBuilder.Entity<Portfolio>()
-                .Property(p => p.StateMappings)
+            modelBuilder.Entity<Unit>()
+                .Property(unit => unit.StateMappings)
                 .HasConversion(stateMappingsConverter)
                 .Metadata.SetValueComparer(stateMappingsComparer);
 
@@ -755,13 +737,8 @@ namespace Lighthouse.Backend.Data
                 c => JsonSerializer.Deserialize<List<CycleTimeDefinition>>(JsonSerializer.Serialize(c, (JsonSerializerOptions?)null), (JsonSerializerOptions?)null)!
             );
 
-            modelBuilder.Entity<Team>()
-                .Property(t => t.CycleTimeDefinitions)
-                .HasConversion(cycleTimeDefinitionsConverter)
-                .Metadata.SetValueComparer(cycleTimeDefinitionsComparer);
-
-            modelBuilder.Entity<Portfolio>()
-                .Property(p => p.CycleTimeDefinitions)
+            modelBuilder.Entity<Unit>()
+                .Property(unit => unit.CycleTimeDefinitions)
                 .HasConversion(cycleTimeDefinitionsConverter)
                 .Metadata.SetValueComparer(cycleTimeDefinitionsComparer);
 
@@ -792,6 +769,7 @@ namespace Lighthouse.Backend.Data
             {
                 entity.ToTable("Levels");
                 entity.HasKey(level => level.Key);
+                entity.Property(level => level.Key).ValueGeneratedNever();
                 entity.Property(level => level.UnitSingular).IsRequired();
                 entity.Property(level => level.UnitPlural).IsRequired();
                 entity.Property(level => level.ItemSingular).IsRequired();
@@ -853,13 +831,8 @@ namespace Lighthouse.Backend.Data
                 list => list == null ? 0 : list.ToStoredText().GetHashCode(),
                 list => list);
 
-            modelBuilder.Entity<Team>()
-                .Property(team => team.ParentSources)
-                .HasConversion(converter)
-                .Metadata.SetValueComparer(comparer);
-
-            modelBuilder.Entity<Portfolio>()
-                .Property(portfolio => portfolio.ParentSources)
+            modelBuilder.Entity<Unit>()
+                .Property(unit => unit.ParentSources)
                 .HasConversion(converter)
                 .Metadata.SetValueComparer(comparer);
 
@@ -931,12 +904,12 @@ namespace Lighthouse.Backend.Data
 
                 entity.HasOne<Team>()
                       .WithMany()
-                      .HasForeignKey(report => report.TeamId)
+                      .HasForeignKey(UnitLevelColumn.For(entity, nameof(Report.TeamId), LevelId.Team))
                       .OnDelete(DeleteBehavior.Cascade);
 
                 entity.HasOne<Portfolio>()
                       .WithMany()
-                      .HasForeignKey(report => report.PortfolioId)
+                      .HasForeignKey(UnitLevelColumn.For(entity, nameof(Report.PortfolioId), LevelId.Portfolio))
                       .OnDelete(DeleteBehavior.Cascade);
 
                 entity.Property(report => report.TemplateKey).IsRequired().HasMaxLength(Report.LongestTemplateKey);
@@ -977,7 +950,7 @@ namespace Lighthouse.Backend.Data
 
                 entity.HasOne<Team>()
                       .WithMany()
-                      .HasForeignKey(entry => entry.TeamId)
+                      .HasForeignKey(UnitLevelColumn.For(entity, nameof(SizingLogEntry.TeamId), LevelId.Team))
                       .OnDelete(DeleteBehavior.Cascade);
 
                 // Removing somebody clears the link rather than their votes; the captured name keeps the
@@ -1009,17 +982,43 @@ namespace Lighthouse.Backend.Data
                 c => JsonSerializer.Deserialize<RefinementSettings>(JsonSerializer.Serialize(c, RefinementSettingsJson), RefinementSettingsJson)!
             );
 
-            // Refinement owns these settings, but until they get a table of their own they stay in the Team's row.
             modelBuilder.Entity<UnitRefinementSettingsRecord>(record =>
             {
-                record.ToTable("Teams");
+                record.ToTable("UnitRefinementSettings");
                 record.HasKey(r => r.TeamId);
-                record.Property(r => r.TeamId).HasColumnName("Id");
+                record.Property(r => r.TeamId).ValueGeneratedNever();
                 record.Property(r => r.Settings)
                     .HasColumnName("RefinementSettings")
                     .HasConversion(refinementSettingsConverter)
                     .Metadata.SetValueComparer(refinementSettingsComparer);
-                record.HasOne(r => r.Team).WithOne().HasForeignKey<UnitRefinementSettingsRecord>(r => r.TeamId);
+                record.HasOne(r => r.Team).WithOne().HasForeignKey<UnitRefinementSettingsRecord>(UnitLevelColumn.For(record, nameof(UnitRefinementSettingsRecord.TeamId), LevelId.Team)).OnDelete(DeleteBehavior.Cascade);
+            });
+        }
+
+        // Team and Portfolio are the units of the first two levels. They share one table keyed by level and number, told
+        // apart by a kind column that only EF reads, and the database refuses a row whose kind and level disagree.
+        private static void ConfigureUnits(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Unit>(unit =>
+            {
+                unit.ToTable("Units", table => table.HasCheckConstraint("CK_Units_KindIsTeamExactlyOnLevel1", """("Kind" = 'Team') = ("LevelId" = 1)"""));
+                unit.HasKey(each => new { each.LevelId, each.Id });
+                unit.Property(each => each.LevelId).ValueGeneratedNever();
+                unit.Property(each => each.Id)
+                    .ValueGeneratedOnAdd()
+                    .HasValueGenerator<UnitNumberGenerator>()
+                    .HasAnnotation("Npgsql:ValueGenerationStrategy", Npgsql.EntityFrameworkCore.PostgreSQL.Metadata.NpgsqlValueGenerationStrategy.None);
+                unit.HasDiscriminator<string>("Kind")
+                    .HasValue<Team>(nameof(Team))
+                    .HasValue<Portfolio>(nameof(Portfolio));
+            });
+
+            modelBuilder.Entity<UnitCounter>(counter =>
+            {
+                counter.ToTable(UnitCounter.TableName);
+                counter.HasKey(each => each.Id);
+                counter.Property(each => each.Id).ValueGeneratedNever();
+                counter.HasData(new UnitCounter());
             });
         }
 

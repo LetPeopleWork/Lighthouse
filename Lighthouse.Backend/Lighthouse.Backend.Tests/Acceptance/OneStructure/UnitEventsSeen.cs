@@ -2,6 +2,7 @@ using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
 namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 {
@@ -63,7 +64,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             ArgumentNullException.ThrowIfNull(domainEvent);
             ArgumentNullException.ThrowIfNull(domainEvent.UnitsThatReferencedIt);
-            var referredBy = domainEvent.UnitsThatReferencedIt.OrderBy(unit => unit.Level, StringComparer.Ordinal).ThenBy(unit => unit.Number);
+            var referredBy = domainEvent.UnitsThatReferencedIt.OrderBy(unit => unit.Level.Id).ThenBy(unit => unit.Number);
             Note($"deleted {domainEvent.Unit} referred to by [{string.Join(", ", referredBy)}]");
             return Task.CompletedTask;
         }

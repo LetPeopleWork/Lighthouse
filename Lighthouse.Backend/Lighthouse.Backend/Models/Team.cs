@@ -2,6 +2,11 @@
 {
     public class Team : Unit
     {
+        public Team()
+            : base(Models.LevelId.Team)
+        {
+        }
+
         public const int DefaultThroughputHistoryDays = 90;
 
         public override List<string> WorkItemTypes { get; set; } = ["User Story", "Bug"];
@@ -21,10 +26,6 @@
         public string? ForecastFilterRuleSetJson { get; set; }
 
         public override int DoneItemsCutoffDays { get; set; } = 365;
-
-        public override int StalenessThresholdDays { get; set; }
-
-        public override int BlockedStalenessThresholdDays { get; set; }
 
         public override bool FollowsConnectionDefault(ConnectionDefaultSetting setting) => setting switch
         {

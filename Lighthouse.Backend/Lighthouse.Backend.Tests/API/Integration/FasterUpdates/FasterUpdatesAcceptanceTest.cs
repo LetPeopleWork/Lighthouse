@@ -998,13 +998,13 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         protected string? TheStoredFetchFingerprintForTeam(int teamId)
         {
             using var scope = Factory.Services.CreateScope();
-            return scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(teamId)?.FetchFingerprint;
+            return scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Modules.WorkItems.Contracts.IUnitFetchStateStore>().LastFetched(UnitId.ForTeam(teamId), CancellationToken.None).GetAwaiter().GetResult();
         }
 
         protected string? TheStoredFetchFingerprintForPortfolio(int portfolioId)
         {
             using var scope = Factory.Services.CreateScope();
-            return scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetById(portfolioId)?.FetchFingerprint;
+            return scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Modules.WorkItems.Contracts.IUnitFetchStateStore>().LastFetched(UnitId.ForPortfolio(portfolioId), CancellationToken.None).GetAwaiter().GetResult();
         }
 
         // --- The connection, which the query owner only points at ---

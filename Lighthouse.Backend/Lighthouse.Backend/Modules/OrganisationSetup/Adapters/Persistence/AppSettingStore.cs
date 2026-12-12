@@ -7,8 +7,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
 {
     public sealed class AppSettingStore(LighthouseAppContext context) : IAppSettingStore
     {
-        public int? FindFreshnessMinutes(string level)
-            => context.Levels.AsNoTracking().Where(record => record.Key == level).Select(record => record.FreshnessMinutes).FirstOrDefault();
+        public int? FindFreshnessMinutes(LevelId level)
+            => context.Levels.AsNoTracking().Where(record => record.Key == level.Id).Select(record => record.FreshnessMinutes).FirstOrDefault();
 
         public AppSetting? FindByKey(string key)
         {

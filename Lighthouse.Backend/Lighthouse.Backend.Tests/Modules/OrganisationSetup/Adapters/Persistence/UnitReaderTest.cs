@@ -209,11 +209,11 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
             Assert.That(inUse, Is.EqualTo(expected), $"WHAT: a connection stored by {teams} Teams and {portfolios} Portfolios answered in use = {inUse}. WHY: the delete check must say yes for one or more units and no for none, and another connection's units are not this one's. HOW: answer with an existence query on this connection.");
         }
 
-        [TestCase(UnitId.TeamLevel, SharedNumber, true, TestName = "A_team_number_is_found_on_the_team_level")]
-        [TestCase(UnitId.PortfolioLevel, SharedNumber, false, TestName = "A_team_number_is_not_a_portfolio_on_the_portfolio_level")]
-        [TestCase(UnitId.PortfolioLevel, 8, true, TestName = "A_portfolio_number_is_found_on_the_portfolio_level")]
-        [TestCase(UnitId.TeamLevel, 8, false, TestName = "A_portfolio_number_is_not_a_team_on_the_team_level")]
-        public async Task A_unit_exists_only_on_the_level_it_is_stored_on(string level, int number, bool expected)
+        [TestCase(1,SharedNumber, true, TestName = "A_team_number_is_found_on_the_team_level")]
+        [TestCase(2,SharedNumber, false, TestName = "A_team_number_is_not_a_portfolio_on_the_portfolio_level")]
+        [TestCase(2,8, true, TestName = "A_portfolio_number_is_found_on_the_portfolio_level")]
+        [TestCase(1,8, false, TestName = "A_portfolio_number_is_not_a_team_on_the_team_level")]
+        public async Task A_unit_exists_only_on_the_level_it_is_stored_on(int level, int number, bool expected)
         {
             var connection = await UnitPorts.AConnection(harness);
             await UnitPorts.Stored(harness, context =>
@@ -224,7 +224,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
             });
 
             using var scope = harness.NewScope();
-            var exists = UnitPorts.Reader(scope).Exists(new UnitId(level, number));
+            var exists = UnitPorts.Reader(scope).Exists(new UnitId(new LevelId(level), number));
 
             Assert.That(exists, Is.EqualTo(expected), $"WHAT: the {level} unit {number} answered exists = {exists}. WHY: a Team, a Portfolio and a Feature may share a number, so the level decides the table. HOW: look the unit up on its own level only.");
         }

@@ -101,8 +101,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             {
                 Assert.That(fromTheTeam, Is.Empty,
                     $"The model still lets a Team reach its Work Items through {string.Join(", ", fromTheTeam)}. Why it matters: Organisation set-up then holds a way into the Work Items context, which the ownership rules forbid. How to fix: map the relationship from the Work Item side only, with no navigation on the Team.");
-                Assert.That(string.Join("; ", fromTheWorkItem), Is.EqualTo("Team by TeamId"),
-                    $"A Work Item reaches its Team through [{string.Join("; ", fromTheWorkItem)}], not through Team by TeamId. Why it matters: the Work Items context keeps its reference to the Team, and the stored foreign key must not move. How to fix: keep the Work Item's Team navigation over TeamId when the Team side goes.");
+                Assert.That(string.Join("; ", fromTheWorkItem), Is.EqualTo("Team by TeamLevelId, TeamId"),
+                    $"A Work Item reaches its Team through [{string.Join("; ", fromTheWorkItem)}], not through Team by TeamLevelId, TeamId. Why it matters: the Work Items context keeps its reference to the Team, and the stored foreign key must not move. How to fix: keep the Work Item's Team navigation over (TeamLevelId, TeamId) when the Team side goes.");
             }
         }
 

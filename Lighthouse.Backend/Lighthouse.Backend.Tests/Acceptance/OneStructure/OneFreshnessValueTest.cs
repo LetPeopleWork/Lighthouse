@@ -34,13 +34,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
     [TestFixture]
     public class OneFreshnessValueTest
     {
-        private const string Teams = UnitId.TeamLevel;
+        private static readonly LevelId Teams = LevelId.Team;
 
-        private const string Portfolios = UnitId.PortfolioLevel;
+        private static readonly LevelId Portfolios = LevelId.Portfolio;
 
         private const int Payments = 1;
 
-        private const int Checkout = 1;
+        private const int Checkout = 2;
 
         private const int StartDelayInTheServerConfiguration = 3;
 
@@ -242,7 +242,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 }
             }
 
-            public async Task<string?> WhenTheAdminSaves(string level, int minutes)
+            public async Task<string?> WhenTheAdminSaves(LevelId level, int minutes)
             {
                 teamsAskedBeforeTheLastSave = teams.Asked;
                 using var scope = harness.NewScope();
@@ -286,7 +286,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 using var scope = harness.NewScope();
                 var values = await scope.ServiceProvider.GetRequiredService<ILevelFreshnessSettings>().All(CancellationToken.None);
 
-                Assert.That(values, Is.EquivalentTo(new Dictionary<string, int> { [Teams] = teamsMinutes, [Portfolios] = portfoliosMinutes }),
+                Assert.That(values, Is.EquivalentTo(new Dictionary<LevelId, int> { [Teams] = teamsMinutes, [Portfolios] = portfoliosMinutes }),
                     $"The levels hold [{string.Join(", ", values.Select(value => $"{value.Key}: {value.Value}"))}] minutes, expected Team: {teamsMinutes}, Portfolio: {portfoliosMinutes}. "
                     + "Each level holds its own freshness value. Seed it from that level's own Interval plus Refresh After on an upgrade, 300 minutes on a new install, and store a saved value on its level only.");
             }

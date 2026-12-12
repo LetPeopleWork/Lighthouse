@@ -34,6 +34,7 @@ using Lighthouse.Backend.Tests.Architecture;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
 namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 {
@@ -72,7 +73,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             foreach (var unit in units)
             {
-                var onTeam = unit.Level == "Team";
+                var onTeam = unit.Level == LevelId.Team;
                 var owner = onTeam ? OwnerType.Team : OwnerType.Portfolio;
                 dbContext.UserPermissions.Add(new UserPermission { UserProfileId = person.Id, Role = AdminOf(unit), ScopeType = ScopeOf(unit), ScopeId = unit.Number, GrantedAt = At });
                 dbContext.RbacGroupMappings.Add(new RbacGroupMapping { GroupValue = $"admins of {Named(unit)}", Role = AdminOf(unit), ScopeType = ScopeOf(unit), ScopeId = unit.Number });
@@ -153,8 +154,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private static string Named(OwnerType owner, int id) => $"{owner} {id}";
 
-        private static PermissionScopeType ScopeOf(UnitId unit) => unit.Level == "Team" ? PermissionScopeType.Team : PermissionScopeType.Portfolio;
+        private static PermissionScopeType ScopeOf(UnitId unit) => unit.Level == LevelId.Team ? PermissionScopeType.Team : PermissionScopeType.Portfolio;
 
-        private static UserRole AdminOf(UnitId unit) => unit.Level == "Team" ? UserRole.TeamAdmin : UserRole.PortfolioAdmin;
+        private static UserRole AdminOf(UnitId unit) => unit.Level == LevelId.Team ? UserRole.TeamAdmin : UserRole.PortfolioAdmin;
     }
 }

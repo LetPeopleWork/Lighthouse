@@ -92,7 +92,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         /// The only types the shared kernel may hold today: the domain-event base type and the two entity markers. Lighthouse has
         /// no shared id or shared value object; a type joins this list only when it is one.
         /// </summary>
-        public static IReadOnlyList<string> TheKernelTypes { get; } = ["Events.IDomainEvent", "IEntity", "IConcurrencyTokenEntity", "LevelRole", "UnitId"];
+        public static IReadOnlyList<string> TheKernelTypes { get; } = ["Events.IDomainEvent", "IEntity", "IConcurrencyTokenEntity", "LevelId", "LevelRole", "UnitId"];
 
         public static IReadOnlyList<CatalogueRow> Rows { get; } =
         [
@@ -100,6 +100,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Kernel("IEntity"),
             CatalogueRow.Kernel("IConcurrencyTokenEntity"),
             CatalogueRow.Kernel("LevelRole"),
+            CatalogueRow.Kernel("LevelId"),
             CatalogueRow.Kernel("UnitId"),
             CatalogueRow.Owned("AdditionalFieldDefinition", "TrackerIntegration", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.InfraReached),
             CatalogueRow.Owned("AppSetting", "OrganisationSetup", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.InfraReached),
@@ -429,7 +430,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Owned("WorkItemStateTransition", "WorkItems", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.InfraReached),
             CatalogueRow.Owned("WorkTrackingSystemConnection", "TrackerIntegration", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.InfraReached, KernelBlocker.PathPinned),
             CatalogueRow.Owned("WorkTrackingSystemConnectionOption", "TrackerIntegration", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.InfraReached, KernelBlocker.PathPinned),
-            CatalogueRow.Owned("Unit", "OrganisationSetup", Shared, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.InfraReached, KernelBlocker.PathPinned),
+            CatalogueRow.Owned("Unit", "OrganisationSetup", Shared, KernelBlocker.Entity, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.InfraReached, KernelBlocker.PathPinned),
             CatalogueRow.Owned("WorkTrackingSystems", "TrackerIntegration", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.PathPinned),
             CatalogueRow.Owned("WriteBack.NotificationSuppression", "Forecasting", Shared, KernelBlocker.HeldBy, KernelBlocker.Shared),
             CatalogueRow.Owned("WriteBack.WriteBackAppliesTo", "Forecasting", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy),

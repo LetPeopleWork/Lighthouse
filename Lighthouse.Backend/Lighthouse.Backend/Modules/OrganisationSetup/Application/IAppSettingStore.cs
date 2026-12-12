@@ -7,7 +7,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
         AppSetting? FindByKey(string key);
 
         /// <returns>The freshness value stored on the level, or null when the level or its value does not exist yet.</returns>
-        int? FindFreshnessMinutes(string level);
+        int? FindFreshnessMinutes(LevelId level);
 
         void Add(AppSetting setting);
 

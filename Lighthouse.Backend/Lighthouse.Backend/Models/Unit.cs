@@ -4,6 +4,14 @@ namespace Lighthouse.Backend.Models
 {
     public abstract class Unit : IWorkItemQueryOwner, IConcurrencyTokenEntity
     {
+        protected Unit(Models.LevelId level)
+        {
+            LevelId = level.Id;
+        }
+
+        /// <summary>The level the unit sits on. Its kind decides it when the unit is built, and nothing changes it later.</summary>
+        public int LevelId { get; private set; }
+
         public int Id { get; set; }
 
         public Guid ConcurrencyToken { get; set; }
@@ -13,13 +21,6 @@ namespace Lighthouse.Backend.Models
         public string DataRetrievalValue { get; set; } = string.Empty;
 
         public DateTime UpdateTime { get; set; }
-
-        /// <summary>
-        /// What the last cycle asked the tracker for and how it read the answer. Sync-owned, like
-        /// <see cref="UpdateTime"/>: null means nobody has recorded one yet, which is how an instance
-        /// upgrading into this release gets one full cycle before a cheaper one is trusted.
-        /// </summary>
-        public string? FetchFingerprint { get; set; }
 
         public abstract List<string> WorkItemTypes { get; set; }
 

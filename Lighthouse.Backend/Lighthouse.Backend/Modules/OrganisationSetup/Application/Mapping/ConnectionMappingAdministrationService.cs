@@ -36,14 +36,14 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             return new MappingRead.Found(new ConnectionMappingDetail(connectionId, ConnectionMapping.UsesItemTypes(connection.WorkTrackingSystem), read.Version, levels));
         }
 
-        public async Task<ReadersRead> ReadersOf(int connectionId, string level, string type)
+        public async Task<ReadersRead> ReadersOf(int connectionId, LevelId level, string type)
         {
             if (connections.Find(connectionId) is null)
             {
                 return new ReadersRead.ConnectionNotFound();
             }
 
-            var levelId = new LevelId(level);
+            var levelId = level;
             if (!await Holds(levelId))
             {
                 return new ReadersRead.LevelNotFound();
@@ -63,9 +63,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             return new ReadersRead.Found([.. NarrowingsOn(changed.Mapping, [levelId]).Where(each => each.StopsReadingAType).Select(each => new UnitReading(each.Id, each.Unit.Name))]);
         }
 
-        public async Task<MappingWriteOutcome> Add(int connectionId, string level, string type, string version)
+        public async Task<MappingWriteOutcome> Add(int connectionId, LevelId level, string type, string version)
         {
-            var levelId = new LevelId(level);
+            var levelId = level;
             if (await RefusalOf(connectionId, levelId) is { } refused)
             {
                 return refused;
@@ -113,7 +113,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
                 target.Version,
                 source.Version,
                 MappedLevelsOf(copy.Result, structure),
-                [.. copy.Removed.Select(removed => new MappingCopyPreview.RemovedTypeView(removed.Level.Key, removed.Type))],
+                [.. copy.Removed.Select(removed => new MappingCopyPreview.RemovedTypeView(removed.Level, removed.Type))],
                 [.. narrowings.Select(each => new UnitStoppingReading(each.Id, each.Unit.Name, each.StoppedTypes))],
                 [.. narrowings.Where(each => ConnectionMapping.NeedsItemTypes(tracker, each.TypesAfter)).Select(each => new UnitReading(each.Id, each.Unit.Name))],
                 copy.IsAlreadyTheSame));
@@ -145,9 +145,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             return await CommittedNarrowing(copy.Result, levels, targetVersion, targetConnectionId, confirmedUnits, new ReadMapping(sourceConnectionId, sourceVersion));
         }
 
-        public async Task<MappingWriteOutcome> Remove(int connectionId, string level, string type, string version, IReadOnlyList<UnitId> confirmedUnits)
+        public async Task<MappingWriteOutcome> Remove(int connectionId, LevelId level, string type, string version, IReadOnlyList<UnitId> confirmedUnits)
         {
-            var levelId = new LevelId(level);
+            var levelId = level;
             if (await RefusalOf(connectionId, levelId) is { } refused)
             {
                 return refused;
@@ -304,7 +304,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
         {
             var onBothLevels = structure is null ? mapping.TypesOnBothLevels() : mapping.TypesOnBothLevelsIn(structure);
             return [.. LevelsHeldBy(structure).Select(level => new MappedLevel(
-                level.Key,
+                level,
                 UnitCountOn(level, mapping.ConnectionId),
                 [.. mapping.TypesOn(level).Select(type => new MappedType(type, onBothLevels.Contains(type, ItemTypeSpelling.Comparer)))]))];
         }

@@ -105,9 +105,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         private List<Team> teams;
         private List<WorkItemStateTransition> storedTransitions;
 
+        private FetchStatesHeldInMemory fetchStates = new();
+
         [SetUp]
         public void SetUp()
         {
+            fetchStates = new FetchStatesHeldInMemory();
             arrangedFeatures.Clear();
             workTrackingConnectorMock = new Mock<IWorkTrackingConnector>();
             featureRepositoryMock = new Mock<IFeatureRepository>();
@@ -1140,7 +1143,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         public async Task UpdateWorkItemsForTeam_JiraStatusListCouldNotBeRead_LeavesTheStoredWorkItemsAsTheyWere()
         {
             var team = CreateTeam();
-            team.FetchFingerprint = "fingerprint-of-the-last-refresh";
+            fetchStates.Hold(team, "fingerprint-of-the-last-refresh");
 
             AddWorkItemForTeam(team);
             AddWorkItemForTeam(team);
@@ -1157,7 +1160,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(workItems.Select(item => (item.ReferenceId, item.State, item.Type, item.StateCategory)), Is.EqualTo(held));
-                Assert.That(team.FetchFingerprint, Is.EqualTo("fingerprint-of-the-last-refresh"));
+                Assert.That(fetchStates.Of(team), Is.EqualTo("fingerprint-of-the-last-refresh"));
             }
 
             workItemRepositoryMock.Verify(x => x.Add(It.IsAny<WorkItem>()), Times.Never);
@@ -1183,7 +1186,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var whenTheRecordThatMovedChanged = whenEveryStoredRecordLastChanged.AddDays(30);
 
             var team = CreateTeam();
-            team.FetchFingerprint = FetchFingerprint.For(team.OnItsConnection());
+            fetchStates.Hold(team, FetchFingerprint.For(team.OnItsConnection()));
 
             AddStampedWorkItemForTeam(team, theRecordThatMoved, whenEveryStoredRecordLastChanged);
             AddStampedWorkItemForTeam(team, theRecordThatSatStill, whenEveryStoredRecordLastChanged);
@@ -1261,7 +1264,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var team = CreateTeam();
             team.OwnParentOverride(TheFieldThatNamesTheLinkType);
-            team.FetchFingerprint = FetchFingerprint.For(team.OnItsConnection());
+            fetchStates.Hold(team, FetchFingerprint.For(team.OnItsConnection()));
 
             foreach (var referenceId in EveryKindOfRecord)
             {
@@ -1310,7 +1313,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var whenEveryStoredRecordLastChanged = TheFirstReadingDay.AddDays(-30);
 
             var team = CreateTeam();
-            team.FetchFingerprint = FetchFingerprint.For(team.OnItsConnection());
+            fetchStates.Hold(team, FetchFingerprint.For(team.OnItsConnection()));
             AddStampedWorkItemForTeam(team, TheRecordThatSatStill, whenEveryStoredRecordLastChanged);
 
             TheTrackerCannotBeScannedOnThisConnection();
@@ -1738,7 +1741,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var portfolio = CreatePortfolio();
             portfolio.OwnParentOverride(TheFieldThatNamesTheLinkType);
-            portfolio.FetchFingerprint = FetchFingerprint.For(portfolio.OnItsConnection());
+            fetchStates.Hold(portfolio, FetchFingerprint.For(portfolio.OnItsConnection()));
             Feature[] heldFeatures = [
                 .. EveryKindOfFeature.Select(referenceId => AStampedFeature(referenceId, whenEveryStoredRecordLastChanged)),
                 AStampedFeature(TheFeatureThatSatStill, whenEveryStoredRecordLastChanged)];
@@ -1790,7 +1793,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var whenEveryStoredRecordLastChanged = TheFirstReadingDay.AddDays(-30);
 
             var portfolio = CreatePortfolio();
-            portfolio.FetchFingerprint = FetchFingerprint.For(portfolio.OnItsConnection());
+            fetchStates.Hold(portfolio, FetchFingerprint.For(portfolio.OnItsConnection()));
             Feature[] heldFeatures = [AStampedFeature(TheFeatureThatSatStill, whenEveryStoredRecordLastChanged)];
             foreach (var held in heldFeatures)
             {
@@ -2264,7 +2267,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var whenEveryStoredRecordLastChanged = TheFirstReadingDay.AddDays(-30);
 
             var portfolio = CreatePortfolio();
-            portfolio.FetchFingerprint = FetchFingerprint.For(portfolio.OnItsConnection());
+            fetchStates.Hold(portfolio, FetchFingerprint.For(portfolio.OnItsConnection()));
             Feature[] heldFeatures = [.. EveryKindOfFeature.Select(referenceId => AStampedFeature(referenceId, whenEveryStoredRecordLastChanged))];
             foreach (var held in heldFeatures)
             {
@@ -2419,7 +2422,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var portfolio = CreatePortfolio();
             portfolio.OwnParentOverride(TheFieldThatNamesTheLinkType);
-            portfolio.FetchFingerprint = FetchFingerprint.For(portfolio.OnItsConnection());
+            fetchStates.Hold(portfolio, FetchFingerprint.For(portfolio.OnItsConnection()));
             var theStoredFeature = AFeatureUnderTheIssueAbove(whenEveryStoredRecordLastChanged);
             Hold(portfolio, theStoredFeature);
             var theStoredIssueAbove = AStampedFeature(TheIssueAbove, whenEveryStoredRecordLastChanged);
@@ -2467,7 +2470,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var portfolio = CreatePortfolio();
             portfolio.OwnParentOverride(TheFieldThatNamesTheLinkType);
-            portfolio.FetchFingerprint = FetchFingerprint.For(portfolio.OnItsConnection());
+            fetchStates.Hold(portfolio, FetchFingerprint.For(portfolio.OnItsConnection()));
             var theStoredFeature = AFeatureUnderTheIssueAbove(whenEveryStoredRecordLastChanged);
             Hold(portfolio, theStoredFeature);
             var theStoredIssueAbove = AStampedFeature(TheIssueAbove, whenEveryStoredRecordLastChanged);
@@ -3426,6 +3429,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         private WorkItemService CreateSubject(ILighthouseClock clock)
         {
             return new WorkItemServiceTestBuilder()
+                .WithFetchStates(fetchStates)
                 .WithDefaultSizeGuessStore(new SizeGuessFromTheColumns(id => portfoliosRefreshed.GetValueOrDefault(id)))
                 .WithClock(clock)
                 .WithConnector(workTrackingConnectorMock.Object)

@@ -758,6 +758,11 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
         private class TestWorkItemQueryOwner : Unit
         {
+            public TestWorkItemQueryOwner()
+                : base(Lighthouse.Backend.Models.LevelId.Team)
+            {
+            }
+
             public override List<string> WorkItemTypes { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
             public override int DoneItemsCutoffDays { get; set; } = 180;
         }

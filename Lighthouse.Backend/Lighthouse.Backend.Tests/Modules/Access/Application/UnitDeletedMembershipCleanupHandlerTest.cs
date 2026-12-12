@@ -25,11 +25,11 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             logger = new Mock<ILogger<UnitDeletedMembershipCleanupHandler>>();
         }
 
-        [TestCase("Team", PermissionScopeType.Team)]
-        [TestCase("Portfolio", PermissionScopeType.Portfolio)]
-        public async Task ADeletedUnit_RemovesTheAssignmentsOnTheScopeOfItsLevel_AndNoOther(string level, PermissionScopeType scope)
+        [TestCase(1, PermissionScopeType.Team)]
+        [TestCase(2, PermissionScopeType.Portfolio)]
+        public async Task ADeletedUnit_RemovesTheAssignmentsOnTheScopeOfItsLevel_AndNoOther(int level, PermissionScopeType scope)
         {
-            await CreateSubject().HandleAsync(new UnitDeleted(new UnitId(level, 3), []), CancellationToken.None);
+            await CreateSubject().HandleAsync(new UnitDeleted(new UnitId(new LevelId(level), 3), []), CancellationToken.None);
 
             rbacAdministrationService.Verify(service => service.RemoveUnitAssignmentsAsync(scope, 3, It.IsAny<CancellationToken>()), Times.Once);
             rbacAdministrationService.VerifyNoOtherCalls();
@@ -38,7 +38,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         [Test]
         public async Task AUnitOnAnotherLevel_RemovesNothing()
         {
-            await CreateSubject().HandleAsync(new UnitDeleted(new UnitId("Program", 3), []), CancellationToken.None);
+            await CreateSubject().HandleAsync(new UnitDeleted(new UnitId(new LevelId(3), 3), []), CancellationToken.None);
 
             rbacAdministrationService.VerifyNoOtherCalls();
         }

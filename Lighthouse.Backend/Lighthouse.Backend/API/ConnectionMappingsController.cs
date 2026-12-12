@@ -6,6 +6,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.API
 {
@@ -35,7 +36,7 @@ namespace Lighthouse.Backend.API
         [HttpGet("{connectionId:int}/levels/{level:int}/readers")]
         public async Task<ActionResult<IReadOnlyList<UnitReadingDto>>> GetReaders(int connectionId, int level, [FromQuery] string? type)
         {
-            var read = await mappingAdministration.ReadersOf(connectionId, LevelId.FromNumber(level).Key, type ?? string.Empty);
+            var read = await mappingAdministration.ReadersOf(connectionId, LevelId.FromNumber(level), type ?? string.Empty);
             return read switch
             {
                 ReadersRead.Found found => Ok(found.Units.Select(UnitReadingDto.From).ToList()),
@@ -49,7 +50,7 @@ namespace Lighthouse.Backend.API
         [HttpPost("{connectionId:int}/levels/{level:int}/types")]
         public async Task<ActionResult> AddType(int connectionId, int level, [FromBody] ItemTypeAddRequest request)
         {
-            var outcome = await mappingAdministration.Add(connectionId, LevelId.FromNumber(level).Key, request.Type ?? string.Empty, request.Version ?? string.Empty);
+            var outcome = await mappingAdministration.Add(connectionId, LevelId.FromNumber(level), request.Type ?? string.Empty, request.Version ?? string.Empty);
             return Answer(outcome, connectionId, level);
         }
 
@@ -58,7 +59,7 @@ namespace Lighthouse.Backend.API
         public async Task<ActionResult> RemoveType(int connectionId, int level, [FromBody] ItemTypeRemovalRequest request)
         {
             var confirmedUnits = (request.ConfirmedUnits ?? []).Select(unit => unit.ToUnitId()).ToList();
-            var outcome = await mappingAdministration.Remove(connectionId, LevelId.FromNumber(level).Key, request.Type ?? string.Empty, request.Version ?? string.Empty, confirmedUnits);
+            var outcome = await mappingAdministration.Remove(connectionId, LevelId.FromNumber(level), request.Type ?? string.Empty, request.Version ?? string.Empty, confirmedUnits);
             return Answer(outcome, connectionId, level);
         }
 

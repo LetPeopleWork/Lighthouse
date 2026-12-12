@@ -29,6 +29,8 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             // Organisation set-up
             TableOwnershipEntry.Of<Team>(OrganisationSetup, "Unit (Team root)"),
             TableOwnershipEntry.Of<Portfolio>(OrganisationSetup, "Unit (Portfolio root)"),
+            TableOwnershipEntry.Of<Unit>(OrganisationSetup, "Unit (one table for every level)"),
+            TableOwnershipEntry.Of<UnitCounter>(OrganisationSetup, "Unit numbers"),
             TableOwnershipEntry.Of<AppSetting>(OrganisationSetup, "Single-row settings"),
             TableOwnershipEntry.Of<OptionalFeature>(OrganisationSetup, "Single-row settings"),
             TableOwnershipEntry.Of<TerminologyEntry>(OrganisationSetup, "Single-row settings"),
@@ -53,6 +55,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             TableOwnershipEntry.Of<Feature>(WorkItems, "Item"),
             TableOwnershipEntry.Of<WorkItem>(WorkItems, "Item"),
             TableOwnershipEntry.Of<FeatureWork>(WorkItems, "Item"),
+            TableOwnershipEntry.Of<UnitFetchState>(WorkItems, "Refresh state of a unit (by level and number)"),
             TableOwnershipEntry.Of<FeatureDependencyReference>(WorkItems, "Item"),
             TableOwnershipEntry.OfJoin("FeaturePortfolio", WorkItems, "Item"),
             TableOwnershipEntry.Of<WorkItemStateTransition>(WorkItems, "Item history (by item id)"),
@@ -97,7 +100,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
 
             // Refinement
             TableOwnershipEntry.Of<SizingLogEntry>(Refinement, "Sizing log (append-only, by unit id)"),
-            TableOwnershipEntry.Of<UnitRefinementSettingsRecord>(Refinement, "Refinement settings of a unit (shares the Teams table)"),
+            TableOwnershipEntry.Of<UnitRefinementSettingsRecord>(Refinement, "Refinement settings of a Team (by level and number)"),
 
             // Reports
             TableOwnershipEntry.Of<Report>(Reports, "Report"),

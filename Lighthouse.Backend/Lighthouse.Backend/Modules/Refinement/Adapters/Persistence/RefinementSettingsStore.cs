@@ -24,7 +24,9 @@ namespace Lighthouse.Backend.Modules.Refinement.Adapters.Persistence
 
         public void Stage(Team team, RefinementSettings settings)
         {
-            if (team.Id == 0)
+            // A Team added in this unit of work already has its number but no row yet, so the record must name it
+            // through the Team itself for the Team's row to be written first.
+            if (context.Entry(team).State == EntityState.Added)
             {
                 Records.Add(UnitRefinementSettingsRecord.ForNewTeam(team, settings));
                 return;

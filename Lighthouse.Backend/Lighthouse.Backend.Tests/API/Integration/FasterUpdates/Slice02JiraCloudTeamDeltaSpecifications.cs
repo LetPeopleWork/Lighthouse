@@ -142,9 +142,9 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             var repository = scope.ServiceProvider.GetRequiredService<IRepository<Team>>();
 
             var stored = repository.GetById(team.Id)!;
-            stored.FetchFingerprint = FetchFingerprint.For(stored.OnItsConnection());
+            scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Modules.WorkItems.Contracts.IUnitFetchStateStore>()
+                .Record(UnitId.ForTeam(stored.Id), FetchFingerprint.For(stored.OnItsConnection()), CancellationToken.None).GetAwaiter().GetResult();
 
-            repository.Update(stored);
             repository.Save().GetAwaiter().GetResult();
         }
 

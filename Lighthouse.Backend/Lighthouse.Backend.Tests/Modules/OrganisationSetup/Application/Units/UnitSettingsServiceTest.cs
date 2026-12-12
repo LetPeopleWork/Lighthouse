@@ -7,6 +7,7 @@ using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Update;
 using Moq;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
 {
@@ -136,7 +137,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         [Test]
         public async Task RequestRefresh_UnitOnNoKnownLevel_IsNotFoundAndNothingIsPublishedOrTriggered()
         {
-            var unit = new UnitId("Squad", 3);
+            var unit = new UnitId(new LevelId(3), 3);
 
             var refresh = await CreateSubject().RequestRefresh(unit, CancellationToken.None);
 

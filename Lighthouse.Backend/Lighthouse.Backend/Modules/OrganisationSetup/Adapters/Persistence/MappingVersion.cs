@@ -18,11 +18,14 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
         public static string Of(IEnumerable<ConnectionLevelMappingRecord> levels)
         {
             var parts = levels
-                .OrderBy(level => level.LevelKey, StringComparer.Ordinal)
-                .Select(level => $"{level.LevelKey}{KeyAndToken}{level.ConcurrencyToken.ToString("N", CultureInfo.InvariantCulture)}")
+                .OrderBy(level => level.LevelKey)
+                .Select(level => $"{KeyOf(level.LevelKey)}{KeyAndToken}{level.ConcurrencyToken.ToString("N", CultureInfo.InvariantCulture)}")
                 .ToList();
             return parts.Count == 0 ? NothingStored : string.Join(Separator, parts);
         }
+
+        /// <summary>The key a level's token is written under: the level's number, so a level renamed keeps its key.</summary>
+        public static string KeyOf(int levelNumber) => levelNumber.ToString(CultureInfo.InvariantCulture);
 
         /// <returns>The token sent for each level key, or null when the text is not a version a read answered.</returns>
         public static IReadOnlyDictionary<string, Guid?>? Parse(string version)

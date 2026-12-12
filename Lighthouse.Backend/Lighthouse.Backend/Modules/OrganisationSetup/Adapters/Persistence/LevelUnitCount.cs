@@ -1,7 +1,7 @@
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
-using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Microsoft.EntityFrameworkCore;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
 {

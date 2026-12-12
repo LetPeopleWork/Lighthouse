@@ -1,7 +1,7 @@
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
-using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Microsoft.Extensions.DependencyInjection;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Tests.TestHelpers
 {
