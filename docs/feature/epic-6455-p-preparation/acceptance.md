@@ -1585,7 +1585,41 @@ None.
 
 ### Waivers
 
-None.
+#### E6
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-12T08:15:56Z
+```
+
+```text
+No admitted public probe reads the level column of permission, group-rule or API-key rows; the maintainer skipped a third examination (2026-12-12).
+```
+
+```text
+Oracle RowsSayTheLevelOfTheirUnitTest (rows stored before the upgrade, and rows written after it, carry Team 1, Portfolio 2, none for system-wide and all-units rows; RED observed before craft, GREEN on 1829dee11), StoredUnitKindTest level rows, the full filtered backend suite 18562/0 on ee045d916, and access-answers-compare IDENTICAL on all 10 answers (second examination).
+```
+
+#### E7
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-12T08:15:56Z
+```
+
+```text
+No admitted public probe reads the level column of refresh logs or type loss notices; snapshots showed it in the first examination's metrics compare. The maintainer skipped a third examination (2026-12-12).
+```
+
+```text
+Oracle RowsSayTheLevelOfTheirUnitTest for the four snapshot tables, refresh logs (forecast refresh = 2) and type loss notices, before and after the upgrade; UnitTypeLossNoticeTest; the first examination's metrics compare shows LevelId 1 for Teams and 2 for Portfolios on three snapshot tables against the feature's own base fdb219382.
+```
 
 ## Charter
 

@@ -734,7 +734,7 @@
 "C": 1,
 "D": 3,
 "E": 7,
-"F": 521,
+"F": 527,
 "K": 3,
 "L": 8,
 "N": 3,
@@ -7002,7 +7002,21 @@
 ],
 "text": "F349"
 }
-]
+],
+"waivers": {
+"E6": {
+"by": "F522",
+"coverage": "F525",
+"reason": "F524",
+"waived_at": "F523"
+},
+"E7": {
+"by": "F522",
+"coverage": "F527",
+"reason": "F526",
+"waived_at": "F523"
+}
+}
 },
 "facts": {
 "F1": "Epic 6455, feature P (preparation), Stories 6846 to 6849: addresses of a level use its number, not a word people can rename, before the next release; the throughput of a unit becomes a type of its own; settings kept twice on Team and Portfolio are read from the module that owns them; history, roles and logs know the level of their unit. Nothing else visible changes.",
@@ -7469,6 +7483,12 @@
 "F52": "Rows without a level number",
 "F520": "Probe refresh-answers-compare (base 8a785450c vs HEAD): DIFFERENT, 113 of 344 answers differ (forecast expectedDate shifted 2027-02-12 to 2027-01-19, hasNoChildWorkItemsYet flips). deliveries-answers-compare (base 2b7a00e54 vs HEAD): DIFFERENT, 4 of 23 (metrics-history totalWork 103 to 78, estimatedItemCount 25 to null, a delivery item missing). Bases predate other changes; no same-revision control, so cause (level change vs demo-data drift) is not separated.",
 "F521": "Probe access-answers-compare (base d7304b1e7 vs HEAD): IDENTICAL, 10 answers match (api-keys, my-summary, rbac-status, system-wide-rules). ef-model-unchanged: model equals last migration on Sqlite and Postgres. forecast-triggers-show: Team refresh triggers Portfolio forecast rows (OBSERVED); after host restart a forecast found unchanged before is computed again (Skipped=false). No probe reads the stored level column of permissions, group rules, snapshots, refresh logs or type-loss notices.",
+"F522": "Benjamin Huser-Berta (maintainer)",
+"F523": "2026-12-12T08:15:56Z",
+"F524": "No admitted public probe reads the level column of permission, group-rule or API-key rows; the maintainer skipped a third examination (2026-12-12).",
+"F525": "Oracle RowsSayTheLevelOfTheirUnitTest (rows stored before the upgrade, and rows written after it, carry Team 1, Portfolio 2, none for system-wide and all-units rows; RED observed before craft, GREEN on 1829dee11), StoredUnitKindTest level rows, the full filtered backend suite 18562/0 on ee045d916, and access-answers-compare IDENTICAL on all 10 answers (second examination).",
+"F526": "No admitted public probe reads the level column of refresh logs or type loss notices; snapshots showed it in the first examination's metrics compare. The maintainer skipped a third examination (2026-12-12).",
+"F527": "Oracle RowsSayTheLevelOfTheirUnitTest for the four snapshot tables, refresh logs (forecast refresh = 2) and type loss notices, before and after the upgrade; UnitTypeLossNoticeTest; the first examination's metrics compare shows LevelId 1 for Teams and 2 for Portfolios on three snapshot tables against the feature's own base fdb219382.",
 "F53": "Second set, walked through: a Team with no settings record, an organization without the level above, a Team with nothing finished, a connection or unit deleted while its settings are open",
 "F54": "Each answers as today: the store copies the columns, level 2 is not found, the throughput is empty, 404",
 "F55": "Nothing new",
