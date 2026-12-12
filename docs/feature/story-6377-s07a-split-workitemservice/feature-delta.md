@@ -321,3 +321,7 @@ Domain: unchanged (`SyncModeResolver`, `FetchFingerprint`, `PortfolioFeatures`, 
 ## Hold
 
 DESIGN ends here. The maintainer reviews the slices (Hold 1) before DEVOPS is closed, DISTILL's oracles and DELIVER; the rigor profile is agreed at DELIVER start. Nothing was committed, pushed or moved in ADO.
+
+## Wave: DESIGN / [REF] Maintainer decision (2026-12-12)
+
+The maintainer accepted the slices and every recommendation of Q1 to Q9: the Story runs after A2 and before A3 (DELIVER waits for A2); 17 classes and no suppression; `IWorkItemService` is deleted; the two capability oracles move to the tracker integration test folder without "ArchUnit" in their names; the `PercentileCalculator` edge stays, re-keyed; an inline list of the production S107 files is added in slice 4; the Portfolio and Team class names stay until the level words exist. Q6 and Q8 are read at the first slice's oracle.
