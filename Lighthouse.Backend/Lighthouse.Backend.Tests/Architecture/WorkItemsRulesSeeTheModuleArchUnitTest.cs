@@ -118,7 +118,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
-        public void TheWorkItemServiceHistoryCutoffs_FindTheirFileByItsNameWhereverItLives()
+        public void TheDefaultFeatureSizeHistoryCutoffs_FindTheirFileByItsNameWhereverItLives()
         {
             var cutoffFiles = GivenTheCutoffFilesOf(typeof(CalendarDayAnchorSeamArchUnitTest), "TrackerHistoryCutoffs");
 

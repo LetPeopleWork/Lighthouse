@@ -70,7 +70,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private const string DecisionFourReasonMarker = "Bug #5567 decision 4";
 
         /// <summary>
-        /// One reason comment may cover a small cluster of cutoff lines - in <c>WorkItemService</c> a
+        /// One reason comment may cover a small cluster of cutoff lines - in <c>DefaultFeatureSize</c> a
         /// single comment covers both the window end and the window start, three lines apart. Wide
         /// enough for that, far too narrow to pick up an unrelated comment from elsewhere.
         /// </summary>
