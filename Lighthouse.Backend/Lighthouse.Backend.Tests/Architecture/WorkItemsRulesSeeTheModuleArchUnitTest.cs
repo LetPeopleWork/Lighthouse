@@ -124,7 +124,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             var productionFileNames = WhenTheProductionSourceIsListedByFileName();
 
-            ThenTheWorkItemServiceCutoffsNameTheFileAlone(cutoffFiles, productionFileNames);
+            ThenThePercentileCutoffsNameTheFileAlone(cutoffFiles, productionFileNames);
         }
 
         private static string GivenTheWorkItemsPatternOf(Type rule, string member)
@@ -275,24 +275,24 @@ namespace Lighthouse.Backend.Tests.Architecture
             }
         }
 
-        private static void ThenTheWorkItemServiceCutoffsNameTheFileAlone(List<string> cutoffFiles, List<string> productionFileNames)
+        private static void ThenThePercentileCutoffsNameTheFileAlone(List<string> cutoffFiles, List<string> productionFileNames)
         {
-            const string workItemService = "WorkItemService.cs";
-            var workItemServiceCutoffs = cutoffFiles.Where(file => Path.GetFileName(file) == workItemService).ToList();
+            const string defaultFeatureSize = "DefaultFeatureSize.cs";
+            var percentileCutoffs = cutoffFiles.Where(file => Path.GetFileName(file) == defaultFeatureSize).ToList();
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(
-                    workItemServiceCutoffs,
-                    Is.EqualTo(new[] { workItemService, workItemService }),
-                    $"The history cutoffs of {workItemService} are listed as [{string.Join(", ", workItemServiceCutoffs)}]. Why it matters: " +
+                    percentileCutoffs,
+                    Is.EqualTo(new[] { defaultFeatureSize, defaultFeatureSize }),
+                    $"The history cutoffs of {defaultFeatureSize} are listed as [{string.Join(", ", percentileCutoffs)}]. Why it matters: " +
                     "both percentile history window lines must keep their stated reason, and a cutoff that names the file by its folder " +
                     "reports the file as gone once it moves to Modules/WorkItems. How to fix: list both window cutoffs by the file name " +
-                    $"{workItemService} alone and find the file by that name under the production source, as the fast-with-many-Features rules do.");
+                    $"{defaultFeatureSize} alone and find the file by that name under the production source, as the fast-with-many-Features rules do.");
                 Assert.That(
-                    productionFileNames.Count(fileName => fileName == workItemService),
+                    productionFileNames.Count(fileName => fileName == defaultFeatureSize),
                     Is.EqualTo(1),
-                    $"The production source should hold exactly one file named {workItemService}. Why it matters: a cutoff found by name " +
+                    $"The production source should hold exactly one file named {defaultFeatureSize}. Why it matters: a cutoff found by name " +
                     "alone would read the wrong file, or none. How to fix: give the file a name no other production file has.");
             }
         }

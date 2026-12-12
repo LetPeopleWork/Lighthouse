@@ -56,6 +56,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "WorkItemService",
             "IWorkItemService",
+            "RemainingWorkRefresh",
+            "DefaultFeatureSize",
+            "PortfoliosFedByTeam",
             "BlockedItemService",
             "TeamDataService",
             "ITeamDataService",
@@ -93,6 +96,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "WorkItemService.cs",
             "IWorkItemService.cs",
+            "RemainingWorkRefresh.cs",
+            "DefaultFeatureSize.cs",
+            "PortfoliosFedByTeam.cs",
             "BlockedItemService.cs",
             "TeamDataService.cs",
             "ITeamDataService.cs",

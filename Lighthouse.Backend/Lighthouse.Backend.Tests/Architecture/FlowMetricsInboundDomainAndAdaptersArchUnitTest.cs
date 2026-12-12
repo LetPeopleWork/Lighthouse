@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.API.PortfoliosController",
             "Lighthouse.Backend.API.TeamController",
             "Lighthouse.Backend.API.TeamsController",
-            "Lighthouse.Backend.Modules.WorkItems.Application.WorkItemService",
+            "Lighthouse.Backend.Modules.WorkItems.Application.DefaultFeatureSize",
             "Lighthouse.Backend.Modules.Reports.Application.Metrics.DailySeriesSummary",
         ];
 

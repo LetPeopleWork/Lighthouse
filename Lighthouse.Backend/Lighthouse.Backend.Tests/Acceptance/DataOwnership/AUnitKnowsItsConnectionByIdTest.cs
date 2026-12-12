@@ -795,7 +795,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             services.AddScoped<IFeatureStateTransitionRepository, FeatureStateTransitionRepository>();
             services.AddScoped<IWorkItemBlockedTransitionRepository, WorkItemBlockedTransitionRepository>();
             services.AddScoped<IFeatureBlockedTransitionRepository, FeatureBlockedTransitionRepository>();
-            services.AddScoped<IWorkItemService, WorkItemService>();
+            services.AddWorkItemRefresh();
             services.AddScoped<ITeamDataService, TeamDataService>();
             services.AddScoped<CsvWorkTrackingConnector>();
             services.AddScoped<OwnerSettingRefusals>();

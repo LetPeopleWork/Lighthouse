@@ -1142,7 +1142,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped<ITeamMetricsService, TeamMetricsService>();
             services.AddScoped<IPortfolioMetricsService, PortfolioMetricsService>();
 
-            services.AddScoped<IWorkItemService, WorkItemService>();
+            services.AddWorkItemRefresh();
             services.AddScoped<ITeamDataService, TeamDataService>();
 
             services.AddSingleton<IRandomNumberService>(new SeededRandomNumberService(20_240_917));

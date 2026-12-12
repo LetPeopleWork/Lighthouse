@@ -479,7 +479,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             services.AddScoped<IWithinSleSnapshotRepository, WithinSleSnapshotRepository>();
             services.AddScoped<IWithinSleSnapshotWriter, WithinSleSnapshotWriter>();
 
-            services.AddScoped<IWorkItemService, WorkItemService>();
+            services.AddWorkItemRefresh();
             services.AddScoped<ITeamDataService, TeamDataService>();
             services.AddScoped<ITrackedWorkItemCount, TrackedWorkItemCount>();
             services.AddScoped<IRefreshLogService, RefreshLogService>();

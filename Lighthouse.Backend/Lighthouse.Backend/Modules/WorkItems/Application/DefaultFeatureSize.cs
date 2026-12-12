@@ -21,7 +21,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         public async Task Load(Portfolio portfolio)
         {
             defaultWorkItemsBasedOnPercentile.Remove(portfolio.Id);
-            defaultSizeGuesses[portfolio.Id] = await defaultSizeGuessStore.For(UnitId.ForPortfolio(portfolio.Id), cancellationContext.Current);
+            var guess = await defaultSizeGuessStore.For(UnitId.ForPortfolio(portfolio.Id), cancellationContext.Current);
+            defaultSizeGuesses[portfolio.Id] = guess;
         }
 
         public bool InfersDefaultFeatureSize(Portfolio portfolio)

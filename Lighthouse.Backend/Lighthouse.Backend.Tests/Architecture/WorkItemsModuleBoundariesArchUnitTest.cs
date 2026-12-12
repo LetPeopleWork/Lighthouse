@@ -112,6 +112,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ["Lighthouse.Backend.Modules.WorkItems.Application"] =
             [
                 "WorkItemService", "IWorkItemService", "BlockedItemService", "TeamDataService", "ITeamDataService",
+                "RemainingWorkRefresh", "DefaultFeatureSize", "PortfoliosFedByTeam",
                 "RuleEvaluator`1", "WorkItemFieldProvider", "FeatureFieldProvider",
                 "ParentPlacementReport", "RecordPlacement", "RefreshLogService",
             ],
@@ -161,6 +162,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.WorkItems.Application.Policies.PortfolioDeletedOrphanedFeatureCleanupHandler -> Lighthouse.Backend.Services.Interfaces.IOrphanedFeatureCleanupService",
             "Lighthouse.Backend.Modules.WorkItems.Application.WorkItemService -> Lighthouse.Backend.Platform.UpdateQueue.UpdateCancellationContext",
             "Lighthouse.Backend.Modules.WorkItems.Application.WorkItemService -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
+            "Lighthouse.Backend.Modules.WorkItems.Application.DefaultFeatureSize -> Lighthouse.Backend.Platform.UpdateQueue.UpdateCancellationContext",
+            "Lighthouse.Backend.Modules.WorkItems.Application.DefaultFeatureSize -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
         ];
 
         private static string TheLayersBelowTheApplication =>

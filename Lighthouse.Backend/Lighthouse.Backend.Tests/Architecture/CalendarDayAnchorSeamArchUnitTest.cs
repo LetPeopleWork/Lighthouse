@@ -149,11 +149,11 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly TrackerHistoryCutoff[] TrackerHistoryCutoffs =
         [
             new(
-                "WorkItemService.cs",
+                "DefaultFeatureSize.cs",
                 "var endDate = clock.Now.UtcDateTime;",
                 "percentile history window end"),
             new(
-                "WorkItemService.cs",
+                "DefaultFeatureSize.cs",
                 "var startDate = endDate.AddDays(",
                 "percentile history window start"),
             new(

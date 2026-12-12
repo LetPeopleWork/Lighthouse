@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Edge("Refinement.Application.RefinementCadenceCalendar", "OrganisationSetup.Domain.WeeklyRecurrence"), // owner: Organisation set-up
             Edge("Refinement.Application.VoterIdentityResolver", "Access.Application.CurrentUserProfileService"), // owner: Access
             Edge("Reports.Application.Metrics.DailySeriesSummary", "FlowMetrics.Domain.PercentileCalculator"), // owner: Flow metrics
-            Edge("WorkItems.Application.WorkItemService", "FlowMetrics.Domain.PercentileCalculator"), // owner: Flow metrics
+            Edge("WorkItems.Application.DefaultFeatureSize", "FlowMetrics.Domain.PercentileCalculator"), // owner: Flow metrics
             Edge("WorkItems.Application.WorkItemService", "TrackerIntegration.Domain.ParentSourceSelector"), // owner: Tracker integration
         ];
 

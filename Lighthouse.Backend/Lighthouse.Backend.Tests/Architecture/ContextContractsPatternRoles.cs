@@ -109,6 +109,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ["UpdateCancellationContextWriterArchUnitTest.ProductionProjectDirectory"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
             ["WorkItemsDoesNotCommandFlowMetricsArchUnitTest.WorkItemsModule"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
             ["WorkItemsMembershipArchUnitTest.WorkItemsNamespaces"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
+            ["RemainingWorkRefreshSplitArchUnitTest.WorkItemsNamespaces"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
             ["WorkItemsModuleBoundariesArchUnitTest.AccessAndLicensing"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
             ["WorkItemsModuleBoundariesArchUnitTest.FlowMetricsLegalCallers"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
             ["WorkItemsModuleBoundariesArchUnitTest.OrganisationSetUp"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
@@ -138,6 +139,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ["WorkItemsApplicationLayoutArchUnitTest.ApplicationNamespace"] = PatternDeclaration.Place(Namespace, ALayerItLeaves),
             ["WorkItemsApplicationLayoutArchUnitTest.DependenciesApplicationNamespace"] = PatternDeclaration.Place(Namespace, ALayerItLeaves),
             ["WorkItemsApplicationLayoutArchUnitTest.WorkItemsApplication"] = PatternDeclaration.Place(Namespace, ALayerItLeaves),
+            ["RemainingWorkRefreshSplitArchUnitTest.Application"] = PatternDeclaration.Place(Namespace, ALayerItLeaves),
             // A calling layer of another context: a published type there is no caller.
             ["LicensingModuleBoundariesArchUnitTest.AccessApplication"] = PatternDeclaration.Place(Namespace, ACallingLayer),
             // The shared kernel, which the events leave for the Contracts of the context that publishes them.

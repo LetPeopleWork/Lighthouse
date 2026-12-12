@@ -612,7 +612,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped<IHowManyForecaster>(provider => provider.GetRequiredService<ForecastingAnswersToFlowMetrics>());
             services.AddScoped<ITeamMetricsService, TeamMetricsService>();
             services.AddScoped<IPortfolioMetricsService, PortfolioMetricsService>();
-            services.AddScoped<IWorkItemService, WorkItemService>();
+            services.AddWorkItemRefresh();
             services.AddScoped<ITeamDataService, TeamDataService>();
             services.AddSingleton<IRandomNumberService>(new SeededRandomNumberService(20_240_917));
             services.AddSingleton<IDrawStreamFactory>(new DrawsFromAPinnedStartingNumber(7_310_492_118));

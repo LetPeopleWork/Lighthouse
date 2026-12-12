@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Modules.WorkItems
             serviceCollection.AddScoped<ITeamDataService, TeamDataService>();
             serviceCollection.AddScoped<ITrackedWorkItemCount, TrackedWorkItemCount>();
             serviceCollection.AddScoped<IFeatureWorkReader, FeatureWorkReader>();
-            serviceCollection.AddScoped<IWorkItemService, WorkItemService>();
+            serviceCollection.AddWorkItemRefresh();
             serviceCollection.AddScoped<IManualFeatureOrder, ManualFeatureOrder>();
             serviceCollection.AddScoped<IBackdatedBlockedSpells, BackdatedBlockedSpells>();
             serviceCollection.AddScoped<IRefreshLogStore, RefreshLogStore>();
@@ -42,6 +42,16 @@ namespace Lighthouse.Backend.Modules.WorkItems
             serviceCollection.AddHostedService(services => services.GetRequiredService<UnitUpdater>());
 
             return serviceCollection;
+        }
+
+        public static IServiceCollection AddWorkItemRefresh(this IServiceCollection services)
+        {
+            services.AddScoped<IWorkItemService, WorkItemService>();
+            services.AddScoped<RemainingWorkRefresh>();
+            services.AddScoped<DefaultFeatureSize>();
+            services.AddScoped<PortfoliosFedByTeam>();
+
+            return services;
         }
 
         public static IServiceCollection AddDefaultSizeGuess(this IServiceCollection services)
