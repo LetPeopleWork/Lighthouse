@@ -41,7 +41,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
         public Task Save() => stateTransitionRepository.Save();
 
-        public static IReadOnlyList<WorkItemStateTransition> WithSyncDeltaTransition(
+        internal static IReadOnlyList<WorkItemStateTransition> WithSyncDeltaTransition(
             IWorkTrackingConnector connector,
             WorkTrackingSystemConnection connection,
             WorkItem persistedItem,
