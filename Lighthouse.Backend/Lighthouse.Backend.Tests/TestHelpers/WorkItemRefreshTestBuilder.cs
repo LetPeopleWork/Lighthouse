@@ -19,7 +19,7 @@ using Lighthouse.Backend.Platform.Host;
 namespace Lighthouse.Backend.Tests.TestHelpers
 {
     /// <summary>
-    /// The one place that knows how to construct a <see cref="WorkItemService"/>. Seven fixtures used to
+    /// The one place that knows how to construct the two refreshes. Seven fixtures used to
     /// spell out every constructor argument each, so a single new dependency had to be added in seven
     /// files - which is how a collaborator no test cares about becomes seven diffs.
     ///
@@ -45,7 +45,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         private IFeatureStateTransitionRepository featureStateTransitionRepository = Mock.Of<IFeatureStateTransitionRepository>(repository =>
             repository.TransitionsOfFeatures(It.IsAny<IReadOnlyCollection<int>>()) == new List<FeatureStateTransition>());
         private IDomainEventDispatcher domainEventDispatcher = Mock.Of<IDomainEventDispatcher>();
-        private ILogger<WorkItemService> logger = Mock.Of<ILogger<WorkItemService>>();
+        private ILogger logger = Mock.Of<ILogger>();
+        private SharedParts? shared;
         private ILighthouseClock clock = new FakeLighthouseClock(DateTimeOffset.UtcNow);
 
         private Lighthouse.Backend.Modules.WorkItems.Contracts.IDefaultSizeGuessStore? defaultSizeGuessStore;
@@ -135,7 +136,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             return this;
         }
 
-        public WorkItemRefreshTestBuilder WithLogger(ILogger<WorkItemService> serviceLogger)
+        public WorkItemRefreshTestBuilder WithLogger(ILogger serviceLogger)
         {
             logger = serviceLogger;
             return this;
@@ -156,28 +157,16 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             return repository;
         }
 
-        public WorkItemService Build()
-        {
-            var unitReader = new UnitReader(UnitRepositoryDoubles.TeamsReadFrom(teamRepository), UnitRepositoryDoubles.PortfoliosReadFrom(storedPortfolios));
-            var cancellationContext = new UpdateCancellationContext();
-            var remainingWork = new RemainingWorkRefresh(
-                Mock.Of<ILogger<RemainingWorkRefresh>>(),
-                featureRepository,
-                workItemRepository,
-                unitReader,
-                new DefaultFeatureSize(
-                    Mock.Of<ILogger<DefaultFeatureSize>>(),
-                    clock,
-                    cancellationContext,
-                    defaultSizeGuessStore ?? new SizeGuessFromTheColumns(id => storedPortfolios.GetById(id)),
-                    portfolioMetricsService));
+        public WorkItemService Build() => new(BuildPortfolioRefresh(), BuildTeamRefresh());
 
-            var parentPlacement = new ParentPlacementPolicy(new TheServiceLog<ParentPlacementPolicy>(logger), featureRepository);
-            var refreshFindings = new RefreshFindingsReporter(new TheServiceLog<RefreshFindingsReporter>(logger));
-            var featureDownload = new FeatureDownload(new TheServiceLog<FeatureDownload>(logger), cancellationContext, workTrackingConnectorFactory, parentPlacement, refreshFindings);
+        /// <summary>The refresh of one Portfolio's Features, as the Portfolio updater asks for it.</summary>
+        public PortfolioFeatureRefresh BuildPortfolioRefresh()
+        {
+            var parts = TheSharedParts();
+            var featureDownload = new FeatureDownload(new TheServiceLog<FeatureDownload>(logger), parts.CancellationContext, workTrackingConnectorFactory, parts.ParentPlacement, parts.RefreshFindings);
             var storedFeatureUpdate = new StoredFeatureUpdate(new TheServiceLog<StoredFeatureUpdate>(logger), featureRepository, new DependencyReconciler());
-            var fetchShapes = new FetchShapeStore(fetchStates, clock);
-            var portfolioFeatureRefresh = new PortfolioFeatureRefresh(
+
+            return new PortfolioFeatureRefresh(
                 new TheServiceLog<PortfolioFeatureRefresh>(logger),
                 new FeatureSync(
                     featureRepository,
@@ -187,7 +176,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                     new FeatureBlockedEvents(new BlockedItemService(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider()), NoOpenBlockedSpells(), domainEventDispatcher),
                     storedFeatureUpdate),
                 new ParentFeatureRefresh(new TheServiceLog<ParentFeatureRefresh>(logger), featureRepository, featureDownload, storedFeatureUpdate),
-                remainingWork,
+                parts.RemainingWork,
                 // The real one: it only reads what the refresh already holds and writes a log line, so a
                 // fixture that faked it would be hiding the one thing it does.
                 new DependencyRefreshReporter(
@@ -196,23 +185,71 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                     UnitsOfTheTeams.Of([]),
                     Mock.Of<ILogger<DependencyRefreshReporter>>(),
                     new FeaturesHeldByThePortfolios(id => featureRepository.GetAll().Where(feature => feature.Portfolios.Exists(owner => owner.Id == id)))),
-                fetchShapes);
+                parts.FetchShapes);
+        }
 
-            var teamWorkItemRefresh = new TeamWorkItemRefresh(
+        /// <summary>The refresh of one Team's Work Items, as the Team data service asks for it.</summary>
+        public TeamWorkItemRefresh BuildTeamRefresh()
+        {
+            var parts = TheSharedParts();
+
+            return new TeamWorkItemRefresh(
                 new TheServiceLog<TeamWorkItemRefresh>(logger),
                 new TeamItemSync(
                     new TheServiceLog<TeamItemSync>(logger),
                     clock,
                     workItemRepository,
-                    new TeamItemDownload(new TheServiceLog<TeamItemDownload>(logger), cancellationContext, workTrackingConnectorFactory, parentPlacement, refreshFindings),
+                    new TeamItemDownload(new TheServiceLog<TeamItemDownload>(logger), parts.CancellationContext, workTrackingConnectorFactory, parts.ParentPlacement, parts.RefreshFindings),
                     new WorkItemTransitionWriter(stateTransitionRepository),
                     new WorkItemRefreshEvents(new BlockedItemService(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider()), clock, domainEventDispatcher)),
-                new PortfoliosFedByTeam(featureWork, unitReader, ConnectionsOfTheUnitsRead.Of(), remainingWork),
+                new PortfoliosFedByTeam(featureWork, parts.UnitReader, ConnectionsOfTheUnitsRead.Of(), parts.RemainingWork),
                 new UnitStore(teamRepository, storedPortfolios),
-                fetchShapes);
-
-            return new(portfolioFeatureRefresh, teamWorkItemRefresh);
+                parts.FetchShapes);
         }
+
+        /// <summary>
+        /// What both refreshes use, built once per builder, so a fixture that asks for both from one builder
+        /// sees one remaining-work step, one set of fetch shapes and one cancellation context, as one
+        /// container scope would hand them out.
+        /// </summary>
+        private SharedParts TheSharedParts()
+        {
+            if (shared is not null)
+            {
+                return shared;
+            }
+
+            var unitReader = new UnitReader(UnitRepositoryDoubles.TeamsReadFrom(teamRepository), UnitRepositoryDoubles.PortfoliosReadFrom(storedPortfolios));
+            var cancellationContext = new UpdateCancellationContext();
+
+            shared = new SharedParts(
+                unitReader,
+                cancellationContext,
+                new RemainingWorkRefresh(
+                    Mock.Of<ILogger<RemainingWorkRefresh>>(),
+                    featureRepository,
+                    workItemRepository,
+                    unitReader,
+                    new DefaultFeatureSize(
+                        Mock.Of<ILogger<DefaultFeatureSize>>(),
+                        clock,
+                        cancellationContext,
+                        defaultSizeGuessStore ?? new SizeGuessFromTheColumns(id => storedPortfolios.GetById(id)),
+                        portfolioMetricsService)),
+                new FetchShapeStore(fetchStates, clock),
+                new ParentPlacementPolicy(new TheServiceLog<ParentPlacementPolicy>(logger), featureRepository),
+                new RefreshFindingsReporter(new TheServiceLog<RefreshFindingsReporter>(logger)));
+
+            return shared;
+        }
+
+        private sealed record SharedParts(
+            UnitReader UnitReader,
+            UpdateCancellationContext CancellationContext,
+            RemainingWorkRefresh RemainingWork,
+            FetchShapeStore FetchShapes,
+            ParentPlacementPolicy ParentPlacement,
+            RefreshFindingsReporter RefreshFindings);
 
         /// <summary>
         /// The refresh writes through one logger per class, and a fixture reads them as the one log an
