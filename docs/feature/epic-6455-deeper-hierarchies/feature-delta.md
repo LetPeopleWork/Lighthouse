@@ -1100,3 +1100,33 @@ watches this; Lighthouse has no central monitoring of installations.
 | DL4 | **Sketches approved** (design.md, section 14): A5 (every unit page at `/levels/{level}/units/{unit}/...`, Teams too; `/teams/7/...` and `/portfolios/7/...` redirect), B1 (today's `LevelsBox`: "+" adds a level above its row; Remove only on an empty top level), B2 Overview (one table per level, highest first, each with its own Add), and the unit page of B2, B4 and B5 (Progress counts the items one level below; no date names its reason; the tabs of C come with their slices). The A3 note was approved on 2026-12-11. Still to sketch: C and D. |
 | DL5 | **A unit page looks the same on every level above the Teams** once this Epic is done: a level-2 page (Portfolio) and a level-3 page (Change) differ only where the design says so, no default-size settings above level 2 (DD9) and write-back only on levels 1 and 2 until Epic #6349 (DD27). Progress follows one rule everywhere: the items of the level directly below, which on level 2 are the Work Items. |
 | DL6 | **Delivery stays serial**: one slice at a time. Only the preparation of the improvement Stories runs beside it, in its own worktree: #6377 from 2026-12-12 (beside feature P's close and A2), #6714 beside A3, #6386 beside B5. |
+
+## Wave: DELIVER / [REF] Slice A2: findings and host decisions (2026-12-12)
+
+**DL1, the timed upgrade on real data.** The build of A2's code started once against a copy of each database and was
+stopped as soon as `/health/ready` answered. Nothing ran against the originals.
+
+| Database | Units before | Units after | Migration | Ready after start |
+|---|---|---|---|---|
+| SQLite: the curated dev backup (`DB_Backup`, months of recorded history) | 3 Teams, 3 Portfolios | 3 Teams, 3 Portfolios in `Units` | about 2 s | about 4 s |
+| Postgres: a copy of the shared container's `lighthouse` database (20 MB) | 4 Teams, 3 Portfolios | 4 Teams, 3 Portfolios in `Units` | about 1 s | about 3 s |
+
+Far below the 5-minute line that would have stopped the slice, and below the chart's old 150-second start limit, which the
+chart raises anyway (DO1). The backup's stored credentials could not be read with the local dev key ring, so the SQLite copy
+was started with `Encryption__StartEvenIfNothingStoredCanBeRead=true`; that changes nothing the migration does.
+
+On SQLite, EF prints one warning per hand-written statement that runs while a table rebuild is pending (39 of them) and one
+that an operation of `MoveUnitsIntoOneTable` cannot run in a transaction. The upgrade oracle checks the result on both
+providers, so they are noise, but a person upgrading sees them once in the log. The docs' advice for an upgrade that breaks
+off half-way on SQLite (DO4) covers the second.
+
+**Host decisions taken in craft**
+
+| # | Decision |
+|---|---|
+| DA1 | A level no structure holds is named by its number in a refusal ("There is no level 3"). Since feature P a client names a level by its number, so the refusal echoes what it was given. Three test assertions moved from the old words to the number. |
+| DA2 | `LevelId` lives in the Models (shared kernel), beside `UnitId`, not in Organisation set-up's contracts: the Models and three modules' Domains hold it, and the layer rules allow them to reach only the Models. |
+| DA3 | The fetch fingerprint does not include a unit's level: it never changes on a refresh, and including it would make every unit fetch again after the upgrade. |
+| DA4 | The forecast-input store keeps one insert, which is itself its compare-and-set (`INSERT ... SELECT ... FROM "Units" ... ON CONFLICT DO NOTHING`), instead of losing its raw insert as the design said. An EF add and save would commit a forecast run's unsaved results early, and a first record from nothing must succeed exactly once. Forgetting the inputs first gives every Portfolio a record, so a run that read nothing can never be trusted afterwards. |
+| DA5 | Upgrade tests that roll back to an old schema write that schema's rows themselves (`OldSchemaRows`), and `HistoricalSchemaPatch` is gone: such a test describes the schema it migrates from, not today's model. Where a test compares a stored fetch fingerprint across the upgrade, the helper copies today's stored values into the old columns, so the fingerprint stays the same. |
+| DA6 | New units in demo and fixture data draw from the one counter, so tests that named a Portfolio by its old number now use the counter's number; every recorded value stays the same. |
