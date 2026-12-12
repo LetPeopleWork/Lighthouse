@@ -422,6 +422,12 @@ carries a `// biome-ignore lint/plugin: <reason>`.
   quay.io/mcr/ports.ubuntu.com pull error, a `startup_failure`, or a Detect Changes 502 is
   infrastructure. Re-run, check githubstatus.com, and change nothing. Not automated because: telling
   them apart needs the log.
+- **The ServiceNow E2E test stops before "Connection Name", and `Verify Backend` hangs in the live
+  ServiceNow tests**: the ServiceNow developer instance is asleep (its status page shows "Waking Instance").
+  The wizard's connection check never answers, so the step after it never appears, in both Verify jobs at
+  once. Wake the instance, then re-run the backend job and, once it has finished, the two Verify jobs.
+  Change nothing in the code. Not automated because: the instance's state is only visible on its own
+  status page, behind the maintainer's login.
 - **A red `sonar-gates` with `Quality Gate has PASSED` twice in the log** failed in the audit step.
   A GHSA id there is a real transitive advisory: fix it with an `overrides:` entry in
   `pnpm-workspace.yaml` plus the lockfile, in one commit. A network error is infrastructure. `a newer
