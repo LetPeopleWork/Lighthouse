@@ -16,11 +16,9 @@ namespace Lighthouse.Backend.Tests.Architecture
     [TestFixture]
     public partial class WorkItemRefreshShapeArchUnitTest
     {
-        private const string Application = "Lighthouse.Backend.Modules.WorkItems.Application.";
+        private static string Application => typeof(Lighthouse.Backend.Modules.WorkItems.Application.TeamDataService).Namespace + ".";
 
-        private const string ApplicationNamespaces = @"^Lighthouse\.Backend\.Modules\.WorkItems\.Application(\.|$)";
-
-        private const string ProductionProjectDirectory = "Lighthouse.Backend";
+        private static string ApplicationNamespaces => "^" + Regex.Escape(Application.TrimEnd('.')) + @"(\.|$)";
 
         private const int MostConstructorParameters = 6;
 
@@ -381,7 +379,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             Assert.That(directory, Is.Not.Null, "Lighthouse.sln could not be found to anchor the source scan.");
 
-            return Path.Combine(directory!.FullName, ProductionProjectDirectory);
+            return Path.Combine(directory!.FullName, "Lighthouse.Backend");
         }
     }
 }
