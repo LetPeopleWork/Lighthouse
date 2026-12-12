@@ -103,6 +103,11 @@ and EXAMINE carry the TDD discipline, so no reviewer may approve a slice whose R
 
 Two standing principles worth keeping visible here because they're easy to skip silently:
 
+- **Use the project's command or skill for a step it covers, and improve it there.** Mutation testing runs
+  through `/mutation-testing`, CI through `/clean-ci`, tracker moves through `/ado-sync`, tests through the
+  `test-writing` skill. Never re-improvise a step from an old config or from memory. What a run teaches
+  about the step goes into that command or skill file, version-controlled, in the same session; memory
+  is not the place for how-to.
 - **No silent N/A.** Every checklist item gets an explicit answer, including "N/A, because …" — never an implicit skip.
 - **Per-feature, not batched.** Docs/screenshots/client updates happen at feature finalization, not deferred to `/release`. If `/release`'s `update-docs` pass finds a lot of drift, that's a signal the per-feature discipline was skipped — fix it at the feature level.
 - **Every feature is placed on the context map, at DISCUSS or at the latest at DESIGN.**

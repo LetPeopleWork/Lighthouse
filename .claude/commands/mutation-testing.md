@@ -55,7 +55,7 @@ dotnet stryker --config-file ../../docs/feature/<feature>/mutation/stryker.<id>.
       "**/Modules/TrackerIntegration/Adapters/Connectors/ServiceNow/ServiceNowStateSpanMapper.cs"
     ],
     "thresholds": { "high": 80, "low": 70, "break": 0 },
-    "coverage-analysis": "perTestInIsolation",
+    "coverage-analysis": "perTest",
     "test-case-filter": "(FullyQualifiedName~ServiceNow)&FullyQualifiedName!~IntegrationTest",
     "reporters": ["progress", "json", "cleartext"],
     "concurrency": 4,
@@ -75,10 +75,22 @@ dotnet stryker --config-file ../../docs/feature/<feature>/mutation/stryker.<id>.
   test while capturing coverage, so its cost grows with the number of tests the filter selects: a
   feature-wide run over 44 files and about 1,400 tests was heading for an hour in coverage capture
   alone. Prefer mutating per slice (AFK `refactor-review-mutation`) so the scope never gets that big.
-  Switching to `perTest` is the fallback when a run is already that big and time matters; say so in
-  `results.md`, because a test leaking static state can blur its coverage map.
+- **`coverage-analysis`: `perTest` by default, `perTestInIsolation` as the fallback.** `perTest` records
+  coverage in one test host; `perTestInIsolation` starts a host per test, so its coverage capture grows with
+  the test count. Measured on Story 6849 (12 files, about 585 tests, the same class filter): 9 min 15 s with
+  `perTestInIsolation` (coverage capture 6 min 48 s) against 2 min 51 s with `perTest` (coverage capture 20 s),
+  with the same survivors. A test that leaks static state can blur `perTest`'s coverage map; that shows as a
+  survivor or "no coverage" in code a test clearly reaches, never as a false kill. Re-run just that file with
+  `perTestInIsolation` before writing a test for it, and say so in `results.md`.
 - **`test-case-filter` must cover every changed file's tests**, not just the headline ones. A file
   whose tests are filtered out reports as survivors across the board.
+- **Build `test-case-filter` from test class names, never from broad words.** Find the classes that
+  cover each changed file (search the test project for the type's name), drop every class that starts a
+  web host or a container (`*TestHost`, `*WireContractTest`, scope tests under `Integration/`), and
+  list the rest as `FullyQualifiedName~.<ClassName>`. A broad word such as `ApiKey` or `Snapshot` also
+  selects host-starting classes outside the folders the tail excludes, and then Stryker stops with
+  `Initial test run could not be completed.` and no reason, while plain `dotnet test` with the same
+  filter passes (Story 6849: three runs lost before the filter was narrowed to classes).
 - **Leave integration and acceptance tests out of the filter by default.** Anything under
   `Tests/API/Integration/` boots the whole app through `TestWebApplicationFactory` on a real SQLite
   file with migrations applied, so a single test costs seconds rather than milliseconds. Under

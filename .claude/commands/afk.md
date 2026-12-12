@@ -96,7 +96,9 @@ are reviewed is complete.
       backend) and fix what they report before the review.
    2. **Adversarial review** of the slice, with the same rules as the final review below (the rigor
       profile's reviewer model, verbatim quotes, one revision pass, blockers fixed and proven).
-   3. **Mutation testing** — only when `slice_wrapup` is `"refactor-review-mutation"`. Same rules as
+   3. **Mutation testing** — only when `slice_wrapup` is `"refactor-review-mutation"`. Run it through
+      `/mutation-testing` (invoke it, or hand its file to the agent that runs Stryker), never by copying
+      an earlier slice's config and calling Stryker by hand. Same rules as
       the final mutation gate below (≥ 80 % per stack the slice touched, cheap re-runs, one kill round,
       survivors recorded), scoped to the files the slice changed, on the slice's now-frozen code.
       Record each run under the feature's `mutation/` folder named after the slice.
@@ -232,6 +234,11 @@ what happens under each), set `status: "blocked"` and `blocked_on` in the marker
 answer arrives, record it and resume from `position` — still in AFK mode.
 
 ## Hard rules for the whole run
+
+- **A step that has a project command or skill runs through it**: mutation testing through
+  `/mutation-testing`, CI through `/clean-ci`, tracker moves through `/ado-sync`, test writing through the
+  `test-writing` skill. When a run teaches something about the step, the lesson goes into that command or
+  skill file in the same session and is committed with the run's other docs, not into memory.
 
 - **Follow the rigor profile on every dispatch** (the table in CLAUDE.md). Pass `model` explicitly: the
   profile's crafter model for crafters and designers, its reviewer model for every reviewer and the
