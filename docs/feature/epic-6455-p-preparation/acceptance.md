@@ -1593,4 +1593,64 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+not_examined
+
+```text
+No admitted probe observes this behaviour (see O3); evidence-capture owner: host/oracle packet.
+```
+
+### E2
+
+not_examined
+
+```text
+No admitted probe observes this behaviour (see O3); evidence-capture owner: host/oracle packet.
+```
+
+### E3
+
+not_examined
+
+```text
+No admitted probe observes this behaviour (see O3); evidence-capture owner: host/oracle packet.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+Probes access/refresh/deliveries/platform/forecast-answers-compare, base fdb219382 vs candidate 1829dee11: all VERDICT IDENTICAL (access 10, refresh 343, deliveries 23, platform 12, forecast 128 answers, 0 different).
+```
+
+```text
+metrics-answers-compare base vs candidate: answers identical; only db table dumps differ, in BlockedCountSnapshots, PercentilesOverTimeSnapshots, ProcessBehaviorSnapshots: new trailing LevelId column, rows keep all other values; OwnerType 0 rows show 1, OwnerType 1 rows show 2 (visible in sampled rows). forecast-triggers-show: VERDICT OBSERVED, Team refresh trigger and start-up seeding (Skipped=true on unchanged data) seen.
+```
+
+### E5
+
+not_examined
+
+```text
+No admitted probe observes this behaviour (see O3); evidence-capture owner: host/oracle packet.
+```
+
+### E6
+
+not_examined
+
+```text
+No admitted probe observes this behaviour (see O3); evidence-capture owner: host/oracle packet.
+```
+
+### E7
+
+not_examined
+
+```text
+Only snapshot tables seen with LevelId (O2); refresh logs and type loss notices unobserved (O3).
+```
