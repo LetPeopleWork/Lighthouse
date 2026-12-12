@@ -1598,7 +1598,7 @@ None.
 not_examined
 
 ```text
-No admitted probe observes this behaviour (see O3); evidence-capture owner: host/oracle packet.
+No declared public examine command drives this; observation O4 records the gap. Owner: evidence capture (add a probe).
 ```
 
 ### E2
@@ -1606,7 +1606,7 @@ No admitted probe observes this behaviour (see O3); evidence-capture owner: host
 not_examined
 
 ```text
-No admitted probe observes this behaviour (see O3); evidence-capture owner: host/oracle packet.
+No declared public examine command drives this; observation O4 records the gap. Owner: evidence capture (add a probe).
 ```
 
 ### E3
@@ -1614,43 +1614,73 @@ No admitted probe observes this behaviour (see O3); evidence-capture owner: host
 not_examined
 
 ```text
-No admitted probe observes this behaviour (see O3); evidence-capture owner: host/oracle packet.
+No declared public examine command drives this; observation O4 records the gap. Owner: evidence capture (add a probe).
 ```
 
 ### E4
 
-met
+unmet
 
 #### Observations
 
 ```text
-Probes access/refresh/deliveries/platform/forecast-answers-compare, base fdb219382 vs candidate 1829dee11: all VERDICT IDENTICAL (access 10, refresh 343, deliveries 23, platform 12, forecast 128 answers, 0 different).
+Probe forecast-answers-compare (base 39a7f598f vs HEAD ab21bad53, 2026-12-12): VERDICT DIFFERENT, 29 of 128 forecast answers differ (features 9/9, feature-list 18/22, deliveries 2/7). Candidate shows source Unknown instead of Forecast, empty remainingWork/totalWork, expectedDate = today instead of 2027-02-xx, missing percentiles. Manual how-many, when-and-how-many, reality-check, item-creation answers identical. metrics-answers-compare (base 7ec328cb6): DIFFERENT, diff shows added rows with a level column 1/2. Caveat: old bases, no same-revision control run.
 ```
 
 ```text
-metrics-answers-compare base vs candidate: answers identical; only db table dumps differ, in BlockedCountSnapshots, PercentilesOverTimeSnapshots, ProcessBehaviorSnapshots: new trailing LevelId column, rows keep all other values; OwnerType 0 rows show 1, OwnerType 1 rows show 2 (visible in sampled rows). forecast-triggers-show: VERDICT OBSERVED, Team refresh trigger and start-up seeding (Skipped=true on unchanged data) seen.
+Probe refresh-answers-compare (base 8a785450c vs HEAD): DIFFERENT, 113 of 344 answers differ (forecast expectedDate shifted 2027-02-12 to 2027-01-19, hasNoChildWorkItemsYet flips). deliveries-answers-compare (base 2b7a00e54 vs HEAD): DIFFERENT, 4 of 23 (metrics-history totalWork 103 to 78, estimatedItemCount 25 to null, a delivery item missing). Bases predate other changes; no same-revision control, so cause (level change vs demo-data drift) is not separated.
 ```
+
+```text
+Probe access-answers-compare (base d7304b1e7 vs HEAD): IDENTICAL, 10 answers match (api-keys, my-summary, rbac-status, system-wide-rules). ef-model-unchanged: model equals last migration on Sqlite and Postgres. forecast-triggers-show: Team refresh triggers Portfolio forecast rows (OBSERVED); after host restart a forecast found unchanged before is computed again (Skipped=false). No probe reads the stored level column of permissions, group rules, snapshots, refresh logs or type-loss notices.
+```
+
+product_violation
+
+#### Waiver
+
+None.
 
 ### E5
 
 not_examined
 
 ```text
-No admitted probe observes this behaviour (see O3); evidence-capture owner: host/oracle packet.
+No declared public examine command drives this; observation O4 records the gap. Owner: evidence capture (add a probe).
 ```
 
 ### E6
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-No admitted probe observes this behaviour (see O3); evidence-capture owner: host/oracle packet.
+Probe access-answers-compare (base d7304b1e7 vs HEAD): IDENTICAL, 10 answers match (api-keys, my-summary, rbac-status, system-wide-rules). ef-model-unchanged: model equals last migration on Sqlite and Postgres. forecast-triggers-show: Team refresh triggers Portfolio forecast rows (OBSERVED); after host restart a forecast found unchanged before is computed again (Skipped=false). No probe reads the stored level column of permissions, group rules, snapshots, refresh logs or type-loss notices.
 ```
+
+observation_gap
+
+#### Waiver
+
+None.
 
 ### E7
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Only snapshot tables seen with LevelId (O2); refresh logs and type loss notices unobserved (O3).
+Probe refresh-answers-compare (base 8a785450c vs HEAD): DIFFERENT, 113 of 344 answers differ (forecast expectedDate shifted 2027-02-12 to 2027-01-19, hasNoChildWorkItemsYet flips). deliveries-answers-compare (base 2b7a00e54 vs HEAD): DIFFERENT, 4 of 23 (metrics-history totalWork 103 to 78, estimatedItemCount 25 to null, a delivery item missing). Bases predate other changes; no same-revision control, so cause (level change vs demo-data drift) is not separated.
 ```
+
+```text
+Probe access-answers-compare (base d7304b1e7 vs HEAD): IDENTICAL, 10 answers match (api-keys, my-summary, rbac-status, system-wide-rules). ef-model-unchanged: model equals last migration on Sqlite and Postgres. forecast-triggers-show: Team refresh triggers Portfolio forecast rows (OBSERVED); after host restart a forecast found unchanged before is computed again (Skipped=false). No probe reads the stored level column of permissions, group rules, snapshots, refresh logs or type-loss notices.
+```
+
+observation_gap
+
+#### Waiver
+
+None.

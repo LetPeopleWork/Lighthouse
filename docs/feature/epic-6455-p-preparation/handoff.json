@@ -734,7 +734,7 @@
 "C": 1,
 "D": 3,
 "E": 7,
-"F": 517,
+"F": 521,
 "K": 3,
 "L": 8,
 "N": 3,
@@ -6890,35 +6890,44 @@
 },
 "examination": {
 "E1": {
-"reason": "F514",
+"reason": "F518",
 "verdict": "not_examined"
 },
 "E2": {
-"reason": "F514",
+"reason": "F518",
 "verdict": "not_examined"
 },
 "E3": {
-"reason": "F514",
+"reason": "F518",
 "verdict": "not_examined"
 },
 "E4": {
+"class": "product_violation",
 "observations": [
-"F516",
-"F517"
+"F519",
+"F520",
+"F521"
 ],
-"verdict": "met"
+"verdict": "unmet"
 },
 "E5": {
-"reason": "F514",
+"reason": "F518",
 "verdict": "not_examined"
 },
 "E6": {
-"reason": "F514",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F521"
+],
+"verdict": "unmet"
 },
 "E7": {
-"reason": "F515",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F520",
+"F521"
+],
+"verdict": "unmet"
 }
 },
 "expectations": {
@@ -7455,11 +7464,11 @@
 "F511": "The number of a level key moves from LevelId (set-up's Domain) to UnitId in Models, which the row types and StoredUnitKind can reach; LevelId asks it. Still one table. UnitId keeps only the lookup from a level key to its number. LevelKeyOf, the text answered for a number that names no level, becomes private to LevelId, next to LevelIdTest's pin of that fallback; its only caller is LevelId.FromNumber.",
 "F512": "Nine row types write LevelId in their own kind setter, as nine explicit setters. The kinds are three different enums plus text; StoredUnitKind is the one owner of the mapping from a kind to a number; a shared base type for the entities would add inheritance to save one line each. The slice review's writer audit found that every production writer of the nine tables (TeamUpdater, PortfolioUpdater, ForecastRoundFinishedRefreshLogHandler, ApiKeyService, RbacAdministrationService, OrganisationStructureMigrator, the snapshot writers and recording handlers, the demo backfills) sets the kind on the model, whose setter writes the level, and that no production raw SQL or ExecuteUpdate touches these tables. So the oracle writes through the stored models; driving nine services would add set-up and no defect it could find.",
 "F513": "The four daily unique indexes include LevelId. That adds no uniqueness, because the level follows from the kind. No test reads index columns and none should: a schema-shape test would fail with no defect behind it. The Postgres migration is measured by the full backend gate's container migration tests if they apply every migration; otherwise it is not measured in this slice and is measured in A2.",
-"F514": "No admitted probe observes this behaviour (see O3); evidence-capture owner: host/oracle packet.",
-"F515": "Only snapshot tables seen with LevelId (O2); refresh logs and type loss notices unobserved (O3).",
-"F516": "Probes access/refresh/deliveries/platform/forecast-answers-compare, base fdb219382 vs candidate 1829dee11: all VERDICT IDENTICAL (access 10, refresh 343, deliveries 23, platform 12, forecast 128 answers, 0 different).",
-"F517": "metrics-answers-compare base vs candidate: answers identical; only db table dumps differ, in BlockedCountSnapshots, PercentilesOverTimeSnapshots, ProcessBehaviorSnapshots: new trailing LevelId column, rows keep all other values; OwnerType 0 rows show 1, OwnerType 1 rows show 2 (visible in sampled rows). forecast-triggers-show: VERDICT OBSERVED, Team refresh trigger and start-up seeding (Skipped=true on unchanged data) seen.",
+"F518": "No declared public examine command drives this; observation O4 records the gap. Owner: evidence capture (add a probe).",
+"F519": "Probe forecast-answers-compare (base 39a7f598f vs HEAD ab21bad53, 2026-12-12): VERDICT DIFFERENT, 29 of 128 forecast answers differ (features 9/9, feature-list 18/22, deliveries 2/7). Candidate shows source Unknown instead of Forecast, empty remainingWork/totalWork, expectedDate = today instead of 2027-02-xx, missing percentiles. Manual how-many, when-and-how-many, reality-check, item-creation answers identical. metrics-answers-compare (base 7ec328cb6): DIFFERENT, diff shows added rows with a level column 1/2. Caveat: old bases, no same-revision control run.",
 "F52": "Rows without a level number",
+"F520": "Probe refresh-answers-compare (base 8a785450c vs HEAD): DIFFERENT, 113 of 344 answers differ (forecast expectedDate shifted 2027-02-12 to 2027-01-19, hasNoChildWorkItemsYet flips). deliveries-answers-compare (base 2b7a00e54 vs HEAD): DIFFERENT, 4 of 23 (metrics-history totalWork 103 to 78, estimatedItemCount 25 to null, a delivery item missing). Bases predate other changes; no same-revision control, so cause (level change vs demo-data drift) is not separated.",
+"F521": "Probe access-answers-compare (base d7304b1e7 vs HEAD): IDENTICAL, 10 answers match (api-keys, my-summary, rbac-status, system-wide-rules). ef-model-unchanged: model equals last migration on Sqlite and Postgres. forecast-triggers-show: Team refresh triggers Portfolio forecast rows (OBSERVED); after host restart a forecast found unchanged before is computed again (Skipped=false). No probe reads the stored level column of permissions, group rules, snapshots, refresh logs or type-loss notices.",
 "F53": "Second set, walked through: a Team with no settings record, an organization without the level above, a Team with nothing finished, a connection or unit deleted while its settings are open",
 "F54": "Each answers as today: the store copies the columns, level 2 is not found, the throughput is empty, 404",
 "F55": "Nothing new",
