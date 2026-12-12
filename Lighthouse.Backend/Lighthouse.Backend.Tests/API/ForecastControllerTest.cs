@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.API;
+﻿using Lighthouse.Backend.Modules.WorkItems.Contracts;
+using Lighthouse.Backend.API;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
@@ -22,7 +23,7 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<IForecastUpdater> forecastUpdaterMock;
         private Mock<IForecastService> forecastServiceMock;
         private Mock<IUnitReader> unitReaderMock;
-        private Mock<IPortfolioRepository> portfolioRepositoryMock;
+        private Mock<IFeatureWorkReader> featureWorkMock;
         private Mock<IForecastInputFingerprintStore> fingerprintStoreMock = null!;
 
         private Mock<ITeamMetricsService> teamMetricsServiceMock;
@@ -36,7 +37,7 @@ namespace Lighthouse.Backend.Tests.API
             forecastServiceMock = new Mock<IForecastService>();
 
             unitReaderMock = new Mock<IUnitReader>();
-            portfolioRepositoryMock = new Mock<IPortfolioRepository>();
+            featureWorkMock = new Mock<IFeatureWorkReader>();
             fingerprintStoreMock = new Mock<IForecastInputFingerprintStore>();
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
             forecastThroughputMock = new Mock<IForecastThroughput>();
@@ -146,7 +147,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateForecastsForTeamPortfolios_TeamWorksFeaturesOfPortfolios_ForgetsWhatWasConfirmedThenForecastsEachNowAndSaysHowMany()
         {
             unitReaderMock.Setup(x => x.Exists(UnitId.ForTeam(12))).Returns(true);
-            portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(12)).Returns([1, 2, 3]);
+            featureWorkMock.Setup(x => x.GetPortfolioIdsForTeam(12)).Returns([1, 2, 3]);
             var calls = new List<string>();
             fingerprintStoreMock
                 .Setup(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()))
@@ -175,7 +176,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateForecastsForTeamPortfolios_TeamWorksNoFeatureOfAnyPortfolio_SaysNoForecastWasQueued()
         {
             unitReaderMock.Setup(x => x.Exists(UnitId.ForTeam(12))).Returns(true);
-            portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(12)).Returns([]);
+            featureWorkMock.Setup(x => x.GetPortfolioIdsForTeam(12)).Returns([]);
 
             var subject = CreateSubject();
 
@@ -726,7 +727,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private ForecastController CreateSubject()
         {
-            return new ForecastController(forecastUpdaterMock.Object, forecastServiceMock.Object, unitReaderMock.Object, portfolioRepositoryMock.Object, teamMetricsServiceMock.Object, blackoutPeriodServiceMock.Object, TestToday.Clock, fingerprintStoreMock.Object, forecastThroughputMock.Object);
+            return new ForecastController(forecastUpdaterMock.Object, forecastServiceMock.Object, unitReaderMock.Object, featureWorkMock.Object, teamMetricsServiceMock.Object, blackoutPeriodServiceMock.Object, TestToday.Clock, fingerprintStoreMock.Object, forecastThroughputMock.Object);
         }
     }
 }

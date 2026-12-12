@@ -446,6 +446,7 @@ namespace Lighthouse.Backend.Tests.API
             services.AddSingleton(Mock.Of<IUnitRefresh>());
             services.AddSingleton(Mock.Of<IUnitItemTypes>());
             services.AddSingleton(Mock.Of<IPortfolioRepository>());
+            services.AddSingleton(Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IFeatureWorkReader>());
             services.AddSingleton(Mock.Of<IWorkItemRepository>());
             services.AddSingleton(Mock.Of<IWorkTrackingConnectorFactory>());
             services.AddSingleton(Mock.Of<IBlackoutPeriodService>());
@@ -486,6 +487,7 @@ namespace Lighthouse.Backend.Tests.API
             services.AddSingleton(Mock.Of<IUnitRefresh>());
             services.AddSingleton(Mock.Of<IUnitItemTypes>());
             services.AddSingleton(Mock.Of<IPortfolioRepository>());
+            services.AddSingleton(Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IFeatureWorkReader>());
             var featureRepository = new Mock<IFeatureRepository>();
             featureRepository.Setup(x => x.FeaturesOfPortfolioWithoutTheirPortfolios(It.IsAny<int>())).Returns([]);
             services.AddSingleton(featureRepository.Object);

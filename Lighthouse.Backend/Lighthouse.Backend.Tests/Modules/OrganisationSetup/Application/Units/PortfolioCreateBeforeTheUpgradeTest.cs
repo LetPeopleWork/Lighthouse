@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
@@ -23,7 +24,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
             structureStore.Setup(store => store.LoadForChange(It.IsAny<CancellationToken>())).ReturnsAsync((StructureForChange?)null);
             var unitStore = new Mock<IUnitStore>();
             var subject = new UnitLifecycleService(
-                Mock.Of<IUnitReader>(), unitStore.Object, Mock.Of<IPortfolioRepository>(), Mock.Of<IUpdateQueueService>(),
+                Mock.Of<IUnitReader>(), unitStore.Object, Mock.Of<IFeatureWorkReader>(), Mock.Of<IUpdateQueueService>(),
                 Mock.Of<IDomainEventDispatcher>(), Mock.Of<IUnitItemTypes>(), structureStore.Object);
 
             var outcome = await subject.CreatePortfolio(new Portfolio { Id = 7, Name = "Checkout Revamp" }, CancellationToken.None);

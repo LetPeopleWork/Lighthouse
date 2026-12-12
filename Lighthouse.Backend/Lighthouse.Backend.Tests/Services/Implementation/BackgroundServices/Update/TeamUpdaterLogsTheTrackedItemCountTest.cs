@@ -206,6 +206,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             services.AddScoped(_ => Mock.Of<IConnectionHealthService>());
             services.AddScoped<TeamRepository>();
             services.AddScoped<PortfolioRepository>();
+            services.AddScoped<Lighthouse.Backend.Modules.WorkItems.Contracts.IFeatureWorkReader, Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence.FeatureWorkReader>();
             services.AddScoped<IUnitReader, UnitReader>();
         }
 

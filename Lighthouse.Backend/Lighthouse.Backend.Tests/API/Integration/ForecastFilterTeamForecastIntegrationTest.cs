@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
@@ -65,7 +66,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 forecastUpdaterMock.Object,
                 forecastServiceMock.Object,
                 unitReaderMock.Object,
-                Mock.Of<IPortfolioRepository>(),
+                Mock.Of<IFeatureWorkReader>(),
                 Mock.Of<ITeamMetricsService>(),
                 blackoutPeriodServiceMock.Object,
                 TestToday.Clock,

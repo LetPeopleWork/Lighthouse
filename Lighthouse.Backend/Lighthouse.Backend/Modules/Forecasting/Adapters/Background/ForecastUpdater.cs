@@ -10,6 +10,7 @@ using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Update;
 using System.Diagnostics;
@@ -132,7 +133,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
         private List<UpdateKey> TeamsOfThePortfolioWaitingToRefresh(int portfolioId)
         {
             using var scope = scopeFactory.CreateScope();
-            var teamKeys = scope.ServiceProvider.GetRequiredService<IPortfolioRepository>().TeamIdsOf(portfolioId)
+            var teamKeys = scope.ServiceProvider.GetRequiredService<IFeatureWorkReader>().TeamIdsOf(portfolioId)
                 .Select(teamId => new UpdateKey(UpdateType.Team, teamId))
                 .ToList();
 

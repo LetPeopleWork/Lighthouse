@@ -67,7 +67,6 @@ namespace Lighthouse.Backend.Tests.API
             connectionReaderMock.Setup(x => x.Find(It.IsAny<int>())).Returns((int id) => TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock).Find(id) ?? new WorkTrackingSystemConnection { Id = id });
             terminologyServiceMock = new Mock<ITerminologyService>();
             portfolioRepositoryMock = new Mock<IPortfolioRepository>();
-            portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(It.IsAny<int>())).Returns([]);
             workItemRepoMock = new Mock<IWorkItemRepository>();
             unitSettingsMock = new Mock<IUnitSettings>();
             unitSettingsMock

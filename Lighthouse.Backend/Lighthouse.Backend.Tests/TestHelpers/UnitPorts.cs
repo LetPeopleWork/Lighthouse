@@ -106,6 +106,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             services.AddScoped<IRepository<Team>>(provider => provider.GetRequiredService<TeamRepository>());
             services.AddScoped<PortfolioRepository>();
             services.AddScoped<IPortfolioRepository>(provider => provider.GetRequiredService<PortfolioRepository>());
+            services.AddScoped<Lighthouse.Backend.Modules.WorkItems.Contracts.IFeatureWorkReader, Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence.FeatureWorkReader>();
             services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<PortfolioRepository>());
             services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
             services.AddSingleton(new Moq.Mock<ILicenseService>().Object);

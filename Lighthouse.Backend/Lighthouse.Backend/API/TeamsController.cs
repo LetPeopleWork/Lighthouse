@@ -41,7 +41,8 @@ namespace Lighthouse.Backend.API
         OwnerSettingRefusals ownerSettingRefusals,
         ILeafCapacityStore leafCapacityStore,
         IForecastInputFingerprintStore fingerprintStore,
-        IFeatureListReader featureListReader)
+        IFeatureListReader featureListReader,
+        IFeatureWorkReader featureWork)
         : ControllerBase
     {
         [CheckedInHandler("Returns only the Teams, and the Portfolios they work for, that the caller may read.")]
@@ -92,7 +93,7 @@ namespace Lighthouse.Backend.API
         public async Task<ActionResult> UpdateAllTeams(CancellationToken cancellationToken)
         {
             var teams = unitReader.AllTeams();
-            var portfolioIds = portfolioRepository.GetPortfolioIdsForTeams(teams.Select(team => team.Id).ToList());
+            var portfolioIds = featureWork.GetPortfolioIdsForTeams(teams.Select(team => team.Id).ToList());
             await fingerprintStore.Invalidate([.. portfolioIds.Select(UnitId.ForPortfolio)], cancellationToken);
 
             foreach (var team in teams)

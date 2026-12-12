@@ -52,6 +52,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
         private UpdateCancellationContext cancellationContext;
         private Mock<ILogger<ForecastUpdater>> loggerMock;
         private Mock<IPortfolioRepository> forecastInputsMock;
+
+        private Mock<IFeatureWorkReader> featureWorkMock;
         private Mock<IForecastInputFingerprintStore> fingerprintStoreMock = null!;
 
         private Mock<IFeatureRepository> featureRepositoryMock;
@@ -120,7 +122,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
                 .Setup(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()))
                 .Returns(Task.CompletedTask);
 
-            forecastInputsMock
+            featureWorkMock = new Mock<IFeatureWorkReader>();
+            featureWorkMock
                 .Setup(x => x.TeamIdsOf(It.IsAny<int>()))
                 .Returns((int portfolioId) => forecastInputsMock.Object.OneWithoutForecasts(portfolioId) is { } portfolio ? Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)).ToList() : []);
 
@@ -136,6 +139,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             SetupServiceProviderMock(connectionReaderMock.Object);
             SetupServiceProviderMock(licenseServiceMock.Object);
             SetupServiceProviderMock(forecastInputsMock.Object);
+            SetupServiceProviderMock(featureWorkMock.Object);
             SetupServiceProviderMock(fingerprintStoreMock.Object);
             SetupServiceProviderMock(featureRepositoryMock.Object);
             SetupServiceProviderMock<IFeatureListReader>(featureRepositoryMock.Object);
@@ -1375,7 +1379,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
         private void VerifyNoOtherInputRecordingCalls(Times featureCountReads)
         {
             forecastInputsMock.Verify(x => x.OneWithoutForecasts(It.IsAny<int>()), Times.AtMost(int.MaxValue));
-            forecastInputsMock.Verify(x => x.TeamIdsOf(It.IsAny<int>()), Times.AtMost(int.MaxValue));
             forecastInputsMock.Verify(x => x.FeatureCountOf(It.IsAny<int>()), featureCountReads);
             forecastInputsMock.VerifyNoOtherCalls();
             fingerprintStoreMock.VerifyNoOtherCalls();

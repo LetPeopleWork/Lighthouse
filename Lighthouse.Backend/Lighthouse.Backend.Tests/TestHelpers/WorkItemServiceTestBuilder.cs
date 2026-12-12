@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.UpdateQueue;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
@@ -37,7 +38,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         private IPortfolioMetricsService portfolioMetricsService = Mock.Of<IPortfolioMetricsService>();
         private IRepository<Team> teamRepository = Mock.Of<IRepository<Team>>();
 
-        private readonly IPortfolioRepository portfolioRepository = NoPortfolioTheTeamDeliversInto();
+        private readonly IFeatureWorkReader featureWork = NoPortfolioTheTeamDeliversInto();
         private readonly IRepository<Portfolio> storedPortfolios = Mock.Of<IRepository<Portfolio>>();
         private IWorkItemStateTransitionRepository stateTransitionRepository = Mock.Of<IWorkItemStateTransitionRepository>(repository =>
             repository.TransitionsOfWorkItems(It.IsAny<IReadOnlyCollection<int>>()) == new List<WorkItemStateTransition>());
@@ -155,7 +156,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 portfolioMetricsService,
                 new UnitReader(UnitRepositoryDoubles.TeamsReadFrom(teamRepository), UnitRepositoryDoubles.PortfoliosReadFrom(storedPortfolios)),
                 new UnitStore(teamRepository, storedPortfolios),
-                portfolioRepository,
+                featureWork,
                 stateTransitionRepository,
                 featureStateTransitionRepository,
                 domainEventDispatcher,
@@ -185,8 +186,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             => Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures());
 
         /// <summary>The team works on nobody's features, which is the state every fixture assumed.</summary>
-        private static IPortfolioRepository NoPortfolioTheTeamDeliversInto()
-            => Mock.Of<IPortfolioRepository>(
+        private static IFeatureWorkReader NoPortfolioTheTeamDeliversInto()
+            => Mock.Of<IFeatureWorkReader>(
                 repository => repository.GetPortfolioIdsForTeam(It.IsAny<int>()) == new List<int>());
 
         /// <summary>No portfolio has a blocked spell already running, which is the state every fixture assumed.</summary>

@@ -29,6 +29,16 @@ namespace Lighthouse.Backend.Tests.TestDoubles
             public Task<IReadOnlyList<Feature>> FeaturesWithTheirWork(IReadOnlyCollection<int> featureIds)
                 => Task.FromResult<IReadOnlyList<Feature>>(
                     [.. source().Where(feature => featureIds.Contains(feature.Id)).DistinctBy(feature => feature.Id).OrderBy(feature => feature.Id)]);
+
+            public IReadOnlyCollection<int> GetPortfolioIdsForTeam(int teamId) => GetPortfolioIdsForTeams([teamId]);
+
+            public IReadOnlyCollection<int> TeamIdsOf(int portfolioId)
+                => [.. source().Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == portfolioId))
+                    .SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).Distinct()];
+
+            public IReadOnlyCollection<int> GetPortfolioIdsForTeams(IReadOnlyCollection<int> teamIds)
+                => [.. source().Where(feature => feature.FeatureWork.Any(work => teamIds.Contains(work.TeamId)))
+                    .SelectMany(feature => feature.Portfolios).Select(portfolio => portfolio.Id).Distinct()];
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.API.DTO;
+﻿using Lighthouse.Backend.Modules.WorkItems.Contracts;
+using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
@@ -9,7 +10,6 @@ using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Modules.Forecasting.Application;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Update;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.Json.Serialization;
@@ -25,7 +25,7 @@ namespace Lighthouse.Backend.API
         IForecastUpdater forecastUpdater,
         IForecastService forecastService,
         IUnitReader unitReader,
-        IPortfolioRepository portfolioRepository,
+        IFeatureWorkReader featureWork,
         ITeamMetricsService teamMetricsService,
         IBlackoutPeriodService blackoutPeriodService,
         ILighthouseClock clock,
@@ -68,7 +68,7 @@ namespace Lighthouse.Backend.API
                 return NotFound();
             }
 
-            var portfolioIds = portfolioRepository.GetPortfolioIdsForTeam(teamId);
+            var portfolioIds = featureWork.GetPortfolioIdsForTeam(teamId);
             await fingerprintStore.Invalidate([.. portfolioIds.Select(UnitId.ForPortfolio)], cancellationToken);
 
             foreach (var portfolioId in portfolioIds)

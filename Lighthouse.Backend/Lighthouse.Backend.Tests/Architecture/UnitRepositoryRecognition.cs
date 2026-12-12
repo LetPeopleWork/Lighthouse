@@ -95,7 +95,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             {
                 public IReadOnlyList<int> Ids() => portfolios.AllIds();
 
-                public IReadOnlyCollection<int> TeamsOf(int portfolioId) => portfolios.TeamIdsOf(portfolioId);
+                public int FeatureCount(int portfolioId) => portfolios.FeatureCountOf(portfolioId);
             }
 
             internal sealed class OtherTableDependent(IRepository<Feature> features)

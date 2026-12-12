@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Events;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
@@ -15,7 +16,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
 
         private Mock<IUnitStore> unitStoreMock;
         private Mock<IUnitReader> unitReaderMock;
-        private Mock<IPortfolioRepository> portfolioRepositoryMock;
+        private Mock<IFeatureWorkReader> featureWorkMock;
         private Mock<IUpdateQueueService> updateQueueServiceMock;
         private Mock<IDomainEventDispatcher> domainEventDispatcherMock;
         private Mock<IServiceProvider> queuedWork;
@@ -26,8 +27,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         {
             unitStoreMock = new Mock<IUnitStore>();
             unitReaderMock = new Mock<IUnitReader>();
-            portfolioRepositoryMock = new Mock<IPortfolioRepository>();
-            portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(It.IsAny<int>())).Returns([]);
+            featureWorkMock = new Mock<IFeatureWorkReader>();
+            featureWorkMock.Setup(x => x.GetPortfolioIdsForTeam(It.IsAny<int>())).Returns([]);
             unitReaderMock.Setup(x => x.AllPortfolios()).Returns([]);
             updateQueueServiceMock = new Mock<IUpdateQueueService>();
             domainEventDispatcherMock = new Mock<IDomainEventDispatcher>();
@@ -70,7 +71,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
             var whatHappened = new List<string>();
             unitStoreMock.Setup(x => x.SaveChanges()).Callback(() => { team.Id = 7; whatHappened.Add("saved"); }).Returns(Task.CompletedTask);
 
-            await new UnitLifecycleService(unitReaderMock.Object, unitStoreMock.Object, portfolioRepositoryMock.Object, updateQueueServiceMock.Object, new RecordingDispatcher(whatHappened), Mock.Of<IUnitItemTypes>())
+            await new UnitLifecycleService(unitReaderMock.Object, unitStoreMock.Object, featureWorkMock.Object, updateQueueServiceMock.Object, new RecordingDispatcher(whatHappened), Mock.Of<IUnitItemTypes>())
                 .CreateTeam(team, aborted.Token);
 
             Assert.That(whatHappened, Is.EqualTo(SavedThenAnnouncedTeam7),
@@ -131,7 +132,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
             // Such a portfolio must still hear of the deletion, or its forecasts keep counting the team.
             var workedPortfolio = new Portfolio { Id = 1, Name = "Portfolio A" };
             var unrelatedPortfolio = new Portfolio { Id = 2, Name = "Portfolio B" };
-            portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(teamId)).Returns([workedPortfolio.Id]);
+            featureWorkMock.Setup(x => x.GetPortfolioIdsForTeam(teamId)).Returns([workedPortfolio.Id]);
             unitReaderMock.Setup(x => x.AllPortfolios()).Returns([workedPortfolio, unrelatedPortfolio]);
 
             await CreateSubject().Delete(UnitId.ForTeam(teamId), CancellationToken.None);
@@ -152,7 +153,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
             var ownedOnly = new Portfolio { Id = 2, Name = "Owned Only", OwningTeamId = teamId };
             var workedOnly = new Portfolio { Id = 3, Name = "Worked Only" };
             var unrelated = new Portfolio { Id = 4, Name = "Unrelated" };
-            portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(teamId)).Returns([ownedAndWorked.Id, workedOnly.Id]);
+            featureWorkMock.Setup(x => x.GetPortfolioIdsForTeam(teamId)).Returns([ownedAndWorked.Id, workedOnly.Id]);
             unitReaderMock.Setup(x => x.AllPortfolios()).Returns([ownedAndWorked, ownedOnly, workedOnly, unrelated]);
 
             await CreateSubject().Delete(UnitId.ForTeam(teamId), CancellationToken.None);
@@ -202,7 +203,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         }
 
         private UnitLifecycleService CreateSubject()
-            => new(unitReaderMock.Object, unitStoreMock.Object, portfolioRepositoryMock.Object, updateQueueServiceMock.Object, domainEventDispatcherMock.Object, Mock.Of<IUnitItemTypes>());
+            => new(unitReaderMock.Object, unitStoreMock.Object, featureWorkMock.Object, updateQueueServiceMock.Object, domainEventDispatcherMock.Object, Mock.Of<IUnitItemTypes>());
 
         private sealed class RecordingDispatcher(List<string> whatHappened) : IDomainEventDispatcher
         {

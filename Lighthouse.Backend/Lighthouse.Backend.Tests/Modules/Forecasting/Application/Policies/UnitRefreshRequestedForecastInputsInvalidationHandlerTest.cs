@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Application.Policies;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
@@ -13,7 +14,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
     /// </summary>
     public class UnitRefreshRequestedForecastInputsInvalidationHandlerTest
     {
-        private Mock<IPortfolioRepository> portfolioRepositoryMock;
+        private Mock<IFeatureWorkReader> featureWorkMock;
 
         private Mock<IForecastInputFingerprintStore> fingerprintStoreMock;
 
@@ -22,7 +23,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
         [SetUp]
         public void Setup()
         {
-            portfolioRepositoryMock = new Mock<IPortfolioRepository>();
+            featureWorkMock = new Mock<IFeatureWorkReader>();
             fingerprintStoreMock = new Mock<IForecastInputFingerprintStore>();
             invalidated = [];
             fingerprintStoreMock.Setup(store => store.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()))
@@ -33,7 +34,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
         [Test]
         public async Task A_Teams_request_forgets_the_inputs_of_every_Portfolio_the_Team_works_for()
         {
-            portfolioRepositoryMock.Setup(repository => repository.GetPortfolioIdsForTeam(42)).Returns(new List<int> { 3, 7 });
+            featureWorkMock.Setup(repository => repository.GetPortfolioIdsForTeam(42)).Returns(new List<int> { 3, 7 });
 
             await CreateSubject().HandleAsync(new UnitRefreshRequested(UnitId.ForTeam(42)), CancellationToken.None);
 
@@ -48,7 +49,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
 
             Assert.That(invalidated, Has.Count.EqualTo(1));
             Assert.That(invalidated[0], Is.EqualTo(new[] { UnitId.ForPortfolio(5) }));
-            portfolioRepositoryMock.Verify(repository => repository.GetPortfolioIdsForTeam(It.IsAny<int>()), Times.Never);
+            featureWorkMock.Verify(repository => repository.GetPortfolioIdsForTeam(It.IsAny<int>()), Times.Never);
         }
 
         [Test]
@@ -57,10 +58,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
             await CreateSubject().HandleAsync(new UnitRefreshRequested(new UnitId("Programme", 5)), CancellationToken.None);
 
             Assert.That(invalidated, Is.Empty);
-            portfolioRepositoryMock.Verify(repository => repository.GetPortfolioIdsForTeam(It.IsAny<int>()), Times.Never);
+            featureWorkMock.Verify(repository => repository.GetPortfolioIdsForTeam(It.IsAny<int>()), Times.Never);
         }
 
         private UnitRefreshRequestedForecastInputsInvalidationHandler CreateSubject()
-            => new(portfolioRepositoryMock.Object, fingerprintStoreMock.Object);
+            => new(featureWorkMock.Object, fingerprintStoreMock.Object);
     }
 }

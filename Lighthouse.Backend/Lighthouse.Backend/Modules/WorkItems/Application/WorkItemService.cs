@@ -28,7 +28,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         IPortfolioMetricsService portfolioMetricsService,
         IUnitReader unitReader,
         IUnitStore unitStore,
-        IPortfolioRepository portfolioRepository,
+        IFeatureWorkReader featureWork,
         IWorkItemStateTransitionRepository stateTransitionRepository,
         IFeatureStateTransitionRepository featureStateTransitionRepository,
         IDomainEventDispatcher domainEventDispatcher,
@@ -114,7 +114,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             // by working on one of its features and by nothing else.
             var connectionsRead = new Dictionary<int, WorkTrackingSystemConnection?> { [teamOnItsConnection.Connection.Id] = teamOnItsConnection.Connection };
 
-            foreach (var portfolioId in portfolioRepository.GetPortfolioIdsForTeam(team.Id))
+            foreach (var portfolioId in featureWork.GetPortfolioIdsForTeam(team.Id))
             {
                 var portfolio = unitReader.FindPortfolio(portfolioId);
 

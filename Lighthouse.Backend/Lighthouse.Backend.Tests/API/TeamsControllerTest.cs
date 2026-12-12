@@ -41,6 +41,8 @@ namespace Lighthouse.Backend.Tests.API
 
         private Mock<IUnitReader> unitReaderMock;
         private Mock<IPortfolioRepository> portfolioRepositoryMock;
+
+        private Mock<IFeatureWorkReader> featureWorkMock;
         private Mock<IForecastInputFingerprintStore> fingerprintStoreMock = null!;
 
         private Mock<IConnectionReader> connectionReaderMock;
@@ -63,6 +65,7 @@ namespace Lighthouse.Backend.Tests.API
 
             unitReaderMock = new Mock<IUnitReader>();
             portfolioRepositoryMock = new Mock<IPortfolioRepository>();
+            featureWorkMock = new Mock<IFeatureWorkReader>();
             fingerprintStoreMock = new Mock<IForecastInputFingerprintStore>();
             connectionReaderMock = new Mock<IConnectionReader>();
             connectionReaderMock.Setup(x => x.All()).Returns([]);
@@ -513,7 +516,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateAllTeamData_ForgetsWhatWasConfirmedForEveryPortfolioOfTheTeamsThenTriggersUpdateOfAllTeams()
         {
             var teams = new[] { new Team { Id = 12 }, new Team { Id = 13 }, new Team { Id = 14 } };
-            portfolioRepositoryMock
+            featureWorkMock
                 .Setup(x => x.GetPortfolioIdsForTeams(It.Is<IReadOnlyCollection<int>>(ids => ids.Order().SequenceEqual(TheTeamsToUpdate))))
                 .Returns([6, 4, 5]);
             var calls = new List<string>();
@@ -792,7 +795,8 @@ namespace Lighthouse.Backend.Tests.API
                 new OwnerSettingRefusals(connectionReaderMock.Object, terminologyServiceMock.Object),
                 new Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam(id => Task.FromResult<Team?>(unitReaderMock.Object.AllTeams().FirstOrDefault(candidate => candidate.Id == id))),
                 fingerprintStoreMock.Object,
-                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id)));
+                new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id)),
+                featureWorkMock.Object);
         }
     }
 }

@@ -3,6 +3,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Dependencies;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Services.Interfaces;
@@ -113,7 +114,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         {
             using var context = AContext();
 
-            var teams = new PortfolioRepository(context, NullLogger<PortfolioRepository>.Instance).TeamIdsOf(platformId);
+            var teams = new FeatureWorkReader(context).TeamIdsOf(platformId);
 
             Assert.That(teams, Is.EquivalentTo(new List<int> { atlasId, borealisId }));
         }
@@ -124,7 +125,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         {
             using var context = AContext();
 
-            var teams = new PortfolioRepository(context, NullLogger<PortfolioRepository>.Instance).TeamIdsOf(paymentsId);
+            var teams = new FeatureWorkReader(context).TeamIdsOf(paymentsId);
 
             Assert.That(teams, Is.EquivalentTo(new List<int> { atlasId }));
         }
@@ -134,7 +135,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         public void A_Portfolio_no_Team_works_on_and_a_Portfolio_that_is_not_there_have_no_Teams()
         {
             using var context = AContext();
-            var subject = new PortfolioRepository(context, NullLogger<PortfolioRepository>.Instance);
+            var subject = new FeatureWorkReader(context);
 
             using (Assert.EnterMultipleScope())
             {

@@ -86,6 +86,7 @@ namespace Lighthouse.Backend.Tests.API
             services.AddSingleton(Mock.Of<IUnitRefresh>());
             services.AddSingleton(Mock.Of<IUnitItemTypes>());
             services.AddSingleton(Mock.Of<IPortfolioRepository>());
+            services.AddSingleton(Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IFeatureWorkReader>());
             services.AddSingleton(Mock.Of<IFeatureRepository>());
             services.AddSingleton(Mock.Of<IDefaultSizeGuessStore>());
             services.AddSingleton(Mock.Of<IWorkTrackingConnectorFactory>());

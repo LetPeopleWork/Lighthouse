@@ -10,7 +10,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
 {
     public class TeamDataRefreshedForecastTriggerHandlerTest
     {
-        private Mock<IPortfolioRepository> portfolioRepositoryMock;
+        private Mock<IFeatureWorkReader> featureWorkMock;
         private Mock<IForecastUpdater> forecastUpdaterMock;
 
         private int idCounter;
@@ -18,7 +18,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
         [SetUp]
         public void Setup()
         {
-            portfolioRepositoryMock = new Mock<IPortfolioRepository>();
+            featureWorkMock = new Mock<IFeatureWorkReader>();
             forecastUpdaterMock = new Mock<IForecastUpdater>();
         }
 
@@ -60,7 +60,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
 
         private void SetupPortfoliosForTeam(int teamId, params int[] portfolioIds)
         {
-            portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(teamId)).Returns(portfolioIds);
+            featureWorkMock.Setup(x => x.GetPortfolioIdsForTeam(teamId)).Returns(portfolioIds);
         }
 
         private int NextTeamId()
@@ -70,7 +70,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
 
         private TeamDataRefreshedForecastTriggerHandler CreateSubject()
         {
-            return new TeamDataRefreshedForecastTriggerHandler(portfolioRepositoryMock.Object, forecastUpdaterMock.Object);
+            return new TeamDataRefreshedForecastTriggerHandler(featureWorkMock.Object, forecastUpdaterMock.Object);
         }
     }
 }

@@ -1,10 +1,10 @@
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Platform.UpdateQueue;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 {
@@ -19,7 +19,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
     public sealed class UnitLifecycleService(
         IUnitReader unitReader,
         IUnitStore unitStore,
-        IPortfolioRepository portfolioRepository,
+        IFeatureWorkReader featureWork,
         IUpdateQueueService updateQueueService,
         IDomainEventDispatcher domainEventDispatcher,
         IUnitItemTypes unitItemTypes,
@@ -133,7 +133,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 
         private Task<DeletionOutcome> DeleteTeam(UnitId team, CancellationToken cancellationToken)
         {
-            var workedPortfolioIds = portfolioRepository.GetPortfolioIdsForTeam(team.Number);
+            var workedPortfolioIds = featureWork.GetPortfolioIdsForTeam(team.Number);
 
             var owningPortfolioIds = unitReader.AllPortfolios()
                 .Where(p => p.OwningTeamId == team.Number)

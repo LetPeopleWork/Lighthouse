@@ -9,11 +9,6 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
     public class PortfolioRepository(LighthouseAppContext context, ILogger<PortfolioRepository> logger)
         : RepositoryBase<Portfolio>(context, (context) => context.Portfolios, logger), IPortfolioRepository
     {
-        public IReadOnlyCollection<int> GetPortfolioIdsForTeam(int teamId)
-        {
-            return GetPortfolioIdsForTeams([teamId]);
-        }
-
         public IReadOnlyList<int> AllIds()
         {
             return Context.Portfolios
@@ -21,29 +16,9 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 .ToList();
         }
 
-        public IReadOnlyCollection<int> TeamIdsOf(int portfolioId)
-        {
-            return Context.Features
-                .Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == portfolioId))
-                .SelectMany(feature => feature.FeatureWork)
-                .Select(work => work.TeamId)
-                .Distinct()
-                .ToList();
-        }
-
         public int FeatureCountOf(int portfolioId)
         {
             return Context.Features.Count(feature => feature.Portfolios.Any(portfolio => portfolio.Id == portfolioId));
-        }
-
-        public IReadOnlyCollection<int> GetPortfolioIdsForTeams(IReadOnlyCollection<int> teamIds)
-        {
-            return Context.Features
-                .Where(feature => feature.FeatureWork.Any(work => teamIds.Contains(work.TeamId)))
-                .SelectMany(feature => feature.Portfolios)
-                .Select(portfolio => portfolio.Id)
-                .Distinct()
-                .ToList();
         }
 
         public IReadOnlyList<Portfolio> AllWithoutForecasts()

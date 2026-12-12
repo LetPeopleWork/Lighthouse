@@ -41,6 +41,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
 
         private Mock<IRepository<Portfolio>> portfolioRepositoryMock;
         private Mock<IPortfolioRepository> portfolioCatalogueMock;
+        private Mock<IFeatureWorkReader> featureWorkMock;
         private Mock<IForecastUpdater> forecastUpdaterMock;
         private Mock<IForecastService> forecastServiceMock;
         private Mock<IUpdateStatusStore> updateStatusStoreMock;
@@ -60,6 +61,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
 
             portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
             portfolioCatalogueMock = new Mock<IPortfolioRepository>();
+            featureWorkMock = new Mock<IFeatureWorkReader>();
             forecastUpdaterMock = new Mock<IForecastUpdater>();
             forecastServiceMock = ForecastServiceDoubles.AnsweringComputed();
             updateStatusStoreMock = new Mock<IUpdateStatusStore>();
@@ -74,6 +76,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
 
             SetupServiceProviderMock(portfolioRepositoryMock.Object);
             SetupServiceProviderMock(portfolioCatalogueMock.Object);
+            SetupServiceProviderMock(featureWorkMock.Object);
             SetupServiceProviderMock(forecastServiceMock.Object);
             SetupServiceProviderMock(refreshLogServiceMock.Object);
             SetupServiceProviderMock(Mock.Of<IWriteBackTriggerService>());
@@ -155,7 +158,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
             portfolioCatalogueMock.Setup(r => r.AllIds()).Returns([portfolio.Id]);
             portfolioRepositoryMock.Setup(r => r.GetById(portfolio.Id)).Returns(portfolio);
             portfolioCatalogueMock.Setup(r => r.OneWithoutForecasts(portfolio.Id)).Returns(portfolio);
-            portfolioCatalogueMock.Setup(r => r.TeamIdsOf(portfolio.Id)).Returns(Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)).ToList());
+            featureWorkMock.Setup(r => r.TeamIdsOf(portfolio.Id)).Returns(Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)).ToList());
         }
 
         private void GivenTheSiblingTeamStandsQueued()
