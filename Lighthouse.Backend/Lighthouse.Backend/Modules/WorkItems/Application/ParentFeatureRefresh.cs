@@ -1,5 +1,4 @@
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Modules.WorkItems.Domain;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Application
@@ -10,9 +9,6 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         FeatureDownload featureDownload,
         StoredFeatureUpdate storedFeatureUpdate)
     {
-        private PortfolioFeatures HeldBy(Portfolio portfolio)
-            => new(portfolio, featureRepository.EveryFeatureOfPortfolio(portfolio.Id), false);
-
         /// <summary>
         /// A Portfolio Feature can also be the issue above another of its Features. When the Feature half has
         /// already downloaded it in this refresh, the sweep does not ask for it again: a second reading would
@@ -22,7 +18,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         public async Task RefreshParentFeatures(PortfolioOnItsConnection portfolio, bool fetchShapeChanged, HashSet<string> downloadedByTheFeatureHalf)
         {
             var connector = featureDownload.ConnectorFor(portfolio.Connection.WorkTrackingSystem);
-            var parentFeatureIds = HeldBy(portfolio.Portfolio).All
+            var parentFeatureIds = featureRepository.EveryFeatureOfPortfolio(portfolio.Portfolio.Id)
                 .Where(f => !string.IsNullOrEmpty(f.ParentReferenceId))
                 .Select(f => f.ParentReferenceId)
                 .Distinct()
