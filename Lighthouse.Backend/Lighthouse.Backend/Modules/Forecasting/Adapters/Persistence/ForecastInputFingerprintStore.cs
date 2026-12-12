@@ -35,9 +35,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence
                     .ExecuteUpdateAsync(setters => setters.SetProperty(held => held.Fingerprint, fresh), cancellationToken) == 1;
             }
 
-            return readAtGather is null && await context.Database.ExecuteSqlAsync(
-                $"INSERT INTO \"ForecastFingerprints\" (\"PortfolioId\", \"Fingerprint\") SELECT \"Id\", {fresh} FROM \"Units\" WHERE \"LevelId\" = {LevelId.Portfolio.Id} AND \"Id\" = {portfolio.Number} ON CONFLICT (\"PortfolioId\") DO NOTHING",
-                cancellationToken) == 1;
+            return readAtGather is null && await RecordFirst(portfolio, fresh, cancellationToken) == 1;
         }
 
         public async Task<string?> TryMarkRunning(UnitId portfolio, string? readAtGather, CancellationToken cancellationToken)
@@ -52,9 +50,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence
             var token = AForgottenToken();
             foreach (var portfolio in portfolios)
             {
-                await context.Database.ExecuteSqlAsync(
-                    $"INSERT INTO \"ForecastFingerprints\" (\"PortfolioId\", \"Fingerprint\") SELECT \"Id\", {token} FROM \"Units\" WHERE \"LevelId\" = {LevelId.Portfolio.Id} AND \"Id\" = {portfolio.Number} ON CONFLICT (\"PortfolioId\") DO NOTHING",
-                    cancellationToken);
+                await RecordFirst(portfolio, token, cancellationToken);
             }
 
             var ids = portfolios.Select(portfolio => portfolio.Number).ToList();
@@ -69,6 +65,12 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence
                 cancellationToken);
             await Forget(context.ForecastFingerprints, token, cancellationToken);
         }
+
+        // Writes only for a Portfolio that exists and holds no record yet; a record already there keeps its value.
+        private Task<int> RecordFirst(UnitId portfolio, string fingerprint, CancellationToken cancellationToken)
+            => context.Database.ExecuteSqlAsync(
+                $"INSERT INTO \"ForecastFingerprints\" (\"PortfolioId\", \"Fingerprint\") SELECT \"Id\", {fingerprint} FROM \"Units\" WHERE \"LevelId\" = {LevelId.Portfolio.Id} AND \"Id\" = {portfolio.Number} ON CONFLICT (\"PortfolioId\") DO NOTHING",
+                cancellationToken);
 
         // A fresh token rather than null: a forecast that read an earlier invalidation, or read nothing at all, would
         // otherwise still find the value it read and record over this invalidation as though nobody had asked. A

@@ -22,16 +22,9 @@ namespace Lighthouse.Backend.Data
             var levelProperty = levelColumn ?? LevelColumnOf(numberProperty);
             var table = entity.Metadata.GetTableName() ?? entity.Metadata.ClrType.Name;
             var allowed = level.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            if (nullable)
-            {
-                entity.Property<int?>(levelProperty).HasDefaultValue(level.Id).HasValueGenerator((_, _) => new UnitLevelValueGenerator(level.Id));
-                entity.ToTable(t => t.HasCheckConstraint($"CK_{table}_{levelProperty}", $"\"{levelProperty}\" IS NULL OR \"{levelProperty}\" = {allowed}"));
-            }
-            else
-            {
-                entity.Property<int>(levelProperty).HasDefaultValue(level.Id).HasValueGenerator((_, _) => new UnitLevelValueGenerator(level.Id));
-                entity.ToTable(t => t.HasCheckConstraint($"CK_{table}_{levelProperty}", $"\"{levelProperty}\" = {allowed}"));
-            }
+            var holdsTheLevel = $"\"{levelProperty}\" = {allowed}";
+            entity.Property(nullable ? typeof(int?) : typeof(int), levelProperty).HasDefaultValue(level.Id).HasValueGenerator((_, _) => new UnitLevelValueGenerator(level.Id));
+            entity.ToTable(t => t.HasCheckConstraint($"CK_{table}_{levelProperty}", nullable ? $"\"{levelProperty}\" IS NULL OR {holdsTheLevel}" : holdsTheLevel));
 
             return [levelProperty, numberProperty];
         }

@@ -25,8 +25,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
 
         private DbSet<UnitFetchState> States => context.Set<UnitFetchState>();
 
-        private async Task<UnitFetchState?> Held(UnitId unit, CancellationToken cancellationToken)
-            => States.Local.FirstOrDefault(state => state.LevelId == unit.Level.Id && state.UnitNumber == unit.Number)
-               ?? await States.SingleOrDefaultAsync(state => state.LevelId == unit.Level.Id && state.UnitNumber == unit.Number, cancellationToken);
+        // A lookup by key finds a state recorded earlier in this unit of work too, before any save.
+        private ValueTask<UnitFetchState?> Held(UnitId unit, CancellationToken cancellationToken)
+            => States.FindAsync([unit.Level.Id, unit.Number], cancellationToken);
     }
 }
