@@ -55,6 +55,14 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             return events;
         }
 
+        public async Task PublishDomainEvents(IReadOnlyList<IDomainEvent> events)
+        {
+            foreach (var domainEvent in events)
+            {
+                await PublishDomainEvent(domainEvent);
+            }
+        }
+
         private void AddStalenessEventIfThresholdCrossed(Team team, StalenessPolicy policy, WorkItem workItem, List<IDomainEvent> events)
         {
             var verdict = JudgeStaleness(team, policy, workItem);
@@ -100,14 +108,6 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 isBlocked ? workItem.CurrentStateEnteredAt : null);
 
             return policy.Evaluate(candidate, clock.Zone, clock.Today);
-        }
-
-        public async Task PublishDomainEvents(IReadOnlyList<IDomainEvent> events)
-        {
-            foreach (var domainEvent in events)
-            {
-                await PublishDomainEvent(domainEvent);
-            }
         }
 
         private async Task PublishDomainEvent(IDomainEvent domainEvent)
