@@ -54,13 +54,18 @@ cat > "$out/metrics-answers-compare" <<EOF
 # Captures every Flow metrics API answer on two git revisions, back to back on the same backup database,
 # and compares them. Exit 0 and "identical" mean every answer and the snapshot tables match.
 # Usage: metrics-answers-compare [base-revision [candidate-revision]]
-# With no arguments it compares the last revision before the Flow metrics move (7ec328cb6) with the checkout's HEAD.
+# It needs a base revision, the parent of the feature's first commit; without one it refuses (no default base).
 # The base capture is kept and reused for the rest of the UTC day (same revision, backup database and capture
 # script); the candidate is always captured fresh. Takes about 3 minutes with a kept base, 6 to 10 without.
 set -euo pipefail
 # The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
 export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
-base="\${1:-7ec328cb6}"
+if [ -z "\${1:-}" ]; then
+  echo "Give the base revision: the commit before the feature's first commit (git log --reverse --format=%h -- docs/feature/<feature>/ | head -1, then its parent)." >&2
+  echo "There is no default base: an older Story's base compares weeks of other work and reads as a regression." >&2
+  exit 2
+fi
+base="\$1"
 candidate="\${2:-\$(git -C "$repo" rev-parse HEAD)}"
 base_sha="\$(git -C "$repo" rev-parse --verify "\$base^{commit}")"
 echo "comparing base \$base with candidate \$candidate"
@@ -432,7 +437,12 @@ compare_captures() {
 }
 EOF
 cat > "$pieces/compare.sh" <<'EOF'
-base="${1:-@BASE@}"
+if [ -z "${1:-}" ]; then
+  echo "Give the base revision: the commit before the feature's first commit (git log --reverse --format=%h -- docs/feature/<feature>/ | head -1, then its parent)." >&2
+  echo "There is no default base: an older Story's base compares weeks of other work and reads as a regression." >&2
+  exit 2
+fi
+base="$1"
 candidate="${2:-HEAD}"
 base_sha="$(git -C "$repo" rev-parse --verify "${base}^{commit}")"
 candidate_sha="$(git -C "$repo" rev-parse --verify "${candidate}^{commit}")"
@@ -501,7 +511,7 @@ cat > "$out/forecast-answers-compare" <<EOF
 # both sides, and matches. It fails when no answer was compared or when any captured answer is not a 2xx.
 # The values of the keys listed under "masked keys" are blanked at any depth and so not compared.
 # Usage: forecast-answers-compare [base-revision [candidate-revision]]   (takes about 2 to 4 minutes)
-#   no arguments   compares base 39a7f598f (the last revision before the forecasting code moves) with HEAD;
+#   no arguments   refused: give the feature's own base, the parent of its first commit (no default base);
 #                  this is the before/after check
 #   one argument   is the base revision; the candidate is HEAD
 #   two arguments  are the base and the candidate revision
@@ -614,7 +624,7 @@ cat > "$out/refresh-answers-compare" <<EOF
 # 2xx, or when a refresh is refused. The values of the keys listed under "masked keys" are blanked at any depth
 # and so not compared.
 # Usage: refresh-answers-compare [base-revision [candidate-revision]]   (takes about 3 to 6 minutes)
-#   no arguments   compares base 8a785450c (the last revision before any Work Items code moves) with HEAD;
+#   no arguments   refused: give the feature's own base, the parent of its first commit (no default base);
 #                  this is the before/after check
 #   one argument   is the base revision; the candidate is HEAD
 #   two arguments  are the base and the candidate revision
@@ -678,7 +688,7 @@ cat > "$out/deliveries-answers-compare" <<EOF
 # It fails when no answer was compared or when any captured answer is not a 2xx. The values of the keys listed
 # under "masked keys" are blanked at any depth and so not compared.
 # Usage: deliveries-answers-compare [base-revision [candidate-revision]]   (takes about 3 to 6 minutes)
-#   no arguments   compares base 2b7a00e54 (a revision before any Delivery code moves) with HEAD;
+#   no arguments   refused: give the feature's own base, the parent of its first commit (no default base);
 #                  this is the before/after check
 #   one argument   is the base revision; the candidate is HEAD
 #   two arguments  are the base and the candidate revision
@@ -820,7 +830,7 @@ cat > "$out/access-answers-compare" <<EOF
 # when any captured answer is not a 2xx, or when the premium licence file is missing or its import is refused.
 # The values of the keys listed under "masked keys" are blanked at any depth and so not compared.
 # Usage: access-answers-compare [base-revision [candidate-revision]]   (takes about 2 to 4 minutes)
-#   no arguments   compares base d7304b1e7 (a revision before any Access or Licensing code moves) with HEAD;
+#   no arguments   refused: give the feature's own base, the parent of its first commit (no default base);
 #                  this is the before/after check
 #   one argument   is the base revision; the candidate is HEAD
 #   two arguments  are the base and the candidate revision
@@ -958,7 +968,7 @@ cat > "$out/platform-answers-compare" <<EOF
 # wherever an answer names them; the rest of such a path is compared. The encryption key ids carry the date the
 # key was made, so two captures match only when both are taken on the same day.
 # Usage: platform-answers-compare [base-revision [candidate-revision]]   (takes about 2 to 4 minutes)
-#   no arguments   compares base e80d610cc (a revision before any platform code moves) with HEAD;
+#   no arguments   refused: give the feature's own base, the parent of its first commit (no default base);
 #                  this is the before/after check
 #   one argument   is the base revision; the candidate is HEAD
 #   two arguments  are the base and the candidate revision
@@ -1400,7 +1410,7 @@ cat > "$out/refresh-reactions-compare" <<EOF
 # same|different", names the reactions no public answer shows as not observable, and a last VERDICT line; exit 0
 # and "IDENTICAL" only when every observable reaction gives the same outcome on both sides and was seen on both.
 # Usage: refresh-reactions-compare [base-revision [candidate-revision]]   (takes about 4 to 8 minutes)
-#   no arguments   compares base 8a785450c (the last revision before any Work Items code moves) with HEAD
+#   no arguments   refused: give the feature's own base, the parent of its first commit (no default base);
 #   one argument   is the base revision; the candidate is HEAD
 #   two arguments  are the base and the candidate revision
 # Given the same revision twice it shows the comparison itself is repeatable.
@@ -1411,7 +1421,12 @@ repo="$repo"
 driver="$out/refresh-reactions-compare.cs"
 EOF
 cat >> "$out/refresh-reactions-compare" <<'EOF'
-base="${1:-8a785450c}"
+if [ -z "${1:-}" ]; then
+  echo "Give the base revision: the commit before the feature's first commit (git log --reverse --format=%h -- docs/feature/<feature>/ | head -1, then its parent)." >&2
+  echo "There is no default base: an older Story's base compares weeks of other work and reads as a regression." >&2
+  exit 2
+fi
+base="$1"
 candidate="${2:-HEAD}"
 base_sha="$(git -C "$repo" rev-parse --verify "${base}^{commit}")"
 candidate_sha="$(git -C "$repo" rev-parse --verify "${candidate}^{commit}")"
