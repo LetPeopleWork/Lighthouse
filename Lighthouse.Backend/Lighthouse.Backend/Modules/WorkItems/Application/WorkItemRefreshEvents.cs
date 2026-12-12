@@ -15,14 +15,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         public sealed record SyncedItem(WorkItem PersistedItem, bool WasBlockedBeforeSync);
 
         public bool WasBlocked(Team team, WorkItem? existingItem)
-        {
-            if (existingItem == null)
-            {
-                return false;
-            }
-
-            return blockedItemService.IsBlocked(existingItem, team);
-        }
+            => existingItem != null && blockedItemService.IsBlocked(existingItem, team);
 
         public List<IDomainEvent> CollectDomainEvents(Team team, SyncedItem syncedItem, IReadOnlyList<WorkItemStateTransition> newTransitions)
         {
