@@ -325,3 +325,5 @@ DESIGN ends here. The maintainer reviews the slices (Hold 1) before DEVOPS is cl
 ## Wave: DESIGN / [REF] Maintainer decision (2026-12-12)
 
 The maintainer accepted the slices and every recommendation of Q1 to Q9: the Story runs after A2 and before A3 (DELIVER waits for A2); 17 classes and no suppression; `IWorkItemService` is deleted; the two capability oracles move to the tracker integration test folder without "ArchUnit" in their names; the `PercentileCalculator` edge stays, re-keyed; an inline list of the production S107 files is added in slice 4; the Portfolio and Team class names stay until the level words exist. Q6 and Q8 are read at the first slice's oracle.
+
+- 2026-12-12, maintainer: rigor S07a-2 and S07a-3 thorough (opus crafts, sonnet reviews), S07a-1, S07a-4 and S07a-5 standard (sonnet crafts, haiku reviews). Each slice is pushed with its gates green, with no review window and no hold before the push, like the Epic 6455 slices.
