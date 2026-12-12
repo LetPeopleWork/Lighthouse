@@ -999,6 +999,75 @@ A key written without quotes or in a file outside the Architecture folder
 ###### Obligations
 
 
+### S5
+
+##### Covers
+
+P4
+
+```text
+Run the placement test and the three capability tests
+```
+
+```text
+The placement list names the Feature source and Write-back target capability test files under the Tracker integration Application test folder beside the incremental source capability test, each with its class named after the file in that folder's namespace; all three capability tests pass with no assertion changed
+```
+
+```text
+The three connector-capability tests sit together in one Tracker integration test folder and still pass
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TrackerIntegrationUnitTestPlacementTest\.cs
+
+ATrackerIntegrationUnitTestFile\_SitsOnlyInItsModuleFolder\_AndKeepsItsClassInThatFolder
+
+```text
+Only the files are copied and the old Architecture copies are left behind (the rule reports a file still held in another folder), or the class keeps its old ArchUnit name so no class named after the file exists
+```
+
+###### Obligations
+
+
+
+
+
+
+
+
+
+
+
+
+##### Covers
+
+P4
+
+```text
+Read the Flow metrics edge row, refresh glossary and role-name example of the bounded-context ADR, and the module map of the architecture overview
+```
+
+```text
+They name the split refresh classes and the two capability ports, and no longer name the removed service
+```
+
+```text
+A reader of the architecture documents finds the split shape
+```
+
+##### Disposition
+
+NotTested
+
+```text
+Documentation prose is reviewed, not tested; pinning wording would be a prose gate
+```
+
+craft\-and\-reviewer
+
 ## Expectations
 
 ### Rows

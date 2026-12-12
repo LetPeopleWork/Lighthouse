@@ -1029,6 +1029,67 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S5</h3>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Run the placement test and the three capability tests
+</code></pre>
+
+<pre><code>The placement list names the Feature source and Write-back target capability test files under the Tracker integration Application test folder beside the incremental source capability test, each with its class named after the file in that folder&#x27;s namespace; all three capability tests pass with no assertion changed
+</code></pre>
+
+<pre><code>The three connector-capability tests sit together in one Tracker integration test folder and still pass
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationUnitTestPlacementTest.cs</p>
+
+<p>ATrackerIntegrationUnitTestFile_SitsOnlyInItsModuleFolder_AndKeepsItsClassInThatFolder</p>
+
+<pre><code>Only the files are copied and the old Architecture copies are left behind (the rule reports a file still held in another folder), or the class keeps its old ArchUnit name so no class named after the file exists
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Read the Flow metrics edge row, refresh glossary and role-name example of the bounded-context ADR, and the module map of the architecture overview
+</code></pre>
+
+<pre><code>They name the split refresh classes and the two capability ports, and no longer name the removed service
+</code></pre>
+
+<pre><code>A reader of the architecture documents finds the split shape
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Documentation prose is reviewed, not tested; pinning wording would be a prose gate
+</code></pre>
+
+<p>craft-and-reviewer</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

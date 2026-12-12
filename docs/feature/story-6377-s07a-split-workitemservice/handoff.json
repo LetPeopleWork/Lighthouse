@@ -489,6 +489,48 @@
 "stimulus": "F381",
 "user_result": "F383"
 }
+],
+"S5": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F80",
+"L1/F81",
+"L1/F82",
+"L1/F83",
+"L1/F84",
+"L1/F85",
+"L2/F88",
+"L2/F89",
+"L3/F92",
+"L4/F95",
+"L4/F96"
+],
+"still_passes_if": "F387",
+"test": "ATrackerIntegrationUnitTestFile_SitsOnlyInItsModuleFolder_AndKeepsItsClassInThatFolder",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationUnitTestPlacementTest.cs"
+},
+"expected": "F385",
+"stimulus": "F155",
+"user_result": "F386"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "craft-and-reviewer",
+"reason": "F391"
+},
+"expected": "F389",
+"stimulus": "F388",
+"user_result": "F390"
+}
 ]
 },
 "counters": {
@@ -496,7 +538,7 @@
 "C": 2,
 "D": 14,
 "E": 8,
-"F": 384,
+"F": 391,
 "K": 6,
 "L": 4,
 "N": 1,
@@ -2735,7 +2777,14 @@
 "F382": "None remains except the one named allowed-callers line of the earlier split rule",
 "F383": "No rule list keeps an old key for the removed services",
 "F384": "A key written without quotes or in a file outside the Architecture folder",
+"F385": "The placement list names the Feature source and Write-back target capability test files under the Tracker integration Application test folder beside the incremental source capability test, each with its class named after the file in that folder's namespace; all three capability tests pass with no assertion changed",
+"F386": "The three connector-capability tests sit together in one Tracker integration test folder and still pass",
+"F387": "Only the files are copied and the old Architecture copies are left behind (the rule reports a file still held in another folder), or the class keeps its old ArchUnit name so no class named after the file exists",
+"F388": "Read the Flow metrics edge row, refresh glossary and role-name example of the bounded-context ADR, and the module map of the architecture overview",
+"F389": "They name the split refresh classes and the two capability ports, and no longer name the removed service",
 "F39": "Rename successor ParentPlacement to ParentPlacementPolicy: Lighthouse.Backend.Models.ParentPlacement already exists and RecordPlacement holds one, so a Work Items class of that name would shadow it",
+"F390": "A reader of the architecture documents finds the split shape",
+"F391": "Documentation prose is reviewed, not tested; pinning wording would be a prose gate",
 "F40": "PortfoliosFedByTeam reads IFeatureWorkReader, not IPortfolioRepository: A2 moved GetPortfolioIdsForTeam to Work Items' own contract IFeatureWorkReader",
 "F41": "Default-size caches live in DefaultFeatureSize: it is the only shared mutable state; the Feature half builds PortfolioFeatures with false, which models/refresh_caches.qnt shows changes no answer while one scope runs one entry point",
 "F42": "Register every successor AddScoped in one place: WorkItemsModule.AddWorkItemRefresh() is called by AddWorkItems and by the eight acceptance harnesses that register the refresh by hand, so later slices change registrations once",
