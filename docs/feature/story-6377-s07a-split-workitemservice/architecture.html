@@ -156,13 +156,3146 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Paradigm</h2>
 
-<p>None.</p>
+<p>object_oriented</p>
 
 <h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Split WorkItemService into use-case classes: thirteen of its 21 dependencies belong to one cluster, so the split follows the data and every class stays at 6 constructor parameters or fewer without a parameter object or an S107 suppression
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>Two public ports replace IWorkItemService: ITeamWorkItemRefresh.UpdateWorkItemsForTeam and IPortfolioFeatureRefresh.UpdateFeaturesForPortfolio keep today&#x27;s signatures, so TeamDataService and PortfolioUpdater only change the type they ask for; a facade would be a pass-through layer
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>Keep WorkItemService as shrinking owner until slice 4: each slice stays green and releasable, WorkItemService delegates to the extracted classes, and it is deleted with IWorkItemService and its S107 pragma in slice 4
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>Add FetchShapeStore for the A2 fingerprint store: A2 added IUnitFetchStateStore to both entries, which would give PortfolioFeatureRefresh 7 parameters; FetchShapeStore (IUnitFetchStateStore, clock) owns FetchShape, reads the last fingerprint and records a completed fetch, for a Portfolio RefreshUpdateTime then the fingerprint, in today&#x27;s order
+</code></pre>
+
+<h4>D5</h4>
+
+<pre><code>Rename successor ParentPlacement to ParentPlacementPolicy: Lighthouse.Backend.Models.ParentPlacement already exists and RecordPlacement holds one, so a Work Items class of that name would shadow it
+</code></pre>
+
+<h4>D6</h4>
+
+<pre><code>PortfoliosFedByTeam reads IFeatureWorkReader, not IPortfolioRepository: A2 moved GetPortfolioIdsForTeam to Work Items&#x27; own contract IFeatureWorkReader
+</code></pre>
+
+<h4>D7</h4>
+
+<pre><code>Default-size caches live in DefaultFeatureSize: it is the only shared mutable state; the Feature half builds PortfolioFeatures with false, which models/refresh_caches.qnt shows changes no answer while one scope runs one entry point
+</code></pre>
+
+<h4>D8</h4>
+
+<pre><code>Register every successor AddScoped in one place: WorkItemsModule.AddWorkItemRefresh() is called by AddWorkItems and by the eight acceptance harnesses that register the refresh by hand, so later slices change registrations once
+</code></pre>
+
+<h4>D9</h4>
+
+<pre><code>Each sole writer holds its transition repository alone: WorkItemTransitionWriter is the only successor depending on IWorkItemStateTransitionRepository and FeatureTransitionWriter on IFeatureStateTransitionRepository, readers and the adapter excepted, pinned by one IL rule each
+</code></pre>
+
+<h4>D10</h4>
+
+<pre><code>Re-key the Flow metrics edges to DefaultFeatureSize: it alone holds IPortfolioMetricsService and PercentileCalculator; removing the edge needs a Flow metrics contract member and stays with Epic 6474 slice 10
+</code></pre>
+
+<h4>D11</h4>
+
+<pre><code>Moves separate from edits: a refactor(workitems) move commit cuts methods verbatim with their comments, Stryker lines and log text, and a separate edit commit wires, registers and renames
+</code></pre>
+
+<h4>D12</h4>
+
+<pre><code>Checkers per claim: Quint checks the cache claim C1 (refresh_caches.qnt); the effect order and failure path have no model because the move adds no concurrency, retry or catch and runs in one scope, so the existing refresh tests pin them; sole writers, arity and acyclicity are IL ArchUnit rules; no Agda: no type-level proof is claimed
+</code></pre>
+
+<h4>D13</h4>
+
+<pre><code>Layers after the split: Application holds the 18 classes and 2 ports (states none, operations the two refresh commands, observations SyncOutcome, saved rows, transitions, published events); Domain, adapters and infrastructure are unchanged; failures propagate unchanged with no new catch
+</code></pre>
+
+<h4>D14</h4>
+
+<pre><code>Successors sit flat in Modules/WorkItems/Application: the existing layout and membership rules list Application types by top-level name in that namespace, one type per file, nested records travel with their owner
+</code></pre>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>Behaviour-free: routes, DTOs, serialized responses, sync outcomes, saves, remaining work, default sizes and published domain events and their order stay unchanged; existing tests change only at construction sites and by file moves
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>Every successor class takes at most 6 constructor parameters, with no parameter object and no S107 suppression; if a dependency would make 7, split off a small class first
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>Rule lists are inline, two-way and never loosened; an old WorkItemService key leaves in the commit that adds its successor key
+</code></pre>
+
+<h4>K4</h4>
+
+<pre><code>Log message text stays unchanged, including &#x27;for Project ...&#x27;; tests assert it by fragment
+</code></pre>
+
+<h4>K5</h4>
+
+<pre><code>Deviation from P2/E4 numbers: production files with disable S107 are 20 today (RefinementViewQuery.cs added one after the count), so the inline list goes 20 to 19; the promise of exactly one fewer, the Work Items file, is kept
+</code></pre>
+
+<h4>K6</h4>
+
+<pre><code>No input bound is stored or validated by this change: it moves code and adds no field, range or parser
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>WorkItemService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:23</p>
+
+<p>Replace</p>
+
+<pre><code>Its two entries and five clusters move into use-case classes; no other type owns these refresh steps
+</code></pre>
+
+<p>IUnitFetchStateStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IUnitFetchStateStore.cs:6</p>
+
+<p>Reuse</p>
+
+<pre><code>The A2 fingerprint store is reused by FetchShapeStore unchanged
+</code></pre>
+
+<p>IFeatureWorkReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IFeatureWorkReader.cs:6</p>
+
+<p>Reuse</p>
+
+<pre><code>Answers GetPortfolioIdsForTeam for PortfoliosFedByTeam
+</code></pre>
+
+<p>AddWorkItems</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>Gains AddWorkItemRefresh, the one place the successors are registered
+</code></pre>
+
+<p>ParentPlacement</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/ParentPlacement.cs:9</p>
+
+<p>Reuse</p>
+
+<pre><code>The placement value stays; the extracted policy takes another name to avoid shadowing it
+</code></pre>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>None.</p>
+
+<h3>Not applicable</h3>
+
+<p>contract_tests</p>
+
+<pre><code>IWorkItemService and the two ports live in one deployable and every caller changes in the same commit; no persisted or wire data changes
+</code></pre>
+
+<p>agreement</p>
+
+<pre><code>Shared records hold no contract change; the one shared contract, IWorkItemService, is analysed in slice 4 where it changes
+</code></pre>
+
+<p>impact</p>
+
+<pre><code>Impact is recorded per slice with its targets
+</code></pre>
+
+<h3>Boundaries</h3>
+
+<pre><code>ITeamWorkItemRefresh.UpdateWorkItemsForTeam(TeamOnItsConnection) and IPortfolioFeatureRefresh.UpdateFeaturesForPortfolio(PortfolioOnItsConnection), both returning Task&lt;SyncOutcome&gt;; until slice 4 the same calls on IWorkItemService
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>IWorkTrackingConnectorFactory
+</code></pre>
+
+<pre><code>IFeatureRepository, IWorkItemRepository, IFeatureWorkReader
+</code></pre>
+
+<pre><code>IWorkItemStateTransitionRepository, IFeatureStateTransitionRepository, IFeatureBlockedTransitionRepository
+</code></pre>
+
+<pre><code>IUnitReader, IUnitStore, IConnectionReader, IUnitFetchStateStore, IDefaultSizeGuessStore
+</code></pre>
+
+<pre><code>IPortfolioMetricsService (Flow metrics), IFeatureOrdering (Organisation setup), IDomainEventDispatcher
+</code></pre>
+
+<pre><code>Ports to use-case steps to downloads, writers, event policies and shared policies; nothing points back up; all inward to driven ports, no adapter referenced
+</code></pre>
+
+<h4>Failures</h4>
+
+<h5>B1</h5>
+
+<pre><code>A connector, repository or dispatcher throws during a refresh
+</code></pre>
+
+<p>Indeterminate</p>
+
+<pre><code>The exception propagates to the update loop exactly as today; the split adds no catch, retry or translation
+</code></pre>
+
+<h3>Observations</h3>
+
+<pre><code>Sync outcome of a refresh: mode, records scanned, records fetched, reason
+</code></pre>
+
+<p>SyncOutcome</p>
+
+<pre><code>which class produced it
+</code></pre>
+
+<pre><code>Rows saved by a refresh: Work Items, Features, their state transitions, blocked periods, remaining work per team, default-size use, fetch fingerprint and update time
+</code></pre>
+
+<p>database rows</p>
+
+<pre><code>the order of saves inside one SaveChanges
+</code></pre>
+
+<pre><code>Domain events published by a refresh, in order
+</code></pre>
+
+<p>IDomainEvent sequence</p>
+
+<pre><code>the dispatcher call that published each
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>refresh-observations</p>
+
+<pre><code>Two builds of the refresh are equal when, for the same fixture, clock and upload, they give the same SyncOutcome, the same saved rows and the same published events in the same order
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>None.</p>
+
+<h3>Laws</h3>
+
+<h4>L1</h4>
+
+<pre><code>A Team refresh and a Portfolio refresh give the same outcome, saved rows and published events in order before and after the split
+</code></pre>
+
+<p>Refinement</p>
+
+<p>Application</p>
+
+<p>TeamWorkItemRefresh</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>Team first refresh (RefreshesStayTheSameTest)
+</code></pre>
+
+<pre><code>Team next refresh
+</code></pre>
+
+<pre><code>Portfolio first refresh
+</code></pre>
+
+<pre><code>Portfolio next refresh
+</code></pre>
+
+<pre><code>remaining work and default size (WorkItemServiceTest, DefaultFeatureSizing*)
+</code></pre>
+
+<pre><code>fetch fingerprint (WorkItemServiceFetchDecisionTest)
+</code></pre>
+
+<pre><code>The existing tests already enumerate the fixtures that pin each observation; a generated property would compare the new code with itself
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L2</h4>
+
+<pre><code>Moving the default-size caches into DefaultFeatureSize changes no answer while one scope runs one entry point
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>DefaultFeatureSize</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>Feature half sees no cached guess in production order
+</code></pre>
+
+<pre><code>scoped lifetime: two resolutions in one scope give one DefaultFeatureSize
+</code></pre>
+
+<pre><code>Checked by Quint over every call sequence; the runtime projection is the scoped-lifetime test
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>docs/feature/story-6377-s07a-split-workitemservice/models/refresh_caches.qnt</p>
+
+<h4>L3</h4>
+
+<pre><code>Only WorkItemTransitionWriter writes Work Item transitions and only FeatureTransitionWriter writes Feature transitions
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>WorkItemTransitionWriter</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>IL rule over every production type for each repository
+</code></pre>
+
+<pre><code>An IL dependency rule covers every type, including ones added later
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L4</h4>
+
+<pre><code>Every class under Modules/WorkItems/Application has at most 6 constructor parameters, and the successors form an acyclic graph from the two ports down
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>TeamWorkItemRefresh</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>reflection over every constructor in the namespace
+</code></pre>
+
+<pre><code>a step depends on no port; a download, writer, event or policy class depends on no step
+</code></pre>
+
+<pre><code>Reflection over the closed set of types in the module
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<h4>C1</h4>
+
+<pre><code>No successor class takes more than 6 constructor parameters
+</code></pre>
+
+<pre><code>an S107 suppression or a parameter object returns and hides the coupling
+</code></pre>
+
+<p>WorkItemRefreshShapeArchUnitTest</p>
+
+<pre><code>every type in Lighthouse.Backend.Modules.WorkItems.Application
+</code></pre>
+
+<p>public constructors</p>
+
+<p>dotnet build (S107) and the IL rule</p>
+
+<pre><code>the rule names any class over 6
+</code></pre>
+
+<pre><code>reflection or Activator construction outside DI; a class moved out of the namespace
+</code></pre>
+
+<h4>C2</h4>
+
+<pre><code>Exactly one class writes each transition table
+</code></pre>
+
+<pre><code>two writers diverge on CurrentStateEnteredAt and the time-in-state metrics
+</code></pre>
+
+<p>TimeInStateSeamArchUnitTest</p>
+
+<pre><code>every production type
+</code></pre>
+
+<p>DI registration in AddWorkItemRefresh</p>
+
+<p>IWorkItemStateTransitionRepository and IFeatureStateTransitionRepository</p>
+
+<pre><code>the rule names any other type depending on the repository
+</code></pre>
+
+<pre><code>raw LighthouseAppContext writes to the transition DbSets
+</code></pre>
+
+<h3>States</h3>
+
+<p>Admitted</p>
+
+<pre><code>One scope runs one entry point, Feature half before remaining work
+</code></pre>
+
+<p>DefaultFeatureSize</p>
+
+<p>Excluded</p>
+
+<pre><code>Remaining work for P then the Feature half for P on one instance: no production path produces it
+</code></pre>
+
+<p>UpdateServiceBase</p>
+
+<p>Unknown</p>
+
+<pre><code>Event order under concurrent refreshes of two units: not changed by the move and not observed
+</code></pre>
+
+<p>UnitUpdater</p>
+
+<h3>Models</h3>
+
+<p>Quint</p>
+
+<p>docs/feature/story-6377-s07a-split-workitemservice/models/refresh_caches.qnt</p>
+
+<h5>Properties</h5>
+
+<p>theSplitChangesNoAnswer</p>
+
+<p>Invariant</p>
+
+<pre><code>The Feature half never reads a cached guess that would flip infersDefaultFeatureSize
+</code></pre>
+
+<p>DefaultFeatureSize</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/DefaultFeatureSize.cs</p>
+
+<h5>Atoms</h5>
+
+<p>State</p>
+
+<p>guessCached</p>
+
+<p>DefaultFeatureSize.defaultSizeGuesses</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/DefaultFeatureSize.cs</p>
+
+<p>None.</p>
+
+<p>Action</p>
+
+<p>portfolioEntry</p>
+
+<p>PortfolioFeatureRefresh.UpdateFeaturesForPortfolio</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/PortfolioFeatureRefresh.cs</p>
+
+<p>None.</p>
+
+<p>Action</p>
+
+<p>teamEntry</p>
+
+<p>TeamWorkItemRefresh.UpdateWorkItemsForTeam</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/TeamWorkItemRefresh.cs</p>
+
+<p>None.</p>
+
+<p>Action</p>
+
+<p>newScope</p>
+
+<p>UpdateServiceBase.CreateScope</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpdateServiceBase.cs</p>
+
+<p>None.</p>
+
+<p>Constant</p>
+
+<p>inferring</p>
+
+<p>DefaultSizeGuessValues.InfersDefaultFeatureSize</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IDefaultSizeGuessStore.cs</p>
+
+<p>None.</p>
+
+<h5>Assumptions</h5>
+
+<pre><code>one DI scope runs one entry point (UpdateServiceBase creates the scope)
+</code></pre>
+
+<pre><code>the Portfolio entry runs the Feature half before the remaining-work pass
+</code></pre>
+
+<h5>Mutants</h5>
+
+<h6>N1</h6>
+
+<pre><code>Remove the one-entry-point-per-scope guard (entryRan == false becomes true): a Team entry then a Portfolio entry on one instance reads a cached guess
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>theSplitChangesNoAnswer</p>
+
+<h3>Closure</h3>
+
+<pre><code>cache move (C1)
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Quint run and verify find no violation; the mutant is killed
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>/tmp/claude-1000/s/000863566428/scratchpad/6377/quint/receipts.txt</p>
+
+<pre><code>two refresh ports
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Each successor is built by DI from registered driven ports; the graph is acyclic by design and by rule
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>two refresh ports
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>TeamDataService and PortfolioUpdater call the ports; the existing service-port scenarios drive them
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>refresh
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>No liveness claim: the move adds no wait, loop, retry or concurrency; each refresh is a finite sequential call chain
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: one entry point per scope
+</code></pre>
+
+<pre><code>answers of each entry
+</code></pre>
+
+<pre><code>none
+</code></pre>
+
+<pre><code>a cached guess changing the Feature half&#x27;s flag
+</code></pre>
+
+<pre><code>guarded by scoped registration and the lifetime test
+</code></pre>
+
+<p>DefaultFeatureSize</p>
+
+<h4>Y2</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: A2 adds no further dependency
+</code></pre>
+
+<pre><code>6-parameter limit
+</code></pre>
+
+<pre><code>a new small class
+</code></pre>
+
+<pre><code>a suppression
+</code></pre>
+
+<pre><code>A3 adds holder logic; one concern per class
+</code></pre>
+
+<p>nw-solution-architect</p>
+
+<h4>Y3</h4>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>AddWorkItemRefresh is the one registration owner
+</code></pre>
+
+<pre><code>every successor resolves
+</code></pre>
+
+<pre><code>none
+</code></pre>
+
+<pre><code>a missing registration found only at first refresh
+</code></pre>
+
+<pre><code>the service-port scenarios resolve both ports in every slice
+</code></pre>
+
+<p>WorkItemsModule</p>
+
+<h4>Y4</h4>
+
+<p>Bypass</p>
+
+<pre><code>Raw LighthouseAppContext writes to transition tables
+</code></pre>
+
+<pre><code>sole writer
+</code></pre>
+
+<pre><code>repository adapters
+</code></pre>
+
+<pre><code>a successor writing the DbSet directly
+</code></pre>
+
+<pre><code>WorkItemPortsAreNotTheGenericRepository rule keeps Work Items off the context
+</code></pre>
+
+<p>TimeInStateSeamArchUnitTest</p>
+
+<h4>Y5</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second set: ILogger&lt;T&gt; category renames when code moves
+</code></pre>
+
+<pre><code>log text
+</code></pre>
+
+<pre><code>category name changes
+</code></pre>
+
+<pre><code>a test asserting by category silently matching nothing
+</code></pre>
+
+<pre><code>tests holding ILogger&lt;WorkItemService&gt; (ParentPlacementAcceptanceTest) move with the code
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h4>Y6</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second set: a file-name string names WorkItemService.cs
+</code></pre>
+
+<pre><code>seam checks
+</code></pre>
+
+<pre><code>re-key
+</code></pre>
+
+<pre><code>a seam list matching no file
+</code></pre>
+
+<pre><code>CalendarDayAnchorSeam and placement fixtures re-key with the move
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h3>Architectural tests</h3>
+
+<p>None.</p>
+
+<h3>Contract tests</h3>
 
 <p>None.</p>
 
 <h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RemainingWorkRefresh.cs</p>
+
+<p>Create</p>
+
+<pre><code>successor class of the remaining-work pass
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/DefaultFeatureSize.cs</p>
+
+<p>Create</p>
+
+<pre><code>successor class of the remaining-work pass
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/PortfoliosFedByTeam.cs</p>
+
+<p>Create</p>
+
+<pre><code>successor class of the remaining-work pass
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>remaining-work cluster and both caches leave; it calls RemainingWorkRefresh and PortfoliosFedByTeam
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>AddWorkItemRefresh registers the successors scoped
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/RefreshesStayTheSameTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site: registration becomes AddWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site: registration becomes AddWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site: registration becomes AddWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/ConnectorsAreHandedAUnitOnItsConnectionTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site: registration becomes AddWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site: registration becomes AddWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site: registration becomes AddWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site: registration becomes AddWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeFixture.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site: registration becomes AddWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ratchet re-key: WorkItemService entry to DefaultFeatureSize or new type listed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsInboundApplicationArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ratchet re-key: WorkItemService entry to DefaultFeatureSize or new type listed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsInboundDomainAndAdaptersArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ratchet re-key: WorkItemService entry to DefaultFeatureSize or new type listed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CalendarDayAnchorSeamArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ratchet re-key: WorkItemService entry to DefaultFeatureSize or new type listed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ratchet re-key: WorkItemService entry to DefaultFeatureSize or new type listed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsApplicationLayoutArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ratchet re-key: WorkItemService entry to DefaultFeatureSize or new type listed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ratchet re-key: WorkItemService entry to DefaultFeatureSize or new type listed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RemainingWorkRefreshSplitArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~RemainingWorkRefreshSplitArchUnitTest|FullyQualifiedName~DefaultFeatureSizing|FullyQualifiedName~DefaultSizedWorkReadsThePortfolioOnceTest|FullyQualifiedName~ZeroDefaultFeatureSizeTest|FullyQualifiedName~WorkItemServiceTest|FullyQualifiedName~RefreshesStayTheSameTest|FullyQualifiedName~ContextContractsArchUnitTest|FullyQualifiedName~FlowMetricsInbound|FullyQualifiedName~CalendarDayAnchorSeamArchUnitTest|FullyQualifiedName~WorkItemsModuleBoundariesArchUnitTest|FullyQualifiedName~WorkItemsApplicationLayoutArchUnitTest|FullyQualifiedName~WorkItemsMembershipArchUnitTest&quot;
+pwsh /storage/repos/Lighthouse/Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>UpdateFeaturesForPortfolio and UpdateWorkItemsForTeam through the service-port harness (RefreshesStayTheSameTest, WorkItemServiceTest, DefaultFeatureSizing tests); IL rules read the production assembly
+</code></pre>
+
+<pre><code>Same outcomes, saved rows, remaining work, default sizes and events as before; DefaultFeatureSize is the only Work Items type reaching IPortfolioMetricsService and PercentileCalculator; RemainingWorkRefresh and DefaultFeatureSize resolve once per scope; no list names WorkItemService for these edges
+</code></pre>
+
+<pre><code>Today&#x27;s code fails the oracle: DefaultFeatureSize does not exist and WorkItemService holds both Flow metrics edges; a singleton or transient registration, a cache left in WorkItemService, or a dropped remaining-work save turns it red
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>UpdateRemainingWorkForPortfolio</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:754</p>
+
+<p>Replace</p>
+
+<pre><code>moves verbatim into RemainingWorkRefresh
+</code></pre>
+
+<p>GetDefaultRemainingWork</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:917</p>
+
+<p>Replace</p>
+
+<pre><code>moves into DefaultFeatureSize with both caches
+</code></pre>
+
+<p>OnItsConnection</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:741</p>
+
+<p>Replace</p>
+
+<pre><code>moves into PortfoliosFedByTeam with the loop after a Team refresh
+</code></pre>
+
+<p>RemainingWorkRefresh</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RemainingWorkRefresh.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>test
+</code></pre>
+
+<p>DefaultFeatureSize</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/DefaultFeatureSize.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this refresh step; it takes over the cluster recorded as Replace in this slice
+</code></pre>
+
+<p>PortfoliosFedByTeam</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/PortfoliosFedByTeam.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this refresh step; it takes over the cluster recorded as Replace in this slice
+</code></pre>
+
+<p>AddWorkItems</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>WorkItemServiceTestBuilder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>RefreshesStayTheSameTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/RefreshesStayTheSameTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>TeamMetricsFollowTheTeamRefreshTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>AUnitKnowsItsConnectionByIdTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>ConnectorsAreHandedAUnitOnItsConnectionTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/ConnectorsAreHandedAUnitOnItsConnectionTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>LeafCapacityInForecastingTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>UnitNumbersRecorder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>UnitReadsItsSubsetTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>UpgradeFixture</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeFixture.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>ContextContractsArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>FlowMetricsInboundApplicationArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsInboundApplicationArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>FlowMetricsInboundDomainAndAdaptersArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsInboundDomainAndAdaptersArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>CalendarDayAnchorSeamArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CalendarDayAnchorSeamArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>WorkItemsModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>WorkItemsApplicationLayoutArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsApplicationLayoutArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>WorkItemsMembershipArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:23</p>
+
+<p>Changed</p>
+
+<pre><code>constructor loses the remaining-work dependencies and gains the new classes
+</code></pre>
+
+<p>composition</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:27</p>
+
+<p>Changed</p>
+
+<pre><code>registration moves into AddWorkItemRefresh
+</code></pre>
+
+<p>test-construction</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/RefreshesStayTheSameTest.cs:545</p>
+
+<p>Migrated</p>
+
+<pre><code>registration line becomes AddWorkItemRefresh; assertions unchanged
+</code></pre>
+
+<p>rule-list</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs:59</p>
+
+<p>Migrated</p>
+
+<pre><code>PercentileCalculator edge re-keyed to DefaultFeatureSize
+</code></pre>
+
+<p>rule-list</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsInboundApplicationArchUnitTest.cs:56</p>
+
+<p>Migrated</p>
+
+<pre><code>re-keyed to DefaultFeatureSize
+</code></pre>
+
+<p>rule-list</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsInboundDomainAndAdaptersArchUnitTest.cs:51</p>
+
+<p>Migrated</p>
+
+<pre><code>re-keyed to DefaultFeatureSize
+</code></pre>
+
+<p>rule-list</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CalendarDayAnchorSeamArchUnitTest.cs:152</p>
+
+<p>Migrated</p>
+
+<pre><code>percentile cut-offs now in DefaultFeatureSize.cs
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Per file: WorkItemService.cs holds one top-level type (nested private records travel with it), the slice itself is the split; WorkItemsModule.cs one static class; the builder and harness files change one registration line only, their extra nested test types are not touched; rule files change list entries only; new files hold one type each
+</code></pre>
+
+<p>agreement</p>
+
+<pre><code>No shared contract changes: IWorkItemService stays as it is in this slice; the new classes are internal to Work Items Application and change with their only caller in the same commit
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T1</h6>
+
+<pre><code>DefaultFeatureSize alone holds the Flow metrics edges (IPortfolioMetricsService, PercentileCalculator); RemainingWorkRefresh and DefaultFeatureSize are scoped
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RemainingWorkRefreshSplitArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~RemainingWorkRefreshSplitArchUnitTest
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/PortfolioFeatureRefresh.cs</p>
+
+<p>Create</p>
+
+<pre><code>successor of the Portfolio Feature half
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/IPortfolioFeatureRefresh.cs</p>
+
+<p>Create</p>
+
+<pre><code>successor of the Portfolio Feature half
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureSync.cs</p>
+
+<p>Create</p>
+
+<pre><code>successor of the Portfolio Feature half
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureDownload.cs</p>
+
+<p>Create</p>
+
+<pre><code>successor of the Portfolio Feature half
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureTransitionWriter.cs</p>
+
+<p>Create</p>
+
+<pre><code>successor of the Portfolio Feature half
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureBlockedEvents.cs</p>
+
+<p>Create</p>
+
+<pre><code>successor of the Portfolio Feature half
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/StoredFeatureUpdate.cs</p>
+
+<p>Create</p>
+
+<pre><code>successor of the Portfolio Feature half
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/ParentFeatureRefresh.cs</p>
+
+<p>Create</p>
+
+<pre><code>successor of the Portfolio Feature half
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/ParentPlacementPolicy.cs</p>
+
+<p>Create</p>
+
+<pre><code>successor of the Portfolio Feature half
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshFindingsReporter.cs</p>
+
+<p>Create</p>
+
+<pre><code>successor of the Portfolio Feature half
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FetchShapeStore.cs</p>
+
+<p>Create</p>
+
+<pre><code>successor of the Portfolio Feature half
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Feature half, placement, findings and fetch shape leave; UpdateFeaturesForPortfolio delegates to PortfolioFeatureRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>registers the new classes in AddWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/OnlyFeaturesAsParentCandidates/ParentPlacementAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>logger type follows the placement log to ParentPlacementPolicy
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ratchet re-key to FeatureSync, ParentPlacementPolicy or the new types
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ratchet re-key to FeatureSync, ParentPlacementPolicy or the new types
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupIsAnOpenHostArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ratchet re-key to FeatureSync, ParentPlacementPolicy or the new types
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupStringsTheMoveRenames.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ratchet re-key to FeatureSync, ParentPlacementPolicy or the new types
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ratchet re-key to FeatureSync, ParentPlacementPolicy or the new types
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsApplicationLayoutArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ratchet re-key to FeatureSync, ParentPlacementPolicy or the new types
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ratchet re-key to FeatureSync, ParentPlacementPolicy or the new types
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureTransitionSoleWriterArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~FeatureTransitionSoleWriterArchUnitTest|FullyQualifiedName~WorkItemServiceTest|FullyQualifiedName~WorkItemServiceFeatureTransitionIntegrationTest|FullyQualifiedName~WorkItemServiceFetchDecisionTest|FullyQualifiedName~RefreshesStayTheSameTest|FullyQualifiedName~ParentPlacementAcceptanceTest|FullyQualifiedName~PortfolioBlockedHistoryAcceptanceTest|FullyQualifiedName~ContextContractsArchUnitTest|FullyQualifiedName~TrackerIntegrationModuleBoundariesArchUnitTest|FullyQualifiedName~OrganisationSetup|FullyQualifiedName~WorkItemsModuleBoundariesArchUnitTest|FullyQualifiedName~WorkItemsApplicationLayoutArchUnitTest|FullyQualifiedName~WorkItemsMembershipArchUnitTest&quot;
+pwsh /storage/repos/Lighthouse/Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>UpdateFeaturesForPortfolio through the service-port harness (RefreshesStayTheSameTest Portfolio scenarios, WorkItemServiceFeatureTransitionIntegrationTest, WorkItemServiceFetchDecisionTest); IL rules over the production assembly
+</code></pre>
+
+<pre><code>Same Portfolio outcomes, saved Features, transitions, blocked periods and events in order; only FeatureTransitionWriter among non-adapter, non-reader types depends on IFeatureStateTransitionRepository; FeatureSync holds IFeatureOrdering and ParentPlacementPolicy holds ParentSourceSelector
+</code></pre>
+
+<pre><code>Today&#x27;s code fails: FeatureTransitionWriter does not exist and WorkItemService depends on IFeatureStateTransitionRepository; a second writer, a reordered blocked-event publish or a dropped Feature save turns it red
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>RefreshFeatures</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:977</p>
+
+<p>Replace</p>
+
+<pre><code>moves into FeatureSync and FeatureDownload
+</code></pre>
+
+<p>RefreshParentFeatures</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1424</p>
+
+<p>Replace</p>
+
+<pre><code>moves into ParentFeatureRefresh
+</code></pre>
+
+<p>PlaceWhatTheLinksLeftOpen</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:242</p>
+
+<p>Replace</p>
+
+<pre><code>moves into ParentPlacementPolicy, shared by both halves
+</code></pre>
+
+<p>FetchShape</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:149</p>
+
+<p>Replace</p>
+
+<pre><code>moves into FetchShapeStore with the fingerprint reads and writes
+</code></pre>
+
+<p>ParentPlacementReport</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/ParentPlacementReport.cs:12</p>
+
+<p>Reuse</p>
+
+<pre><code>unchanged; ParentPlacementPolicy calls it
+</code></pre>
+
+<p>PortfolioFeatureRefresh</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/PortfolioFeatureRefresh.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this refresh step; it takes over the cluster recorded as Replace in this slice
+</code></pre>
+
+<p>IPortfolioFeatureRefresh</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/IPortfolioFeatureRefresh.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this refresh step; it takes over the cluster recorded as Replace in this slice
+</code></pre>
+
+<p>FeatureSync</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureSync.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this refresh step; it takes over the cluster recorded as Replace in this slice
+</code></pre>
+
+<p>FeatureDownload</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureDownload.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this refresh step; it takes over the cluster recorded as Replace in this slice
+</code></pre>
+
+<p>FeatureTransitionWriter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureTransitionWriter.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this refresh step; it takes over the cluster recorded as Replace in this slice
+</code></pre>
+
+<p>FeatureBlockedEvents</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureBlockedEvents.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this refresh step; it takes over the cluster recorded as Replace in this slice
+</code></pre>
+
+<p>StoredFeatureUpdate</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/StoredFeatureUpdate.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this refresh step; it takes over the cluster recorded as Replace in this slice
+</code></pre>
+
+<p>ParentFeatureRefresh</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/ParentFeatureRefresh.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this refresh step; it takes over the cluster recorded as Replace in this slice
+</code></pre>
+
+<p>ParentPlacementPolicy</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/ParentPlacementPolicy.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this refresh step; it takes over the cluster recorded as Replace in this slice
+</code></pre>
+
+<p>RefreshFindingsReporter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshFindingsReporter.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this refresh step; it takes over the cluster recorded as Replace in this slice
+</code></pre>
+
+<p>FetchShapeStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FetchShapeStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this refresh step; it takes over the cluster recorded as Replace in this slice
+</code></pre>
+
+<p>AddWorkItems</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>WorkItemServiceTestBuilder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>ParentPlacementAcceptanceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/OnlyFeaturesAsParentCandidates/ParentPlacementAcceptanceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>ContextContractsArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>TrackerIntegrationModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>OrganisationSetupIsAnOpenHostArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupIsAnOpenHostArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>OrganisationSetupStringsTheMoveRenames</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupStringsTheMoveRenames.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>WorkItemsModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>WorkItemsApplicationLayoutArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsApplicationLayoutArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>WorkItemsMembershipArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:66</p>
+
+<p>Changed</p>
+
+<pre><code>Portfolio entry delegates
+</code></pre>
+
+<p>rule-list</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs:60</p>
+
+<p>Migrated</p>
+
+<pre><code>ParentSourceSelector edge re-keyed to ParentPlacementPolicy
+</code></pre>
+
+<p>rule-list</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs:124</p>
+
+<p>Migrated</p>
+
+<pre><code>re-keyed to ParentPlacementPolicy
+</code></pre>
+
+<p>rule-list</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupIsAnOpenHostArchUnitTest.cs:71</p>
+
+<p>Migrated</p>
+
+<pre><code>IFeatureOrdering edge re-keyed to FeatureSync
+</code></pre>
+
+<p>rule-list</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupStringsTheMoveRenames.cs:55</p>
+
+<p>Migrated</p>
+
+<pre><code>re-keyed to FeatureSync
+</code></pre>
+
+<p>test-construction</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/OnlyFeaturesAsParentCandidates/ParentPlacementAcceptanceTest.cs:105</p>
+
+<p>Migrated</p>
+
+<pre><code>logger category follows the moved code; log text unchanged
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Per file: WorkItemService.cs one top-level type, the slice is the split; ParentPlacementAcceptanceTest.cs changes a logger type only; rule files change list entries only; WorkItemsModule.cs one static class; new files one type each
+</code></pre>
+
+<p>agreement</p>
+
+<pre><code>No shared contract changes: IWorkItemService stays as it is in this slice; the new classes are internal to Work Items Application and change with their only caller in the same commit
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T2</h6>
+
+<pre><code>Sole writer of Feature transitions: no type other than FeatureTransitionWriter, FeatureStateTransitionRepository, PortfolioMetricsService and Program depends on IFeatureStateTransitionRepository
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureTransitionSoleWriterArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~FeatureTransitionSoleWriterArchUnitTest
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/TeamWorkItemRefresh.cs</p>
+
+<p>Create</p>
+
+<pre><code>successor of the Team Work Item half
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/ITeamWorkItemRefresh.cs</p>
+
+<p>Create</p>
+
+<pre><code>successor of the Team Work Item half
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/TeamItemSync.cs</p>
+
+<p>Create</p>
+
+<pre><code>successor of the Team Work Item half
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/TeamItemDownload.cs</p>
+
+<p>Create</p>
+
+<pre><code>successor of the Team Work Item half
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemTransitionWriter.cs</p>
+
+<p>Create</p>
+
+<pre><code>successor of the Team Work Item half
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemRefreshEvents.cs</p>
+
+<p>Create</p>
+
+<pre><code>successor of the Team Work Item half
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Team half leaves; UpdateWorkItemsForTeam delegates to TeamWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>registers the new classes
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TimeInStateSeamArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>sole-writer rule names WorkItemTransitionWriter and ITeamWorkItemRefresh.UpdateWorkItemsForTeam
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>new types listed; platform edges re-keyed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsApplicationLayoutArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>new types listed; platform edges re-keyed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>new types listed; platform edges re-keyed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemTransitionSoleWriterArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~WorkItemTransitionSoleWriterArchUnitTest|FullyQualifiedName~TimeInStateSeamArchUnitTest|FullyQualifiedName~WorkItemServiceTest|FullyQualifiedName~WorkItemServiceTransitionSyncIntegrationTest|FullyQualifiedName~WorkItemServiceTransitionFallbackIntegrationTest|FullyQualifiedName~WorkItemServiceCsvStateEnteredSeamIntegrationTest|FullyQualifiedName~DemoDataStateEnteredSeamIntegrationTest|FullyQualifiedName~WorkItemDomainEventsGoldTest|FullyQualifiedName~ServiceNowTeamSync|FullyQualifiedName~RefreshesStayTheSameTest|FullyQualifiedName~WorkItemsModuleBoundariesArchUnitTest|FullyQualifiedName~WorkItemsApplicationLayoutArchUnitTest|FullyQualifiedName~WorkItemsMembershipArchUnitTest&quot;
+pwsh /storage/repos/Lighthouse/Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>UpdateWorkItemsForTeam through TeamDataService on the service-port harness (RefreshesStayTheSameTest Team scenarios) and the transition-sync, fallback and seam tests; IL rules over the production assembly
+</code></pre>
+
+<pre><code>Same Team outcomes, saved Work Items, transitions, CurrentStateEnteredAt, blocked periods and events in order; only WorkItemTransitionWriter among non-adapter, non-reader types depends on IWorkItemStateTransitionRepository
+</code></pre>
+
+<pre><code>Today&#x27;s code fails: WorkItemTransitionWriter does not exist and WorkItemService holds the repository; a second writer, a dropped sync-delta transition or a reordered stale event turns it red
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>RefreshWorkItems</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:166</p>
+
+<p>Replace</p>
+
+<pre><code>moves into TeamItemSync
+</code></pre>
+
+<p>SyncStateTransitions</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:652</p>
+
+<p>Replace</p>
+
+<pre><code>moves into WorkItemTransitionWriter
+</code></pre>
+
+<p>CollectDomainEvents</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:473</p>
+
+<p>Replace</p>
+
+<pre><code>moves into WorkItemRefreshEvents
+</code></pre>
+
+<p>PlaceWhatTheLinksLeftOpen</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:242</p>
+
+<p>Reuse</p>
+
+<pre><code>moved to ParentPlacementPolicy in slice 2; TeamItemDownload calls it there
+</code></pre>
+
+<p>FetchShape</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:149</p>
+
+<p>Reuse</p>
+
+<pre><code>moved to FetchShapeStore in slice 2; TeamWorkItemRefresh calls it there
+</code></pre>
+
+<p>TeamWorkItemRefresh</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/TeamWorkItemRefresh.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this refresh step; it takes over the cluster recorded as Replace in this slice
+</code></pre>
+
+<p>ITeamWorkItemRefresh</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/ITeamWorkItemRefresh.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this refresh step; it takes over the cluster recorded as Replace in this slice
+</code></pre>
+
+<p>TeamItemSync</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/TeamItemSync.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this refresh step; it takes over the cluster recorded as Replace in this slice
+</code></pre>
+
+<p>TeamItemDownload</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/TeamItemDownload.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this refresh step; it takes over the cluster recorded as Replace in this slice
+</code></pre>
+
+<p>WorkItemTransitionWriter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemTransitionWriter.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this refresh step; it takes over the cluster recorded as Replace in this slice
+</code></pre>
+
+<p>WorkItemRefreshEvents</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemRefreshEvents.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this refresh step; it takes over the cluster recorded as Replace in this slice
+</code></pre>
+
+<p>AddWorkItems</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>WorkItemServiceTestBuilder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>TimeInStateSeamArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TimeInStateSeamArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>WorkItemsModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>WorkItemsApplicationLayoutArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsApplicationLayoutArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<p>WorkItemsMembershipArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner kept: only its construction site, registration or rule-list entry changes
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:98</p>
+
+<p>Changed</p>
+
+<pre><code>Team entry delegates
+</code></pre>
+
+<p>rule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TimeInStateSeamArchUnitTest.cs:48</p>
+
+<p>Migrated</p>
+
+<pre><code>sole writer re-keyed to WorkItemTransitionWriter
+</code></pre>
+
+<p>rule-list</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs:162</p>
+
+<p>Migrated</p>
+
+<pre><code>cancellation and clock edges re-keyed to their holders
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Per file: WorkItemService.cs one top-level type, the slice is the split; TimeInStateSeamArchUnitTest.cs one class, rule edited; other rule files list entries only; new files one type each
+</code></pre>
+
+<p>agreement</p>
+
+<pre><code>No shared contract changes: IWorkItemService stays as it is in this slice; the new classes are internal to Work Items Application and change with their only caller in the same commit
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T3</h6>
+
+<pre><code>Sole writer of Work Item transitions: no type other than WorkItemTransitionWriter, WorkItemStateTransitionRepository, TeamMetricsService and Program depends on IWorkItemStateTransitionRepository
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemTransitionSoleWriterArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~WorkItemTransitionSoleWriterArchUnitTest
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S4</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>deleted
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/IWorkItemService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>deleted
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/TeamDataService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>asks ITeamWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs</p>
+
+<p>Extend</p>
+
+<pre><code>asks IPortfolioFeatureRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>IWorkItemService registration removed; ports registered
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/ServiceNow/ServiceNowReadException.cs</p>
+
+<p>Extend</p>
+
+<pre><code>comment names the successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/ServiceNow/ServiceNowWorkTrackingConnector.cs</p>
+
+<p>Extend</p>
+
+<pre><code>comment names the successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test file follows its class: moved or split, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceCsvStateEnteredSeamIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test file follows its class: moved or split, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFeatureTransitionIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test file follows its class: moved or split, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFetchDecisionTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test file follows its class: moved or split, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTransitionFallbackIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test file follows its class: moved or split, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTransitionSyncIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>test file follows its class: moved or split, assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/TeamWorkItemRefreshTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>file the moved tests land in
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/PortfolioFeatureRefreshTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>file the moved tests land in
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RemainingWorkRefreshTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>file the moved tests land in
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/TeamWorkItemRefreshCsvStateEnteredSeamIntegrationTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>file the moved tests land in
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/PortfolioFeatureRefreshFeatureTransitionIntegrationTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>file the moved tests land in
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RefreshFetchDecisionTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>file the moved tests land in
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/TeamWorkItemRefreshTransitionFallbackIntegrationTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>file the moved tests land in
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/TeamWorkItemRefreshTransitionSyncIntegrationTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>file the moved tests land in
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs</p>
+
+<p>Extend</p>
+
+<pre><code>moved to WorkItemRefreshTestBuilder.cs
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemRefreshTestBuilder.cs</p>
+
+<p>Create</p>
+
+<pre><code>builder with one build method per port
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/PortfolioBlockedHistoryAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/Slice02FeatureBlockedCaptureScenarios.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliverySources/DeliverySourceRefreshAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Dependencies/DependenciesAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/Slice00OneForecastPerBatchScenarios.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/FasterUpdatesAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/Slice05FetchFingerprintScenarios.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ManualSorting/ManualSortingAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ParentFromIssueLinks/Slice02ParentFromLinkSpecifications.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioDeleteSerialisationTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/QuietWriteBack/QuietWriteBackAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ServiceNowTeamSyncAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TeamDeleteSerialisationTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/ConnectorsAreHandedAUnitOnItsConnectionTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/SettingsAreReadFromTheirOwnerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/RefreshesStayTheSameTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureMissingForecastRowTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Domain/DeliveryCompletionForecastTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/ServiceNow/ServiceNowTeamSyncTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/ServiceNow/ServiceNowTransitionHistoryTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/IncrementalSourceCapabilityTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DemoDataStateEnteredSeamIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/TeamDataServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultSizedWorkReadsThePortfolioOnceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/PortfolioUpdaterTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/RefreshLogKeepsTheSyncModeTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/WorkItemDomainEventsGoldTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>construction site, mock or comment re-pointed to a port or successor
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>last WorkItemService or IWorkItemService key leaves; fixtures re-pointed to ITeamWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CalendarDayAnchorSeamArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>last WorkItemService or IWorkItemService key leaves; fixtures re-pointed to ITeamWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DependencySingleDecisionArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>last WorkItemService or IWorkItemService key leaves; fixtures re-pointed to ITeamWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EachCrossContextEdgeHasOneOwningRuleArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>last WorkItemService or IWorkItemService key leaves; fixtures re-pointed to ITeamWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureSourceCapabilityArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>last WorkItemService or IWorkItemService key leaves; fixtures re-pointed to ITeamWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/LicensingModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>last WorkItemService or IWorkItemService key leaves; fixtures re-pointed to ITeamWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>last WorkItemService or IWorkItemService key leaves; fixtures re-pointed to ITeamWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationUnitTestPlacementTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>last WorkItemService or IWorkItemService key leaves; fixtures re-pointed to ITeamWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsApplicationLayoutArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>last WorkItemService or IWorkItemService key leaves; fixtures re-pointed to ITeamWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>last WorkItemService or IWorkItemService key leaves; fixtures re-pointed to ITeamWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>last WorkItemService or IWorkItemService key leaves; fixtures re-pointed to ITeamWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsRulesSeeTheModuleArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>last WorkItemService or IWorkItemService key leaves; fixtures re-pointed to ITeamWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsUnitTestPlacementTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>last WorkItemService or IWorkItemService key leaves; fixtures re-pointed to ITeamWorkItemRefresh
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~WorkItemRefreshShapeArchUnitTest
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>The whole filtered backend suite drives both ports through TeamDataService, PortfolioUpdater and the service-port harness; the IL rule reads the production assembly and the inline S107 list reads production files
+</code></pre>
+
+<pre><code>WorkItemService and IWorkItemService do not exist; every class in Modules/WorkItems/Application has at most 6 constructor parameters; a step depends on no port and a download, writer, event or policy class on no step; the inline list of production files with disable S107 holds 19 entries and none in Work Items; all existing tests green with only construction sites and moves changed
+</code></pre>
+
+<pre><code>Today&#x27;s code fails: WorkItemService exists with 21 parameters and an S107 pragma, and the S107 list holds 20 files; a leftover facade, a 7-parameter class, a back edge or an old key turns it red
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>None.</p>
+
+<h5>Impact</h5>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/IWorkItemService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>deleted
+</code></pre>
+
+<p>consumer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:124</p>
+
+<p>Migrated</p>
+
+<pre><code>service locator asks IPortfolioFeatureRefresh
+</code></pre>
+
+<p>tests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>split by class, assertions unchanged
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>IWorkItemService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/IWorkItemService.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>split into ITeamWorkItemRefresh and IPortfolioFeatureRefresh with the same method signatures
+</code></pre>
+
+<p>IWorkItemService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/TeamDataService.cs:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>asks ITeamWorkItemRefresh in the same commit
+</code></pre>
+
+<p>IWorkItemService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:124</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>asks IPortfolioFeatureRefresh in the same commit
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>reuse</p>
+
+<pre><code>Remaining targets need no owner search: each new class file is CreateNew for a cluster whose source method is recorded as Replace above (no other type owns that refresh step); test files, harness registrations and rule lists are construction sites or ratchet entries that keep their owner
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Per file: IWorkItemService.cs, TeamDataService.cs, PortfolioUpdater.cs, WorkItemsModule.cs hold one top-level type each; WorkItemService.cs is deleted; test files change construction lines, mocks or comments, and their nested fixtures are not touched; the WorkItemServiceTest split is the slice own move commit
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T4</h6>
+
+<pre><code>At most 6 constructor parameters in Work Items Application; successors acyclic from the two ports down; no WorkItemService or IWorkItemService type; inline two-way list of production files carrying disable S107
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~WorkItemRefreshShapeArchUnitTest
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S5</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureSourceCapabilityArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>moved by git mv
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WriteBackTargetCapabilityArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>moved by git mv
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/FeatureSourceCapabilityTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>new home, namespace line only
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/WriteBackTargetCapabilityTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>new home, namespace line only
+</code></pre>
+
+<p>docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md</p>
+
+<p>Extend</p>
+
+<pre><code>Flow metrics edge row, refresh glossary and role-name example say the split
+</code></pre>
+
+<p>ARCHITECTURE.md</p>
+
+<p>Extend</p>
+
+<pre><code>section 4 module map says the two ports and their classes
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationUnitTestPlacementTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~TrackerIntegrationUnitTestPlacementTest|FullyQualifiedName~FeatureSourceCapabilityTest|FullyQualifiedName~WriteBackTargetCapabilityTest|FullyQualifiedName~IncrementalSourceCapabilityTest&quot;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Run the placement test and the three capability tests
+</code></pre>
+
+<pre><code>The placement list names FeatureSourceCapabilityTest.cs and WriteBackTargetCapabilityTest.cs under Modules/TrackerIntegration/Application beside IncrementalSourceCapabilityTest.cs, and all three pass with no assertion changed; ADR-270 and ARCHITECTURE.md prose is reviewed, not tested
+</code></pre>
+
+<pre><code>Today&#x27;s tree fails: the two files sit under Architecture with ArchUnit in their names
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>None.</p>
+
+<h5>Impact</h5>
+
+<p>test-placement</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationUnitTestPlacementTest.cs:159</p>
+
+<p>Changed</p>
+
+<pre><code>two placement pairs added
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>architectural_tests</p>
+
+<pre><code>The placement test is the slice oracle; the docs are prose, verified by review and EXAMINE
+</code></pre>
+
+<p>reuse</p>
+
+<pre><code>Pure file moves and prose; no code owner is created or extended
+</code></pre>
+
+<p>agreement</p>
+
+<pre><code>No contract changes
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Per file: the two capability files move with git mv and keep their types; docs have no types
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
 
 <p>None.</p>
 

@@ -327,3 +327,50 @@ DESIGN ends here. The maintainer reviews the slices (Hold 1) before DEVOPS is cl
 The maintainer accepted the slices and every recommendation of Q1 to Q9: the Story runs after A2 and before A3 (DELIVER waits for A2); 17 classes and no suppression; `IWorkItemService` is deleted; the two capability oracles move to the tracker integration test folder without "ArchUnit" in their names; the `PercentileCalculator` edge stays, re-keyed; an inline list of the production S107 files is added in slice 4; the Portfolio and Team class names stay until the level words exist. Q6 and Q8 are read at the first slice's oracle.
 
 - 2026-12-12, maintainer: rigor S07a-2 and S07a-3 thorough (opus crafts, sonnet reviews), S07a-1, S07a-4 and S07a-5 standard (sonnet crafts, haiku reviews). Each slice is pushed with its gates green, with no review window and no hold before the push, like the Epic 6455 slices.
+
+## Wave: DELIVER / [REF] A2 re-count (2026-12-12)
+
+Re-checked against `main` at `79aca041d`, after A2 (`2b2eb15ad` one Units table, `f8c1cf1d8` `Unit`, `4778ab4d4` the Portfolios of a Team asked of Work Items). Read with `git grep`, `git diff ab21bad53 HEAD` and the files; text matches, not binding-resolved (code-fact: not used (memory)).
+
+### The old expectation, today and what it changes
+
+| What the A2 section expected | True today | What it changes |
+|---|---|---|
+| `WorkItemService` 1,572 lines, 20 constructor parameters | **1,573 lines, 21 parameters** (`WorkItemService.cs:23-44`). A2 replaced one and added one. | One more dependency to place, see the next two rows. |
+| `portfolioRepository.GetPortfolioIdsForTeam(team.Id)` (`:117`) may change | `IPortfolioRepository` is gone from the class. The call is `featureWork.GetPortfolioIdsForTeam(team.Id)` on `IFeatureWorkReader` (Work Items' own contract, `:118`). | `PortfoliosFedByTeam` takes `IFeatureWorkReader` instead of `IPortfolioRepository`; still 4 parameters. |
+| `FetchFingerprint` writes on the unit (`:90-93`, `:129-131`) may move to a per-module record | It did. The fingerprint is a row of its own behind `IUnitFetchStateStore` (`LastFetched(UnitId, ct)`, `Record(UnitId, fingerprint, ct)`), read at `:77`/`:109`, written at `:90`/`:131`. `FetchShape.Of` now takes the last fingerprint as a parameter. | Both entry classes need it. `PortfolioFeatureRefresh` would reach **7**. Resolved by one new small class, `FetchShapeStore` (below), never a suppression. |
+| `unitReader.FindPortfolio(id)`, `IUnitStore` may change name or signature | Unchanged: `FindPortfolio(int)`, `AllTeams()`, `SaveChanges()`. `IUnitReader` gained `Exists(UnitId)` and others the refresh does not call. | None. |
+| `UnitId` becomes two integers | `UnitId(LevelId Level, int Number)`; `UnitId.ForPortfolio(int)` and `ForTeam(int)` keep their signatures. | None for `DefaultFeatureSize`; `FetchShapeStore` names units with the same two factories. |
+| `TeamOnItsConnection`/`PortfolioOnItsConnection` may merge | Both still exist as sealed records over `UnitOnItsConnection`. | The two port signatures stay as designed. |
+| `InfersDefaultFeatureSize` may move | Still read from `DefaultSizeGuessValues` (`:775`), loaded by `IDefaultSizeGuessStore.For(UnitId, ct)` (`:760`). | None; the caches stay in `DefaultFeatureSize`. |
+| Production files with `disable S107`: 19, so the list goes 19 → 18 | **20** (`RefinementViewQuery.cs` gained one). | The inline S107 list starts at 20 and slice 4 leaves **19**. The promise ("one fewer, the Work Items file leaves") holds; its numbers 19 → 18 are stale. |
+| `WritesIntoAnotherContextsTable.cs:28-29` lists `WorkItemService -> Portfolio`/`-> Team` | No `WorkItemService` entry is left (the unit rows moved to the Units table in A2). | That row of the seam table drops; nothing to re-key. |
+| Tracker integration Domain reached by the class | `TrackerIntegrationModuleBoundariesArchUnitTest.cs:124` lists `WorkItemService` in `OutsideTypesReachingTheDomain` (only `ParentSourceSelector`). | One more re-key, to `ParentPlacementPolicy`, in slice 2. |
+| Successor 16 named `ParentPlacement` | `Lighthouse.Backend.Models.ParentPlacement` already exists (a record; `RecordPlacement` holds one). A class of the same name in Work Items Application would shadow it. | Successor 16 is named **`ParentPlacementPolicy`**. |
+| `CalendarDayAnchorSeamArchUnitTest` names `WorkItemService.cs` for staleness and the percentile | Only the two percentile cut-offs (`:152`, `:156`). | Both re-key to `DefaultFeatureSize.cs` in slice 1; `WorkItemRefreshEvents.cs` is not listed. |
+
+### Successor table after the re-count (only the changed rows; every other row stands as in "Proposed successors")
+
+| # | Class | Dependencies (count) | Change |
+|---|---|---|---|
+| 1 | `TeamWorkItemRefresh` | logger, `TeamItemSync`, `PortfoliosFedByTeam`, `unitStore`, `FetchShapeStore` (5) | +1 (fetch shape) |
+| 6 | `PortfolioFeatureRefresh` | logger, `FeatureSync`, `ParentFeatureRefresh`, `RemainingWorkRefresh`, `dependencyRefreshReporter`, `FetchShapeStore` (6) | clock leaves for `FetchShapeStore`, fetch shape comes in: stays 6 |
+| 15 | `PortfoliosFedByTeam` | `featureWork` (`IFeatureWorkReader`), `unitReader`, `connectionReader`, `RemainingWorkRefresh` (4) | port renamed by A2 |
+| 16 | `ParentPlacementPolicy` (was `ParentPlacement`) | logger, `featureRepository` (2) | renamed: name collision |
+| 18 | **`FetchShapeStore`** (new, store step) | `unitFetchStates` (`IUnitFetchStateStore`), clock (2) | new: owns `FetchShape`, reads the last fingerprint, and records a completed fetch (for a Portfolio, `RefreshUpdateTime` then the fingerprint, in that order, as today) |
+
+18 classes and 2 ports, largest arity 6 (`TeamItemSync`, `PortfolioFeatureRefresh`, `FeatureSync`). Clock holders become `TeamItemSync`, `WorkItemRefreshEvents`, `DefaultFeatureSize`, `FetchShapeStore`; cancellation holders stay `TeamItemDownload`, `FeatureDownload`, `DefaultFeatureSize`. `FetchShapeStore` is created in slice 2 (Portfolio entry) and reused by `TeamWorkItemRefresh` in slice 3.
+
+### Q6: the Flow metrics inbound list entries
+
+- `FlowMetricsInboundApplicationArchUnitTest.cs:56` (`OtherOutsideTypesReachingTheApplication`): the rule's target pattern is `FlowMetrics.(Application|Contracts)`, so the entry exists because of `IPortfolioMetricsService` (Flow metrics Contracts), used only at `:938`. It re-keys to `DefaultFeatureSize`.
+- `FlowMetricsInboundDomainAndAdaptersArchUnitTest.cs:51` (`OutsideTypesReachingTheDomain`): the only Flow metrics Domain type the class names is `PercentileCalculator` (`:947`). It re-keys to `DefaultFeatureSize`.
+- Both lists are "only shrinks" and two-way, so the old key leaves in the slice-1 commit that adds the new one. `ContextContractsArchUnitTest.cs:59` re-keys the same way.
+
+### Q8: what the two refresh oracles pin
+
+- `Acceptance/WorkItems/RefreshesStayTheSameTest.cs` (4 tests, in-process `ServicePortHarness`, SQLite, a CSV connection): for a Team's first and next refresh and a Portfolio's first and next refresh, it pins the outcome line (mode, scanned, fetched), the stored Work Items and Features field by field (parent, size), the state moves stored for both, the blocked periods of both, and every published announcement in order (`WorkItemTransitioned`, `WorkItemBlocked`/`Unblocked`, `WorkItemBecameStale`, `FeatureBlocked`/`Unblocked`, `TeamDataRefreshed`, `PortfolioFeaturesRefreshed`). It does **not** pin remaining work, default sizes, the fingerprint row or `RefreshUpdateTime`: those are pinned by `WorkItemServiceTest`, `DefaultFeatureSizing*Test`, `DefaultSizedWorkReadsThePortfolioOnceTest`, `ZeroDefaultFeatureSizeTest`, `WorkItemServiceFetchDecisionTest` and `FasterUpdates/Slice05FetchFingerprintScenarios`. No gap that needs a new row.
+- `Services/Implementation/DomainEvents/WorkItemDomainEventsGoldTest.cs` (2 tests, host-backed through `IntegrationTestBase`, Team half only): a synced state change publishes `WorkItemTransitioned` and its handler runs although a sibling handler throws, the item and its `CurrentStateEnteredAt` stay saved, a republish re-drives the reaction; and the transition table holds projection rows only, none for the events. It builds the subject with `WorkItemServiceTestBuilder`, so its `CreateSubject` is a construction site in slices 3 and 4.
+- Both register or build the class by hand (`RefreshesStayTheSameTest.cs:545`, and seven more `AddScoped<IWorkItemService, WorkItemService>()` sites in `Acceptance/`). Slice 1 adds one registration owner, `WorkItemsModule.AddWorkItemRefresh()`, called by `AddWorkItems` and by these eight sites, so later slices change the registrations in one place.
+
+Model `models/refresh_caches.qnt` re-run unchanged after A2 (the fingerprint store touches no cache): typecheck exit 0; `quint run` 2000 samples, 12 steps: no violation; `quint verify --max-steps=8`: no violation; the one-entry-per-scope mutant is violated in 13 ms.

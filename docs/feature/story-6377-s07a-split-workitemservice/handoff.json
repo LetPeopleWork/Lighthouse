@@ -1,9 +1,1864 @@
 {
 "counters": {
+"B": 1,
+"C": 2,
+"D": 14,
 "E": 8,
-"F": 34,
+"F": 247,
+"K": 6,
+"L": 4,
+"N": 1,
 "P": 4,
-"S": 5
+"S": 5,
+"T": 4,
+"Y": 6
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"boundaries": {
+"dependency_direction": "F69",
+"driven_ports": [
+"F64",
+"F65",
+"F66",
+"F67",
+"F68"
+],
+"driving_port": "F63",
+"failures": [
+{
+"condition": "F70",
+"id": "B1",
+"observation": "F71",
+"outcome": "Indeterminate"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F100",
+"bypass": "F102",
+"constructor": "public constructors",
+"consumer": "dotnet build (S107) and the IL rule",
+"harm": "F99",
+"id": "C1",
+"owner": "WorkItemRefreshShapeArchUnitTest",
+"proposition": "F98",
+"public_observation": "F101"
+},
+{
+"admitted_input": "F105",
+"bypass": "F107",
+"constructor": "DI registration in AddWorkItemRefresh",
+"consumer": "IWorkItemStateTransitionRepository and IFeatureStateTransitionRepository",
+"harm": "F104",
+"id": "C2",
+"owner": "TimeInStateSeamArchUnitTest",
+"proposition": "F103",
+"public_observation": "F106"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F116",
+"design": "Pass",
+"evidence": [
+"/tmp/claude-1000/s/000863566428/scratchpad/6377/quint/receipts.txt"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F115"
+},
+{
+"axis": "Inhabitation",
+"basis": "F118",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F117"
+},
+{
+"axis": "PublicReachability",
+"basis": "F119",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F117"
+},
+{
+"axis": "Liveness",
+"basis": "F121",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F120"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"text": "F49"
+},
+{
+"id": "K2",
+"text": "F50"
+},
+{
+"id": "K3",
+"text": "F51"
+},
+{
+"id": "K4",
+"text": "F52"
+},
+{
+"id": "K5",
+"text": "F53"
+},
+{
+"id": "K6",
+"text": "F54"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F35"
+},
+{
+"id": "D2",
+"text": "F36"
+},
+{
+"id": "D3",
+"text": "F37"
+},
+{
+"id": "D4",
+"text": "F38"
+},
+{
+"id": "D5",
+"text": "F39"
+},
+{
+"id": "D6",
+"text": "F40"
+},
+{
+"id": "D7",
+"text": "F41"
+},
+{
+"id": "D8",
+"text": "F42"
+},
+{
+"id": "D9",
+"text": "F43"
+},
+{
+"id": "D10",
+"text": "F44"
+},
+{
+"id": "D11",
+"text": "F45"
+},
+{
+"id": "D12",
+"text": "F46"
+},
+{
+"id": "D13",
+"text": "F47"
+},
+{
+"id": "D14",
+"text": "F48"
+}
+],
+"equality": [
+{
+"definition": "F78",
+"under": "refresh-observations"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Refinement",
+"layer": "Application",
+"owner": "TeamWorkItemRefresh",
+"statement": "F79",
+"treatment": {
+"cases": [
+"F80",
+"F81",
+"F82",
+"F83",
+"F84",
+"F85"
+],
+"kind": "Finite",
+"reason": "F86"
+}
+},
+{
+"evidence": [
+"docs/feature/story-6377-s07a-split-workitemservice/models/refresh_caches.qnt"
+],
+"id": "L2",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "DefaultFeatureSize",
+"statement": "F87",
+"treatment": {
+"cases": [
+"F88",
+"F89"
+],
+"kind": "Finite",
+"reason": "F90"
+}
+},
+{
+"id": "L3",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "WorkItemTransitionWriter",
+"statement": "F91",
+"treatment": {
+"cases": [
+"F92"
+],
+"kind": "Finite",
+"reason": "F93"
+}
+},
+{
+"id": "L4",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "TeamWorkItemRefresh",
+"statement": "F94",
+"treatment": {
+"cases": [
+"F95",
+"F96"
+],
+"kind": "Finite",
+"reason": "F97"
+}
+}
+],
+"models": [
+{
+"assumptions": [
+"F112",
+"F113"
+],
+"atoms": [
+{
+"kind": "State",
+"name": "guessCached",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/DefaultFeatureSize.cs",
+"symbol": "DefaultFeatureSize.defaultSizeGuesses"
+},
+{
+"kind": "Action",
+"name": "portfolioEntry",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/PortfolioFeatureRefresh.cs",
+"symbol": "PortfolioFeatureRefresh.UpdateFeaturesForPortfolio"
+},
+{
+"kind": "Action",
+"name": "teamEntry",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/TeamWorkItemRefresh.cs",
+"symbol": "TeamWorkItemRefresh.UpdateWorkItemsForTeam"
+},
+{
+"kind": "Action",
+"name": "newScope",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpdateServiceBase.cs",
+"symbol": "UpdateServiceBase.CreateScope"
+},
+{
+"kind": "Constant",
+"name": "inferring",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IDefaultSizeGuessStore.cs",
+"symbol": "DefaultSizeGuessValues.InfersDefaultFeatureSize"
+}
+],
+"language": "Quint",
+"mutants": [
+{
+"description": "F114",
+"id": "N1",
+"kills": [
+"theSplitChangesNoAnswer"
+]
+}
+],
+"path": "docs/feature/story-6377-s07a-split-workitemservice/models/refresh_caches.qnt",
+"properties": [
+{
+"kind": "Invariant",
+"name": "theSplitChangesNoAnswer",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/DefaultFeatureSize.cs",
+"statement": "F111",
+"symbol": "DefaultFeatureSize"
+}
+]
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F60"
+},
+{
+"analysis": "agreement",
+"reason": "F61"
+},
+{
+"analysis": "impact",
+"reason": "F62"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F73",
+"description": "F72",
+"result_type": "SyncOutcome"
+},
+{
+"cannot_distinguish": "F75",
+"description": "F74",
+"result_type": "database rows"
+},
+{
+"cannot_distinguish": "F77",
+"description": "F76",
+"result_type": "IDomainEvent sequence"
+}
+],
+"reuse": [
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:23",
+"reason": "F55",
+"symbol": "WorkItemService"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IUnitFetchStateStore.cs:6",
+"reason": "F56",
+"symbol": "IUnitFetchStateStore"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IFeatureWorkReader.cs:6",
+"reason": "F57",
+"symbol": "IFeatureWorkReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:16",
+"reason": "F58",
+"symbol": "AddWorkItems"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/ParentPlacement.cs:9",
+"reason": "F59",
+"symbol": "ParentPlacement"
+}
+],
+"risks": [
+{
+"allowed": "F124",
+"forbidden": "F125",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "DefaultFeatureSize",
+"preserved": "F123",
+"residue": "F126",
+"source": "F122"
+},
+{
+"allowed": "F129",
+"forbidden": "F130",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "nw-solution-architect",
+"preserved": "F128",
+"residue": "F131",
+"source": "F127"
+},
+{
+"allowed": "F124",
+"forbidden": "F134",
+"id": "Y3",
+"kind": "SinglePointOfFailure",
+"owner": "WorkItemsModule",
+"preserved": "F133",
+"residue": "F135",
+"source": "F132"
+},
+{
+"allowed": "F138",
+"forbidden": "F139",
+"id": "Y4",
+"kind": "Bypass",
+"owner": "TimeInStateSeamArchUnitTest",
+"preserved": "F137",
+"residue": "F140",
+"source": "F136"
+},
+{
+"allowed": "F143",
+"forbidden": "F144",
+"id": "Y5",
+"kind": "Stressor",
+"owner": "nw-software-crafter",
+"preserved": "F142",
+"residue": "F145",
+"source": "F141"
+},
+{
+"allowed": "F148",
+"forbidden": "F149",
+"id": "Y6",
+"kind": "Stressor",
+"owner": "nw-software-crafter",
+"preserved": "F147",
+"residue": "F150",
+"source": "F146"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "DefaultFeatureSize",
+"state": "F108"
+},
+{
+"kind": "Excluded",
+"owner": "UpdateServiceBase",
+"state": "F109"
+},
+{
+"kind": "Unknown",
+"owner": "UnitUpdater",
+"state": "F110"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RemainingWorkRefreshSplitArchUnitTest.cs",
+"public_oracle": {
+"expected": "F170",
+"falsifier": "F171",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F169"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~RemainingWorkRefreshSplitArchUnitTest",
+"id": "T1",
+"obligation": "F186",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RemainingWorkRefreshSplitArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:23",
+"reason": "F178"
+},
+{
+"decision": "Changed",
+"kind": "composition",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:27",
+"reason": "F179"
+},
+{
+"decision": "Migrated",
+"kind": "test-construction",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/RefreshesStayTheSameTest.cs:545",
+"reason": "F180"
+},
+{
+"decision": "Migrated",
+"kind": "rule-list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs:59",
+"reason": "F181"
+},
+{
+"decision": "Migrated",
+"kind": "rule-list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsInboundApplicationArchUnitTest.cs:56",
+"reason": "F182"
+},
+{
+"decision": "Migrated",
+"kind": "rule-list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsInboundDomainAndAdaptersArchUnitTest.cs:51",
+"reason": "F182"
+},
+{
+"decision": "Migrated",
+"kind": "rule-list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CalendarDayAnchorSeamArchUnitTest.cs:152",
+"reason": "F183"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F184"
+},
+{
+"analysis": "agreement",
+"reason": "F185"
+}
+],
+"reuse": [
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:754",
+"reason": "F172",
+"symbol": "UpdateRemainingWorkForPortfolio"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:917",
+"reason": "F173",
+"symbol": "GetDefaultRemainingWork"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:741",
+"reason": "F174",
+"symbol": "OnItsConnection"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RemainingWorkRefresh.cs:1",
+"reason": "F175",
+"symbol": "RemainingWorkRefresh"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/DefaultFeatureSize.cs:1",
+"reason": "F176",
+"symbol": "DefaultFeatureSize"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/PortfoliosFedByTeam.cs:1",
+"reason": "F176",
+"symbol": "PortfoliosFedByTeam"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:1",
+"reason": "F177",
+"symbol": "AddWorkItems"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs:1",
+"reason": "F177",
+"symbol": "WorkItemServiceTestBuilder"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/RefreshesStayTheSameTest.cs:1",
+"reason": "F177",
+"symbol": "RefreshesStayTheSameTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs:1",
+"reason": "F177",
+"symbol": "TeamMetricsFollowTheTeamRefreshTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs:1",
+"reason": "F177",
+"symbol": "AUnitKnowsItsConnectionByIdTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/ConnectorsAreHandedAUnitOnItsConnectionTest.cs:1",
+"reason": "F177",
+"symbol": "ConnectorsAreHandedAUnitOnItsConnectionTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs:1",
+"reason": "F177",
+"symbol": "LeafCapacityInForecastingTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:1",
+"reason": "F177",
+"symbol": "UnitNumbersRecorder"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs:1",
+"reason": "F177",
+"symbol": "UnitReadsItsSubsetTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeFixture.cs:1",
+"reason": "F177",
+"symbol": "UpgradeFixture"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs:1",
+"reason": "F177",
+"symbol": "ContextContractsArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsInboundApplicationArchUnitTest.cs:1",
+"reason": "F177",
+"symbol": "FlowMetricsInboundApplicationArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsInboundDomainAndAdaptersArchUnitTest.cs:1",
+"reason": "F177",
+"symbol": "FlowMetricsInboundDomainAndAdaptersArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CalendarDayAnchorSeamArchUnitTest.cs:1",
+"reason": "F177",
+"symbol": "CalendarDayAnchorSeamArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs:1",
+"reason": "F177",
+"symbol": "WorkItemsModuleBoundariesArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsApplicationLayoutArchUnitTest.cs:1",
+"reason": "F177",
+"symbol": "WorkItemsApplicationLayoutArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs:1",
+"reason": "F177",
+"symbol": "WorkItemsMembershipArchUnitTest"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RemainingWorkRefresh.cs",
+"reason": "F163"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/DefaultFeatureSize.cs",
+"reason": "F163"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/PortfoliosFedByTeam.cs",
+"reason": "F163"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs",
+"reason": "F164"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs",
+"reason": "F165"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs",
+"reason": "F166"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/RefreshesStayTheSameTest.cs",
+"reason": "F167"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs",
+"reason": "F167"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs",
+"reason": "F167"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/ConnectorsAreHandedAUnitOnItsConnectionTest.cs",
+"reason": "F167"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs",
+"reason": "F167"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs",
+"reason": "F167"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs",
+"reason": "F167"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeFixture.cs",
+"reason": "F167"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs",
+"reason": "F168"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsInboundApplicationArchUnitTest.cs",
+"reason": "F168"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsInboundDomainAndAdaptersArchUnitTest.cs",
+"reason": "F168"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CalendarDayAnchorSeamArchUnitTest.cs",
+"reason": "F168"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs",
+"reason": "F168"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsApplicationLayoutArchUnitTest.cs",
+"reason": "F168"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs",
+"reason": "F168"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RemainingWorkRefreshSplitArchUnitTest|FullyQualifiedName~DefaultFeatureSizing|FullyQualifiedName~DefaultSizedWorkReadsThePortfolioOnceTest|FullyQualifiedName~ZeroDefaultFeatureSizeTest|FullyQualifiedName~WorkItemServiceTest|FullyQualifiedName~RefreshesStayTheSameTest|FullyQualifiedName~ContextContractsArchUnitTest|FullyQualifiedName~FlowMetricsInbound|FullyQualifiedName~CalendarDayAnchorSeamArchUnitTest|FullyQualifiedName~WorkItemsModuleBoundariesArchUnitTest|FullyQualifiedName~WorkItemsApplicationLayoutArchUnitTest|FullyQualifiedName~WorkItemsMembershipArchUnitTest\"",
+"pwsh /storage/repos/Lighthouse/Lighthouse.Backend/Test-Fast.ps1"
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureTransitionSoleWriterArchUnitTest.cs",
+"public_oracle": {
+"expected": "F193",
+"falsifier": "F194",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F192"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~FeatureTransitionSoleWriterArchUnitTest",
+"id": "T2",
+"obligation": "F207",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureTransitionSoleWriterArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:66",
+"reason": "F200"
+},
+{
+"decision": "Migrated",
+"kind": "rule-list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs:60",
+"reason": "F201"
+},
+{
+"decision": "Migrated",
+"kind": "rule-list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs:124",
+"reason": "F202"
+},
+{
+"decision": "Migrated",
+"kind": "rule-list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupIsAnOpenHostArchUnitTest.cs:71",
+"reason": "F203"
+},
+{
+"decision": "Migrated",
+"kind": "rule-list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupStringsTheMoveRenames.cs:55",
+"reason": "F204"
+},
+{
+"decision": "Migrated",
+"kind": "test-construction",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/OnlyFeaturesAsParentCandidates/ParentPlacementAcceptanceTest.cs:105",
+"reason": "F205"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F206"
+},
+{
+"analysis": "agreement",
+"reason": "F185"
+}
+],
+"reuse": [
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:977",
+"reason": "F195",
+"symbol": "RefreshFeatures"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1424",
+"reason": "F196",
+"symbol": "RefreshParentFeatures"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:242",
+"reason": "F197",
+"symbol": "PlaceWhatTheLinksLeftOpen"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:149",
+"reason": "F198",
+"symbol": "FetchShape"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/ParentPlacementReport.cs:12",
+"reason": "F199",
+"symbol": "ParentPlacementReport"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/PortfolioFeatureRefresh.cs:1",
+"reason": "F176",
+"symbol": "PortfolioFeatureRefresh"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/IPortfolioFeatureRefresh.cs:1",
+"reason": "F176",
+"symbol": "IPortfolioFeatureRefresh"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureSync.cs:1",
+"reason": "F176",
+"symbol": "FeatureSync"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureDownload.cs:1",
+"reason": "F176",
+"symbol": "FeatureDownload"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureTransitionWriter.cs:1",
+"reason": "F176",
+"symbol": "FeatureTransitionWriter"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureBlockedEvents.cs:1",
+"reason": "F176",
+"symbol": "FeatureBlockedEvents"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/StoredFeatureUpdate.cs:1",
+"reason": "F176",
+"symbol": "StoredFeatureUpdate"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/ParentFeatureRefresh.cs:1",
+"reason": "F176",
+"symbol": "ParentFeatureRefresh"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/ParentPlacementPolicy.cs:1",
+"reason": "F176",
+"symbol": "ParentPlacementPolicy"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshFindingsReporter.cs:1",
+"reason": "F176",
+"symbol": "RefreshFindingsReporter"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FetchShapeStore.cs:1",
+"reason": "F176",
+"symbol": "FetchShapeStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:1",
+"reason": "F177",
+"symbol": "AddWorkItems"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs:1",
+"reason": "F177",
+"symbol": "WorkItemServiceTestBuilder"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/OnlyFeaturesAsParentCandidates/ParentPlacementAcceptanceTest.cs:1",
+"reason": "F177",
+"symbol": "ParentPlacementAcceptanceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs:1",
+"reason": "F177",
+"symbol": "ContextContractsArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs:1",
+"reason": "F177",
+"symbol": "TrackerIntegrationModuleBoundariesArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupIsAnOpenHostArchUnitTest.cs:1",
+"reason": "F177",
+"symbol": "OrganisationSetupIsAnOpenHostArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupStringsTheMoveRenames.cs:1",
+"reason": "F177",
+"symbol": "OrganisationSetupStringsTheMoveRenames"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs:1",
+"reason": "F177",
+"symbol": "WorkItemsModuleBoundariesArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsApplicationLayoutArchUnitTest.cs:1",
+"reason": "F177",
+"symbol": "WorkItemsApplicationLayoutArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs:1",
+"reason": "F177",
+"symbol": "WorkItemsMembershipArchUnitTest"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/PortfolioFeatureRefresh.cs",
+"reason": "F187"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/IPortfolioFeatureRefresh.cs",
+"reason": "F187"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureSync.cs",
+"reason": "F187"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureDownload.cs",
+"reason": "F187"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureTransitionWriter.cs",
+"reason": "F187"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureBlockedEvents.cs",
+"reason": "F187"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/StoredFeatureUpdate.cs",
+"reason": "F187"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/ParentFeatureRefresh.cs",
+"reason": "F187"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/ParentPlacementPolicy.cs",
+"reason": "F187"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshFindingsReporter.cs",
+"reason": "F187"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FetchShapeStore.cs",
+"reason": "F187"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs",
+"reason": "F188"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs",
+"reason": "F189"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs",
+"reason": "F166"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/OnlyFeaturesAsParentCandidates/ParentPlacementAcceptanceTest.cs",
+"reason": "F190"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs",
+"reason": "F191"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs",
+"reason": "F191"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupIsAnOpenHostArchUnitTest.cs",
+"reason": "F191"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupStringsTheMoveRenames.cs",
+"reason": "F191"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs",
+"reason": "F191"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsApplicationLayoutArchUnitTest.cs",
+"reason": "F191"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs",
+"reason": "F191"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~FeatureTransitionSoleWriterArchUnitTest|FullyQualifiedName~WorkItemServiceTest|FullyQualifiedName~WorkItemServiceFeatureTransitionIntegrationTest|FullyQualifiedName~WorkItemServiceFetchDecisionTest|FullyQualifiedName~RefreshesStayTheSameTest|FullyQualifiedName~ParentPlacementAcceptanceTest|FullyQualifiedName~PortfolioBlockedHistoryAcceptanceTest|FullyQualifiedName~ContextContractsArchUnitTest|FullyQualifiedName~TrackerIntegrationModuleBoundariesArchUnitTest|FullyQualifiedName~OrganisationSetup|FullyQualifiedName~WorkItemsModuleBoundariesArchUnitTest|FullyQualifiedName~WorkItemsApplicationLayoutArchUnitTest|FullyQualifiedName~WorkItemsMembershipArchUnitTest\"",
+"pwsh /storage/repos/Lighthouse/Lighthouse.Backend/Test-Fast.ps1"
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemTransitionSoleWriterArchUnitTest.cs",
+"public_oracle": {
+"expected": "F214",
+"falsifier": "F215",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F213"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~WorkItemTransitionSoleWriterArchUnitTest",
+"id": "T3",
+"obligation": "F225",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemTransitionSoleWriterArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:98",
+"reason": "F221"
+},
+{
+"decision": "Migrated",
+"kind": "rule",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TimeInStateSeamArchUnitTest.cs:48",
+"reason": "F222"
+},
+{
+"decision": "Migrated",
+"kind": "rule-list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs:162",
+"reason": "F223"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F224"
+},
+{
+"analysis": "agreement",
+"reason": "F185"
+}
+],
+"reuse": [
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:166",
+"reason": "F216",
+"symbol": "RefreshWorkItems"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:652",
+"reason": "F217",
+"symbol": "SyncStateTransitions"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:473",
+"reason": "F218",
+"symbol": "CollectDomainEvents"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:242",
+"reason": "F219",
+"symbol": "PlaceWhatTheLinksLeftOpen"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:149",
+"reason": "F220",
+"symbol": "FetchShape"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/TeamWorkItemRefresh.cs:1",
+"reason": "F176",
+"symbol": "TeamWorkItemRefresh"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/ITeamWorkItemRefresh.cs:1",
+"reason": "F176",
+"symbol": "ITeamWorkItemRefresh"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/TeamItemSync.cs:1",
+"reason": "F176",
+"symbol": "TeamItemSync"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/TeamItemDownload.cs:1",
+"reason": "F176",
+"symbol": "TeamItemDownload"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemTransitionWriter.cs:1",
+"reason": "F176",
+"symbol": "WorkItemTransitionWriter"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemRefreshEvents.cs:1",
+"reason": "F176",
+"symbol": "WorkItemRefreshEvents"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:1",
+"reason": "F177",
+"symbol": "AddWorkItems"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs:1",
+"reason": "F177",
+"symbol": "WorkItemServiceTestBuilder"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TimeInStateSeamArchUnitTest.cs:1",
+"reason": "F177",
+"symbol": "TimeInStateSeamArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs:1",
+"reason": "F177",
+"symbol": "WorkItemsModuleBoundariesArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsApplicationLayoutArchUnitTest.cs:1",
+"reason": "F177",
+"symbol": "WorkItemsApplicationLayoutArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs:1",
+"reason": "F177",
+"symbol": "WorkItemsMembershipArchUnitTest"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/TeamWorkItemRefresh.cs",
+"reason": "F208"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/ITeamWorkItemRefresh.cs",
+"reason": "F208"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/TeamItemSync.cs",
+"reason": "F208"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/TeamItemDownload.cs",
+"reason": "F208"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemTransitionWriter.cs",
+"reason": "F208"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemRefreshEvents.cs",
+"reason": "F208"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs",
+"reason": "F209"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs",
+"reason": "F210"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs",
+"reason": "F166"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TimeInStateSeamArchUnitTest.cs",
+"reason": "F211"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs",
+"reason": "F212"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsApplicationLayoutArchUnitTest.cs",
+"reason": "F212"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs",
+"reason": "F212"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WorkItemTransitionSoleWriterArchUnitTest|FullyQualifiedName~TimeInStateSeamArchUnitTest|FullyQualifiedName~WorkItemServiceTest|FullyQualifiedName~WorkItemServiceTransitionSyncIntegrationTest|FullyQualifiedName~WorkItemServiceTransitionFallbackIntegrationTest|FullyQualifiedName~WorkItemServiceCsvStateEnteredSeamIntegrationTest|FullyQualifiedName~DemoDataStateEnteredSeamIntegrationTest|FullyQualifiedName~WorkItemDomainEventsGoldTest|FullyQualifiedName~ServiceNowTeamSync|FullyQualifiedName~RefreshesStayTheSameTest|FullyQualifiedName~WorkItemsModuleBoundariesArchUnitTest|FullyQualifiedName~WorkItemsApplicationLayoutArchUnitTest|FullyQualifiedName~WorkItemsMembershipArchUnitTest\"",
+"pwsh /storage/repos/Lighthouse/Lighthouse.Backend/Test-Fast.ps1"
+]
+},
+"S4": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs",
+"public_oracle": {
+"expected": "F238",
+"falsifier": "F239",
+"promises": [
+"P1",
+"P2",
+"P3"
+],
+"stimulus": "F237"
+},
+"records": {
+"agreement": [
+{
+"contract": "IWorkItemService",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/IWorkItemService.cs:1",
+"party": "Producer",
+"reason": "F242"
+},
+{
+"contract": "IWorkItemService",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/TeamDataService.cs:1",
+"party": "Consumer",
+"reason": "F243"
+},
+{
+"contract": "IWorkItemService",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:124",
+"party": "Consumer",
+"reason": "F244"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~WorkItemRefreshShapeArchUnitTest",
+"id": "T4",
+"obligation": "F247",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/IWorkItemService.cs:1",
+"reason": "F226"
+},
+{
+"decision": "Migrated",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:124",
+"reason": "F240"
+},
+{
+"decision": "Migrated",
+"kind": "tests",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs:1",
+"reason": "F241"
+}
+],
+"not_applicable": [
+{
+"analysis": "reuse",
+"reason": "F245"
+},
+{
+"analysis": "prefactoring",
+"reason": "F246"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs",
+"reason": "F226"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/IWorkItemService.cs",
+"reason": "F226"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/TeamDataService.cs",
+"reason": "F227"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs",
+"reason": "F228"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs",
+"reason": "F229"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/ServiceNow/ServiceNowReadException.cs",
+"reason": "F230"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/ServiceNow/ServiceNowWorkTrackingConnector.cs",
+"reason": "F230"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs",
+"reason": "F231"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceCsvStateEnteredSeamIntegrationTest.cs",
+"reason": "F231"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFeatureTransitionIntegrationTest.cs",
+"reason": "F231"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFetchDecisionTest.cs",
+"reason": "F231"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTransitionFallbackIntegrationTest.cs",
+"reason": "F231"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTransitionSyncIntegrationTest.cs",
+"reason": "F231"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/TeamWorkItemRefreshTest.cs",
+"reason": "F232"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/PortfolioFeatureRefreshTest.cs",
+"reason": "F232"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RemainingWorkRefreshTest.cs",
+"reason": "F232"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/TeamWorkItemRefreshCsvStateEnteredSeamIntegrationTest.cs",
+"reason": "F232"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/PortfolioFeatureRefreshFeatureTransitionIntegrationTest.cs",
+"reason": "F232"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RefreshFetchDecisionTest.cs",
+"reason": "F232"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/TeamWorkItemRefreshTransitionFallbackIntegrationTest.cs",
+"reason": "F232"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/TeamWorkItemRefreshTransitionSyncIntegrationTest.cs",
+"reason": "F232"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs",
+"reason": "F233"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemRefreshTestBuilder.cs",
+"reason": "F234"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/PortfolioBlockedHistoryAcceptanceTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/Slice02FeatureBlockedCaptureScenarios.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliverySources/DeliverySourceRefreshAcceptanceTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Dependencies/DependenciesAcceptanceTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/Slice00OneForecastPerBatchScenarios.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/FasterUpdatesAcceptanceTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/Slice05FetchFingerprintScenarios.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ManualSorting/ManualSortingAcceptanceTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ParentFromIssueLinks/Slice02ParentFromLinkSpecifications.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioDeleteSerialisationTests.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/QuietWriteBack/QuietWriteBackAcceptanceTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ServiceNowTeamSyncAcceptanceTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TeamDeleteSerialisationTests.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/ConnectorsAreHandedAUnitOnItsConnectionTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/SettingsAreReadFromTheirOwnerTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/RefreshesStayTheSameTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureMissingForecastRowTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Domain/DeliveryCompletionForecastTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/ServiceNow/ServiceNowTeamSyncTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/ServiceNow/ServiceNowTransitionHistoryTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/IncrementalSourceCapabilityTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DemoDataStateEnteredSeamIntegrationTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/TeamDataServiceTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultSizedWorkReadsThePortfolioOnceTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/PortfolioUpdaterTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/RefreshLogKeepsTheSyncModeTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/WorkItemDomainEventsGoldTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs",
+"reason": "F236"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CalendarDayAnchorSeamArchUnitTest.cs",
+"reason": "F236"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DependencySingleDecisionArchUnitTest.cs",
+"reason": "F236"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EachCrossContextEdgeHasOneOwningRuleArchUnitTest.cs",
+"reason": "F236"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureSourceCapabilityArchUnitTest.cs",
+"reason": "F236"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/LicensingModuleBoundariesArchUnitTest.cs",
+"reason": "F236"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs",
+"reason": "F236"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationUnitTestPlacementTest.cs",
+"reason": "F236"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsApplicationLayoutArchUnitTest.cs",
+"reason": "F236"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs",
+"reason": "F236"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs",
+"reason": "F236"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsRulesSeeTheModuleArchUnitTest.cs",
+"reason": "F236"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsUnitTestPlacementTest.cs",
+"reason": "F236"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~WorkItemRefreshShapeArchUnitTest"
+]
+},
+"S5": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationUnitTestPlacementTest.cs",
+"public_oracle": {
+"expected": "F156",
+"falsifier": "F157",
+"promises": [
+"P4"
+],
+"stimulus": "F155"
+},
+"records": {
+"impact": [
+{
+"decision": "Changed",
+"kind": "test-placement",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationUnitTestPlacementTest.cs:159",
+"reason": "F158"
+}
+],
+"not_applicable": [
+{
+"analysis": "architectural_tests",
+"reason": "F159"
+},
+{
+"analysis": "reuse",
+"reason": "F160"
+},
+{
+"analysis": "agreement",
+"reason": "F161"
+},
+{
+"analysis": "prefactoring",
+"reason": "F162"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureSourceCapabilityArchUnitTest.cs",
+"reason": "F151"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WriteBackTargetCapabilityArchUnitTest.cs",
+"reason": "F151"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/FeatureSourceCapabilityTest.cs",
+"reason": "F152"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/WriteBackTargetCapabilityTest.cs",
+"reason": "F152"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md",
+"reason": "F153"
+},
+{
+"change": "Extend",
+"path": "ARCHITECTURE.md",
+"reason": "F154"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~TrackerIntegrationUnitTestPlacementTest|FullyQualifiedName~FeatureSourceCapabilityTest|FullyQualifiedName~WriteBackTargetCapabilityTest|FullyQualifiedName~IncrementalSourceCapabilityTest\""
+]
+}
+}
 },
 "expectations": {
 "rows": [
@@ -84,21 +1939,169 @@
 "facts": {
 "F1": "Story #6377 S07a: split WorkItemService along its use cases (improvement, behaviour-free; design in docs/feature/story-6377-s07a-split-workitemservice/feature-delta.md, accepted by the maintainer 2026-12-12)",
 "F10": "The remaining-work pass and its two caches leave WorkItemService",
+"F100": "every type in Lighthouse.Backend.Modules.WorkItems.Application",
+"F101": "the rule names any class over 6",
+"F102": "reflection or Activator construction outside DI; a class moved out of the namespace",
+"F103": "Exactly one class writes each transition table",
+"F104": "two writers diverge on CurrentStateEnteredAt and the time-in-state metrics",
+"F105": "every production type",
+"F106": "the rule names any other type depending on the repository",
+"F107": "raw LighthouseAppContext writes to the transition DbSets",
+"F108": "One scope runs one entry point, Feature half before remaining work",
+"F109": "Remaining work for P then the Feature half for P on one instance: no production path produces it",
 "F11": "The Portfolio Feature half runs in its own classes (PortfolioFeatureRefresh, FeatureSync, FeatureDownload, FeatureTransitionWriter, FeatureBlockedEvents, StoredFeatureUpdate, ParentFeatureRefresh), with ParentPlacement and RefreshFindingsReporter shared by both halves; FeatureTransitionWriter is the sole writer of Feature transitions.",
+"F110": "Event order under concurrent refreshes of two units: not changed by the move and not observed",
+"F111": "The Feature half never reads a cached guess that would flip infersDefaultFeatureSize",
+"F112": "one DI scope runs one entry point (UpdateServiceBase creates the scope)",
+"F113": "the Portfolio entry runs the Feature half before the remaining-work pass",
+"F114": "Remove the one-entry-point-per-scope guard (entryRan == false becomes true): a Team entry then a Portfolio entry on one instance reads a cached guess",
+"F115": "cache move (C1)",
+"F116": "Quint run and verify find no violation; the mutant is killed",
+"F117": "two refresh ports",
+"F118": "Each successor is built by DI from registered driven ports; the graph is acyclic by design and by rule",
+"F119": "TeamDataService and PortfolioUpdater call the ports; the existing service-port scenarios drive them",
 "F12": "The Portfolio Feature half leaves WorkItemService",
+"F120": "refresh",
+"F121": "No liveness claim: the move adds no wait, loop, retry or concurrency; each refresh is a finite sequential call chain",
+"F122": "Assumption negated: one entry point per scope",
+"F123": "answers of each entry",
+"F124": "none",
+"F125": "a cached guess changing the Feature half's flag",
+"F126": "guarded by scoped registration and the lifetime test",
+"F127": "Assumption negated: A2 adds no further dependency",
+"F128": "6-parameter limit",
+"F129": "a new small class",
 "F13": "The Team Work Item half runs in its own classes (TeamWorkItemRefresh, TeamItemSync, TeamItemDownload, WorkItemTransitionWriter, WorkItemRefreshEvents); WorkItemTransitionWriter is the sole writer of Work Item transitions.",
+"F130": "a suppression",
+"F131": "A3 adds holder logic; one concern per class",
+"F132": "AddWorkItemRefresh is the one registration owner",
+"F133": "every successor resolves",
+"F134": "a missing registration found only at first refresh",
+"F135": "the service-port scenarios resolve both ports in every slice",
+"F136": "Raw LighthouseAppContext writes to transition tables",
+"F137": "sole writer",
+"F138": "repository adapters",
+"F139": "a successor writing the DbSet directly",
 "F14": "The Team Work Item half leaves WorkItemService",
+"F140": "WorkItemPortsAreNotTheGenericRepository rule keeps Work Items off the context",
+"F141": "Second set: ILogger<T> category renames when code moves",
+"F142": "log text",
+"F143": "category name changes",
+"F144": "a test asserting by category silently matching nothing",
+"F145": "tests holding ILogger<WorkItemService> (ParentPlacementAcceptanceTest) move with the code",
+"F146": "Second set: a file-name string names WorkItemService.cs",
+"F147": "seam checks",
+"F148": "re-key",
+"F149": "a seam list matching no file",
 "F15": "Callers use the two ports, WorkItemService and IWorkItemService are deleted with their S107 suppression, the test files follow the classes, and the rules pin at most six constructor parameters, the acyclic graph and the shrunk S107 list.",
+"F150": "CalendarDayAnchorSeam and placement fixtures re-key with the move",
+"F151": "moved by git mv",
+"F152": "new home, namespace line only",
+"F153": "Flow metrics edge row, refresh glossary and role-name example say the split",
+"F154": "section 4 module map says the two ports and their classes",
+"F155": "Run the placement test and the three capability tests",
+"F156": "The placement list names FeatureSourceCapabilityTest.cs and WriteBackTargetCapabilityTest.cs under Modules/TrackerIntegration/Application beside IncrementalSourceCapabilityTest.cs, and all three pass with no assertion changed; ADR-270 and ARCHITECTURE.md prose is reviewed, not tested",
+"F157": "Today's tree fails: the two files sit under Architecture with ArchUnit in their names",
+"F158": "two placement pairs added",
+"F159": "The placement test is the slice oracle; the docs are prose, verified by review and EXAMINE",
 "F16": "WorkItemService is gone and the shape is ratcheted",
+"F160": "Pure file moves and prose; no code owner is created or extended",
+"F161": "No contract changes",
+"F162": "Per file: the two capability files move with git mv and keep their types; docs have no types",
+"F163": "successor class of the remaining-work pass",
+"F164": "remaining-work cluster and both caches leave; it calls RemainingWorkRefresh and PortfoliosFedByTeam",
+"F165": "AddWorkItemRefresh registers the successors scoped",
+"F166": "construction site",
+"F167": "construction site: registration becomes AddWorkItemRefresh",
+"F168": "ratchet re-key: WorkItemService entry to DefaultFeatureSize or new type listed",
+"F169": "UpdateFeaturesForPortfolio and UpdateWorkItemsForTeam through the service-port harness (RefreshesStayTheSameTest, WorkItemServiceTest, DefaultFeatureSizing tests); IL rules read the production assembly",
 "F17": "The three connector-capability oracle files sit in one Tracker integration test folder, and ADR-270 and ARCHITECTURE.md describe the split.",
+"F170": "Same outcomes, saved rows, remaining work, default sizes and events as before; DefaultFeatureSize is the only Work Items type reaching IPortfolioMetricsService and PercentileCalculator; RemainingWorkRefresh and DefaultFeatureSize resolve once per scope; no list names WorkItemService for these edges",
+"F171": "Today's code fails the oracle: DefaultFeatureSize does not exist and WorkItemService holds both Flow metrics edges; a singleton or transient registration, a cache left in WorkItemService, or a dropped remaining-work save turns it red",
+"F172": "moves verbatim into RemainingWorkRefresh",
+"F173": "moves into DefaultFeatureSize with both caches",
+"F174": "moves into PortfoliosFedByTeam with the loop after a Team refresh",
+"F175": "test",
+"F176": "No existing type owns this refresh step; it takes over the cluster recorded as Replace in this slice",
+"F177": "Existing owner kept: only its construction site, registration or rule-list entry changes",
+"F178": "constructor loses the remaining-work dependencies and gains the new classes",
+"F179": "registration moves into AddWorkItemRefresh",
 "F18": "The capability oracles and the architecture docs follow the split",
+"F180": "registration line becomes AddWorkItemRefresh; assertions unchanged",
+"F181": "PercentileCalculator edge re-keyed to DefaultFeatureSize",
+"F182": "re-keyed to DefaultFeatureSize",
+"F183": "percentile cut-offs now in DefaultFeatureSize.cs",
+"F184": "Per file: WorkItemService.cs holds one top-level type (nested private records travel with it), the slice itself is the split; WorkItemsModule.cs one static class; the builder and harness files change one registration line only, their extra nested test types are not touched; rule files change list entries only; new files hold one type each",
+"F185": "No shared contract changes: IWorkItemService stays as it is in this slice; the new classes are internal to Work Items Application and change with their only caller in the same commit",
+"F186": "DefaultFeatureSize alone holds the Flow metrics edges (IPortfolioMetricsService, PercentileCalculator); RemainingWorkRefresh and DefaultFeatureSize are scoped",
+"F187": "successor of the Portfolio Feature half",
+"F188": "Feature half, placement, findings and fetch shape leave; UpdateFeaturesForPortfolio delegates to PortfolioFeatureRefresh",
+"F189": "registers the new classes in AddWorkItemRefresh",
 "F19": "Running a Team refresh and a Portfolio refresh over the same fixture before and after the split yields identical sync outcomes, saved Work Items and Features, state transitions, remaining work, default sizes, and the same published domain events in the same order (refresh-answers-compare and refresh-reactions-compare show no difference).",
+"F190": "logger type follows the placement log to ParentPlacementPolicy",
+"F191": "ratchet re-key to FeatureSync, ParentPlacementPolicy or the new types",
+"F192": "UpdateFeaturesForPortfolio through the service-port harness (RefreshesStayTheSameTest Portfolio scenarios, WorkItemServiceFeatureTransitionIntegrationTest, WorkItemServiceFetchDecisionTest); IL rules over the production assembly",
+"F193": "Same Portfolio outcomes, saved Features, transitions, blocked periods and events in order; only FeatureTransitionWriter among non-adapter, non-reader types depends on IFeatureStateTransitionRepository; FeatureSync holds IFeatureOrdering and ParentPlacementPolicy holds ParentSourceSelector",
+"F194": "Today's code fails: FeatureTransitionWriter does not exist and WorkItemService depends on IFeatureStateTransitionRepository; a second writer, a reordered blocked-event publish or a dropped Feature save turns it red",
+"F195": "moves into FeatureSync and FeatureDownload",
+"F196": "moves into ParentFeatureRefresh",
+"F197": "moves into ParentPlacementPolicy, shared by both halves",
+"F198": "moves into FetchShapeStore with the fingerprint reads and writes",
+"F199": "unchanged; ParentPlacementPolicy calls it",
 "F2": "The Work Item and Feature refresh runs through small use-case classes with at most six constructor parameters each, no S107 suppression and one sole writer per transition table, with sync outcomes and published events unchanged, so Epic 6455 A3 lands in one class per concern",
 "F20": "Comparison covers only the fixtures the probes replay; refresh paths or tracker shapes outside them are unseen, and event order under concurrency is not shown.",
+"F200": "Portfolio entry delegates",
+"F201": "ParentSourceSelector edge re-keyed to ParentPlacementPolicy",
+"F202": "re-keyed to ParentPlacementPolicy",
+"F203": "IFeatureOrdering edge re-keyed to FeatureSync",
+"F204": "re-keyed to FeatureSync",
+"F205": "logger category follows the moved code; log text unchanged",
+"F206": "Per file: WorkItemService.cs one top-level type, the slice is the split; ParentPlacementAcceptanceTest.cs changes a logger type only; rule files change list entries only; WorkItemsModule.cs one static class; new files one type each",
+"F207": "Sole writer of Feature transitions: no type other than FeatureTransitionWriter, FeatureStateTransitionRepository, PortfolioMetricsService and Program depends on IFeatureStateTransitionRepository",
+"F208": "successor of the Team Work Item half",
+"F209": "Team half leaves; UpdateWorkItemsForTeam delegates to TeamWorkItemRefresh",
 "F21": "The existing refresh-related backend tests (probe backend-tests with a refresh/work item class fragment) pass, and their only differences from before are construction sites and file moves, not changed assertions.",
+"F210": "registers the new classes",
+"F211": "sole-writer rule names WorkItemTransitionWriter and ITeamWorkItemRefresh.UpdateWorkItemsForTeam",
+"F212": "new types listed; platform edges re-keyed",
+"F213": "UpdateWorkItemsForTeam through TeamDataService on the service-port harness (RefreshesStayTheSameTest Team scenarios) and the transition-sync, fallback and seam tests; IL rules over the production assembly",
+"F214": "Same Team outcomes, saved Work Items, transitions, CurrentStateEnteredAt, blocked periods and events in order; only WorkItemTransitionWriter among non-adapter, non-reader types depends on IWorkItemStateTransitionRepository",
+"F215": "Today's code fails: WorkItemTransitionWriter does not exist and WorkItemService holds the repository; a second writer, a dropped sync-delta transition or a reordered stale event turns it red",
+"F216": "moves into TeamItemSync",
+"F217": "moves into WorkItemTransitionWriter",
+"F218": "moves into WorkItemRefreshEvents",
+"F219": "moved to ParentPlacementPolicy in slice 2; TeamItemDownload calls it there",
 "F22": "A green test run does not show that no assertion was weakened; that needs a diff the user-view probe may not reveal.",
+"F220": "moved to FetchShapeStore in slice 2; TeamWorkItemRefresh calls it there",
+"F221": "Team entry delegates",
+"F222": "sole writer re-keyed to WorkItemTransitionWriter",
+"F223": "cancellation and clock edges re-keyed to their holders",
+"F224": "Per file: WorkItemService.cs one top-level type, the slice is the split; TimeInStateSeamArchUnitTest.cs one class, rule edited; other rule files list entries only; new files one type each",
+"F225": "Sole writer of Work Item transitions: no type other than WorkItemTransitionWriter, WorkItemStateTransitionRepository, TeamMetricsService and Program depends on IWorkItemStateTransitionRepository",
+"F226": "deleted",
+"F227": "asks ITeamWorkItemRefresh",
+"F228": "asks IPortfolioFeatureRefresh",
+"F229": "IWorkItemService registration removed; ports registered",
 "F23": "WorkItemService and IWorkItemService are gone, the Team refresh is reachable through ITeamWorkItemRefresh and the Portfolio refresh through IPortfolioFeatureRefresh, and each use-case class takes at most six constructor parameters (architecture-rules and backend-tests on the relevant fragment show this).",
+"F230": "comment names the successor",
+"F231": "test file follows its class: moved or split, assertions unchanged",
+"F232": "file the moved tests land in",
+"F233": "moved to WorkItemRefreshTestBuilder.cs",
+"F234": "builder with one build method per port",
+"F235": "construction site, mock or comment re-pointed to a port or successor",
+"F236": "last WorkItemService or IWorkItemService key leaves; fixtures re-pointed to ITeamWorkItemRefresh",
+"F237": "The whole filtered backend suite drives both ports through TeamDataService, PortfolioUpdater and the service-port harness; the IL rule reads the production assembly and the inline S107 list reads production files",
+"F238": "WorkItemService and IWorkItemService do not exist; every class in Modules/WorkItems/Application has at most 6 constructor parameters; a step depends on no port and a download, writer, event or policy class on no step; the inline list of production files with disable S107 holds 19 entries and none in Work Items; all existing tests green with only construction sites and moves changed",
+"F239": "Today's code fails: WorkItemService exists with 21 parameters and an S107 pragma, and the S107 list holds 20 files; a leftover facade, a 7-parameter class, a back edge or an old key turns it red",
 "F24": "Architecture rules see type names and constructor arity only; a renamed shim that keeps the old role would not be seen.",
+"F240": "service locator asks IPortfolioFeatureRefresh",
+"F241": "split by class, assertions unchanged",
+"F242": "split into ITeamWorkItemRefresh and IPortfolioFeatureRefresh with the same method signatures",
+"F243": "asks ITeamWorkItemRefresh in the same commit",
+"F244": "asks IPortfolioFeatureRefresh in the same commit",
+"F245": "Remaining targets need no owner search: each new class file is CreateNew for a cluster whose source method is recorded as Replace above (no other type owns that refresh step); test files, harness registrations and rule lists are construction sites or ratchet entries that keep their owner",
+"F246": "Per file: IWorkItemService.cs, TeamDataService.cs, PortfolioUpdater.cs, WorkItemsModule.cs hold one top-level type each; WorkItemService.cs is deleted; test files change construction lines, mocks or comments, and their nested fixtures are not touched; the WorkItemServiceTest split is the slice own move commit",
+"F247": "At most 6 constructor parameters in Work Items Application; successors acyclic from the two ports down; no WorkItemService or IWorkItemService type; inline two-way list of production files carrying disable S107",
 "F25": "The Work Items area carries no S107 suppression, and the inline list of production files with an S107 suppression has 18 entries instead of 19.",
 "F26": "The count is visible only if a rule or test pins the list; suppressions in other forms (editorconfig, pragma variants) are not seen.",
 "F27": "The architecture rules (architecture-rules probe) pass and express one sole writer of Work Item transitions, one sole writer of Feature transitions, and an acyclic graph of successor classes from the two ports down, with no rule weakened or removed relative to before.",
@@ -110,12 +2113,77 @@
 "F32": "File location and unchanged assertions are not observable through a pass count alone.",
 "F33": "ADR-270 and ARCHITECTURE.md describe the split shape (the two ports and their use-case classes) and no longer describe WorkItemService as existing.",
 "F34": "Prose accuracy is not machine-checked; the probes do not read documents.",
+"F35": "Split WorkItemService into use-case classes: thirteen of its 21 dependencies belong to one cluster, so the split follows the data and every class stays at 6 constructor parameters or fewer without a parameter object or an S107 suppression",
+"F36": "Two public ports replace IWorkItemService: ITeamWorkItemRefresh.UpdateWorkItemsForTeam and IPortfolioFeatureRefresh.UpdateFeaturesForPortfolio keep today's signatures, so TeamDataService and PortfolioUpdater only change the type they ask for; a facade would be a pass-through layer",
+"F37": "Keep WorkItemService as shrinking owner until slice 4: each slice stays green and releasable, WorkItemService delegates to the extracted classes, and it is deleted with IWorkItemService and its S107 pragma in slice 4",
+"F38": "Add FetchShapeStore for the A2 fingerprint store: A2 added IUnitFetchStateStore to both entries, which would give PortfolioFeatureRefresh 7 parameters; FetchShapeStore (IUnitFetchStateStore, clock) owns FetchShape, reads the last fingerprint and records a completed fetch, for a Portfolio RefreshUpdateTime then the fingerprint, in today's order",
+"F39": "Rename successor ParentPlacement to ParentPlacementPolicy: Lighthouse.Backend.Models.ParentPlacement already exists and RecordPlacement holds one, so a Work Items class of that name would shadow it",
 "F4": "WorkItemService and IWorkItemService no longer exist: the Team refresh runs through ITeamWorkItemRefresh and the Portfolio refresh through IPortfolioFeatureRefresh, carried by use-case classes that each take at most six constructor parameters, and Work Items carries no S107 suppression (the inline list of production files with an S107 suppression shrinks from 19 to 18).",
+"F40": "PortfoliosFedByTeam reads IFeatureWorkReader, not IPortfolioRepository: A2 moved GetPortfolioIdsForTeam to Work Items' own contract IFeatureWorkReader",
+"F41": "Default-size caches live in DefaultFeatureSize: it is the only shared mutable state; the Feature half builds PortfolioFeatures with false, which models/refresh_caches.qnt shows changes no answer while one scope runs one entry point",
+"F42": "Register every successor AddScoped in one place: WorkItemsModule.AddWorkItemRefresh() is called by AddWorkItems and by the eight acceptance harnesses that register the refresh by hand, so later slices change registrations once",
+"F43": "Each sole writer holds its transition repository alone: WorkItemTransitionWriter is the only successor depending on IWorkItemStateTransitionRepository and FeatureTransitionWriter on IFeatureStateTransitionRepository, readers and the adapter excepted, pinned by one IL rule each",
+"F44": "Re-key the Flow metrics edges to DefaultFeatureSize: it alone holds IPortfolioMetricsService and PercentileCalculator; removing the edge needs a Flow metrics contract member and stays with Epic 6474 slice 10",
+"F45": "Moves separate from edits: a refactor(workitems) move commit cuts methods verbatim with their comments, Stryker lines and log text, and a separate edit commit wires, registers and renames",
+"F46": "Checkers per claim: Quint checks the cache claim C1 (refresh_caches.qnt); the effect order and failure path have no model because the move adds no concurrency, retry or catch and runs in one scope, so the existing refresh tests pin them; sole writers, arity and acyclicity are IL ArchUnit rules; no Agda: no type-level proof is claimed",
+"F47": "Layers after the split: Application holds the 18 classes and 2 ports (states none, operations the two refresh commands, observations SyncOutcome, saved rows, transitions, published events); Domain, adapters and infrastructure are unchanged; failures propagate unchanged with no new catch",
+"F48": "Successors sit flat in Modules/WorkItems/Application: the existing layout and membership rules list Application types by top-level name in that namespace, one type per file, nested records travel with their owner",
+"F49": "Behaviour-free: routes, DTOs, serialized responses, sync outcomes, saves, remaining work, default sizes and published domain events and their order stay unchanged; existing tests change only at construction sites and by file moves",
 "F5": "The architecture rules say the new shape and are never loosened: one sole writer of Work Item transitions and one of Feature transitions, the successor classes form an acyclic graph from the two ports down, and every rule list that named WorkItemService names its successor instead, with no old key left behind.",
+"F50": "Every successor class takes at most 6 constructor parameters, with no parameter object and no S107 suppression; if a dependency would make 7, split off a small class first",
+"F51": "Rule lists are inline, two-way and never loosened; an old WorkItemService key leaves in the commit that adds its successor key",
+"F52": "Log message text stays unchanged, including 'for Project ...'; tests assert it by fragment",
+"F53": "Deviation from P2/E4 numbers: production files with disable S107 are 20 today (RefinementViewQuery.cs added one after the count), so the inline list goes 20 to 19; the promise of exactly one fewer, the Work Items file, is kept",
+"F54": "No input bound is stored or validated by this change: it moves code and adds no field, range or parser",
+"F55": "Its two entries and five clusters move into use-case classes; no other type owns these refresh steps",
+"F56": "The A2 fingerprint store is reused by FetchShapeStore unchanged",
+"F57": "Answers GetPortfolioIdsForTeam for PortfoliosFedByTeam",
+"F58": "Gains AddWorkItemRefresh, the one place the successors are registered",
+"F59": "The placement value stays; the extracted policy takes another name to avoid shadowing it",
 "F6": "The three connector-capability oracle files sit together in the Tracker integration test folder with no assertion changed, and ADR-270 and ARCHITECTURE.md describe the split shape.",
+"F60": "IWorkItemService and the two ports live in one deployable and every caller changes in the same commit; no persisted or wire data changes",
+"F61": "Shared records hold no contract change; the one shared contract, IWorkItemService, is analysed in slice 4 where it changes",
+"F62": "Impact is recorded per slice with its targets",
+"F63": "ITeamWorkItemRefresh.UpdateWorkItemsForTeam(TeamOnItsConnection) and IPortfolioFeatureRefresh.UpdateFeaturesForPortfolio(PortfolioOnItsConnection), both returning Task<SyncOutcome>; until slice 4 the same calls on IWorkItemService",
+"F64": "IWorkTrackingConnectorFactory",
+"F65": "IFeatureRepository, IWorkItemRepository, IFeatureWorkReader",
+"F66": "IWorkItemStateTransitionRepository, IFeatureStateTransitionRepository, IFeatureBlockedTransitionRepository",
+"F67": "IUnitReader, IUnitStore, IConnectionReader, IUnitFetchStateStore, IDefaultSizeGuessStore",
+"F68": "IPortfolioMetricsService (Flow metrics), IFeatureOrdering (Organisation setup), IDomainEventDispatcher",
+"F69": "Ports to use-case steps to downloads, writers, event policies and shared policies; nothing points back up; all inward to driven ports, no adapter referenced",
 "F7": "Removing the PercentileCalculator edge (a new Flow metrics contract member) stays with Epic 6474 slice 10; this Story only re-keys it.",
+"F70": "A connector, repository or dispatcher throws during a refresh",
+"F71": "The exception propagates to the update loop exactly as today; the split adds no catch, retry or translation",
+"F72": "Sync outcome of a refresh: mode, records scanned, records fetched, reason",
+"F73": "which class produced it",
+"F74": "Rows saved by a refresh: Work Items, Features, their state transitions, blocked periods, remaining work per team, default-size use, fetch fingerprint and update time",
+"F75": "the order of saves inside one SaveChanges",
+"F76": "Domain events published by a refresh, in order",
+"F77": "the dispatcher call that published each",
+"F78": "Two builds of the refresh are equal when, for the same fixture, clock and upload, they give the same SyncOutcome, the same saved rows and the same published events in the same order",
+"F79": "A Team refresh and a Portfolio refresh give the same outcome, saved rows and published events in order before and after the split",
 "F8": "Log message wording (\"for Project ...\") is unchanged; renaming it would be a behaviour change.",
-"F9": "The remaining-work pass and its default-size guess run in their own classes (RemainingWorkRefresh, DefaultFeatureSize, PortfoliosFedByTeam), still called from WorkItemService; the two Flow metrics edges are re-keyed to DefaultFeatureSize."
+"F80": "Team first refresh (RefreshesStayTheSameTest)",
+"F81": "Team next refresh",
+"F82": "Portfolio first refresh",
+"F83": "Portfolio next refresh",
+"F84": "remaining work and default size (WorkItemServiceTest, DefaultFeatureSizing*)",
+"F85": "fetch fingerprint (WorkItemServiceFetchDecisionTest)",
+"F86": "The existing tests already enumerate the fixtures that pin each observation; a generated property would compare the new code with itself",
+"F87": "Moving the default-size caches into DefaultFeatureSize changes no answer while one scope runs one entry point",
+"F88": "Feature half sees no cached guess in production order",
+"F89": "scoped lifetime: two resolutions in one scope give one DefaultFeatureSize",
+"F9": "The remaining-work pass and its default-size guess run in their own classes (RemainingWorkRefresh, DefaultFeatureSize, PortfoliosFedByTeam), still called from WorkItemService; the two Flow metrics edges are re-keyed to DefaultFeatureSize.",
+"F90": "Checked by Quint over every call sequence; the runtime projection is the scoped-lifetime test",
+"F91": "Only WorkItemTransitionWriter writes Work Item transitions and only FeatureTransitionWriter writes Feature transitions",
+"F92": "IL rule over every production type for each repository",
+"F93": "An IL dependency rule covers every type, including ones added later",
+"F94": "Every class under Modules/WorkItems/Application has at most 6 constructor parameters, and the successors form an acyclic graph from the two ports down",
+"F95": "reflection over every constructor in the namespace",
+"F96": "a step depends on no port; a download, writer, event or policy class depends on no step",
+"F97": "Reflection over the closed set of types in the module",
+"F98": "No successor class takes more than 6 constructor parameters",
+"F99": "an S107 suppression or a parameter object returns and hides the coupling"
 },
 "product": {
 "promises": [
