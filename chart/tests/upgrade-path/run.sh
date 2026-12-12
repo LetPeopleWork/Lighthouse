@@ -893,7 +893,7 @@ watch_api_pods() {
   local ns="$1" samples="$2" stop="$3"
   until [[ -f "$stop" ]]; do
     kubectl -n "$ns" get pods -l "app.kubernetes.io/instance=$RELEASE,app.kubernetes.io/component=api" \
-      -o jsonpath='{range .items[*]}{.metadata.uid}:{.status.containerStatuses[0].ready} {end}{"\n"}' \
+      -o jsonpath='{range .items[*]}{.metadata.uid}:{.status.containerStatuses[0].state.running.startedAt} {end}{"\n"}' \
       >>"$samples" 2>/dev/null || true
     sleep 0.5
   done
@@ -922,9 +922,11 @@ running_api_stops_before_new_one_starts() {
   [[ "$(wc -l <<<"$new_pods")" == "1" && "$new_pods" != "$old_pod" ]] \
     || fail "the API in $ns runs the pods $(tr '\n' ' ' <<<"$new_pods")rather than one new pod in place of $old_pod"
   echo "  $(wc -l <"$samples") looks at the API pods during the upgrade"
-  crowded="$(awk 'NF > 1' "$samples" | head -1)"
+  # A pod object can outlive its stopped container for a moment, so two pods listed at once is not the fault;
+  # two pods whose API container runs at once is.
+  crowded="$(awk '{ running = 0; for (i = 1; i <= NF; i++) if ($i !~ /:$/) running++ } running > 1' "$samples" | head -1)"
   rm -f "$samples" "$stop"
-  [[ -z "$crowded" ]] || fail "two API pods existed at once in $ns during the upgrade: $crowded"
+  [[ -z "$crowded" ]] || fail "two API pods ran at once in $ns during the upgrade: $crowded"
   [[ "$(api_strategy "$ns")" == '{"type":"Recreate"}' ]] \
     || fail "the API in $ns runs the update strategy $(api_strategy "$ns") rather than Recreate alone"
   return $?
