@@ -5,6 +5,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     {
         Domain,
         Application,
+        AdaptersPersistence,
     }
 
     /// <summary>The kind of file a target naming a moving Refinement type lives in.</summary>
@@ -19,7 +20,8 @@ namespace Lighthouse.Backend.Tests.Architecture
     }
 
     /// <summary>
-    /// A type of the Refinement module: found today in its old namespace, after the move in Lighthouse.Backend.Modules.Refinement.Layer.
+    /// A type of the Refinement module: found today in its old namespace, after the move in
+    /// Lighthouse.Backend.Modules.Refinement.Domain, .Application or .Adapters.Persistence.
     /// File is the source file that declares it, which moves whole, so every type of one file has one layer. A port file declares a
     /// port interface and stays in Application with every record and enum it declares.
     /// </summary>
@@ -27,7 +29,13 @@ namespace Lighthouse.Backend.Tests.Architecture
     {
         public const string NewRootNamespace = "Lighthouse.Backend.Modules.Refinement";
 
-        public string NewNamespace => $"{NewRootNamespace}.{Layer}";
+        public string NewNamespace => Layer switch
+        {
+            RefinementLayer.Domain => $"{NewRootNamespace}.Domain",
+            RefinementLayer.Application => $"{NewRootNamespace}.Application",
+            RefinementLayer.AdaptersPersistence => $"{NewRootNamespace}.Adapters.Persistence",
+            _ => throw new ArgumentOutOfRangeException(nameof(Layer), Layer, "A Refinement type goes to the Domain, the Application or the persistence adapters."),
+        };
 
         public string OldFullName => $"{OldNamespace}.{Name}";
 
@@ -84,6 +92,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             .. File(ImplementationNamespace, RefinementLayer.Application, "StageRuleHealing.cs", "StageRuleHealing"),
             .. File(ImplementationNamespace, RefinementLayer.Application, "StageRuleMatcher.cs", "StageRuleMatcher"),
             .. File(ImplementationNamespace, RefinementLayer.Application, "VoterIdentityResolver.cs", "VoterIdentityResolver", "VoterResolution", "VoterKeyResolution", "VoterRefusal"),
+            .. File(ImplementationNamespace, RefinementLayer.AdaptersPersistence, "RefinementSettingsStore.cs", "RefinementSettingsStore"),
+            .. File(ImplementationNamespace, RefinementLayer.AdaptersPersistence, "UnitRefinementSettingsRecord.cs", "UnitRefinementSettingsRecord"),
+            .. PortFile(InterfacesNamespace, "IRefinementSettingsStore.cs", "IRefinementSettingsStore"),
             .. PortFile(InterfacesNamespace, "IRefinementCalendar.cs", "IRefinementCalendar", "RefinementCalendarFacts", "RefinementCycle"),
             .. PortFile(InterfacesNamespace, "IRefinementViewQuery.cs",
                 "IRefinementViewQuery",

@@ -155,7 +155,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Refinement
                 var team = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(teamId)
                     ?? throw new InvalidOperationException($"no Team {teamId} is stored to save settings for");
                 var today = scope.ServiceProvider.GetRequiredService<ILighthouseClock>().Today;
-                form = new TeamSettingDto(team.OnItsConnection(), UnitSettingsForms.CapacityOf(team), today) { Refinement = new RefinementSettingsDto(howItRefines) };
+                form = new TeamSettingDto(team.OnItsConnection(), UnitSettingsForms.CapacityOf(team), today, null) { Refinement = new RefinementSettingsDto(howItRefines) };
                 alsoFilledIn(form);
             }
 
@@ -178,7 +178,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Refinement
                 team.DoingStates,
                 team.DoneStates,
                 team.ThroughputHistory,
-                team.RefinementSettings,
+                RefinementSettings = scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Modules.Refinement.Application.IRefinementSettingsStore>().Of(teamId),
             });
         }
 

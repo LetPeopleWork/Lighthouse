@@ -207,6 +207,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             services.AddScoped<TeamRepository>();
             services.AddScoped<PortfolioRepository>();
             services.AddScoped<Lighthouse.Backend.Modules.WorkItems.Contracts.IFeatureWorkReader, Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence.FeatureWorkReader>();
+            services.AddScoped<Lighthouse.Backend.Modules.Refinement.Application.IRefinementSettingsStore, Lighthouse.Backend.Modules.Refinement.Adapters.Persistence.RefinementSettingsStore>();
             services.AddScoped<IUnitReader, UnitReader>();
         }
 

@@ -107,7 +107,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Refinement
                 var team = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(teamId)
                     ?? throw new InvalidOperationException($"no Team {teamId} is stored to save settings for");
                 var today = scope.ServiceProvider.GetRequiredService<ILighthouseClock>().Today;
-                form = new TeamSettingDto(team.OnItsConnection(), UnitSettingsForms.CapacityOf(team), today) { ServiceLevelExpectationProbability = probability, ServiceLevelExpectationRange = days };
+                form = new TeamSettingDto(team.OnItsConnection(), UnitSettingsForms.CapacityOf(team), today, scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Modules.Refinement.Application.IRefinementSettingsStore>().Of(teamId)) { ServiceLevelExpectationProbability = probability, ServiceLevelExpectationRange = days };
             }
 
             using var save = await Client.PutAsJsonAsync($"/api/latest/teams/{teamId}", form);

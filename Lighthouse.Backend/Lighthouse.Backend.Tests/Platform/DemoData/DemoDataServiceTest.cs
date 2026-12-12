@@ -492,7 +492,7 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
 
         private DemoDataService CreateSubject(ILighthouseClock? clock = null)
         {
-            return new DemoDataService(unitReaderMock.Object, unitStoreMock.Object, connectionReaderMock.Object, connectionStoreMock.Object, deliveryRepoMock.Object, deliveryMetricSnapshotRepoMock.Object, demoDataFactoryMock.Object, clock ?? new FakeLighthouseClock(DateTimeOffset.UtcNow), sizingLogMock.Object, Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.ILeafCapacityStore>(), Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IDefaultSizeGuessStore>());
+            return new DemoDataService(unitReaderMock.Object, unitStoreMock.Object, connectionReaderMock.Object, connectionStoreMock.Object, deliveryRepoMock.Object, deliveryMetricSnapshotRepoMock.Object, demoDataFactoryMock.Object, clock ?? new FakeLighthouseClock(DateTimeOffset.UtcNow), sizingLogMock.Object, Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.ILeafCapacityStore>(), Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IDefaultSizeGuessStore>(), new RefinementSettingsHeldInMemory());
         }
     }
 }

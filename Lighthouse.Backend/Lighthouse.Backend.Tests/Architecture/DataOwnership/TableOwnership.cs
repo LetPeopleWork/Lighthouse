@@ -11,6 +11,7 @@ using Lighthouse.Backend.Models.WriteBack;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
+using Lighthouse.Backend.Modules.Refinement.Adapters.Persistence;
 using Lighthouse.Backend.Modules.WorkItems.Domain;
 using static Lighthouse.Backend.Tests.Architecture.DataOwnership.OwningContext;
 
@@ -96,6 +97,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
 
             // Refinement
             TableOwnershipEntry.Of<SizingLogEntry>(Refinement, "Sizing log (append-only, by unit id)"),
+            TableOwnershipEntry.Of<UnitRefinementSettingsRecord>(Refinement, "Refinement settings of a unit (shares the Teams table)"),
 
             // Reports
             TableOwnershipEntry.Of<Report>(Reports, "Report"),

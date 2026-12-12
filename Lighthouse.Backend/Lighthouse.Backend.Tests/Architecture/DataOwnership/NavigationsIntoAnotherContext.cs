@@ -11,6 +11,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             "DefaultSizeGuess.Portfolio",
             "Feature.Portfolios",
             "LeafCapacity.Team",
+            "UnitRefinementSettingsRecord.Team",
             "WorkItem.Team",
         ];
     }

@@ -15,6 +15,7 @@ using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Models.OptionalFeatures;
 using Lighthouse.Backend.Models.UsageData;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
+using Lighthouse.Backend.Modules.Refinement.Adapters.Persistence;
 using UnitTypeLossNotice = Lighthouse.Backend.Modules.OrganisationSetup.Domain.UnitTypeLossNotice;
 using MappingOrigin = Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping.MappingOrigin;
 using System.Data.Common;
@@ -1008,10 +1009,18 @@ namespace Lighthouse.Backend.Data
                 c => JsonSerializer.Deserialize<RefinementSettings>(JsonSerializer.Serialize(c, RefinementSettingsJson), RefinementSettingsJson)!
             );
 
-            modelBuilder.Entity<Team>()
-                .Property(t => t.RefinementSettings)
-                .HasConversion(refinementSettingsConverter)
-                .Metadata.SetValueComparer(refinementSettingsComparer);
+            // Refinement owns these settings, but until they get a table of their own they stay in the Team's row.
+            modelBuilder.Entity<UnitRefinementSettingsRecord>(record =>
+            {
+                record.ToTable("Teams");
+                record.HasKey(r => r.TeamId);
+                record.Property(r => r.TeamId).HasColumnName("Id");
+                record.Property(r => r.Settings)
+                    .HasColumnName("RefinementSettings")
+                    .HasConversion(refinementSettingsConverter)
+                    .Metadata.SetValueComparer(refinementSettingsComparer);
+                record.HasOne(r => r.Team).WithOne().HasForeignKey<UnitRefinementSettingsRecord>(r => r.TeamId);
+            });
         }
 
         public override int SaveChanges()

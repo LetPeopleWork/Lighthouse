@@ -93,6 +93,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             [RefinementApplicationNamespace] =
             [
                 "IRefinementCalendar",
+                "IRefinementSettingsStore",
                 "IRefinementViewQuery",
                 "ISizingLogCommands",
                 "NeedRange",
@@ -143,6 +144,8 @@ namespace Lighthouse.Backend.Tests.Architecture
         // The outside types, besides the API and the composition root, that reach Refinement's Application. The list only shrinks.
         private static readonly string[] OtherOutsideTypesReachingTheApplication =
         [
+            // The demo data stores the settings of the Teams it creates through the module's settings store.
+            "Lighthouse.Backend.Platform.DemoData.DemoDataService",
         ];
 
         // The edges from Refinement's Application into EF Core, the data layer, the API, any module's adapters, Tracker

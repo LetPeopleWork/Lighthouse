@@ -36,9 +36,12 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         private Mock<ILogger<SizingLogCommands>> loggerMock;
         private SizingLogCommands subject;
 
+        private Lighthouse.Backend.Tests.TestDoubles.RefinementSettingsHeldInMemory refinementSettings = new();
+
         [SetUp]
         public void SetUp()
         {
+            refinementSettings = new();
             unitReaderMock = new Mock<IUnitReader>();
 
             var workItemRepositoryMock = new Mock<IWorkItemRepository>();
@@ -68,11 +71,12 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
 
             subject = new SizingLogCommands(
                 unitReaderMock.Object,
-                new RefinementList(workItemRepositoryMock.Object),
+                new RefinementList(workItemRepositoryMock.Object, refinementSettings),
                 new SleYardstickResolver(teamMetricsServiceMock.Object, LeafCapacityFromTheTeam.OfNoTeam, clockMock.Object),
                 sizingLogMock.Object,
                 clockMock.Object,
-                loggerMock.Object);
+                loggerMock.Object,
+                refinementSettings);
         }
 
         [TestCase(SizingAnswer.Yes, SizingChannel.Web, null)]
@@ -199,7 +203,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         public void AVoteSaysWhetherItMadeTheWorkItemReadyUnderTheTeamsOwnReadiness(SizingAnswer answer, SizingOutcome expected)
         {
             var team = ATeamThatRefinesInBacklog(sleProbability: 85, sleDays: 7);
-            team.RefinementSettings!.Readiness = new ReadinessSetting { MinYes = 1, MinVoters = 1 };
+            refinementSettings.Keep(TeamId, new RefinementSettings { States = [new RefinementStateSetting { State = "Backlog" }], Readiness = new ReadinessSetting { MinYes = 1, MinVoters = 1 } });
             GivenTheTeam(team);
             GivenTheLogKeepsWhatIsAppended();
 
@@ -403,13 +407,16 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             YardstickSource = YardstickSource.Sle,
         };
 
-        private static Team ATeamThatRefinesInBacklog(int sleProbability, int sleDays) => new()
+        private Team ATeamThatRefinesInBacklog(int sleProbability, int sleDays)
         {
-            Id = TeamId,
-            ServiceLevelExpectationProbability = sleProbability,
-            ServiceLevelExpectationRange = sleDays,
-            RefinementSettings = new RefinementSettings { States = [new RefinementStateSetting { State = "Backlog" }] },
-        };
+            refinementSettings.Keep(TeamId, new RefinementSettings { States = [new RefinementStateSetting { State = "Backlog" }] });
+            return new Team
+            {
+                Id = TeamId,
+                ServiceLevelExpectationProbability = sleProbability,
+                ServiceLevelExpectationRange = sleDays,
+            };
+        }
 
         private static EntrySummary Summary(SizingLogEntry entry) => new(
             entry.TeamId, entry.WorkItemReferenceId, entry.Kind, entry.Answer, entry.Comment,

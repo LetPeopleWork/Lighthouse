@@ -160,10 +160,6 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 ToDoStates = ["Backlog"],
                 DoingStates = ["Analysing", "Next"],
                 DoneStates = ["Closed"],
-                RefinementSettings = new RefinementSettings
-                {
-                    States = [.. storedStates.Select(state => new RefinementStateSetting { State = state })],
-                },
             };
 
             var dto = new TeamSettingDto
@@ -201,11 +197,6 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 ToDoStates = ["Backlog"],
                 DoingStates = ["Analysing"],
                 DoneStates = ["Closed"],
-                RefinementSettings = new RefinementSettings
-                {
-                    States = [new RefinementStateSetting { State = "Backlog" }],
-                    Readiness = new ReadinessSetting { MinYes = 2, MinVoters = 2 },
-                },
             };
 
             var dto = new TeamSettingDto
@@ -250,15 +241,6 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 ToDoStates = ["Backlog"],
                 DoingStates = ["Analysing"],
                 DoneStates = ["Closed"],
-                RefinementSettings = new RefinementSettings
-                {
-                    States = [new RefinementStateSetting { State = "Backlog" }],
-                    StageRules = new StageRules
-                    {
-                        Ready = storedReady ? TagsContain("ready") : null,
-                        BeingRefined = storedBeingRefined ? TagsContain("analysing") : null,
-                    },
-                },
             };
 
             var dto = new TeamSettingDto
@@ -298,11 +280,6 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 ToDoStates = ["Backlog"],
                 DoingStates = ["Analysing"],
                 DoneStates = ["Closed"],
-                RefinementSettings = new RefinementSettings
-                {
-                    States = [new RefinementStateSetting { State = "Backlog" }],
-                    Cadence = storedCadence ? RefinementCadence.Of([DayOfWeek.Monday], 1, null) : null,
-                },
             };
 
             var dto = new TeamSettingDto
@@ -337,10 +314,6 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 ToDoStates = ["Backlog"],
                 DoingStates = ["Analysing"],
                 DoneStates = ["Closed"],
-                RefinementSettings = new RefinementSettings
-                {
-                    States = [new RefinementStateSetting { State = "Backlog" }],
-                },
             };
 
             var dto = new TeamSettingDto
@@ -367,14 +340,11 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         [Test]
         public void SyncTeamWithTeamSettings_CadenceWithoutWeekdays_LeavesTheTeamWithoutACadence()
         {
-            var team = new Team
+            var team = new Team { ToDoStates = ["Backlog"] };
+            var stored = new RefinementSettings
             {
-                ToDoStates = ["Backlog"],
-                RefinementSettings = new RefinementSettings
-                {
-                    States = [new RefinementStateSetting { State = "Backlog" }],
-                    Cadence = RefinementCadence.Of([DayOfWeek.Thursday], 1, null),
-                },
+                States = [new RefinementStateSetting { State = "Backlog" }],
+                Cadence = RefinementCadence.Of([DayOfWeek.Thursday], 1, null),
             };
             var dto = new TeamSettingDto
             {
@@ -386,9 +356,9 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 },
             };
 
-            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(dto);
+            var saved = RefinementSavedFor(team, dto, stored);
 
-            Assert.That(team.RefinementSettings.Cadence, Is.Null);
+            Assert.That(saved.Cadence, Is.Null);
         }
 
         /// <summary>The validator refuses such a save; a caller that skips it still never stores a day that does not exist.</summary>
@@ -406,22 +376,19 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 },
             };
 
-            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(dto);
+            var saved = RefinementSavedFor(team, dto, null);
 
-            Assert.That(team.RefinementSettings.Cadence?.Weekdays, Is.EqualTo(OnlyThursday));
+            Assert.That(saved.Cadence?.Weekdays, Is.EqualTo(OnlyThursday));
         }
 
         [Test]
         public void SyncTeamWithTeamSettings_StageRuleSentAsNull_RemovesOnlyThatRule()
         {
-            var team = new Team
+            var team = new Team { ToDoStates = ["Backlog"] };
+            var stored = new RefinementSettings
             {
-                ToDoStates = ["Backlog"],
-                RefinementSettings = new RefinementSettings
-                {
-                    States = [new RefinementStateSetting { State = "Backlog" }],
-                    StageRules = new StageRules { Ready = TagsContain("ready"), BeingRefined = TagsContain("analysing") },
-                },
+                States = [new RefinementStateSetting { State = "Backlog" }],
+                StageRules = new StageRules { Ready = TagsContain("ready"), BeingRefined = TagsContain("analysing") },
             };
             var stageRules = JsonSerializer.Deserialize<StageRulesDto>("""{ "ready": null }""", WebJson)!;
             var dto = new TeamSettingDto
@@ -430,12 +397,12 @@ namespace Lighthouse.Backend.Tests.API.Helpers
                 Refinement = new RefinementSettingsDto { States = [new RefinementStateSettingDto { State = "Backlog" }], StageRules = stageRules },
             };
 
-            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(dto);
+            var saved = RefinementSavedFor(team, dto, stored);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(team.RefinementSettings.StageRules.Ready, Is.Null);
-                Assert.That(team.RefinementSettings.StageRules.BeingRefined?.Conditions.Single().Value, Is.EqualTo("analysing"));
+                Assert.That(saved.StageRules.Ready, Is.Null);
+                Assert.That(saved.StageRules.BeingRefined?.Conditions.Single().Value, Is.EqualTo("analysing"));
             }
         }
 
@@ -500,6 +467,13 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             var result = team.WorkItemRelatedSettingsChanged(dto);
 
             Assert.That(result, Is.True);
+        }
+
+        private static RefinementSettings RefinementSavedFor(Team team, TeamSettingDto dto, RefinementSettings? stored)
+        {
+            var onItsConnection = team.OnAConnectionWithoutDefaults();
+            onItsConnection.SyncTeamWithTeamSettings(dto);
+            return onItsConnection.RefinementSettingsAsSaved(dto, stored) ?? throw new AssertionException("The save kept no refinement settings.");
         }
     }
 }

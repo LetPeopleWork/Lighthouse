@@ -9,6 +9,7 @@ using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
+using Lighthouse.Backend.Modules.Refinement.Application;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Modules.Access.Application;
@@ -42,7 +43,8 @@ namespace Lighthouse.Backend.API
         ILeafCapacityStore leafCapacityStore,
         IForecastInputFingerprintStore fingerprintStore,
         IFeatureListReader featureListReader,
-        IFeatureWorkReader featureWork)
+        IFeatureWorkReader featureWork,
+        IRefinementSettingsStore refinementSettings)
         : ControllerBase
     {
         [CheckedInHandler("Returns only the Teams, and the Portfolios they work for, that the caller may read.")]
@@ -69,13 +71,14 @@ namespace Lighthouse.Backend.API
                 .ToHashSet();
 
             var capacities = (await leafCapacityStore.All(HttpContext?.RequestAborted ?? default)).ToDictionary(held => held.Team.Number);
+            var refiningTeams = refinementSettings.TeamsWithRefinementStates();
 
             foreach (var team in allTeams.Where(team => readableTeamIdSet.Contains(team.Id)))
             {
                 var capacity = capacities.TryGetValue(team.Id, out var held)
                     ? held
                     : await leafCapacityStore.ForTeam(UnitId.ForTeam(team.Id), HttpContext?.RequestAborted ?? default);
-                var teamDto = team.CreateTeamDto(allPortfolios, featuresByPortfolio, capacity, clock.Today, readablePortfolioIdsSet);
+                var teamDto = team.CreateTeamDto(allPortfolios, featuresByPortfolio, capacity, clock.Today, refiningTeams.Contains(team.Id), readablePortfolioIdsSet);
                 var throughputSettings = capacity.ThroughputWindowOn(clock.Today);
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(throughputSettings.StartDate, throughputSettings.EndDate);
                 teamDto.HasThroughputBlackoutOverlap = blackoutPeriods.HasOverlapWithDateRange(throughputSettings.StartDate, throughputSettings.EndDate);
@@ -127,12 +130,16 @@ namespace Lighthouse.Backend.API
             var newTeamOnItsConnection = new TeamOnItsConnection(newTeam, connection ?? new WorkTrackingSystemConnection { Id = newTeam.WorkTrackingSystemConnectionId });
             var canUsePremiumFeatures = licenseService.CanUsePremiumFeatures();
             if (TeamSettingsChecks.RefusalOf(this, ownerSettingRefusals, forecastFilterRuleService, blockedItemService,
-                    new TeamToCheck(null, newTeamOnItsConnection, connection, canUsePremiumFeatures), teamSetting, out var built) is { } refusal)
+                    new TeamToCheck(null, newTeamOnItsConnection, connection, canUsePremiumFeatures, null), teamSetting, out var built) is { } refusal)
             {
                 return refusal;
             }
 
             newTeamOnItsConnection.SyncTeamWithTeamSettings(teamSetting, built!);
+            if (newTeamOnItsConnection.RefinementSettingsAsSaved(teamSetting, null) is { } refinement)
+            {
+                refinementSettings.Stage(newTeam, refinement);
+            }
 
             if (!canUsePremiumFeatures)
             {
@@ -165,7 +172,7 @@ namespace Lighthouse.Backend.API
             await rbacAdministrationService.EnsureCreatorTeamAdminAsync(User, newTeam.Id, cancellationToken);
 
             var capacity = await leafCapacityStore.ForTeam(UnitId.ForTeam(newTeam.Id), cancellationToken);
-            var teamSettingDto = new TeamSettingDto(newTeamOnItsConnection, capacity, clock.Today);
+            var teamSettingDto = new TeamSettingDto(newTeamOnItsConnection, capacity, clock.Today, refinementSettings.Of(newTeam.Id));
             return Ok(teamSettingDto);
         }
 

@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
                 .Zip(ids.Split(','), (rank, id) => new WorkItem { ReferenceId = id, Order = rank, State = Backlog, TeamId = team.Id })
                 .ToList();
 
-            var listed = new RefinementList(ARepositoryHolding(items)).For(team);
+            var listed = new RefinementList(ARepositoryHolding(items), refinementSettings).For(team);
 
             Assert.That(listed.Select(item => item.ReferenceId), Is.EqualTo(expectedOrder.Split(',')));
         }
@@ -39,7 +39,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             var team = ATeamRefiningIn(teamState, []);
             var items = new List<WorkItem> { new() { ReferenceId = "A", Order = "1", State = trackerState, TeamId = team.Id } };
 
-            var listed = new RefinementList(ARepositoryHolding(items)).For(team);
+            var listed = new RefinementList(ARepositoryHolding(items), refinementSettings).For(team);
 
             Assert.That(listed.Select(item => item.ReferenceId), Is.EqualTo(OnlyA));
         }
@@ -50,7 +50,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             var team = ATeamRefiningIn("Refining", [new StateMapping { Name = "refining", States = ["analysing"] }]);
             var items = new List<WorkItem> { new() { ReferenceId = "A", Order = "1", State = "Analysing", TeamId = team.Id } };
 
-            var listed = new RefinementList(ARepositoryHolding(items)).For(team);
+            var listed = new RefinementList(ARepositoryHolding(items), refinementSettings).For(team);
 
             Assert.That(listed.Select(item => item.ReferenceId), Is.EqualTo(OnlyA));
         }
@@ -63,7 +63,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             var team = new Team { Id = 12, ToDoStates = [Backlog], DoingStates = ["Doing"] };
             var repository = new Mock<IWorkItemRepository>();
 
-            var listed = new RefinementList(repository.Object).For(team);
+            var listed = new RefinementList(repository.Object, refinementSettings).For(team);
 
             using (Assert.EnterMultipleScope())
             {
@@ -72,26 +72,28 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             }
         }
 
-        private static Team ATeamRefiningIn(string state, List<StateMapping> mappings)
+        private readonly Lighthouse.Backend.Tests.TestDoubles.RefinementSettingsHeldInMemory refinementSettings = new();
+
+        private Team ATeamRefiningIn(string state, List<StateMapping> mappings)
         {
+            refinementSettings.Keep(12, new RefinementSettings { States = [new RefinementStateSetting { State = state }] });
             return new Team
             {
                 Id = 12,
                 ToDoStates = [state],
                 DoingStates = ["Doing"],
                 StateMappings = mappings,
-                RefinementSettings = new RefinementSettings { States = [new RefinementStateSetting { State = state }] },
             };
         }
 
-        private static Team ATeamRefiningInBacklog()
+        private Team ATeamRefiningInBacklog()
         {
+            refinementSettings.Keep(12, new RefinementSettings { States = [new RefinementStateSetting { State = Backlog }] });
             return new Team
             {
                 Id = 12,
                 ToDoStates = [Backlog],
                 DoingStates = ["Doing"],
-                RefinementSettings = new RefinementSettings { States = [new RefinementStateSetting { State = Backlog }] },
             };
         }
 

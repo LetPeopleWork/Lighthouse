@@ -13,6 +13,8 @@ namespace Lighthouse.Backend.Modules.Refinement
             serviceCollection.AddScoped<Lighthouse.Backend.Modules.Refinement.Application.IRefinementViewQuery, Lighthouse.Backend.Modules.Refinement.Application.RefinementViewQuery>();
             serviceCollection.AddScoped<Lighthouse.Backend.Modules.Refinement.Application.ISizingLogCommands, Lighthouse.Backend.Modules.Refinement.Application.SizingLogCommands>();
 
+            serviceCollection.AddScoped<Lighthouse.Backend.Modules.Refinement.Application.IRefinementSettingsStore, Lighthouse.Backend.Modules.Refinement.Adapters.Persistence.RefinementSettingsStore>();
+
             return serviceCollection;
         }
     }

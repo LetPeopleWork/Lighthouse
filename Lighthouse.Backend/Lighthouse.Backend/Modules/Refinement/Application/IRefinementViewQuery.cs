@@ -13,6 +13,9 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
         /// <param name="presentedVoterKey">The key the reader's browser keeps, used only to mark the reader's own entries.</param>
         /// <returns>Null when there is no such Team or the Work Item is not in its refinement.</returns>
         SizingLog? LogOf(int teamId, string workItemReference, string? presentedVoterKey);
+
+        /// <summary>Whether the Team has chosen at least one state to refine in, so its refinement needs its connection.</summary>
+        bool Refines(int teamId);
     }
 
     /// <summary>Everything said about one Work Item, oldest first, and who currently votes each answer. Every reader sees every entry.</summary>

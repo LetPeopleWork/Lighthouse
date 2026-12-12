@@ -10,14 +10,15 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
     public sealed class StageRuleMatcher(
         IRuleEvaluator<WorkItem> ruleEvaluator,
         IRuleFieldProvider<WorkItem> fieldProvider,
-        IForecastFilterRuleService forecastFilterRuleService)
+        IForecastFilterRuleService forecastFilterRuleService,
+        IRefinementSettingsStore refinementSettings)
     {
         /// <summary>
         /// The Team's own stage rules, judged against the fields its tracker still offers: a field that went away
         /// reads as empty on every Work Item, so a rule still naming it would match at random.
         /// </summary>
         public StageMatches MatchFor(Team team, WorkTrackingSystemConnection? connection, List<WorkItem> workItems)
-            => Match(StageRuleHealing.HealedStageRulesOf(team, connection, forecastFilterRuleService), workItems);
+            => Match(StageRuleHealing.HealedStageRulesOf(refinementSettings.Of(team.Id)?.StageRules, connection, forecastFilterRuleService), workItems);
 
         public StageMatches Match(StageRules? rules, List<WorkItem> workItems)
         {

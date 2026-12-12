@@ -68,7 +68,7 @@ namespace Lighthouse.Backend.API
                 return null;
             }
 
-            var connection = team.HasRefinementStates ? connections.Find(team.WorkTrackingSystemConnectionId) : null;
+            var connection = refinement.Refines(team.Id) ? connections.Find(team.WorkTrackingSystemConnectionId) : null;
             return refinement.ForTeam(team, connection, presentedVoterKey);
         }
 

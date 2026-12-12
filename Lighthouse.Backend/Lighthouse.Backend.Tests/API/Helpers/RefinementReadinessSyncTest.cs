@@ -12,11 +12,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         [Test]
         public void A_saved_readiness_is_stored_with_what_it_leaves_out_kept()
         {
-            var team = ATeamWithReadiness();
-
-            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(ASave(new ReadinessSettingDto { MinYes = 2 }));
-
-            var readiness = team.RefinementSettings?.Readiness;
+            var readiness = ReadinessAfter(ASave(new ReadinessSettingDto { MinYes = 2 }));
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(readiness?.MinYes, Is.EqualTo(2));
@@ -29,11 +25,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         [Test]
         public void A_save_that_says_nothing_about_readiness_leaves_it_as_it_was()
         {
-            var team = ATeamWithReadiness();
-
-            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(ASave(null));
-
-            var readiness = team.RefinementSettings?.Readiness;
+            var readiness = ReadinessAfter(ASave(null));
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(readiness?.MinYes, Is.EqualTo(4));
@@ -43,14 +35,17 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             }
         }
 
-        private static Team ATeamWithReadiness() => new()
+        private static ReadinessSetting? ReadinessAfter(TeamSettingDto save)
         {
-            ToDoStates = ["Backlog"],
-            RefinementSettings = new RefinementSettings
-            {
-                States = [new RefinementStateSetting { State = "Backlog" }],
-                Readiness = new ReadinessSetting { MinYes = 4, MinVoters = 5, DiscussWhen = new DiscussionRules { No = 2, YesIf = 3 } },
-            },
+            var team = new Team { ToDoStates = ["Backlog"] }.OnAConnectionWithoutDefaults();
+            team.SyncTeamWithTeamSettings(save);
+            return team.RefinementSettingsAsSaved(save, StoredWithReadiness())?.Readiness;
+        }
+
+        private static RefinementSettings StoredWithReadiness() => new()
+        {
+            States = [new RefinementStateSetting { State = "Backlog" }],
+            Readiness = new ReadinessSetting { MinYes = 4, MinVoters = 5, DiscussWhen = new DiscussionRules { No = 2, YesIf = 3 } },
         };
 
         private static TeamSettingDto ASave(ReadinessSettingDto? readiness) => new()

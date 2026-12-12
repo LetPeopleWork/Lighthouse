@@ -87,9 +87,10 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             var settings = Settings(["Analysis", "Code Review", "Testing"], new StateMappingDto { Name = "Review", States = ["Code Review", "Testing"] });
             settings.Refinement = new RefinementSettingsDto { States = [new RefinementStateSettingDto { State = "Review" }] };
 
-            team.OnAConnectionWithoutDefaults().SyncTeamWithTeamSettings(settings);
+            var onItsConnection = team.OnAConnectionWithoutDefaults();
+            onItsConnection.SyncTeamWithTeamSettings(settings);
 
-            Assert.That(team.RefinementSettings?.States.Select(state => state.State), Is.EqualTo(Listed("Review")));
+            Assert.That(onItsConnection.RefinementSettingsAsSaved(settings, null)?.States.Select(state => state.State), Is.EqualTo(Listed("Review")));
         }
     }
 }

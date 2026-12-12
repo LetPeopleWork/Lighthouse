@@ -416,6 +416,7 @@ namespace Lighthouse.Backend.Tests.API
             services.AddSingleton(Mock.Of<IUnitItemTypes>());
             services.AddSingleton(Mock.Of<IPortfolioRepository>());
             services.AddSingleton(Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IFeatureWorkReader>());
+            services.AddSingleton<Lighthouse.Backend.Modules.Refinement.Application.IRefinementSettingsStore>(new Lighthouse.Backend.Tests.TestDoubles.RefinementSettingsHeldInMemory());
             services.AddSingleton(Mock.Of<IWorkItemRepository>());
             services.AddSingleton(Mock.Of<IWorkTrackingConnectorFactory>());
             services.AddSingleton(Mock.Of<IBlackoutPeriodService>());

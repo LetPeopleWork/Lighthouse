@@ -4,7 +4,7 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 namespace Lighthouse.Backend.Modules.Refinement.Application
 {
     /// <summary>The Work Items a Team holds in its refinement states, in the tracker's backlog order.</summary>
-    public sealed class RefinementList(IWorkItemRepository workItemRepository)
+    public sealed class RefinementList(IWorkItemRepository workItemRepository, IRefinementSettingsStore refinementSettings)
     {
         // Trackers rank with numbers or with text; Features are put in backlog order the same way, so the
         // two lists never disagree about which item comes first.
@@ -29,9 +29,9 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
 
         // A Work Item may be held under a mapping's name or under one of the tracker's states the mapping
         // gathers, so both are looked for.
-        private static HashSet<string> StatesHoldingRefinementWork(Team team)
+        private HashSet<string> StatesHoldingRefinementWork(Team team)
         {
-            var chosen = team.RefinementSettings?.States.Select(setting => setting.State).ToList() ?? [];
+            var chosen = refinementSettings.Of(team.Id)?.States.Select(setting => setting.State).ToList() ?? [];
 
             return new HashSet<string>(chosen.Concat(team.GetRawStatesForCategory(chosen)), StringComparer.OrdinalIgnoreCase);
         }

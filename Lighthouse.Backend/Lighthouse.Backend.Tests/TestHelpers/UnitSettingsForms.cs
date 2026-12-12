@@ -21,10 +21,10 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             => SizeGuessFromTheColumns.ColumnsOf(portfolio);
 
         public static TeamDto TeamOverview(Team team, DateOnly today)
-            => new(team, CapacityOf(team), today);
+            => new(team, CapacityOf(team), today, refinementConfigured: false);
 
         public static TeamSettingDto TeamSetting(TeamOnItsConnection team, DateOnly today)
-            => new(team, CapacityOf(team.Team), today);
+            => new(team, CapacityOf(team.Team), today, refinement: null);
 
         public static PortfolioDto PortfolioOverview(Portfolio portfolio, IReadOnlyList<Feature> features, IFeatureOrdering featureOrdering, UnitNames unitNames, ISet<int>? readableTeamIds = null)
             => new(portfolio, features, featureOrdering, unitNames, SizeGuessOf(portfolio), readableTeamIds);

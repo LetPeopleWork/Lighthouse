@@ -167,14 +167,14 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             var teamRepository = scope.ServiceProvider.GetRequiredService<IRepository<Team>>();
             var team = teamRepository.GetById(teamId) ?? throw new InvalidOperationException($"no Team {teamId} is stored to give a refinement setting");
 
-            var settings = team.RefinementSettings ?? new RefinementSettings();
+            var refinementSettings = scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Modules.Refinement.Application.IRefinementSettingsStore>();
+            var settings = refinementSettings.Of(teamId) ?? new RefinementSettings();
             foreach (var input in inputs)
             {
                 input.ApplyTo(settings);
             }
 
-            team.RefinementSettings = settings;
-            teamRepository.Update(team);
+            refinementSettings.Stage(team, settings);
             teamRepository.Save().GetAwaiter().GetResult();
         }
 

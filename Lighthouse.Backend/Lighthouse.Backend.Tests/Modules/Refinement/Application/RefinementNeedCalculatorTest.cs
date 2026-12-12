@@ -39,9 +39,12 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         private List<BlackoutPeriod> blackoutDays;
         private RefinementNeedCalculator subject;
 
+        private Lighthouse.Backend.Tests.TestDoubles.RefinementSettingsHeldInMemory refinementSettings = new();
+
         [SetUp]
         public void SetUp()
         {
+            refinementSettings = new();
             calendarMock = new Mock<IRefinementCalendar>();
             calendarMock.Setup(calendar => calendar.FactsFor(It.IsAny<RefinementCadence?>())).Returns(RefiningOnThursday);
 
@@ -64,7 +67,8 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
                 calendarMock.Object,
                 blackoutPeriodServiceMock.Object,
                 forecastThroughputMock.Object,
-                forecastServiceMock.Object);
+                forecastServiceMock.Object,
+                refinementSettings);
         }
 
         // The cycle runs from Thursday 8 to Thursday 15 October: seven working days after the 8th, the 15th included.
@@ -110,7 +114,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         public void The_Teams_band_chooses_the_likelihoods_the_range_is_read_at()
         {
             var team = ATeam();
-            team.RefinementSettings!.Band = new RefinementBand { LowPercentile = 30, HighPercentile = 95 };
+            KeptFor(team).Band = new RefinementBand { LowPercentile = 30, HighPercentile = 95 };
 
             var outlook = subject.For(team, 11);
 
@@ -194,7 +198,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         public void A_Team_without_refinement_states_gives_no_range_and_its_history_is_never_read()
         {
             var team = ATeam();
-            team.RefinementSettings!.States = [];
+            KeptFor(team).States = [];
 
             var outlook = subject.For(team, 0);
 
@@ -208,7 +212,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         {
             var team = ATeam();
             var cadence = RefinementCadence.Of([DayOfWeek.Thursday], 1, null);
-            team.RefinementSettings!.Cadence = cadence;
+            KeptFor(team).Cadence = cadence;
 
             subject.For(team, 2);
 
@@ -226,10 +230,12 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
                 .Returns(new ForecastThroughputStatus(throughput, false, null, sufficient));
         }
 
-        private static Team ATeam() => new()
+        private Team ATeam()
         {
-            Id = 7,
-            RefinementSettings = new RefinementSettings { States = [new RefinementStateSetting { State = "Backlog" }] },
-        };
+            refinementSettings.Keep(7, new RefinementSettings { States = [new RefinementStateSetting { State = "Backlog" }] });
+            return new Team { Id = 7 };
+        }
+
+        private RefinementSettings KeptFor(Team team) => refinementSettings.Of(team.Id) ?? throw new AssertionException($"Team {team.Id} keeps no refinement settings.");
     }
 }

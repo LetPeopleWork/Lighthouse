@@ -5,6 +5,7 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.Refinement.Application
 {
+#pragma warning disable S107 // A refinement view is put together from each part of a Team's refinement - its list, settings, yardstick, sizing log, voters, stage rules and need - and those parts share no concept that grouping them would name.
     public sealed class RefinementViewQuery(
         IUnitReader units,
         RefinementList refinementList,
@@ -12,12 +13,14 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
         ISizingLogRepository sizingLog,
         VoterIdentityResolver voterIdentityResolver,
         StageRuleMatcher stageRuleMatcher,
-        RefinementNeedCalculator needCalculator) : IRefinementViewQuery
+        RefinementNeedCalculator needCalculator,
+        IRefinementSettingsStore refinementSettings) : IRefinementViewQuery
+#pragma warning restore S107
     {
         public RefinementView? ForTeam(Team team, WorkTrackingSystemConnection? connection, string? presentedVoterKey)
         {
             var voterIdentity = voterIdentityResolver.Kind;
-            if (!team.HasRefinementStates)
+            if (!refinementSettings.HasRefinementStates(team.Id))
             {
                 return new RefinementView(false, [], Yardstick.None, voterIdentity, needCalculator.For(team, 0).Need);
             }
@@ -30,7 +33,7 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
             var workItems = refinementList.For(team);
             var logs = LogsOn(team.Id, workItems);
             var readerKey = voterIdentityResolver.ReaderKeyFrom(presentedVoterKey);
-            var readiness = team.RefinementSettings?.Readiness ?? new ReadinessSetting();
+            var readiness = refinementSettings.Of(team.Id)?.Readiness ?? new ReadinessSetting();
             var stages = stageRuleMatcher.MatchFor(team, connection, workItems);
             var rows = workItems
                 .Select(item => RowFor(item, logs.GetValueOrDefault(item.ReferenceId, []), readerKey, readiness, stages))
@@ -41,10 +44,12 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
             return new RefinementView(true, rows, yardstickResolver.For(team), voterIdentity, outlook.Need, stages.StagesConfigured, outlook.Calendar);
         }
 
+        public bool Refines(int teamId) => refinementSettings.HasRefinementStates(teamId);
+
         public SizingLog? LogOf(int teamId, string workItemReference, string? presentedVoterKey)
         {
             var team = units.FindTeam(teamId);
-            if (team is null || !team.HasRefinementStates || !IsListed(team, workItemReference))
+            if (team is null || !refinementSettings.HasRefinementStates(team.Id) || !IsListed(team, workItemReference))
             {
                 return null;
             }

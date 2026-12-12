@@ -548,7 +548,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 var view = await scope.ServiceProvider.GetRequiredService<IUnitSettings>().ReadTeamSettings(team, CancellationToken.None);
                 var capacity = await scope.ServiceProvider.GetRequiredService<ILeafCapacityStore>().ForTeam(UnitId.ForTeam(team), CancellationToken.None);
                 var found = (TeamSettingsView.Found)view;
-                return JsonSerializer.Serialize(found.Team.OnItsConnection().ToTeamSettingDto(capacity, Today), JsonSerializerOptions.Web);
+                return JsonSerializer.Serialize(found.Team.OnItsConnection().ToTeamSettingDto(capacity, Today, scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Modules.Refinement.Application.IRefinementSettingsStore>().Of(team)), JsonSerializerOptions.Web);
             });
         }
 

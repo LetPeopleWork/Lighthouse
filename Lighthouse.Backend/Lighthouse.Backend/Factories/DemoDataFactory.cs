@@ -64,7 +64,6 @@ namespace Lighthouse.Backend.Factories
                 ServiceLevelExpectationProbability = 85,
                 ServiceLevelExpectationRange = 7,
                 DataRetrievalValue = ParseCsv(name),
-                RefinementSettings = CreateDemoRefinementSettings(name),
             };
 
             if (name == DemoTeamNames.GoodThroughput)
@@ -78,7 +77,7 @@ namespace Lighthouse.Backend.Factories
 
         // One Team shows the Refinement tab at work while every other Team shows it switched off,
         // so a demo has both sides of it to look at.
-        private static RefinementSettings? CreateDemoRefinementSettings(string teamName)
+        public RefinementSettings? CreateDemoRefinementSettings(string teamName)
         {
             if (teamName != DemoTeamNames.OldItems)
             {

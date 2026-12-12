@@ -19,9 +19,9 @@ namespace Lighthouse.Backend.API.Helpers
 
         extension(Team team)
         {
-            public TeamDto CreateTeamDto(List<Portfolio> allPortfolios, IReadOnlyDictionary<int, IReadOnlyList<Feature>> featuresByPortfolio, LeafCapacityView capacity, DateOnly today, ISet<int>? readablePortfolioIds = null)
+            public TeamDto CreateTeamDto(List<Portfolio> allPortfolios, IReadOnlyDictionary<int, IReadOnlyList<Feature>> featuresByPortfolio, LeafCapacityView capacity, DateOnly today, bool refinementConfigured, ISet<int>? readablePortfolioIds = null)
             {
-                var teamDto = new TeamDto(team, capacity, today);
+                var teamDto = new TeamDto(team, capacity, today, refinementConfigured);
 
                 var portfolios = allPortfolios.Where(p => Feature.LeafUnitIdsOf(featuresByPortfolio[p.Id]).Contains(team.Id));
                 if (readablePortfolioIds is not null)
@@ -44,10 +44,18 @@ namespace Lighthouse.Backend.API.Helpers
 
         extension(TeamOnItsConnection teamOnItsConnection)
         {
-            public TeamSettingDto ToTeamSettingDto(LeafCapacityView capacity, DateOnly today)
+            public TeamSettingDto ToTeamSettingDto(LeafCapacityView capacity, DateOnly today, RefinementSettings? refinement)
             {
-                return new TeamSettingDto(teamOnItsConnection, capacity, today);
+                return new TeamSettingDto(teamOnItsConnection, capacity, today, refinement);
             }
+
+            /// <summary>
+            /// The refinement settings a save leaves the Team with, read after <see cref="SyncTeamWithTeamSettings(TeamSettingDto, TeamSettingsBuilt)"/>
+            /// so the chosen states are judged against the state lists of the same save. Null when neither the save nor the
+            /// stored settings choose any state, so nothing is to be kept.
+            /// </summary>
+            public RefinementSettings? RefinementSettingsAsSaved(TeamSettingDto teamSetting, RefinementSettings? stored)
+                => RefinementAsSaved(teamOnItsConnection.Team, teamSetting, stored);
 
             /// <summary>For a sync that did not pass the settings checks: the days come from the sent settings as stored.</summary>
             public void SyncTeamWithTeamSettings(TeamSettingDto teamSetting)
@@ -81,7 +89,6 @@ namespace Lighthouse.Backend.API.Helpers
                 SyncBlockedItems(team, teamSetting);
                 SyncWaitStates(team, teamSetting);
                 SyncCycleTimeDefinitions(team, teamSetting, built.CycleTimes);
-                SyncRefinement(team, teamSetting);
             }
         }
 
@@ -126,19 +133,19 @@ namespace Lighthouse.Backend.API.Helpers
         // Only To Do and Doing states can mean refinement, and the only way a chosen state stops being one is an
         // admin changing those lists in this same save, so it leaves the refinement states right here, in front of
         // them. That includes a form opened before the change that still sends the state as chosen.
-        private static void SyncRefinement(Team team, TeamSettingDto teamSetting)
+        private static RefinementSettings? RefinementAsSaved(Team team, TeamSettingDto teamSetting, RefinementSettings? stored)
         {
-            var chosen = teamSetting.Refinement?.States.Select(dto => dto.State) ?? team.RefinementSettings?.States.Select(setting => setting.State);
+            var chosen = teamSetting.Refinement?.States.Select(dto => dto.State) ?? stored?.States.Select(setting => setting.State);
             if (chosen is null)
             {
-                return;
+                return null;
             }
 
             var candidates = team.DisplayStatesFor(StateCategories.ToDo).Concat(team.DisplayStatesFor(StateCategories.Doing))
                 .GroupBy(state => state, StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
 
-            var settings = team.RefinementSettings ?? new RefinementSettings();
+            var settings = stored ?? new RefinementSettings();
             settings.States = chosen
                 .Select(state => candidates.GetValueOrDefault(state.Trim()))
                 .OfType<string>()
@@ -150,7 +157,7 @@ namespace Lighthouse.Backend.API.Helpers
             SyncCadence(settings, teamSetting.Refinement?.Cadence);
             SyncBand(settings, teamSetting.Refinement?.Band);
 
-            team.RefinementSettings = settings;
+            return settings;
         }
 
         private static void SyncReadiness(RefinementSettings settings, ReadinessSettingDto? readiness)

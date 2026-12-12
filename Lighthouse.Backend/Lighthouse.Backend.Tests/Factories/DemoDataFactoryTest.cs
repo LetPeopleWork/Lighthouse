@@ -169,9 +169,7 @@ namespace Lighthouse.Backend.Tests.Factories
         {
             var subject = CreateSubject();
 
-            var demoTeam = subject.CreateDemoTeam(teamName);
-
-            var refinementStates = demoTeam.RefinementSettings?.States.Select(s => s.State) ?? [];
+            var refinementStates = subject.CreateDemoRefinementSettings(teamName)?.States.Select(s => s.State) ?? [];
             Assert.That(refinementStates, Is.EqualTo(expectedRefinementStates));
         }
 
@@ -180,7 +178,7 @@ namespace Lighthouse.Backend.Tests.Factories
         {
             var subject = CreateSubject();
 
-            var cadence = subject.CreateDemoTeam("Team Gravity").RefinementSettings?.Cadence;
+            var cadence = subject.CreateDemoRefinementSettings("Team Gravity")?.Cadence;
 
             Assert.That(cadence, Is.Not.Null);
             using (Assert.EnterMultipleScope())
@@ -202,9 +200,7 @@ namespace Lighthouse.Backend.Tests.Factories
         {
             var subject = CreateSubject();
 
-            var demoTeam = subject.CreateDemoTeam(teamName);
-
-            Assert.That(demoTeam.RefinementSettings?.Cadence, Is.Null);
+            Assert.That(subject.CreateDemoRefinementSettings(teamName)?.Cadence, Is.Null);
         }
 
         [Test]
@@ -219,7 +215,7 @@ namespace Lighthouse.Backend.Tests.Factories
         {
             var subject = CreateSubject();
 
-            var stageRules = subject.CreateDemoTeam(teamName).RefinementSettings?.StageRules;
+            var stageRules = subject.CreateDemoRefinementSettings(teamName)?.StageRules;
 
             using (Assert.EnterMultipleScope())
             {

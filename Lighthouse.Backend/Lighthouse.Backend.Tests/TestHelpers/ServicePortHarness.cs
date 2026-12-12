@@ -90,6 +90,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             collection.AddScoped<TeamRepository>();
             collection.AddScoped<PortfolioRepository>();
             collection.AddScoped<Lighthouse.Backend.Modules.WorkItems.Contracts.IFeatureWorkReader, Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence.FeatureWorkReader>();
+            collection.AddScoped<Lighthouse.Backend.Modules.Refinement.Application.IRefinementSettingsStore, Lighthouse.Backend.Modules.Refinement.Adapters.Persistence.RefinementSettingsStore>();
             collection.AddScoped<IUnitReader, UnitReader>();
             collection.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
             collection.AddScoped<IConnectionReader, ConnectionReader>();

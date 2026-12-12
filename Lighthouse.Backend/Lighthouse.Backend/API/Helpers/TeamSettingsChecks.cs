@@ -28,7 +28,7 @@ namespace Lighthouse.Backend.API.Helpers
 
             var stateMappings = StateMappings.Taking(teamSetting.StateMappingsAsSent(), teamSetting.CategoryListsAsSent(), teamSetting.WaitStates ?? [], stored);
 
-            var refinementErrors = RefinementSettingsValidator.ValidateSettings(teamSetting, stored?.RefinementSettings);
+            var refinementErrors = RefinementSettingsValidator.ValidateSettings(teamSetting, teamToCheck.StoredRefinement);
             if (refinementErrors.Count > 0)
             {
                 return controller.BadRequest(refinementErrors);

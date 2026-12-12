@@ -76,6 +76,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
 
         private const int ReadsOfAConnection = 4;
 
+        private const int ReadsOfATeamsRefinementSettings = 1;
+
         private const int PointsField = 1001;
 
         private const int HoursField = 1002;
@@ -289,7 +291,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
 
             Assert.That(saved.Name, Is.EqualTo("Renamed"), $"The {level}'s settings were not saved, so the reads counted are not those of a save.");
             ThenAtMostThisManyReadsWereSent(
-                12 + (movedToAnotherConnection ? ReadsOfAConnection : 0),
+                12 + (level == "Team" ? ReadsOfATeamsRefinementSettings : 0) + (movedToAnotherConnection ? ReadsOfAConnection : 0),
                 $"saving the settings of a {level}{(movedToAnotherConnection ? " and moving it to another connection" : string.Empty)}",
                 "read the connection once for the checks, the change and the answer; a move to another connection reads that one too.");
         }
@@ -623,7 +625,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
         private async Task<SettingsOwnerDtoBase> WhenTheTeamsSettingsAreSaved(IServiceScope scope, WorkTrackingSystemConnection stored, WorkTrackingSystemConnection requested)
         {
             var teamId = Read(context => context.Teams.Single(team => team.WorkTrackingSystemConnectionId == stored.Id).Id);
-            var settings = new TeamSettingDto(ATeam(requested).OnItsConnection(), UnitSettingsForms.CapacityOf(ATeam(requested)), DateOnly.FromDateTime(Now.UtcDateTime)) { Id = teamId, Name = "Renamed", WorkTrackingSystemConnectionId = requested.Id, ConcurrencyToken = null };
+            var settings = new TeamSettingDto(ATeam(requested).OnItsConnection(), UnitSettingsForms.CapacityOf(ATeam(requested)), DateOnly.FromDateTime(Now.UtcDateTime), null) { Id = teamId, Name = "Renamed", WorkTrackingSystemConnectionId = requested.Id, ConcurrencyToken = null };
             var controller = ActivatorUtilities.CreateInstance<TeamController>(scope.ServiceProvider);
 
             reads.StartAfresh();

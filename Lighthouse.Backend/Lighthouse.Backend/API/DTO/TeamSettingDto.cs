@@ -1,4 +1,5 @@
 ﻿using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Refinement;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using System.Text.Json.Serialization;
 
@@ -10,7 +11,7 @@ namespace Lighthouse.Backend.API.DTO
         {
         }
 
-        public TeamSettingDto(TeamOnItsConnection teamOnItsConnection, LeafCapacityView capacity, DateOnly today) : base(teamOnItsConnection)
+        public TeamSettingDto(TeamOnItsConnection teamOnItsConnection, LeafCapacityView capacity, DateOnly today, RefinementSettings? refinement) : base(teamOnItsConnection)
         {
             var team = teamOnItsConnection.Team;
             ThroughputHistory = capacity.ThroughputHistoryDays;
@@ -24,7 +25,7 @@ namespace Lighthouse.Backend.API.DTO
             DoneItemsCutoffDays = team.DoneItemsCutoffDays;
             ForecastFilterRuleSetJson = capacity.ForecastFilterRuleSetJson;
             ConcurrencyToken = team.ConcurrencyToken;
-            Refinement = team.RefinementSettings is null ? null : new RefinementSettingsDto(team.RefinementSettings);
+            Refinement = refinement is null ? null : new RefinementSettingsDto(refinement);
             DataRetrievalSchema = DataRetrievalSchemaDto.ForTeam(teamOnItsConnection.Connection.WorkTrackingSystem);
         }
 

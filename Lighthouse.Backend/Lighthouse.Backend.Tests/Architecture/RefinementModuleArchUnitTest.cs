@@ -5,6 +5,8 @@ using ArchUnitNET.Domain.Dependencies;
 using ArchUnitNET.NUnit;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.Helpers;
+using Lighthouse.Backend.Data;
+using Lighthouse.Backend.Platform.DemoData;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Services.Implementation;
 using Lighthouse.Backend.Modules.Refinement.Application;
@@ -186,9 +188,12 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void Nothing_but_the_API_and_the_composition_root_depends_on_the_Refinement_module()
         {
+            // The database context maps the module's settings record onto the Teams table, and the demo data stores the
+            // settings of the Teams it creates through the module's store, as it does for the other modules' records.
             Types().That().DoNotResideInNamespaceMatching(ModuleBoundariesArchUnitTest.RefinementPattern)
                 .And().DoNotResideInNamespaceMatching(ApiLayerPattern)
                 .And().DoNotHaveFullNameMatching(CompositionRootPattern)
+                .And().AreNot(typeof(LighthouseAppContext), typeof(DemoDataService))
                 .Should().NotDependOnAny(Types().That().ResideInNamespaceMatching(ModuleBoundariesArchUnitTest.RefinementPattern))
                 .Because("refinement sits on top of the Team and its Work Items; anything below reaching up into it would tie forecasting and syncing to a coaching screen.")
                 .Check(Architecture);

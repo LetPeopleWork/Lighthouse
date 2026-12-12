@@ -10,7 +10,7 @@ namespace Lighthouse.Backend.API.DTO
         {            
         }
 
-        public TeamDto(Team team, LeafCapacityView capacity, DateOnly today) : base(team)
+        public TeamDto(Team team, LeafCapacityView capacity, DateOnly today, bool refinementConfigured) : base(team)
         {
             FeatureWip = capacity.FeatureWip;
             UseFixedDatesForThroughput = capacity.UseFixedDatesForThroughput;
@@ -20,7 +20,7 @@ namespace Lighthouse.Backend.API.DTO
             ThroughputEndDate = throughputSettings.EndDate;
 
             WorkItemTypes = team.WorkItemTypes;
-            RefinementConfigured = team.HasRefinementStates;
+            RefinementConfigured = refinementConfigured;
         }
 
         [JsonRequired]

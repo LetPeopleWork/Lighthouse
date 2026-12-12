@@ -34,7 +34,8 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string Planted = KeyOf(typeof(PlantedPortClasses));
 
         /// <summary>A Team and every type it holds through its properties and theirs, with the types they derive from.</summary>
-        private static readonly HashSet<string> TypesATeamHolds = ReachableFrom(typeof(Team));
+        // A Team's refinement settings are kept by Refinement, apart from the Team, but a port class sets them up no more than the rest.
+        private static readonly HashSet<string> TypesATeamHolds = [.. ReachableFrom(typeof(Team)), .. ReachableFrom(typeof(RefinementSettings))];
 
         private static readonly HashSet<string> TablesWrittenOnlyThroughTheirDoors = new(StringComparer.Ordinal)
         {
@@ -114,7 +115,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Assert.That(StoresOfThoseTables, Does.Contain(store.FullName));
         }
 
-        [TestCase(typeof(PlantedPortClasses.WritesRefinementSettingsItself), "RefinementSettings")]
+        [TestCase(typeof(PlantedPortClasses.ChangesTheRefinementStatesItHasRead), "States")]
         [TestCase(typeof(PlantedPortClasses.ChangesTheCadenceItHasRead), "Cadence")]
         [TestCase(typeof(PlantedPortClasses.AddsATeamThroughTheRepository), "Add")]
         [TestCase(typeof(PlantedPortClasses.AddsABlackoutThroughTheRepository), "Add")]
@@ -260,9 +261,9 @@ namespace Lighthouse.Backend.Tests.Architecture
     /// <summary>Port classes that set up a Team the way a port class must not, so the guard can be seen to catch each kind. None has a test.</summary>
     public static class PlantedPortClasses
     {
-        public sealed class WritesRefinementSettingsItself : RefinementAtThePortTest
+        public sealed class ChangesTheRefinementStatesItHasRead : RefinementAtThePortTest
         {
-            public static void Plant(Team team) => team.RefinementSettings = new RefinementSettings();
+            public static void Plant(RefinementSettings settings) => settings.States = [];
         }
 
         public sealed class ChangesTheCadenceItHasRead : RefinementAtThePortTest

@@ -323,6 +323,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             services.AddScoped<ITeamMetricsService, TeamMetricsService>();
 
             services.AddScoped<RefinementList>();
+            services.AddScoped<Lighthouse.Backend.Modules.Refinement.Application.IRefinementSettingsStore, Lighthouse.Backend.Modules.Refinement.Adapters.Persistence.RefinementSettingsStore>();
             services.AddScoped<SleYardstickResolver>();
             services.AddScoped<VoterIdentityResolver>();
             services.AddScoped<StageRuleMatcher>();

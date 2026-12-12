@@ -50,7 +50,8 @@ namespace Lighthouse.Backend.API
         ILighthouseClock clock,
         OwnerSettingRefusals ownerSettingRefusals,
         ILeafCapacityStore leafCapacityStore,
-        IFeatureListReader featureListReader)
+        IFeatureListReader featureListReader,
+        IRefinementSettingsStore refinementSettings)
         : ControllerBase
     {
         [HttpGet]
@@ -68,7 +69,7 @@ namespace Lighthouse.Backend.API
                     .ToHashSet();
 
                 var capacity = await leafCapacityStore.ForTeam(UnitId.ForTeam(team.Id), HttpContext?.RequestAborted ?? default);
-                var teamDto = team.CreateTeamDto(allPortfolios, featureListReader.FeaturesOfPortfolios([.. allPortfolios.Select(p => p.Id)]), capacity, clock.Today, readablePortfolioIdSet);
+                var teamDto = team.CreateTeamDto(allPortfolios, featureListReader.FeaturesOfPortfolios([.. allPortfolios.Select(p => p.Id)]), capacity, clock.Today, refinementSettings.HasRefinementStates(team.Id), readablePortfolioIdSet);
                 var throughputSettings = capacity.ThroughputWindowOn(clock.Today);
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(throughputSettings.StartDate, throughputSettings.EndDate);
                 teamDto.HasThroughputBlackoutOverlap = blackoutPeriods.HasOverlapWithDateRange(throughputSettings.StartDate, throughputSettings.EndDate);
@@ -126,7 +127,7 @@ namespace Lighthouse.Backend.API
             var storedTeam = unitReader.TeamOnItsConnection(connectionReader, teamId);
             var stored = storedTeam is null ? null : new StoredTeam(storedTeam, (await leafCapacityStore.ForTeam(UnitId.ForTeam(teamId), HttpContext?.RequestAborted ?? default)).ThroughputHistoryDays);
             if (TeamSettingsChecks.RefusalOf(this, ownerSettingRefusals, forecastFilterRuleService, blockedItemService,
-                    new TeamToCheck(stored, storedTeam, storedTeam?.Connection, canUsePremiumFeatures), teamSetting, out var built) is { } refusal)
+                    new TeamToCheck(stored, storedTeam, storedTeam?.Connection, canUsePremiumFeatures, refinementSettings.Of(teamId)), teamSetting, out var built) is { } refusal)
             {
                 return refusal;
             }
@@ -174,6 +175,11 @@ namespace Lighthouse.Backend.API
             }
 
             teamOnItsConnection.SyncTeamWithTeamSettings(teamSetting, built);
+            if (teamOnItsConnection.RefinementSettingsAsSaved(teamSetting, refinementSettings.Of(team.Id)) is { } refinement)
+            {
+                refinementSettings.Stage(team, refinement);
+            }
+
             team.BlockedRuleSetJson = teamSetting.BlockedRuleSetJson;
 
             if (teamSetting.ConcurrencyToken.HasValue)
@@ -185,7 +191,7 @@ namespace Lighthouse.Backend.API
         private ActionResult<TeamSettingDto> AnswerTo(UnitSaveOutcome outcome, Team? savedTeam, WorkTrackingSystemConnection storedOn, LeafCapacityView? capacity) => outcome switch
         {
             UnitSaveOutcome.ItemTypeNotMapped refused => this.ItemTypeNotOnLevel(UnitRefusals.TeamItemTypeNotOnLevel, refused),
-            UnitSaveOutcome.UnitSaved when savedTeam is not null && capacity is not null => Ok(new TeamSettingDto(OnTheConnectionItIsStoredOn(savedTeam, storedOn), capacity, clock.Today)),
+            UnitSaveOutcome.UnitSaved when savedTeam is not null && capacity is not null => Ok(new TeamSettingDto(OnTheConnectionItIsStoredOn(savedTeam, storedOn), capacity, clock.Today, refinementSettings.Of(savedTeam.Id))),
             UnitSaveOutcome.ChangedMeanwhile => this.SavedByAnotherMeanwhile(),
             _ => NotFound(),
         };
@@ -216,14 +222,14 @@ namespace Lighthouse.Backend.API
         {
             var team = teamOnItsConnection.Team;
             var connection = teamOnItsConnection.Connection;
-            var teamSettingDto = teamOnItsConnection.ToTeamSettingDto(capacity, clock.Today);
+            var teamSettingDto = teamOnItsConnection.ToTeamSettingDto(capacity, clock.Today, refinementSettings.Of(team.Id));
             teamSettingDto.BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(team, connection);
             teamSettingDto.ForecastFilterRuleSetJson = forecastFilterRuleService.GetStoredRuleSetJsonForEditing(capacity.ForecastFilterRuleSetJson, connection);
 
             // A stage rule naming a field that went away would come back on the next save and fail its
             // validation, rejecting every later settings save; reading it without that field clears it.
             if (teamSettingDto.Refinement is { } refinement
-                && StageRuleHealing.HealedStageRulesOf(team, connection, forecastFilterRuleService) is { } stageRules)
+                && StageRuleHealing.HealedStageRulesOf(refinementSettings.Of(team.Id)?.StageRules, connection, forecastFilterRuleService) is { } stageRules)
             {
                 refinement.StageRules = new StageRulesDto(stageRules);
             }

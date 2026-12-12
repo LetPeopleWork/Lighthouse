@@ -1,6 +1,4 @@
-﻿using Lighthouse.Backend.Models.Refinement;
-
-namespace Lighthouse.Backend.Models
+﻿namespace Lighthouse.Backend.Models
 {
     public class Team : WorkTrackingSystemOptionsOwner
     {
@@ -34,11 +32,6 @@ namespace Lighthouse.Backend.Models
             ConnectionDefaultSetting.EstimationForTeams => FollowsEstimationDefault,
             _ => false,
         };
-
-        /// <summary>Null until a Team admin first saves the refinement section.</summary>
-        public RefinementSettings? RefinementSettings { get; set; }
-
-        public bool HasRefinementStates => RefinementSettings is { States.Count: > 0 };
 
         /// <param name="today">
         /// Bug #5567: entities are EF-materialised and get no constructor injection, so the

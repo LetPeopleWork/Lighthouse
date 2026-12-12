@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
 
         private const string AnalysingTag = "analysing";
 
-        private readonly StageRuleMatcher subject = new(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider(), Mock.Of<IForecastFilterRuleService>());
+        private readonly StageRuleMatcher subject = new(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider(), Mock.Of<IForecastFilterRuleService>(), new Lighthouse.Backend.Tests.TestDoubles.RefinementSettingsHeldInMemory());
 
         private static readonly WorkItem TaggedReady = Tagged("GR-058", ReadyTag);
 

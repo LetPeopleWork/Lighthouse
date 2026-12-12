@@ -3,6 +3,7 @@ using Lighthouse.Backend.Factories;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
+using Lighthouse.Backend.Modules.Refinement.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Models.DemoData;
@@ -82,10 +83,11 @@ namespace Lighthouse.Backend.Platform.DemoData
         private readonly ISizingLogRepository sizingLog;
         private readonly ILeafCapacityStore leafCapacityStore;
         private readonly IDefaultSizeGuessStore defaultSizeGuessStore;
+        private readonly IRefinementSettingsStore refinementSettings;
 
 #pragma warning disable S107 // Loading demo data writes every store a demo shows - configuration, deliveries with their history, and the sizing log - and those stores share no concept that grouping them would name.
         public DemoDataService(
-            IUnitReader units, IUnitStore unitStore, IConnectionReader connectionReader, IConnectionStore connectionStore, IDeliveryRepository deliveryRepository, IDeliveryMetricSnapshotRepository deliveryMetricSnapshotRepository, IDemoDataFactory demoDataFactory, ILighthouseClock clock, ISizingLogRepository sizingLog, ILeafCapacityStore leafCapacityStore, IDefaultSizeGuessStore defaultSizeGuessStore)
+            IUnitReader units, IUnitStore unitStore, IConnectionReader connectionReader, IConnectionStore connectionStore, IDeliveryRepository deliveryRepository, IDeliveryMetricSnapshotRepository deliveryMetricSnapshotRepository, IDemoDataFactory demoDataFactory, ILighthouseClock clock, ISizingLogRepository sizingLog, ILeafCapacityStore leafCapacityStore, IDefaultSizeGuessStore defaultSizeGuessStore, IRefinementSettingsStore refinementSettings)
 #pragma warning restore S107
         {
             this.units = units;
@@ -99,6 +101,7 @@ namespace Lighthouse.Backend.Platform.DemoData
             this.sizingLog = sizingLog;
             this.leafCapacityStore = leafCapacityStore;
             this.defaultSizeGuessStore = defaultSizeGuessStore;
+            this.refinementSettings = refinementSettings;
 
             scenarios.AddRange(GetFreeScenarios());
             scenarios.AddRange(GetPremiumScenarios());
@@ -348,6 +351,11 @@ namespace Lighthouse.Backend.Platform.DemoData
 
                 unitStore.Add(team);
                 await leafCapacityStore.StageForNewTeamFromItsColumns(team, CancellationToken.None);
+                if (demoDataFactory.CreateDemoRefinementSettings(teamName) is { } refinement)
+                {
+                    refinementSettings.Stage(team, refinement);
+                }
+
                 addedTeams.Add(teamName, team);
             }
 

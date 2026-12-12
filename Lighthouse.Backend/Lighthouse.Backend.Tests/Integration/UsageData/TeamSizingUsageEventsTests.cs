@@ -259,11 +259,12 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
                 ToDoStates = [RefinementState],
                 DoingStates = ["Implementation"],
                 DoneStates = ["Done"],
-                RefinementSettings = new RefinementSettings { States = [new RefinementStateSetting { State = RefinementState }] },
             };
 
             var teams = scope.ServiceProvider.GetRequiredService<IRepository<Team>>();
             teams.Add(team);
+            scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Modules.Refinement.Application.IRefinementSettingsStore>()
+                .Stage(team, new RefinementSettings { States = [new RefinementStateSetting { State = RefinementState }] });
             teams.Save().GetAwaiter().GetResult();
 
             var workItems = scope.ServiceProvider.GetRequiredService<IWorkItemRepository>();

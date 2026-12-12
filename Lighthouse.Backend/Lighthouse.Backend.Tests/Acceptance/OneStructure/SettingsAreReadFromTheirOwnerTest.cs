@@ -259,7 +259,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 UpgradeFixture.WriteTheInstallation(scope.ServiceProvider, Today);
                 var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
                 var payments = context.Teams.Single(team => team.Id == Payments);
-                payments.RefinementSettings = new RefinementSettings { States = [new RefinementStateSetting { State = "To Do" }] };
+                scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Modules.Refinement.Application.IRefinementSettingsStore>().Stage(payments, new RefinementSettings { States = [new RefinementStateSetting { State = "To Do" }] });
                 if (columnDays is { } days)
                 {
                     payments.ThroughputHistory = days;

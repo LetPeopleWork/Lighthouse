@@ -63,7 +63,7 @@ namespace Lighthouse.Backend.Tests
             var noOwner = await Assert.ThrowsAsync<SqliteException>(() => InsertReportRow(context, teamId: null, portfolioId: null));
             var twoOwners = await Assert.ThrowsAsync<SqliteException>(() => InsertReportRow(context, team.Id, portfolio.Id));
 
-            await context.Teams.Where(t => t.Id == team.Id).ExecuteDeleteAsync();
+            await context.Database.ExecuteSqlAsync($"DELETE FROM \"Teams\" WHERE \"Id\" = {team.Id}");
             var reportsLeft = await context.Reports.AsNoTracking().CountAsync();
 
             using (Assert.EnterMultipleScope())

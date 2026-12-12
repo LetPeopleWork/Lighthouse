@@ -55,9 +55,12 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         private Mock<ISizingLogRepository> sizingLogMock;
         private RefinementViewQuery subject;
 
+        private Lighthouse.Backend.Tests.TestDoubles.RefinementSettingsHeldInMemory refinementSettings = new();
+
         [SetUp]
         public void SetUp()
         {
+            refinementSettings = new();
             unitReaderMock = new Mock<IUnitReader>();
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
             teamMetricsServiceMock
@@ -82,19 +85,22 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
 
             subject = new RefinementViewQuery(
                 unitReaderMock.Object,
-                new RefinementList(workItemRepositoryMock.Object),
+                new RefinementList(workItemRepositoryMock.Object, refinementSettings),
                 new SleYardstickResolver(teamMetricsServiceMock.Object, LeafCapacityFromTheTeam.OfNoTeam, clockMock.Object),
                 sizingLogMock.Object,
                 new VoterIdentityResolver(Mock.Of<IAuthModeResolver>(resolver => resolver.Resolve() == new RuntimeAuthStatus { Mode = AuthMode.Disabled }), Mock.Of<IHttpContextAccessor>()),
                 new StageRuleMatcher(
                     new RuleEvaluator<WorkItem>(),
                     new WorkItemFieldProvider(),
-                    new ForecastFilterRuleService(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider(), Mock.Of<ILicenseService>(), LeafCapacityFromTheTeam.OfNoTeam)),
+                    new ForecastFilterRuleService(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider(), Mock.Of<ILicenseService>(), LeafCapacityFromTheTeam.OfNoTeam),
+                    refinementSettings),
                 new RefinementNeedCalculator(
                     new RefinementCalendar(clockMock.Object, blackoutPeriodService),
                     blackoutPeriodService,
                     Mock.Of<IForecastThroughput>(),
-                    Mock.Of<IForecastService>()));
+                    Mock.Of<IForecastService>(),
+                    refinementSettings),
+                refinementSettings);
         }
 
         [Test]
@@ -113,11 +119,8 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         [Test]
         public void ATeamThatRefinesWithoutAnSleGetsItsCycleTimeFallback()
         {
-            GivenTheTeam(new Team
-            {
-                Id = TeamId,
-                RefinementSettings = new RefinementSettings { States = [new RefinementStateSetting { State = "Backlog" }] },
-            });
+            refinementSettings.Keep(TeamId, new RefinementSettings { States = [new RefinementStateSetting { State = "Backlog" }] });
+            GivenTheTeam(new Team { Id = TeamId });
 
             var view = subject.ForTeam(unitReaderMock.Object.FindTeam(TeamId)!, new WorkTrackingSystemConnection(), null);
 
@@ -141,11 +144,8 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         [Test]
         public void ATeamWithRefinementStatesIsConfigured()
         {
-            GivenTheTeam(new Team
-            {
-                Id = TeamId,
-                RefinementSettings = new RefinementSettings { States = [new RefinementStateSetting { State = "Backlog" }] },
-            });
+            refinementSettings.Keep(TeamId, new RefinementSettings { States = [new RefinementStateSetting { State = "Backlog" }] });
+            GivenTheTeam(new Team { Id = TeamId });
 
             var view = subject.ForTeam(unitReaderMock.Object.FindTeam(TeamId)!, new WorkTrackingSystemConnection(), null);
 
@@ -156,11 +156,8 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         public void EachRowCarriesItsOwnVotesAndARowNobodyVotedOnCarriesNone()
         {
             const string jonasBrowserKey = "jonas-browser-keeps-this-voter-key";
-            GivenTheTeam(new Team
-            {
-                Id = TeamId,
-                RefinementSettings = new RefinementSettings { States = [new RefinementStateSetting { State = "Backlog" }] },
-            });
+            refinementSettings.Keep(TeamId, new RefinementSettings { States = [new RefinementStateSetting { State = "Backlog" }] });
+            GivenTheTeam(new Team { Id = TeamId });
             workItems.AddRange(
             [
                 new WorkItem { TeamId = TeamId, ReferenceId = "GR-1", State = "Backlog", Order = "1" },
@@ -188,15 +185,12 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         [Test]
         public void EachRowStandsUnderTheTeamsOwnReadinessAndOnlyReadyRowsAreCounted()
         {
-            GivenTheTeam(new Team
-            {
-                Id = TeamId,
-                RefinementSettings = new RefinementSettings
+            refinementSettings.Keep(TeamId, new RefinementSettings
                 {
                     States = [new RefinementStateSetting { State = "Backlog" }],
                     Readiness = new ReadinessSetting { MinYes = 1, MinVoters = 1 },
-                },
-            });
+                });
+            GivenTheTeam(new Team { Id = TeamId });
             workItems.AddRange(
             [
                 new WorkItem { TeamId = TeamId, ReferenceId = "GR-1", State = "Backlog", Order = "1" },
@@ -395,11 +389,8 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
 
         private void GivenTheTeamRefinesGr1()
         {
-            GivenTheTeam(new Team
-            {
-                Id = TeamId,
-                RefinementSettings = new RefinementSettings { States = [new RefinementStateSetting { State = "Backlog" }] },
-            });
+            refinementSettings.Keep(TeamId, new RefinementSettings { States = [new RefinementStateSetting { State = "Backlog" }] });
+            GivenTheTeam(new Team { Id = TeamId });
             workItems.Add(new WorkItem { TeamId = TeamId, ReferenceId = "GR-1", State = "Backlog", Order = "1" });
         }
 

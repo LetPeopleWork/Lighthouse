@@ -18,11 +18,12 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
         IRefinementCalendar refinementCalendar,
         IBlackoutPeriodService blackoutPeriodService,
         IForecastThroughput forecastThroughput,
-        IForecastService forecastService)
+        IForecastService forecastService,
+        IRefinementSettingsStore refinementSettings)
     {
         public RefinementOutlook For(Team team, int readyCount)
         {
-            var calendar = refinementCalendar.FactsFor(team.RefinementSettings?.Cadence);
+            var calendar = refinementCalendar.FactsFor(refinementSettings.Of(team.Id)?.Cadence);
 
             return new RefinementOutlook(calendar, NeedFor(team, calendar.Cycle, readyCount));
         }
@@ -52,7 +53,7 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
                 () => forecastThroughput.StatusOf(team, ThroughputFilterMode.RespectTeamSetting));
 
             // A next Refinement with none after it is no Refinement to plan for, the same as having no cadence.
-            var reason = UnavailableReasonFor(team.HasRefinementStates, cycle is not null, () => status.Value.HasSufficientData);
+            var reason = UnavailableReasonFor(refinementSettings.HasRefinementStates(team.Id), cycle is not null, () => status.Value.HasSufficientData);
             if (reason is { } unavailable)
             {
                 return RefinementNeed.Unavailable(unavailable);
@@ -65,7 +66,7 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
                 .CountWorkingDays(cycleStart, cycleEnd);
 
             var forecast = forecastService.HowMany(status.Value.Throughput, workingDays);
-            var band = team.RefinementSettings?.Band ?? new RefinementBand();
+            var band = refinementSettings.Of(team.Id)?.Band ?? new RefinementBand();
             var range = new NeedRange(
                 NeedBand.ValueAt(forecast, band.LowPercentile),
                 NeedBand.ValueAt(forecast, band.HighPercentile),

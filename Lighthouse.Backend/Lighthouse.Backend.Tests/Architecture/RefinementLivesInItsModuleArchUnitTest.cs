@@ -251,7 +251,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static string SourceDeclaring(string ns, string typeOrFile)
             => $"namespace {ns};\npublic class {Path.GetFileNameWithoutExtension(typeOrFile)} {{}}\n";
 
-        private static string FileOf(RefinementType type) => $"{ProductionProject}Modules/Refinement/{type.Layer}/{type.File}";
+        private static string FileOf(RefinementType type) => $"{ProductionProject}Modules/Refinement/{type.NewNamespace[(RefinementType.NewRootNamespace.Length + 1)..].Replace('.', '/')}/{type.File}";
 
         private static string OldFolderOf(RefinementType type) => string.Join('/', type.OldNamespace.Split('.').Skip(2));
 

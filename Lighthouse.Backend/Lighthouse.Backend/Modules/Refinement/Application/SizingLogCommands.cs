@@ -12,7 +12,8 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
         SleYardstickResolver yardstickResolver,
         ISizingLogRepository sizingLog,
         ILighthouseClock clock,
-        ILogger<SizingLogCommands> logger) : ISizingLogCommands
+        ILogger<SizingLogCommands> logger,
+        IRefinementSettingsStore refinementSettings) : ISizingLogCommands
     {
         public SizingOutcome Vote(int teamId, string workItemReference, SizingVote vote, Voter voter)
             => Append(
@@ -116,7 +117,7 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
         private bool MadeReady(Team team, SizingLogEntry entry)
         {
             var log = sizingLog.ReadForTeam(team.Id, [entry.WorkItemReferenceId]).ToList();
-            return RefinementResolution.MadeReady(log, entry, team.RefinementSettings?.Readiness ?? new ReadinessSetting());
+            return RefinementResolution.MadeReady(log, entry, refinementSettings.Of(team.Id)?.Readiness ?? new ReadinessSetting());
         }
 
         private sealed record Said(SizingEntryKind Kind, SizingAnswer? Answer, string? Comment, SizingChannel Channel);
