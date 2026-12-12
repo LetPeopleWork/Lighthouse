@@ -168,3 +168,19 @@ round):
 `ServiceNowReadException.cs`, `ServiceNowWorkTrackingConnector.cs`: the change is to comments only.
 `WorkItemsModule.cs`: registrations only. `IPortfolioFeatureRefresh.cs`, `ITeamWorkItemRefresh.cs`: interfaces with no
 code to mutate.
+
+## S4 and S5 — no run (2026-12-12)
+
+S4 (`25a518615..b7a7a2d3b`) changed four production lines and deleted two files:
+
+- `TeamDataService` now injects `ITeamWorkItemRefresh` in place of `IWorkItemService` and calls the same method on it.
+- `PortfolioUpdater` resolves `IPortfolioFeatureRefresh` in place of `IWorkItemService` and calls the same method on it.
+- `WorkItemsModule` lost the registration of the deleted service.
+- `WorkItemService.cs` and `IWorkItemService.cs` were deleted.
+
+None of these adds an operator, a literal, a condition or a statement. The statements on the two call lines are the ones the
+previous runs already covered: only the receiver's type changed. A run over those two whole files would mutate code
+this Story did not touch, so none was made. The whole suite stayed green at every slice (18656 passed at S5).
+
+S5 changed no production code. It moved two test classes, renamed them after their files, and changed the docs and the
+EXAMINE command script.
