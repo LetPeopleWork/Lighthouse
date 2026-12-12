@@ -12,11 +12,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         FetchShapeStore fetchShapes)
         : IPortfolioFeatureRefresh
     {
-        // A query narrowed by no item type finds nothing, and a refresh would then remove everything the unit held.
         private SyncOutcome KeptBecauseItNeedsItemTypes(Unit unit)
         {
             logger.LogInformation("Not refreshing {UnitName}: it reads no item types, so its data is kept until one is ticked", unit.Name);
-            return new SyncOutcome(SyncMode.Delta, 0, 0) { Reason = "needs item types" };
+            return SyncOutcome.KeptBecauseItNeedsItemTypes;
         }
 
         public async Task<SyncOutcome> UpdateFeaturesForPortfolio(PortfolioOnItsConnection portfolioOnItsConnection)

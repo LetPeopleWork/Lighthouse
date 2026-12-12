@@ -42,6 +42,12 @@ namespace Lighthouse.Backend.Models
         /// <summary>Nothing was synced - what an updater falls back on when the fetch never reported.</summary>
         public static SyncOutcome None { get; } = FullSync(0);
 
+        /// <summary>
+        /// A unit that reads no item types is not refreshed and keeps what it holds: a query narrowed by no item type
+        /// finds nothing, and a refresh would then remove everything the unit held.
+        /// </summary>
+        public static SyncOutcome KeptBecauseItNeedsItemTypes { get; } = new(SyncMode.Delta, 0, 0) { Reason = "needs item types" };
+
         /// <summary>A full sync downloads the payload of every record it scanned, so the two counts match.</summary>
         public static SyncOutcome FullSync(int recordCount) => new(SyncMode.Full, recordCount, recordCount);
 
