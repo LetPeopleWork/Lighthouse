@@ -1,0 +1,140 @@
+{
+"counters": {
+"F": 18,
+"P": 4,
+"S": 5
+},
+"facts": {
+"F1": "Story #6377 S07a: split WorkItemService along its use cases (improvement, behaviour-free; design in docs/feature/story-6377-s07a-split-workitemservice/feature-delta.md, accepted by the maintainer 2026-12-12)",
+"F10": "The remaining-work pass and its two caches leave WorkItemService",
+"F11": "The Portfolio Feature half runs in its own classes (PortfolioFeatureRefresh, FeatureSync, FeatureDownload, FeatureTransitionWriter, FeatureBlockedEvents, StoredFeatureUpdate, ParentFeatureRefresh), with ParentPlacement and RefreshFindingsReporter shared by both halves; FeatureTransitionWriter is the sole writer of Feature transitions.",
+"F12": "The Portfolio Feature half leaves WorkItemService",
+"F13": "The Team Work Item half runs in its own classes (TeamWorkItemRefresh, TeamItemSync, TeamItemDownload, WorkItemTransitionWriter, WorkItemRefreshEvents); WorkItemTransitionWriter is the sole writer of Work Item transitions.",
+"F14": "The Team Work Item half leaves WorkItemService",
+"F15": "Callers use the two ports, WorkItemService and IWorkItemService are deleted with their S107 suppression, the test files follow the classes, and the rules pin at most six constructor parameters, the acyclic graph and the shrunk S107 list.",
+"F16": "WorkItemService is gone and the shape is ratcheted",
+"F17": "The three connector-capability oracle files sit in one Tracker integration test folder, and ADR-270 and ARCHITECTURE.md describe the split.",
+"F18": "The capability oracles and the architecture docs follow the split",
+"F2": "The Work Item and Feature refresh runs through small use-case classes with at most six constructor parameters each, no S107 suppression and one sole writer per transition table, with sync outcomes and published events unchanged, so Epic 6455 A3 lands in one class per concern",
+"F3": "A Team refresh and a Portfolio refresh behave exactly as before the split: the same sync outcomes, the same saved Work Items, Features and state transitions, the same remaining work and default sizes, and the same published domain events in the same order; the existing tests stay green unmodified apart from construction sites and file moves.",
+"F4": "WorkItemService and IWorkItemService no longer exist: the Team refresh runs through ITeamWorkItemRefresh and the Portfolio refresh through IPortfolioFeatureRefresh, carried by use-case classes that each take at most six constructor parameters, and Work Items carries no S107 suppression (the inline list of production files with an S107 suppression shrinks from 19 to 18).",
+"F5": "The architecture rules say the new shape and are never loosened: one sole writer of Work Item transitions and one of Feature transitions, the successor classes form an acyclic graph from the two ports down, and every rule list that named WorkItemService names its successor instead, with no old key left behind.",
+"F6": "The three connector-capability oracle files sit together in the Tracker integration test folder with no assertion changed, and ADR-270 and ARCHITECTURE.md describe the split shape.",
+"F7": "Removing the PercentileCalculator edge (a new Flow metrics contract member) stays with Epic 6474 slice 10; this Story only re-keys it.",
+"F8": "Log message wording (\"for Project ...\") is unchanged; renaming it would be a behaviour change.",
+"F9": "The remaining-work pass and its default-size guess run in their own classes (RemainingWorkRefresh, DefaultFeatureSize, PortfoliosFedByTeam), still called from WorkItemService; the two Flow metrics edges are re-keyed to DefaultFeatureSize."
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+}
+],
+"scope_out": [
+"F7",
+"F8"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F9",
+"promises": [
+"P1",
+"P3"
+],
+"work": {
+"size": "M",
+"value": "F10"
+}
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F11",
+"promises": [
+"P1",
+"P3"
+],
+"work": {
+"size": "L",
+"value": "F12"
+}
+},
+{
+"depends_on": [
+"S2"
+],
+"id": "S3",
+"observation": "F13",
+"promises": [
+"P1",
+"P3"
+],
+"work": {
+"size": "L",
+"value": "F14"
+}
+},
+{
+"depends_on": [
+"S3"
+],
+"id": "S4",
+"observation": "F15",
+"promises": [
+"P1",
+"P2",
+"P3"
+],
+"work": {
+"size": "M",
+"value": "F16"
+}
+},
+{
+"depends_on": [
+"S4"
+],
+"id": "S5",
+"observation": "F17",
+"promises": [
+"P4"
+],
+"work": {
+"size": "S",
+"value": "F18"
+}
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6377-s07a-split-workitemservice",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "L",
+"value": "F2"
+}
+}
