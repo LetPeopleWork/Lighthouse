@@ -435,7 +435,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
         /// the instance may not outlive it.
         /// </summary>
         private WorkItemService TheUpdateAsOneRefreshRunsIt()
-            => new WorkItemServiceTestBuilder()
+            => new WorkItemRefreshTestBuilder()
                 .WithConnector(JiraConnectorTestSetup.AConnectorOver(AJiraAnsweringForThatInstance(), whatTheRefreshWroteToTheLog.Object))
                 .WithDefaultSizeGuessStore(new Lighthouse.Backend.Tests.TestDoubles.SizeGuessFromTheColumns(_ => ThePortfolioBeingSized()))
                 .WithFeatureRepository(StorageForTheFeatures())

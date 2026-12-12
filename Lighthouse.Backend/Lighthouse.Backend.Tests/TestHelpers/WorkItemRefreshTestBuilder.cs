@@ -28,7 +28,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
     /// particular is the real seam rather than a mock, because a bare mock hands back an empty sequence
     /// and quietly guts the caller.
     /// </summary>
-    public sealed class WorkItemServiceTestBuilder
+    public sealed class WorkItemRefreshTestBuilder
     {
         private IWorkTrackingConnectorFactory workTrackingConnectorFactory = Mock.Of<IWorkTrackingConnectorFactory>();
         private IFeatureRepository featureRepository = HoldingNoFeatures(Mock.Of<IFeatureRepository>());
@@ -53,14 +53,14 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         private Lighthouse.Backend.Modules.WorkItems.Contracts.IUnitFetchStateStore fetchStates = new FetchStatesHeldInMemory();
 
         /// <summary>What each unit's last completed refresh asked for, which the service compares against and records.</summary>
-        public WorkItemServiceTestBuilder WithFetchStates(Lighthouse.Backend.Modules.WorkItems.Contracts.IUnitFetchStateStore states)
+        public WorkItemRefreshTestBuilder WithFetchStates(Lighthouse.Backend.Modules.WorkItems.Contracts.IUnitFetchStateStore states)
         {
             fetchStates = states;
             return this;
         }
 
         /// <summary>The default-size guess the service sizes Features without children from.</summary>
-        public WorkItemServiceTestBuilder WithDefaultSizeGuessStore(Lighthouse.Backend.Modules.WorkItems.Contracts.IDefaultSizeGuessStore store)
+        public WorkItemRefreshTestBuilder WithDefaultSizeGuessStore(Lighthouse.Backend.Modules.WorkItems.Contracts.IDefaultSizeGuessStore store)
         {
             defaultSizeGuessStore = store;
             return this;
@@ -70,7 +70,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         /// The connector the service is to talk to. Wrapping it in a factory is what every call site did by
         /// hand, and no fixture has ever cared which factory answered - only which connector it handed back.
         /// </summary>
-        public WorkItemServiceTestBuilder WithConnector(IWorkTrackingConnector connector)
+        public WorkItemRefreshTestBuilder WithConnector(IWorkTrackingConnector connector)
         {
             var factoryMock = new Mock<IWorkTrackingConnectorFactory>();
             factoryMock
@@ -81,61 +81,61 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             return this;
         }
 
-        public WorkItemServiceTestBuilder WithConnectorFactory(IWorkTrackingConnectorFactory factory)
+        public WorkItemRefreshTestBuilder WithConnectorFactory(IWorkTrackingConnectorFactory factory)
         {
             workTrackingConnectorFactory = factory;
             return this;
         }
 
-        public WorkItemServiceTestBuilder WithFeatureRepository(IFeatureRepository repository)
+        public WorkItemRefreshTestBuilder WithFeatureRepository(IFeatureRepository repository)
         {
             featureRepository = HoldingNoFeatures(repository);
             return this;
         }
 
-        public WorkItemServiceTestBuilder WithWorkItemRepository(IWorkItemRepository repository)
+        public WorkItemRefreshTestBuilder WithWorkItemRepository(IWorkItemRepository repository)
         {
             workItemRepository = repository;
             return this;
         }
 
-        public WorkItemServiceTestBuilder WithPortfolioMetricsService(IPortfolioMetricsService service)
+        public WorkItemRefreshTestBuilder WithPortfolioMetricsService(IPortfolioMetricsService service)
         {
             portfolioMetricsService = service;
             return this;
         }
 
-        internal WorkItemServiceTestBuilder WithTeamRepository(IRepository<Team> repository)
+        internal WorkItemRefreshTestBuilder WithTeamRepository(IRepository<Team> repository)
         {
             teamRepository = repository;
             return this;
         }
 
-        public WorkItemServiceTestBuilder WithStateTransitionRepository(IWorkItemStateTransitionRepository repository)
+        public WorkItemRefreshTestBuilder WithStateTransitionRepository(IWorkItemStateTransitionRepository repository)
         {
             stateTransitionRepository = repository;
             return this;
         }
 
-        public WorkItemServiceTestBuilder WithFeatureStateTransitionRepository(IFeatureStateTransitionRepository repository)
+        public WorkItemRefreshTestBuilder WithFeatureStateTransitionRepository(IFeatureStateTransitionRepository repository)
         {
             featureStateTransitionRepository = repository;
             return this;
         }
 
-        public WorkItemServiceTestBuilder WithDomainEventDispatcher(IDomainEventDispatcher dispatcher)
+        public WorkItemRefreshTestBuilder WithDomainEventDispatcher(IDomainEventDispatcher dispatcher)
         {
             domainEventDispatcher = dispatcher;
             return this;
         }
 
-        public WorkItemServiceTestBuilder WithClock(ILighthouseClock lighthouseClock)
+        public WorkItemRefreshTestBuilder WithClock(ILighthouseClock lighthouseClock)
         {
             clock = lighthouseClock;
             return this;
         }
 
-        public WorkItemServiceTestBuilder WithLogger(ILogger<WorkItemService> serviceLogger)
+        public WorkItemRefreshTestBuilder WithLogger(ILogger<WorkItemService> serviceLogger)
         {
             logger = serviceLogger;
             return this;

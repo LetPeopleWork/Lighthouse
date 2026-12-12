@@ -106,7 +106,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var connectorMock = new Mock<IWorkTrackingConnector>();
             connectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync(incomingItems.ToList());
 
-            return new WorkItemServiceTestBuilder()
+            return new WorkItemRefreshTestBuilder()
                 .WithConnector(connectorMock.Object)
                 .WithWorkItemRepository(new WorkItemRepository(DatabaseContext, Mock.Of<ILogger<WorkItemRepository>>()))
                 .WithStateTransitionRepository(new WorkItemStateTransitionRepository(DatabaseContext, Mock.Of<ILogger<WorkItemStateTransitionRepository>>()))

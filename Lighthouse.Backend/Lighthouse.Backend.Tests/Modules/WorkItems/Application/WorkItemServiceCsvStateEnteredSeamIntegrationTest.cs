@@ -112,7 +112,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var realConnector = ServiceProvider.GetService<IWorkTrackingConnectorFactory>()!
                 .GetWorkTrackingConnector(WorkTrackingSystems.Csv);
 
-            return new WorkItemServiceTestBuilder()
+            return new WorkItemRefreshTestBuilder()
                 .WithConnector(realConnector)
                 .WithWorkItemRepository(new WorkItemRepository(DatabaseContext, Mock.Of<ILogger<WorkItemRepository>>()))
                 .WithStateTransitionRepository(new WorkItemStateTransitionRepository(DatabaseContext, Mock.Of<ILogger<WorkItemStateTransitionRepository>>()))

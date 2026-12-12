@@ -184,7 +184,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
         private WorkItemService CreateSubject(Team team, Mock<IWorkTrackingConnector> connector)
         {
-            return new WorkItemServiceTestBuilder()
+            return new WorkItemRefreshTestBuilder()
                 .WithConnector(connector.Object)
                 .WithWorkItemRepository(new WorkItemRepository(DatabaseContext, Mock.Of<ILogger<WorkItemRepository>>()))
                 .WithStateTransitionRepository(new WorkItemStateTransitionRepository(DatabaseContext, Mock.Of<ILogger<WorkItemStateTransitionRepository>>()))

@@ -238,7 +238,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             => new() { Id = nextId++, ReferenceId = referenceId, LastChangedRemote = TheDayEverythingWasLastRead };
 
         private WorkItemService TheServiceRefreshing()
-            => new WorkItemServiceTestBuilder()
+            => new WorkItemRefreshTestBuilder()
                 .WithFetchStates(fetchStates)
                 .WithConnector(connector.Object)
                 .WithWorkItemRepository(workItemRepository.Object)

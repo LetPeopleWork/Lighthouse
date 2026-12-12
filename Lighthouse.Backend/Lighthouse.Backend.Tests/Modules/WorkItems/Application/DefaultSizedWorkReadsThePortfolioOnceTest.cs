@@ -166,7 +166,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 var featureRepository = new Mock<IFeatureRepository>();
                 featureRepository.HoldsWhatTheRefreshAdds();
 
-                var service = new WorkItemServiceTestBuilder()
+                var service = new WorkItemRefreshTestBuilder()
                     .WithConnector(connector.Object)
                     .WithFeatureRepository(featureRepository.Object)
                     .WithWorkItemRepository(workItemRepository.Object)

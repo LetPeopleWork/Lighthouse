@@ -89,7 +89,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             const string inTheWrongLayer = $"{ModuleTestFolder}/Application/{AMadeUpTestFile}.cs";
             const string inThePoliciesFolder = $"{ModuleTestFolder}/Application/Policies/{AMadeUpTestFile}.cs";
             const string aNeighbour = $"{ModuleTestFolder}/Domain/ANeighbourTest.cs";
-            const string aSharedHelper = "TestHelpers/WorkItemServiceTestBuilder.cs";
+            const string aSharedHelper = "TestHelpers/WorkItemRefreshTestBuilder.cs";
             const string aSelectorTestThatStays = "Modules/TrackerIntegration/Application/DependencySourceSelectorTest.cs";
             const string anIntegrationTest = "API/Integration/AWorkItemsControllerIntegrationTest.cs";
 

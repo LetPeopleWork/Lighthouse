@@ -3428,7 +3428,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
         private WorkItemService CreateSubject(ILighthouseClock clock)
         {
-            return new WorkItemServiceTestBuilder()
+            return new WorkItemRefreshTestBuilder()
                 .WithFetchStates(fetchStates)
                 .WithDefaultSizeGuessStore(new SizeGuessFromTheColumns(id => portfoliosRefreshed.GetValueOrDefault(id)))
                 .WithClock(clock)

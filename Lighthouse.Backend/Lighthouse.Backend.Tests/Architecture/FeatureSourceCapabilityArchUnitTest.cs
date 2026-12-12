@@ -192,7 +192,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             var serviceNow = new ServiceNowWorkTrackingConnector(NullLogger<ServiceNowWorkTrackingConnector>.Instance, Mock.Of<IWorkTrackingAuthStrategyFactory>());
 
-            var service = new WorkItemServiceTestBuilder()
+            var service = new WorkItemRefreshTestBuilder()
                 .WithConnector(serviceNow)
                 .WithFeatureRepository(scenario.Features.Object)
                 .Build();
