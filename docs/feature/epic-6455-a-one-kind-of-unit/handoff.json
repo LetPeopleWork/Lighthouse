@@ -16,13 +16,13 @@
 "L7/F230",
 "L7/F231"
 ],
-"still_passes_if": "F333",
+"still_passes_if": "F369",
 "test": "After_the_upgrade_every_Team_and_Portfolio_and_everything_that_named_one_still_names_the_same_unit",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UnitsTableUpgradeTest.cs"
 },
-"expected": "F331",
-"stimulus": "F330",
-"user_result": "F332"
+"expected": "F367",
+"stimulus": "F366",
+"user_result": "F368"
 },
 {
 "covers": [
@@ -170,7 +170,7 @@
 "C": 2,
 "D": 6,
 "E": 8,
-"F": 365,
+"F": 369,
 "K": 6,
 "L": 8,
 "N": 5,
@@ -2995,10 +2995,6 @@
 "F328": "No two units share a number on any level, and no new unit takes a number a deleted unit's rows still name; a save the database refuses after the counter moved does not give its number back",
 "F329": "The refused-save gap has no public seam: every refusal IUnitLifecycle returns comes before a number is taken. It is carried by unit_counter.qnt (refuse action, invariant counterAbove, ROLLBACK mutant killed); the default suite runs the other cases on the real adapter",
 "F33": "Controllers and start-up depend on application ports; application depends on domain and driven ports; adapters (EF, stores, counter) depend inward; no module reads another module's table",
-"F330": "An installation the previous release left (Teams 1 to 3 and Portfolios 1 to 3 sharing numbers, a deleted Team 9 still named by a role and a snapshot, Work Items, Features, Deliveries, reports, forecasts, roles, snapshots, refresh history and refresh state) is started by this release, on SQLite",
-"F331": "Every Team n is unit (1, n) and every Portfolio n unit (2, n) with the same name, query, connection, done cut-off and staleness; every row that named a unit names the same one through the units table and nothing dangles; roles, snapshots and history keep their level and number; the old Teams and Portfolios tables stay as they were; each unit refresh state sits in a record of its own",
-"F332": "After the upgrade every Team and Portfolio is there with the same id, name, settings, links, roles, reports, history and forecasts, with no manual step",
-"F333": "Setting values inside per-module records changed while their unit references stay (only references are compared there)",
 "F334": "After the upgrade of that installation, two people create a Team and a Portfolio at the same time, on SQLite",
 "F335": "Both are saved, with two different numbers, both above 9, the highest number any row ever named",
 "F336": "A new Team or Portfolio gets an id that no unit on any level has, not even a deleted one that roles or history still name",
@@ -3034,6 +3030,10 @@
 "F363": "Both are saved with two different numbers",
 "F364": "The first Team and the first Portfolio of a new installation never share an id",
 "F365": "A counter that starts at a number other than 1 on an empty installation (any start above 0 is accepted)",
+"F366": "An installation the previous release left (Teams 1 to 3 and Portfolios 1 to 3 sharing numbers, a deleted Team 9 still named by a role and a snapshot, the connection item types per level, Work Items, Features, Deliveries, reports, forecasts, roles, snapshots, refresh history and refresh state) is started by this release, on SQLite",
+"F367": "Every Team n is unit (1, n) and every Portfolio n unit (2, n) with the same name, query, connection, done cut-off and staleness; every row that named a unit names the same one through the units table and nothing dangles; roles, snapshots and history keep their level and number; the old Teams and Portfolios tables stay as they were; each unit refresh state sits in a record of its own; the connection still maps the Team item types to level 1 and the Portfolio item types to level 2",
+"F368": "After the upgrade every Team and Portfolio is there with the same id, name, settings, links, roles, reports, history and forecasts, and new units can be created on the same connections, with no manual step",
+"F369": "Setting values inside per-module records changed while their unit references stay; upgrade-note dismissals are not read back; a mapping key left as the old text Team or Portfolio is read as its level",
 "F37": "Physical row order and SQLite rowids",
 "F38": "Two units are equal when level id and number agree; two stored states are equal when every reference set and every unit view agrees",
 "F39": "A unit key always names its level: UnitId cannot be built without a LevelId, and LevelId only from an integer id",

@@ -68,6 +68,7 @@ namespace Lighthouse.Backend.Tests.StoredData
                 await scenario.ThenEveryTeamAndPortfolioIsAUnitOnItsLevelWithItsNameAndSettings();
                 await scenario.ThenEveryStoredReferenceNamesTheSameUnitAndNothingDangles();
                 await scenario.ThenEachUnitsRefreshStateIsKeptInARecordOfItsOwn();
+                await scenario.ThenTheConnectionStillMapsEachLevelsItemTypesToThatLevel();
             }
         }
 
@@ -368,6 +369,29 @@ namespace Lighthouse.Backend.Tests.StoredData
             Assert.That(missing, Is.Empty,
                 $"WHAT: no record keyed by its unit holds the refresh state of [{string.Join("; ", missing)}] after the upgrade. WHY: the next refresh compares against that state; lost, every unit refetches all its items as if its query had changed. HOW: copy each unit's fetch fingerprint into the Work Items' own refresh-state table, keyed by level and number.");
         }
+
+        public async Task ThenTheConnectionStillMapsEachLevelsItemTypesToThatLevel()
+        {
+            using var scope = services.CreateScope();
+            var mappings = await scope.ServiceProvider.GetRequiredService<IOrganisationStructureQuery>().Mappings(CancellationToken.None);
+            var typesByLevel = mappings.Where(mapping => mapping.ConnectionId == 1)
+                .SelectMany(mapping => mapping.TypesByLevel)
+                .Select(level => $"level {LevelNumberOf(level.Key)}: {string.Join(", ", level.Value.Order(StringComparer.Ordinal))}")
+                .Order(StringComparer.Ordinal)
+                .ToList();
+            var expected = new[] { $"level 1: {string.Join(", ", TheTeamItemTypes.Order(StringComparer.Ordinal))}", $"level 2: {string.Join(", ", ThePortfolioItemTypes.Order(StringComparer.Ordinal))}" };
+
+            Assert.That(typesByLevel, Is.EqualTo(expected),
+                $"WHAT: after the upgrade connection 1 maps [{string.Join("; ", typesByLevel)}], expected [{string.Join("; ", expected)}]. WHY: the item types a connection gives each level decide which units can be created and what a refresh reads; a lost or swapped row refuses new units or reads the wrong items. HOW: convert each stored level key of the connection's item types to its level number in the same migration, Team to 1 and Portfolio to 2.");
+        }
+
+        // The level a mapping names, whether it is written as the stored key of the previous release or as the level number.
+        private static string LevelNumberOf(string level) => level switch
+        {
+            "Team" => "1",
+            "Portfolio" => "2",
+            _ => level,
+        };
 
         public void ThenTheNewUnitsTakeTwoDifferentNumbersAboveEveryNumberAnyRowEverNamed(NewUnits created)
         {
