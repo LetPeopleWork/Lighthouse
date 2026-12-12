@@ -155,3 +155,13 @@ Nothing is added beyond the request's six configuration points, the commit, the 
 | D5 | Answer-vs-request types in the required filter | (a) the prototype's `...Request` name rule. (b) decide by use in an operation (a type that is only a request body is left alone) | **(b)**; the prototype itself calls (a) a shortcut |
 
 Only D1, D3 and D4 change observable behaviour of the process; D2 and D5 can be settled by DESIGN if the maintainer prefers.
+
+## Wave: DISCUSS / [REF] Maintainer decisions (2026-12-12)
+
+| # | Decision |
+|---|---|
+| D1 | **There are no pull requests here: work is pushed straight to `main`.** So nothing in the sad paths above that names a PR or a label applies. A push that breaks the contract of the previous `main` copy turns the oasdiff check red **unless one of the pushed commits carries the trailer `API-Breaking-Change: <why>`**; the job then passes and names each break in its summary. The committed `v1.json` changes in the same push in every case. The same two checks (stale copy, breaking change) also run locally before a push, so a red CI is the exception (DESIGN decides where: the build, a test, or the push command). Taken by the host on the maintainer's "we don't work with PRs"; the maintainer may change the marker. |
+| D2 | Left to DESIGN: compare with the `main` copy before the push (the previous commit's `v1.json`). |
+| D3 | **No release-notes line now**; looked at again at /release. |
+| D4 | **A document filter hides the two extra media types**; what the server sends stays exactly the same. |
+| D5 | Left to DESIGN. |
