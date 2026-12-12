@@ -15,7 +15,7 @@ An installation the previous release left (Teams 1 to 3 and Portfolios 1 to 3 sh
 ```
 
 ```text
-Every Team n is unit (1, n) and every Portfolio n unit (2, n) with the same name, query, connection, done cut-off and staleness; every row that named a unit names the same one through the units table and nothing dangles; roles, snapshots and history keep their level and number; the old Teams and Portfolios tables stay as they were; each unit refresh state sits in a record of its own; the connection still maps the Team item types to level 1 and the Portfolio item types to level 2
+Every Team n is unit (1, n) and every Portfolio n unit (2, n) with the same name, query, connection, done cut-off and staleness; every row the previous release stored that named a unit names the same one through the units table and nothing dangles; roles, snapshots and history keep their level and number; the old Teams and Portfolios tables stay as they were; each unit refresh state sits in a record of its own; the connection still maps the Team item types to level 1 and the Portfolio item types to level 2
 ```
 
 ```text
@@ -31,7 +31,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/UnitsTableUpgradeTest\.cs
 After\_the\_upgrade\_every\_Team\_and\_Portfolio\_and\_everything\_that\_named\_one\_still\_names\_the\_same\_unit
 
 ```text
-Setting values inside per-module records changed while their unit references stay; upgrade-note dismissals are not read back; a mapping key left as the old text Team or Portfolio is read as its level
+Setting values inside per-module records changed while their unit references stay; extra rows in a table the upgrade creates (checked only for the refresh state); upgrade-note dismissals are not read back; a mapping key left as the old text Team or Portfolio is read as its level
 ```
 
 ###### Obligations

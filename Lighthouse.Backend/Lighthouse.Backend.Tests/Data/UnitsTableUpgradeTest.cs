@@ -160,6 +160,8 @@ namespace Lighthouse.Backend.Tests.StoredData
 
         private int highestNumberAnyRowEverNamed;
 
+        private HashSet<string> tablesBeforeTheUpgrade = [];
+
         private UnitsUpgradeScenario(ServiceProvider services, string lastMigrationOfThePreviousRelease)
         {
             this.services = services;
@@ -251,6 +253,7 @@ namespace Lighthouse.Backend.Tests.StoredData
             await schema.Execute($"""DELETE FROM "Teams" WHERE "Id" = {TheDeletedTeam}""");
             await schema.ForgetDeletedNumbersAsATableRebuildDoesOnSqlite("Teams");
 
+            tablesBeforeTheUpgrade = [.. await schema.Tables()];
             referencesBeforeTheUpgrade = await ReferencesThroughForeignKeys(afterTheUpgrade: false);
             rowsNamingAUnitWithoutAForeignKeyBeforeTheUpgrade = await ReferencesWithoutAForeignKey();
             highestNumberAnyRowEverNamed = referencesBeforeTheUpgrade.Concat(rowsNamingAUnitWithoutAForeignKeyBeforeTheUpgrade)
@@ -409,7 +412,9 @@ namespace Lighthouse.Backend.Tests.StoredData
         private async Task<IReadOnlyList<UnitReference>> ReferencesThroughForeignKeys(bool afterTheUpgrade)
         {
             var references = new List<UnitReference>();
-            foreach (var table in await schema.Tables())
+            // A table the upgrade creates holds no reference the previous release stored; each such record has a check of its own.
+            var tables = (await schema.Tables()).Where(table => !afterTheUpgrade || table == TheUnitsTable || tablesBeforeTheUpgrade.Contains(table)).ToList();
+            foreach (var table in tables)
             {
                 var ownKey = await schema.PrimaryKeyOf(table);
                 foreach (var foreignKey in await schema.ForeignKeysOf(table))
