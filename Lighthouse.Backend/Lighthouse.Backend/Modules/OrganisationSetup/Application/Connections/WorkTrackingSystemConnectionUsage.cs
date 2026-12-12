@@ -39,7 +39,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
                 .Where(owner => owner.Follows.Count > 0);
         }
 
-        private static List<ConnectionDefaultSetting> DefaultsFollowedBy(WorkTrackingSystemOptionsOwner owner)
+        private static List<ConnectionDefaultSetting> DefaultsFollowedBy(Unit owner)
             => [.. ConnectionFieldDefaults.All.Select(fieldDefault => fieldDefault.Setting).Where(owner.FollowsConnectionDefault)];
 
         private sealed record OwnerFollowing(int ConnectionId, List<ConnectionDefaultSetting> Follows);

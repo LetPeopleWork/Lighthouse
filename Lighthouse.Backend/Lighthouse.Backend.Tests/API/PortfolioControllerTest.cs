@@ -79,10 +79,10 @@ namespace Lighthouse.Backend.Tests.API
                 .ReturnsAsync((UnitId unit, CancellationToken _) => new DeletionOutcome.Deleted(unit, []));
             blockedItemServiceMock = new Mock<IBlockedItemService>();
             blockedItemServiceMock
-                .Setup(x => x.GetEffectiveRuleSet(It.IsAny<WorkTrackingSystemOptionsOwner>()))
+                .Setup(x => x.GetEffectiveRuleSet(It.IsAny<Unit>()))
                 .Returns(new WorkItemRuleSet());
             blockedItemServiceMock
-                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<WorkTrackingSystemOptionsOwner>(), It.IsAny<WorkTrackingSystemConnection>()))
+                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<Unit>(), It.IsAny<WorkTrackingSystemConnection>()))
                 .Returns(true);
             rbacAdministrationServiceMock
                 .Setup(x => x.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
@@ -637,7 +637,7 @@ namespace Lighthouse.Backend.Tests.API
             var portfolio = new Portfolio { Id = 1 };
             unitReaderMock.Setup(x => x.FindPortfolio(1)).Returns(portfolio);
             blockedItemServiceMock
-                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<WorkTrackingSystemOptionsOwner>(), It.IsAny<WorkTrackingSystemConnection>()))
+                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<Unit>(), It.IsAny<WorkTrackingSystemConnection>()))
                 .Returns(false);
 
             var dto = new PortfolioSettingDto

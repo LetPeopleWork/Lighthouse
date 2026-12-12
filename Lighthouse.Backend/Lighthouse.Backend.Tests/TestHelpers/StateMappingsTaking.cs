@@ -11,10 +11,10 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             => Of(mappings, new StateCategoryLists([], [], [], mappings), [], held: null);
 
         /// <summary>The save as the controllers hand it to the value: the mappings, lists and wait states it sends, judged against the stored unit when there is one.</summary>
-        public static StateMappingsAnswer OfSettings(SettingsOwnerDtoBase settings, WorkTrackingSystemOptionsOwner? held = null)
+        public static StateMappingsAnswer OfSettings(SettingsOwnerDtoBase settings, Unit? held = null)
             => Of(settings.StateMappingsAsSent(), settings.CategoryListsAsSent(), settings.WaitStates ?? [], held);
 
-        private static StateMappingsAnswer Of(List<StateMapping> sent, StateCategoryLists lists, List<string> waitStates, WorkTrackingSystemOptionsOwner? held)
+        private static StateMappingsAnswer Of(List<StateMapping> sent, StateCategoryLists lists, List<string> waitStates, Unit? held)
         {
             try
             {

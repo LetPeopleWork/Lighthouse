@@ -74,7 +74,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             return JsonDocument.Parse(stream.ToArray());
         }
 
-        private sealed class FlaggedFieldQueryOwner : WorkTrackingSystemOptionsOwner
+        private sealed class FlaggedFieldQueryOwner : Unit
         {
             public FlaggedFieldQueryOwner()
             {

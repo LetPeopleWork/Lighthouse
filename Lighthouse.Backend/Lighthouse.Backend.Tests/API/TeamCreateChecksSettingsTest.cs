@@ -92,7 +92,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Returns(true);
             blockedItemServiceMock = new Mock<IBlockedItemService>();
             blockedItemServiceMock
-                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<WorkTrackingSystemOptionsOwner>(), It.IsAny<WorkTrackingSystemConnection>()))
+                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<Unit>(), It.IsAny<WorkTrackingSystemConnection>()))
                 .Returns(true);
 
             var services = new ServiceCollection();
@@ -294,7 +294,7 @@ namespace Lighthouse.Backend.Tests.API
                 case Spoiled.BlockedRuleSetRefused:
                     settings.BlockedRuleSetJson = ARuleSetJson("waiting");
                     blockedItemServiceMock
-                        .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<WorkTrackingSystemOptionsOwner>(), It.IsAny<WorkTrackingSystemConnection>()))
+                        .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<Unit>(), It.IsAny<WorkTrackingSystemConnection>()))
                         .Returns(false);
                     break;
                 case Spoiled.ReadyStageRuleRefused:

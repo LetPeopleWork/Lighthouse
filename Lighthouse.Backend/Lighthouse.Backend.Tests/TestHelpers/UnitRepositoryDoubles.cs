@@ -91,10 +91,10 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             portfolios.Setup(x => x.AllWithoutIncludes()).Returns(() => stored().ToList());
         }
 
-        private static IEnumerable<TOwner> OnConnection<TOwner>(IEnumerable<TOwner> owners, int connectionId) where TOwner : WorkTrackingSystemOptionsOwner
+        private static IEnumerable<TOwner> OnConnection<TOwner>(IEnumerable<TOwner> owners, int connectionId) where TOwner : Unit
             => owners.Where(owner => owner.WorkTrackingSystemConnectionId == connectionId);
 
-        private static Dictionary<int, int> CountsByConnection<TOwner>(IEnumerable<TOwner> owners) where TOwner : WorkTrackingSystemOptionsOwner
+        private static Dictionary<int, int> CountsByConnection<TOwner>(IEnumerable<TOwner> owners) where TOwner : Unit
             => owners.GroupBy(owner => owner.WorkTrackingSystemConnectionId).ToDictionary(group => group.Key, group => group.Count());
     }
 }

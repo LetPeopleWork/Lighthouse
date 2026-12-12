@@ -544,14 +544,14 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
                 return;
             }
 
-            ((WorkTrackingSystemOptionsOwner)owner).StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
+            ((Unit)owner).StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
             {
                 Id = TheAdditionalFieldTheOverridePointsAt,
                 DisplayName = whatTheParentOverrideNames,
                 Reference = whatTheParentOverrideNames,
             });
 
-            var described = (WorkTrackingSystemOptionsOwner)owner;
+            var described = (Unit)owner;
             described.OwnParentOverride(TheAdditionalFieldTheOverridePointsAt);
 
             if (theOwnParentIsLeftOutOfTheList)

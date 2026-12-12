@@ -375,33 +375,33 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
 
         private static IEnumerable<TestCaseData> EveryRegisteredProperty()
         {
-            yield return Case(nameof(WorkTrackingSystemOptionsOwner.DataRetrievalValue), p => p.DataRetrievalValue = "project = SOMETHING-ELSE");
-            yield return Case(nameof(WorkTrackingSystemOptionsOwner.WorkItemTypes), p => p.WorkItemTypes = ["Epic"]);
-            yield return Case(nameof(WorkTrackingSystemOptionsOwner.DoneItemsCutoffDays), p => p.DoneItemsCutoffDays = 90);
-            yield return Case(nameof(WorkTrackingSystemOptionsOwner.ToDoStates), p => p.ToDoStates = ["New", "Proposed", "Backlog"]);
-            yield return Case(nameof(WorkTrackingSystemOptionsOwner.DoingStates), p => p.DoingStates = ["Active"]);
-            yield return Case(nameof(WorkTrackingSystemOptionsOwner.DoneStates), p => p.DoneStates = ["Done"]);
-            yield return Case(nameof(WorkTrackingSystemOptionsOwner.StateMappings), p => p.StateMappings[0].States.Add("Testing"));
-            yield return Case(nameof(WorkTrackingSystemOptionsOwner.ParentSources), p => p.OwnParentSources(ParentSources.Of([ParentSourceEntry.TrackerParent, ParentSourceEntry.Field(1)]).List!));
+            yield return Case(nameof(Unit.DataRetrievalValue), p => p.DataRetrievalValue = "project = SOMETHING-ELSE");
+            yield return Case(nameof(Unit.WorkItemTypes), p => p.WorkItemTypes = ["Epic"]);
+            yield return Case(nameof(Unit.DoneItemsCutoffDays), p => p.DoneItemsCutoffDays = 90);
+            yield return Case(nameof(Unit.ToDoStates), p => p.ToDoStates = ["New", "Proposed", "Backlog"]);
+            yield return Case(nameof(Unit.DoingStates), p => p.DoingStates = ["Active"]);
+            yield return Case(nameof(Unit.DoneStates), p => p.DoneStates = ["Done"]);
+            yield return Case(nameof(Unit.StateMappings), p => p.StateMappings[0].States.Add("Testing"));
+            yield return Case(nameof(Unit.ParentSources), p => p.OwnParentSources(ParentSources.Of([ParentSourceEntry.TrackerParent, ParentSourceEntry.Field(1)]).List!));
             yield return Case(nameof(PortfolioOnItsConnection.FeatureOwnerAdditionalFieldDefinitionId), p => p.OwnFeatureOwnerField(null));
             yield return Case(nameof(PortfolioOnItsConnection.SizeEstimateAdditionalFieldDefinitionId), p => p.OwnSizeEstimateField(3));
             yield return Case(nameof(PortfolioOnItsConnection.DependencyOverrideAdditionalFieldDefinitionId), p => p.OwnDependencyField(2));
             yield return Case(nameof(WorkTrackingSystemConnection.AdditionalFieldDefinitions), p => p.StoredOn.AdditionalFieldDefinitions[0].Reference = "customfield_99999");
             yield return Case(nameof(WorkTrackingSystemConnection.WorkTrackingSystem), p => p.StoredOn.WorkTrackingSystem = WorkTrackingSystems.AzureDevOps);
-            yield return Case(nameof(WorkTrackingSystemOptionsOwner.WorkTrackingSystemConnectionId), p => p.WorkTrackingSystemConnectionId = p.StoredOn.Id = 8);
+            yield return Case(nameof(Unit.WorkTrackingSystemConnectionId), p => p.WorkTrackingSystemConnectionId = p.StoredOn.Id = 8);
         }
 
         private static IEnumerable<TestCaseData> ARepresentativeOfEveryExcludedGroup()
         {
-            yield return Case(nameof(WorkTrackingSystemOptionsOwner.Name), p => p.Name = "Renamed");
-            yield return Case(nameof(WorkTrackingSystemOptionsOwner.UpdateTime), p => p.RefreshUpdateTime(TestToday.FrozenNow.UtcDateTime));
-            yield return Case(nameof(WorkTrackingSystemOptionsOwner.FetchFingerprint), p => p.FetchFingerprint = "whatever the last cycle wrote");
+            yield return Case(nameof(Unit.Name), p => p.Name = "Renamed");
+            yield return Case(nameof(Unit.UpdateTime), p => p.RefreshUpdateTime(TestToday.FrozenNow.UtcDateTime));
+            yield return Case(nameof(Unit.FetchFingerprint), p => p.FetchFingerprint = "whatever the last cycle wrote");
             yield return Case(nameof(WorkTrackingSystemConnection.AuthenticationMethodKey), p => p.StoredOn.AuthenticationMethodKey = "RotatedToken");
             yield return Case(nameof(WorkTrackingSystemConnection.Options), p => p.StoredOn.Options.Add(new WorkTrackingSystemConnectionOption { Key = "ApiToken", Value = "rotated" }));
-            yield return Case(nameof(WorkTrackingSystemOptionsOwner.StalenessThresholdDays), p => p.StalenessThresholdDays = 14);
-            yield return Case(nameof(WorkTrackingSystemOptionsOwner.BlockedRuleSetJson), p => p.BlockedRuleSetJson = "{\"any\":true}");
-            yield return Case(nameof(WorkTrackingSystemOptionsOwner.WaitStates), p => p.WaitStates = ["Review"]);
-            yield return Case(nameof(WorkTrackingSystemOptionsOwner.CycleTimeDefinitions), p => p.CycleTimeDefinitions.Add(new CycleTimeDefinition { Name = "Dev", StartState = "Active", EndState = "Done" }));
+            yield return Case(nameof(Unit.StalenessThresholdDays), p => p.StalenessThresholdDays = 14);
+            yield return Case(nameof(Unit.BlockedRuleSetJson), p => p.BlockedRuleSetJson = "{\"any\":true}");
+            yield return Case(nameof(Unit.WaitStates), p => p.WaitStates = ["Review"]);
+            yield return Case(nameof(Unit.CycleTimeDefinitions), p => p.CycleTimeDefinitions.Add(new CycleTimeDefinition { Name = "Dev", StartState = "Active", EndState = "Done" }));
             yield return Case(nameof(UnitOnItsConnection.EstimationAdditionalFieldDefinitionId), p => p.OwnEstimation(new EstimationBundle(3, null, false, [])));
             yield return Case(nameof(Portfolio.DefaultAmountOfWorkItemsPerFeature), p => p.DefaultAmountOfWorkItemsPerFeature = 99);
             yield return Case(nameof(Portfolio.OwningTeamId), p => p.OwningTeamId = 5);

@@ -5,7 +5,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 {
     /// <summary>What a mapping edit does to the types of one unit on the edited level.</summary>
     /// <param name="Unit">The unit as the database holds it, untracked.</param>
-    public sealed record UnitNarrowing(WorkTrackingSystemOptionsOwner Unit, UnitId Id, SubsetChange Change)
+    public sealed record UnitNarrowing(Unit Unit, UnitId Id, SubsetChange Change)
     {
         /// <summary>The unit stops reading a type, so the admin is shown it before the edit.</summary>
         public bool StopsReadingAType => Change is SubsetChange.Narrowed;

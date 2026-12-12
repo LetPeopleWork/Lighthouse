@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] FilesThatReadSettingsNamingAGroup =
         [
-            "Models/WorkTrackingSystemOptionsOwner.cs",
+            "Models/Unit.cs",
             "Models/IWorkItemQueryOwner.cs",
             "Modules/Refinement/Application/RefinementList.cs",
             "Modules/FlowMetrics/Application/BaseMetricsService.cs",

@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Domain
             return new ServiceLevelExpectation(percentile, days);
         }
 
-        public static ServiceLevelExpectation? For(WorkTrackingSystemOptionsOwner owner)
+        public static ServiceLevelExpectation? For(Unit owner)
         {
             return Of(owner.ServiceLevelExpectationProbability, owner.ServiceLevelExpectationRange);
         }

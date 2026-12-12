@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.Tests.TestDoubles
             var unit = unitSources
                 .SelectMany(source => source.Invocations)
                 .Select(invocation => invocation.ReturnValue)
-                .OfType<WorkTrackingSystemOptionsOwner>()
+                .OfType<Unit>()
                 .LastOrDefault(unit => unit.WorkTrackingSystemConnectionId == connectionId);
 
             return unit is { StoredOn: { } connection } && connection.Id == connectionId

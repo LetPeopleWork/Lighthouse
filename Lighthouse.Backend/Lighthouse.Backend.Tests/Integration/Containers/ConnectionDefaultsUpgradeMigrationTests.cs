@@ -238,7 +238,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             return connection;
         }
 
-        private static WorkTrackingSystemOptionsOwner AnOwner(UpgradedSetting setting, string name, WorkTrackingSystemConnection connection, int? value)
+        private static Unit AnOwner(UpgradedSetting setting, string name, WorkTrackingSystemConnection connection, int? value)
         {
             if (setting is UpgradedSetting.TeamsParentOverrideField or UpgradedSetting.TeamsEstimation)
             {
@@ -252,7 +252,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             return portfolio;
         }
 
-        private static void SetTheValue(WorkTrackingSystemOptionsOwner owner, UpgradedSetting setting, int? value)
+        private static void SetTheValue(Unit owner, UpgradedSetting setting, int? value)
         {
             switch (setting)
             {
@@ -357,7 +357,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private static async Task<string> TheFingerprintNow(LighthouseAppContext context, UpgradedSetting setting, int ownerId)
         {
-            WorkTrackingSystemOptionsOwner reloaded = TheColumns(setting).Table == "Teams"
+            Unit reloaded = TheColumns(setting).Table == "Teams"
                 ? await context.Teams.AsNoTracking().SingleAsync(team => team.Id == ownerId)
                 : await context.Portfolios.AsNoTracking().SingleAsync(portfolio => portfolio.Id == ownerId);
             reloaded.StoredOn = await context.WorkTrackingSystemConnections.AsNoTracking()

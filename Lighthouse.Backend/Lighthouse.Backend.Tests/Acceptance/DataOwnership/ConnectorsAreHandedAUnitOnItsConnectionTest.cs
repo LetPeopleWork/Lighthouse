@@ -67,7 +67,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
         [
             typeof(Team).FullName!,
             typeof(Portfolio).FullName!,
-            typeof(WorkTrackingSystemOptionsOwner).FullName!,
+            typeof(Unit).FullName!,
             typeof(IWorkItemQueryOwner).FullName!,
             typeof(IWorkTrackingSystemOptionsOwner).FullName!,
         ];
@@ -274,7 +274,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
 
         private static WorkTrackingSystemConnection AConnection(int id) => new() { Id = id, Name = $"Tracker {id}" };
 
-        private static WorkTrackingSystemOptionsOwner AUnitStoredOn(string level, WorkTrackingSystemConnection connection)
+        private static Unit AUnitStoredOn(string level, WorkTrackingSystemConnection connection)
             => level == "Team"
                 ? new Team { Id = 3, Name = "Crew", StoredOn = connection }
                 : new Portfolio { Id = 3, Name = "Roadmap", StoredOn = connection };
@@ -292,7 +292,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             return type!;
         }
 
-        private static object Paired(Type pairType, WorkTrackingSystemOptionsOwner unit, WorkTrackingSystemConnection connection)
+        private static object Paired(Type pairType, Unit unit, WorkTrackingSystemConnection connection)
             => Activator.CreateInstance(pairType, BindingFlags.Instance | BindingFlags.Public | BindingFlags.DoNotWrapExceptions, null, [unit, connection], null)!;
 
         // --- A Team refresh, counted ---
@@ -511,7 +511,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership.MadeUpTrackers
 
         void OfAPortfolio(Portfolio portfolio);
 
-        void OfTheirSharedBase(WorkTrackingSystemOptionsOwner unit);
+        void OfTheirSharedBase(Unit unit);
 
         void OfTheirSharedInterface(IWorkItemQueryOwner unit);
 

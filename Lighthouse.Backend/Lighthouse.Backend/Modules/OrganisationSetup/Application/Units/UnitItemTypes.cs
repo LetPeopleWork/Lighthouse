@@ -11,16 +11,16 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
         IConnectionReader connections,
         IOrganisationStructureStore structureStore) : IUnitItemTypes
     {
-        public Task<UnitSaveOutcome.ItemTypeNotMapped?> NarrowToItsLevel(WorkTrackingSystemOptionsOwner unit, CancellationToken cancellationToken)
+        public Task<UnitSaveOutcome.ItemTypeNotMapped?> NarrowToItsLevel(Unit unit, CancellationToken cancellationToken)
             => Resolved(unit, mappingStore.ForConnection, KeepOrConfirm, cancellationToken);
 
-        public Task<UnitSaveOutcome.ItemTypeNotMapped?> Validate(WorkTrackingSystemOptionsOwner unit, CancellationToken cancellationToken)
+        public Task<UnitSaveOutcome.ItemTypeNotMapped?> Validate(Unit unit, CancellationToken cancellationToken)
             => Resolved(unit, mappingStore.Peek, (_, _, _, _) => Task.CompletedTask, cancellationToken);
 
         // A save and a check read the same list and get the same answer; only a save keeps a level it widened, or
         // confirms the level it read is still the same when it commits.
         private async Task<UnitSaveOutcome.ItemTypeNotMapped?> Resolved(
-            WorkTrackingSystemOptionsOwner unit,
+            Unit unit,
             Func<int, CancellationToken, Task<ConnectionMapping>> mappingOf,
             Func<ConnectionMapping, ConnectionMapping, LevelId, CancellationToken, Task> keepOrConfirm,
             CancellationToken cancellationToken)

@@ -358,7 +358,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         ];
 
         protected static List<(int Id, string StartState, string EndState)> ResolveValidNamedDefinitions(
-            WorkTrackingSystemOptionsOwner owner,
+            Unit owner,
             IReadOnlyList<string> statesInOrder)
         {
             return owner.CycleTimeDefinitions
@@ -388,7 +388,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         /// named value and ordered by the day it reached the end state. An unknown or invalid definition has no items.
         /// </summary>
         protected IReadOnlyList<NamedCycleTimeItem<TItem>> NamedCycleTimePopulation<TItem>(
-            WorkTrackingSystemOptionsOwner owner,
+            Unit owner,
             int definitionId,
             DateTime startDate,
             DateTime endDate,
@@ -399,7 +399,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         /// Loads the candidates and their transitions once, so that several periods can be answered from one load.
         /// </summary>
         protected Func<DateTime, DateTime, List<int>> NamedCycleTimesBetween<TItem>(
-            WorkTrackingSystemOptionsOwner owner,
+            Unit owner,
             int definitionId,
             CycleTimeItemSource<TItem> source) where TItem : WorkItemBase
         {
@@ -414,7 +414,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             => values.Count == 0 ? [] : BuildPercentiles(values);
 
         private static List<NamedCycleTimeItem<TItem>> EveryItemThatReachedTheEndState<TItem>(
-            WorkTrackingSystemOptionsOwner owner,
+            Unit owner,
             int definitionId,
             CycleTimeItemSource<TItem> source) where TItem : WorkItemBase
         {
@@ -464,10 +464,10 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             Func<IReadOnlyCollection<TItem>> Candidates,
             Func<IReadOnlyCollection<TItem>, IReadOnlyList<WorkItem>> WithTransitions) where TItem : WorkItemBase;
 
-        protected static List<string> DisplayStatesInOrder(WorkTrackingSystemOptionsOwner owner)
+        protected static List<string> DisplayStatesInOrder(Unit owner)
             => owner.CategoryLists().DisplayStatesInWorkflowOrder();
 
-        protected static string ResolveBoundaryState(WorkTrackingSystemOptionsOwner owner, IReadOnlyList<string> statesInOrder, string boundaryState)
+        protected static string ResolveBoundaryState(Unit owner, IReadOnlyList<string> statesInOrder, string boundaryState)
             => owner.CategoryLists().WorkflowEntryFor(statesInOrder, boundaryState) ?? boundaryState;
 
         protected static int? NamedCycleTimeDays(WorkItem item, IReadOnlyList<string> statesInOrder, string startState, string endState)
@@ -646,7 +646,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         protected string AsOfCacheKeyPart(DateOnly? asOf) => $"_asOf-{asOf ?? Clock.Today:yyyy-MM-dd}";
 
         protected ProcessBehaviourChart BuildThroughputProcessBehaviourChart(
-            WorkTrackingSystemOptionsOwner owner,
+            Unit owner,
             DateTime displayStart,
             DateTime displayEnd,
             Func<DateTime, DateTime, Throughput> getThroughput,
@@ -656,7 +656,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         }
 
         protected ProcessBehaviourChart BuildDailyRunChartProcessBehaviourChart(
-            WorkTrackingSystemOptionsOwner owner,
+            Unit owner,
             DateTime displayStart,
             DateTime displayEnd,
             Func<DateTime, DateTime, RunChartData> getRunChartData,
@@ -667,7 +667,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         protected sealed record ResolvedBaseline(DateTime? Start, DateTime? End, bool Configured, BaselineValidationResult Validation);
 
-        protected ResolvedBaseline ResolveBaseline(WorkTrackingSystemOptionsOwner owner, DateTime displayStart, DateTime displayEnd, DateOnly? asOf)
+        protected ResolvedBaseline ResolveBaseline(Unit owner, DateTime displayStart, DateTime displayEnd, DateOnly? asOf)
         {
             var today = asOf ?? Clock.Today;
             var configuredStart = owner.ProcessBehaviourChartBaselineStartDate;
@@ -699,7 +699,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         }
 
         private ProcessBehaviourChart BuildDailyProcessBehaviourChart(
-            WorkTrackingSystemOptionsOwner owner,
+            Unit owner,
             DateTime displayStart,
             DateTime displayEnd,
             Func<DateTime, DateTime, IReadOnlyList<IReadOnlyList<WorkItemBase>>> getItemsPerDay,
@@ -734,7 +734,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         }
 
         protected ProcessBehaviourChart BuildTotalWorkItemAgeProcessBehaviourChart(
-            WorkTrackingSystemOptionsOwner owner,
+            Unit owner,
             DateTime displayStart,
             DateTime displayEnd,
             Func<DateTime, DateTime, (int[] Values, int[][] WorkItemIdsPerDay)> getDailyValues,
@@ -777,7 +777,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         }
 
         protected ProcessBehaviourChart BuildCycleTimeProcessBehaviourChart(
-            WorkTrackingSystemOptionsOwner owner,
+            Unit owner,
             DateTime displayStart,
             DateTime displayEnd,
             Func<DateTime, DateTime, IEnumerable<WorkItemBase>> getClosedItems,
@@ -834,7 +834,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         /// has no limits.
         /// </summary>
         protected OutlierVerdict BuildCycleTimeOutliers<TItem>(
-            WorkTrackingSystemOptionsOwner owner,
+            Unit owner,
             DateTime displayStart,
             DateTime displayEnd,
             int? definitionId,
@@ -858,12 +858,12 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         protected static string CycleTimeMeasureCacheKeyPart(int? definitionId) => definitionId.HasValue ? $"_Def_{definitionId.Value}" : "_Default";
 
-        private static bool IsMeasurable(WorkTrackingSystemOptionsOwner owner, int? definitionId)
+        private static bool IsMeasurable(Unit owner, int? definitionId)
             => !definitionId.HasValue
                || owner.CycleTimeDefinitions.Any(candidate => candidate.Id == definitionId.Value && owner.IsCycleTimeDefinitionValid(candidate));
 
         private Func<DateTime, DateTime, List<CycleTimeObservation>> CycleTimeObservationsBetween<TItem>(
-            WorkTrackingSystemOptionsOwner owner,
+            Unit owner,
             int? definitionId,
             CycleTimeItemSource<TItem> source) where TItem : WorkItemBase
         {

@@ -1,6 +1,6 @@
 ﻿namespace Lighthouse.Backend.Models
 {
-    public class Team : WorkTrackingSystemOptionsOwner
+    public class Team : Unit
     {
         public const int DefaultThroughputHistoryDays = 90;
 

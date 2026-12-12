@@ -9,7 +9,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
         public ReportOwnerFacts? Find(ReportOwner owner)
         {
             var unit = owner.Unit;
-            WorkTrackingSystemOptionsOwner? found = unit.Role == LevelRole.Leaf ? units.FindTeam(unit.Number) : units.FindPortfolio(unit.Number);
+            Unit? found = unit.Role == LevelRole.Leaf ? units.FindTeam(unit.Number) : units.FindPortfolio(unit.Number);
             return found is null ? null : new ReportOwnerFacts(found.Name, found.DoneItemsCutoffDays);
         }
 

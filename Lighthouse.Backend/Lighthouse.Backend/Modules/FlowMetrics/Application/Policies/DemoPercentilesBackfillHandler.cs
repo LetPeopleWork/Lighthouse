@@ -80,7 +80,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             await BackfillAsync(portfolio.Id, OwnerType.Portfolio);
         }
 
-        private bool IsDemoOwner(WorkTrackingSystemOptionsOwner owner)
+        private bool IsDemoOwner(Unit owner)
         {
             var connection = connections.Find(owner.WorkTrackingSystemConnectionId);
 

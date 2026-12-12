@@ -54,7 +54,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             foreach (var unitType in new[] { typeof(Team), typeof(Portfolio) })
             {
-                var unit = (WorkTrackingSystemOptionsOwner)Activator.CreateInstance(unitType)!;
+                var unit = (Unit)Activator.CreateInstance(unitType)!;
 
                 Thresholds.GiveTo(unit, Thresholds.Taking(timeInState, blocked));
 
@@ -142,7 +142,7 @@ namespace Lighthouse.Backend.Tests.API
         [TestCase(typeof(Portfolio))]
         public void JudgeAStoredItemByItsStoredDays_WhenTheStoredThresholdIsOutsideTheRange(Type unitType)
         {
-            var unit = (WorkTrackingSystemOptionsOwner)Activator.CreateInstance(unitType)!;
+            var unit = (Unit)Activator.CreateInstance(unitType)!;
             unit.StalenessThresholdDays = 400;
             unit.BlockedStalenessThresholdDays = 400;
 
@@ -176,9 +176,9 @@ namespace Lighthouse.Backend.Tests.API
 
             public static object Stored(int timeInState, int blocked) => Build("Stored", timeInState, blocked);
 
-            public static void GiveTo(WorkTrackingSystemOptionsOwner unit, object thresholds)
+            public static void GiveTo(Unit unit, object thresholds)
             {
-                var take = typeof(WorkTrackingSystemOptionsOwner).GetMethod("TakeStaleness", [ModelType("StalenessThresholds")])
+                var take = typeof(Unit).GetMethod("TakeStaleness", [ModelType("StalenessThresholds")])
                            ?? throw new AssertionException("WHAT: a unit has no TakeStaleness(StalenessThresholds). WHY: the unit must take its thresholds only as the checked value. HOW: add it.");
                 take.Invoke(unit, [thresholds]);
             }

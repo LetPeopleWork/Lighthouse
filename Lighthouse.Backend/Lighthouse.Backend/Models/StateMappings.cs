@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Models
         /// <param name="sent">The mappings as the user typed them, untrimmed, so a refusal can quote them.</param>
         /// <param name="held">The stored unit that is saved; null when the unit is created, which forgives nothing.</param>
         /// <exception cref="InvalidValuesException">A rule is broken; the texts are in the order own errors, shadowing, chain, category, wait states.</exception>
-        public static StateMappings Taking(List<StateMapping> sent, StateCategoryLists lists, List<string> waitStates, WorkTrackingSystemOptionsOwner? held)
+        public static StateMappings Taking(List<StateMapping> sent, StateCategoryLists lists, List<string> waitStates, Unit? held)
         {
             var heldMappings = held?.StateMappings ?? [];
             bool HasChanged(StateMapping mapping) => IsChanged(mapping, heldMappings);

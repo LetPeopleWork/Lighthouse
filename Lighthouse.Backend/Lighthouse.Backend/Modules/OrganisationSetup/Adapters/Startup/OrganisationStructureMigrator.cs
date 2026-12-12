@@ -147,10 +147,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
             await context.SaveChangesAsync();
         }
 
-        private async Task<List<WorkTrackingSystemOptionsOwner>> EveryUnit()
+        private async Task<List<Unit>> EveryUnit()
             => [.. await context.Teams.ToListAsync(), .. await context.Portfolios.ToListAsync()];
 
-        private void RecordTheTypesItLoses(WorkTrackingSystemOptionsOwner unit, PlannedSubset subset)
+        private void RecordTheTypesItLoses(Unit unit, PlannedSubset subset)
         {
             foreach (var lost in subset.TypesDroppedFrom(unit))
             {
@@ -164,7 +164,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
             }
         }
 
-        private static List<string> TypesNoLevelLists(IEnumerable<WorkTrackingSystemOptionsOwner> units, IReadOnlyList<ConnectionMapping> mappings)
+        private static List<string> TypesNoLevelLists(IEnumerable<Unit> units, IReadOnlyList<ConnectionMapping> mappings)
         {
             var byConnection = mappings.ToDictionary(mapping => mapping.ConnectionId);
 

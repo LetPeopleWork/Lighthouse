@@ -68,7 +68,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
         [
             typeof(Team).FullName!,
             typeof(Portfolio).FullName!,
-            typeof(WorkTrackingSystemOptionsOwner).FullName!,
+            typeof(Unit).FullName!,
             typeof(IWorkItemQueryOwner).FullName!,
             typeof(IWorkTrackingSystemOptionsOwner).FullName!,
         ];
@@ -449,7 +449,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             return new PortfolioOnItsConnection(portfolio, connection);
         }
 
-        private static void OwnWhatEveryUnitMayOwn(WorkTrackingSystemOptionsOwner unit, string situation)
+        private static void OwnWhatEveryUnitMayOwn(Unit unit, string situation)
         {
             if (situation == OwnsIt)
             {

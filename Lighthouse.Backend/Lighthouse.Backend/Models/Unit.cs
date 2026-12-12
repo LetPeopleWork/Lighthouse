@@ -2,7 +2,7 @@
 
 namespace Lighthouse.Backend.Models
 {
-    public abstract class WorkTrackingSystemOptionsOwner : IWorkItemQueryOwner, IConcurrencyTokenEntity
+    public abstract class Unit : IWorkItemQueryOwner, IConcurrencyTokenEntity
     {
         public int Id { get; set; }
 

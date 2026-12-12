@@ -1308,11 +1308,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         }
 
         private static IReadOnlyList<WorkItemStateTransition> SyncedTransitionsFrom(
-            List<AdoWorkItem> revisions, WorkTrackingSystemOptionsOwner workItemQueryOwner)
+            List<AdoWorkItem> revisions, Unit workItemQueryOwner)
             => WorkItemStateTransitionMapper.MapToMappedStates(StateTransitionsIn(revisions), workItemQueryOwner);
 
         private static (DateTime? StartedDate, DateTime? ClosedDate) StartedAndClosedDateFrom(
-            List<AdoWorkItem> revisions, WorkTrackingSystemOptionsOwner workItemQueryOwner, StateCategories stateCategory)
+            List<AdoWorkItem> revisions, Unit workItemQueryOwner, StateCategories stateCategory)
         {
             var rawToDoStates = workItemQueryOwner.NormalisedStatesFor(workItemQueryOwner.ToDoStates);
             var rawDoingStates = workItemQueryOwner.NormalisedStatesFor(workItemQueryOwner.DoingStates);

@@ -41,7 +41,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             return FeatureRuleEvaluator.Match(ruleSet, [item], FeatureFieldProvider).Any();
         }
 
-        public WorkItemRuleSet GetEffectiveRuleSet(WorkTrackingSystemOptionsOwner owner)
+        public WorkItemRuleSet GetEffectiveRuleSet(Unit owner)
         {
             if (!string.IsNullOrWhiteSpace(owner.BlockedRuleSetJson))
             {
@@ -60,7 +60,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             };
         }
 
-        public string GetEffectiveRuleSetJson(WorkTrackingSystemOptionsOwner owner, WorkTrackingSystemConnection? connection)
+        public string GetEffectiveRuleSetJson(Unit owner, WorkTrackingSystemConnection? connection)
         {
             var ruleSet = GetEffectiveRuleSet(owner);
 
@@ -74,12 +74,12 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             return WorkItemRuleSetJson.Serialize(ruleSet);
         }
 
-        public bool ValidateRuleSet(WorkItemRuleSet ruleSet, WorkTrackingSystemOptionsOwner owner, WorkTrackingSystemConnection connection)
+        public bool ValidateRuleSet(WorkItemRuleSet ruleSet, Unit owner, WorkTrackingSystemConnection connection)
         {
             return workItemRuleEvaluator.IsValid(ruleSet, GetSchema(owner, connection));
         }
 
-        private WorkItemRuleSchema GetSchema(WorkTrackingSystemOptionsOwner owner, WorkTrackingSystemConnection connection)
+        private WorkItemRuleSchema GetSchema(Unit owner, WorkTrackingSystemConnection connection)
         {
             var fields = FixedFieldsFor(owner).ToList();
 
@@ -102,7 +102,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             };
         }
 
-        private IReadOnlyList<WorkItemRuleFieldDefinition> FixedFieldsFor(WorkTrackingSystemOptionsOwner owner)
+        private IReadOnlyList<WorkItemRuleFieldDefinition> FixedFieldsFor(Unit owner)
         {
             return owner is Portfolio
                 ? FeatureFieldProvider.GetFixedFields()

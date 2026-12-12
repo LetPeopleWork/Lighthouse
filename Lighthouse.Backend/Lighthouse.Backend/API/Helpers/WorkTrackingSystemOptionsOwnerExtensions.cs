@@ -12,7 +12,7 @@ namespace Lighthouse.Backend.API.Helpers
         /// of the base a team and a portfolio share: it is one question, so it may only have one answer -
         /// two copies of it would be free to disagree about the same property.
         /// </summary>
-        public static bool WorkItemRelatedSettingsChanged(this WorkTrackingSystemOptionsOwner queryOwner, SettingsOwnerDtoBase settings)
+        public static bool WorkItemRelatedSettingsChanged(this Unit queryOwner, SettingsOwnerDtoBase settings)
             => FetchFingerprint.PropertiesThatAlsoCostAFreshStart.Any(property => TheEditChanges(queryOwner, property, settings));
 
         /// <summary>The settings every Team and Portfolio can follow a connection default for, taken from a save as sent.</summary>
@@ -57,9 +57,9 @@ namespace Lighthouse.Backend.API.Helpers
         }
 
         /// <summary>A property nobody registered purges anyway: when the answer is unknown, take the expensive one.</summary>
-        private static bool TheEditChanges(WorkTrackingSystemOptionsOwner queryOwner, string property, SettingsOwnerDtoBase settings) => property switch
+        private static bool TheEditChanges(Unit queryOwner, string property, SettingsOwnerDtoBase settings) => property switch
         {
-            nameof(WorkTrackingSystemOptionsOwner.WorkTrackingSystemConnectionId)
+            nameof(Unit.WorkTrackingSystemConnectionId)
                 => queryOwner.WorkTrackingSystemConnectionId != settings.WorkTrackingSystemConnectionId,
             _ => true,
         };

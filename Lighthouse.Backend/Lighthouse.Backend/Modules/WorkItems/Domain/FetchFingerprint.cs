@@ -38,22 +38,22 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain
         public static IReadOnlyCollection<string> RegisteredProperties { get; } =
         [
             // What the query asks the tracker for.
-            nameof(WorkTrackingSystemOptionsOwner.DataRetrievalValue),
-            nameof(WorkTrackingSystemOptionsOwner.WorkItemTypes),
-            nameof(WorkTrackingSystemOptionsOwner.DoneItemsCutoffDays),
-            nameof(WorkTrackingSystemOptionsOwner.ToDoStates),
-            nameof(WorkTrackingSystemOptionsOwner.DoingStates),
-            nameof(WorkTrackingSystemOptionsOwner.DoneStates),
+            nameof(Unit.DataRetrievalValue),
+            nameof(Unit.WorkItemTypes),
+            nameof(Unit.DoneItemsCutoffDays),
+            nameof(Unit.ToDoStates),
+            nameof(Unit.DoingStates),
+            nameof(Unit.DoneStates),
 
             // How the answer is read into the stored record.
-            nameof(WorkTrackingSystemOptionsOwner.StateMappings),
-            nameof(WorkTrackingSystemOptionsOwner.ParentSources),
+            nameof(Unit.StateMappings),
+            nameof(Unit.ParentSources),
             nameof(PortfolioOnItsConnection.FeatureOwnerAdditionalFieldDefinitionId),
             nameof(PortfolioOnItsConnection.SizeEstimateAdditionalFieldDefinitionId),
             nameof(PortfolioOnItsConnection.DependencyOverrideAdditionalFieldDefinitionId),
             .. ConnectionScopedProperties,
 
-            nameof(WorkTrackingSystemOptionsOwner.WorkTrackingSystemConnectionId),
+            nameof(Unit.WorkTrackingSystemConnectionId),
         ];
 
         /// <summary>
@@ -63,7 +63,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain
         /// </summary>
         public static IReadOnlyCollection<string> PropertiesThatAlsoCostAFreshStart { get; } =
         [
-            nameof(WorkTrackingSystemOptionsOwner.WorkTrackingSystemConnectionId),
+            nameof(Unit.WorkTrackingSystemConnectionId),
         ];
 
         /// <summary>

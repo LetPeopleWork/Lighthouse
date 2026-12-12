@@ -288,7 +288,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
                     OwnersWhoseFetchMoved.Between(handle.PortfolioParentSourcesBeforeSave, WhatEachReadsItsParentFrom(portfolios)).Count));
         }
 
-        private IEnumerable<WorkTrackingSystemOptionsOwner> OwnersStoredOn(DefaultHeldFor heldFor, int connectionId)
+        private IEnumerable<Unit> OwnersStoredOn(DefaultHeldFor heldFor, int connectionId)
             => heldFor == DefaultHeldFor.Teams
                 ? unitReader.TeamsStoredOnConnection(connectionId)
                 : unitReader.PortfoliosStoredOnConnection(connectionId);

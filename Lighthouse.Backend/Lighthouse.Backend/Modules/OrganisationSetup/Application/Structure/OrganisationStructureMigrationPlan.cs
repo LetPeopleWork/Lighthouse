@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
         internal OrganisationStructure TheStructure()
             => new([.. Levels.Select(level => new Level(level.Id, level.Ordinal, level.UnitName, level.ItemName))]);
 
-        internal PlannedSubset? SubsetOf(WorkTrackingSystemOptionsOwner unit)
+        internal PlannedSubset? SubsetOf(Unit unit)
             => Subsets.FirstOrDefault(subset => subset.Unit == PlannedSubset.UnitOf(unit));
 
         internal IEnumerable<ConnectionMapping> TheConnectionMappings()
@@ -55,7 +55,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             var connectionMappings = MappingsOf(mappings);
             var trackers = connections.ToDictionary(connection => connection.Id, connection => connection.WorkTrackingSystem);
 
-            var subsets = teams.Cast<WorkTrackingSystemOptionsOwner>().Concat(portfolios)
+            var subsets = teams.Cast<Unit>().Concat(portfolios)
                 .Where(unit => connectionMappings.ContainsKey(unit.WorkTrackingSystemConnectionId))
                 .Select(unit => PlannedSubset.Within(connectionMappings[unit.WorkTrackingSystemConnectionId], unit, trackers[unit.WorkTrackingSystemConnectionId]))
                 .ToList();
@@ -71,10 +71,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
                     connection.ToDictionary(mapping => mapping.Level, mapping => mapping.Types),
                     connection.ToDictionary(mapping => mapping.Level, mapping => mapping.Origin)));
 
-        private static List<WorkTrackingSystemOptionsOwner> OnConnection(IEnumerable<WorkTrackingSystemOptionsOwner> units, WorkTrackingSystemConnection connection)
+        private static List<Unit> OnConnection(IEnumerable<Unit> units, WorkTrackingSystemConnection connection)
             => [.. units.Where(unit => unit.WorkTrackingSystemConnectionId == connection.Id).OrderBy(unit => unit.Id)];
 
-        private static PlannedMapping MappingOf(WorkTrackingSystemConnection connection, LevelId level, List<WorkTrackingSystemOptionsOwner> unitsByNumber)
+        private static PlannedMapping MappingOf(WorkTrackingSystemConnection connection, LevelId level, List<Unit> unitsByNumber)
         {
             if (unitsByNumber.Count == 0)
             {
@@ -86,7 +86,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 
         // Each type is listed once whatever the case, in the order it first appears going through the units by
         // number, spelled as most units spell it; a tie goes to the spelling the lowest-numbered unit uses.
-        private static List<string> TypesReadBy(List<WorkTrackingSystemOptionsOwner> unitsByNumber)
+        private static List<string> TypesReadBy(List<Unit> unitsByNumber)
         {
             var spellingsInOrder = unitsByNumber
                 .SelectMany(unit => unit.WorkItemTypes.Distinct(StringComparer.Ordinal))

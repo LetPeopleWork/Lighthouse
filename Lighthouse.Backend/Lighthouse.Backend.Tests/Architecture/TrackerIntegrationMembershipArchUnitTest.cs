@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] ConnectionModelsTypes =
         [
-            "WorkTrackingSystemConnection", "WorkTrackingSystemConnectionOption", "WorkTrackingSystems", "WorkTrackingSystemOptionsOwner",
+            "WorkTrackingSystemConnection", "WorkTrackingSystemConnectionOption", "WorkTrackingSystems", "Unit",
             "IWorkTrackingSystemOptionsOwner", "ConnectionFieldDefaults", "SupportedConnectionDefaults", "AdditionalFieldDefinition",
             "RemoteRecordStamp", "ConnectionFetchShapeChanged",
         ];

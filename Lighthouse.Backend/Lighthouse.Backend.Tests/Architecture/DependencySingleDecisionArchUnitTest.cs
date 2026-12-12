@@ -199,7 +199,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] TheTypesThatMayReadTheOldParentMembers =
         [
             // They answer the old members for the list, and keep the two in step.
-            typeof(WorkTrackingSystemOptionsOwner).FullName!,
+            typeof(Unit).FullName!,
             typeof(UnitOnItsConnection).FullName!,
             typeof(TeamOnItsConnection).FullName!,
             typeof(PortfolioOnItsConnection).FullName!,
@@ -207,7 +207,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly (Type DeclaredOn, string Member)[] TheOldParentMembers =
         [
-            (typeof(WorkTrackingSystemOptionsOwner), nameof(WorkTrackingSystemOptionsOwner.OwnParentOverrideAdditionalFieldDefinitionId)),
+            (typeof(Unit), nameof(Unit.OwnParentOverrideAdditionalFieldDefinitionId)),
             (typeof(WorkTrackingSystemConnection), nameof(WorkTrackingSystemConnection.ParentOverrideForTeams)),
             (typeof(WorkTrackingSystemConnection), nameof(WorkTrackingSystemConnection.ParentOverrideForPortfolios)),
 

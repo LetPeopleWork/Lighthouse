@@ -18,7 +18,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Contracts
 
         bool IsBlocked(Feature item, Portfolio owner);
 
-        WorkItemRuleSet GetEffectiveRuleSet(WorkTrackingSystemOptionsOwner owner);
+        WorkItemRuleSet GetEffectiveRuleSet(Unit owner);
 
         /// <summary>
         /// Serializes <see cref="GetEffectiveRuleSet"/> as camelCase JSON — the exact contract the
@@ -26,8 +26,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Contracts
         /// <c>JsonSerializer.Serialize</c>, whose PascalCase output the frontend cannot parse
         /// (it silently falls back to an empty rule set).
         /// </summary>
-        string GetEffectiveRuleSetJson(WorkTrackingSystemOptionsOwner owner, WorkTrackingSystemConnection? connection);
+        string GetEffectiveRuleSetJson(Unit owner, WorkTrackingSystemConnection? connection);
 
-        bool ValidateRuleSet(WorkItemRuleSet ruleSet, WorkTrackingSystemOptionsOwner owner, WorkTrackingSystemConnection connection);
+        bool ValidateRuleSet(WorkItemRuleSet ruleSet, Unit owner, WorkTrackingSystemConnection connection);
     }
 }

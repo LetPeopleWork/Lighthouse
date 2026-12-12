@@ -11,12 +11,12 @@ namespace Lighthouse.Backend.Tests
     /// </summary>
     public static class UnitOnAConnection
     {
-        private static readonly ConditionalWeakTable<WorkTrackingSystemOptionsOwner, Func<WorkTrackingSystemConnection>> ConnectionsOfUnits = [];
+        private static readonly ConditionalWeakTable<Unit, Func<WorkTrackingSystemConnection>> ConnectionsOfUnits = [];
 
-        internal static void RememberHowToReadTheConnectionOf(WorkTrackingSystemOptionsOwner unit, Func<WorkTrackingSystemConnection> read)
+        internal static void RememberHowToReadTheConnectionOf(Unit unit, Func<WorkTrackingSystemConnection> read)
             => ConnectionsOfUnits.AddOrUpdate(unit, read);
 
-        extension(WorkTrackingSystemOptionsOwner unit)
+        extension(Unit unit)
         {
             public WorkTrackingSystemConnection StoredOn
             {

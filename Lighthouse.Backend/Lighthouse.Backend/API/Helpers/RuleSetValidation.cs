@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.API.Helpers
 
         public static string? ValidateBlockedRuleSet(
             string? ruleSetJson,
-            WorkTrackingSystemOptionsOwner owner,
+            Unit owner,
             WorkTrackingSystemConnection connection,
             IBlockedItemService blockedItemService)
         {

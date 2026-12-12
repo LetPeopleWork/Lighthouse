@@ -840,7 +840,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
             ];
         }
 
-        private string? Remember(string owner, OwnerSetting setting, WorkTrackingSystemOptionsOwner handed, int? fieldId)
+        private string? Remember(string owner, OwnerSetting setting, Unit handed, int? fieldId)
         {
             var field = fieldId is null
                 ? null

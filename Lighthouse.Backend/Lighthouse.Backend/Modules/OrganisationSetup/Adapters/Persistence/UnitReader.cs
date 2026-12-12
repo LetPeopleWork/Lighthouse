@@ -40,6 +40,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
 
         public UnitNames NamesOf(IReadOnlyCollection<int> teamIds) => teams.NamesOf(teamIds);
 
-        public IReadOnlyList<WorkTrackingSystemOptionsOwner> AllUnits() => [.. teams.AllWithoutIncludes(), .. portfolios.AllWithoutIncludes()];
+        public IReadOnlyList<Unit> AllUnits() => [.. teams.AllWithoutIncludes(), .. portfolios.AllWithoutIncludes()];
     }
 }

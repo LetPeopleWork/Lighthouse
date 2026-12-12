@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
         private static void StoreTheConnectionsOfNewUnits(DbContext context)
         {
-            var newUnits = context.ChangeTracker.Entries<WorkTrackingSystemOptionsOwner>()
+            var newUnits = context.ChangeTracker.Entries<Unit>()
                 .Where(entry => entry.State == EntityState.Added)
                 .ToList();
 
@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             }
         }
 
-        private static bool WasMovedByItsId(WorkTrackingSystemOptionsOwner unit, WorkTrackingSystemConnection connection)
+        private static bool WasMovedByItsId(Unit unit, WorkTrackingSystemConnection connection)
             => unit.WorkTrackingSystemConnectionId != 0 && unit.WorkTrackingSystemConnectionId != connection.Id;
 
         private static void AddItUnlessItIsStored(DbContext context, WorkTrackingSystemConnection connection)

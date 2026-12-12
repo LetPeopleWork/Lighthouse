@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         /// </summary>
         private static readonly Type[] TheSurfaceAnOperatorCanChange =
         [
-            typeof(WorkTrackingSystemOptionsOwner),
+            typeof(Unit),
             typeof(Team),
             typeof(Portfolio),
             typeof(WorkTrackingSystemConnection),
@@ -107,11 +107,11 @@ namespace Lighthouse.Backend.Tests.Architecture
             // --- How the answer is read into the stored record (NOT reachable from PrepareQuery) ---
             new("StateMappings", Cost.AFullDownload,
                 "MapRawStateToMappedName and MapStateToStateCategory both consult it, so it decides the State and StateCategory stored against every record. Moving a raw state from one mapping to another leaves AllStates identical and changes both."),
-            new(nameof(WorkTrackingSystemOptionsOwner.ParentSources), Cost.AFullDownload,
+            new(nameof(Unit.ParentSources), Cost.AFullDownload,
                 "Decides where the connectors read ParentReferenceId from and in which order, so it decides the whole parent hierarchy. It replaced the single override field here: that field only sees the first entry, so changing a later entry or the order would have re-read nothing. What is rendered is the list the owner resolves, its own or the connection's default, so a stored list counts only while the owner does not follow."),
             new("ParentOverrideAdditionalFieldDefinitionId", Cost.ThroughTheOwnersEffectiveValue,
                 "The first field of the owner's effective ParentSources, kept for clients and a build one release back. The list says everything it says, so hashing it as well would add nothing."),
-            new(nameof(WorkTrackingSystemOptionsOwner.OwnParentOverrideAdditionalFieldDefinitionId), Cost.ThroughTheOwnersEffectiveValue,
+            new(nameof(Unit.OwnParentOverrideAdditionalFieldDefinitionId), Cost.ThroughTheOwnersEffectiveValue,
                 "The owner's own old field, written side by side with its ParentSources, which reach the fingerprint only while the owner does not follow the connection's default."),
             new(nameof(WorkTrackingSystemConnection.ParentOverrideForTeams), Cost.ThroughTheOwnersEffectiveValue,
                 "CONNECTION-SCOPED, and never in the connection's share: it reaches the fingerprint of each Team that follows it, as the default's ParentSourcesForTeams it moves, and of no Team that holds its own list."),
@@ -161,11 +161,11 @@ namespace Lighthouse.Backend.Tests.Architecture
             new(nameof(WorkTrackingSystemConnection.WriteBackMappingDefinitions), Cost.Nothing, "Write-back is an outbound path; it shapes nothing that is fetched."),
 
             // --- Excluded: derived, or evaluated over the stored set every cycle ---
-            new(nameof(WorkTrackingSystemOptionsOwner.ItemTypeSubset), Cost.Nothing,
+            new(nameof(Unit.ItemTypeSubset), Cost.Nothing,
                 "Written together with WorkItemTypes, which holds the same list and is in the fingerprint."),
-            new(nameof(WorkTrackingSystemOptionsOwner.WorkItemTypesAsWritten), Cost.Nothing,
+            new(nameof(Unit.WorkItemTypesAsWritten), Cost.Nothing,
                 "A copy of the list last written, kept only to tell an older release's edit apart; never sent to a tracker."),
-            new(nameof(WorkTrackingSystemOptionsOwner.NeedsItemTypes), Cost.Nothing,
+            new(nameof(Unit.NeedsItemTypes), Cost.Nothing,
                 "A marked unit is not fetched at all, so it shapes no fetch; its stored data is kept."),
             new("AllStates", Cost.Nothing, "Derived from the three state columns and the mappings, all of which are registered."),
             new("OpenStates", Cost.Nothing, "Derived, as AllStates."),
@@ -187,11 +187,11 @@ namespace Lighthouse.Backend.Tests.Architecture
             new("EstimationUnit", Cost.Nothing, "As EstimationAdditionalFieldDefinitionId."),
             new("UseNonNumericEstimation", Cost.Nothing, "As EstimationAdditionalFieldDefinitionId."),
             new("EstimationCategoryValues", Cost.Nothing, "As EstimationAdditionalFieldDefinitionId."),
-            new(nameof(WorkTrackingSystemOptionsOwner.OwnEstimationAdditionalFieldDefinitionId), Cost.Nothing,
+            new(nameof(Unit.OwnEstimationAdditionalFieldDefinitionId), Cost.Nothing,
                 "The owner's own Estimation bundle, read through EstimationAdditionalFieldDefinitionId only while the owner does not follow the connection's default; read path like it."),
-            new(nameof(WorkTrackingSystemOptionsOwner.OwnEstimationUnit), Cost.Nothing, "As OwnEstimationAdditionalFieldDefinitionId."),
-            new(nameof(WorkTrackingSystemOptionsOwner.OwnUseNonNumericEstimation), Cost.Nothing, "As OwnEstimationAdditionalFieldDefinitionId."),
-            new(nameof(WorkTrackingSystemOptionsOwner.OwnEstimationCategoryValues), Cost.Nothing, "As OwnEstimationAdditionalFieldDefinitionId."),
+            new(nameof(Unit.OwnEstimationUnit), Cost.Nothing, "As OwnEstimationAdditionalFieldDefinitionId."),
+            new(nameof(Unit.OwnUseNonNumericEstimation), Cost.Nothing, "As OwnEstimationAdditionalFieldDefinitionId."),
+            new(nameof(Unit.OwnEstimationCategoryValues), Cost.Nothing, "As OwnEstimationAdditionalFieldDefinitionId."),
             new(nameof(WorkTrackingSystemConnection.EstimationForTeams), Cost.Nothing,
                 "CONNECTION-SCOPED: the Estimation bundle a following Team reads at page load, so changing it downloads nothing."),
             new(nameof(WorkTrackingSystemConnection.EstimationForPortfolios), Cost.Nothing, "As EstimationForTeams, for Portfolios."),

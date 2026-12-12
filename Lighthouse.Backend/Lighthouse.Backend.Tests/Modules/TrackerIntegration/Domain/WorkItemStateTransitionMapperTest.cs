@@ -96,7 +96,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain
             return owner;
         }
 
-        private sealed class TestQueryOwner : WorkTrackingSystemOptionsOwner
+        private sealed class TestQueryOwner : Unit
         {
             public override List<string> WorkItemTypes { get; set; } = [];
             public override int DoneItemsCutoffDays { get; set; }

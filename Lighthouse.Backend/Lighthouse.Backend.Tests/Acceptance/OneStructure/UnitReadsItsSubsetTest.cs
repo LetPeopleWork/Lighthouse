@@ -1057,7 +1057,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             public static UnitReads MarkedPortfolio(int number) => new($"Portfolio {number}", [], [], [], true);
 
-            public static UnitReads Of(string unit, WorkTrackingSystemOptionsOwner owner)
+            public static UnitReads Of(string unit, Unit owner)
                 => new(unit, [.. owner.ItemTypeSubset], [.. owner.WorkItemTypes], [.. owner.WorkItemTypesAsWritten], owner.NeedsItemTypes);
         }
 

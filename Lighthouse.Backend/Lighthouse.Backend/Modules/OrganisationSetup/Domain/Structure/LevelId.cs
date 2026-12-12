@@ -10,7 +10,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
         public static LevelId Portfolio { get; } = new("Portfolio");
 
         /// <summary>Teams sit on the level where the work is done, Portfolios on the one above it.</summary>
-        public static LevelId Of(WorkTrackingSystemOptionsOwner unit) => unit is Models.Team ? Team : Portfolio;
+        public static LevelId Of(Unit unit) => unit is Models.Team ? Team : Portfolio;
 
         /// <summary>
         /// The level a number names: 1 is the Team level, 2 the level above. Any other number gives a key that no level

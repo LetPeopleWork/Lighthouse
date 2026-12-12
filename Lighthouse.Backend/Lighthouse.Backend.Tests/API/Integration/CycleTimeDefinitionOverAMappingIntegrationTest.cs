@@ -319,7 +319,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         }
 
         private static int SaveOwner<TOwner>(IRepository<TOwner> repository, TOwner owner, List<StateMapping> mappings)
-            where TOwner : WorkTrackingSystemOptionsOwner
+            where TOwner : Unit
         {
             owner.ToDoStates = [Backlog];
             owner.DoingStates = [Analysis, CodeReview, Testing, Waiting];

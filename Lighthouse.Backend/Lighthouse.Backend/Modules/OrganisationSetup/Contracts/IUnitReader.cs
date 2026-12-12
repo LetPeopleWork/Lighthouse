@@ -56,6 +56,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         UnitNames NamesOf(IReadOnlyCollection<int> teamIds);
 
         /// <summary>Every Team and every Portfolio as a bare row, tracked and without its graph.</summary>
-        IReadOnlyList<WorkTrackingSystemOptionsOwner> AllUnits();
+        IReadOnlyList<Unit> AllUnits();
     }
 }

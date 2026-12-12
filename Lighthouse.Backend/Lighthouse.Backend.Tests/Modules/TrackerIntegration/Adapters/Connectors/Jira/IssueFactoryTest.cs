@@ -756,7 +756,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             return new IssueFactory(Mock.Of<ILogger<IssueFactory>>());
         }
 
-        private class TestWorkItemQueryOwner : WorkTrackingSystemOptionsOwner
+        private class TestWorkItemQueryOwner : Unit
         {
             public override List<string> WorkItemTypes { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
             public override int DoneItemsCutoffDays { get; set; } = 180;

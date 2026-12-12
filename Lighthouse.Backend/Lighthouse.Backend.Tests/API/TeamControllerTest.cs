@@ -86,10 +86,10 @@ namespace Lighthouse.Backend.Tests.API
                 .Returns(true);
             blockedItemServiceMock = new Mock<IBlockedItemService>();
             blockedItemServiceMock
-                .Setup(x => x.GetEffectiveRuleSet(It.IsAny<WorkTrackingSystemOptionsOwner>()))
+                .Setup(x => x.GetEffectiveRuleSet(It.IsAny<Unit>()))
                 .Returns(new WorkItemRuleSet());
             blockedItemServiceMock
-                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<WorkTrackingSystemOptionsOwner>(), It.IsAny<WorkTrackingSystemConnection>()))
+                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<Unit>(), It.IsAny<WorkTrackingSystemConnection>()))
                 .Returns(true);
             licenseServiceMock = new Mock<ILicenseService>();
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
@@ -859,7 +859,7 @@ namespace Lighthouse.Backend.Tests.API
             var team = new Team { Id = 1 };
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             blockedItemServiceMock
-                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<WorkTrackingSystemOptionsOwner>(), It.IsAny<WorkTrackingSystemConnection>()))
+                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<Unit>(), It.IsAny<WorkTrackingSystemConnection>()))
                 .Returns(false);
 
             var dto = new TeamSettingDto

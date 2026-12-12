@@ -156,7 +156,7 @@ namespace Lighthouse.Backend.Tests.API
         [TestCase(typeof(Portfolio))]
         public void ChartAStoredUnitByItsMappingsAndKeepThem_WhenTheyBreakTheRules(Type unitType)
         {
-            var unit = (WorkTrackingSystemOptionsOwner)Activator.CreateInstance(unitType)!;
+            var unit = (Unit)Activator.CreateInstance(unitType)!;
             var stored = new List<StateMapping> { new() { Name = "Group A", States = ["Coding"] }, new() { Name = "Group A", States = ["Testing"] } };
             unit.StateMappings = stored;
             unit.DoingStates = ["Coding", "Testing", "Review"];
@@ -176,7 +176,7 @@ namespace Lighthouse.Backend.Tests.API
         [TestCase(typeof(Portfolio))]
         public void TakeCheckedMappingsIntoAUnit_WhenTheyAreBuiltFromAValidBody(Type unitType)
         {
-            var unit = (WorkTrackingSystemOptionsOwner)Activator.CreateInstance(unitType)!;
+            var unit = (Unit)Activator.CreateInstance(unitType)!;
             var sent = new List<StateMapping> { new() { Name = "Implementation", States = ["Coding", "Testing"] } };
 
             Mappings.GiveTo(unit, Mappings.Taking(sent, Lists(sent), [], held: null));
@@ -518,7 +518,7 @@ namespace Lighthouse.Backend.Tests.API
                 => Production.GetType($"Lighthouse.Backend.Models.{name}")
                    ?? throw new AssertionException($"WHAT: Lighthouse.Backend.Models.{name} does not exist. WHY: the mapping rules are meant to live in the model. HOW: create it.");
 
-            public static object Taking(List<StateMapping> sent, StateCategoryLists lists, List<string> waitStates, WorkTrackingSystemOptionsOwner? held)
+            public static object Taking(List<StateMapping> sent, StateCategoryLists lists, List<string> waitStates, Unit? held)
             {
                 try
                 {
@@ -531,7 +531,7 @@ namespace Lighthouse.Backend.Tests.API
                 }
             }
 
-            public static Exception? RefusalOfTaking(List<StateMapping> sent, StateCategoryLists lists, List<string> waitStates, WorkTrackingSystemOptionsOwner? held)
+            public static Exception? RefusalOfTaking(List<StateMapping> sent, StateCategoryLists lists, List<string> waitStates, Unit? held)
             {
                 try
                 {
@@ -555,9 +555,9 @@ namespace Lighthouse.Backend.Tests.API
                 return method.Invoke(null, [stored])!;
             }
 
-            public static void GiveTo(WorkTrackingSystemOptionsOwner unit, object mappings)
+            public static void GiveTo(Unit unit, object mappings)
             {
-                var take = typeof(WorkTrackingSystemOptionsOwner).GetMethod("TakeStateMappings", [ModelType("StateMappings")])
+                var take = typeof(Unit).GetMethod("TakeStateMappings", [ModelType("StateMappings")])
                            ?? throw new AssertionException("WHAT: a unit has no TakeStateMappings(StateMappings). WHY: the unit must take its mappings only as the checked value. HOW: add it.");
                 take.Invoke(unit, [mappings]);
             }
@@ -583,7 +583,7 @@ namespace Lighthouse.Backend.Tests.API
                     throw new AssertionException("WHAT: StateMappings.Taking(sent, lists, waitStates, held) does not exist. WHY: it is the only way to build the value from a save. HOW: add it.");
                 }
 
-                var offered = new[] { typeof(List<StateMapping>), typeof(StateCategoryLists), typeof(List<string>), typeof(WorkTrackingSystemOptionsOwner) };
+                var offered = new[] { typeof(List<StateMapping>), typeof(StateCategoryLists), typeof(List<string>), typeof(Unit) };
                 var refused = method.GetParameters().Where((p, i) => !p.ParameterType.IsAssignableFrom(offered[i])).Select(p => p.Name).ToList();
                 if (refused.Count > 0)
                 {

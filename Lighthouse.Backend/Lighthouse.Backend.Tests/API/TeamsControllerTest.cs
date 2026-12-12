@@ -82,7 +82,7 @@ namespace Lighthouse.Backend.Tests.API
             forecastFilterRuleServiceMock = new Mock<IForecastFilterRuleService>();
             blockedItemServiceMock = new Mock<IBlockedItemService>();
             blockedItemServiceMock
-                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<WorkTrackingSystemOptionsOwner>(), It.IsAny<WorkTrackingSystemConnection>()))
+                .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<Unit>(), It.IsAny<WorkTrackingSystemConnection>()))
                 .Returns(true);
             unitLifecycleMock = new Mock<IUnitLifecycle>();
             unitLifecycleMock

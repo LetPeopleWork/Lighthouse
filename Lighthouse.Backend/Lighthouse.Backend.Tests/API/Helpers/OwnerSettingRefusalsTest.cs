@@ -55,7 +55,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             ParentOverrideSource = SettingSource.Own,
         };
 
-        private static ProblemDetails RefusalOf(SettingsOwnerDtoBase save, WorkTrackingSystemOptionsOwner owner, SettingsOwnerKind kind)
+        private static ProblemDetails RefusalOf(SettingsOwnerDtoBase save, Unit owner, SettingsOwnerKind kind)
         {
             var refusal = TheRefusalIfAny(save, owner, kind);
 
@@ -63,7 +63,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             return (ProblemDetails)refusal!.Value!;
         }
 
-        private static ObjectResult? TheRefusalIfAny(SettingsOwnerDtoBase save, WorkTrackingSystemOptionsOwner? owner, SettingsOwnerKind kind)
+        private static ObjectResult? TheRefusalIfAny(SettingsOwnerDtoBase save, Unit? owner, SettingsOwnerKind kind)
         {
             var connections = new Mock<IConnectionReader>();
             connections.Setup(repository => repository.Find(TheOtherConnection))
@@ -177,7 +177,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
 
         private const string TheEstimationSourceWords = "The Estimation Field source must be one of: ConnectionDefault, Own." + NothingWasSaved;
 
-        private static WorkTrackingSystemOptionsOwner AnOwnerOf(SettingsOwnerKind kind)
+        private static Unit AnOwnerOf(SettingsOwnerKind kind)
             => kind == SettingsOwnerKind.Team
                 ? ATeam()
                 : new Portfolio { WorkTrackingSystemConnectionId = TheConnection, StoredOn = AConnection(TheConnection, (AFieldOfTheConnection, "Epic Link")) };

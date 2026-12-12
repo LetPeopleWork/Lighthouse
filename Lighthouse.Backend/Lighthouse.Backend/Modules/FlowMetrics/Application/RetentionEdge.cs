@@ -39,7 +39,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         /// pinned stretch is taken along because limits are drawn from it rather than from the day's own
         /// window whenever one is pinned.
         /// </summary>
-        public static RetentionEdge For(DateOnly lastObservedOn, WorkTrackingSystemOptionsOwner owner)
+        public static RetentionEdge For(DateOnly lastObservedOn, Unit owner)
             => new(
                 owner.DoneItemsCutoffDays > 0 ? lastObservedOn.AddDays(-owner.DoneItemsCutoffDays) : null,
                 owner.ProcessBehaviourChartBaselineStartDate);

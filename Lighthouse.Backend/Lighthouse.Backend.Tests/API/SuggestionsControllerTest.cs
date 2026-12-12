@@ -479,7 +479,7 @@ namespace Lighthouse.Backend.Tests.API
             Assert.That(((OkObjectResult)response.Result!).Value, Is.EqualTo(new List<string> { "Epic" }));
         }
 
-        private static void SetStates(WorkTrackingSystemOptionsOwner owner, string[] toDo, string[] doing, string[] done)
+        private static void SetStates(Unit owner, string[] toDo, string[] doing, string[] done)
         {
             owner.ToDoStates.Clear();
             owner.ToDoStates.AddRange(toDo);

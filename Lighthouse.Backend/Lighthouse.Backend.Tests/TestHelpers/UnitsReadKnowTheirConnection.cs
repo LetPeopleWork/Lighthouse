@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
         public object InitializedInstance(MaterializationInterceptionData materializationData, object entity)
         {
-            if (entity is WorkTrackingSystemOptionsOwner unit && materializationData.Context is LighthouseAppContext context)
+            if (entity is Unit unit && materializationData.Context is LighthouseAppContext context)
             {
                 UnitOnAConnection.RememberHowToReadTheConnectionOf(unit, () => TheConnectionOf(unit, context));
             }
@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             return entity;
         }
 
-        private static WorkTrackingSystemConnection TheConnectionOf(WorkTrackingSystemOptionsOwner unit, LighthouseAppContext context)
+        private static WorkTrackingSystemConnection TheConnectionOf(Unit unit, LighthouseAppContext context)
             => context.WorkTrackingSystemConnections
                 .Include(connection => connection.Options)
                 .Include(connection => connection.AdditionalFieldDefinitions)

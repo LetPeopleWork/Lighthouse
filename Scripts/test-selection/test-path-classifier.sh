@@ -150,7 +150,7 @@ assert "parent sources: ado=false for $parent_source_selector" "$(classify_ado "
 
 # Scenario 19: files that change often stay out, because every live run spends Jira quota
 assert "work item base: jira=false"      "$(classify_jira $'Lighthouse.Backend/Lighthouse.Backend/Models/WorkItemBase.cs')" "false"
-assert "options owner: jira=false"       "$(classify_jira $'Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs')" "false"
+assert "options owner: jira=false"       "$(classify_jira $'Lighthouse.Backend/Lighthouse.Backend/Models/Unit.cs')" "false"
 assert "other work item service: jira=false" "$(classify_jira $'Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs')" "false"
 assert "parent source tests: jira=false" "$(classify_jira $'Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/ParentSourceSelectorTest.cs')" "false"
 

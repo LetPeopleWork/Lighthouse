@@ -206,7 +206,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
 
         private static void SeedRealisticHistory(LighthouseAppContext context, int closedItemsToSeed, int teamSamplingWindowDays)
         {
-            // A Team carries a required connection it inherits from WorkTrackingSystemOptionsOwner. Nothing
+            // A Team carries a required connection it inherits from Unit. Nothing
             // measured here reads it and no work tracking system is contacted, but the row has to exist for
             // the Team to persist at all.
             var connection = new WorkTrackingSystemConnection

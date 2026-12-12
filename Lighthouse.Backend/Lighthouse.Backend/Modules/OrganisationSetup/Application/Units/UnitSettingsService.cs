@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
         }
 
         private async Task<UnitSaveOutcome> Saved<TUnit>(TUnit? stored, Action<TUnit> update, UnitId unit, Action<TUnit> applyRequestedSettings, CancellationToken cancellationToken)
-            where TUnit : WorkTrackingSystemOptionsOwner
+            where TUnit : Unit
         {
             if (stored == null)
             {

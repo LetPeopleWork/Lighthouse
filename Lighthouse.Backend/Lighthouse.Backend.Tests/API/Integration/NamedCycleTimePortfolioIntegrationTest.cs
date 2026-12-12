@@ -11,7 +11,7 @@ using NUnit.Framework;
 namespace Lighthouse.Backend.Tests.API.Integration
 {
     // Named cycle times at Portfolio scope, the twin of the Team build over the shared
-    // WorkTrackingSystemOptionsOwner. There is no read-side premium gate here either
+    // Unit. There is no read-side premium gate here either
     // (the premium gate lives on definition create/update only), so a portfolio viewer reads the named
     // branch just like the Default.
     [TestFixture]

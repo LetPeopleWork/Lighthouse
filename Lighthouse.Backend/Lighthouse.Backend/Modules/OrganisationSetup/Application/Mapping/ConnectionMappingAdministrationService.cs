@@ -260,7 +260,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             var tracker = connections.Find(connectionId)!.WorkTrackingSystem;
             foreach (var narrowing in rewritten)
             {
-                WorkTrackingSystemOptionsOwner? tracked = narrowing.Id.IsTeam ? unitReader.FindTeam(narrowing.Id.Number) : unitReader.FindPortfolio(narrowing.Id.Number);
+                Unit? tracked = narrowing.Id.IsTeam ? unitReader.FindTeam(narrowing.Id.Number) : unitReader.FindPortfolio(narrowing.Id.Number);
                 tracked?.ReadOnly(narrowing.TypesAfter, ConnectionMapping.NeedsItemTypes(tracker, narrowing.TypesAfter));
             }
         }
@@ -270,7 +270,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 
         private List<UnitNarrowing> NarrowingsOn(ConnectionMapping changed, LevelId level)
         {
-            UnitNarrowing NarrowingOf(WorkTrackingSystemOptionsOwner unit, UnitId id) => new(unit, id, changed.NarrowedSubset(level, unit.WorkItemTypes));
+            UnitNarrowing NarrowingOf(Unit unit, UnitId id) => new(unit, id, changed.NarrowedSubset(level, unit.WorkItemTypes));
 
             return level == LevelId.Team
                 ? [.. unitReader.TeamsStoredOnConnection(changed.ConnectionId).OrderBy(team => team.Id).Select(team => NarrowingOf(team, UnitId.ForTeam(team.Id)))]

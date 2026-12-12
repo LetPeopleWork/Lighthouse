@@ -135,7 +135,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "Models/SettingSource.cs",
                 "Models/EffectiveSetting.cs",
                 "Models/IncomingSetting.cs",
-                "Models/WorkTrackingSystemOptionsOwner.cs",
+                "Models/Unit.cs",
                 "Models/BlackoutDaysExtensions.cs",
                 "Models/FeatureOrderingPolicy.cs",
                 "Modules/OrganisationSetup/Domain/ManualRankComparer.cs",

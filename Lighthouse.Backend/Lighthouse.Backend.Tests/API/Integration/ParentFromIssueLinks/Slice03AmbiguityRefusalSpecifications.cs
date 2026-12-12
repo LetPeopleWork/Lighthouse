@@ -340,14 +340,14 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
 
         private void WhatTheAdministratorTypedIntoTheOverrideIsSetOn(IWorkItemQueryOwner owner)
         {
-            ((WorkTrackingSystemOptionsOwner)owner).StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
+            ((Unit)owner).StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
             {
                 Id = TheAdditionalFieldTheOverridePointsAt,
                 DisplayName = whatTheParentOverrideNames,
                 Reference = whatTheParentOverrideNames,
             });
 
-            ((WorkTrackingSystemOptionsOwner)owner).OwnParentOverride(TheAdditionalFieldTheOverridePointsAt);
+            ((Unit)owner).OwnParentOverride(TheAdditionalFieldTheOverridePointsAt);
         }
 
         private static string TheParentOf(List<WorkItem> refreshed, string key)

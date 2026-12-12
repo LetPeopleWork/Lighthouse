@@ -453,9 +453,9 @@ namespace Lighthouse.Backend.Tests.Models
         }
 
         // The setter is private because only EF, loading a stored row, writes the value without choosing a source.
-        private static void StoreOwnParentOverrideAsReadFromTheDatabase(WorkTrackingSystemOptionsOwner owner, int fieldId)
-            => typeof(WorkTrackingSystemOptionsOwner)
-                .GetProperty(nameof(WorkTrackingSystemOptionsOwner.OwnParentOverrideAdditionalFieldDefinitionId))!
+        private static void StoreOwnParentOverrideAsReadFromTheDatabase(Unit owner, int fieldId)
+            => typeof(Unit)
+                .GetProperty(nameof(Unit.OwnParentOverrideAdditionalFieldDefinitionId))!
                 .SetValue(owner, fieldId);
 
         private static WorkTrackingSystemOptionsOwnerTestClass CreateSubject()
@@ -465,7 +465,7 @@ namespace Lighthouse.Backend.Tests.Models
 
     }
 
-    internal class WorkTrackingSystemOptionsOwnerTestClass : WorkTrackingSystemOptionsOwner
+    internal class WorkTrackingSystemOptionsOwnerTestClass : Unit
     {
         public override List<string> WorkItemTypes { get; set; } = new List<string>();
         public override int DoneItemsCutoffDays { get; set; } = 180;

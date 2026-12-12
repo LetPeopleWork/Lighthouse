@@ -282,7 +282,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv
             DemoStateJourneyWeights.TryGetValue(state, out var weight) ? weight : 1;
 
         private static IReadOnlyList<WorkItemStateTransition> BuildInterpolatedDoneJourney(
-            WorkTrackingSystemOptionsOwner owner, DateTime startedDate, DateTime closedDate)
+            Unit owner, DateTime startedDate, DateTime closedDate)
         {
             var doingStates = owner.DisplayStatesFor(StateCategories.Doing);
 
@@ -332,7 +332,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv
             return bool.TryParse(optionValue, out var synthesize) && synthesize;
         }
 
-        private static string MappedDoneState(WorkTrackingSystemOptionsOwner owner)
+        private static string MappedDoneState(Unit owner)
         {
             return owner.MapRawStateToMappedName(owner.DoneStates[0]);
         }

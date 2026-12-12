@@ -570,14 +570,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
         }
 
         /// <summary>The connection is stored first, so the unit finds its id on it. A connection already stored is used as it is.</summary>
-        private async Task<int> StoredOnIt(WorkTrackingSystemConnection connection, Func<WorkTrackingSystemConnection, WorkTrackingSystemOptionsOwner> aUnitOn)
+        private async Task<int> StoredOnIt(WorkTrackingSystemConnection connection, Func<WorkTrackingSystemConnection, Unit> aUnitOn)
         {
             if (connection.Id == 0)
             {
                 await Stored(context => context.Add(connection));
             }
 
-            WorkTrackingSystemOptionsOwner unit = null!;
+            Unit unit = null!;
             await Stored(context =>
             {
                 context.Attach(connection);

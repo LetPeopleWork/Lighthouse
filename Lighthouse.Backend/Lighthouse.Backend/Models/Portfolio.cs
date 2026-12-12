@@ -2,7 +2,7 @@
 
 namespace Lighthouse.Backend.Models
 {
-    public class Portfolio : WorkTrackingSystemOptionsOwner
+    public class Portfolio : Unit
     {
         public const int DefaultPercentileHistoryInDays = 90;
 

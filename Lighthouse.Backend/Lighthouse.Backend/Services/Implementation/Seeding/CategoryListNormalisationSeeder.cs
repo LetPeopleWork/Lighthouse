@@ -39,7 +39,7 @@ namespace Lighthouse.Backend.Services.Implementation.Seeding
                 tally.UnreadOwnerTypes);
         }
 
-        private async Task NormaliseAll(Func<IEnumerable<WorkTrackingSystemOptionsOwner>> read, string ownerType, Tally tally)
+        private async Task NormaliseAll(Func<IEnumerable<Unit>> read, string ownerType, Tally tally)
         {
             var owners = TryRead(read);
             if (owners == null)
@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Services.Implementation.Seeding
             }
         }
 
-        private async Task Normalise(WorkTrackingSystemOptionsOwner owner, string ownerType, Tally tally)
+        private async Task Normalise(Unit owner, string ownerType, Tally tally)
         {
             // Without a mapping no entry names a group, and reads already skip blanks and repeats, so a rewrite
             // would change nothing anyone reads and still cost a full refetch of the owner's items.
@@ -112,7 +112,7 @@ namespace Lighthouse.Backend.Services.Implementation.Seeding
 
         // Startup has no handler around the seeders, so a throw would refuse the start. The failure itself is not
         // logged: its text can carry an owner's or a state's name, and these logs leave customers' instances.
-        private static List<WorkTrackingSystemOptionsOwner>? TryRead(Func<IEnumerable<WorkTrackingSystemOptionsOwner>> read)
+        private static List<Unit>? TryRead(Func<IEnumerable<Unit>> read)
         {
             try
             {
@@ -126,7 +126,7 @@ namespace Lighthouse.Backend.Services.Implementation.Seeding
 
         // Stored data no rule expects, such as a missing list or a missing mapping, must not refuse the start
         // either. The failure is not logged, for the same reason as above.
-        private static NormalisationPlan? TryPlan(WorkTrackingSystemOptionsOwner owner)
+        private static NormalisationPlan? TryPlan(Unit owner)
         {
             try
             {
@@ -168,7 +168,7 @@ namespace Lighthouse.Backend.Services.Implementation.Seeding
 
         private sealed record ListsSnapshot(List<string> ToDo, List<string> Doing, List<string> Done)
         {
-            public static ListsSnapshot Of(WorkTrackingSystemOptionsOwner owner)
+            public static ListsSnapshot Of(Unit owner)
                 => new([.. owner.ToDoStates], [.. owner.DoingStates], [.. owner.DoneStates]);
 
             public ListsSnapshot NormalisedBy(StateCategoryLists lists)
@@ -179,7 +179,7 @@ namespace Lighthouse.Backend.Services.Implementation.Seeding
                     && Doing.SequenceEqual(other.Doing, StringComparer.Ordinal)
                     && Done.SequenceEqual(other.Done, StringComparer.Ordinal);
 
-            public void WriteTo(WorkTrackingSystemOptionsOwner owner)
+            public void WriteTo(Unit owner)
             {
                 owner.ToDoStates = [.. ToDo];
                 owner.DoingStates = [.. Doing];

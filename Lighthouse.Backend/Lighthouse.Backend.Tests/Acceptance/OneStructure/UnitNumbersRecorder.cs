@@ -240,7 +240,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         private static string Percentiles(IEnumerable<Lighthouse.Backend.Models.Metrics.PercentileValue> percentiles)
             => string.Join(" ", percentiles.OrderBy(value => value.Percentile).Select(value => $"{value.Percentile}:{value.Value}"));
 
-        private static List<int> Ids<TUnit>(ServicePortHarness harness) where TUnit : WorkTrackingSystemOptionsOwner
+        private static List<int> Ids<TUnit>(ServicePortHarness harness) where TUnit : Unit
         {
             using var scope = harness.NewScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Data.LighthouseAppContext>();

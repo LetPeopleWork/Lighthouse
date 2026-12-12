@@ -74,7 +74,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         // The upgrade leaves an owner that named a field owning it, and one that named none following the
         // connection's default, which no connection has set yet.
         private static TOwner AsTheUpgradeLeavesIt<TOwner>(TOwner owner, int? namedField)
-            where TOwner : WorkTrackingSystemOptionsOwner
+            where TOwner : Unit
             => namedField is { } field ? owner.OwningParentOverride(field) : owner.FollowingParentOverrideDefault();
 
         private static Team ATeam(int? parentOverride)

@@ -9,7 +9,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
     public sealed record PlannedSubset(UnitId Unit, IReadOnlyList<string> Types, bool NeedsItemTypes)
     {
         /// <summary>The types the unit reads that its connection lists for its level, in the list's spelling; any other type is dropped.</summary>
-        internal static PlannedSubset Within(ConnectionMapping mapping, WorkTrackingSystemOptionsOwner unit, WorkTrackingSystems tracker)
+        internal static PlannedSubset Within(ConnectionMapping mapping, Unit unit, WorkTrackingSystems tracker)
         {
             var level = LevelId.Of(unit);
             var listed = mapping.TypesOn(level);
@@ -18,13 +18,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             return new PlannedSubset(UnitOf(unit), types, ConnectionMapping.NeedsItemTypes(tracker, types));
         }
 
-        internal static UnitId UnitOf(WorkTrackingSystemOptionsOwner unit) => new(LevelId.Of(unit).Key, unit.Id);
+        internal static UnitId UnitOf(Unit unit) => new(LevelId.Of(unit).Key, unit.Id);
 
-        internal IReadOnlyList<string> TypesDroppedFrom(WorkTrackingSystemOptionsOwner unit)
+        internal IReadOnlyList<string> TypesDroppedFrom(Unit unit)
             => [.. unit.WorkItemTypes.Where(type => !Types.Contains(type, StringComparer.OrdinalIgnoreCase))];
 
-        internal bool IsReadBy(WorkTrackingSystemOptionsOwner unit) => unit.ReadsExactly(Types, NeedsItemTypes);
+        internal bool IsReadBy(Unit unit) => unit.ReadsExactly(Types, NeedsItemTypes);
 
-        internal void ApplyTo(WorkTrackingSystemOptionsOwner unit) => unit.ReadOnly(Types, NeedsItemTypes);
+        internal void ApplyTo(Unit unit) => unit.ReadOnly(Types, NeedsItemTypes);
     }
 }

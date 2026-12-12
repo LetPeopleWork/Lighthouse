@@ -756,7 +756,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         private string[] StoredDoingStates()
         {
             using var scope = factory.Services.CreateScope();
-            WorkTrackingSystemOptionsOwner? owner = kind == OwnerKind.Team
+            Unit? owner = kind == OwnerKind.Team
                 ? scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(ownerId)
                 : scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetById(ownerId);
             Assert.That(owner, Is.Not.Null, $"No owner {ownerId} is stored.");
@@ -805,7 +805,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             ConnectionLevelTypes.Map(factory.Services, connectionId, kind == OwnerKind.Team ? LevelId.Team : LevelId.Portfolio, "User Story");
         }
 
-        private static void ApplyLists(WorkTrackingSystemOptionsOwner owner, string[]? toDo, string[]? doing, CycleTimeDefinition? cycleTime)
+        private static void ApplyLists(Unit owner, string[]? toDo, string[]? doing, CycleTimeDefinition? cycleTime)
         {
             owner.ToDoStates = [.. toDo ?? ["Backlog"]];
             owner.DoingStates = [.. doing ?? ["Active"]];

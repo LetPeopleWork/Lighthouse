@@ -258,7 +258,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 return ScopedCumulativeStateOrder(allStatesInOrder, startState, endState);
             }
 
-            public static string ResolveBoundary(WorkTrackingSystemOptionsOwner owner, IReadOnlyList<string> allStatesInOrder, string boundaryState)
+            public static string ResolveBoundary(Unit owner, IReadOnlyList<string> allStatesInOrder, string boundaryState)
             {
                 return ResolveBoundaryState(owner, allStatesInOrder, boundaryState);
             }

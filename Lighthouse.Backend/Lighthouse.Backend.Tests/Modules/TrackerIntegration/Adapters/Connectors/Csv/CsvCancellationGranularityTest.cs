@@ -192,7 +192,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             return portfolio;
         }
 
-        private static void SetTheStatesOf(WorkTrackingSystemOptionsOwner owner)
+        private static void SetTheStatesOf(Unit owner)
         {
             owner.ToDoStates.Clear();
             owner.ToDoStates.Add("New");

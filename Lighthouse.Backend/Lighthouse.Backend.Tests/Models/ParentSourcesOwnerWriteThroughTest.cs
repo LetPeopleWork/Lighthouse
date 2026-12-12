@@ -58,7 +58,7 @@ namespace Lighthouse.Backend.Tests.Models
             connection.SetParentSourcesDefaultForTeams(theDefault);
             var team = new Team { StoredOn = connection };
             team.FollowParentOverrideDefault();
-            typeof(WorkTrackingSystemOptionsOwner).GetProperty(nameof(team.ParentSources))!
+            typeof(Unit).GetProperty(nameof(team.ParentSources))!
                 .SetValue(team, ListOf(ParentSourceEntry.Field(B), OwnParent));
 
             Assert.That(team.OnItsConnection().TheEffectiveParentSources(), Is.SameAs(theDefault));

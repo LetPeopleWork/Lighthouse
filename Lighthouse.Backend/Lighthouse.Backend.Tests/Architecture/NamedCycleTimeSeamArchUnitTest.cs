@@ -113,25 +113,25 @@ namespace Lighthouse.Backend.Tests.Architecture
             }
 
             var dependsOnOwner = ScanCallTargets(cycleTime)
-                .Any(target => DeclaresOn(target, typeof(WorkTrackingSystemOptionsOwner)));
+                .Any(target => DeclaresOn(target, typeof(Unit)));
 
             Assert.That(dependsOnOwner, Is.False,
                 "ADR-061 §3 blast-radius (UNCHANGED by the 2026-07-27 amendment): WorkItemBase.CycleTime must remain a " +
-                "summary-date computation with NO dependency on WorkTrackingSystemOptionsOwner (its ordered AllStates / " +
+                "summary-date computation with NO dependency on Unit (its ordered AllStates / " +
                 "GetRawStatesForCategory resolver). The named computation must not be routed through the model.");
         }
 
         [Test]
         public void IsCycleTimeDefinitionValid_IsTheOnlyBoundaryPresenceCheckAgainstAllStates()
         {
-            var validityMethod = typeof(WorkTrackingSystemOptionsOwner).GetMethod(ValidityMethodName, AllMemberFlags);
+            var validityMethod = typeof(Unit).GetMethod(ValidityMethodName, AllMemberFlags);
 
             Assert.That(validityMethod, Is.Not.Null,
-                "ADR-063 §1: WorkTrackingSystemOptionsOwner.IsCycleTimeDefinitionValid(CycleTimeDefinition) must exist " +
+                "ADR-063 §1: Unit.IsCycleTimeDefinitionValid(CycleTimeDefinition) must exist " +
                 "as the single backend predicate that resolves a definition's boundaries against the current AllStates.");
 
-            var allStatesGetter = typeof(WorkTrackingSystemOptionsOwner)
-                .GetProperty(nameof(WorkTrackingSystemOptionsOwner.AllStates), BindingFlags.Instance | BindingFlags.Public)!
+            var allStatesGetter = typeof(Unit)
+                .GetProperty(nameof(Unit.AllStates), BindingFlags.Instance | BindingFlags.Public)!
                 .GetGetMethod()!;
 
             var otherMembersBuildingAPresenceSetFromAllStates = AllProductionMethods()
@@ -143,7 +143,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 .ToList();
 
             Assert.That(otherMembersBuildingAPresenceSetFromAllStates, Is.Empty,
-                "ADR-063 §1/§2: only WorkTrackingSystemOptionsOwner.IsCycleTimeDefinitionValid may resolve a " +
+                "ADR-063 §1/§2: only Unit.IsCycleTimeDefinitionValid may resolve a " +
                 "CycleTimeDefinition's boundaries against AllStates for presence-validity (building a membership set over " +
                 "AllStates to test boundary presence — distinct from the ordered-list read the ADR-061 computation uses). " +
                 "Another member recomputes presence-validity independently instead of consuming the stamped IsValid. " +

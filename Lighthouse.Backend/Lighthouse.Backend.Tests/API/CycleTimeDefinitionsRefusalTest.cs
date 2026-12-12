@@ -495,7 +495,7 @@ namespace Lighthouse.Backend.Tests.API
 
             public static void GiveTo(Team team, object definitions)
             {
-                var take = typeof(WorkTrackingSystemOptionsOwner).GetMethod("TakeCycleTimes", [ModelType()])
+                var take = typeof(Unit).GetMethod("TakeCycleTimes", [ModelType()])
                            ?? throw new AssertionException("WHAT: a unit has no TakeCycleTimes(CycleTimeDefinitions). WHY: the Team must take its definitions only as the checked value. HOW: add it.");
                 take.Invoke(team, [definitions]);
             }

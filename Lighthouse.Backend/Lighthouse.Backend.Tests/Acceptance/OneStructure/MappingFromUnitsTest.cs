@@ -214,7 +214,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             public IReadOnlyList<string> TypesExpectedOn(WorkTrackingSystemConnection connection, LevelId level)
             {
-                IEnumerable<WorkTrackingSystemOptionsOwner> units = level == LevelId.Team ? Teams : Portfolios;
+                IEnumerable<Unit> units = level == LevelId.Team ? Teams : Portfolios;
                 var onTheLevel = units.Where(unit => unit.WorkTrackingSystemConnectionId == connection.Id).ToList();
 
                 if (onTheLevel.Count > 0)

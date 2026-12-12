@@ -9,7 +9,7 @@ namespace Lighthouse.Backend.API.DTO
         {
         }
 
-        public WorkTrackingSystemOptionsOwnerDtoBase(WorkTrackingSystemOptionsOwner workTrackingSystemOptionsOwner)
+        public WorkTrackingSystemOptionsOwnerDtoBase(Unit workTrackingSystemOptionsOwner)
         {
             Name = workTrackingSystemOptionsOwner.Name;
             Id = workTrackingSystemOptionsOwner.Id;

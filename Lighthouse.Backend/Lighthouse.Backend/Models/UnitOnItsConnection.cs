@@ -6,7 +6,7 @@ namespace Lighthouse.Backend.Models
     /// </summary>
     public abstract record UnitOnItsConnection
     {
-        protected UnitOnItsConnection(WorkTrackingSystemOptionsOwner unit, WorkTrackingSystemConnection connection)
+        protected UnitOnItsConnection(Unit unit, WorkTrackingSystemConnection connection)
         {
             ArgumentNullException.ThrowIfNull(unit);
 
@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Models
             Connection = connection;
         }
 
-        public WorkTrackingSystemOptionsOwner Unit { get; }
+        public Unit Unit { get; }
 
         // Get-only, with no init: a copy made by a with-expression would skip the check above.
         public WorkTrackingSystemConnection Connection { get; }

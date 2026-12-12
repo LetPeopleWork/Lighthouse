@@ -886,7 +886,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
             connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = CausedById, DisplayName = "Caused by", Reference = "customfield_10500" });
             var elsewhere = new WorkTrackingSystemConnection { Id = OtherConnectionId, Name = "Elsewhere" };
 
-            foreach (var owner in teams.Cast<WorkTrackingSystemOptionsOwner>().Concat(portfolios))
+            foreach (var owner in teams.Cast<Unit>().Concat(portfolios))
             {
                 owner.StoredOn = owner.WorkTrackingSystemConnectionId == OwnedConnectionId ? connection : elsewhere;
             }

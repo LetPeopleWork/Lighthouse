@@ -352,7 +352,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
         private ParentSourceEntry AnEntryNaming(IWorkItemQueryOwner owner, string reference, bool isACustomField, string? shownAs = null)
         {
             var id = nextFieldOfAParentSourceList++;
-            ((WorkTrackingSystemOptionsOwner)owner).StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
+            ((Unit)owner).StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
             {
                 Id = id,
                 DisplayName = shownAs ?? reference,
@@ -368,7 +368,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
         }
 
         private void TheOwnerListsTheParentSources<TOwner>(TOwner described, ParentSourceEntry[] sources)
-            where TOwner : WorkTrackingSystemOptionsOwner
+            where TOwner : Unit
         {
             var list = AValidList(sources);
             if (!theDatabaseIsFilled)
@@ -527,14 +527,14 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
 
         private static void TheOverrideNames(IWorkItemQueryOwner owner, int fieldId, string reference)
         {
-            ((WorkTrackingSystemOptionsOwner)owner).StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
+            ((Unit)owner).StoredOn.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition
             {
                 Id = fieldId,
                 DisplayName = reference,
                 Reference = reference,
             });
 
-            ((WorkTrackingSystemOptionsOwner)owner).OwnParentOverride(fieldId);
+            ((Unit)owner).OwnParentOverride(fieldId);
         }
 
         private void TheTrackerHolds(string key, string issueType, string created, string? owner = TheTeamsProject)
