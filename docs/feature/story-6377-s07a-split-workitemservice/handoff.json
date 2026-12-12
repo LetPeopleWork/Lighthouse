@@ -1,8 +1,85 @@
 {
 "counters": {
-"F": 18,
+"E": 8,
+"F": 34,
 "P": 4,
 "S": 5
+},
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"lacuna": "F20",
+"promises": [
+"P1"
+],
+"text": "F19"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"lacuna": "F22",
+"promises": [
+"P1"
+],
+"text": "F21"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"lacuna": "F24",
+"promises": [
+"P2"
+],
+"text": "F23"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"lacuna": "F26",
+"promises": [
+"P2"
+],
+"text": "F25"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"lacuna": "F28",
+"promises": [
+"P3"
+],
+"text": "F27"
+},
+{
+"blocking": "yes",
+"id": "E6",
+"lacuna": "F30",
+"promises": [
+"P3"
+],
+"text": "F29"
+},
+{
+"blocking": "yes",
+"id": "E7",
+"lacuna": "F32",
+"promises": [
+"P4"
+],
+"text": "F31"
+},
+{
+"blocking": "no",
+"id": "E8",
+"lacuna": "F34",
+"promises": [
+"P4"
+],
+"text": "F33"
+}
+]
 },
 "facts": {
 "F1": "Story #6377 S07a: split WorkItemService along its use cases (improvement, behaviour-free; design in docs/feature/story-6377-s07a-split-workitemservice/feature-delta.md, accepted by the maintainer 2026-12-12)",
@@ -15,8 +92,24 @@
 "F16": "WorkItemService is gone and the shape is ratcheted",
 "F17": "The three connector-capability oracle files sit in one Tracker integration test folder, and ADR-270 and ARCHITECTURE.md describe the split.",
 "F18": "The capability oracles and the architecture docs follow the split",
+"F19": "Running a Team refresh and a Portfolio refresh over the same fixture before and after the split yields identical sync outcomes, saved Work Items and Features, state transitions, remaining work, default sizes, and the same published domain events in the same order (refresh-answers-compare and refresh-reactions-compare show no difference).",
 "F2": "The Work Item and Feature refresh runs through small use-case classes with at most six constructor parameters each, no S107 suppression and one sole writer per transition table, with sync outcomes and published events unchanged, so Epic 6455 A3 lands in one class per concern",
+"F20": "Comparison covers only the fixtures the probes replay; refresh paths or tracker shapes outside them are unseen, and event order under concurrency is not shown.",
+"F21": "The existing refresh-related backend tests (probe backend-tests with a refresh/work item class fragment) pass, and their only differences from before are construction sites and file moves, not changed assertions.",
+"F22": "A green test run does not show that no assertion was weakened; that needs a diff the user-view probe may not reveal.",
+"F23": "WorkItemService and IWorkItemService are gone, the Team refresh is reachable through ITeamWorkItemRefresh and the Portfolio refresh through IPortfolioFeatureRefresh, and each use-case class takes at most six constructor parameters (architecture-rules and backend-tests on the relevant fragment show this).",
+"F24": "Architecture rules see type names and constructor arity only; a renamed shim that keeps the old role would not be seen.",
+"F25": "The Work Items area carries no S107 suppression, and the inline list of production files with an S107 suppression has 18 entries instead of 19.",
+"F26": "The count is visible only if a rule or test pins the list; suppressions in other forms (editorconfig, pragma variants) are not seen.",
+"F27": "The architecture rules (architecture-rules probe) pass and express one sole writer of Work Item transitions, one sole writer of Feature transitions, and an acyclic graph of successor classes from the two ports down, with no rule weakened or removed relative to before.",
+"F28": "Passing rules do not show they were not loosened; that needs comparison with the earlier rule set.",
+"F29": "Every architecture rule list that once named WorkItemService names its successor, and no list keeps the old WorkItemService key.",
 "F3": "A Team refresh and a Portfolio refresh behave exactly as before the split: the same sync outcomes, the same saved Work Items, Features and state transitions, the same remaining work and default sizes, and the same published domain events in the same order; the existing tests stay green unmodified apart from construction sites and file moves.",
+"F30": "A stale key in a list that no probe prints would not be seen.",
+"F31": "The three connector-capability oracle files sit together in the Tracker integration test folder, their assertions unchanged, and they still run green (backend-tests with a connector capability fragment).",
+"F32": "File location and unchanged assertions are not observable through a pass count alone.",
+"F33": "ADR-270 and ARCHITECTURE.md describe the split shape (the two ports and their use-case classes) and no longer describe WorkItemService as existing.",
+"F34": "Prose accuracy is not machine-checked; the probes do not read documents.",
 "F4": "WorkItemService and IWorkItemService no longer exist: the Team refresh runs through ITeamWorkItemRefresh and the Portfolio refresh through IPortfolioFeatureRefresh, carried by use-case classes that each take at most six constructor parameters, and Work Items carries no S107 suppression (the inline list of production files with an S107 suppression shrinks from 19 to 18).",
 "F5": "The architecture rules say the new shape and are never loosened: one sole writer of Work Item transitions and one of Feature transitions, the successor classes form an acyclic graph from the two ports down, and every rule list that named WorkItemService names its successor instead, with no old key left behind.",
 "F6": "The three connector-capability oracle files sit together in the Tracker integration test folder with no assertion changed, and ADR-270 and ARCHITECTURE.md describe the split shape.",

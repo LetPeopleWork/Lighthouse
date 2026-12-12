@@ -160,6 +160,154 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Running a Team refresh and a Portfolio refresh over the same fixture before and after the split yields identical sync outcomes, saved Work Items and Features, state transitions, remaining work, default sizes, and the same published domain events in the same order (refresh-answers-compare and refresh-reactions-compare show no difference).
+</code></pre>
+
+<pre><code>Comparison covers only the fixtures the probes replay; refresh paths or tracker shapes outside them are unseen, and event order under concurrency is not shown.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>The existing refresh-related backend tests (probe backend-tests with a refresh/work item class fragment) pass, and their only differences from before are construction sites and file moves, not changed assertions.
+</code></pre>
+
+<pre><code>A green test run does not show that no assertion was weakened; that needs a diff the user-view probe may not reveal.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>WorkItemService and IWorkItemService are gone, the Team refresh is reachable through ITeamWorkItemRefresh and the Portfolio refresh through IPortfolioFeatureRefresh, and each use-case class takes at most six constructor parameters (architecture-rules and backend-tests on the relevant fragment show this).
+</code></pre>
+
+<pre><code>Architecture rules see type names and constructor arity only; a renamed shim that keeps the old role would not be seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>The Work Items area carries no S107 suppression, and the inline list of production files with an S107 suppression has 18 entries instead of 19.
+</code></pre>
+
+<pre><code>The count is visible only if a rule or test pins the list; suppressions in other forms (editorconfig, pragma variants) are not seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>The architecture rules (architecture-rules probe) pass and express one sole writer of Work Item transitions, one sole writer of Feature transitions, and an acyclic graph of successor classes from the two ports down, with no rule weakened or removed relative to before.
+</code></pre>
+
+<pre><code>Passing rules do not show they were not loosened; that needs comparison with the earlier rule set.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>Every architecture rule list that once named WorkItemService names its successor, and no list keeps the old WorkItemService key.
+</code></pre>
+
+<pre><code>A stale key in a list that no probe prints would not be seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>The three connector-capability oracle files sit together in the Tracker integration test folder, their assertions unchanged, and they still run green (backend-tests with a connector capability fragment).
+</code></pre>
+
+<pre><code>File location and unchanged assertions are not observable through a pass count alone.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>ADR-270 and ARCHITECTURE.md describe the split shape (the two ports and their use-case classes) and no longer describe WorkItemService as existing.
+</code></pre>
+
+<pre><code>Prose accuracy is not machine-checked; the probes do not read documents.
+</code></pre>
+
+<p>no</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>
