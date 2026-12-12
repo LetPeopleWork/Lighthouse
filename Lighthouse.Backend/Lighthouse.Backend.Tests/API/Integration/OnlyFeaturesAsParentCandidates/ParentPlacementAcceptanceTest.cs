@@ -102,9 +102,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
 
         // The host keeps the loggers it was handed, so they live as long as it does; a refresh reads only
         // the lines written after it began.
-        private readonly RecordingLogger<ParentPlacementPolicy> whatThePlacementWrote = new();
-
-        private readonly RecordingLogger<RefreshFindingsReporter> whatTheFindingsReportWrote = new();
+        private readonly RecordingLoggerFactory whatLighthouseWrote = new("Lighthouse.");
 
         private readonly RecordingLogger<JiraWorkTrackingConnector> whatTheConnectorWrote = new();
 
@@ -150,8 +148,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
             var licensed = new Mock<ILicenseService>();
             licensed.Setup(service => service.CanUsePremiumFeatures()).Returns(true);
 
-            var placementLog = whatThePlacementWrote;
-            var findingsLog = whatTheFindingsReportWrote;
+            var lighthouseLog = whatLighthouseWrote;
 
             theRunningLighthouse = theHost.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
             {
@@ -164,8 +161,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
                 services.RemoveAll<IForecastService>();
                 services.AddScoped(_ => ForecastServiceDoubles.AnsweringComputed().Object);
 
-                services.AddSingleton<ILogger<ParentPlacementPolicy>>(placementLog);
-                services.AddSingleton<ILogger<RefreshFindingsReporter>>(findingsLog);
+                // Serilog is the pipeline, so an ILoggerProvider added here would be inert. Replacing the
+                // factory hears every class of the refresh, including one a later change splits off.
+                services.RemoveAll<ILoggerFactory>();
+                services.AddSingleton<ILoggerFactory>(lighthouseLog);
             }));
 
             _ = theRunningLighthouse.Services;
@@ -648,8 +647,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
         {
             var services = TheRunningLighthouse();
 
-            var placementWarningsBefore = whatThePlacementWrote.Warnings.Count;
-            var findingsWarningsBefore = whatTheFindingsReportWrote.Warnings.Count;
+            var lighthouseWarningsBefore = whatLighthouseWrote.Warnings.Count;
             var connectorWarningsBefore = whatTheConnectorWrote.Warnings.Count;
             var requestsBefore = requestsTheTrackerAnswered.Count;
 
@@ -661,8 +659,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
             }
 
             warningsOfTheLastRefresh = [
-                .. whatThePlacementWrote.Warnings.Skip(placementWarningsBefore),
-                .. whatTheFindingsReportWrote.Warnings.Skip(findingsWarningsBefore),
+                .. whatLighthouseWrote.Warnings.Skip(lighthouseWarningsBefore),
                 .. whatTheConnectorWrote.Warnings.Skip(connectorWarningsBefore),
             ];
             RequestsTheLastRefreshMade = requestsTheTrackerAnswered.Count - requestsBefore;
@@ -672,9 +669,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
         /// The whole application over its own database, with the real Jira connector handed to it in place of
         /// the one the factory would build. The forecast is faked because Monte Carlo is not deterministic and
         /// nothing here is about a forecast; the licence is granted because a refresh nobody is licensed for
-        /// reads no links at all. The loggers of the parent placement, the findings report and the connector are swapped
-        /// for recording ones so a scenario reads the lines
-        /// an administrator reads, in the words they were written.
+        /// reads no links at all. Every logger of the application and the connector's logger record what they
+        /// are told, so a scenario reads the lines an administrator reads, in the words they were written.
         /// </summary>
         private IServiceProvider TheRunningLighthouse()
         {
