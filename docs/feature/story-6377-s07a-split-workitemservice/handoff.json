@@ -471,6 +471,23 @@
 "expected": "F378",
 "stimulus": "F377",
 "user_result": "F379"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F384",
+"test": "NoArchitectureRuleKeepsAKeyForTheRemovedServices",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs"
+},
+"expected": "F382",
+"stimulus": "F381",
+"user_result": "F383"
 }
 ]
 },
@@ -479,7 +496,7 @@
 "C": 2,
 "D": 14,
 "E": 8,
-"F": 380,
+"F": 384,
 "K": 6,
 "L": 4,
 "N": 1,
@@ -2714,6 +2731,10 @@
 "F379": "The Work Items file left the list, 18 remain; the design's grep counted 19 only because it also matched a different rule, S1075, in StubOAuthProvider",
 "F38": "Add FetchShapeStore for the A2 fingerprint store: A2 added IUnitFetchStateStore to both entries, which would give PortfolioFeatureRefresh 7 parameters; FetchShapeStore (IUnitFetchStateStore, clock) owns FetchShape, reads the last fingerprint and records a completed fetch, for a Portfolio RefreshUpdateTime then the fingerprint, in today's order",
 "F380": "A pragma that lists several rule codes in one line is caught; a SuppressMessage attribute instead of a pragma is not",
+"F381": "The architecture rule files are scanned for quoted WorkItemService or IWorkItemService keys",
+"F382": "None remains except the one named allowed-callers line of the earlier split rule",
+"F383": "No rule list keeps an old key for the removed services",
+"F384": "A key written without quotes or in a file outside the Architecture folder",
 "F39": "Rename successor ParentPlacement to ParentPlacementPolicy: Lighthouse.Backend.Models.ParentPlacement already exists and RecordPlacement holds one, so a Work Items class of that name would shadow it",
 "F40": "PortfoliosFedByTeam reads IFeatureWorkReader, not IPortfolioRepository: A2 moved GetPortfolioIdsForTeam to Work Items' own contract IFeatureWorkReader",
 "F41": "Default-size caches live in DefaultFeatureSize: it is the only shared mutable state; the Feature half builds PortfolioFeatures with false, which models/refresh_caches.qnt shows changes no answer while one scope runs one entry point",

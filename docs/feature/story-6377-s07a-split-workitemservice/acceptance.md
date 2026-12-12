@@ -968,6 +968,37 @@ A pragma that lists several rule codes in one line is caught; a SuppressMessage 
 ###### Obligations
 
 
+##### Covers
+
+P3
+
+```text
+The architecture rule files are scanned for quoted WorkItemService or IWorkItemService keys
+```
+
+```text
+None remains except the one named allowed-callers line of the earlier split rule
+```
+
+```text
+No rule list keeps an old key for the removed services
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
+
+NoArchitectureRuleKeepsAKeyForTheRemovedServices
+
+```text
+A key written without quotes or in a file outside the Architecture folder
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
