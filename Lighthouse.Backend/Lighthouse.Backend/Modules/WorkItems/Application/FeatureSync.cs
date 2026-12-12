@@ -19,7 +19,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
         public async Task<(SyncOutcome Outcome, HashSet<string> Downloaded)> RefreshFeatures(PortfolioOnItsConnection portfolio, bool fetchShapeChanged)
         {
-            var connector = featureDownload.GetWorkItemServiceForWorkTrackingSystem(portfolio.Connection.WorkTrackingSystem);
+            var connector = featureDownload.ConnectorFor(portfolio.Connection.WorkTrackingSystem);
 
             var downloadedFeatures = new List<Feature>();
             var featuresWithTransitions = new List<FeatureTransitionWriter.FeatureWithTransitions>();

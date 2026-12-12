@@ -38,7 +38,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             public static IdentityScan NotScannable { get; } = new(Source: null, Succeeded: false, Stamps: []);
         }
 
-        public IWorkTrackingConnector GetWorkItemServiceForWorkTrackingSystem(WorkTrackingSystems workTrackingSystem)
+        public IWorkTrackingConnector ConnectorFor(WorkTrackingSystems workTrackingSystem)
         {
             return workTrackingConnectorFactory.GetWorkTrackingConnector(workTrackingSystem);
         }

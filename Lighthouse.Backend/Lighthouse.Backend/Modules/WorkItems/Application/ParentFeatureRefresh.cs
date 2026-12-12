@@ -19,10 +19,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         /// place it a second time, against the Features this refresh has just stored, and could save another
         /// parent over the one the Portfolio's counted line names.
         /// </summary>
-        public async Task RefreshParentFeatures(PortfolioOnItsConnection project, bool fetchShapeChanged, HashSet<string> downloadedByTheFeatureHalf)
+        public async Task RefreshParentFeatures(PortfolioOnItsConnection portfolio, bool fetchShapeChanged, HashSet<string> downloadedByTheFeatureHalf)
         {
-            var workItemService = featureDownload.GetWorkItemServiceForWorkTrackingSystem(project.Connection.WorkTrackingSystem);
-            var parentFeatureIds = HeldBy(project.Portfolio).All
+            var connector = featureDownload.ConnectorFor(portfolio.Connection.WorkTrackingSystem);
+            var parentFeatureIds = HeldBy(portfolio.Portfolio).All
                 .Where(f => !string.IsNullOrEmpty(f.ParentReferenceId))
                 .Select(f => f.ParentReferenceId)
                 .Distinct()
@@ -31,11 +31,11 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             if (parentFeatureIds.Count == 0)
             {
-                logger.LogDebug("No Parent Features found for Project {ProjectName}", project.Portfolio.Name);
+                logger.LogDebug("No Parent Features found for Project {ProjectName}", portfolio.Portfolio.Name);
                 return;
             }
 
-            var parentFeatures = await featureDownload.ResolveRemoteParentFeatureFetch(workItemService, project, parentFeatureIds, TheStoredParentFeatures(parentFeatureIds), fetchShapeChanged);
+            var parentFeatures = await featureDownload.ResolveRemoteParentFeatureFetch(connector, portfolio, parentFeatureIds, TheStoredParentFeatures(parentFeatureIds), fetchShapeChanged);
 
             foreach (var parentFeature in parentFeatures)
             {
