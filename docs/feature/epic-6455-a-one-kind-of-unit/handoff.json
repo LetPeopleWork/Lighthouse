@@ -4,7 +4,7 @@
 "C": 2,
 "D": 6,
 "E": 8,
-"F": 316,
+"F": 321,
 "K": 6,
 "L": 8,
 "N": 2,
@@ -105,7 +105,7 @@
 "S3",
 "S4"
 ],
-"text": "F28"
+"text": "F317"
 },
 {
 "id": "K6",
@@ -370,10 +370,10 @@
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UnitsTableUpgradeTest.cs",
 "prefactoring": {
 "existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs",
-"move": "F184",
-"preserved": "F185",
+"move": "F318",
+"preserved": "F319",
 "verification": [
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NumbersStayTheSameTest|FullyQualifiedName~RowsSayTheLevelOfTheirUnitTest|FullyQualifiedName~UnitIdTest|FullyQualifiedName~LevelIdTest|FullyQualifiedName~RefinementSettingsJsonTest\""
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NumbersStayTheSameTest|FullyQualifiedName~RowsSayTheLevelOfTheirUnitTest|FullyQualifiedName~UnitIdTest|FullyQualifiedName~LevelIdTest|FullyQualifiedName~StoredUnitKindTest|FullyQualifiedName~RefinementSettingsJsonTest|FullyQualifiedName~NoPendingModelChangesTest\""
 ]
 },
 "public_oracle": {
@@ -502,7 +502,7 @@
 ],
 "decisions": [
 "F280",
-"F281"
+"F320"
 ],
 "impact": [
 {
@@ -1463,6 +1463,9 @@
 "subject": "F144"
 }
 ],
+"decisions": [
+"F321"
+],
 "impact": [
 {
 "decision": "Changed",
@@ -1744,7 +1747,8 @@
 ]
 },
 "supports": [
-"Lighthouse.Frontend/src/pages/Portfolios/Detail/FeaturesHeldElsewhereNote.test.tsx"
+"Lighthouse.Frontend/src/pages/Portfolios/Detail/FeaturesHeldElsewhereNote.test.tsx",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureHolderUpgradeOnPostgresTests.cs"
 ],
 "targets": [
 {
@@ -1819,7 +1823,8 @@
 ],
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~OneHolderPerFeatureTest\"",
-"pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/FeaturesHeldElsewhereNote.test.tsx"
+"pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/FeaturesHeldElsewhereNote.test.tsx",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~FeatureHolderUpgradeOnPostgresTests\""
 ]
 },
 "S3": {
@@ -2633,8 +2638,6 @@
 "F181": "Build an old-schema SQLite file through the previous release's migrations (up to AddLevelIdToUnitRows), seed Teams, Portfolios, a deleted highest unit still named by a role and a snapshot, Work Items, Features, Deliveries, reports, roles and snapshots; run this release's migration through the product's database start-up; then create a Team and a Portfolio through IUnitLifecycle from two writers at once",
 "F182": "Every unit is readable through the unit services as (1, n) or (2, n) with its name and settings unchanged; every stored reference names the same unit as in the kept Teams and Portfolios snapshot tables; nothing dangles; the two new units get two different numbers, both above every number any row ever named. The Postgres support runs the same seeding and comparison on the shared Postgres container",
 "F183": "A fill rule that maps a Portfolio number to level 1, a counter started from the remaining units only, or a read-then-write counter: a reference names a different unit, or a new unit reuses the deleted unit's number, or two new units share one",
-"F184": "Commit 1, behavior-free: rewrite every lookup and join a two-column key breaks (LeafCapacityStore and DefaultSizeGuessStore FindAsync by number, the FeaturePortfolio join mapping, PortfolioRepository.TeamIdsOf and GetPortfolioIdsForTeams moved into Work Items), UnitId as (LevelId, int) with LevelId an integer, RefinementSettings into a Refinement record keyed (level id, unit id). Each touched file holds one type; no split needed. Follow-up made easier: commit 2 maps Unit onto the Units table with the migration",
-"F185": "Every unit number, item count, throughput, Work Item Age and When forecast recorded by NumbersStayTheSameTest; stored rows and level ids pinned by RowsSayTheLevelOfTheirUnitTest",
 "F186": "Becomes Unit with all state a unit has; the rename is a mechanical commit",
 "F187": "Already the unit identity; its level becomes an integer LevelId",
 "F188": "Already the level identity; becomes an integer",
@@ -2739,9 +2742,7 @@
 "F277": "Fetch fingerprint read and written through UnitFetchStateStore",
 "F278": "Reads the fingerprint per unit; follows the move",
 "F279": "WorkItemService -> Team and -> Portfolio entries removed",
-"F28": "Every test that starts no host and no container runs in the fast lane; the Postgres case of the migration is the only container test this feature adds. No nWave scenario tags in test names. Comments never cite decision ids.",
 "F280": "Work Items' per-unit refresh state (FetchFingerprint) leaves the unit row: a Work Items record UnitFetchState keyed (level id, unit id) in its own table, written only by UnitFetchStateStore; WorkItemService reads and writes it through that store, not through the unit; the migration copies the column; the WorkItemService -> Team and WorkItemService -> Portfolio entries leave the owner-only-writes exception list in the same change",
-"F281": "S1 is crafted in four dispatches, one commit or more each, in order: (1) behavior-free lookups, joins, UnitId/LevelId as integers, Refinement settings; (2) mechanical rename of WorkTrackingSystemOptionsOwner to Unit; (3) Units mapping, migration on both providers, counter, seeders deleted, HistoricalSchemaPatch, demo data, the Work Items fetch-state table; the oracle turns green here; (4) chart Recreate and start limit, upgrade-path scenario, docs, then the host's DL1 timing and DL2 kind/Helm check",
 "F282": "Work Items owns its refresh state; FetchFingerprint computes the value, nothing stores it per unit outside the unit row",
 "F283": "Only writer of the Work Items fetch-state table, like LeafCapacityStore for Forecasting",
 "F284": "Computes the fingerprint; unchanged",
@@ -2781,7 +2782,12 @@
 "F314": "A unit page opens at /levels/{level}/units/{unit}/..., and an old /teams/... or /portfolios/... link or bookmark, including deep sub-pages, redirects to it.",
 "F315": "Component tests do not follow a real browser redirect of a deep or bookmarked link, and sub-pages may be missed.",
 "F316": "frontend-tests (routing tests by name); real browser redirect: none declared.",
+"F317": "Every test that starts no host and no container runs in the fast lane. The container tests this feature adds are exactly two: S1's Postgres migration support and S2's Postgres holder-fill support, both on the shared Postgres container. No nWave scenario tags in test names. Comments never cite decision ids.",
+"F318": "Dispatch 1, behavior-free: rewrite every lookup and join a two-column key breaks (LeafCapacityStore and DefaultSizeGuessStore FindAsync by number, the FeaturePortfolio join mapping), move PortfolioRepository.TeamIdsOf and GetPortfolioIdsForTeams into Work Items, and move RefinementSettings into a Refinement record. LevelId and UnitId stay text keys here; they become integers with the migration in dispatch 3. Each touched file holds one type; no split needed. Follow-up made easier: dispatch 3 maps Unit onto the Units table with the migration",
+"F319": "Every unit number, item count, throughput, Work Item Age and When forecast recorded by NumbersStayTheSameTest; stored rows and level ids pinned by RowsSayTheLevelOfTheirUnitTest; no model change pinned by NoPendingModelChangesTest except the Refinement record's own migration",
 "F32": "LighthouseAppContext EF mapping and the provider migrations",
+"F320": "S1 is crafted in four dispatches, in order, each ending green on its named check. (1) Behavior-free: lookups and joins a two-column key breaks, PortfolioRepository's FeatureWork readers into Work Items, Refinement settings into their own record; LevelId and UnitId stay text, so stored keys are untouched; green: NumbersStayTheSameTest, RowsSayTheLevelOfTheirUnitTest, RefinementSettingsJsonTest, NoPendingModelChangesTest, Test-Fast.ps1. (2) Mechanical rename of WorkTrackingSystemOptionsOwner to Unit, no schema change; green: Test-Fast.ps1 and the same named tests. (3) The Units mapping and migration on both providers, LevelId and UnitId as integers together with the stored-key change of Levels, ConnectionLevelMappings and dismissals in the same migration (no temporary value converter), the counter, seeders deleted, HistoricalSchemaPatch, demo data, the Work Items fetch-state table; green: the S1 oracle UnitsTableUpgradeTest, its Postgres support, UnitIdTest, LevelIdTest, StoredUnitKindTest and the named preservation tests. (4) Chart Recreate and start limit, upgrade-path scenario, docs; green: helm unittest; then the host's DL1 timing and DL2 kind/Helm check",
+"F321": "The holder fill (each Feature to the lowest Portfolio number with a claim) is provider-specific SQL in each generated migration, so it is proven on both: the SQLite oracle case and a separate Postgres support, FeatureHolderUpgradeOnPostgresTests, which seeds claims by two Portfolios through the previous migrations on the shared Postgres container, runs the upgrade and reads every holder",
 "F33": "Controllers and start-up depend on application ports; application depends on domain and driven ports; adapters (EF, stores, counter) depend inward; no module reads another module's table",
 "F34": "A unit as read through the unit services: level id, number, name, settings",
 "F35": "Which table or row layout stores the unit",

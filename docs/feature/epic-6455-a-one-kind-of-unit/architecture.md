@@ -83,7 +83,7 @@ Governed slices: S1, S2, S3, S4
 #### K5
 
 ```text
-Every test that starts no host and no container runs in the fast lane; the Postgres case of the migration is the only container test this feature adds. No nWave scenario tags in test names. Comments never cite decision ids.
+Every test that starts no host and no container runs in the fast lane. The container tests this feature adds are exactly two: S1's Postgres migration support and S2's Postgres holder-fill support, both on the shared Postgres container. No nWave scenario tags in test names. Comments never cite decision ids.
 ```
 Governed slices: S1, S2, S3, S4
 
@@ -941,11 +941,11 @@ P3
 #### Prefactoring
 
 ```text
-Commit 1, behavior-free: rewrite every lookup and join a two-column key breaks (LeafCapacityStore and DefaultSizeGuessStore FindAsync by number, the FeaturePortfolio join mapping, PortfolioRepository.TeamIdsOf and GetPortfolioIdsForTeams moved into Work Items), UnitId as (LevelId, int) with LevelId an integer, RefinementSettings into a Refinement record keyed (level id, unit id). Each touched file holds one type; no split needed. Follow-up made easier: commit 2 maps Unit onto the Units table with the migration
+Dispatch 1, behavior-free: rewrite every lookup and join a two-column key breaks (LeafCapacityStore and DefaultSizeGuessStore FindAsync by number, the FeaturePortfolio join mapping), move PortfolioRepository.TeamIdsOf and GetPortfolioIdsForTeams into Work Items, and move RefinementSettings into a Refinement record. LevelId and UnitId stay text keys here; they become integers with the migration in dispatch 3. Each touched file holds one type; no split needed. Follow-up made easier: dispatch 3 maps Unit onto the Units table with the migration
 ```
 
 ```text
-Every unit number, item count, throughput, Work Item Age and When forecast recorded by NumbersStayTheSameTest; stored rows and level ids pinned by RowsSayTheLevelOfTheirUnitTest
+Every unit number, item count, throughput, Work Item Age and When forecast recorded by NumbersStayTheSameTest; stored rows and level ids pinned by RowsSayTheLevelOfTheirUnitTest; no model change pinned by NoPendingModelChangesTest except the Refinement record's own migration
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/NumbersStayTheSameTest\.cs
@@ -953,7 +953,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/Numbe
 ##### Verification
 
 ```text
-dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~NumbersStayTheSameTest|FullyQualifiedName~RowsSayTheLevelOfTheirUnitTest|FullyQualifiedName~UnitIdTest|FullyQualifiedName~LevelIdTest|FullyQualifiedName~RefinementSettingsJsonTest"
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~NumbersStayTheSameTest|FullyQualifiedName~RowsSayTheLevelOfTheirUnitTest|FullyQualifiedName~UnitIdTest|FullyQualifiedName~LevelIdTest|FullyQualifiedName~StoredUnitKindTest|FullyQualifiedName~RefinementSettingsJsonTest|FullyQualifiedName~NoPendingModelChangesTest"
 ```
 
 #### Records
@@ -965,7 +965,7 @@ Work Items' per-unit refresh state (FetchFingerprint) leaves the unit row: a Wor
 ```
 
 ```text
-S1 is crafted in four dispatches, one commit or more each, in order: (1) behavior-free lookups, joins, UnitId/LevelId as integers, Refinement settings; (2) mechanical rename of WorkTrackingSystemOptionsOwner to Unit; (3) Units mapping, migration on both providers, counter, seeders deleted, HistoricalSchemaPatch, demo data, the Work Items fetch-state table; the oracle turns green here; (4) chart Recreate and start limit, upgrade-path scenario, docs, then the host's DL1 timing and DL2 kind/Helm check
+S1 is crafted in four dispatches, in order, each ending green on its named check. (1) Behavior-free: lookups and joins a two-column key breaks, PortfolioRepository's FeatureWork readers into Work Items, Refinement settings into their own record; LevelId and UnitId stay text, so stored keys are untouched; green: NumbersStayTheSameTest, RowsSayTheLevelOfTheirUnitTest, RefinementSettingsJsonTest, NoPendingModelChangesTest, Test-Fast.ps1. (2) Mechanical rename of WorkTrackingSystemOptionsOwner to Unit, no schema change; green: Test-Fast.ps1 and the same named tests. (3) The Units mapping and migration on both providers, LevelId and UnitId as integers together with the stored-key change of Levels, ConnectionLevelMappings and dismissals in the same migration (no temporary value converter), the counter, seeders deleted, HistoricalSchemaPatch, demo data, the Work Items fetch-state table; green: the S1 oracle UnitsTableUpgradeTest, its Postgres support, UnitIdTest, LevelIdTest, StoredUnitKindTest and the named preservation tests. (4) Chart Recreate and start limit, upgrade-path scenario, docs; green: helm unittest; then the host's DL1 timing and DL2 kind/Helm check
 ```
 
 ##### Constraints
@@ -2493,11 +2493,14 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneKindOfUnit\/OneH
 ```text
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~OneHolderPerFeatureTest"
 pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/FeaturesHeldElsewhereNote.test.tsx
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~FeatureHolderUpgradeOnPostgresTests"
 ```
 
 #### Supports
 
 Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/FeaturesHeldElsewhereNote\.test\.tsx
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/FeatureHolderUpgradeOnPostgresTests\.cs
 
 None.
 
@@ -2547,7 +2550,9 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 ##### Decisions
 
-None.
+```text
+The holder fill (each Feature to the lowest Portfolio number with a claim) is provider-specific SQL in each generated migration, so it is proven on both: the SQLite oracle case and a separate Postgres support, FeatureHolderUpgradeOnPostgresTests, which seeds claims by two Portfolios through the previous migrations on the shared Postgres container, runs the upgrade and reads every holder
+```
 
 ##### Constraints
 
