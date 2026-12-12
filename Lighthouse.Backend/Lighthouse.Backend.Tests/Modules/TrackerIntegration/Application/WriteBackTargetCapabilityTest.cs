@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Lighthouse.Backend.Modules.Forecasting.Application.WriteBack;
 
-namespace Lighthouse.Backend.Tests.Architecture
+namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
 {
     /// <summary>
     /// Only Jira and Azure DevOps can write a value back into the tracker. A connector that cannot must not claim
@@ -18,7 +18,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     /// other connection still fails each update, as it always has, and stores nothing.
     /// </summary>
     [TestFixture]
-    public class WriteBackTargetCapabilityArchUnitTest
+    public class WriteBackTargetCapabilityTest
     {
         private static readonly string WriteBackCapabilityName = typeof(IWriteBackTarget).FullName!;
 

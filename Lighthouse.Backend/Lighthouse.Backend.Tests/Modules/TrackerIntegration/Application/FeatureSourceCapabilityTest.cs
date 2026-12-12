@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 
-namespace Lighthouse.Backend.Tests.Architecture
+namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
 {
     /// <summary>
     /// Jira, Azure DevOps, Linear and CSV can read the Features of a Portfolio; ServiceNow cannot. A connector that
@@ -17,7 +17,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     /// the Portfolio's Features as they were.
     /// </summary>
     [TestFixture]
-    public class FeatureSourceCapabilityArchUnitTest
+    public class FeatureSourceCapabilityTest
     {
         private static readonly string FeatureSourceCapabilityName = typeof(IFeatureSource).FullName!;
 
