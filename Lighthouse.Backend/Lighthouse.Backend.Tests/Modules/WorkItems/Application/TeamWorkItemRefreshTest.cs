@@ -1313,5 +1313,15 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             return JsonSerializer.Serialize(ruleSet);
         }
+
+        private TeamWorkItemRefresh CreateSubject()
+        {
+            return CreateSubject(new FakeLighthouseClock(DateTimeOffset.UtcNow));
+        }
+
+        private TeamWorkItemRefresh CreateSubject(ILighthouseClock clock)
+        {
+            return TheRefreshBuilder(clock).BuildTeamRefresh();
+        }
     }
 }

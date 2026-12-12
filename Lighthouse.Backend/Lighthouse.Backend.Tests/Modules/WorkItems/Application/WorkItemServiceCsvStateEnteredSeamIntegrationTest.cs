@@ -107,7 +107,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             return ServiceProvider.GetService<IWorkTrackingSystemFactory>() ?? throw new InvalidOperationException("Could not resolve Work Tracking System Factory");
         }
 
-        private WorkItemService CreateSubject(Team team)
+        private TeamWorkItemRefresh CreateSubject(Team team)
         {
             var realConnector = ServiceProvider.GetService<IWorkTrackingConnectorFactory>()!
                 .GetWorkTrackingConnector(WorkTrackingSystems.Csv);
@@ -116,7 +116,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .WithConnector(realConnector)
                 .WithWorkItemRepository(new WorkItemRepository(DatabaseContext, Mock.Of<ILogger<WorkItemRepository>>()))
                 .WithStateTransitionRepository(new WorkItemStateTransitionRepository(DatabaseContext, Mock.Of<ILogger<WorkItemStateTransitionRepository>>()))
-                .Build();
+                .BuildTeamRefresh();
         }
     }
 }

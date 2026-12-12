@@ -91,7 +91,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 .WithDefaultSizeGuessStore(new Lighthouse.Backend.Tests.TestDoubles.SizeGuessFromTheColumns(_ => portfolio))
                 .WithFeatureRepository(featureRepository.Object)
                 .WithTeamRepository(teamRepository.Object)
-                .Build();
+                .BuildPortfolioRefresh();
 
             await service.UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
 

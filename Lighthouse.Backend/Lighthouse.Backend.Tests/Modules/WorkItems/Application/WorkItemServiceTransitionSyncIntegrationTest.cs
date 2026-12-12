@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             return team;
         }
 
-        private WorkItemService CreateSubject(Team team, params WorkItem[] incomingItems)
+        private TeamWorkItemRefresh CreateSubject(Team team, params WorkItem[] incomingItems)
         {
             var connectorMock = new Mock<IWorkTrackingConnector>();
             connectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync(incomingItems.ToList());
@@ -110,7 +110,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .WithConnector(connectorMock.Object)
                 .WithWorkItemRepository(new WorkItemRepository(DatabaseContext, Mock.Of<ILogger<WorkItemRepository>>()))
                 .WithStateTransitionRepository(new WorkItemStateTransitionRepository(DatabaseContext, Mock.Of<ILogger<WorkItemStateTransitionRepository>>()))
-                .Build();
+                .BuildTeamRefresh();
         }
     }
 }

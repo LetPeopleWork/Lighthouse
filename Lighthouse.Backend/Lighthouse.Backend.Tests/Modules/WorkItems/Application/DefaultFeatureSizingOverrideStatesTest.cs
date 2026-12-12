@@ -179,7 +179,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     .WithPortfolioMetricsService(history.Object)
                     .WithTeamRepository(teamRepository.Object)
                     .WithDefaultSizeGuessStore(sizeGuesses)
-                    .Build();
+                    .BuildPortfolioRefresh();
 
                 await service.UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
             }

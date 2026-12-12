@@ -125,7 +125,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
             return DatabaseContext.WorkItems.SingleOrDefault(wi => wi.ReferenceId == referenceId);
         }
 
-        private WorkItemService CreateSubject(Team team, params WorkItem[] incomingItems)
+        private TeamWorkItemRefresh CreateSubject(Team team, params WorkItem[] incomingItems)
         {
             var connectorMock = new Mock<IWorkTrackingConnector>();
             connectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync(incomingItems.ToList());
@@ -135,7 +135,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
                 .WithWorkItemRepository(new WorkItemRepository(DatabaseContext, Mock.Of<ILogger<WorkItemRepository>>()))
                 .WithStateTransitionRepository(new WorkItemStateTransitionRepository(DatabaseContext, Mock.Of<ILogger<WorkItemStateTransitionRepository>>()))
                 .WithDomainEventDispatcher(ServiceProvider.GetRequiredService<IDomainEventDispatcher>())
-                .Build();
+                .BuildTeamRefresh();
         }
 
         private sealed class TransitionProbeState

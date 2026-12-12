@@ -1010,5 +1010,15 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     Id = id,
                 });
         }
+
+        private PortfolioFeatureRefresh CreateSubject()
+        {
+            return CreateSubject(new FakeLighthouseClock(DateTimeOffset.UtcNow));
+        }
+
+        private PortfolioFeatureRefresh CreateSubject(ILighthouseClock clock)
+        {
+            return TheRefreshBuilder(clock).BuildPortfolioRefresh();
+        }
     }
 }

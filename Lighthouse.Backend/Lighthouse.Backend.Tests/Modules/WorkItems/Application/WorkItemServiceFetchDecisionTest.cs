@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var fingerprintOfTheLastRefresh = fetchStates.Of(team);
             team.DataRetrievalValue = "project = SOMETHING-ELSE";
 
-            var outcome = await TheServiceRefreshing().UpdateWorkItemsForTeam(team.OnItsConnection());
+            var outcome = await TheBuilder().BuildTeamRefresh().UpdateWorkItemsForTeam(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -77,7 +77,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var team = ATeamWhoseRecordsHaveNotMovedSinceItWasLastRefreshed();
             fetchStates.Hold(team, null);
 
-            var outcome = await TheServiceRefreshing().UpdateWorkItemsForTeam(team.OnItsConnection());
+            var outcome = await TheBuilder().BuildTeamRefresh().UpdateWorkItemsForTeam(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -97,7 +97,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var team = ATeamWhoseRecordsHaveNotMovedSinceItWasLastRefreshed();
             var fingerprintOfTheLastRefresh = fetchStates.Of(team);
 
-            var outcome = await TheServiceRefreshing().UpdateWorkItemsForTeam(team.OnItsConnection());
+            var outcome = await TheBuilder().BuildTeamRefresh().UpdateWorkItemsForTeam(team.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -118,7 +118,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var fingerprintOfTheLastRefresh = fetchStates.Of(portfolio);
             portfolio.DataRetrievalValue = "project = SOMETHING-ELSE";
 
-            var outcome = await TheServiceRefreshing().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
+            var outcome = await TheBuilder().BuildPortfolioRefresh().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -139,7 +139,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var portfolio = APortfolioWhoseFeaturesHaveNotMovedSinceItWasLastRefreshed();
             fetchStates.Hold(portfolio, null);
 
-            var outcome = await TheServiceRefreshing().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
+            var outcome = await TheBuilder().BuildPortfolioRefresh().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -159,7 +159,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var portfolio = APortfolioWhoseFeaturesHaveNotMovedSinceItWasLastRefreshed();
             var fingerprintOfTheLastRefresh = fetchStates.Of(portfolio);
 
-            var outcome = await TheServiceRefreshing().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
+            var outcome = await TheBuilder().BuildPortfolioRefresh().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
 
             using (Assert.EnterMultipleScope())
             {
@@ -237,12 +237,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         private Feature AFeature(string referenceId)
             => new() { Id = nextId++, ReferenceId = referenceId, LastChangedRemote = TheDayEverythingWasLastRead };
 
-        private WorkItemService TheServiceRefreshing()
+        private WorkItemRefreshTestBuilder TheBuilder()
             => new WorkItemRefreshTestBuilder()
                 .WithFetchStates(fetchStates)
                 .WithConnector(connector.Object)
                 .WithWorkItemRepository(workItemRepository.Object)
-                .WithFeatureRepository(featureRepository.Object)
-                .Build();
+                .WithFeatureRepository(featureRepository.Object);
     }
 }

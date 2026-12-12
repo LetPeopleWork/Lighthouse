@@ -75,7 +75,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         private protected Mock<IWorkItemStateTransitionRepository> stateTransitionRepositoryMock;
         private protected Mock<IFeatureStateTransitionRepository> featureStateTransitionRepositoryMock;
         private protected Mock<IDomainEventDispatcher> domainEventDispatcherMock;
-        private protected RecordingLogger<WorkItemService> whatTheServiceWrote;
+        private protected RecordingLogger<WorkItemRefreshScenarios> whatTheServiceWrote;
 
         private protected int idCounter;
         private protected List<WorkItem> workItems;
@@ -97,7 +97,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             stateTransitionRepositoryMock = new Mock<IWorkItemStateTransitionRepository>();
             featureStateTransitionRepositoryMock = new Mock<IFeatureStateTransitionRepository>();
             domainEventDispatcherMock = new Mock<IDomainEventDispatcher>();
-            whatTheServiceWrote = new RecordingLogger<WorkItemService>();
+            whatTheServiceWrote = new RecordingLogger<WorkItemRefreshScenarios>();
 
             featureStateTransitionRepositoryMock.Setup(x => x.TransitionsOfFeatures(It.IsAny<IReadOnlyCollection<int>>()))
                 .Returns(new List<FeatureStateTransition>());
@@ -222,12 +222,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             return portfolio;
         }
 
-        private protected WorkItemService CreateSubject()
-        {
-            return CreateSubject(new FakeLighthouseClock(DateTimeOffset.UtcNow));
-        }
-
-        private protected WorkItemService CreateSubject(ILighthouseClock clock)
+        /// <summary>The builder every scenario starts from: each seam answers from this fixture's mocks.</summary>
+        private protected WorkItemRefreshTestBuilder TheRefreshBuilder(ILighthouseClock clock)
         {
             return new WorkItemRefreshTestBuilder()
                 .WithFetchStates(fetchStates)
@@ -241,8 +237,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .WithStateTransitionRepository(stateTransitionRepositoryMock.Object)
                 .WithFeatureStateTransitionRepository(featureStateTransitionRepositoryMock.Object)
                 .WithDomainEventDispatcher(domainEventDispatcherMock.Object)
-                .WithLogger(whatTheServiceWrote)
-                .Build();
+                .WithLogger(whatTheServiceWrote);
         }
     }
 }

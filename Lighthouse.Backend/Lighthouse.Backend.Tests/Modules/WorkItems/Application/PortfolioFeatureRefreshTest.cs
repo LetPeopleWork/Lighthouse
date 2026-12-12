@@ -1137,5 +1137,15 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 ReferenceId = referenceId,
                 LastChangedRemote = lastChangedRemote,
             };
+
+        private PortfolioFeatureRefresh CreateSubject()
+        {
+            return CreateSubject(new FakeLighthouseClock(DateTimeOffset.UtcNow));
+        }
+
+        private PortfolioFeatureRefresh CreateSubject(ILighthouseClock clock)
+        {
+            return TheRefreshBuilder(clock).BuildPortfolioRefresh();
+        }
     }
 }

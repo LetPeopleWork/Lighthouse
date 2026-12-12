@@ -172,7 +172,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     .WithWorkItemRepository(workItemRepository.Object)
                     .WithTeamRepository(teamRepository.Object)
                     .WithDefaultSizeGuessStore(new SizeGuessFromTheColumns(_ => portfolio))
-                    .Build();
+                    .BuildPortfolioRefresh();
 
                 await service.UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
 

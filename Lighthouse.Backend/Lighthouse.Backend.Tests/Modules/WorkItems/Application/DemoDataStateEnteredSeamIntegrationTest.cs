@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         {
             var team = await GivenPersistedDemoTeam("Team Zenith");
 
-            var subject = CreateSubject(team);
+            var subject = CreateSubject(team).BuildTeamRefresh();
 
             await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
@@ -53,9 +53,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var team = await GivenPersistedDemoTeam(demoFactory, connection, "Team Zenith");
             var portfolio = await GivenPersistedDemoPortfolio(demoFactory, connection, "Project Apollo");
 
-            var workItemService = CreateSubject(team);
-            await workItemService.UpdateWorkItemsForTeam(team.OnItsConnection());
-            await workItemService.UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
+            var refresh = CreateSubject(team);
+            await refresh.BuildTeamRefresh().UpdateWorkItemsForTeam(team.OnItsConnection());
+            await refresh.BuildPortfolioRefresh().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
 
             var windowStart = DateTime.UtcNow.Date.AddDays(-90);
             var windowEnd = DateTime.UtcNow.Date;
@@ -192,7 +192,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             return ServiceProvider.GetService<IPortfolioMetricsService>() ?? throw new InvalidOperationException("Could not resolve Portfolio Metrics Service");
         }
 
-        private WorkItemService CreateSubject(IWorkItemQueryOwner owner)
+        private WorkItemRefreshTestBuilder CreateSubject(IWorkItemQueryOwner owner)
         {
             var realConnector = ServiceProvider.GetService<IWorkTrackingConnectorFactory>()!
                 .GetWorkTrackingConnector(WorkTrackingSystems.Csv);
@@ -202,8 +202,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .WithFeatureRepository(new FeatureRepository(DatabaseContext, FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>()))
                 .WithWorkItemRepository(new WorkItemRepository(DatabaseContext, Mock.Of<ILogger<WorkItemRepository>>()))
                 .WithStateTransitionRepository(new WorkItemStateTransitionRepository(DatabaseContext, Mock.Of<ILogger<WorkItemStateTransitionRepository>>()))
-                .WithFeatureStateTransitionRepository(new FeatureStateTransitionRepository(DatabaseContext, Mock.Of<ILogger<FeatureStateTransitionRepository>>()))
-                .Build();
+                .WithFeatureStateTransitionRepository(new FeatureStateTransitionRepository(DatabaseContext, Mock.Of<ILogger<FeatureStateTransitionRepository>>()));
         }
     }
 }

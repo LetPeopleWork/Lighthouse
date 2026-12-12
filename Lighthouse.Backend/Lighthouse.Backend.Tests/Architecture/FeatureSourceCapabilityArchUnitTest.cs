@@ -195,7 +195,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             var service = new WorkItemRefreshTestBuilder()
                 .WithConnector(serviceNow)
                 .WithFeatureRepository(scenario.Features.Object)
-                .Build();
+                .BuildPortfolioRefresh();
 
             return service.UpdateFeaturesForPortfolio(scenario.Portfolio.OnItsConnection());
         }

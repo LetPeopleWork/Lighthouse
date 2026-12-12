@@ -162,7 +162,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             return portfolio;
         }
 
-        private WorkItemService CreateSubject(Portfolio portfolio, params Feature[] incomingFeatures)
+        private PortfolioFeatureRefresh CreateSubject(Portfolio portfolio, params Feature[] incomingFeatures)
         {
             var connectorMock = new Mock<IWorkTrackingConnector>();
             connectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None)).ReturnsAsync(incomingFeatures.ToList());
@@ -174,7 +174,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .WithWorkItemRepository(new WorkItemRepository(DatabaseContext, Mock.Of<ILogger<WorkItemRepository>>()))
                 .WithStateTransitionRepository(new WorkItemStateTransitionRepository(DatabaseContext, Mock.Of<ILogger<WorkItemStateTransitionRepository>>()))
                 .WithFeatureStateTransitionRepository(new FeatureStateTransitionRepository(DatabaseContext, Mock.Of<ILogger<FeatureStateTransitionRepository>>()))
-                .Build();
+                .BuildPortfolioRefresh();
         }
     }
 }

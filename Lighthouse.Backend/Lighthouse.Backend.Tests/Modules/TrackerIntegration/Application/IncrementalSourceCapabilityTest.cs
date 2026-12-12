@@ -347,13 +347,13 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
             => new() { Id = 53, Name = "A CSV connection", WorkTrackingSystem = WorkTrackingSystems.Csv };
 
         private static Task<SyncOutcome> WhenTheTeamIsRefreshed(Mock<IWorkTrackingConnector> connector, Team team)
-            => new WorkItemRefreshTestBuilder().WithConnector(connector.Object).Build().UpdateWorkItemsForTeam(team.OnItsConnection());
+            => new WorkItemRefreshTestBuilder().WithConnector(connector.Object).BuildTeamRefresh().UpdateWorkItemsForTeam(team.OnItsConnection());
 
         private static Task<SyncOutcome> WhenThePortfolioIsRefreshed(Mock<IWorkTrackingConnector> connector, Portfolio portfolio)
         {
             var features = new Mock<IFeatureRepository>();
             features.HoldsWhatTheRefreshAdds();
-            return new WorkItemRefreshTestBuilder().WithConnector(connector.Object).WithFeatureRepository(features.Object).Build().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
+            return new WorkItemRefreshTestBuilder().WithConnector(connector.Object).WithFeatureRepository(features.Object).BuildPortfolioRefresh().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
         }
 
         private static void ThenTheWholeQueryWasDownloadedOnceAndNothingWasSwept(Mock<IWorkTrackingConnector> connector, FullDownload download)

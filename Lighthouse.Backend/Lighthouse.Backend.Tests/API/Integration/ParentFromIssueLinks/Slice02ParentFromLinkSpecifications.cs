@@ -425,8 +425,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
         /// </summary>
         private async Task TheTeamAndThePortfolioAreRefreshed()
         {
-            await TheUpdateAsOneRefreshRunsIt().UpdateWorkItemsForTeam(TheTeamDeliveringTheWork().OnItsConnection());
-            await TheUpdateAsOneRefreshRunsIt().UpdateFeaturesForPortfolio(ThePortfolioBeingSized().OnItsConnection());
+            await TheUpdateAsOneRefreshRunsIt().BuildTeamRefresh().UpdateWorkItemsForTeam(TheTeamDeliveringTheWork().OnItsConnection());
+            await TheUpdateAsOneRefreshRunsIt().BuildPortfolioRefresh().UpdateFeaturesForPortfolio(ThePortfolioBeingSized().OnItsConnection());
         }
 
         /// <summary>
@@ -434,14 +434,13 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
         /// database. A connector per call, because a refresh builds one and whatever it remembered about
         /// the instance may not outlive it.
         /// </summary>
-        private WorkItemService TheUpdateAsOneRefreshRunsIt()
+        private WorkItemRefreshTestBuilder TheUpdateAsOneRefreshRunsIt()
             => new WorkItemRefreshTestBuilder()
                 .WithConnector(JiraConnectorTestSetup.AConnectorOver(AJiraAnsweringForThatInstance(), whatTheRefreshWroteToTheLog.Object))
                 .WithDefaultSizeGuessStore(new Lighthouse.Backend.Tests.TestDoubles.SizeGuessFromTheColumns(_ => ThePortfolioBeingSized()))
                 .WithFeatureRepository(StorageForTheFeatures())
                 .WithWorkItemRepository(StorageForTheWorkItems())
-                .WithTeamRepository(TheOnlyTeamOnTheInstance())
-                .Build();
+                .WithTeamRepository(TheOnlyTeamOnTheInstance());
 
         private Team TheTeamDeliveringTheWork()
         {
