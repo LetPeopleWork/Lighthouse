@@ -455,7 +455,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 : $"target {portfolio.FeatureSizeTargetProbability}% over {portfolio.FeatureSizeTargetRange} days";
 
         private static T Controller<T>(IServiceScope scope) where T : ControllerBase
-            => ActivatorUtilities.CreateInstance<T>(scope.ServiceProvider);
+            => typeof(T) == typeof(TeamController) || typeof(T) == typeof(TeamsController) || typeof(T) == typeof(PortfolioController) || typeof(T) == typeof(PortfoliosController)
+                ? UnitControllers.Of<T>(scope.ServiceProvider)
+                : ActivatorUtilities.CreateInstance<T>(scope.ServiceProvider);
 
         private static T Body<T>(ActionResult<T> answer)
             => answer.Value ?? (T)((ObjectResult)answer.Result!).Value!;
