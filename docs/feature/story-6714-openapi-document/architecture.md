@@ -53,7 +53,7 @@ A6 A7 Contract check: one node script .github/scripts/openapi-contract.mjs --bef
 #### D8
 
 ```text
-A8 A9 A10 CI and release: ci_backend.yml gets one step after Test Backend that installs a pinned, sha256-checked oasdiff tarball (version in one env variable) and runs the script with github.event.before and github.sha; workflow_dispatch compares with origin/main. The stale check needs no step (it is a test in Test Backend). .githooks/pre-push calls the script before its early exit for a missing sonar CLI, runs only when the pushed range touches v1.json, and says loudly (then lets the push go) when oasdiff is not installed. ci_release.yml copies v1.json to openapi.json and adds it to the release-action artifacts. P4: VersionController.IsUpdateAvailable returns ActionResult of bool (same Ok bool body); if UpdateAvailable is not bool, use ProducesResponseType typeof of its type. P5: DateOnlyQueryParameterFilter sets format date on DateTime query parameters whose name ends in Date; C# stays DateTime so binding is unchanged.
+A8 A9 A10 CI and release: ci_backend.yml gets one step after Test Backend that installs a pinned, sha256-checked oasdiff tarball (version in one env variable) and runs the script with github.event.before and github.sha; workflow_dispatch compares with origin/main. The stale check needs no step (it is a test in Test Backend). .githooks/pre-push calls the script before its early exit for a missing sonar CLI, runs only when the pushed range touches v1.json, and says loudly (then lets the push go) when oasdiff is not installed. ci_release.yml copies v1.json to openapi.json and adds it to the release-action artifacts. P4: VersionController.IsUpdateAvailable returns ActionResult of bool (same Ok bool body); if UpdateAvailable is not bool, use ProducesResponseType typeof of its type. P5: DateOnlyQueryParameterFilter sets format date on a query parameter whose CLR type is DateTime or DateTime? and whose name ends in Date (case-sensitive: startDate, endDate, asOfDate) or is exactly date (blockedItemsAtDate on the team and portfolio metrics, read as a day only); this is a documented designation, and the pin table lists every DateTime query parameter with its expected format so a new one is visible. C# stays DateTime so binding is unchanged.
 ```
 
 #### D9
@@ -836,14 +836,14 @@ Reuse
 Existing document filter, only registered by the new owner; not a configuration owner so it cannot hold the set-up
 ```
 
-AddSwaggerGen
+AddApiDocument
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Program\.cs\:315
+Lighthouse\.Backend\/Lighthouse\.Backend\/Program\.cs\:307
 
 Extend
 
 ```text
-Currently owns the inline set-up; the block moves out so one owner remains
+Held the inline set-up; the block moved out so one owner remains
 ```
 
 ApiDocumentConfiguration
@@ -1061,11 +1061,11 @@ Build the document through ISwaggerProvider.GetSwagger v1 and list every query p
 ```
 
 ```text
-Each such parameter whose name ends in Date (startDate, endDate, asOfDate) has format date; every other DateTime parameter keeps date-time; the throughput metrics operation is named explicitly
+Each such parameter whose name ends in Date (startDate, endDate, asOfDate) or is exactly date has format date; every other DateTime parameter keeps date-time; named cases: GET teams/{teamId}/metrics/throughput startDate, and the date parameter of the team and the portfolio blockedItemsAtDate operations
 ```
 
 ```text
-Dropping the filter leaves date-time on the named operation and fails; a filter that changed every DateTime parameter fails the keeps-date-time rows; changing the C# type to DateOnly is excluded because binding must not change
+Dropping the filter leaves date-time on the named operations and fails; a suffix-only rule leaves the blockedItemsAtDate date parameters at date-time and fails; a rule that changed every DateTime parameter fails the keeps-date-time rows; changing the C# type to DateOnly is excluded because binding must not change
 ```
 
 ##### Promises

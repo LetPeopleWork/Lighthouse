@@ -206,7 +206,7 @@
 "C": 2,
 "D": 10,
 "E": 9,
-"F": 267,
+"F": 271,
 "K": 4,
 "L": 4,
 "P": 9,
@@ -399,7 +399,7 @@
 },
 {
 "id": "D8",
-"text": "F30"
+"text": "F268"
 },
 {
 "id": "D9",
@@ -642,9 +642,9 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:315",
-"reason": "F135",
-"symbol": "AddSwaggerGen"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:307",
+"reason": "F271",
+"symbol": "AddApiDocument"
 },
 {
 "decision": "CreateNew",
@@ -709,8 +709,8 @@
 "S2": {
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiDateParameterTest.cs",
 "public_oracle": {
-"expected": "F150",
-"falsifier": "F151",
+"expected": "F269",
+"falsifier": "F270",
 "promises": [
 "P5"
 ],
@@ -1143,7 +1143,6 @@
 "F132": "L1 move: relocate the inline AddJsonOptions and AddSwaggerGen blocks of Program.cs into ApiDocumentConfiguration with identical behaviour, as its own refactor commit before the behaviour change; Program.cs holds one top-level type for this purpose and no layout move is made for it",
 "F133": "Served swagger and every response are byte-identical before and after the move; the follow-up change is the SupportNonNullable and filter edits",
 "F134": "Existing document filter, only registered by the new owner; not a configuration owner so it cannot hold the set-up",
-"F135": "Currently owns the inline set-up; the block moves out so one owner remains",
 "F136": "No existing class owns JSON options plus Swagger options; lexical search found no other swagger configuration; a second owner would be a semantic duplicate of Program.cs, so the block moves there",
 "F137": "No existing filter decides required; LatestRouteFilter decides route visibility, a different rule",
 "F138": "No existing filter trims media types; a separate rule that changes for a different reason",
@@ -1160,8 +1159,6 @@
 "F148": "One registration line for the new filter",
 "F149": "Build the document through ISwaggerProvider.GetSwagger v1 and list every query parameter whose CLR type is DateTime or nullable DateTime",
 "F15": "Date-only query parameters say date",
-"F150": "Each such parameter whose name ends in Date (startDate, endDate, asOfDate) has format date; every other DateTime parameter keeps date-time; the throughput metrics operation is named explicitly",
-"F151": "Dropping the filter leaves date-time on the named operation and fails; a filter that changed every DateTime parameter fails the keeps-date-time rows; changing the C# type to DateOnly is excluded because binding must not change",
 "F152": "No existing operation filter; Swashbuckle MapType would change every DateTime including answers",
 "F153": "File is created by the previous slice and does not exist at design time, so the locator cannot resolve as an existing owner; this slice extends it with one registration, it is the single owner and no other candidate exists",
 "F154": "One registration added",
@@ -1273,11 +1270,14 @@
 "F265": "Such parameters keep date-time",
 "F266": "Parameters that carry a point in time are not turned into dates",
 "F267": "A filter that turns every date-time parameter into a date is rejected only through the single parameter named date",
+"F268": "A8 A9 A10 CI and release: ci_backend.yml gets one step after Test Backend that installs a pinned, sha256-checked oasdiff tarball (version in one env variable) and runs the script with github.event.before and github.sha; workflow_dispatch compares with origin/main. The stale check needs no step (it is a test in Test Backend). .githooks/pre-push calls the script before its early exit for a missing sonar CLI, runs only when the pushed range touches v1.json, and says loudly (then lets the push go) when oasdiff is not installed. ci_release.yml copies v1.json to openapi.json and adds it to the release-action artifacts. P4: VersionController.IsUpdateAvailable returns ActionResult of bool (same Ok bool body); if UpdateAvailable is not bool, use ProducesResponseType typeof of its type. P5: DateOnlyQueryParameterFilter sets format date on a query parameter whose CLR type is DateTime or DateTime? and whose name ends in Date (case-sensitive: startDate, endDate, asOfDate) or is exactly date (blockedItemsAtDate on the team and portfolio metrics, read as a day only); this is a documented designation, and the pin table lists every DateTime query parameter with its expected format so a new one is visible. C# stays DateTime so binding is unchanged.",
+"F269": "Each such parameter whose name ends in Date (startDate, endDate, asOfDate) or is exactly date has format date; every other DateTime parameter keeps date-time; named cases: GET teams/{teamId}/metrics/throughput startDate, and the date parameter of the team and the portfolio blockedItemsAtDate operations",
 "F27": "D4 JsonOnlyAnswersFilter (IDocumentFilter) removes text/plain and text/json from every response content; no Produces attribute and no formatter change, so the wire is identical. Request body media types stay. P2 is configuration only: SupportNonNullableReferenceTypes and UseAllOfToExtendReferenceSchemas in ApiDocumentConfiguration.",
+"F270": "Dropping the filter leaves date-time on the named operations and fails; a suffix-only rule leaves the blockedItemsAtDate date parameters at date-time and fails; a rule that changed every DateTime parameter fails the keeps-date-time rows; changing the C# type to DateOnly is excluded because binding must not change",
+"F271": "Held the inline set-up; the block moved out so one owner remains",
 "F28": "A5 Local stale check is the staleness test itself (dotnet test and Test-Fast run it). Regeneration is LIGHTHOUSE_WRITE_OPENAPI=1 dotnet test filtered to the committed-document test; ignored when CI=true. Its failure text states WHAT (committed v1.json differs from the code), WHY, and HOW (the exact command).",
 "F29": "A6 A7 Contract check: one node script .github/scripts/openapi-contract.mjs --before SHA --head SHA reads v1.json at the before SHA from git, runs oasdiff breaking old new --fail-on ERR, and reads the trailer API-Breaking-Change from git log before..head. A non-empty trailer lets the break through and prints each break and the reason; an empty trailer value is not accepted; before file absent: skip stated; zero or unfetchable before SHA: compare with origin/main stated; oasdiff missing in CI: red. oasdiff is injected so the script is testable. CI and the pre-push hook run the same script, so the verdict is the same locally and in CI.",
 "F3": "The served document marks every property an answer always writes as required, and says nullable only where C# allows null",
-"F30": "A8 A9 A10 CI and release: ci_backend.yml gets one step after Test Backend that installs a pinned, sha256-checked oasdiff tarball (version in one env variable) and runs the script with github.event.before and github.sha; workflow_dispatch compares with origin/main. The stale check needs no step (it is a test in Test Backend). .githooks/pre-push calls the script before its early exit for a missing sonar CLI, runs only when the pushed range touches v1.json, and says loudly (then lets the push go) when oasdiff is not installed. ci_release.yml copies v1.json to openapi.json and adds it to the release-action artifacts. P4: VersionController.IsUpdateAvailable returns ActionResult of bool (same Ok bool body); if UpdateAvailable is not bool, use ProducesResponseType typeof of its type. P5: DateOnlyQueryParameterFilter sets format date on DateTime query parameters whose name ends in Date; C# stays DateTime so binding is unchanged.",
 "F31": "A11 Commit split per slice: first a refactor(api) commit that only moves the inline JSON options and AddSwaggerGen into ApiDocumentConfiguration with identical behaviour, then the feat or fix commit. Program.cs is touched once. A13 No formal model: the document is a pure function code to text with no shared mutable state, protocol, concurrency or crash window, so no Quint, TLA+ or Agda checker was selected; no checker was probed or run, and nothing is claimed beyond DESIGN reading (runtime DESIGNED_NOT_BUILT). No liveness claim: no eventual-progress property exists, every operation is a finite synchronous computation.",
 "F32": "Paradigm object_oriented, repository-settled. Smell classes applied from nw-code-design-oo: duplicated decision owner, anemic filter, flag parameters, pass-through layer. Each filter is a cohesive owner of one document rule; ApiDocumentConfiguration owns the set-up (composition root helper, effect-free, no state); the contract script is a procedural node script beside the other tested .github/scripts. Carriers: decisions and errors of the contract check are the script exit code plus WHAT/WHY/HOW text (owner openapi-contract.mjs); document text is the only per-run state, owned by the test fixture.",
 "F33": "No wire change: routes, status codes, headers and response bodies stay identical; existing API and controller tests stay green unmodified. Only the served and committed document changes.",
