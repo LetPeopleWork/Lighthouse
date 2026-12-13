@@ -692,6 +692,135 @@
 "stimulus": "F592",
 "user_result": "F594"
 }
+],
+"S4": [
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F599",
+"test": "opens a leaf unit page at its level and number, and keeps that address",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx"
+},
+"expected": "F597",
+"stimulus": "F596",
+"user_result": "F598"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F603",
+"test": "shows the loading look, never an empty page, while level 1 unit 7 is on its way",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx"
+},
+"expected": "F601",
+"stimulus": "F600",
+"user_result": "F602"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F267"
+],
+"still_passes_if": "F607",
+"test": "sends the old link /teams/7 to /levels/1/units/7, keeping tab and report",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx"
+},
+"expected": "F605",
+"stimulus": "F604",
+"user_result": "F606"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F268"
+],
+"still_passes_if": "F611",
+"test": "sends the old link /teams/7/settings to /levels/1/units/7/settings, keeping tab and report",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx"
+},
+"expected": "F609",
+"stimulus": "F608",
+"user_result": "F610"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F269"
+],
+"still_passes_if": "F615",
+"test": "lands on the same upper unit and report after an old link",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx"
+},
+"expected": "F613",
+"stimulus": "F612",
+"user_result": "F614"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F270"
+],
+"still_passes_if": "F619",
+"test": "sends the old link /teams/edit/7 to /levels/1/units/7/settings, keeping tab and report",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx"
+},
+"expected": "F617",
+"stimulus": "F616",
+"user_result": "F618"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T7"
+],
+"still_passes_if": "F623",
+"test": "is built by one owner, and no other source builds an old team or portfolio page link",
+"test_path": "Lighthouse.Frontend/src/unitAddress.enforcement.test.ts"
+},
+"expected": "F621",
+"stimulus": "F620",
+"user_result": "F622"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F627",
+"test": "counts /levels/1/units/7 as the page it was counted as before the address changed",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx"
+},
+"expected": "F625",
+"stimulus": "F624",
+"user_result": "F626"
+}
 ]
 },
 "counters": {
@@ -699,7 +828,7 @@
 "C": 2,
 "D": 6,
 "E": 8,
-"F": 595,
+"F": 627,
 "K": 6,
 "L": 9,
 "N": 5,
@@ -4173,10 +4302,42 @@
 "F593": "Same status and refusal body as the old route, apart from the request id",
 "F594": "A client gets the same refusal on the unit route",
 "F595": "A unit route that binds the body differently answers another refusal",
+"F596": "Open the app at /levels/1/units/7/settings, /levels/2/units/7/deliveries, /levels/2/units/7 and /levels/1/units/7/reports/3, then click the Metrics tab of an upper unit",
+"F597": "Level 1 opens the leaf unit page, level 2 the upper unit page, the tab and report named in the address open, and the address keeps its level and number",
+"F598": "A unit page has one kind of address, and a Team page opens at its level too",
+"F599": "A level 2 address opening the leaf unit page, or a tab click falling back to /teams or /portfolios, fails it",
 "F6": "When two Portfolios read the same Feature, it belongs to one of them: after the upgrade the one with the lowest id, later the one that holds it for as long as its query returns it; the other Portfolio names the owner",
 "F60": "Settings saved into the old tables and lost",
+"F600": "Open /levels/1/units/7/settings and /levels/2/units/7/settings while the unit is still loading, then while its read fails",
+"F601": "A progress indicator while loading and the unavailable notice on failure, never an empty page",
+"F602": "A slow or failed read looks as it does today at the new address",
+"F603": "An empty page while loading or after a failed read fails it",
+"F604": "Open the old link /teams/7 and /portfolios/7 (no tab)",
+"F605": "Address becomes /levels/1/units/7 and /levels/2/units/7",
+"F606": "Old bookmarks still reach the unit",
+"F607": "No redirect, or a redirect to the wrong level, fails it",
+"F608": "Open the old links /teams/7/settings and /portfolios/7/deliveries",
+"F609": "Address becomes the same tab under /levels/1/units/7 and /levels/2/units/7",
 "F61": "Argo CD and own set-ups unchecked; docs say scale to zero first",
+"F610": "Old tab links open the same tab",
+"F611": "A redirect that drops the tab fails it",
+"F612": "Open the old links /teams/7/reports/3 and /portfolios/7/reports/3",
+"F613": "Address becomes the same tab and report id under the level and number, and the upper unit report 3 shows",
+"F614": "Old report links open the same report",
+"F615": "A redirect that drops the report id or opens the leaf unit fails it",
+"F616": "Open the old edit links /teams/edit/7 and /portfolios/edit/7",
+"F617": "Address becomes /levels/1/units/7/settings and /levels/2/units/7/settings",
+"F618": "Old edit links open the unit settings",
+"F619": "An edit link left at the old address fails it",
 "F62": "Assumption: the migration finishes within the start limit. Negated: a large database takes over 150 s",
+"F620": "Scan every production source for hand-built /teams or /portfolios page links",
+"F621": "Only the address owner, the router redirects and the usage-data keys name the old shapes; every other unit link is built by the owner",
+"F622": "Every unit link points at the new address",
+"F623": "A component building /teams/7 by hand fails it; the second test in the file shows the scan flags one",
+"F624": "Read the usage-data route key of /levels/1/units/7, .../settings, /levels/2/units/7 and .../deliveries",
+"F625": "The same keys the old /teams and /portfolios addresses were counted under",
+"F626": "Usage counts stay comparable across the address change",
+"F627": "An unmapped new address, counted as no page, fails it",
 "F63": "Postgres rolls back and retries",
 "F64": "Slow first start up to 30 minutes",
 "F65": "A migration that never finishes because the pod is restarted",

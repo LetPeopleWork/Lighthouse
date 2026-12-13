@@ -1242,6 +1242,259 @@ A unit route that binds the body differently answers another refusal
 ###### Obligations
 
 
+### S4
+
+##### Covers
+
+P8
+
+```text
+Open the app at /levels/1/units/7/settings, /levels/2/units/7/deliveries, /levels/2/units/7 and /levels/1/units/7/reports/3, then click the Metrics tab of an upper unit
+```
+
+```text
+Level 1 opens the leaf unit page, level 2 the upper unit page, the tab and report named in the address open, and the address keeps its level and number
+```
+
+```text
+A unit page has one kind of address, and a Team page opens at its level too
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitAddress\.test\.tsx
+
+opens a leaf unit page at its level and number\, and keeps that address
+
+```text
+A level 2 address opening the leaf unit page, or a tab click falling back to /teams or /portfolios, fails it
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+Open /levels/1/units/7/settings and /levels/2/units/7/settings while the unit is still loading, then while its read fails
+```
+
+```text
+A progress indicator while loading and the unavailable notice on failure, never an empty page
+```
+
+```text
+A slow or failed read looks as it does today at the new address
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitAddress\.test\.tsx
+
+shows the loading look\, never an empty page\, while level 1 unit 7 is on its way
+
+```text
+An empty page while loading or after a failed read fails it
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+Open the old link /teams/7 and /portfolios/7 (no tab)
+```
+
+```text
+Address becomes /levels/1/units/7 and /levels/2/units/7
+```
+
+```text
+Old bookmarks still reach the unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitAddress\.test\.tsx
+
+sends the old link \/teams\/7 to \/levels\/1\/units\/7\, keeping tab and report
+
+```text
+No redirect, or a redirect to the wrong level, fails it
+```
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+Open the old links /teams/7/settings and /portfolios/7/deliveries
+```
+
+```text
+Address becomes the same tab under /levels/1/units/7 and /levels/2/units/7
+```
+
+```text
+Old tab links open the same tab
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitAddress\.test\.tsx
+
+sends the old link \/teams\/7\/settings to \/levels\/1\/units\/7\/settings\, keeping tab and report
+
+```text
+A redirect that drops the tab fails it
+```
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+Open the old links /teams/7/reports/3 and /portfolios/7/reports/3
+```
+
+```text
+Address becomes the same tab and report id under the level and number, and the upper unit report 3 shows
+```
+
+```text
+Old report links open the same report
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitAddress\.test\.tsx
+
+lands on the same upper unit and report after an old link
+
+```text
+A redirect that drops the report id or opens the leaf unit fails it
+```
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+Open the old edit links /teams/edit/7 and /portfolios/edit/7
+```
+
+```text
+Address becomes /levels/1/units/7/settings and /levels/2/units/7/settings
+```
+
+```text
+Old edit links open the unit settings
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitAddress\.test\.tsx
+
+sends the old link \/teams\/edit\/7 to \/levels\/1\/units\/7\/settings\, keeping tab and report
+
+```text
+An edit link left at the old address fails it
+```
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+Scan every production source for hand-built /teams or /portfolios page links
+```
+
+```text
+Only the address owner, the router redirects and the usage-data keys name the old shapes; every other unit link is built by the owner
+```
+
+```text
+Every unit link points at the new address
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/unitAddress\.enforcement\.test\.ts
+
+is built by one owner\, and no other source builds an old team or portfolio page link
+
+```text
+A component building /teams/7 by hand fails it; the second test in the file shows the scan flags one
+```
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+Read the usage-data route key of /levels/1/units/7, .../settings, /levels/2/units/7 and .../deliveries
+```
+
+```text
+The same keys the old /teams and /portfolios addresses were counted under
+```
+
+```text
+Usage counts stay comparable across the address change
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitAddress\.test\.tsx
+
+counts \/levels\/1\/units\/7 as the page it was counted as before the address changed
+
+```text
+An unmapped new address, counted as no page, fails it
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

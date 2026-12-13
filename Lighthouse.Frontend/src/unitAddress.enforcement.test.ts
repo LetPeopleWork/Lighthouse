@@ -1,0 +1,134 @@
+import {
+	mkdirSync,
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, describe, expect, it } from "vitest";
+
+const frontendRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+/** The one file that builds the address of a unit page. */
+const ADDRESS_OWNER = "src/models/Units/unitAddress.ts";
+
+/**
+ * The only other places that may name the old address shapes: the router, which redirects them to
+ * the new address, and the two usage-data files that keep counting under the old route keys.
+ */
+const ALLOWED_TO_NAME_OLD_ADDRESSES = [
+	ADDRESS_OWNER,
+	"src/App.tsx",
+	"src/services/UsageData/usageDataRouteKeys.ts",
+	"src/services/UsageData/usageDataFeaturesHeld.ts",
+];
+
+/** A string or template literal that starts with a unit page address of the old kind. */
+const OLD_UNIT_PAGE_ADDRESS = /["'`]\/(teams|portfolios)(?=[/"'`?$]|\$\{)/;
+
+const slashed = (path: string): string => path.replaceAll("\\", "/");
+
+const isProductionSource = (path: string): boolean => {
+	const name = path.split("/").pop() ?? "";
+
+	return (
+		/\.tsx?$/.test(name) &&
+		!/\.test\.tsx?$/.test(name) &&
+		!name.endsWith(".d.ts") &&
+		!/TestKit|Fixture/.test(name) &&
+		!path.startsWith("src/tests/")
+	);
+};
+
+const productionFiles = (root: string): { path: string; text: string }[] => {
+	const found: { path: string; text: string }[] = [];
+	const walk = (folder: string): void => {
+		for (const entry of readdirSync(folder, { withFileTypes: true })) {
+			const full = join(folder, entry.name);
+			if (entry.isDirectory()) {
+				walk(full);
+				continue;
+			}
+			const path = slashed(relative(root, full));
+			if (entry.isFile() && isProductionSource(path)) {
+				found.push({ path, text: readFileSync(full, "utf8") });
+			}
+		}
+	};
+
+	walk(join(root, "src"));
+	return found;
+};
+
+const isCommentLine = (line: string): boolean => /^\s*(\/\/|\/?\*)/.test(line);
+
+/** Every source outside the allowed files that builds a unit page address of the old kind, with its lines. */
+const offendersIn = (root: string): string[] =>
+	productionFiles(root)
+		.filter((file) => !ALLOWED_TO_NAME_OLD_ADDRESSES.includes(file.path))
+		.flatMap((file) =>
+			file.text
+				.split("\n")
+				.map((line, index) => ({ line, number: index + 1 }))
+				.filter(
+					({ line }) =>
+						!isCommentLine(line) && OLD_UNIT_PAGE_ADDRESS.test(line),
+				)
+				.map(({ line, number }) => `${file.path}:${number}: ${line.trim()}`),
+		)
+		.sort((a, b) => a.localeCompare(b));
+
+const scratchRoots: string[] = [];
+
+const sourceTreeWith = (files: Record<string, string>): string => {
+	const root = mkdtempSync(join(tmpdir(), "unit-address-"));
+	scratchRoots.push(root);
+	for (const [path, text] of Object.entries(files)) {
+		mkdirSync(dirname(join(root, path)), { recursive: true });
+		writeFileSync(join(root, path), text);
+	}
+	return root;
+};
+
+afterEach(() => {
+	for (const root of scratchRoots.splice(0)) {
+		rmSync(root, { recursive: true, force: true });
+	}
+});
+
+describe("The address of a unit page", () => {
+	it("is built by one owner, and no other source builds an old team or portfolio page link", () => {
+		const offenders = offendersIn(frontendRoot);
+
+		expect(
+			offenders,
+			`WHAT: these sources build a /teams/... or /portfolios/... page address by hand:\n${offenders.join("\n")}\nWHY: every unit page lives at /levels/{level}/units/{unit}/..., and two builders drift apart.\nHOW: build the address with ${ADDRESS_OWNER}; only the router redirects and the usage-data keys name the old shapes.`,
+		).toEqual([]);
+	});
+
+	it("catches a hand-built old address in a component, and lets the owner and the redirect routes name it", () => {
+		const root = sourceTreeWith({
+			"src/components/Link.tsx":
+				"export const to = (id: number) => '/teams/' + id;\n",
+			"src/pages/Go.tsx":
+				'export const go = () => navigate("/portfolios/new");\n',
+			[ADDRESS_OWNER]: "export const old = '/teams/1';\n",
+			"src/App.tsx": 'export const redirect = "/portfolios/:id";\n',
+			"src/services/UsageData/usageDataRouteKeys.ts":
+				'export const key = "/teams/:id/:tab?";\n',
+			"src/components/Note.tsx":
+				"// see /teams/7 for the old shape\nexport const x = 1;\n",
+			"src/components/Api.tsx": 'export const url = "/api/latest/teams";\n',
+			"src/components/Link.test.tsx": "export const t = '/teams/1';\n",
+		});
+
+		expect(offendersIn(root)).toEqual([
+			"src/components/Link.tsx:1: export const to = (id: number) => '/teams/' + id;",
+			'src/pages/Go.tsx:1: export const go = () => navigate("/portfolios/new");',
+		]);
+	});
+});

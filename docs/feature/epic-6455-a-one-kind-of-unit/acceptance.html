@@ -1240,6 +1240,227 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Open the app at /levels/1/units/7/settings, /levels/2/units/7/deliveries, /levels/2/units/7 and /levels/1/units/7/reports/3, then click the Metrics tab of an upper unit
+</code></pre>
+
+<pre><code>Level 1 opens the leaf unit page, level 2 the upper unit page, the tab and report named in the address open, and the address keeps its level and number
+</code></pre>
+
+<pre><code>A unit page has one kind of address, and a Team page opens at its level too
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx</p>
+
+<p>opens a leaf unit page at its level and number, and keeps that address</p>
+
+<pre><code>A level 2 address opening the leaf unit page, or a tab click falling back to /teams or /portfolios, fails it
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Open /levels/1/units/7/settings and /levels/2/units/7/settings while the unit is still loading, then while its read fails
+</code></pre>
+
+<pre><code>A progress indicator while loading and the unavailable notice on failure, never an empty page
+</code></pre>
+
+<pre><code>A slow or failed read looks as it does today at the new address
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx</p>
+
+<p>shows the loading look, never an empty page, while level 1 unit 7 is on its way</p>
+
+<pre><code>An empty page while loading or after a failed read fails it
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Open the old link /teams/7 and /portfolios/7 (no tab)
+</code></pre>
+
+<pre><code>Address becomes /levels/1/units/7 and /levels/2/units/7
+</code></pre>
+
+<pre><code>Old bookmarks still reach the unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx</p>
+
+<p>sends the old link /teams/7 to /levels/1/units/7, keeping tab and report</p>
+
+<pre><code>No redirect, or a redirect to the wrong level, fails it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Open the old links /teams/7/settings and /portfolios/7/deliveries
+</code></pre>
+
+<pre><code>Address becomes the same tab under /levels/1/units/7 and /levels/2/units/7
+</code></pre>
+
+<pre><code>Old tab links open the same tab
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx</p>
+
+<p>sends the old link /teams/7/settings to /levels/1/units/7/settings, keeping tab and report</p>
+
+<pre><code>A redirect that drops the tab fails it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Open the old links /teams/7/reports/3 and /portfolios/7/reports/3
+</code></pre>
+
+<pre><code>Address becomes the same tab and report id under the level and number, and the upper unit report 3 shows
+</code></pre>
+
+<pre><code>Old report links open the same report
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx</p>
+
+<p>lands on the same upper unit and report after an old link</p>
+
+<pre><code>A redirect that drops the report id or opens the leaf unit fails it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Open the old edit links /teams/edit/7 and /portfolios/edit/7
+</code></pre>
+
+<pre><code>Address becomes /levels/1/units/7/settings and /levels/2/units/7/settings
+</code></pre>
+
+<pre><code>Old edit links open the unit settings
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx</p>
+
+<p>sends the old link /teams/edit/7 to /levels/1/units/7/settings, keeping tab and report</p>
+
+<pre><code>An edit link left at the old address fails it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Scan every production source for hand-built /teams or /portfolios page links
+</code></pre>
+
+<pre><code>Only the address owner, the router redirects and the usage-data keys name the old shapes; every other unit link is built by the owner
+</code></pre>
+
+<pre><code>Every unit link points at the new address
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/unitAddress.enforcement.test.ts</p>
+
+<p>is built by one owner, and no other source builds an old team or portfolio page link</p>
+
+<pre><code>A component building /teams/7 by hand fails it; the second test in the file shows the scan flags one
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Read the usage-data route key of /levels/1/units/7, .../settings, /levels/2/units/7 and .../deliveries
+</code></pre>
+
+<pre><code>The same keys the old /teams and /portfolios addresses were counted under
+</code></pre>
+
+<pre><code>Usage counts stay comparable across the address change
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx</p>
+
+<p>counts /levels/1/units/7 as the page it was counted as before the address changed</p>
+
+<pre><code>An unmapped new address, counted as no page, fails it
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
