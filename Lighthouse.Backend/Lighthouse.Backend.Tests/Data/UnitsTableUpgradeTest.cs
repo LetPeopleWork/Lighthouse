@@ -787,6 +787,8 @@ namespace Lighthouse.Backend.Tests.StoredData
         {
             Guid guid when sqlite => guid.ToString().ToUpperInvariant(),
             string[] list when sqlite => System.Text.Json.JsonSerializer.Serialize(list),
+            // A seed shared with SQLite gives a list as SQLite stores it, JSON text; Postgres stores it as an array.
+            string json when !sqlite && (type.Equals("ARRAY", StringComparison.OrdinalIgnoreCase) || type.EndsWith("[]", StringComparison.Ordinal)) => System.Text.Json.JsonSerializer.Deserialize<string[]>(json),
             DateTime date when sqlite => date.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
             DateTime date when type == "TIMESTAMP WITHOUT TIME ZONE" => DateTime.SpecifyKind(date, DateTimeKind.Unspecified),
             DateTime date when type == "DATE" => DateOnly.FromDateTime(date),
