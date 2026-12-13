@@ -2,7 +2,7 @@
 // document at the previous main with the pushed one using oasdiff, and lets a deliberate break
 // through only when a pushed commit carries the trailer with a reason.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -30,6 +30,22 @@ const trailerReasonsBetween = (base, head) =>
 		.stdout.split('\n')
 		.map((line) => line.trim())
 		.filter((line) => line.length > 0);
+
+// The job summary of the CI run names a break, so it is not only in the log; a missing or
+// unwritable summary file never changes the verdict.
+const writeJobSummary = (heading, breakReport, reasons) => {
+	const summaryPath = process.env.GITHUB_STEP_SUMMARY;
+	if (!summaryPath) {
+		return;
+	}
+	const reasonLines = reasons.map((reason) => `- ${TRAILER_KEY}: ${reason}`);
+	const text = [`### ${heading}`, '', '```', breakReport.trimEnd(), '```', '', ...reasonLines, ''].join('\n');
+	try {
+		appendFileSync(summaryPath, `${text}\n`);
+	} catch {
+		// ignored on purpose: see above
+	}
+};
 
 const refuse = (lines) => {
 	console.error(lines.join('\n'));
@@ -117,6 +133,7 @@ if (comparison.status !== 1) {
 
 const reasons = trailerReasonsBetween(before, head);
 if (reasons.length > 0) {
+	writeJobSummary('API contract: breaking change let through by trailer', comparison.stdout, reasons);
 	console.log('The pushed document breaks the API against the previous one, and a pushed commit says why:');
 	for (const reason of reasons) {
 		console.log(`  ${TRAILER_KEY}: ${reason}`);
@@ -124,6 +141,7 @@ if (reasons.length > 0) {
 	process.exit(0);
 }
 
+writeJobSummary('API contract: breaking change refused', comparison.stdout, []);
 refuse([
 	`WHAT: the pushed document breaks the API of ${before}, see the changes above.`,
 	'WHY: clients built on the previous document would stop working, and no pushed commit says the break is deliberate.',
