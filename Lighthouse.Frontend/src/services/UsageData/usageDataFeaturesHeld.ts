@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { matchPath } from "react-router";
+import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../models/Mapping/UnitLevel";
 import { featuresHeldOf } from "../../models/UsageData/featuresHeldOf";
 import type { UsageDataFeaturesHeld } from "../../models/UsageData/UsageData";
 
@@ -19,8 +20,8 @@ const listeners = new Set<() => void>();
 const keyOf = (kind: OwnerKind, id: string): string => `${kind}:${id}`;
 
 const owners = [
-	{ route: "/levels/1/units/:id/*", kind: "Team" },
-	{ route: "/levels/2/units/:id/*", kind: "Portfolio" },
+	{ route: `/levels/${TEAM_LEVEL}/units/:id/*`, kind: "Team" },
+	{ route: `/levels/${PORTFOLIO_LEVEL}/units/:id/*`, kind: "Portfolio" },
 	{ route: "/teams/:id/*", kind: "Team" },
 	{ route: "/portfolios/:id/*", kind: "Portfolio" },
 ] as const;

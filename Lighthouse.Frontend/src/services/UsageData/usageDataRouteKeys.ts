@@ -1,4 +1,5 @@
 import { matchPath } from "react-router";
+import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../models/Mapping/UnitLevel";
 import { UsageDataRouteKey } from "../../models/UsageData/UsageData";
 import { UsageDataEventName } from "../Api/UsageDataEventName";
 
@@ -30,31 +31,24 @@ const portfolioViews = new Map<string, UsageDataRouteKey>([
 	["reports", UsageDataRouteKey.PortfolioDetail_Reports],
 ]);
 
+const teamPage = {
+	views: teamViews,
+	shownWhenNoTabIsNamed: UsageDataRouteKey.TeamDetail_Features,
+	opensAs: UsageDataEventName.TeamTabOpened,
+} as const;
+
+const portfolioPage = {
+	views: portfolioViews,
+	shownWhenNoTabIsNamed: UsageDataRouteKey.PortfolioDetail_Features,
+	opensAs: UsageDataEventName.PortfolioTabOpened,
+} as const;
+
+/** Each page is named twice: by its level, and by the older address that still reaches it before the redirect lands. */
 const detailPages = [
-	{
-		route: "/levels/1/units/:id/:tab?",
-		views: teamViews,
-		shownWhenNoTabIsNamed: UsageDataRouteKey.TeamDetail_Features,
-		opensAs: UsageDataEventName.TeamTabOpened,
-	},
-	{
-		route: "/levels/2/units/:id/:tab?",
-		views: portfolioViews,
-		shownWhenNoTabIsNamed: UsageDataRouteKey.PortfolioDetail_Features,
-		opensAs: UsageDataEventName.PortfolioTabOpened,
-	},
-	{
-		route: "/teams/:id/:tab?",
-		views: teamViews,
-		shownWhenNoTabIsNamed: UsageDataRouteKey.TeamDetail_Features,
-		opensAs: UsageDataEventName.TeamTabOpened,
-	},
-	{
-		route: "/portfolios/:id/:tab?",
-		views: portfolioViews,
-		shownWhenNoTabIsNamed: UsageDataRouteKey.PortfolioDetail_Features,
-		opensAs: UsageDataEventName.PortfolioTabOpened,
-	},
+	{ route: `/levels/${TEAM_LEVEL}/units/:id/:tab?`, ...teamPage },
+	{ route: `/levels/${PORTFOLIO_LEVEL}/units/:id/:tab?`, ...portfolioPage },
+	{ route: "/teams/:id/:tab?", ...teamPage },
+	{ route: "/portfolios/:id/:tab?", ...portfolioPage },
 ] as const;
 
 /**
