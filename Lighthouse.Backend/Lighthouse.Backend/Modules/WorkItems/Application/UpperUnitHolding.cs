@@ -28,14 +28,24 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             await featureRepository.Save();
 
-            foreach (var left in featureRepository.EveryFeatureOfPortfolio(upperUnit.Id).Where(held => !nowClaimed.Contains(held)).Select(held => held.Id))
+            await LetGoOfWhatItNoLongerClaims(upperUnit, nowClaimed, events);
+            return await TakeWhatNobodyElseHolds(upperUnit, nowClaimed);
+        }
+
+        private async Task LetGoOfWhatItNoLongerClaims(Portfolio upperUnit, List<Feature> nowClaimed, List<IDomainEvent> events)
+        {
+            var noLongerClaimed = featureRepository.EveryFeatureOfPortfolio(upperUnit.Id).Where(held => !nowClaimed.Contains(held)).Select(held => held.Id);
+            foreach (var left in noLongerClaimed)
             {
                 if (await itemHolders.Release(left, upperUnit.Id, CancellationToken.None))
                 {
                     events.Add(new ItemLeftUpperUnit(left, UnitId.ForPortfolio(upperUnit.Id)));
                 }
             }
+        }
 
+        private async Task<List<Feature>> TakeWhatNobodyElseHolds(Portfolio upperUnit, List<Feature> nowClaimed)
+        {
             var nowHeld = new List<Feature>();
             foreach (var item in nowClaimed)
             {
