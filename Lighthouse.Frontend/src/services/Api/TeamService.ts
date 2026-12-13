@@ -8,12 +8,9 @@ import { BaseApiService } from "./BaseApiService";
 export interface ITeamService {
 	getTeams(): Promise<Team[]>;
 	getTeam(id: number): Promise<Team | null>;
-	deleteTeam(id: number): Promise<void>;
 	getTeamSettings(id: number): Promise<ITeamSettings>;
 	validateTeamSettings(teamSettings: ITeamSettings): Promise<boolean>;
-	updateTeam(teamSettings: ITeamSettings): Promise<ITeamSettings>;
 	createTeam(teamSettings: ITeamSettings): Promise<ITeamSettings>;
-	updateTeamData(teamId: number): Promise<void>;
 	updateAllTeamData(): Promise<void>;
 	updateForecastsForTeamPortfolios(teamId: number): Promise<void>;
 	getForecastFilterSchema(teamId: number): Promise<IWorkItemRuleSchema>;
@@ -42,12 +39,6 @@ export class TeamService extends BaseApiService implements ITeamService {
 
 			throw error;
 		}
-	}
-
-	deleteTeam(id: number): Promise<void> {
-		return this.withErrorHandling(async () => {
-			await this.apiService.delete<void>(`/teams/${id}`);
-		});
 	}
 
 	getTeamSettings(id: number): Promise<ITeamSettings> {
@@ -108,25 +99,6 @@ export class TeamService extends BaseApiService implements ITeamService {
 		});
 	}
 
-	updateTeam(teamSettings: ITeamSettings): Promise<ITeamSettings> {
-		return this.withErrorHandling(async () => {
-			const response = await this.apiService.put<ITeamSettings>(
-				`/teams/${teamSettings.id}`,
-				teamSettings,
-			);
-			return response.data;
-		});
-	}
-
-	updateTeamData(teamId: number): Promise<void> {
-		this.withErrorHandling(async () => {
-			await this.apiService.post<ITeam>(`/teams/${teamId}`);
-		}).catch((error: unknown) => {
-			console.error("Error requesting a team data update:", error);
-		});
-		return Promise.resolve();
-	}
-
 	updateAllTeamData(): Promise<void> {
 		this.withErrorHandling(async () => {
 			await this.apiService.post(`/teams/update-all`);
@@ -134,12 +106,6 @@ export class TeamService extends BaseApiService implements ITeamService {
 			console.error("Error requesting a data update for all teams:", error);
 		});
 		return Promise.resolve();
-	}
-
-	async updateForecast(teamId: number): Promise<void> {
-		await this.withErrorHandling(async () => {
-			await this.apiService.post<void>(`/forecast/update/${teamId}`);
-		});
 	}
 
 	async updateForecastsForTeamPortfolios(teamId: number): Promise<void> {

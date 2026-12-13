@@ -7,16 +7,11 @@ import { BaseApiService } from "./BaseApiService";
 
 export interface IPortfolioService {
 	getPortfolios(): Promise<Portfolio[]>;
-	deletePortfolio(id: number): Promise<void>;
 	getPortfolio(id: number): Promise<Portfolio | null>;
 	getPortfolioSettings(id: number): Promise<IPortfolioSettings>;
-	updatePortfolio(
-		portfolioSettings: IPortfolioSettings,
-	): Promise<IPortfolioSettings>;
 	createPortfolio(
 		portfolioSettings: IPortfolioSettings,
 	): Promise<IPortfolioSettings>;
-	refreshFeaturesForPortfolio(id: number): Promise<void>;
 	refreshFeaturesForAllPortfolios(): Promise<void>;
 	refreshForecastsForPortfolio(id: number): Promise<void>;
 	validatePortfolioSettings(
@@ -65,12 +60,6 @@ export class PortfolioService
 		});
 	}
 
-	deletePortfolio(id: number): Promise<void> {
-		return this.withErrorHandling(async () => {
-			await this.apiService.delete<void>(`/portfolios/${id}`);
-		});
-	}
-
 	getPortfolioSettings(id: number): Promise<IPortfolioSettings> {
 		return this.withErrorHandling(async () => {
 			const response = await this.apiService.get<IPortfolioSettings>(
@@ -96,18 +85,6 @@ export class PortfolioService
 		});
 	}
 
-	updatePortfolio(
-		portfolioSettings: IPortfolioSettings,
-	): Promise<IPortfolioSettings> {
-		return this.withErrorHandling(async () => {
-			const response = await this.apiService.put<IPortfolioSettings>(
-				`/portfolios/${portfolioSettings.id}`,
-				portfolioSettings,
-			);
-			return response.data;
-		});
-	}
-
 	async createPortfolio(
 		portfolioSettings: IPortfolioSettings,
 	): Promise<IPortfolioSettings> {
@@ -117,12 +94,6 @@ export class PortfolioService
 				portfolioSettings,
 			);
 			return response.data;
-		});
-	}
-
-	async refreshFeaturesForPortfolio(id: number): Promise<void> {
-		await this.withErrorHandling(async () => {
-			await this.apiService.post<IPortfolio>(`/portfolios/${id}/refresh`);
 		});
 	}
 

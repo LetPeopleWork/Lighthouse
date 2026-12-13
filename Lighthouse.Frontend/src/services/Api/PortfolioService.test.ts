@@ -70,14 +70,6 @@ describe("PortfolioService", () => {
 		expect(mockedAxios.get).toHaveBeenCalledWith("/portfolios/999");
 	});
 
-	it("should delete a project by id", async () => {
-		mockedAxios.delete.mockResolvedValueOnce({});
-
-		await portfolioService.deletePortfolio(1);
-
-		expect(mockedAxios.delete).toHaveBeenCalledWith("/portfolios/1");
-	});
-
 	it("should get project settings by id", async () => {
 		const mockSettings = createMockProjectSettings();
 
@@ -87,21 +79,6 @@ describe("PortfolioService", () => {
 
 		expect(settings).toEqual(mockSettings);
 		expect(mockedAxios.get).toHaveBeenCalledWith("/portfolios/1/settings");
-	});
-
-	it("should update project settings", async () => {
-		const projectSettings = createMockProjectSettings();
-
-		mockedAxios.put.mockResolvedValueOnce({ data: projectSettings });
-
-		const updatedSettings =
-			await portfolioService.updatePortfolio(projectSettings);
-
-		expect(updatedSettings).toEqual(projectSettings);
-		expect(mockedAxios.put).toHaveBeenCalledWith(
-			"/portfolios/1",
-			projectSettings,
-		);
 	});
 
 	it("should create a new project", async () => {
@@ -119,19 +96,6 @@ describe("PortfolioService", () => {
 			"/portfolios",
 			newProjectSettings,
 		);
-	});
-
-	it("should refresh features for a project by id", async () => {
-		const mockProject: IPortfolio = new Portfolio();
-		mockProject.name = "Project 1";
-		mockProject.id = 1;
-		mockProject.lastUpdated = new Date("2023-09-01T12:00:00Z");
-
-		mockedAxios.post.mockResolvedValueOnce({ data: mockProject });
-
-		await portfolioService.refreshFeaturesForPortfolio(1);
-
-		expect(mockedAxios.post).toHaveBeenCalledWith("/portfolios/1/refresh");
 	});
 
 	it("should refresh features for all portfolios", async () => {

@@ -24,14 +24,10 @@ const mockLicensingService = {
 const mockTeamService = {
 	getTeams: vi.fn(),
 	getTeam: vi.fn(),
-	deleteTeam: vi.fn(),
 	getTeamSettings: vi.fn(),
 	validateTeamSettings: vi.fn(),
-	updateTeam: vi.fn(),
 	createTeam: vi.fn(),
-	updateTeamData: vi.fn(),
 	updateAllTeamData: vi.fn(),
-	updateForecast: vi.fn(),
 	updateForecastsForTeamPortfolios: vi.fn(),
 	getForecastFilterSchema: vi.fn(),
 };
@@ -39,15 +35,11 @@ const mockTeamService = {
 const mockPortfolioService = {
 	getPortfolios: vi.fn(),
 	getPortfolio: vi.fn(),
-	deletePortfolio: vi.fn(),
 	getPortfolioSettings: vi.fn(),
 	validatePortfolioSettings: vi.fn(),
-	updatePortfolio: vi.fn(),
 	createPortfolio: vi.fn(),
-	updatePortfolioData: vi.fn(),
 	refreshForecastsForPortfolio: vi.fn(),
 	refreshFeaturesForAllPortfolios: vi.fn(),
-	refreshFeaturesForPortfolio: vi.fn(),
 	getSize: vi.fn(),
 };
 

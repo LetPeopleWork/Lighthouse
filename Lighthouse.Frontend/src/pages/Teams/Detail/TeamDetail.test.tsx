@@ -128,8 +128,6 @@ const renderTeamDetail = () => {
 		serviceLevelExpectationRange: 10,
 		systemWIPLimit: 0,
 	});
-	mockTeamService.updateTeam = vi.fn().mockResolvedValue(undefined);
-	mockTeamService.updateTeamData = vi.fn();
 	mockUpdateSubscriptionService.subscribeToTeamUpdates = vi.fn();
 	mockUpdateSubscriptionService.unsubscribeFromTeamUpdates = vi
 		.fn()

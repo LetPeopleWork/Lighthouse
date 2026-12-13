@@ -94,14 +94,6 @@ describe("TeamService", () => {
 		expect(mockedAxios.get).toHaveBeenCalledWith("/teams/1234");
 	});
 
-	it("should delete a team", async () => {
-		mockedAxios.delete.mockResolvedValueOnce({});
-
-		await teamService.deleteTeam(1);
-
-		expect(mockedAxios.delete).toHaveBeenCalledWith("/teams/1");
-	});
-
 	it("should get team settings", async () => {
 		const mockResponse = createMockTeamSettings();
 
@@ -125,60 +117,12 @@ describe("TeamService", () => {
 		expect(mockedAxios.post).toHaveBeenCalledWith("/teams", newTeamSettings);
 	});
 
-	it("should update a team", async () => {
-		const updatedTeamSettings = createMockTeamSettings();
-
-		mockedAxios.put.mockResolvedValueOnce({ data: updatedTeamSettings });
-
-		const result = await teamService.updateTeam(updatedTeamSettings);
-
-		expect(result).toEqual(updatedTeamSettings);
-		expect(mockedAxios.put).toHaveBeenCalledWith(
-			"/teams/1",
-			updatedTeamSettings,
-		);
-	});
-
-	it("sends a saved list of parent sources as the text the backend reads", async () => {
-		const settings = Object.assign(createMockTeamSettings(), {
-			parentSources: [
-				{ kind: "AdditionalField", additionalFieldDefinitionId: 2 },
-				{ kind: "TrackerParent" },
-			],
-		});
-		mockedAxios.put.mockResolvedValueOnce({ data: settings });
-
-		await teamService.updateTeam(settings);
-
-		// The backend's HTTP test posts this same text; change them together.
-		const sentBody = JSON.stringify(mockedAxios.put.mock.calls[0][1]);
-		expect(sentBody).toContain(
-			'"parentSources":[{"kind":"AdditionalField","additionalFieldDefinitionId":2},{"kind":"TrackerParent"}]',
-		);
-	});
-
-	it("should update throughput for a team", async () => {
-		mockedAxios.post.mockResolvedValueOnce({});
-
-		await teamService.updateTeamData(1);
-
-		expect(mockedAxios.post).toHaveBeenCalledWith("/teams/1");
-	});
-
 	it("should update throughput for all teams", async () => {
 		mockedAxios.post.mockResolvedValueOnce({});
 
 		await teamService.updateAllTeamData();
 
 		expect(mockedAxios.post).toHaveBeenCalledWith("/teams/update-all");
-	});
-
-	it("should update forecast for a team", async () => {
-		mockedAxios.post.mockResolvedValueOnce({});
-
-		await teamService.updateForecast(1);
-
-		expect(mockedAxios.post).toHaveBeenCalledWith("/forecast/update/1");
 	});
 
 	it("should validate team settings successfully", async () => {

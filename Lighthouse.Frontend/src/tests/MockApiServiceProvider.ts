@@ -78,24 +78,9 @@ const unitServiceOverTheOldOnes = (
 				() => overrides.teamService?.getTeamSettings(unit),
 				() => overrides.portfolioService?.getPortfolioSettings(unit),
 			) ?? unanswered()) as IUnitService["getUnitSettings"],
-		saveUnit: ((level: number, settings: never) =>
-			atLevel(
-				level,
-				() => overrides.teamService?.updateTeam(settings),
-				() => overrides.portfolioService?.updatePortfolio(settings),
-			) ?? unanswered()) as IUnitService["saveUnit"],
-		refreshUnit: (level: number, unit: number) =>
-			atLevel(
-				level,
-				() => overrides.teamService?.updateTeamData(unit),
-				() => overrides.portfolioService?.refreshFeaturesForPortfolio(unit),
-			) ?? Promise.resolve(),
-		deleteUnit: (level: number, unit: number) =>
-			atLevel(
-				level,
-				() => overrides.teamService?.deleteTeam(unit),
-				() => overrides.portfolioService?.deletePortfolio(unit),
-			) ?? Promise.resolve(),
+		saveUnit: vi.fn(),
+		refreshUnit: vi.fn().mockResolvedValue(undefined),
+		deleteUnit: vi.fn().mockResolvedValue(undefined),
 	};
 };
 
@@ -339,11 +324,8 @@ export const createMockPortfolioService = (): IPortfolioService => {
 	return {
 		getPortfolioSettings: vi.fn(),
 		createPortfolio: vi.fn(),
-		updatePortfolio: vi.fn(),
 		getPortfolios: vi.fn(),
-		deletePortfolio: vi.fn(),
 		getPortfolio: vi.fn(),
-		refreshFeaturesForPortfolio: vi.fn(),
 		refreshForecastsForPortfolio: vi.fn(),
 		refreshFeaturesForAllPortfolios: vi.fn(),
 		validatePortfolioSettings: vi.fn(),
@@ -367,12 +349,9 @@ export const createMockTeamService = (): ITeamService => {
 	return {
 		getTeams: vi.fn(),
 		getTeam: vi.fn(),
-		deleteTeam: vi.fn(),
 		getTeamSettings: vi.fn(),
 		validateTeamSettings: vi.fn(),
-		updateTeam: vi.fn(),
 		createTeam: vi.fn(),
-		updateTeamData: vi.fn(),
 		updateAllTeamData: vi.fn(),
 		updateForecastsForTeamPortfolios: vi.fn(),
 		getForecastFilterSchema: vi.fn().mockResolvedValue({

@@ -236,7 +236,6 @@ const theServices = ({
 	});
 	const teamService = createMockTeamService();
 	teamService.getTeams = vi.fn().mockResolvedValue([]);
-	teamService.updateTeamData = vi.fn().mockResolvedValue(undefined);
 	teamService.getForecastFilterSchema = vi.fn().mockResolvedValue(null);
 	const portfolioService = createMockPortfolioService();
 	portfolioService.getPortfolios = vi.fn().mockResolvedValue([]);

@@ -14,6 +14,7 @@ import { getWizardsForSystem } from "../../../components/DataRetrievalWizards";
 import { useCreateWizard } from "../../../hooks/useCreateWizard";
 import type { IBoardInformation } from "../../../models/Boards/BoardInformation";
 import type { DataRetrievalWizardProps } from "../../../models/DataRetrievalWizard/DataRetrievalWizard";
+import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
 import { WorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import EditPortfolioPage from "../../../pages/Portfolios/Edit/EditPortfolio";
@@ -22,6 +23,7 @@ import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { PortfolioService } from "../../../services/Api/PortfolioService";
 import { TeamService } from "../../../services/Api/TeamService";
+import { UnitService } from "../../../services/Api/UnitService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import { pastTheAutosaveDelay } from "../../../tests/pastTheAutosaveDelay";
@@ -373,7 +375,7 @@ describe("A refused create of a Team", () => {
 							})}
 							validateTeamSettings={vi.fn().mockResolvedValue(true)}
 							saveTeamSettings={(settings: ITeamSettings) =>
-								teamService.updateTeam(settings)
+								new UnitService().saveUnit(TEAM_LEVEL, settings)
 							}
 						/>
 					</ApiServiceContext.Provider>
@@ -503,6 +505,8 @@ describe("A refused create of a Portfolio", () => {
 				}),
 			},
 		});
+		const unitService = new UnitService();
+		context.unitService.saveUnit = unitService.saveUnit.bind(unitService);
 		globalThis.history.pushState({}, "", path);
 		render(
 			<QueryClientProvider client={new QueryClient()}>

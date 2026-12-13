@@ -87,4 +87,23 @@ describe("UnitService", () => {
 		});
 		expect(saved.id).toBe(9);
 	});
+
+	it("sends a saved list of parent sources as the text the backend reads", async () => {
+		const settings = {
+			id: 7,
+			parentSources: [
+				{ kind: "AdditionalField", additionalFieldDefinitionId: 2 },
+				{ kind: "TrackerParent" },
+			],
+		};
+		mockedAxios.put.mockResolvedValueOnce({ data: settings });
+
+		await service.saveUnit(1, settings as never);
+
+		// The backend's HTTP test posts this same text; change them together.
+		const sentBody = JSON.stringify(mockedAxios.put.mock.calls[0][1]);
+		expect(sentBody).toContain(
+			'"parentSources":[{"kind":"AdditionalField","additionalFieldDefinitionId":2},{"kind":"TrackerParent"}]',
+		);
+	});
 });

@@ -215,9 +215,6 @@ const renderTheTeamPage = ({
 			? { states: [{ state: "Backlog" }] }
 			: null,
 	});
-	teamService.updateTeam = saveRefused
-		? vi.fn().mockRejectedValue(new Error("refused"))
-		: vi.fn().mockImplementation(async (settings: ITeamSettings) => settings);
 
 	const rbacService = createMockRbacService();
 	rbacService.getAuthorizationSummary = vi.fn().mockResolvedValue({
@@ -233,21 +230,29 @@ const renderTheTeamPage = ({
 		.mockResolvedValue(undefined);
 	updateSubscriptionService.getUpdateStatus = vi.fn().mockResolvedValue(null);
 
+	const context = createMockApiServiceContext({
+		teamService,
+		rbacService,
+		updateSubscriptionService,
+	});
+	const { unitService } = context;
+	unitService.saveUnit = saveRefused
+		? vi.fn().mockRejectedValue(new Error("refused"))
+		: (vi
+				.fn()
+				.mockImplementation(
+					async (_level: number, settings: ITeamSettings) => settings,
+				) as unknown as typeof unitService.saveUnit);
+
 	renderWithQueryClient(
 		<BrowserRouter>
-			<ApiServiceContext.Provider
-				value={createMockApiServiceContext({
-					teamService,
-					rbacService,
-					updateSubscriptionService,
-				})}
-			>
+			<ApiServiceContext.Provider value={context}>
 				<TeamDetail />
 			</ApiServiceContext.Provider>
 		</BrowserRouter>,
 	);
 
-	return { teamService };
+	return { unitService };
 };
 
 const theRefinementTab = async (name = "Refinement") =>
@@ -461,7 +466,7 @@ describe("Choosing the first refinement states switches the tab on", () => {
 
 	// The event counts Teams being set up, not saves; every later autosave would otherwise count again.
 	it("reports nothing when a Team that already had refinement states is saved again", async () => {
-		const { teamService } = renderTheTeamPage({
+		const { unitService } = renderTheTeamPage({
 			viewer: "teamAdmin",
 			teamReads: [aTeam(true), aTeam(true)],
 		});
@@ -474,12 +479,12 @@ describe("Choosing the first refinement states switches the tab on", () => {
 		);
 
 		await theSavesAreOver();
-		expect(teamService.updateTeam).toHaveBeenCalled();
+		expect(unitService.saveUnit).toHaveBeenCalled();
 		expect(reportsOfRefinementSetUp()).toHaveLength(0);
 	});
 
 	it("reports nothing and keeps the tab switched off when the save is refused", async () => {
-		const { teamService } = renderTheTeamPage({
+		const { unitService } = renderTheTeamPage({
 			viewer: "teamAdmin",
 			teamReads: [aTeam(false)],
 			saveRefused: true,
@@ -493,7 +498,7 @@ describe("Choosing the first refinement states switches the tab on", () => {
 		);
 
 		await theSavesAreOver();
-		expect(teamService.updateTeam).toHaveBeenCalled();
+		expect(unitService.saveUnit).toHaveBeenCalled();
 		expect(reportsOfRefinementSetUp()).toHaveLength(0);
 		expect(await theRefinementTab()).toBeDisabled();
 	});

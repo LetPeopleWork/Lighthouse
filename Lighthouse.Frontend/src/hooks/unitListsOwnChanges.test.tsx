@@ -162,11 +162,9 @@ class OwnChangeScenario {
 			id: 9,
 			name: "Gamma",
 		} as ITeamSettings);
-		vi.mocked(this.teamService.updateTeam).mockImplementation(
-			async (settings) => settings,
+		vi.mocked(this.services.unitService.saveUnit).mockImplementation(
+			async (_level, settings) => settings,
 		);
-		vi.mocked(this.teamService.updateTeamData).mockResolvedValue(undefined);
-		vi.mocked(this.teamService.deleteTeam).mockResolvedValue(undefined);
 		vi.mocked(this.portfolioService.getPortfolio).mockResolvedValue(
 			aPortfolio(1, "Orbit"),
 		);
@@ -178,15 +176,6 @@ class OwnChangeScenario {
 			id: 9,
 			name: "Comet",
 		} as IPortfolioSettings);
-		vi.mocked(this.portfolioService.updatePortfolio).mockImplementation(
-			async (settings) => settings,
-		);
-		vi.mocked(
-			this.portfolioService.refreshFeaturesForPortfolio,
-		).mockResolvedValue(undefined);
-		vi.mocked(this.portfolioService.deletePortfolio).mockResolvedValue(
-			undefined,
-		);
 		vi.mocked(
 			this.workTrackingSystemService.getConfiguredWorkTrackingSystems,
 		).mockResolvedValue([
