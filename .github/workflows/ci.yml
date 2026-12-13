@@ -170,7 +170,7 @@ jobs:
 
   # Linux standalone (Tauri AppImage)
   package-linux-standalone:
-    needs: [version, sbom, packageapp, verifysqlite, verifypostgres, sonar-gates, checks]
+    needs: [version, sbom, packageapp, verifysqlite, verifypostgres, verifyauth, docker, sonar-gates, checks]
     if: always() && !cancelled() && !contains(needs.*.result, 'failure')
     uses: ./.github/workflows/ci_package-linux-standalone.yml
     name: Package Linux Standalone
@@ -183,7 +183,7 @@ jobs:
 
   # Windows standalone (Tauri NSIS + MSI)
   package-win-standalone:
-    needs: [version, sbom, packageapp, verifysqlite, verifypostgres, sonar-gates, checks]
+    needs: [version, sbom, packageapp, verifysqlite, verifypostgres, verifyauth, docker, sonar-gates, checks]
     if: always() && !cancelled() && !contains(needs.*.result, 'failure')
     uses: ./.github/workflows/ci_package-win-standalone.yml
     name: Package Windows Standalone
@@ -220,7 +220,7 @@ jobs:
   
   # macOS standalone (Tauri DMG)
   package-macos-standalone:
-    needs: [version, sbom, packageapp, verifysqlite, verifypostgres, sonar-gates, checks]
+    needs: [version, sbom, packageapp, verifysqlite, verifypostgres, verifyauth, docker, sonar-gates, checks]
     # Run version even if some prior jobs were skipped, but not if they failed
     if: always() && !cancelled() && !contains(needs.*.result, 'failure')
     uses: ./.github/workflows/ci_package-macos-standalone.yml

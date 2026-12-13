@@ -434,3 +434,17 @@ test('the committed severity levels count a new answer field as info, and nothin
 	);
 });
 
+
+describe('The standalone packages wait for every verification of the build', () => {
+	// The packaging jobs park at the release-approval gate. A verification they do not need can fail after them and
+	// then cannot be re-run, because GitHub re-runs a failed job only while a job after it is still waiting.
+	test('need the Docker image and the authentication check, like the SQLite and Postgres checks', () => {
+		const jobs = jobsOf(workflowLines('ci.yml'));
+		const standalone = [...jobs].filter(([name]) => /^package-.*-standalone$/.test(name));
+
+		assert.equal(standalone.length, 3, 'WHAT: ci.yml should have the Linux, Windows and macOS standalone packaging jobs');
+		const missing = standalone
+			.flatMap(([name, job]) => ['verifysqlite', 'verifypostgres', 'verifyauth', 'docker'].filter((need) => !job.needs.includes(need)).map((need) => `${name} lacks ${need}`));
+		assert.deepEqual(missing, [], `WHAT: ${missing.join('; ')}. WHY: a failed verification could not be re-run once the packages wait at the release gate. HOW: add it to the job's needs.`);
+	});
+});
