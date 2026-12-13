@@ -1,0 +1,23 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": ["Lighthouse.Backend.Tests.csproj"],
+    "mutate": [
+      "**/API/Helpers/ForwardedRequest.cs",
+      "**/API/Helpers/SettingBodies.cs",
+      "**/API/Helpers/UnitSettingBinder.cs",
+      "**/API/Swagger/ReplacedByUnitRouteAttribute.cs",
+      "**/API/Swagger/ReplacedRoutesAreDeprecatedFilter.cs",
+      "**/Modules/Access/Adapters/Http/RbacGuardAttribute.cs",
+      "**/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs"
+    ],
+    "thresholds": { "high": 80, "low": 70, "break": 0 },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.TeamControllerTest|FullyQualifiedName~.PortfolioControllerTest|FullyQualifiedName~.TeamsControllerTest|FullyQualifiedName~.PortfoliosControllerTest|FullyQualifiedName~.FeatureListControllerTest|FullyQualifiedName~.UnitRoutesTest|FullyQualifiedName~.RbacGuardAtALevelTest|FullyQualifiedName~.UnitRoutesApiDescriptionTest|FullyQualifiedName~.OpenApiExactDocumentTest|FullyQualifiedName~.OpenApiCommittedDocumentTest|FullyQualifiedName~.DeprecatedUnitControllersOnlyForwardArchUnitTest|FullyQualifiedName~.RbacGuardAttributeTest|FullyQualifiedName~.LicenseGuardAttributeTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": ["progress", "json", "cleartext"],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
