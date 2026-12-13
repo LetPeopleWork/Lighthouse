@@ -23,7 +23,7 @@ A2 The document is produced in-process with no web host: a ServiceCollection wit
 #### D3
 
 ```text
-A3 Serialisation is fixed: OpenApiSpecVersion 3.0, indented JSON, UTF-8 without BOM, LF, one final newline; .gitattributes marks Lighthouse.Backend/openapi/*.json as eol=lf. A4 Determinism by construction: DocumentOrderFilter sorts paths, parameters, tags and component schemas by ordinal order so reflection order cannot change the bytes.
+A3 Serialisation is fixed: OpenApiSpecVersion 3.0, indented JSON, UTF-8 without BOM, LF, one final newline; .gitattributes marks Lighthouse.Backend/openapi/*.json as eol=lf. A4 Determinism by construction: DocumentOrderFilter sorts paths, parameters, tags, component schemas and the properties of every component schema by ordinal order, so neither reflection order nor DTO declaration order can change the bytes.
 ```
 
 #### D4
@@ -1203,7 +1203,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/Swagger\/DocumentOrderFilter\.cs
 Create
 
 ```text
-Document filter that sorts paths, parameters, tags and schemas ordinally so the bytes are stable
+Document filter that sorts paths, parameters, tags, component schemas and each schema properties ordinally so the bytes are stable
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/API\/Swagger\/ApiDocumentConfiguration\.cs
@@ -1252,15 +1252,15 @@ None.
 #### Public oracle
 
 ```text
-Build the document twice through ISwaggerProvider.GetSwagger v1, serialise it with the writer, and compare with the text of Lighthouse.Backend/openapi/v1.json
+Build the document twice through ISwaggerProvider.GetSwagger v1, serialise it with the writer, and compare with the text of Lighthouse.Backend/openapi/v1.json; walk the built document and read the key order of paths, of each operation parameters and tags, of components.schemas and of every schema properties
 ```
 
 ```text
-Both builds give identical text and the committed file text equals it byte for byte; with LIGHTHOUSE_WRITE_OPENAPI=1 and CI unset the test rewrites the file instead of failing
+Both builds give identical text and the committed file text equals it byte for byte; the keys of paths, components.schemas and every schema properties are in ordinal order and parameters and tags are in ordinal order, so the document does not change when DTO property declaration order changes; with LIGHTHOUSE_WRITE_OPENAPI=1 and CI unset the test rewrites the file instead of failing
 ```
 
 ```text
-Adding a DTO property without regenerating makes the committed-file test fail with a message that names the regenerate command; removing the ordering filter lets a reordered build differ and fails the twice-built test; CI=true ignores the write switch
+Removing the ordering filter, or leaving schema properties in declaration order, fails the ordinal-order assertion (it is the order guard; the twice-built test is only the same-process determinism guard); adding a DTO property without regenerating fails the committed-file test with a message naming the regenerate command; CI=true ignores the write switch
 ```
 
 ##### Promises
@@ -1290,7 +1290,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/Swagger\/DocumentOrderFilter\.cs\
 CreateNew
 
 ```text
-Ordering is a separate rule from required, media type or date format; no filter sorts the document
+Ordering is a separate rule from required, media type or date format; no filter sorts the document, schema properties included
 ```
 
 OpenApiDocumentWriter
