@@ -843,6 +843,146 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>A push is made; the checks workflow is called from the main workflow
+</code></pre>
+
+<pre><code>The checks job needs only the change detection
+</code></pre>
+
+<pre><code>The contract check starts in parallel and does not wait behind Sonar
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>.github/scripts/openapi-contract.test.mjs</p>
+
+<p>start in parallel with the builds, needing only the change detection</p>
+
+<pre><code>A checks job that also needs the Sonar gates or the builds is excluded by the exact needs comparison
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>The checks workflow is read
+</code></pre>
+
+<pre><code>It runs the contract script, the frontend audit and the backend audit
+</code></pre>
+
+<pre><code>The contract check and both audits still run on a push
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>.github/scripts/openapi-contract.test.mjs</p>
+
+<p>hold the contract script and both dependency audits</p>
+
+<pre><code>A workflow that runs only some of the three is excluded; a missing file fails
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>The backend build workflow is read
+</code></pre>
+
+<pre><code>It no longer runs the contract script
+</code></pre>
+
+<pre><code>The check runs once, in the parallel workflow
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>.github/scripts/openapi-contract.test.mjs</p>
+
+<p>are no longer run by the backend build</p>
+
+<pre><code>Leaving the step in both workflows is excluded
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>The Sonar gates workflow is read
+</code></pre>
+
+<pre><code>It runs neither audit
+</code></pre>
+
+<pre><code>The audits run once, in the parallel workflow
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>.github/scripts/openapi-contract.test.mjs</p>
+
+<p>are no longer run by the Sonar gates</p>
+
+<pre><code>Keeping either audit in the Sonar gates is excluded
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>The main workflow is read for jobs that wait for the Sonar gates
+</code></pre>
+
+<pre><code>Each of them also needs the checks job
+</code></pre>
+
+<pre><code>A refused contract or audit stops packaging and the release
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>.github/scripts/openapi-contract.test.mjs</p>
+
+<p>hold back every packaging job that waits for the Sonar gates</p>
+
+<pre><code>Dropping the checks job from the needs of any one packaging job is excluded; shown by removing it from one job
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h3>S5</h3>
 
 <h5>Covers</h5>

@@ -789,6 +789,166 @@ A script that skips when oasdiff is missing exits 0 on the additive change and i
 ###### Obligations
 
 
+##### Covers
+
+P8
+
+```text
+A push is made; the checks workflow is called from the main workflow
+```
+
+```text
+The checks job needs only the change detection
+```
+
+```text
+The contract check starts in parallel and does not wait behind Sonar
+```
+
+##### Disposition
+
+Tested
+
+\.github\/scripts\/openapi\-contract\.test\.mjs
+
+start in parallel with the builds\, needing only the change detection
+
+```text
+A checks job that also needs the Sonar gates or the builds is excluded by the exact needs comparison
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+The checks workflow is read
+```
+
+```text
+It runs the contract script, the frontend audit and the backend audit
+```
+
+```text
+The contract check and both audits still run on a push
+```
+
+##### Disposition
+
+Tested
+
+\.github\/scripts\/openapi\-contract\.test\.mjs
+
+hold the contract script and both dependency audits
+
+```text
+A workflow that runs only some of the three is excluded; a missing file fails
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+The backend build workflow is read
+```
+
+```text
+It no longer runs the contract script
+```
+
+```text
+The check runs once, in the parallel workflow
+```
+
+##### Disposition
+
+Tested
+
+\.github\/scripts\/openapi\-contract\.test\.mjs
+
+are no longer run by the backend build
+
+```text
+Leaving the step in both workflows is excluded
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+The Sonar gates workflow is read
+```
+
+```text
+It runs neither audit
+```
+
+```text
+The audits run once, in the parallel workflow
+```
+
+##### Disposition
+
+Tested
+
+\.github\/scripts\/openapi\-contract\.test\.mjs
+
+are no longer run by the Sonar gates
+
+```text
+Keeping either audit in the Sonar gates is excluded
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+The main workflow is read for jobs that wait for the Sonar gates
+```
+
+```text
+Each of them also needs the checks job
+```
+
+```text
+A refused contract or audit stops packaging and the release
+```
+
+##### Disposition
+
+Tested
+
+\.github\/scripts\/openapi\-contract\.test\.mjs
+
+hold back every packaging job that waits for the Sonar gates
+
+```text
+Dropping the checks job from the needs of any one packaging job is excluded; shown by removing it from one job
+```
+
+###### Obligations
+
+None.
+
 ### S5
 
 ##### Covers

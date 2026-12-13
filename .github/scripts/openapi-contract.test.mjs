@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { spawnSync } from 'node:child_process';
-import { chmod, existsSync } from 'node:fs';
+import { chmod, existsSync, readFileSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -302,5 +302,118 @@ describe('A pushed change to the API document', () => {
 
 		assertRefused(outcome, 'a run in CI without oasdiff');
 		assert.match(outcome.output, /oasdiff/i, `WHAT: the missing tool is not named. Output: ${outcome.output}`);
+	});
+});
+
+const WORKFLOWS = resolve(import.meta.dirname, '../workflows');
+const CHECKS_WORKFLOW = 'ci_checks.yml';
+
+const workflowLines = (name) => {
+	const path = join(WORKFLOWS, name);
+	assert.ok(
+		existsSync(path),
+		`WHAT: .github/workflows/${name} does not exist. WHY: the contract check and the audits have no parallel home. HOW: create it.`,
+	);
+	return readFileSync(path, 'utf8')
+		.split('\n')
+		.filter((line) => !line.trimStart().startsWith('#'));
+};
+
+// The jobs of the top-level workflow: for each, the workflow it calls and the jobs it needs.
+// Only these two keys are read; the conditions of a job are left alone.
+const jobsOf = (lines) => {
+	const jobs = new Map();
+	let current;
+	let inJobs = false;
+	let collectingNeeds = false;
+	for (const line of lines) {
+		if (/^jobs:\s*$/.test(line)) {
+			inJobs = true;
+			continue;
+		}
+		if (!inJobs) {
+			continue;
+		}
+		const header = /^ {2}([A-Za-z0-9_-]+):\s*$/.exec(line);
+		if (header) {
+			current = { uses: undefined, needs: [] };
+			jobs.set(header[1], current);
+			collectingNeeds = false;
+			continue;
+		}
+		if (!current) {
+			continue;
+		}
+		const uses = /^ {4}uses:\s*(\S+)/.exec(line);
+		if (uses) {
+			current.uses = uses[1];
+		}
+		const needs = /^ {4}needs:\s*(.*)$/.exec(line);
+		if (needs) {
+			current.needs = needs[1].replace(/[[\]]/g, '').split(',').map((name) => name.trim()).filter(Boolean);
+			collectingNeeds = needs[1].trim() === '';
+			continue;
+		}
+		const item = /^ {6}-\s*(\S+)/.exec(line);
+		if (collectingNeeds && item) {
+			current.needs.push(item[1]);
+			continue;
+		}
+		if (/^ {4}\S/.test(line)) {
+			collectingNeeds = false;
+		}
+	}
+	return jobs;
+};
+
+const checksJobOf = (jobs) => {
+	const found = [...jobs].find(([, job]) => job.uses === `./.github/workflows/${CHECKS_WORKFLOW}`);
+	assert.ok(
+		found,
+		`WHAT: ci.yml has no job calling ${CHECKS_WORKFLOW}. WHY: the checks would never run on a push. HOW: add the job to ci.yml.`,
+	);
+	return found;
+};
+
+describe('The contract check and the dependency audits run in a workflow beside the backend build', () => {
+	test('start in parallel with the builds, needing only the change detection', () => {
+		const [, job] = checksJobOf(jobsOf(workflowLines('ci.yml')));
+
+		assert.deepEqual(job.needs, ['changes'], 'WHAT: the checks job must need exactly the changes job, so it does not wait behind Sonar');
+	});
+
+	test('hold the contract script and both dependency audits', () => {
+		const text = workflowLines(CHECKS_WORKFLOW).join('\n');
+
+		assert.ok(text.includes('openapi-contract.mjs'), 'WHAT: the checks workflow does not run the contract script');
+		assert.ok(text.includes('pnpm audit --audit-level=low --prod'), 'WHAT: the checks workflow does not run the frontend audit');
+		assert.match(
+			text,
+			/dotnet list .*package --vulnerable --include-transitive/,
+			'WHAT: the checks workflow does not run the backend audit',
+		);
+	});
+
+	test('are no longer run by the backend build', () => {
+		const text = workflowLines('ci_backend.yml').join('\n');
+
+		assert.ok(!text.includes('openapi-contract.mjs'), 'WHAT: the backend build still runs the contract script. HOW: remove the step; the checks workflow owns it');
+	});
+
+	test('are no longer run by the Sonar gates', () => {
+		const text = workflowLines('ci_sonar_gates.yml').join('\n');
+
+		assert.ok(!text.includes('pnpm audit'), 'WHAT: the Sonar gates still run the frontend audit');
+		assert.ok(!/package --vulnerable/.test(text), 'WHAT: the Sonar gates still run the backend audit');
+	});
+
+	test('hold back every packaging job that waits for the Sonar gates', () => {
+		const jobs = jobsOf(workflowLines('ci.yml'));
+		const [checksName] = checksJobOf(jobs);
+		const waitingForSonar = [...jobs].filter(([, job]) => job.needs.includes('sonar-gates'));
+
+		assert.ok(waitingForSonar.length > 0, 'WHAT: no job in ci.yml waits for the Sonar gates, so the rule has nothing to check');
+		const without = waitingForSonar.filter(([, job]) => !job.needs.includes(checksName)).map(([name]) => name);
+		assert.deepEqual(without, [], `WHAT: jobs that wait for Sonar but not for the checks: ${without.join(', ')}. WHY: a refused contract would still be packaged and released. HOW: add the checks job to their needs.`);
 	});
 });

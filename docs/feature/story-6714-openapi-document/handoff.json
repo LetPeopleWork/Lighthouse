@@ -436,6 +436,76 @@
 "expected": "F342",
 "stimulus": "F341",
 "user_result": "F343"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F375",
+"test": "start in parallel with the builds, needing only the change detection",
+"test_path": ".github/scripts/openapi-contract.test.mjs"
+},
+"expected": "F373",
+"stimulus": "F372",
+"user_result": "F374"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F379",
+"test": "hold the contract script and both dependency audits",
+"test_path": ".github/scripts/openapi-contract.test.mjs"
+},
+"expected": "F377",
+"stimulus": "F376",
+"user_result": "F378"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F383",
+"test": "are no longer run by the backend build",
+"test_path": ".github/scripts/openapi-contract.test.mjs"
+},
+"expected": "F381",
+"stimulus": "F380",
+"user_result": "F382"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F387",
+"test": "are no longer run by the Sonar gates",
+"test_path": ".github/scripts/openapi-contract.test.mjs"
+},
+"expected": "F385",
+"stimulus": "F384",
+"user_result": "F386"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F391",
+"test": "hold back every packaging job that waits for the Sonar gates",
+"test_path": ".github/scripts/openapi-contract.test.mjs"
+},
+"expected": "F389",
+"stimulus": "F388",
+"user_result": "F390"
 }
 ],
 "S5": [
@@ -488,7 +558,7 @@
 "C": 2,
 "D": 10,
 "E": 9,
-"F": 371,
+"F": 391,
 "K": 4,
 "L": 4,
 "P": 9,
@@ -1692,8 +1762,28 @@
 "F37": "Swagger set-up moves into ApiDocumentConfiguration; Program.cs calls it",
 "F370": "One call added and a needs entry on the package and release jobs",
 "F371": "Audit steps removed; the same audits run in ci_checks.yml on main for changed areas",
+"F372": "A push is made; the checks workflow is called from the main workflow",
+"F373": "The checks job needs only the change detection",
+"F374": "The contract check starts in parallel and does not wait behind Sonar",
+"F375": "A checks job that also needs the Sonar gates or the builds is excluded by the exact needs comparison",
+"F376": "The checks workflow is read",
+"F377": "It runs the contract script, the frontend audit and the backend audit",
+"F378": "The contract check and both audits still run on a push",
+"F379": "A workflow that runs only some of the three is excluded; a missing file fails",
 "F38": "New Contract step after Test Backend consumes v1.json at before and head through the script",
+"F380": "The backend build workflow is read",
+"F381": "It no longer runs the contract script",
+"F382": "The check runs once, in the parallel workflow",
+"F383": "Leaving the step in both workflows is excluded",
+"F384": "The Sonar gates workflow is read",
+"F385": "It runs neither audit",
+"F386": "The audits run once, in the parallel workflow",
+"F387": "Keeping either audit in the Sonar gates is excluded",
+"F388": "The main workflow is read for jobs that wait for the Sonar gates",
+"F389": "Each of them also needs the checks job",
 "F39": "Release job copies v1.json to openapi.json and attaches it",
+"F390": "A refused contract or audit stops packaging and the release",
+"F391": "Dropping the checks job from the needs of any one packaging job is excluded; shown by removing it from one job",
 "F4": "A nullable reference to another type or enum is expressed so it can be null",
 "F40": "Hook runs the same script before the push",
 "F41": "The frontend does not read the document yet; its generator is a later Story of the Epic; the Lighthouse-Clients repository is out of scope likewise",
