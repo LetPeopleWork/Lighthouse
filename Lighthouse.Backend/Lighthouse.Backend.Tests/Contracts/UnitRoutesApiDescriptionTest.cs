@@ -42,12 +42,12 @@ namespace Lighthouse.Backend.Tests.Contracts
 
         private static string KindOf(string path) => path.EndsWith("/refresh") ? "refresh" : path.EndsWith("/settings") ? "settings" : path.EndsWith("/items") ? "items" : path.EndsWith("/units") ? "collection" : "unit";
 
-        /// <summary>Whether the description's path is this old address, the number of the unit being a path parameter there.</summary>
+        /// <summary>Whether the description's path is this old address, the number of the unit being a path parameter there. Case is ignored as routing ignores it: the collections are described as /Teams and /Portfolios, after their controllers' names.</summary>
         private static bool IsTheAddressOf(string documentedPath, string oldRoute)
         {
             var documented = documentedPath.Split('/', StringSplitOptions.RemoveEmptyEntries).Skip(2).ToArray();
             var old = oldRoute.Split('/', StringSplitOptions.RemoveEmptyEntries);
-            return documented.Length == old.Length && documented.Zip(old).All(pair => int.TryParse(pair.Second, out _) ? pair.First.StartsWith('{') : pair.First == pair.Second);
+            return documented.Length == old.Length && documented.Zip(old).All(pair => int.TryParse(pair.Second, out _) ? pair.First.StartsWith('{') : string.Equals(pair.First, pair.Second, StringComparison.OrdinalIgnoreCase));
         }
     }
 }
