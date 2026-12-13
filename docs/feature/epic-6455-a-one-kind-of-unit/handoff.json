@@ -606,6 +606,91 @@
 "expected": "F571",
 "stimulus": "F570",
 "user_result": "F572"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F581",
+"test": "A_caller_who_may_only_create_upper_units_creates_at_level_2_and_not_at_level_1_as_at_the_old_routes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitRoutesWireContractTest.cs"
+},
+"expected": "F579",
+"stimulus": "F578",
+"user_result": "F580"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F581",
+"test": "A_caller_who_may_only_create_leaf_units_creates_at_level_1_and_not_at_level_2_as_at_the_old_routes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitRoutesWireContractTest.cs"
+},
+"expected": "F583",
+"stimulus": "F582",
+"user_result": "F580"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F164"
+],
+"still_passes_if": "F587",
+"test": "A_save_at_level_2_is_refused_by_the_licence_limit_as_at_the_old_route",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitRoutesWireContractTest.cs"
+},
+"expected": "F585",
+"stimulus": "F584",
+"user_result": "F586"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F166"
+],
+"still_passes_if": "F591",
+"test": "A_refresh_is_refused_at_both_levels_by_the_roles_and_the_licence_limit_as_at_the_old_routes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitRoutesWireContractTest.cs"
+},
+"expected": "F589",
+"stimulus": "F588",
+"user_result": "F590"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F595",
+"test": "A_body_that_is_no_JSON_is_refused_at_the_unit_route_as_at_the_old_route",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitRoutesWireContractTest.cs"
+},
+"expected": "F593",
+"stimulus": "F592",
+"user_result": "F594"
 }
 ]
 },
@@ -614,7 +699,7 @@
 "C": 2,
 "D": 6,
 "E": 8,
-"F": 577,
+"F": 595,
 "K": 6,
 "L": 9,
 "N": 5,
@@ -4068,8 +4153,26 @@
 "F575": "Same answer as the old feature list of the unit; level 3 and unit 99 answer 404",
 "F576": "The unit's items are read at the unit's own address",
 "F577": "Items of the leaf unit served for level 2 fail the body check",
+"F578": "A caller holding only the right to create upper units creates at level 2 and at level 1",
+"F579": "Level 2 accepts and level 1 refuses, as the old create routes do",
 "F58": "Units and references as migrated",
+"F580": "The create right of a level opens that level only",
+"F581": "A collection guarded by one create right for both levels accepts the wrong level",
+"F582": "A caller holding only the right to create leaf units creates at level 1 and at level 2",
+"F583": "Level 1 accepts and level 2 refuses, as the old create routes do",
+"F584": "A save at level 2 above the free limit",
+"F585": "Refused as the old upper save is",
+"F586": "The free limit of upper units applies at level 2",
+"F587": "A licence guard that counts only leaf units lets the save through",
+"F588": "Refresh by the admin of the other level and by a system admin above the free limit, at both levels",
+"F589": "Refused as the old refresh routes are",
 "F59": "Short outage",
+"F590": "A refresh keeps the roles and the free limit of its level",
+"F591": "A refresh without the level's role or licence guard answers 200",
+"F592": "A body that is no JSON is sent to a save and a create at both levels",
+"F593": "Same status and refusal body as the old route, apart from the request id",
+"F594": "A client gets the same refusal on the unit route",
+"F595": "A unit route that binds the body differently answers another refusal",
 "F6": "When two Portfolios read the same Feature, it belongs to one of them: after the upgrade the one with the lowest id, later the one that holds it for as long as its query returns it; the other Portfolio names the owner",
 "F60": "Settings saved into the old tables and lost",
 "F61": "Argo CD and own set-ups unchecked; docs say scale to zero first",

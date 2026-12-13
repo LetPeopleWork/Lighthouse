@@ -21,6 +21,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         [TestCase(typeof(TeamController), UnitController)]
         [TestCase(typeof(PortfolioController), UnitController)]
+        [TestCase(typeof(FeatureListController), UnitController)]
         [TestCase(typeof(TeamsController), UnitsController)]
         [TestCase(typeof(PortfoliosController), UnitsController)]
         public void An_old_unit_controller_takes_nothing_but_the_unit_controller_that_serves_its_routes(Type oldController, string forwardsTo)

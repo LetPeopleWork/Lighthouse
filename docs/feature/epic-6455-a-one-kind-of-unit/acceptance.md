@@ -1087,6 +1087,161 @@ A controller that keeps one service beside the unit controller fails the taken-l
 ###### Obligations
 
 
+##### Covers
+
+P7
+
+```text
+A caller holding only the right to create upper units creates at level 2 and at level 1
+```
+
+```text
+Level 2 accepts and level 1 refuses, as the old create routes do
+```
+
+```text
+The create right of a level opens that level only
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/UnitRoutesWireContractTest\.cs
+
+A\_caller\_who\_may\_only\_create\_upper\_units\_creates\_at\_level\_2\_and\_not\_at\_level\_1\_as\_at\_the\_old\_routes
+
+```text
+A collection guarded by one create right for both levels accepts the wrong level
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+A caller holding only the right to create leaf units creates at level 1 and at level 2
+```
+
+```text
+Level 1 accepts and level 2 refuses, as the old create routes do
+```
+
+```text
+The create right of a level opens that level only
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/UnitRoutesWireContractTest\.cs
+
+A\_caller\_who\_may\_only\_create\_leaf\_units\_creates\_at\_level\_1\_and\_not\_at\_level\_2\_as\_at\_the\_old\_routes
+
+```text
+A collection guarded by one create right for both levels accepts the wrong level
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+A save at level 2 above the free limit
+```
+
+```text
+Refused as the old upper save is
+```
+
+```text
+The free limit of upper units applies at level 2
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/UnitRoutesWireContractTest\.cs
+
+A\_save\_at\_level\_2\_is\_refused\_by\_the\_licence\_limit\_as\_at\_the\_old\_route
+
+```text
+A licence guard that counts only leaf units lets the save through
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+Refresh by the admin of the other level and by a system admin above the free limit, at both levels
+```
+
+```text
+Refused as the old refresh routes are
+```
+
+```text
+A refresh keeps the roles and the free limit of its level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/UnitRoutesWireContractTest\.cs
+
+A\_refresh\_is\_refused\_at\_both\_levels\_by\_the\_roles\_and\_the\_licence\_limit\_as\_at\_the\_old\_routes
+
+```text
+A refresh without the level's role or licence guard answers 200
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+A body that is no JSON is sent to a save and a create at both levels
+```
+
+```text
+Same status and refusal body as the old route, apart from the request id
+```
+
+```text
+A client gets the same refusal on the unit route
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/UnitRoutesWireContractTest\.cs
+
+A\_body\_that\_is\_no\_JSON\_is\_refused\_at\_the\_unit\_route\_as\_at\_the\_old\_route
+
+```text
+A unit route that binds the body differently answers another refusal
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
