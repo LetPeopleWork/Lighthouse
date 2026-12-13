@@ -195,6 +195,50 @@ Law: after its unit's refresh, an item not on level 2 has no `FeatureWork` and n
 After inserting a level right above the Teams, existing Portfolios are level 3: their default-size settings
 disappear, and their dates come back when the new level is filled (DD6, DD8). Nothing warns.
 
+### B1 at the port (amended 2026-12-13, after the acceptance designer's refusal)
+
+The first oracle could not be written against the port as it stood. These are the answers; the rest of this section
+still holds.
+
+| Gap | Decision |
+|---|---|
+| Where the level goes | `ILevelAdministration.AddLevelAbove(LevelId below, LevelNames names)`. The new level sits directly above `below` (the row whose "+" was pressed); every level above it moves up one place in the same save. `below` must be a level the structure holds; otherwise `NotFound`. The parameterless `AddLevelAbove()` stays as it is: it adds the level above the Teams back with its seeded words while only the Teams exist, and answers `AlreadyThere` otherwise (`LevelAddBack`, free) |
+| Its id | The highest id the structure holds, plus one: 3, then 4. A held id is never given again and the id never follows the position. An id comes back only after its level was removed empty, which section 2 asks for id 2. No counter column, so no migration |
+| Premium | New case `LevelWriteOutcome.NeedsPremium`. `LevelAdministrationService` reads `ILicenseService.CanUsePremiumFeatures()` (Licensing's contract; the harness registers `PortDoubles.PremiumLicence()` or a double answering false). It turns the answer into a `LevelAllowance` (two levels, or any number) and hands it to `OrganisationStructure.AddLevelAbove`, which answers `LevelAddOutcome.NeedsPremium` when the add would leave more than two levels. The structure owns the count, Licensing owns the licence. Adding the second level back stays free, so `POST levels` keeps no `[LicenseGuard]`: the service is the one owner of the rule, and the controller maps `NeedsPremium` to 403 with the problem code `level-needs-premium` and a text naming Premium. Nothing is saved or published on a refusal |
+| Starting words | **Open, for the maintainer** (see below). Pending the answer the port takes `LevelNames names`, as DISCUSS's journey step 1 says ("adds a level ... naming its unit and item"); a blank name answers today's `NameMissing` |
+| `LevelIntroduced` | `LevelIntroduced(LevelId Level, LevelId RightAboveTheLeaf)`: the added level, and the level at place 2 after the add. Published once the save succeeded, as `LevelRenamed` and `LevelRemoved` are |
+| What leaves level 2 loses | Every item held by a unit on a level other than 1 and `RightAboveTheLeaf` loses its `FeatureWork` rows (Work Items' handler) and its `WhenForecast` rows (Forecasting's handler). The refresh of any upper unit not on place 2 deletes them too |
+| How a test reads that | `IFeatureWorkReader.FeaturesWithTheirWork(ids)`: each such Feature has an empty `FeatureWork`. `IItemForecastReader.ForecastsOf(ids, parts)`: each such id answers a forecast with no rows. Both exist; neither changes |
+| `LevelRemoved` | Unchanged. In B only the empty top level can be removed (sketch, DL4); `RemoveLevelAbove()` removes whichever level is on top, so no item leaves place 2 by a removal and no clean-up subscribes to it |
+| Usage data | The browser sends it, so the backend oracle does not check it. `LevelAdded = 36` and today's `LevelRemoved = 35` carry one property, `levelPlace`, a closed enum `UsageDataLevelPlace { Second = 0, Third = 1, Fourth = 2, FifthOrHigher = 3 }`: the level's place counted from the Teams after the add, or before the removal. Never a name, id or count. Checked in `LevelsBox.addLevel.test.tsx` (place 3, then 2) and `LevelsBox.removeLevel.test.tsx`, and on the backend in `UsageDataEventShapesTests.cs` (`Fits` only with the place on these two, never on others). A `LevelRemoved` from a browser still on the old bundle arrives without it and is dropped; a lost measurement costs nobody anything |
+| Wire | `POST api/latest/levels` takes an optional body `{ "below": <level id>, "unitSingular", "unitPlural", "itemSingular", "itemPlural" }` (the rename body's fields). Without a body it is today's add-back, so `LevelRemovedWireContractTest`, which a separately released client relies on, stays green unchanged. With one it calls the new overload: 201 with the level, 403 `level-needs-premium`, 400 `level-name-missing`, 404 `level-not-found`, 409 `level-changed-meanwhile`. `LevelService.addLevelAbove(below, names)` sends it |
+
+**Prefactoring, the crafter's first commit, before the oracle's RED** (`refactor(levels): ...`). Without it the C# oracle
+does not build, which is BROKEN, not RED. Each stub compiles and keeps today's behaviour:
+
+1. `ILevelAdministration.AddLevelAbove(LevelId below, LevelNames names)` beside the old one; its body answers
+   `levelAddBack.AddLevelAbove()` and ignores both arguments. The controller does not call it yet.
+2. `LevelWriteOutcome.NeedsPremium` (nothing returns it yet; the controller's switch maps it to 403 already).
+3. `Modules/OrganisationSetup/Contracts/LevelIntroduced.cs` with its two fields (nobody publishes it yet).
+4. `UsageDataEventName.LevelAdded = 36`, `Models/UsageData/UsageDataLevelPlace.cs`, and `LevelPlace` as the last optional
+   parameter of `UsageDataEventReported` and on `UsageDataEventBatchDto` (`UsageDataEventShapes` declares nothing yet,
+   so it refuses both events with a place: that is the RED).
+5. Frontend: `UsageDataEventName.LevelAdded`, `UsageDataLevelPlace`, and `addLevelAbove(below?: number, names?)` in
+   `LevelService.ts`, `MockApiServiceProvider.ts` and the reporter's event type. Vitest needs no stub to run, but `tsc -b`
+   in `pnpm build` does.
+
+The old `AddLevelAbove()` keeps its body and callers.
+
+**Open question for the maintainer: the new level's words.** The approved sketch shows "+" on a row and nothing after it;
+the journey says the admin names the unit and item while adding.
+(a) "+" opens today's `RenameLevelDialog` fields (unit and item, singular and plural), empty, and Add saves the level with
+them. One step, no placeholder ever shown to anybody. **Recommended**: it is what the journey says and reuses a dialog.
+(b) "+" adds at once with placeholder words ("Level 3" / "Level 3 items"), which the admin changes with Edit. The port
+would then be `AddLevelAbove(LevelId below)`; a reader can see a placeholder on the Overview.
+(c) "+" adds at once with seeded words per place (as add-back gives "Portfolio"/"Feature"); there is no seeded word for
+place 3 or higher, so this needs new words chosen by the maintainer.
+The oracle's naming steps wait for this answer; the rest of the oracle does not.
+
 ## 5. Dates (slices B3, B4)
 
 `CompletionOutlook`, immutable, in `Modules/Forecasting/Domain`. Three named states, so that no code can read "no rows" as

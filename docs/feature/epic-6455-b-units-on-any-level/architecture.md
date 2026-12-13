@@ -44,6 +44,18 @@ Create
 
 None.
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Structure\/LevelAllowance\.cs
+
+Create
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/UsageData\/UsageDataLevelPlace\.cs
+
+Create
+
+None.
+
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Structure\/OrganisationStructure\.cs
 
 Extend
@@ -69,12 +81,6 @@ Extend
 None.
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/LevelAdministrationService\.cs
-
-Extend
-
-None.
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Contracts\/LevelRemoved\.cs
 
 Extend
 
@@ -152,6 +158,48 @@ Extend
 
 None.
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/LevelWriteOutcome\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/OrganisationStructureStore\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Platform\/UsageData\/UsageDataEventReported\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/UsageDataEventBatchDto\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/services\/Api\/UsageDataEventName\.ts
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/models\/UsageData\/UsageData\.ts
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/services\/UsageData\/usageDataReporter\.ts
+
+Extend
+
+None.
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/AddLevelAnywhereTest\.cs
 
 #### Verification
@@ -183,6 +231,14 @@ Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/useLevelAboveChanges\.
 
 Lighthouse\.Frontend\/src\/components\/Common\/OnboardingStepper\/OnboardingStepper\.levels\.test\.tsx
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/LevelRemovedWireContractTest\.cs
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.removeLevel\.test\.tsx
+
+Lighthouse\.Frontend\/src\/services\/Api\/LevelService\.test\.ts
+
+Lighthouse\.Frontend\/src\/tests\/MockApiServiceProvider\.ts
+
 None.
 
 None.
@@ -190,15 +246,15 @@ None.
 #### Public oracle
 
 ```text
-Through ILevelAdministration on the in-process SQLite harness, as a Premium System Admin: add a level on top of Teams and Portfolios, then insert one between the Teams and the Portfolios; then, without Premium, add a level above the second; two admins add a level at once
+Through ILevelAdministration.AddLevelAbove(LevelId below, LevelNames names) on the in-process SQLite harness, with ILicenseService standing in as Premium (PortDoubles.PremiumLicence) as a System Admin: add a named level above the Portfolios (below 2), then insert a named one above the Teams (below 1); then, with a licence double answering no Premium, add a level above the highest; two admins add a level at once against one version. In the browser (LevelsBox.addLevel.test.tsx): press + on a row
 ```
 
 ```text
-Each added level gets the next level id (3, then 4), its place, its names and no ticked types; positions are renumbered in one save and the Portfolios keep their id, settings and history; LevelIntroduced is published and LevelAdded is queued with the place only (3, then 2); items that leave level 2 lose their per-Team work and forecast rows; the set-up sentence lists every level; without Premium the add is refused naming Premium and the levels read back unchanged; of two concurrent adds against one version, one is refused by the version check
+Each added level gets the next level id (3, then 4), sits directly above the given level with the given names and no ticked types; positions are renumbered in one save and the Portfolios keep their id 2, settings and history; LevelIntroduced(Level, RightAboveTheLeaf) is published once per saved add; items held by units no longer on place 2 have no FeatureWork (IFeatureWorkReader.FeaturesWithTheirWork) and no forecast rows (IItemForecastReader.ForecastsOf); the set-up sentence lists every level; without Premium the add answers LevelWriteOutcome.NeedsPremium, nothing is published and the levels read back unchanged; of two concurrent adds against one version, one answers ChangedMeanwhile. In the browser, LevelAdded is reported with levelPlace Third, then Second, and LevelRemoved with the place of the removed top level; UsageDataEventShapes fits both only with a place
 ```
 
 ```text
-The structure keeps its limit of two, a level id is reused or follows the position, an inserted level changes a unit's key or settings, the add succeeds without Premium, an item no longer on level 2 still has per-Team work after its unit's refresh, or the usage event carries a name or id
+The structure keeps its limit of two, a level id is reused while held or follows the position, an inserted level changes a unit's key or settings, the add succeeds without Premium or publishes on a refusal, an item no longer on place 2 still has per-Team work or forecast rows after the add or its unit's refresh, or a usage event carries a name, id or count, or LevelAdded or LevelRemoved fits without its place
 ```
 
 ##### Promises

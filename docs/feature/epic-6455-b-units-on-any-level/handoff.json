@@ -1,6 +1,6 @@
 {
 "counters": {
-"F": 35,
+"F": 38,
 "P": 9,
 "S": 5
 },
@@ -10,14 +10,14 @@
 "S1": {
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs",
 "public_oracle": {
-"expected": "F22",
-"falsifier": "F23",
+"expected": "F37",
+"falsifier": "F38",
 "promises": [
 "P1",
 "P2",
 "P3"
 ],
-"stimulus": "F21"
+"stimulus": "F36"
 },
 "supports": [
 "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.addLevel.test.tsx",
@@ -29,7 +29,11 @@
 "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs",
 "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/UsageData/UsageDataEventShapesTests.cs",
 "Lighthouse.Frontend/src/pages/Settings/Organization/useLevelAboveChanges.test.tsx",
-"Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx"
+"Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelRemovedWireContractTest.cs",
+"Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx",
+"Lighthouse.Frontend/src/services/Api/LevelService.test.ts",
+"Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts"
 ],
 "targets": [
 {
@@ -53,6 +57,14 @@
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyLevelPositionComparesPositionsArchUnitTest.cs"
 },
 {
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/LevelAllowance.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/UsageData/UsageDataLevelPlace.cs"
+},
+{
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs"
 },
@@ -71,10 +83,6 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelRemoved.cs"
 },
 {
 "change": "Extend",
@@ -123,6 +131,34 @@
 {
 "change": "Extend",
 "path": "docs/settings/usagedata.md"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelWriteOutcome.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureStore.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataEventReported.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UsageDataEventBatchDto.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/UsageDataEventName.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/UsageData/UsageData.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/UsageData/usageDataReporter.ts"
 }
 ],
 "verification": [
@@ -385,9 +421,6 @@
 "F19": "Items on levels above the Teams show a date, or why there is none, and their progress",
 "F2": "An organization has as many levels above the Teams as it needs, and each level's units list their items with dates, progress and parents",
 "F20": "Each connection sets the parent source per level, and each unit counts its items without a parent",
-"F21": "Through ILevelAdministration on the in-process SQLite harness, as a Premium System Admin: add a level on top of Teams and Portfolios, then insert one between the Teams and the Portfolios; then, without Premium, add a level above the second; two admins add a level at once",
-"F22": "Each added level gets the next level id (3, then 4), its place, its names and no ticked types; positions are renumbered in one save and the Portfolios keep their id, settings and history; LevelIntroduced is published and LevelAdded is queued with the place only (3, then 2); items that leave level 2 lose their per-Team work and forecast rows; the set-up sentence lists every level; without Premium the add is refused naming Premium and the levels read back unchanged; of two concurrent adds against one version, one is refused by the version check",
-"F23": "The structure keeps its limit of two, a level id is reused or follows the position, an inserted level changes a unit's key or settings, the add succeeds without Premium, an item no longer on level 2 still has per-Team work after its unit's refresh, or the usage event carries a name or id",
 "F24": "On the in-process SQLite harness with three levels (Teams, Epics on level 2, Changes on level 3) and a Jira and an Azure DevOps connection whose mapping ticks the Change type on level 3: create a unit on level 3 through IUnitLifecycle, refresh it through the refresh port, read it and its items through the unit services, and ask the rights check for /levels/3/units/{unit} as a user with upper-unit rights and as one without",
 "F25": "The level-3 unit gets a number from the one counter, refreshes, and lists the Changes its query returns; the same works on a fourth level; the user with upper-unit rights opens it and the other one is refused, as for a level-2 unit; the Overview shows one table per level, highest first, each with its own Add button, and the unit page shows its items; while loading a spinner, on failure the message of the level whose list failed, never an empty list",
 "F26": "A unit on level 3 cannot be created, refreshed or listed, the level-3 route answers not found or ignores rights, a unit on level 3 is read as a Portfolio, or a failed level list shows as empty",
@@ -401,6 +434,9 @@
 "F33": "On the in-process SQLite harness with three levels: through the connection mapping service, read the parent sources of a Jira and an Azure DevOps connection, set one for level 3, override it on one unit; refresh the units and read each unit's count of items without a parent on the next level up",
 "F34": "Levels 1 and 2 read today's Team and Portfolio values; level 3 uses its own; the unit override wins; Epics whose parent field names no Change are counted on the level-2 unit and nothing is hidden; the settings are disabled while read and say so when not editable; the note shows nothing while loading, never 0, and one line with Retry on failure",
 "F35": "A level reads another level's parent source, the override is ignored, an item without a parent is dropped or not counted, or the count shows 0 while it loads",
+"F36": "Through ILevelAdministration.AddLevelAbove(LevelId below, LevelNames names) on the in-process SQLite harness, with ILicenseService standing in as Premium (PortDoubles.PremiumLicence) as a System Admin: add a named level above the Portfolios (below 2), then insert a named one above the Teams (below 1); then, with a licence double answering no Premium, add a level above the highest; two admins add a level at once against one version. In the browser (LevelsBox.addLevel.test.tsx): press + on a row",
+"F37": "Each added level gets the next level id (3, then 4), sits directly above the given level with the given names and no ticked types; positions are renumbered in one save and the Portfolios keep their id 2, settings and history; LevelIntroduced(Level, RightAboveTheLeaf) is published once per saved add; items held by units no longer on place 2 have no FeatureWork (IFeatureWorkReader.FeaturesWithTheirWork) and no forecast rows (IItemForecastReader.ForecastsOf); the set-up sentence lists every level; without Premium the add answers LevelWriteOutcome.NeedsPremium, nothing is published and the levels read back unchanged; of two concurrent adds against one version, one answers ChangedMeanwhile. In the browser, LevelAdded is reported with levelPlace Third, then Second, and LevelRemoved with the place of the removed top level; UsageDataEventShapes fits both only with a place",
+"F38": "The structure keeps its limit of two, a level id is reused while held or follows the position, an inserted level changes a unit's key or settings, the add succeeds without Premium or publishes on a refusal, an item no longer on place 2 still has per-Team work or forecast rows after the add or its unit's refresh, or a usage event carries a name, id or count, or LevelAdded or LevelRemoved fits without its place",
 "F4": "Adding a level above the second without Premium is refused, naming Premium, and the structure stays as it was",
 "F5": "Adding and removing a level is counted in usage data as LevelAdded and LevelRemoved, carrying only the level's place counted from the Teams, never its name or id",
 "F6": "The Overview shows one table per level, highest first, each with its own Add button; a unit created on any level, also level 3, refreshes from Jira or Azure DevOps, lists its items on its page, and is opened with the rights of an upper unit",
