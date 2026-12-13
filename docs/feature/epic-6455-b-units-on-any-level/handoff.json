@@ -1,0 +1,280 @@
+{
+"counters": {
+"F": 23,
+"P": 9,
+"S": 5
+},
+"design": {
+"paradigm": "object_oriented",
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs",
+"public_oracle": {
+"expected": "F22",
+"falsifier": "F23",
+"promises": [
+"P1",
+"P2",
+"P3"
+],
+"stimulus": "F21"
+},
+"supports": [
+"Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.addLevel.test.tsx",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/Structure/OrganisationStructureTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/Structure/OrganisationStructureWithoutLevelsTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelAdministrationServiceTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelAboveBeforeTheUpgradeTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/LevelsControllerLevelAboveTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/UsageData/UsageDataEventShapesTests.cs",
+"Lighthouse.Frontend/src/pages/Settings/Organization/useLevelAboveChanges.test.tsx",
+"Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelPosition.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelIntroduced.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/LevelIntroducedUpperItemWorkCleanupHandler.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/LevelIntroducedUpperItemForecastCleanupHandler.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyLevelPositionComparesPositionsArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/LevelAddOutcome.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/ILevelAdministration.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelRemoved.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/UpperUnitRefresh.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/Dependencies/DependencyFacts.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Domain/FreeTierLimits.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/UsageData/UsageDataEventName.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataEventShapes.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/AddLevelAboveButton.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/useLevelAboveChanges.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/LevelService.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.tsx"
+},
+{
+"change": "Extend",
+"path": "docs/settings/usagedata.md"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~AddLevelAnywhereTest\"",
+"pnpm --dir Lighthouse.Frontend test src/pages/Settings/Organization/LevelsBox.addLevel.test.tsx"
+]
+}
+}
+},
+"facts": {
+"F1": "Epic 6455, feature B (as many levels as needed), Stories 6851, 6841, 6852, 6842 and 6844: a System Admin adds a level anywhere above the Teams; a unit is created on any level from the Overview and lists its items from Jira or Azure DevOps; a Delivery's date comes from one completion outlook that names why there is none; items on levels above the Teams show a date blended from the level below, or why there is none, and their progress; each connection sets how items find their parent per level, and each unit counts its items without a parent on the next level.",
+"F10": "Each connection sets how items find their parent per level, today's Team and Portfolio values filling levels 1 and 2, and units can still override it",
+"F11": "Each unit page counts its items that have no parent on the next level up, and never hides them",
+"F12": "Metrics, roles, reports and Deliveries on upper units, removing any empty level, and the free tier on many levels: feature C",
+"F13": "Linear initiatives, CSV items of any level, and CLI and MCP on any level: feature D",
+"F14": "Write-back above level 2: Epic 6349",
+"F15": "Help for restructuring, and safeguards while a structure is being reconfigured",
+"F16": "A System Admin adds a level anywhere above the Teams, and the set-up sentence names every level",
+"F17": "A unit is created on any level from the Overview, and its page lists its items from the tracker",
+"F18": "A Delivery's date comes from one completion outlook, and a Feature without Work Items now stops it",
+"F19": "Items on levels above the Teams show a date, or why there is none, and their progress",
+"F2": "An organization has as many levels above the Teams as it needs, and each level's units list their items with dates, progress and parents",
+"F20": "Each connection sets the parent source per level, and each unit counts its items without a parent",
+"F21": "Through ILevelAdministration on the in-process SQLite harness, as a Premium System Admin: add a level on top of Teams and Portfolios, then insert one between the Teams and the Portfolios; then, without Premium, add a level above the second; two admins add a level at once",
+"F22": "Each added level gets the next level id (3, then 4), its place, its names and no ticked types; positions are renumbered in one save and the Portfolios keep their id, settings and history; LevelIntroduced is published and LevelAdded is queued with the place only (3, then 2); items that leave level 2 lose their per-Team work and forecast rows; the set-up sentence lists every level; without Premium the add is refused naming Premium and the levels read back unchanged; of two concurrent adds against one version, one is refused by the version check",
+"F23": "The structure keeps its limit of two, a level id is reused or follows the position, an inserted level changes a unit's key or settings, the add succeeds without Premium, an item no longer on level 2 still has per-Team work after its unit's refresh, or the usage event carries a name or id",
+"F3": "A Premium System Admin adds a level anywhere above the Teams, on top or between two levels; it gets the next level id, starts with no types ticked, and units above an inserted level keep their settings and history; the set-up sentence names every level",
+"F4": "Adding a level above the second without Premium is refused, naming Premium, and the structure stays as it was",
+"F5": "Adding and removing a level is counted in usage data as LevelAdded and LevelRemoved, carrying only the level's place counted from the Teams, never its name or id",
+"F6": "The Overview shows one table per level, highest first, each with its own Add button; a unit created on any level, also level 3, refreshes from Jira or Azure DevOps, lists its items on its page, and is opened with the rights of an upper unit",
+"F7": "A Delivery's date comes from one completion outlook: a part without a forecast means no date and the reason is named; a Feature with no Work Items and no default size now stops the date; a finished item without children counts as done; other dates stay as they are",
+"F8": "An item on a level above the Teams shows a likely-by date blended level by level from the Teams' forecasts beneath it, or the named reason there is none; an open item on level 3 or higher without children has no forecast, and there is no default size above level 2",
+"F9": "An item on a level above the Teams shows its progress as the done and total items of the level directly below (Work Items on level 2), shown as - when it has none"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F8"
+},
+{
+"id": "P7",
+"kind": "Outcome",
+"text": "F9"
+},
+{
+"id": "P8",
+"kind": "Outcome",
+"text": "F10"
+},
+{
+"id": "P9",
+"kind": "Outcome",
+"text": "F11"
+}
+],
+"scope_out": [
+"F12",
+"F13",
+"F14",
+"F15"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F16",
+"promises": [
+"P1",
+"P2",
+"P3"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F17",
+"promises": [
+"P4"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S3",
+"observation": "F18",
+"promises": [
+"P5"
+]
+},
+{
+"depends_on": [
+"S2",
+"S3"
+],
+"id": "S4",
+"observation": "F19",
+"promises": [
+"P6",
+"P7"
+]
+},
+{
+"depends_on": [
+"S2"
+],
+"id": "S5",
+"observation": "F20",
+"promises": [
+"P8",
+"P9"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "epic-6455-b-units-on-any-level",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "L",
+"value": "F2"
+}
+}
