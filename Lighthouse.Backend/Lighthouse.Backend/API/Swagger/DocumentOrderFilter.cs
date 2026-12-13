@@ -68,6 +68,11 @@ namespace Lighthouse.Backend.API.Swagger
                 Reorder(properties);
             }
 
+            if (schema.Required is { Count: > 1 } required)
+            {
+                schema.Required = new SortedSet<string>(required, StringComparer.Ordinal);
+            }
+
             foreach (var property in schema.Properties?.Values ?? [])
             {
                 SortProperties(property, visited);
