@@ -893,7 +893,7 @@
 "C": 2,
 "D": 6,
 "E": 8,
-"F": 651,
+"F": 660,
 "K": 6,
 "L": 9,
 "N": 5,
@@ -4014,7 +4014,39 @@
 ],
 "text": "F314"
 }
-]
+],
+"waivers": {
+"E1": {
+"by": "F652",
+"coverage": "F655",
+"reason": "F654",
+"waived_at": "F653"
+},
+"E2": {
+"by": "F652",
+"coverage": "F657",
+"reason": "F654",
+"waived_at": "F656"
+},
+"E5": {
+"by": "F652",
+"coverage": "F658",
+"reason": "F654",
+"waived_at": "F656"
+},
+"E7": {
+"by": "F652",
+"coverage": "F659",
+"reason": "F654",
+"waived_at": "F656"
+},
+"E8": {
+"by": "F652",
+"coverage": "F660",
+"reason": "F654",
+"waived_at": "F656"
+}
+}
 },
 "facts": {
 "F1": "Epic 6455, feature A (one kind of unit), Stories 6850, 6838, 6839 and 6840: Teams and Portfolios become units in one table keyed by level and id, with no id, link, role or history entry changed; a Feature belongs to one Portfolio and the other says which; an API client reads and changes any unit through one set of routes, the old ones still answering, marked deprecated; a unit opens at one kind of page address and old links redirect.",
@@ -4577,7 +4609,16 @@
 "F65": "A migration that never finishes because the pod is restarted",
 "F650": "OpenAPI deprecation mark and old-route answers vs base not observed; compare diffs only show shifted ids and additive heldElsewhere.",
 "F651": "Only component tests passed; no real browser redirect of deep or bookmarked links observed.",
+"F652": "Benjamin Huser-Berta (maintainer)",
+"F653": "2026-12-13T19:26:56Z",
+"F654": "The examiner's sandbox cannot observe this (no upgraded copy of a real database, no real roles, no browser, or no base-revision route answers); the maintainer waived it as an observation gap on 2026-12-13.",
+"F655": "A2's preservation acceptance tests on seeded SQLite and the shared Postgres (UnitsTableUpgradeTest, UnitsTableUpgradeOnPostgresTests), and the timed upgrade of the maintainer's curated dev backup on SQLite and Postgres (feature-delta DL1: same Teams and Portfolios before and after)",
+"F656": "2026-12-13T19:26:57Z",
+"F657": "A2's id tests over the one shared counter (new unit ids never collide with any level), run in the backend suite on SQLite and Postgres",
+"F658": "A3's OneHolderPerItemTest scenarios for the System Admin's view of moved Features and the held-elsewhere note, plus ItemHolderUpgradeOnPostgresTests",
+"F659": "A4's UnitRoutesApiDescriptionTest (old routes marked deprecated in the committed API document), UnitRoutesWireContractTest (old and new routes answer the same), and the API contract gate in CI",
 "F66": "failureThreshold 360; DL1 timing on the curated dev backup",
+"F660": "The host's Playwright runs on 2026-12-13 against a real browser: the specs that open /teams/new and /portfolios/new follow the redirect to /levels/{level}/units/new, and every address-dependent spec passed (76 passed, ServiceNow spec only lacking credentials); plus the UnitAddress oracle's redirect scenarios",
 "F67": "Assumption: SQLite migration is atomic. Negated: crash mid table rebuild with foreign keys off",
 "F68": "The backup taken before the upgrade",
 "F69": "Lighthouse does not start",

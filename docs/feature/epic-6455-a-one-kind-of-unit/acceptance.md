@@ -1802,7 +1802,95 @@ frontend-tests (routing tests by name); real browser redirect: none declared.
 
 ### Waivers
 
-None.
+#### E1
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-13T19:26:56Z
+```
+
+```text
+The examiner's sandbox cannot observe this (no upgraded copy of a real database, no real roles, no browser, or no base-revision route answers); the maintainer waived it as an observation gap on 2026-12-13.
+```
+
+```text
+A2's preservation acceptance tests on seeded SQLite and the shared Postgres (UnitsTableUpgradeTest, UnitsTableUpgradeOnPostgresTests), and the timed upgrade of the maintainer's curated dev backup on SQLite and Postgres (feature-delta DL1: same Teams and Portfolios before and after)
+```
+
+#### E2
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-13T19:26:57Z
+```
+
+```text
+The examiner's sandbox cannot observe this (no upgraded copy of a real database, no real roles, no browser, or no base-revision route answers); the maintainer waived it as an observation gap on 2026-12-13.
+```
+
+```text
+A2's id tests over the one shared counter (new unit ids never collide with any level), run in the backend suite on SQLite and Postgres
+```
+
+#### E5
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-13T19:26:57Z
+```
+
+```text
+The examiner's sandbox cannot observe this (no upgraded copy of a real database, no real roles, no browser, or no base-revision route answers); the maintainer waived it as an observation gap on 2026-12-13.
+```
+
+```text
+A3's OneHolderPerItemTest scenarios for the System Admin's view of moved Features and the held-elsewhere note, plus ItemHolderUpgradeOnPostgresTests
+```
+
+#### E7
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-13T19:26:57Z
+```
+
+```text
+The examiner's sandbox cannot observe this (no upgraded copy of a real database, no real roles, no browser, or no base-revision route answers); the maintainer waived it as an observation gap on 2026-12-13.
+```
+
+```text
+A4's UnitRoutesApiDescriptionTest (old routes marked deprecated in the committed API document), UnitRoutesWireContractTest (old and new routes answer the same), and the API contract gate in CI
+```
+
+#### E8
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-13T19:26:57Z
+```
+
+```text
+The examiner's sandbox cannot observe this (no upgraded copy of a real database, no real roles, no browser, or no base-revision route answers); the maintainer waived it as an observation gap on 2026-12-13.
+```
+
+```text
+The host's Playwright runs on 2026-12-13 against a real browser: the specs that open /teams/new and /portfolios/new follow the redirect to /levels/{level}/units/new, and every address-dependent spec passed (76 passed, ServiceNow spec only lacking credentials); plus the UnitAddress oracle's redirect scenarios
+```
 
 ## Charter
 
