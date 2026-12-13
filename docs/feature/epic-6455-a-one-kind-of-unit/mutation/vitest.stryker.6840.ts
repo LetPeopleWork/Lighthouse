@@ -11,6 +11,11 @@ export default defineConfig({
 		env: { VITE_API_SERVICE_TYPE: "DEMO" },
 		css: { modules: { classNameStrategy: "non-scoped" } },
 		include: [
+			"src/models/Units/unitAddress.edit.test.ts",
+			"src/pages/Overview/OverviewDashboard.addUnit.test.tsx",
+			"src/pages/Units/Edit/UnitSaveAddresses.test.tsx",
+			"src/pages/Units/UnitPages.test.tsx",
+			"src/services/Api/UnitService.levels.test.ts",
 			"src/components/Common/DataOverviewTable/DataOverviewTable.reportsAndDeliveries.test.tsx",
 			"src/components/Common/DataOverviewTable/DataOverviewTable.test.tsx",
 			"src/components/Common/DataOverviewTable/DeliveriesChips.likelihoodCopy.test.tsx",
