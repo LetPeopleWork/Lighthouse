@@ -1,18 +1,10 @@
-using System.Reflection;
-using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text.Json.Serialization;
-using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
-using Lighthouse.Backend.API.Swagger;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.FileProviders;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.Swagger;
@@ -40,8 +32,8 @@ namespace Lighthouse.Backend.Tests.API.Swagger
 
         public static OpenApiDocumentFixture Build()
         {
-            var applicationServices = BuildServices(withApplicationSetUp: true);
-            var frameworkDefaultServices = BuildServices(withApplicationSetUp: false);
+            var applicationServices = OpenApiDocumentServices.Build(withApplicationSetUp: true);
+            var frameworkDefaultServices = OpenApiDocumentServices.Build(withApplicationSetUp: false);
 
             var swagger = applicationServices.GetRequiredService<ISwaggerProvider>().GetSwagger("v1");
             var text = swagger.SerializeAsJsonAsync(OpenApiSpecVersion.OpenApi3_0).GetAwaiter().GetResult();
@@ -55,16 +47,6 @@ namespace Lighthouse.Backend.Tests.API.Swagger
         {
             var required = Schema(schemaName)?["required"] as JsonArray;
             return required is null ? new HashSet<string>() : required.Select(item => item!.GetValue<string>()).ToHashSet();
-        }
-
-        public IReadOnlySet<string> PropertiesAnAnswerAlwaysWrites(Type answerType)
-        {
-            return answerType
-                .GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                .Where(property => property.GetMethod is not null && property.GetIndexParameters().Length == 0)
-                .Where(property => property.GetCustomAttribute<JsonIgnoreAttribute>() is null)
-                .Select(property => property.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name ?? JsonNamingPolicy.CamelCase.ConvertName(property.Name))
-                .ToHashSet();
         }
 
         public bool PropertyAcceptsNull(string schemaName, string propertyName)
@@ -160,35 +142,6 @@ namespace Lighthouse.Backend.Tests.API.Swagger
         private static bool ReachesAReferenceThroughAllOf(JsonNode property)
         {
             return (property["allOf"] as JsonArray)?.Any(branch => branch?["$ref"] is not null) == true;
-        }
-
-        private static ServiceProvider BuildServices(bool withApplicationSetUp)
-        {
-            var services = new ServiceCollection();
-            services.AddLogging();
-            services.AddRouting();
-            var environment = new DocumentOnlyHostEnvironment();
-            services.AddSingleton<IWebHostEnvironment>(environment);
-            services.AddSingleton<IHostEnvironment>(environment);
-
-            var mvc = services.AddControllers().AddApplicationPart(typeof(VersionController).Assembly);
-
-            if (withApplicationSetUp)
-            {
-                mvc.AddApiDocument();
-            }
-
-            return services.BuildServiceProvider();
-        }
-
-        private sealed class DocumentOnlyHostEnvironment : IWebHostEnvironment
-        {
-            public string ApplicationName { get; set; } = "Lighthouse";
-            public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
-            public string WebRootPath { get; set; } = string.Empty;
-            public string EnvironmentName { get; set; } = Environments.Development;
-            public string ContentRootPath { get; set; } = string.Empty;
-            public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
         }
     }
 }

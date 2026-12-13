@@ -1,11 +1,6 @@
 using System.Text.Json.Nodes;
-using Lighthouse.Backend.API;
-using Lighthouse.Backend.API.Swagger;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.ApiExplorer;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.FileProviders;
-using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.Swagger;
 
@@ -26,7 +21,7 @@ namespace Lighthouse.Backend.Tests.API.Swagger
         [OneTimeSetUp]
         public void BuildTheDocumentOnce()
         {
-            using var services = BuildServices();
+            using var services = OpenApiDocumentServices.Build();
             var swagger = services.GetRequiredService<ISwaggerProvider>().GetSwagger("v1");
             document = JsonNode.Parse(swagger.SerializeAsJsonAsync(OpenApiSpecVersion.OpenApi3_0).GetAwaiter().GetResult())!;
 
@@ -95,30 +90,6 @@ namespace Lighthouse.Backend.Tests.API.Swagger
             return type == typeof(DateTime) || type == typeof(DateTime?);
         }
 
-        private static ServiceProvider BuildServices()
-        {
-            var services = new ServiceCollection();
-            services.AddLogging();
-            services.AddRouting();
-            var environment = new DocumentOnlyHostEnvironment();
-            services.AddSingleton<IWebHostEnvironment>(environment);
-            services.AddSingleton<IHostEnvironment>(environment);
-
-            services.AddControllers().AddApplicationPart(typeof(VersionController).Assembly).AddApiDocument();
-
-            return services.BuildServiceProvider();
-        }
-
         private sealed record DateQueryParameter(string Path, string Method, string Name, string? Format);
-
-        private sealed class DocumentOnlyHostEnvironment : IWebHostEnvironment
-        {
-            public string ApplicationName { get; set; } = "Lighthouse";
-            public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
-            public string WebRootPath { get; set; } = string.Empty;
-            public string EnvironmentName { get; set; } = Environments.Development;
-            public string ContentRootPath { get; set; } = string.Empty;
-            public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
-        }
     }
 }

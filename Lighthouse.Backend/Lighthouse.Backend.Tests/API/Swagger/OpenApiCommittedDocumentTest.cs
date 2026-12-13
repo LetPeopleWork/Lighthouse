@@ -28,7 +28,7 @@ namespace Lighthouse.Backend.Tests.API.Swagger
         }
 
         [Test]
-        public void Document_lists_paths_operation_tags_parameters_schemas_and_schema_properties_in_ordinal_order()
+        public void Document_lists_paths_operation_tags_parameters_schemas_schema_properties_and_required_lists_in_ordinal_order()
         {
             var document = JsonNode.Parse(builtText)!;
 
@@ -39,6 +39,8 @@ namespace Lighthouse.Backend.Tests.API.Swagger
                 AssertOrdinal("tag", (document["tags"] as JsonArray)?.Select(tag => tag?["name"]?.GetValue<string>() ?? string.Empty).ToList() ?? []);
                 Assert.That(OperationsWithUnorderedTags(document), Is.Empty,
                     "WHAT: these operations list their tags in declaration order. WHY: reflection order may change the committed bytes. HOW: sort each operation's tags ordinally.");
+                Assert.That(PlacesWithUnorderedRequiredLists(document), Is.Empty,
+                    "WHAT: these places in the document list their required names out of ordinal order. WHY: the required list is built from reflection order, which may change the committed bytes. HOW: sort every required list ordinally.");
                 Assert.That(SchemasWithUnorderedProperties(document), Is.Empty,
                     "WHAT: these places in the document list their properties in declaration order. WHY: reflection order may change the committed bytes. HOW: sort the properties of every schema, including inline request schemas, ordinally by name.");
                 Assert.That(OperationsWithUnorderedParameters(document), Is.Empty,
@@ -111,30 +113,40 @@ namespace Lighthouse.Backend.Tests.API.Swagger
         private static List<string> SchemasWithUnorderedProperties(JsonNode document)
         {
             var unordered = new List<string>();
-            CollectUnorderedProperties(document, "#", unordered);
+            CollectUnordered(document, "#", "properties", name => Keys(name), unordered);
             return unordered;
         }
 
-        private static void CollectUnorderedProperties(JsonNode? node, string location, List<string> unordered)
+        private static List<string> PlacesWithUnorderedRequiredLists(JsonNode document)
+        {
+            var unordered = new List<string>();
+            CollectUnordered(document, "#", "required", RequiredNames, unordered);
+            return unordered;
+        }
+
+        private static List<string> RequiredNames(JsonNode? node) =>
+            (node as JsonArray)?.Select(name => name?.GetValue<string>() ?? string.Empty).ToList() ?? [];
+
+        private static void CollectUnordered(JsonNode? node, string location, string member, Func<JsonNode?, List<string>> namesOf, List<string> unordered)
         {
             if (node is JsonObject obj)
             {
-                var propertyNames = Keys(obj["properties"]);
-                if (!propertyNames.SequenceEqual(propertyNames.Order(StringComparer.Ordinal)))
+                var names = namesOf(obj[member]);
+                if (!names.SequenceEqual(names.Order(StringComparer.Ordinal)))
                 {
-                    unordered.Add(location);
+                    unordered.Add($"{location}/{member}");
                 }
 
                 foreach (var entry in obj)
                 {
-                    CollectUnorderedProperties(entry.Value, $"{location}/{entry.Key}", unordered);
+                    CollectUnordered(entry.Value, $"{location}/{entry.Key}", member, namesOf, unordered);
                 }
             }
             else if (node is JsonArray array)
             {
                 for (var index = 0; index < array.Count; index++)
                 {
-                    CollectUnorderedProperties(array[index], $"{location}/{index}", unordered);
+                    CollectUnordered(array[index], $"{location}/{index}", member, namesOf, unordered);
                 }
             }
         }

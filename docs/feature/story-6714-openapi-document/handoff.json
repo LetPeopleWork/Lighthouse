@@ -228,11 +228,11 @@
 "L1"
 ],
 "still_passes_if": "F286",
-"test": "Document_lists_paths_operation_tags_parameters_schemas_and_schema_properties_in_ordinal_order",
+"test": "Document_lists_paths_operation_tags_parameters_schemas_schema_properties_and_required_lists_in_ordinal_order",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs"
 },
-"expected": "F304",
-"stimulus": "F303",
+"expected": "F393",
+"stimulus": "F392",
 "user_result": "F285"
 },
 {
@@ -558,7 +558,7 @@
 "C": 2,
 "D": 10,
 "E": 9,
-"F": 391,
+"F": 393,
 "K": 4,
 "L": 4,
 "P": 9,
@@ -1687,8 +1687,6 @@
 "F299": "Removing the ordering filter, or leaving schema properties in declaration order, fails the ordinal-order assertion (it is the order guard; the twice-built test is only the same-process determinism guard); adding a DTO property without regenerating fails the committed-file test with a message naming the regenerate command; CI=true ignores the write switch",
 "F3": "The served document marks every property an answer always writes as required, and says nullable only where C# allows null",
 "F300": "Ordering is a separate rule from required, media type or date format; no filter sorts the document, schema properties included",
-"F303": "Build the document and read its paths, each operation's tags and parameters, its component schemas and the properties of every schema, including inline request schemas",
-"F304": "Paths, tags, component schemas, each operation's tags and parameter list, and the property names of every schema anywhere in the document are in ordinal order",
 "F305": "A push removes a response property from the committed API document and no pushed commit carries the break trailer",
 "F306": "The check exits 1 and names the break, why it is red and the trailer to add",
 "F307": "The maintainer sees the push refused with the break named and the way out",
@@ -1784,6 +1782,8 @@
 "F39": "Release job copies v1.json to openapi.json and attaches it",
 "F390": "A refused contract or audit stops packaging and the release",
 "F391": "Dropping the checks job from the needs of any one packaging job is excluded; shown by removing it from one job",
+"F392": "Build the document and read its paths, each operation's tags and parameters, its component schemas, and the property names and required lists of every schema, including inline request schemas",
+"F393": "Paths, tags, component schemas, each operation's tags and parameter list, every schema's property names and every required list anywhere in the document are in ordinal order",
 "F4": "A nullable reference to another type or enum is expressed so it can be null",
 "F40": "Hook runs the same script before the push",
 "F41": "The frontend does not read the document yet; its generator is a later Story of the Epic; the Lighthouse-Clients repository is out of scope likewise",

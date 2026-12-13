@@ -25,13 +25,22 @@ namespace Lighthouse.Backend.Tests.API.Swagger
         [Test]
         public void Document_lists_every_property_a_feature_answer_always_writes_as_required()
         {
-            var expected = fixture.PropertiesAnAnswerAlwaysWrites(typeof(FeatureDto));
+            // Read off FeatureDto and WorkItemDto: every public property except IsStale and StaleReasons,
+            // which are left off the wire when null.
+            string[] expected =
+            [
+                "approximate", "blockedSince", "blockingPortfolios", "canMove", "closedDate", "currentStateEnteredAt",
+                "cycleTime", "dependsOn", "estimate", "forecasts", "hasNoChildWorkItemsYet", "id", "isBlocked",
+                "isUsingDefaultFeatureSize", "lastUpdated", "moveBlockReason", "name", "namedCycleTimes", "owningTeam",
+                "parentWorkItemReference", "position", "projects", "referenceId", "remainingWork", "size", "startForecast",
+                "startedDate", "state", "stateCategory", "teamForecasts", "teamsWithoutForecast", "totalWork", "type", "url",
+                "workItemAge"
+            ];
 
             var actual = fixture.RequiredPropertiesOf(nameof(FeatureDto));
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(expected, Does.Contain("name"), "The expectation must cover a property every feature answer carries.");
                 Assert.That(actual, Is.EquivalentTo(expected),
                     "WHAT: the document's required list for a feature differs from the properties the answer always writes. WHY: a generated client treats an always-present value as optional. HOW: mark every property without JsonIgnore of a response type required.");
             }
