@@ -228,11 +228,11 @@
 "L1"
 ],
 "still_passes_if": "F286",
-"test": "Document_lists_paths_tags_schemas_and_parameters_in_ordinal_order",
+"test": "Document_lists_paths_operation_tags_parameters_schemas_and_schema_properties_in_ordinal_order",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs"
 },
-"expected": "F284",
-"stimulus": "F283",
+"expected": "F302",
+"stimulus": "F301",
 "user_result": "F285"
 },
 {
@@ -276,7 +276,7 @@
 "C": 2,
 "D": 10,
 "E": 9,
-"F": 300,
+"F": 302,
 "K": 4,
 "L": 4,
 "P": 9,
@@ -1343,8 +1343,6 @@
 "F280": "Both texts are identical, are OpenAPI 3.0, use LF only and end in exactly one newline",
 "F281": "A client or CI rebuilding the document gets the same bytes every time",
 "F282": "Builds are identical only because one process happens to enumerate in the same order; ordering is pinned by the next row",
-"F283": "Build the document and read its paths, tags, schemas and operation parameters",
-"F284": "Paths, tags, component schemas and every parameter list are in ordinal order",
 "F285": "The committed document does not change when code order changes",
 "F286": "Parameters sorted by name alone or by location then name are both accepted",
 "F287": "Compare the committed document file with the built document text",
@@ -1363,6 +1361,8 @@
 "F299": "Removing the ordering filter, or leaving schema properties in declaration order, fails the ordinal-order assertion (it is the order guard; the twice-built test is only the same-process determinism guard); adding a DTO property without regenerating fails the committed-file test with a message naming the regenerate command; CI=true ignores the write switch",
 "F3": "The served document marks every property an answer always writes as required, and says nullable only where C# allows null",
 "F300": "Ordering is a separate rule from required, media type or date format; no filter sorts the document, schema properties included",
+"F301": "Build the document and read its paths, each operation's tags and parameters, its component schemas and every schema's properties",
+"F302": "Paths, tags, component schemas, each operation's tags and parameter list, and each schema's property names are in ordinal order",
 "F31": "A11 Commit split per slice: first a refactor(api) commit that only moves the inline JSON options and AddSwaggerGen into ApiDocumentConfiguration with identical behaviour, then the feat or fix commit. Program.cs is touched once. A13 No formal model: the document is a pure function code to text with no shared mutable state, protocol, concurrency or crash window, so no Quint, TLA+ or Agda checker was selected; no checker was probed or run, and nothing is claimed beyond DESIGN reading (runtime DESIGNED_NOT_BUILT). No liveness claim: no eventual-progress property exists, every operation is a finite synchronous computation.",
 "F32": "Paradigm object_oriented, repository-settled. Smell classes applied from nw-code-design-oo: duplicated decision owner, anemic filter, flag parameters, pass-through layer. Each filter is a cohesive owner of one document rule; ApiDocumentConfiguration owns the set-up (composition root helper, effect-free, no state); the contract script is a procedural node script beside the other tested .github/scripts. Carriers: decisions and errors of the contract check are the script exit code plus WHAT/WHY/HOW text (owner openapi-contract.mjs); document text is the only per-run state, owned by the test fixture.",
 "F33": "No wire change: routes, status codes, headers and response bodies stay identical; existing API and controller tests stay green unmodified. Only the served and committed document changes.",

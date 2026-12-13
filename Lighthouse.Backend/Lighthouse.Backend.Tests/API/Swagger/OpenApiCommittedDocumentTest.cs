@@ -28,7 +28,7 @@ namespace Lighthouse.Backend.Tests.API.Swagger
         }
 
         [Test]
-        public void Document_lists_paths_tags_schemas_and_parameters_in_ordinal_order()
+        public void Document_lists_paths_operation_tags_parameters_schemas_and_schema_properties_in_ordinal_order()
         {
             var document = JsonNode.Parse(builtText)!;
 
@@ -37,6 +37,10 @@ namespace Lighthouse.Backend.Tests.API.Swagger
                 AssertOrdinal("path", Keys(document["paths"]));
                 AssertOrdinal("component schema", Keys(document["components"]?["schemas"]));
                 AssertOrdinal("tag", (document["tags"] as JsonArray)?.Select(tag => tag?["name"]?.GetValue<string>() ?? string.Empty).ToList() ?? []);
+                Assert.That(OperationsWithUnorderedTags(document), Is.Empty,
+                    "WHAT: these operations list their tags in declaration order. WHY: reflection order may change the committed bytes. HOW: sort each operation's tags ordinally.");
+                Assert.That(SchemasWithUnorderedProperties(document), Is.Empty,
+                    "WHAT: these schemas list their properties in declaration order. WHY: reflection order may change the committed bytes. HOW: sort every schema's properties ordinally by name.");
                 Assert.That(OperationsWithUnorderedParameters(document), Is.Empty,
                     "WHAT: these operations list their parameters in declaration order. WHY: reflection order may change the committed bytes. HOW: sort each parameter list ordinally, by location then name or by name.");
             }
@@ -83,6 +87,33 @@ namespace Lighthouse.Backend.Tests.API.Swagger
         {
             Assert.That(names, Is.EqualTo(names.Order(StringComparer.Ordinal).ToList()),
                 $"WHAT: the {what}s are not in ordinal order. WHY: reflection order may change the committed bytes. HOW: sort the {what}s ordinally in the document.");
+        }
+
+        private static List<string> OperationsWithUnorderedTags(JsonNode document)
+        {
+            var unordered = new List<string>();
+            foreach (var path in (document["paths"] as JsonObject) ?? [])
+            {
+                foreach (var operation in (path.Value as JsonObject) ?? [])
+                {
+                    var tags = (operation.Value?["tags"] as JsonArray)?.Select(tag => tag?.GetValue<string>() ?? string.Empty).ToList() ?? [];
+
+                    if (!tags.SequenceEqual(tags.Order(StringComparer.Ordinal)))
+                    {
+                        unordered.Add($"{operation.Key} {path.Key}");
+                    }
+                }
+            }
+
+            return unordered;
+        }
+
+        private static List<string> SchemasWithUnorderedProperties(JsonNode document)
+        {
+            return ((document["components"]?["schemas"] as JsonObject) ?? [])
+                .Where(schema => !Keys(schema.Value?["properties"]).SequenceEqual(Keys(schema.Value?["properties"]).Order(StringComparer.Ordinal)))
+                .Select(schema => schema.Key)
+                .ToList();
         }
 
         private static List<string> OperationsWithUnorderedParameters(JsonNode document)

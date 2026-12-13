@@ -394,11 +394,11 @@ Builds are identical only because one process happens to enumerate in the same o
 P6
 
 ```text
-Build the document and read its paths, tags, schemas and operation parameters
+Build the document and read its paths, each operation's tags and parameters, its component schemas and every schema's properties
 ```
 
 ```text
-Paths, tags, component schemas and every parameter list are in ordinal order
+Paths, tags, component schemas, each operation's tags and parameter list, and each schema's property names are in ordinal order
 ```
 
 ```text
@@ -411,7 +411,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiCommittedDocumentTest\.cs
 
-Document\_lists\_paths\_tags\_schemas\_and\_parameters\_in\_ordinal\_order
+Document\_lists\_paths\_operation\_tags\_parameters\_schemas\_and\_schema\_properties\_in\_ordinal\_order
 
 ```text
 Parameters sorted by name alone or by location then name are both accepted
