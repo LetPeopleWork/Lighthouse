@@ -68,3 +68,30 @@ No recorded support or oracle file was edited. The five new files are in the nar
 PortfolioDetail.tsx 138 (optional chaining and empty-array fallbacks, equivalent when the unit is present), 200 (settings update
 call); TeamDetail.tsx 175 (settings update call); ForecastSettingsComponent.tsx 85-87 (refresh failure of the forecast filter);
 App.tsx 87 (default of the rest parameter). They need a settings-edit or forecast-filter driver; the gate is met without them.
+
+## Final run over the frontend fixes made after the S4 run (6840b)
+
+Run 2026-12-13 against `main` @ `276d1fb04`. Scope: only the lines changed after `b353f8af2` in `useUnitLists.ts`,
+`PortfolioDetail.tsx`, `PortfolioMetricsView.tsx`, `EditPortfolio.tsx`, `TeamForecastView.tsx`, `TeamMetricsView.tsx`,
+`EditTeam.tsx` and `UnitService.ts` (line ranges in `stryker.6840b.frontend.json`, perTest, narrowed config
+`vitest.stryker.6840b.ts`). The backend has no change after the S3 run, so no backend run: N/A.
+
+| stack | score | tested | killed | survived | wall clock |
+| --- | --- | --- | --- | --- | --- |
+| Frontend first run | 46.88 % | 32 | 15 | 11 + 6 no coverage | 2 m 32 s |
+| Frontend after one kill round | **84.38 %** | 32 | 27 | 5 | 2 m 54 s |
+
+Kill round (new test files only):
+
+| test file (new) | pins |
+| --- | --- |
+| `src/services/Api/UnitService.lists.test.ts` | the Teams level list drops an element that is no leaf unit; an upper level list keeps every element as an upper unit |
+| `src/hooks/useUnitLists.rerender.test.tsx` | the shared upper-unit list asks the unit service it has when it asks |
+| `src/pages/Teams/Detail/TeamForecastView.unitSettings.test.tsx` | the forecast view reads the settings of its leaf unit, nothing for a unit without an id, and again for the next unit |
+
+Accepted survivors (5): `useUnitLists.ts` leaf-unit ask dependency array, and the `[unitService]` dependency arrays
+of the two metrics views (the service of a page does not change while it is mounted, so no user-visible behaviour
+differs; a rerender test did not kill the first); `TeamForecastView.tsx` two optional chainings on `team`, typed
+non-null, so unreachable through the public props.
+
+`git status` after the run: only the new tests and configs, no stray mutants in `src/`.

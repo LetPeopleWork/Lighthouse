@@ -1,0 +1,46 @@
+// @ts-nocheck
+import { defineConfig } from "vitest/config";
+
+// Copied to Lighthouse.Frontend/vitest.stryker.6840b.ts for the run. Stryker reruns the suite per mutant,
+// so it sees only the specs that cover the mutated files.
+export default defineConfig({
+	test: {
+		globals: true,
+		environment: "jsdom",
+		setupFiles: ["./setupTests.ts"],
+		env: { VITE_API_SERVICE_TYPE: "DEMO" },
+		css: { modules: { classNameStrategy: "non-scoped" } },
+		include: [
+			"src/hooks/sharedListOwners.test.ts",
+			"src/hooks/unitListsOwnChanges.test.tsx",
+			"src/hooks/useUnitLists.test.tsx",
+			"src/pages/Portfolios/Detail/PortfolioDetailAccessTab.test.tsx",
+			"src/pages/Portfolios/Detail/PortfolioDetail.involvedTeams.test.tsx",
+			"src/pages/Portfolios/Detail/PortfolioDetail.reportsTab.test.tsx",
+			"src/pages/Portfolios/Detail/PortfolioDetail.test.tsx",
+			"src/pages/Portfolios/Detail/PortfolioMetricsView.agingColumns.test.tsx",
+			"src/pages/Portfolios/Edit/EditPortfolio.licenseCheck.test.tsx",
+			"src/pages/Portfolios/Edit/EditPortfolio.test.tsx",
+			"src/pages/Teams/Detail/TeamDetail.refreshFailure.test.tsx",
+			"src/pages/Teams/Detail/TeamDetail.reportsTab.test.tsx",
+			"src/pages/Teams/Detail/TeamForecastView.autorun.test.tsx",
+			"src/pages/Teams/Detail/TeamForecastView.realityCheck.trigger.test.tsx",
+			"src/pages/Teams/Detail/TeamForecastView.test.tsx",
+			"src/pages/Teams/Detail/TeamMetricsView.agingColumns.test.tsx",
+			"src/pages/Teams/Detail/TeamMetricsView.test.tsx",
+			"src/pages/Teams/Edit/EditTeam.licenseCheck.test.tsx",
+			"src/pages/Teams/Edit/EditTeam.test.tsx",
+			"src/pages/Units/UnitPages.test.tsx",
+			"src/pages/Units/Edit/UnitSaveAddresses.test.tsx",
+			"src/services/Api/UnitService.levels.test.ts",
+			"src/services/Api/UnitService.test.ts",
+			"src/services/Api/UnitService.lists.test.ts",
+			"src/hooks/useUnitLists.rerender.test.tsx",
+			"src/pages/Teams/Detail/TeamForecastView.unitSettings.test.tsx",
+		],
+		exclude: ["**/node_modules/**", "**/dist/**", "**/.stryker-tmp*/**", "**/StrykerOutput/**"],
+		server: { deps: { inline: [/@mui\//, /react-transition-group/] } },
+		pool: "threads",
+		isolate: true,
+	},
+});

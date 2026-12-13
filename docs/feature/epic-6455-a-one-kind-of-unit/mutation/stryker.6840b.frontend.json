@@ -1,0 +1,65 @@
+{
+	"$schema": "../../../../Lighthouse.Frontend/node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6840b.ts",
+		"related": false
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"incremental": false,
+	"incrementalFile": "reports/mutation/stryker-incremental-6840b.json",
+	"concurrency": 4,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"mutate": [
+		"src/hooks/useUnitLists.ts:3-3",
+		"src/hooks/useUnitLists.ts:21-22",
+		"src/hooks/useUnitLists.ts:36-36",
+		"src/hooks/useUnitLists.ts:38-39",
+		"src/pages/Portfolios/Detail/PortfolioDetail.tsx:495-495",
+		"src/pages/Portfolios/Detail/PortfolioDetail.tsx:499-502",
+		"src/pages/Portfolios/Detail/PortfolioMetricsView.tsx:3-3",
+		"src/pages/Portfolios/Detail/PortfolioMetricsView.tsx:18-18",
+		"src/pages/Portfolios/Detail/PortfolioMetricsView.tsx:21-23",
+		"src/pages/Portfolios/Edit/EditPortfolio.tsx:87-90",
+		"src/pages/Portfolios/Edit/EditPortfolio.tsx:118-121",
+		"src/pages/Teams/Detail/TeamForecastView.tsx:21-21",
+		"src/pages/Teams/Detail/TeamForecastView.tsx:109-109",
+		"src/pages/Teams/Detail/TeamForecastView.tsx:115-115",
+		"src/pages/Teams/Detail/TeamForecastView.tsx:120-121",
+		"src/pages/Teams/Detail/TeamForecastView.tsx:145-145",
+		"src/pages/Teams/Detail/TeamMetricsView.tsx:4-4",
+		"src/pages/Teams/Detail/TeamMetricsView.tsx:35-35",
+		"src/pages/Teams/Detail/TeamMetricsView.tsx:38-39",
+		"src/pages/Teams/Edit/EditTeam.tsx:63-63",
+		"src/pages/Teams/Edit/EditTeam.tsx:111-114",
+		"src/services/Api/UnitService.ts:31-36",
+		"src/services/Api/UnitService.ts:102-135"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6840b-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6840b",
+	"disableTypeChecks": false
+}
