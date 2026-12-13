@@ -4732,6 +4732,20 @@ Lighthouse\.EndToEndTests\/tests\/specs\/portfolios\/PortfolioOverview\.spec\.ts
 
 Lighthouse\.EndToEndTests\/tests\/specs\/teams\/TeamsOverview\.spec\.ts
 
+Lighthouse\.Frontend\/src\/models\/Units\/unitAddress\.edit\.test\.ts
+
+Lighthouse\.Frontend\/src\/services\/Api\/UnitService\.levels\.test\.ts
+
+Lighthouse\.Frontend\/src\/pages\/Units\/UnitPages\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Edit\/UnitSaveAddresses\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Overview\/OverviewDashboard\.addUnit\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamDetail\.refreshFailure\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/PortfolioDetail\.involvedTeams\.test\.tsx
+
 None.
 
 None.
