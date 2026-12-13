@@ -1,32 +1,1000 @@
 {
 "counters": {
-"F": 22,
+"B": 5,
+"C": 2,
+"D": 10,
+"F": 186,
+"K": 4,
+"L": 4,
 "P": 9,
-"S": 5
+"S": 5,
+"Y": 5
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"agreement": [
+{
+"contract": "OpenAPI document Lighthouse.Backend/openapi/v1.json",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:315",
+"party": "Producer",
+"reason": "F37"
+},
+{
+"contract": "OpenAPI document Lighthouse.Backend/openapi/v1.json",
+"decision": "Migrated",
+"locator": ".github/workflows/ci_backend.yml:142",
+"party": "Consumer",
+"reason": "F38"
+},
+{
+"contract": "OpenAPI document Lighthouse.Backend/openapi/v1.json",
+"decision": "Migrated",
+"locator": ".github/workflows/ci_release.yml:193",
+"party": "Consumer",
+"reason": "F39"
+},
+{
+"contract": "OpenAPI document Lighthouse.Backend/openapi/v1.json",
+"decision": "Migrated",
+"locator": ".githooks/pre-push:16",
+"party": "Consumer",
+"reason": "F40"
+},
+{
+"contract": "OpenAPI document Lighthouse.Backend/openapi/v1.json",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Frontend/package.json:1",
+"party": "Consumer",
+"reason": "F41"
+}
+],
+"boundaries": {
+"dependency_direction": "F47",
+"driven_ports": [
+"F45",
+"F46"
+],
+"driving_port": "F44",
+"failures": [
+{
+"condition": "F48",
+"id": "B1",
+"observation": "F49",
+"outcome": "Refusal"
+},
+{
+"condition": "F50",
+"id": "B2",
+"observation": "F51",
+"outcome": "Refusal"
+},
+{
+"condition": "F52",
+"id": "B3",
+"observation": "F53",
+"outcome": "Refusal"
+},
+{
+"condition": "F54",
+"id": "B4",
+"observation": "F55",
+"outcome": "Indeterminate"
+},
+{
+"condition": "F56",
+"id": "B5",
+"observation": "F57",
+"outcome": "Retry"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F77",
+"bypass": "F79",
+"constructor": "ApiDocumentConfiguration",
+"consumer": "OpenApiCommittedDocumentTest and openapi-contract.mjs",
+"harm": "F76",
+"id": "C1",
+"owner": "ApiDocumentConfiguration",
+"proposition": "F75",
+"public_observation": "F78"
+},
+{
+"admitted_input": "F82",
+"bypass": "F84",
+"constructor": "ApiDocumentConfiguration",
+"consumer": "frontend and clients generators in later Stories",
+"harm": "F81",
+"id": "C2",
+"owner": "AlwaysWrittenIsRequiredFilter",
+"proposition": "F80",
+"public_observation": "F83"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F89",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F88"
+},
+{
+"axis": "Inhabitation",
+"basis": "F90",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F88"
+},
+{
+"axis": "PublicReachability",
+"basis": "F91",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F88"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"text": "F33"
+},
+{
+"id": "K2",
+"text": "F34"
+},
+{
+"id": "K3",
+"text": "F35"
+},
+{
+"id": "K4",
+"text": "F36"
+}
+],
+"constructors": [
+{
+"name": "ApiDocumentConfiguration",
+"signature": "ConfigureControllerJson(IMvcBuilder) and ConfigureSwaggerGen(SwaggerGenOptions): the single set-up both Program and the test fixture call"
+},
+{
+"name": "OpenApiDocumentWriter",
+"signature": "Serialise(OpenApiDocument) -> string (UTF-8 no BOM, LF, final newline); test project only"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F23"
+},
+{
+"id": "D2",
+"text": "F24"
+},
+{
+"id": "D3",
+"text": "F25"
+},
+{
+"id": "D4",
+"text": "F26"
+},
+{
+"id": "D5",
+"text": "F27"
+},
+{
+"id": "D6",
+"text": "F28"
+},
+{
+"id": "D7",
+"text": "F29"
+},
+{
+"id": "D8",
+"text": "F30"
+},
+{
+"id": "D9",
+"text": "F31"
+},
+{
+"id": "D10",
+"text": "F32"
+}
+],
+"equality": [
+{
+"definition": "F62",
+"under": "document text"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "DocumentOrderFilter",
+"statement": "F63",
+"treatment": {
+"cases": [
+"F64"
+],
+"kind": "Finite",
+"reason": "F65"
+}
+},
+{
+"id": "L2",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "ApiDocumentConfiguration",
+"statement": "F66",
+"treatment": {
+"cases": [
+"F67"
+],
+"kind": "Finite",
+"reason": "F68"
+}
+},
+{
+"id": "L3",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "AlwaysWrittenIsRequiredFilter",
+"statement": "F69",
+"treatment": {
+"cases": [
+"F70"
+],
+"kind": "Finite",
+"reason": "F71"
+}
+},
+{
+"id": "L4",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "openapi-contract.mjs",
+"statement": "F72",
+"treatment": {
+"cases": [
+"F73"
+],
+"kind": "Finite",
+"reason": "F74"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "architectural_tests",
+"reason": "F42"
+},
+{
+"analysis": "contract_tests",
+"reason": "F43"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F59",
+"description": "F58",
+"result_type": "string and parsed JSON tree"
+},
+{
+"cannot_distinguish": "F61",
+"description": "F60",
+"result_type": "exit code 0 or 1 and text"
+}
+],
+"risks": [
+{
+"allowed": "F94",
+"forbidden": "F95",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "architect and maintainer",
+"preserved": "F93",
+"residue": "F96",
+"source": "F92"
+},
+{
+"allowed": "F99",
+"forbidden": "F100",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "DocumentOrderFilter owner",
+"preserved": "F98",
+"residue": "F101",
+"source": "F97"
+},
+{
+"allowed": "F104",
+"forbidden": "F105",
+"id": "Y3",
+"kind": "SinglePointOfFailure",
+"owner": "ci_backend.yml step owner",
+"preserved": "F103",
+"residue": "F106",
+"source": "F102"
+},
+{
+"allowed": "F109",
+"forbidden": "F110",
+"id": "Y4",
+"kind": "Bypass",
+"owner": "maintainer",
+"preserved": "F108",
+"residue": "F111",
+"source": "F107"
+},
+{
+"allowed": "F114",
+"forbidden": "F115",
+"id": "Y5",
+"kind": "Bypass",
+"owner": "openapi-contract.mjs owner",
+"preserved": "F113",
+"residue": "F116",
+"source": "F112"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "OpenApiCommittedDocumentTest",
+"state": "F85"
+},
+{
+"kind": "Excluded",
+"owner": "OpenApiExactDocumentTest",
+"state": "F86"
+},
+{
+"kind": "Unknown",
+"owner": "maintainer at DELIVER and /release",
+"state": "F87"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Startup/ServiceProviderValidationTest.cs",
+"move": "F132",
+"preserved": "F133",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~ServiceProviderValidationTest|FullyQualifiedName~VersionControllerTest"
+]
+},
+"public_oracle": {
+"expected": "F130",
+"falsifier": "F131",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4"
+],
+"stimulus": "F129"
+},
+"records": {
+"impact": [
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:307",
+"reason": "F140"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/VersionController.cs:43",
+"reason": "F141"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "tests",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/VersionControllerTest.cs:1",
+"reason": "F142"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "build-metadata",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj:68",
+"reason": "F143"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/ApiDocumentConfiguration.cs:1",
+"reason": "F144"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/AlwaysWrittenIsRequiredFilter.cs:1",
+"reason": "F145"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/JsonOnlyAnswersFilter.cs:1",
+"reason": "F146"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/LatestRouteFilter.cs:1",
+"reason": "F134",
+"symbol": "LatestRouteFilter"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:315",
+"reason": "F135",
+"symbol": "AddSwaggerGen"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/ApiDocumentConfiguration.cs:1",
+"reason": "F136",
+"symbol": "ApiDocumentConfiguration"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/AlwaysWrittenIsRequiredFilter.cs:1",
+"reason": "F137",
+"symbol": "AlwaysWrittenIsRequiredFilter"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/JsonOnlyAnswersFilter.cs:1",
+"reason": "F138",
+"symbol": "JsonOnlyAnswersFilter"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/VersionController.cs:43",
+"reason": "F139",
+"symbol": "IsUpdateAvailable"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiDocumentFixture.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
+"reason": "F124"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/ApiDocumentConfiguration.cs",
+"reason": "F125"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/AlwaysWrittenIsRequiredFilter.cs",
+"reason": "F126"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/JsonOnlyAnswersFilter.cs",
+"reason": "F127"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/VersionController.cs",
+"reason": "F128"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~OpenApiExactDocumentTest --logger console;verbosity=normal"
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiDateParameterTest.cs",
+"public_oracle": {
+"expected": "F150",
+"falsifier": "F151",
+"promises": [
+"P5"
+],
+"stimulus": "F149"
+},
+"records": {
+"impact": [
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/ApiDocumentConfiguration.cs:1",
+"reason": "F154"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/DateOnlyQueryParameterFilter.cs:1",
+"reason": "F155"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F156"
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/DateOnlyQueryParameterFilter.cs:1",
+"reason": "F152",
+"symbol": "DateOnlyQueryParameterFilter"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/ApiDocumentConfiguration.cs:1",
+"reason": "F153",
+"symbol": "ApiDocumentConfiguration"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiDocumentFixture.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/DateOnlyQueryParameterFilter.cs",
+"reason": "F147"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/ApiDocumentConfiguration.cs",
+"reason": "F148"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~OpenApiDateParameterTest --logger console;verbosity=normal"
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs",
+"public_oracle": {
+"expected": "F162",
+"falsifier": "F163",
+"promises": [
+"P6"
+],
+"stimulus": "F161"
+},
+"records": {
+"impact": [
+{
+"decision": "Changed",
+"kind": "artefact",
+"locator": "Lighthouse.Backend/openapi/v1.json:1",
+"reason": "F169"
+},
+{
+"decision": "Changed",
+"kind": "build-metadata",
+"locator": ".gitattributes:1",
+"reason": "F170"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/DocumentOrderFilter.cs:1",
+"reason": "F171"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/ApiDocumentConfiguration.cs:1",
+"reason": "F154"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F172"
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/DocumentOrderFilter.cs:1",
+"reason": "F164",
+"symbol": "DocumentOrderFilter"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiDocumentWriter.cs:1",
+"reason": "F165",
+"symbol": "OpenApiDocumentWriter"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/ApiDocumentConfiguration.cs:1",
+"reason": "F166",
+"symbol": "ApiDocumentConfiguration"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/openapi/v1.json:1",
+"reason": "F167",
+"symbol": "v1.json"
+},
+{
+"decision": "Extend",
+"locator": ".gitattributes:1",
+"reason": "F168",
+"symbol": "eol"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiDocumentFixture.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiDocumentWriter.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/DocumentOrderFilter.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Swagger/ApiDocumentConfiguration.cs",
+"reason": "F158"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/openapi/v1.json",
+"reason": "F159"
+},
+{
+"change": "Extend",
+"path": ".gitattributes",
+"reason": "F160"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~OpenApiCommittedDocumentTest --logger console;verbosity=normal",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~API.Swagger --logger console;verbosity=normal"
+]
+},
+"S4": {
+"oracle": ".github/scripts/openapi-contract.test.mjs",
+"public_oracle": {
+"expected": "F177",
+"falsifier": "F178",
+"promises": [
+"P7",
+"P8"
+],
+"stimulus": "F176"
+},
+"records": {
+"impact": [
+{
+"decision": "Changed",
+"kind": "ci",
+"locator": ".github/workflows/ci_backend.yml:142",
+"reason": "F183"
+},
+{
+"decision": "Changed",
+"kind": "hook",
+"locator": ".githooks/pre-push:16",
+"reason": "F184"
+},
+{
+"decision": "Changed",
+"kind": "script",
+"locator": ".github/scripts/openapi-contract.mjs:1",
+"reason": "F185"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F186"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": ".github/scripts/toolchain-pins.test.mjs:7",
+"reason": "F179",
+"symbol": "findToolchainPinViolations"
+},
+{
+"decision": "CreateNew",
+"locator": ".github/scripts/openapi-contract.mjs:1",
+"reason": "F180",
+"symbol": "openapi-contract.mjs"
+},
+{
+"decision": "Extend",
+"locator": ".github/workflows/ci_backend.yml:142",
+"reason": "F181",
+"symbol": "Test"
+},
+{
+"decision": "Extend",
+"locator": ".githooks/pre-push:11",
+"reason": "F182",
+"symbol": "sonar"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": ".github/scripts/openapi-contract.mjs",
+"reason": "F173"
+},
+{
+"change": "Extend",
+"path": ".github/workflows/ci_backend.yml",
+"reason": "F174"
+},
+{
+"change": "Extend",
+"path": ".githooks/pre-push",
+"reason": "F175"
+}
+],
+"verification": [
+"node --test --test-reporter=spec .github/scripts/openapi-contract.test.mjs"
+]
+},
+"S5": {
+"oracle": ".github/scripts/release-assets.test.mjs",
+"public_oracle": {
+"expected": "F119",
+"falsifier": "F120",
+"promises": [
+"P9"
+],
+"stimulus": "F118"
+},
+"records": {
+"impact": [
+{
+"decision": "Changed",
+"kind": "ci",
+"locator": ".github/workflows/ci_release.yml:193",
+"reason": "F122"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F123"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": ".github/workflows/ci_release.yml:195",
+"reason": "F121",
+"symbol": "artifacts"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": ".github/workflows/ci_release.yml",
+"reason": "F117"
+}
+],
+"verification": [
+"node --test --test-reporter=spec .github/scripts/release-assets.test.mjs"
+]
+}
+}
 },
 "facts": {
 "F1": "Make the Swashbuckle document exact by configuration (SupportNonNullableReferenceTypes, UseAllOfToExtendReferenceSchemas, a filter marking every always-written property required, JSON-only answers, a response type for Version/hasupdate, date-only query parameters described as dates). Commit the document at Lighthouse.Backend/openapi/v1.json as the baseline. CI rebuilds it and fails when the committed copy is out of date, and runs oasdiff breaking --fail-on ERR against the previous main copy. Each release attaches openapi.json as an asset.",
 "F10": "CI fails when the rebuilt document breaks the contract of the previous main copy (oasdiff breaking --fail-on ERR), unless a pushed commit carries the trailer API-Breaking-Change",
+"F100": "Order-dependent false stale or false fresh",
+"F101": "Ordering of types not under DocumentOrderFilter (new Swashbuckle collection)",
+"F102": "oasdiff download and version in CI",
+"F103": "Breaking change visible before main",
+"F104": "Red step with clear message when download or checksum fails",
+"F105": "Silent skip when oasdiff is missing in CI",
+"F106": "oasdiff rule change at a version bump; local hook skips loudly when oasdiff is absent, CI is the backstop",
+"F107": "git push --no-verify or a docs-only push that starts no CI run",
+"F108": "Stale or breaking v1.json noticed",
+"F109": "Next push touching the backend runs CI",
 "F11": "Every release has openapi.json as an asset",
+"F110": "Unnoticed contract move on a push that runs CI",
+"F111": "A push that skips hook and CI is unobserved until the next backend push",
+"F112": "Second stressor set: trailer typo, hand-edited v1.json, shared DTO in request and response, force-push, oasdiff output format change",
+"F113": "Break marker semantics",
+"F114": "Red after the fact, fixed by an amended push",
+"F115": "Empty trailer value accepted",
+"F116": "A request-shape change in a shared DTO is flagged as breaking and let through by trailer; the hook runs the same script before pushing",
+"F117": "Copy step v1.json to openapi.json and openapi.json appended to the artifacts list",
+"F118": "Read .github/workflows/ci_release.yml and the repository file tree with node --test",
+"F119": "The release-action artifacts list names openapi.json, a step copies Lighthouse.Backend/openapi/v1.json to openapi.json, and that source file exists",
 "F12": "String-typed enums to C# enums, /api/latest/* routes in the document, validation of request bodies, the weekly regeneration job, anything in the frontend or the clients",
+"F120": "Deleting the artifacts entry, the copy step, or v1.json makes the test fail; the release page itself is not observable before the next release and stays INDETERMINATE",
+"F121": "Existing list of release assets; one name appended in the same style",
+"F122": "One copy step and one asset name; no job added",
+"F123": "One step and one list entry added to an existing workflow; nothing to move",
+"F124": "Inline AddJsonOptions and AddSwaggerGen replaced by one call to ApiDocumentConfiguration",
+"F125": "Single owner of the MVC JSON options and SwaggerGenOptions; sets the two Swashbuckle options and registers the filters",
+"F126": "Marks every always-written property of a response type required, decided by use",
+"F127": "Removes text/plain and text/json from response content only",
+"F128": "IsUpdateAvailable returns ActionResult of bool so the operation has a body schema; wire unchanged",
+"F129": "Build the OpenAPI document in-process through ISwaggerProvider.GetSwagger v1 with the application set-up (no host) and read named schemas and operations",
 "F13": "The served document is exact: required, nullable, JSON-only, a type for hasupdate",
+"F130": "FeatureDto required lists every property without JsonIgnore; FeatureDto.estimate and DeliveryWithLikelihoodDto.sourceUnavailableReason accept null (allOf plus nullable, checked by walking the schema tree, not by string match); FeatureDto.name is not nullable; no response lists text/plain or text/json; GET Version/hasupdate has a body schema; a request-only DTO keeps its properties optional",
+"F131": "Removing SupportNonNullableReferenceTypes, UseAllOfToExtendReferenceSchemas, either filter, or the ActionResult of bool turns the matching assertion red; a name-rule implementation (Request suffix) fails the request-only case; an Accept text/plain wire change is excluded by leaving existing controller tests green and unmodified",
+"F132": "L1 move: relocate the inline AddJsonOptions and AddSwaggerGen blocks of Program.cs into ApiDocumentConfiguration with identical behaviour, as its own refactor commit before the behaviour change; Program.cs holds one top-level type for this purpose and no layout move is made for it",
+"F133": "Served swagger and every response are byte-identical before and after the move; the follow-up change is the SupportNonNullable and filter edits",
+"F134": "Existing document filter, only registered by the new owner; not a configuration owner so it cannot hold the set-up",
+"F135": "Currently owns the inline set-up; the block moves out so one owner remains",
+"F136": "No existing class owns JSON options plus Swagger options; lexical search found no other swagger configuration; a second owner would be a semantic duplicate of Program.cs, so the block moves there",
+"F137": "No existing filter decides required; LatestRouteFilter decides route visibility, a different rule",
+"F138": "No existing filter trims media types; a separate rule that changes for a different reason",
+"F139": "Existing action that answers Ok bool; only its declared return type changes",
 "F14": "The served OpenAPI document states exactly what each answer always writes and may be null",
+"F140": "Moved into ApiDocumentConfiguration; Program.cs is a shared path so the push runs the full integration suite once",
+"F141": "Return type only; Ok bool body and status unchanged",
+"F142": "Controller method keeps the same observable result; test stays green unmodified",
+"F143": "Swashbuckle 11.0.1 already supports both options; no package added",
+"F144": "New single owner of the JSON options and Swagger set-up",
+"F145": "New document filter registered by the owner; no existing consumer",
+"F146": "New document filter registered by the owner; no wire effect",
+"F147": "Operation filter setting format date on DateTime query parameters named ...Date",
+"F148": "One registration line for the new filter",
+"F149": "Build the document through ISwaggerProvider.GetSwagger v1 and list every query parameter whose CLR type is DateTime or nullable DateTime",
 "F15": "Date-only query parameters say date",
+"F150": "Each such parameter whose name ends in Date (startDate, endDate, asOfDate) has format date; every other DateTime parameter keeps date-time; the throughput metrics operation is named explicitly",
+"F151": "Dropping the filter leaves date-time on the named operation and fails; a filter that changed every DateTime parameter fails the keeps-date-time rows; changing the C# type to DateOnly is excluded because binding must not change",
+"F152": "No existing operation filter; Swashbuckle MapType would change every DateTime including answers",
+"F153": "File is created by the previous slice and does not exist at design time, so the locator cannot resolve as an existing owner; this slice extends it with one registration, it is the single owner and no other candidate exists",
+"F154": "One registration added",
+"F155": "New operation filter registered by the owner",
+"F156": "One new filter file and one registration line in a file the previous slice created; nothing to move first",
+"F157": "Document filter that sorts paths, parameters, tags and schemas ordinally so the bytes are stable",
+"F158": "Registers the ordering filter last",
+"F159": "The committed baseline; generated with LIGHTHOUSE_WRITE_OPENAPI=1 through the writer, never hand-written",
 "F16": "Date-only query parameters are described as dates",
+"F160": "Lighthouse.Backend/openapi/*.json text eol=lf",
+"F161": "Build the document twice through ISwaggerProvider.GetSwagger v1, serialise it with the writer, and compare with the text of Lighthouse.Backend/openapi/v1.json",
+"F162": "Both builds give identical text and the committed file text equals it byte for byte; with LIGHTHOUSE_WRITE_OPENAPI=1 and CI unset the test rewrites the file instead of failing",
+"F163": "Adding a DTO property without regenerating makes the committed-file test fail with a message that names the regenerate command; removing the ordering filter lets a reordered build differ and fails the twice-built test; CI=true ignores the write switch",
+"F164": "Ordering is a separate rule from required, media type or date format; no filter sorts the document",
+"F165": "No existing serialiser of the document; kept in the test project so production code has no file-writing path",
+"F166": "File is created by the first slice and does not exist at design time, so the locator cannot resolve as an existing owner; this slice extends it with the ordering filter registration; it is the single owner, no other candidate exists",
+"F167": "No committed document exists; generated by the writer, never hand-written",
+"F168": "Existing attribute file; one line added in the style of its explicit eol rules",
+"F169": "New committed baseline",
 "F17": "The document is written and committed, and the committed copy equals the built one",
+"F170": "LF rule for the committed document",
+"F171": "New document filter that only reorders",
+"F172": "New files plus one registration and one attribute line; no existing file layout or behaviour is moved",
+"F173": "Contract script: read v1.json at before and head from git, run oasdiff, read the trailer, print WHAT/WHY/HOW",
+"F174": "Step after Test Backend: pinned checksummed oasdiff install and the script call",
+"F175": "Run the same script before the sonar early exit when the pushed range touches v1.json",
+"F176": "Run node .github/scripts/openapi-contract.mjs --before SHA --head SHA against a temporary git repository whose v1.json differs between the commits, with oasdiff injected as a stub",
+"F177": "Removed response property: exit 1 with WHAT, WHY and the trailer HOW; same plus a pushed commit with API-Breaking-Change and a reason: exit 0 and the break printed; empty trailer value: exit 1; no v1.json at before: skip stated, exit 0; zero before SHA: compares with origin/main and says so; additive change: exit 0; oasdiff missing: exit 1",
+"F178": "A script that ignores the trailer fails the trailer case; one that accepts an empty trailer fails the empty case; one that skips on missing oasdiff fails the missing case; a stub that reports ERR for an additive change is excluded by the additive case using the stub output",
+"F179": "Existing node:test style with temp repositories; the new test follows it and node --test already runs all .github/scripts tests in CI",
 "F18": "One committed v1.json that equals the built document, built the same twice",
+"F180": "No existing script reads a file from git history or trailers; the neighbouring scripts check workflow pins and versions, other facts",
+"F181": "Existing Verify Backend job with full git history; one step added after Test Backend, no new job or runner",
+"F182": "Existing pre-push hook already installed by the hook setup script; the new check runs before its sonar early exit",
+"F183": "One step added; no job, input or permission added",
+"F184": "New check before the early exit; behaviour for other pushes unchanged",
+"F185": "New script; CI and the hook are its only callers",
+"F186": "New script and test; the hook and workflow get an added step with no existing behaviour moved",
 "F19": "A stale or breaking push is refused",
 "F2": "The published OpenAPI document says exactly what the API answers, and a push fails when the contract moves without anyone meaning it",
 "F20": "A stale or contract-breaking push is refused locally and in CI, with a trailer to let a deliberate break through",
 "F21": "Each release carries openapi.json",
 "F22": "The release page carries openapi.json",
+"F23": "A1 One owner ApiDocumentConfiguration (API/Swagger) holds the MVC JSON options (enum as string, UtcDateTimeConverter) and the SwaggerGenOptions. Program.cs calls it and the in-process document build calls the same entry, so the committed file cannot describe a different set-up than the served one. LatestRouteFilter stays a filter registered by it.",
+"F24": "A2 The document is produced in-process with no web host: a ServiceCollection with AddControllers plus the backend assembly as application part, AddEndpointsApiExplorer and AddSwaggerGen through ApiDocumentConfiguration, then ISwaggerProvider.GetSwagger v1, the same call the served /swagger/v1/swagger.json makes. Controllers are described, never built, so no DB, licence or tracker is needed. The Swashbuckle CLI and a started app are rejected: both run the real start-up.",
+"F25": "A3 Serialisation is fixed: OpenApiSpecVersion 3.0, indented JSON, UTF-8 without BOM, LF, one final newline; .gitattributes marks Lighthouse.Backend/openapi/*.json as eol=lf. A4 Determinism by construction: DocumentOrderFilter sorts paths, parameters, tags and component schemas by ordinal order so reflection order cannot change the bytes.",
+"F26": "D5 Required by use, decided on CLR types: AlwaysWrittenIsRequiredFilter (IDocumentFilter) walks the response CLR types of every operation transitively (properties, array elements, generic arguments, dictionary values), looks each up in the SchemaRepository and marks every property without JsonIgnore as required (JSON name from JsonPropertyName else camelCase). A type reachable only from request bodies is never visited; a DTO used in both directions counts as an answer type. No Request name rule.",
+"F27": "D4 JsonOnlyAnswersFilter (IDocumentFilter) removes text/plain and text/json from every response content; no Produces attribute and no formatter change, so the wire is identical. Request body media types stay. P2 is configuration only: SupportNonNullableReferenceTypes and UseAllOfToExtendReferenceSchemas in ApiDocumentConfiguration.",
+"F28": "A5 Local stale check is the staleness test itself (dotnet test and Test-Fast run it). Regeneration is LIGHTHOUSE_WRITE_OPENAPI=1 dotnet test filtered to the committed-document test; ignored when CI=true. Its failure text states WHAT (committed v1.json differs from the code), WHY, and HOW (the exact command).",
+"F29": "A6 A7 Contract check: one node script .github/scripts/openapi-contract.mjs --before SHA --head SHA reads v1.json at the before SHA from git, runs oasdiff breaking old new --fail-on ERR, and reads the trailer API-Breaking-Change from git log before..head. A non-empty trailer lets the break through and prints each break and the reason; an empty trailer value is not accepted; before file absent: skip stated; zero or unfetchable before SHA: compare with origin/main stated; oasdiff missing in CI: red. oasdiff is injected so the script is testable. CI and the pre-push hook run the same script, so the verdict is the same locally and in CI.",
 "F3": "The served document marks every property an answer always writes as required, and says nullable only where C# allows null",
+"F30": "A8 A9 A10 CI and release: ci_backend.yml gets one step after Test Backend that installs a pinned, sha256-checked oasdiff tarball (version in one env variable) and runs the script with github.event.before and github.sha; workflow_dispatch compares with origin/main. The stale check needs no step (it is a test in Test Backend). .githooks/pre-push calls the script before its early exit for a missing sonar CLI, runs only when the pushed range touches v1.json, and says loudly (then lets the push go) when oasdiff is not installed. ci_release.yml copies v1.json to openapi.json and adds it to the release-action artifacts. P4: VersionController.IsUpdateAvailable returns ActionResult of bool (same Ok bool body); if UpdateAvailable is not bool, use ProducesResponseType typeof of its type. P5: DateOnlyQueryParameterFilter sets format date on DateTime query parameters whose name ends in Date; C# stays DateTime so binding is unchanged.",
+"F31": "A11 Commit split per slice: first a refactor(api) commit that only moves the inline JSON options and AddSwaggerGen into ApiDocumentConfiguration with identical behaviour, then the feat or fix commit. Program.cs is touched once. A13 No formal model: the document is a pure function code to text with no shared mutable state, protocol, concurrency or crash window, so no Quint, TLA+ or Agda checker was selected; no checker was probed or run, and nothing is claimed beyond DESIGN reading (runtime DESIGNED_NOT_BUILT). No liveness claim: no eventual-progress property exists, every operation is a finite synchronous computation.",
+"F32": "Paradigm object_oriented, repository-settled. Smell classes applied from nw-code-design-oo: duplicated decision owner, anemic filter, flag parameters, pass-through layer. Each filter is a cohesive owner of one document rule; ApiDocumentConfiguration owns the set-up (composition root helper, effect-free, no state); the contract script is a procedural node script beside the other tested .github/scripts. Carriers: decisions and errors of the contract check are the script exit code plus WHAT/WHY/HOW text (owner openapi-contract.mjs); document text is the only per-run state, owned by the test fixture.",
+"F33": "No wire change: routes, status codes, headers and response bodies stay identical; existing API and controller tests stay green unmodified. Only the served and committed document changes.",
+"F34": "New tests start no web host and no container; the document test has no Integration category so Test-Fast.ps1 and plain dotnet test run it. Production code has no file-writing path; the writer lives in the test project.",
+"F35": "The committed file is Lighthouse.Backend/openapi/v1.json; the CI rebuild must equal it byte for byte; the break marker is the commit trailer API-Breaking-Change with a non-empty value (no pull requests, push to main). Input bounds: none are declared for the document size or the number of operations; no limit is invented. Out of scope: string-typed enums to C# enums, /api/latest routes, request body validation, the weekly regeneration job, frontend and clients.",
+"F36": "Test budget: defaults apply (per-test and suite shares); the document is built once per fixture in OneTimeSetUp as a shared read-only world; no derogation is requested; no broad generated domain exists so no property generator is designed; timing is measured at DELIVER under the test-writing skill rule. Release-page observation of openapi.json is INDETERMINATE until the next release.",
+"F37": "Swagger set-up moves into ApiDocumentConfiguration; Program.cs calls it",
+"F38": "New Contract step after Test Backend consumes v1.json at before and head through the script",
+"F39": "Release job copies v1.json to openapi.json and attaches it",
 "F4": "A nullable reference to another type or enum is expressed so it can be null",
+"F40": "Hook runs the same script before the push",
+"F41": "The frontend does not read the document yet; its generator is a later Story of the Epic; the Lighthouse-Clients repository is out of scope likewise",
+"F42": "No dependency or ownership law becomes newly reachable: the single owner of the set-up is enforced by the compiler (Program.cs calls ApiDocumentConfiguration) and by the committed-document test; existing ArchUnit rules cover the layer direction and are unchanged",
+"F43": "Producer (backend code) and consumers (CI script, release step) change in the same commit in one repository; the committed file plus oasdiff is itself the contract check; frontend and clients consume it only in later Stories",
+"F44": "ISwaggerProvider.GetSwagger v1 over a ServiceCollection built by ApiDocumentConfiguration (in-process, same call as GET /swagger/v1/swagger.json); node CLI .github/scripts/openapi-contract.mjs --before --head",
+"F45": "git (read v1.json at a SHA, read trailers)",
+"F46": "oasdiff executable (injected in tests)",
+"F47": "Program.cs and the test fixture depend on ApiDocumentConfiguration, which depends on the filters and Swashbuckle; filters depend only on the Swashbuckle and OpenApi types; the contract script depends on git and oasdiff through injected functions; no production code writes files",
+"F48": "Committed v1.json differs from the built document",
+"F49": "OpenApiCommittedDocumentTest fails with WHAT, WHY and the regenerate command",
 "F5": "Each answer lists application/json only, not also text/plain and text/json; what the server sends stays the same",
+"F50": "Rebuilt document breaks the contract of the before copy and no pushed commit carries a non-empty API-Breaking-Change trailer",
+"F51": "openapi-contract.mjs exits 1 naming each break, why red, and the trailer fix",
+"F52": "oasdiff missing in CI",
+"F53": "Script exits 1 stating oasdiff is required in CI; never skipped",
+"F54": "oasdiff missing locally in the pre-push hook",
+"F55": "Hook prints a loud notice that the contract check could not run and lets the push go; CI is the backstop",
+"F56": "Before SHA is all zeros or not fetchable",
+"F57": "Script compares with origin/main and states that in its output",
+"F58": "The serialised OpenAPI document text (3.0, indented JSON, LF) and its parsed tree: required lists, nullable and allOf shape, response media types, operation response schema, parameter formats",
+"F59": "Which runtime path produced it (in-process vs served host), and request body validation behaviour; it says nothing about what the server actually sends on the wire",
 "F6": "GET Version/hasupdate has a declared response type with a body schema",
+"F60": "Contract check verdict: process exit code plus WHAT/WHY/HOW text and the list of breaks printed",
+"F61": "Whether oasdiff classified a break correctly (oasdiff owns that); a false positive and a true break look the same until the trailer is added",
+"F62": "Two documents are equal when their serialised texts are byte-identical; the committed file equals the built document exactly, line endings included",
+"F63": "Determinism: building the document twice from independent service providers yields identical text",
+"F64": "two builds in one test compared by ordinal string equality",
+"F65": "Finite domain: one fixed application, no input space to generate; a generated domain would only vary a fixed assembly",
+"F66": "Staleness: the committed v1.json equals the built document byte for byte",
+"F67": "committed file text equals generated text; a DTO property added without regeneration fails it",
+"F68": "Single deterministic example over the one committed file; the property is equality of two finite texts",
+"F69": "Always-written properties are required: for every response CLR type reachable from an operation, every property without JsonIgnore is in required, and a request-only type keeps its properties optional",
 "F7": "Date-only query parameters are described as dates (format date), not date-times",
+"F70": "FeatureDto and DeliveryWithLikelihoodDto named schemas; one request-only DTO chosen at DELIVER; a never-null property name is not nullable",
+"F71": "The operation set is fixed by the application; named cases plus an independent walk of the schema tree cover it; no generator domain exists",
+"F72": "Break marker: a push whose range removes a response property fails the contract script unless a pushed commit carries API-Breaking-Change with a non-empty value, then it passes and prints the break; an additive change passes",
+"F73": "removed property red; same plus trailer green; empty trailer red; absent before file skip; zero before SHA falls back; additive green",
+"F74": "Six enumerated cases over injected git and oasdiff; the verdict function is finite by case",
+"F75": "The committed document describes exactly what the in-process set-up produces, and that set-up is the served one",
+"F76": "A stale or divergent baseline makes oasdiff compare against a contract nobody serves, so a break goes unseen or a clean change is blocked",
+"F77": "The backend assembly controllers and DTOs at the pushed commit",
+"F78": "Committed text equals built text; one-off served-vs-built fidelity check at slice 3",
+"F79": "Program.cs adding a Swagger option outside ApiDocumentConfiguration, reflection-ordered types, a different OS line ending (gitattributes eol=lf), hand edit of v1.json (caught by the staleness test)",
 "F8": "The document is committed at Lighthouse.Backend/openapi/v1.json and equals the freshly built document",
-"F9": "CI fails when the committed file differs from the rebuilt one"
+"F80": "Type strength: no new domain type is introduced; the invalid state a property is required in the document but written null is excluded by C# nullable annotations read through SupportNonNullableReferenceTypes, checked by the compiler for the DTOs and by the document test for the schema",
+"F81": "Generated clients treat a nullable value as always present or a present value as optional",
+"F82": "Response CLR types with nullable reference annotations enabled",
+"F83": "estimate accepts null (allOf plus nullable), name is not nullable",
+"F84": "DTOs in files without nullable enabled, JsonIgnore-ed or dictionary-valued properties, polymorphic types; strength is generated-example plus runtime document checks, not compiler proof",
+"F85": "Document built at a pushed commit equals committed v1.json; or differs and the push is red",
+"F86": "A response property that is always written but listed optional; a response media type text/plain or text/json; Version/hasupdate without a body schema",
+"F87": "Whether the served document from the running app equals the in-process document (one-off fidelity check at slice 3); whether the release page shows openapi.json (INDETERMINATE until the next release)",
+"F88": "document exactness and staleness",
+"F89": "Wrong states are excluded by named test assertions and the byte-equality law; no formal checker run (A13); designed, not built",
+"F9": "CI fails when the committed file differs from the rebuilt one",
+"F90": "The intended value is built from admitted input: backend assembly -> ApiDocumentConfiguration -> ISwaggerProvider.GetSwagger -> text; not executed in this session",
+"F91": "Test fixture drives ISwaggerProvider (the served call) and node CLI drives the contract script; ApiDocumentConfiguration called from Program.cs line 307 block and fixture; no cycle",
+"F92": "Assumption negated: in-process document equals the served one",
+"F93": "Committed baseline equals what is served",
+"F94": "Slice 3 stops and returns to DESIGN",
+"F95": "Baseline that nobody serves reaching main",
+"F96": "Fidelity check is one-off, not CI; later Program.cs edits outside ApiDocumentConfiguration are not detected",
+"F97": "Assumption negated: document build is deterministic across OS and runtime",
+"F98": "Byte equality of committed and rebuilt text",
+"F99": "Red test with HOW message"
 },
 "product": {
 "promises": [
