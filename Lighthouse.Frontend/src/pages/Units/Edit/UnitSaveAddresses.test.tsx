@@ -161,4 +161,28 @@ describe("where a leaf unit and an upper unit go after they are saved", () => {
 		await saveThrough(() => rendered.upperForm);
 		expect(navigate).toHaveBeenCalledWith("/levels/2/units/8/settings");
 	});
+
+	it("sends an upper unit that was edited to its page", async () => {
+		params = { id: "8" };
+		show(<EditPortfolio />);
+		await saveThrough(() => rendered.upperForm);
+		expect(navigate).toHaveBeenCalledWith("/levels/2/units/8");
+	});
+
+	it("still opens a new leaf unit when asking for its first read failed, and says so in the console", async () => {
+		const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+		(
+			services.unitService.refreshUnit as ReturnType<typeof vi.fn>
+		).mockRejectedValueOnce(new Error("offline"));
+
+		show(<EditTeam />);
+		await saveThrough(() => rendered.leafWizard);
+
+		expect(logged).toHaveBeenCalledWith(
+			"Error requesting a team data update:",
+			expect.any(Error),
+		);
+		expect(navigate).toHaveBeenCalledWith("/levels/1/units/8/metrics");
+		logged.mockRestore();
+	});
 });
