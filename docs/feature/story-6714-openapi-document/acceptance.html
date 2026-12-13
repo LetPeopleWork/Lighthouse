@@ -297,13 +297,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P3</p>
 
-<pre><code>Compare application output formatters and JSON converters with the framework default
+<pre><code>List the formatters, the actions that fix their answer media type and the application JSON converters against the framework default
 </code></pre>
 
-<pre><code>Same formatter types; enum and UTC date converters present
+<pre><code>Same formatter types, no action declares a produced media type, enum and UTC date converters present
 </code></pre>
 
-<pre><code>The wire format is unchanged
+<pre><code>What the server sends is unchanged
 </code></pre>
 
 <h5>Disposition</h5>
@@ -314,7 +314,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Server_keeps_the_formatters_it_had_so_what_it_sends_does_not_change</p>
 
-<pre><code>A formatter is replaced by one of the same name
+<pre><code>A Produces attribute is removed from a text formatter list only
 </code></pre>
 
 <h6>Obligations</h6>

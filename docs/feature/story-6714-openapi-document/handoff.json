@@ -95,13 +95,13 @@
 "obligations": [
 "L4"
 ],
-"still_passes_if": "F231",
+"still_passes_if": "F242",
 "test": "Server_keeps_the_formatters_it_had_so_what_it_sends_does_not_change",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs"
 },
-"expected": "F229",
-"stimulus": "F228",
-"user_result": "F230"
+"expected": "F241",
+"stimulus": "F240",
+"user_result": "F226"
 },
 {
 "covers": [
@@ -144,7 +144,7 @@
 "C": 2,
 "D": 10,
 "E": 9,
-"F": 239,
+"F": 242,
 "K": 4,
 "L": 4,
 "P": 9,
@@ -1184,11 +1184,7 @@
 "F225": "Formatter list equals framework default; */* gives JSON; text/plain gives the value recorded before the change",
 "F226": "What the server sends is unchanged",
 "F227": "Only one of the two answers or one Accept value is guarded",
-"F228": "Compare application output formatters and JSON converters with the framework default",
-"F229": "Same formatter types; enum and UTC date converters present",
 "F23": "A1 One owner ApiDocumentConfiguration (API/Swagger) holds the MVC JSON options (enum as string, UtcDateTimeConverter) and the SwaggerGenOptions. Program.cs calls it and the in-process document build calls the same entry, so the committed file cannot describe a different set-up than the served one. LatestRouteFilter stays a filter registered by it.",
-"F230": "The wire format is unchanged",
-"F231": "A formatter is replaced by one of the same name",
 "F232": "Read the update check operation",
 "F233": "A 200 JSON answer with a boolean schema",
 "F234": "A generated client gets a typed answer",
@@ -1198,6 +1194,9 @@
 "F238": "Client may omit optional request fields",
 "F239": "A type used in both directions is mistaken for request-only",
 "F24": "A2 The document is produced in-process with no web host: a ServiceCollection with AddControllers plus the backend assembly as application part, AddEndpointsApiExplorer and AddSwaggerGen through ApiDocumentConfiguration, then ISwaggerProvider.GetSwagger v1, the same call the served /swagger/v1/swagger.json makes. Controllers are described, never built, so no DB, licence or tracker is needed. The Swashbuckle CLI and a started app are rejected: both run the real start-up.",
+"F240": "List the formatters, the actions that fix their answer media type and the application JSON converters against the framework default",
+"F241": "Same formatter types, no action declares a produced media type, enum and UTC date converters present",
+"F242": "A Produces attribute is removed from a text formatter list only",
 "F25": "A3 Serialisation is fixed: OpenApiSpecVersion 3.0, indented JSON, UTF-8 without BOM, LF, one final newline; .gitattributes marks Lighthouse.Backend/openapi/*.json as eol=lf. A4 Determinism by construction: DocumentOrderFilter sorts paths, parameters, tags and component schemas by ordinal order so reflection order cannot change the bytes.",
 "F26": "D5 Required by use, decided on CLR types: AlwaysWrittenIsRequiredFilter (IDocumentFilter) walks the response CLR types of every operation transitively (properties, array elements, generic arguments, dictionary values), looks each up in the SchemaRepository and marks every property without JsonIgnore as required (JSON name from JsonPropertyName else camelCase). A type reachable only from request bodies is never visited; a DTO used in both directions counts as an answer type. No Request name rule.",
 "F27": "D4 JsonOnlyAnswersFilter (IDocumentFilter) removes text/plain and text/json from every response content; no Produces attribute and no formatter change, so the wire is identical. Request body media types stay. P2 is configuration only: SupportNonNullableReferenceTypes and UseAllOfToExtendReferenceSchemas in ApiDocumentConfiguration.",

@@ -164,15 +164,15 @@ Only one of the two answers or one Accept value is guarded
 P3
 
 ```text
-Compare application output formatters and JSON converters with the framework default
+List the formatters, the actions that fix their answer media type and the application JSON converters against the framework default
 ```
 
 ```text
-Same formatter types; enum and UTC date converters present
+Same formatter types, no action declares a produced media type, enum and UTC date converters present
 ```
 
 ```text
-The wire format is unchanged
+What the server sends is unchanged
 ```
 
 ##### Disposition
@@ -184,7 +184,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiExactDocum
 Server\_keeps\_the\_formatters\_it\_had\_so\_what\_it\_sends\_does\_not\_change
 
 ```text
-A formatter is replaced by one of the same name
+A Produces attribute is removed from a text formatter list only
 ```
 
 ###### Obligations

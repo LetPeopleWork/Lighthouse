@@ -8,6 +8,7 @@ using Lighthouse.Backend.API.Swagger;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
@@ -111,6 +112,15 @@ namespace Lighthouse.Backend.Tests.API.Swagger
         {
             return applicationServices.GetRequiredService<IOptions<Microsoft.AspNetCore.Mvc.JsonOptions>>().Value
                 .JsonSerializerOptions.Converters.Select(converter => converter.GetType().Name).ToList();
+        }
+
+        public IReadOnlyList<string> ActionsThatFixTheirAnswerMediaType()
+        {
+            return applicationServices.GetRequiredService<IActionDescriptorCollectionProvider>().ActionDescriptors.Items
+                .Where(action => action.FilterDescriptors.Any(descriptor => descriptor.Filter is ProducesAttribute))
+                .Select(action => action.DisplayName ?? string.Empty)
+                .Order()
+                .ToList();
         }
 
         public string ContentTypeSentForVersionUpdateAnswer(string accept) => ContentTypeSentFor(true, accept);

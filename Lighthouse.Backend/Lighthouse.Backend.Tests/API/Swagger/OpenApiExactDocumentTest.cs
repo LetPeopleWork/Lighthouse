@@ -95,6 +95,8 @@ namespace Lighthouse.Backend.Tests.API.Swagger
             {
                 Assert.That(fixture.OutputFormatterTypes(), Is.EqualTo(fixture.FrameworkDefaultOutputFormatterTypes()),
                     "WHAT: the output formatter list differs from the framework default. WHY: the document set-up must not change what the server sends. HOW: trim the document only, never the formatters.");
+                Assert.That(fixture.ActionsThatFixTheirAnswerMediaType(), Is.Empty,
+                    "WHAT: an action declares the media type of its answer. WHY: that changes what the server sends for a client asking for another type. HOW: trim the document only, never add Produces.");
                 Assert.That(fixture.ApplicationJsonConverterTypes(), Is.EquivalentTo(ApplicationJsonConverters),
                     "WHAT: the application JSON options changed. WHY: the wire format must stay identical. HOW: keep the enum-as-string and UTC date converters.");
             }
