@@ -19,7 +19,7 @@ whichever ran last. With more levels, the unit that holds an item also says whic
 4. The holder gives it up when its refresh no longer finds it, or when it is deleted. Another unit takes it at its next refresh.
 5. On upgrade the lowest unit number holds it.
 6. Items with the same key on two connections are one item, as before.
-7. When a unit loses items, Work Items publishes `ItemLeftUnit`; Promises removes them from that unit's active
+7. When a unit loses items, Work Items publishes `ItemLeftUpperUnit`; Promises removes them from that unit's active
    Deliveries. Archived ones keep theirs.
 8. Work Items of Teams are not covered. A Team refresh logs one warning with the number also read by another Team.
 
