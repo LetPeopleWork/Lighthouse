@@ -250,7 +250,7 @@
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/OneHolderPerItemTest.cs"
 },
 "expected": "F491",
-"stimulus": "F490",
+"stimulus": "F522",
 "user_result": "F492"
 },
 {
@@ -264,12 +264,12 @@
 "L2/F427",
 "L2/F428"
 ],
-"still_passes_if": "F497",
+"still_passes_if": "F524",
 "test": "An_item_that_leaves_its_holder_leaves_that_units_active_Deliveries_and_stays_in_its_archived_ones",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/OneHolderPerItemTest.cs"
 },
 "expected": "F495",
-"stimulus": "F494",
+"stimulus": "F523",
 "user_result": "F496"
 },
 {
@@ -319,7 +319,7 @@
 "test": "The note on an upper unit's Features tab about items another unit holds",
 "test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/ItemsHeldElsewhereNote.test.tsx"
 },
-"expected": "F507",
+"expected": "F525",
 "stimulus": "F506",
 "user_result": "F508"
 },
@@ -384,7 +384,7 @@
 "C": 2,
 "D": 6,
 "E": 8,
-"F": 521,
+"F": 525,
 "K": 6,
 "L": 9,
 "N": 5,
@@ -3745,14 +3745,11 @@
 "F488": "A person never learns the name of an upper unit they may not see",
 "F489": "Holder names hidden for every reader, which the other scenarios then catch",
 "F49": "No two units share a number, whatever their levels",
-"F490": "Generated runs of thirty refreshes, query changes and deletions over two or three upper units and one to four Features, four fixed seeds",
 "F491": "After every refresh and deletion each upper unit lists exactly what a dictionary model of claims and holders says it holds, under its own query's name, and names as held elsewhere exactly its claimed Features another unit holds",
 "F492": "However the upper units refresh, a Feature is shown by one of them with that unit's data",
 "F493": "A defect that shows only in runs longer than thirty steps or with more than four Features or three units",
-"F494": "A Feature in an active and an archived Delivery of its holder leaves the holder's query and the holder refreshes",
 "F495": "The active Delivery loses it, the archived Delivery keeps it, another unit's Delivery is untouched",
 "F496": "A Feature that moves away leaves the unit's current Deliveries and stays in the ones already archived",
-"F497": "The item also leaves active Deliveries of a third upper unit that never held it",
 "F498": "Two leaf units read twelve shared Work Items and one refreshes after the other",
 "F499": "Both hold all their Work Items, and the refresh logs exactly one warning naming the leaf unit and the count 12",
 "F5": "The upgrade runs by itself at start-up, and the docs say it has a short outage and that going back a release means restoring a backup",
@@ -3764,7 +3761,6 @@
 "F504": "The log stays quiet when nothing is shared",
 "F505": "A zero-count warning worded without also read by another",
 "F506": "The Features tab note is given held-elsewhere items, or is loading, empty or failed",
-"F507": "Ready: the count, the item word and the upper-unit word, the reference ids grouped by holder, (no access) for a hidden holder; loading and empty: nothing; failed: one line with a Retry that asks again",
 "F508": "The other upper unit's Features tab says which Features belong elsewhere and never shows 0 while loading",
 "F509": "Holder groups shown in another order than the approved sketch",
 "F51": "one UPDATE RETURNING statement",
@@ -3781,6 +3777,10 @@
 "F52": "The database runs UPDATE ... RETURNING atomically inside the insert's transaction on SQLite and Postgres",
 "F520": "No other code path can give an item a second holder",
 "F521": "A writer that sets the holder through raw SQL the rule does not read",
+"F522": "Generated runs of thirty refreshes, query changes and deletions over two or three upper units and one to four Features, on four fixed seeds that each reach two units returning one Feature, a deleted holder and a holder whose query drops the Feature",
+"F523": "A Feature in an active and an archived Delivery of its holder, and in an active Delivery of another upper unit, leaves the holder's query and the holder refreshes",
+"F524": "The item leaves the holder's active Deliveries and also those of a third upper unit not in the scenario",
+"F525": "Ready: the count, the item word and the upper-unit word, the reference ids grouped by holder, (no access) for a hidden holder; loading and empty: nothing; failed: one line saying it could not be loaded, with a Retry that asks again",
 "F53": "Two writers; levels 1 and 2; one deleted unit still named by rows without a foreign key",
 "F54": "Read the counter in one statement and write it in another (non-atomic)",
 "F55": "Start the counter from the units left in the tables only, ignoring rows that name a deleted unit",

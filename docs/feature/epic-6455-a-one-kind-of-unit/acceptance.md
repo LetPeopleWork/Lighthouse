@@ -424,7 +424,7 @@ Holder names hidden for every reader, which the other scenarios then catch
 P4
 
 ```text
-Generated runs of thirty refreshes, query changes and deletions over two or three upper units and one to four Features, four fixed seeds
+Generated runs of thirty refreshes, query changes and deletions over two or three upper units and one to four Features, on four fixed seeds that each reach two units returning one Feature, a deleted holder and a holder whose query drops the Feature
 ```
 
 ```text
@@ -458,7 +458,7 @@ A defect that shows only in runs longer than thirty steps or with more than four
 P5
 
 ```text
-A Feature in an active and an archived Delivery of its holder leaves the holder's query and the holder refreshes
+A Feature in an active and an archived Delivery of its holder, and in an active Delivery of another upper unit, leaves the holder's query and the holder refreshes
 ```
 
 ```text
@@ -478,7 +478,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneKindOfUnit\/OneH
 An\_item\_that\_leaves\_its\_holder\_leaves\_that\_units\_active\_Deliveries\_and\_stays\_in\_its\_archived\_ones
 
 ```text
-The item also leaves active Deliveries of a third upper unit that never held it
+The item leaves the holder's active Deliveries and also those of a third upper unit not in the scenario
 ```
 
 ###### Obligations
@@ -557,7 +557,7 @@ The Features tab note is given held-elsewhere items, or is loading, empty or fai
 ```
 
 ```text
-Ready: the count, the item word and the upper-unit word, the reference ids grouped by holder, (no access) for a hidden holder; loading and empty: nothing; failed: one line with a Retry that asks again
+Ready: the count, the item word and the upper-unit word, the reference ids grouped by holder, (no access) for a hidden holder; loading and empty: nothing; failed: one line saying it could not be loaded, with a Retry that asks again
 ```
 
 ```text
