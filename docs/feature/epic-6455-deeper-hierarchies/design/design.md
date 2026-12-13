@@ -281,7 +281,7 @@ fill levels 1 and 2. Units can still override it. B5 counts items with no parent
 | `.../{u}/members`, `.../{u}/reports` | C2 |
 | `.../{u}/deliveries` | C3 |
 
-`/teams` and `/portfolios` answer as now, marked deprecated. In the app: `/levels/2/units/7/...`, for Teams too;
+`/teams` and `/portfolios` answer as now, marked deprecated. In the app: `/levels/{level}/units/7/...`, for Teams too (`/levels/1/units/7/...`);
 `/teams/7/...` and `/portfolios/7/...` redirect. Roles and licence rules are those of the old routes.
 
 ### A1 in full: level addresses are numbers (DD15)
