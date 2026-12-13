@@ -14,7 +14,7 @@ namespace Lighthouse.Backend.Tests.API.Swagger
     [TestFixture]
     public class OpenApiDateParameterTest
     {
-        private const string TeamThroughputPath = "/api/v1/teams/{teamId}/metrics/throughput";
+        private const string LeafUnitThroughputPath = "/api/v1/teams/{teamId}/metrics/throughput";
 
         private static readonly string[] ThroughputDates = ["startDate", "endDate"];
         private static readonly string[] DateNamedParameters = ["asOfDate", "endDate", "startDate"];
@@ -41,16 +41,16 @@ namespace Lighthouse.Backend.Tests.API.Swagger
         }
 
         [Test]
-        public void Team_throughput_start_and_end_date_are_described_as_dates()
+        public void Leaf_unit_throughput_start_and_end_date_are_described_as_dates()
         {
-            var parameters = dateTimeQueryParameters.Where(parameter => parameter.Path == TeamThroughputPath && parameter.Method == "get").ToList();
+            var parameters = dateTimeQueryParameters.Where(parameter => parameter.Path == LeafUnitThroughputPath && parameter.Method == "get").ToList();
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(parameters.Select(parameter => parameter.Name), Is.EquivalentTo(ThroughputDates),
-                    "WHAT: the team throughput operation does not list startDate and endDate as date-time query parameters. WHY: the check names this operation explicitly. HOW: keep the operation in the document with both parameters.");
+                    "WHAT: the leaf unit throughput operation does not list startDate and endDate as date-time query parameters. WHY: the check names this operation explicitly. HOW: keep the operation in the document with both parameters.");
                 Assert.That(parameters.Select(parameter => parameter.Format), Is.All.EqualTo("date"),
-                    "WHAT: team throughput startDate/endDate are not format date. WHY: a client then sends a full time where the application reads a day. HOW: set format date on DateTime query parameters whose name ends in Date.");
+                    "WHAT: leaf unit throughput startDate/endDate are not format date. WHY: a client then sends a full time where the application reads a day. HOW: set format date on DateTime query parameters whose name ends in Date.");
             }
         }
 

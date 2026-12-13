@@ -259,7 +259,7 @@ A type used in both directions is mistaken for request-only
 P5
 
 ```text
-Build the document for version 1 and read the start and end date query parameters of the team throughput operation
+Build the document for version 1 and read the start and end date query parameters of the leaf unit throughput operation
 ```
 
 ```text
@@ -276,7 +276,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiDateParameterTest\.cs
 
-Team\_throughput\_start\_and\_end\_date\_are\_described\_as\_dates
+Leaf\_unit\_throughput\_start\_and\_end\_date\_are\_described\_as\_dates
 
 ```text
 Only some other operation, or only one of the two parameters, is changed

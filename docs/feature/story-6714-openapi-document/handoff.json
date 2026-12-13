@@ -151,13 +151,13 @@
 "L3/F70",
 "L4/F73"
 ],
-"still_passes_if": "F246",
-"test": "Team_throughput_start_and_end_date_are_described_as_dates",
+"still_passes_if": "F259",
+"test": "Leaf_unit_throughput_start_and_end_date_are_described_as_dates",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiDateParameterTest.cs"
 },
-"expected": "F244",
-"stimulus": "F243",
-"user_result": "F245"
+"expected": "F257",
+"stimulus": "F256",
+"user_result": "F258"
 },
 {
 "covers": [
@@ -171,13 +171,13 @@
 "L3/F70",
 "L4/F73"
 ],
-"still_passes_if": "F250",
+"still_passes_if": "F263",
 "test": "Every_date_time_query_parameter_named_like_a_date_is_described_as_a_date",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiDateParameterTest.cs"
 },
-"expected": "F248",
-"stimulus": "F247",
-"user_result": "F249"
+"expected": "F261",
+"stimulus": "F260",
+"user_result": "F262"
 },
 {
 "covers": [
@@ -191,13 +191,13 @@
 "L3/F70",
 "L4/F73"
 ],
-"still_passes_if": "F254",
+"still_passes_if": "F267",
 "test": "Date_time_query_parameter_not_named_like_a_date_keeps_date_time",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiDateParameterTest.cs"
 },
-"expected": "F252",
-"stimulus": "F251",
-"user_result": "F253"
+"expected": "F265",
+"stimulus": "F264",
+"user_result": "F266"
 }
 ]
 },
@@ -206,7 +206,7 @@
 "C": 2,
 "D": 10,
 "E": 9,
-"F": 254,
+"F": 267,
 "K": 4,
 "L": 4,
 "P": 9,
@@ -1259,20 +1259,20 @@
 "F240": "List the formatters, the actions that fix their answer media type and the application JSON converters against the framework default",
 "F241": "Same formatter types, no action declares a produced media type, enum and UTC date converters present",
 "F242": "A Produces attribute is removed from a text formatter list only",
-"F243": "Build the document for version 1 and read the start and end date query parameters of the team throughput operation",
-"F244": "Both are described as dates (format date)",
-"F245": "A client sees a day-only parameter and sends a day, not a full time",
-"F246": "Only some other operation, or only one of the two parameters, is changed",
-"F247": "Build the document and list every query parameter of date-time type whose name ends in Date, including optional ones",
-"F248": "startDate, endDate and asOfDate are all described as dates on every operation",
-"F249": "Every date-only query parameter in the document is described as a date",
 "F25": "A3 Serialisation is fixed: OpenApiSpecVersion 3.0, indented JSON, UTF-8 without BOM, LF, one final newline; .gitattributes marks Lighthouse.Backend/openapi/*.json as eol=lf. A4 Determinism by construction: DocumentOrderFilter sorts paths, parameters, tags and component schemas by ordinal order so reflection order cannot change the bytes.",
-"F250": "Optional date parameters or asOfDate stay date-time",
-"F251": "Build the document and list every query parameter of date-time type whose name does not end in Date",
-"F252": "Such parameters keep date-time",
-"F253": "Parameters that carry a point in time are not turned into dates",
-"F254": "A filter that turns every date-time parameter into a date is rejected only through the single parameter named date",
+"F256": "Build the document for version 1 and read the start and end date query parameters of the leaf unit throughput operation",
+"F257": "Both are described as dates (format date)",
+"F258": "A client sees a day-only parameter and sends a day, not a full time",
+"F259": "Only some other operation, or only one of the two parameters, is changed",
 "F26": "D5 Required by use, decided on CLR types: AlwaysWrittenIsRequiredFilter (IDocumentFilter) walks the response CLR types of every operation transitively (properties, array elements, generic arguments, dictionary values), looks each up in the SchemaRepository and marks every property without JsonIgnore as required (JSON name from JsonPropertyName else camelCase). A type reachable only from request bodies is never visited; a DTO used in both directions counts as an answer type. No Request name rule.",
+"F260": "Build the document and list every query parameter of date-time type whose name ends in Date, including optional ones",
+"F261": "startDate, endDate and asOfDate are all described as dates on every operation",
+"F262": "Every date-only query parameter in the document is described as a date",
+"F263": "Optional date parameters or asOfDate stay date-time",
+"F264": "Build the document and list every query parameter of date-time type whose name does not end in Date",
+"F265": "Such parameters keep date-time",
+"F266": "Parameters that carry a point in time are not turned into dates",
+"F267": "A filter that turns every date-time parameter into a date is rejected only through the single parameter named date",
 "F27": "D4 JsonOnlyAnswersFilter (IDocumentFilter) removes text/plain and text/json from every response content; no Produces attribute and no formatter change, so the wire is identical. Request body media types stay. P2 is configuration only: SupportNonNullableReferenceTypes and UseAllOfToExtendReferenceSchemas in ApiDocumentConfiguration.",
 "F28": "A5 Local stale check is the staleness test itself (dotnet test and Test-Fast run it). Regeneration is LIGHTHOUSE_WRITE_OPENAPI=1 dotnet test filtered to the committed-document test; ignored when CI=true. Its failure text states WHAT (committed v1.json differs from the code), WHY, and HOW (the exact command).",
 "F29": "A6 A7 Contract check: one node script .github/scripts/openapi-contract.mjs --before SHA --head SHA reads v1.json at the before SHA from git, runs oasdiff breaking old new --fail-on ERR, and reads the trailer API-Breaking-Change from git log before..head. A non-empty trailer lets the break through and prints each break and the reason; an empty trailer value is not accepted; before file absent: skip stated; zero or unfetchable before SHA: compare with origin/main stated; oasdiff missing in CI: red. oasdiff is injected so the script is testable. CI and the pre-push hook run the same script, so the verdict is the same locally and in CI.",
