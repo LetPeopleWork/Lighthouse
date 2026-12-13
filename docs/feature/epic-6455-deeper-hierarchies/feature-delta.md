@@ -1042,7 +1042,7 @@ These win over the drafts in `design/`, which the architect revises once the A a
 B2 #6841, B3 #6852, B4 #6842, B5 #6844. C: C1 to C5 #6853 to #6857. D: D1 to D3 #6858 to #6860. Removed: #6843, #6845, #6861 (D4, moved to Epic #6349, DD27). The slice letters
 in "Levels, as many as needed" are the earlier ones; `design/design.md` has the current list.
 
-**At the wrap-up:** the reminder Story for the old tables (DD3), the reminder Story to remove the deprecated Team and Portfolio routes (DD28), and a note on where "Portfolio" is still in the code (DD21).
+**At the wrap-up:** the reminder Story for the old tables (DD3), the reminder Story to remove the deprecated Team and Portfolio routes (DD28), and a note on where "Portfolio" is still in the code (DD21), and a standing reminder in `CLAUDE.md`: a change that touches a Team or Portfolio name in code renames it to leaf unit / upper unit, for as long as those words remain spread over the codebase (maintainer, 2026-12-13).
 
 ## Wave: DEVOPS / [REF] Upgrade and usage data (2026-12-11)
 
@@ -1100,6 +1100,7 @@ watches this; Lighthouse has no central monitoring of installations.
 | DL4 | **Sketches approved** (design.md, section 14): A5 (every unit page at `/levels/{level}/units/{unit}/...`, Teams too; `/teams/7/...` and `/portfolios/7/...` redirect), B1 (today's `LevelsBox`: "+" adds a level above its row; Remove only on an empty top level), B2 Overview (one table per level, highest first, each with its own Add), and the unit page of B2, B4 and B5 (Progress counts the items one level below; no date names its reason; the tabs of C come with their slices). The A3 note was approved on 2026-12-11. Still to sketch: C and D. |
 | DL5 | **A unit page looks the same on every level above the Teams** once this Epic is done: a level-2 page (Portfolio) and a level-3 page (Change) differ only where the design says so, no default-size settings above level 2 (DD9) and write-back only on levels 1 and 2 until Epic #6349 (DD27). Progress follows one rule everywhere: the items of the level directly below, which on level 2 are the Work Items. |
 | DL6 | **Delivery stays serial**: one slice at a time. Only the preparation of the improvement Stories runs beside it, in its own worktree: #6377 from 2026-12-12 (beside feature P's close and A2), #6714 beside A3, #6386 beside B5. |
+| DL7 | **Every file a slice creates or touches uses the level words** (maintainer, 2026-12-13): *leaf unit* (`Leaf…`) for the Teams level, *upper unit* (`Upper…`) for any unit above it; "unit" alone means a unit on any level, Teams included. No new name contains Team or Portfolio, and a Team or Portfolio name the slice touches is renamed. Exceptions: user-visible copy (the configurable terms), log text tests assert by fragment, deprecated routes, wire fields and stored names. A rename that spreads far beyond the slice goes on the wrap-up list. |
 
 ## Wave: DELIVER / [REF] Slice A2: findings and host decisions (2026-12-12)
 
