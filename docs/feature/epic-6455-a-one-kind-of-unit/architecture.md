@@ -4640,6 +4640,42 @@ Extend
 
 None.
 
+Lighthouse\.Frontend\/src\/hooks\/useUnitLists\.ts
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/PortfolioMetricsView\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamMetricsView\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/services\/Api\/PortfolioService\.ts
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/services\/Api\/TeamService\.ts
+
+Extend
+
+None.
+
 Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitAddress\.test\.tsx
 
 #### Verification
@@ -4745,6 +4781,20 @@ Lighthouse\.Frontend\/src\/pages\/Overview\/OverviewDashboard\.addUnit\.test\.ts
 Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamDetail\.refreshFailure\.test\.tsx
 
 Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/PortfolioDetail\.involvedTeams\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/RefusedCreateShowsServerWords\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/TerminologyConfiguration\.test\.tsx
+
+Lighthouse\.Frontend\/src\/hooks\/sharedListOwners\.test\.ts
+
+Lighthouse\.Frontend\/src\/hooks\/useLicenseRestrictions\.test\.ts
+
+Lighthouse\.Frontend\/src\/services\/Api\/PortfolioService\.test\.ts
+
+Lighthouse\.Frontend\/src\/services\/Api\/TeamService\.test\.ts
 
 None.
 

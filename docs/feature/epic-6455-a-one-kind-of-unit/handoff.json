@@ -3754,7 +3754,14 @@
 "Lighthouse.Frontend/src/pages/Units/Edit/UnitSaveAddresses.test.tsx",
 "Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.addUnit.test.tsx",
 "Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetail.refreshFailure.test.tsx",
-"Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetail.involvedTeams.test.tsx"
+"Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetail.involvedTeams.test.tsx",
+"Lighthouse.Frontend/src/components/Common/CreateWizards/RefusedCreateShowsServerWords.test.tsx",
+"Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx",
+"Lighthouse.Frontend/src/components/TerminologyConfiguration.test.tsx",
+"Lighthouse.Frontend/src/hooks/sharedListOwners.test.ts",
+"Lighthouse.Frontend/src/hooks/useLicenseRestrictions.test.ts",
+"Lighthouse.Frontend/src/services/Api/PortfolioService.test.ts",
+"Lighthouse.Frontend/src/services/Api/TeamService.test.ts"
 ],
 "targets": [
 {
@@ -3860,6 +3867,30 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/pages/Common/Reports/print/reportPrintRoutes.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/useUnitLists.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioMetricsView.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/PortfolioService.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/TeamService.ts"
 }
 ],
 "verification": [
