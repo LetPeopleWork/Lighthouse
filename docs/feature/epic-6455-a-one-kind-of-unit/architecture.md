@@ -4616,6 +4616,24 @@ Extend
 
 None.
 
+Lighthouse\.Frontend\/src\/components\/Common\/Team\/ModifyTeamSettings\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/ModifyProjectSettings\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Edit\/ForecastSettingsComponent\.tsx
+
+Extend
+
+None.
+
 Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitAddress\.test\.tsx
 
 #### Verification
@@ -4669,6 +4687,26 @@ Lighthouse\.Frontend\/src\/services\/UsageData\/usageDataEvents\.featuresHeld\.t
 Lighthouse\.Frontend\/src\/services\/UsageData\/usageDataRouteKeys\.test\.ts
 
 Lighthouse\.Frontend\/src\/tests\/MockApiServiceProvider\.ts
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Edit\/EditTeam\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Edit\/EditPortfolio\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Overview\/OverviewDashboard\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/ModifyProjectSettings\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/Team\/ModifyTeamSettings\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/Team\/ModifyTeamSettings\.queryCommit\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/Team\/ModifyTeamSettings\.readiness\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/Team\/ModifyTeamSettings\.refinement\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/Team\/ModifyTeamSettings\.refinementNeed\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/Team\/ModifyTeamSettings\.usageData\.test\.tsx
 
 None.
 

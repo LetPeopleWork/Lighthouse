@@ -3728,7 +3728,17 @@
 "Lighthouse.Frontend/src/services/Api/UnitService.test.ts",
 "Lighthouse.Frontend/src/services/UsageData/usageDataEvents.featuresHeld.test.tsx",
 "Lighthouse.Frontend/src/services/UsageData/usageDataRouteKeys.test.ts",
-"Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts"
+"Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts",
+"Lighthouse.Frontend/src/pages/Teams/Edit/EditTeam.test.tsx",
+"Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.test.tsx",
+"Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.test.tsx",
+"Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.test.tsx",
+"Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.test.tsx",
+"Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.queryCommit.test.tsx",
+"Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.readiness.test.tsx",
+"Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.refinement.test.tsx",
+"Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.refinementNeed.test.tsx",
+"Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.usageData.test.tsx"
 ],
 "targets": [
 {
@@ -3818,6 +3828,18 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/RowActionsCell.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Edit/ForecastSettingsComponent.tsx"
 }
 ],
 "verification": [
