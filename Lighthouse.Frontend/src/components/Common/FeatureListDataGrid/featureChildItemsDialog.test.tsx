@@ -188,7 +188,7 @@ const everyFeatureList: [string, () => void][] = [
 	],
 	[
 		"the Portfolio's Feature list",
-		() => showWithin(<UpperUnitFeatureList portfolio={oceanExplorer} />),
+		() => showWithin(<UpperUnitFeatureList upperUnit={oceanExplorer} />),
 	],
 	[
 		"a Delivery's Features",

@@ -2,7 +2,7 @@ import type { IMovedItemNote } from "../../../models/Levels/UpgradeNotes";
 
 /** The organisation's words the line about a moved item uses. */
 export interface MovedItemWords {
-	portfolio: string;
+	upperUnit: string;
 	delivery: string;
 	deliveries: string;
 }
@@ -12,7 +12,7 @@ export const movedItemSentence = (
 	note: IMovedItemNote,
 	words: MovedItemWords,
 ): string => {
-	const moved = `${note.referenceId} ${note.itemName} now belongs to ${note.holderName} only. ${note.lostByName} read it too and no longer lists it (the ${words.portfolio} with the lower number keeps it).`;
+	const moved = `${note.referenceId} ${note.itemName} now belongs to ${note.holderName} only. ${note.lostByName} read it too and no longer lists it (the ${words.upperUnit} with the lower number keeps it).`;
 	if (note.leftDeliveries.length === 0) {
 		return moved;
 	}

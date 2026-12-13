@@ -95,7 +95,7 @@ beforeEach(() => {
 describe("Feature list search on every full list", () => {
 	it("finds a Feature by its reference ID on the Portfolio Features tab", async () => {
 		await givenTheList(
-			<UpperUnitFeatureList portfolio={NorthwindPlatform} />,
+			<UpperUnitFeatureList upperUnit={NorthwindPlatform} />,
 			twoFeatures(),
 		);
 

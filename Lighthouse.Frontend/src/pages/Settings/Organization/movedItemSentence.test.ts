@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { movedItemSentence } from "./movedItemSentence";
 
 const words = {
-	portfolio: "Portfolio",
+	upperUnit: "Portfolio",
 	delivery: "Delivery",
 	deliveries: "Deliveries",
 };

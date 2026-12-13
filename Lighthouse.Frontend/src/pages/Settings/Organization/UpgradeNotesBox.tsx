@@ -123,7 +123,7 @@ const MovedItemLine: React.FC<{ note: IMovedItemNote }> = ({ note }) => {
 	return (
 		<Typography variant="body2">
 			{movedItemSentence(note, {
-				portfolio: getTerm(TERMINOLOGY_KEYS.PORTFOLIO),
+				upperUnit: getTerm(TERMINOLOGY_KEYS.PORTFOLIO),
 				delivery: getTerm(TERMINOLOGY_KEYS.DELIVERY),
 				deliveries: getTerm(TERMINOLOGY_KEYS.DELIVERIES),
 			})}

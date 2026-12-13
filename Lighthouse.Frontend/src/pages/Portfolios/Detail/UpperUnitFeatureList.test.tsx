@@ -308,7 +308,7 @@ describe("UpperUnitFeatureList component", () => {
 		renderWithQueryClient(
 			<MockApiServiceProvider>
 				<MemoryRouter>
-					<UpperUnitFeatureList portfolio={portfolio} />
+					<UpperUnitFeatureList upperUnit={portfolio} />
 				</MemoryRouter>
 			</MockApiServiceProvider>,
 		);
@@ -346,7 +346,7 @@ describe("UpperUnitFeatureList component", () => {
 		renderWithQueryClient(
 			<MockApiServiceProvider>
 				<MemoryRouter>
-					<UpperUnitFeatureList portfolio={portfolio} />
+					<UpperUnitFeatureList upperUnit={portfolio} />
 				</MemoryRouter>
 			</MockApiServiceProvider>,
 		);
@@ -373,7 +373,7 @@ describe("UpperUnitFeatureList component", () => {
 		renderWithQueryClient(
 			<MockApiServiceProvider>
 				<MemoryRouter>
-					<UpperUnitFeatureList portfolio={portfolio} />
+					<UpperUnitFeatureList upperUnit={portfolio} />
 				</MemoryRouter>
 			</MockApiServiceProvider>,
 		);
@@ -391,7 +391,7 @@ describe("UpperUnitFeatureList component", () => {
 		renderWithQueryClient(
 			<MockApiServiceProvider>
 				<MemoryRouter>
-					<UpperUnitFeatureList portfolio={portfolio} />
+					<UpperUnitFeatureList upperUnit={portfolio} />
 				</MemoryRouter>
 			</MockApiServiceProvider>,
 		);
@@ -411,7 +411,7 @@ describe("UpperUnitFeatureList component", () => {
 		renderWithQueryClient(
 			<MockApiServiceProvider>
 				<MemoryRouter>
-					<UpperUnitFeatureList portfolio={portfolio} />
+					<UpperUnitFeatureList upperUnit={portfolio} />
 				</MemoryRouter>
 			</MockApiServiceProvider>,
 		);
@@ -441,7 +441,7 @@ const theRowOf = (name: RegExp) => screen.findByRole("row", { name });
 const renderListOf = (...rows: IFeature[]) =>
 	renderAFeatureList(
 		<UpperUnitFeatureList
-			portfolio={Object.assign(new Portfolio(), { id: 2 })}
+			upperUnit={Object.assign(new Portfolio(), { id: 2 })}
 		/>,
 		{
 			terms: TENANT_TERMS,

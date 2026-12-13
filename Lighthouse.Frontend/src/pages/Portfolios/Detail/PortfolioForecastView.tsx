@@ -13,7 +13,7 @@ const PortfolioForecastView: React.FC<PortfolioForecastViewProps> = ({
 	return (
 		<Grid container spacing={3}>
 			<Grid size={{ xs: 12 }}>
-				<UpperUnitFeatureList portfolio={portfolio} />
+				<UpperUnitFeatureList upperUnit={portfolio} />
 			</Grid>
 		</Grid>
 	);

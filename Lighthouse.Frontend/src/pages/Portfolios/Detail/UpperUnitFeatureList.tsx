@@ -25,13 +25,13 @@ import ItemsHeldElsewhereNote from "./ItemsHeldElsewhereNote";
 const NO_FEATURES: IFeature[] = [];
 
 interface UpperUnitFeatureListProps {
-	portfolio: IPortfolio;
+	upperUnit: IPortfolio;
 }
 
 const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
-	portfolio,
+	upperUnit,
 }) => {
-	const featureList = useFeatureList({ kind: "portfolio", id: portfolio.id });
+	const featureList = useFeatureList({ kind: "portfolio", id: upperUnit.id });
 	const features = featureList.data?.features ?? NO_FEATURES;
 	const { parentsByReferenceId } = featureList;
 
@@ -39,7 +39,7 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
 	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
 	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
-	const portfolioTerm = getTerm(TERMINOLOGY_KEYS.PORTFOLIO);
+	const upperUnitTerm = getTerm(TERMINOLOGY_KEYS.PORTFOLIO);
 
 	const {
 		selectedFeature,
@@ -60,7 +60,7 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 				renderCell: ({ row }) => (
 					<FeatureProgressIndicator
 						feature={row}
-						teams={portfolio.involvedTeams}
+						teams={upperUnit.involvedTeams}
 						isUsingDefaultFeatureSize={row.isUsingDefaultFeatureSize}
 						onShowDetails={() => Promise.resolve(handleShowFeatureDetails(row))}
 					/>
@@ -73,7 +73,7 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 		],
 		[
 			featureTerm,
-			portfolio.involvedTeams,
+			upperUnit.involvedTeams,
 			parentsByReferenceId,
 			handleShowFeatureDetails,
 		],
@@ -81,16 +81,16 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 
 	const getActiveWorkTeams = useCallback(
 		(row: IFeature) => {
-			const teamIdsAtWork = new Set(
+			const leafUnitIdsAtWork = new Set(
 				(featureList.data?.activeWork ?? [])
 					.filter((work) => work.featureReferenceIds.includes(row.referenceId))
 					.map((work) => work.teamId),
 			);
-			return portfolio.involvedTeams.filter((team) =>
-				teamIdsAtWork.has(team.id),
+			return upperUnit.involvedTeams.filter((team) =>
+				leafUnitIdsAtWork.has(team.id),
 			);
 		},
-		[portfolio.involvedTeams, featureList.data],
+		[upperUnit.involvedTeams, featureList.data],
 	);
 
 	return (
@@ -103,13 +103,13 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 			<FeatureListDataGrid
 				features={features}
 				columns={columns}
-				storageKey={`portfolio-features-${portfolio.id}`}
-				hideCompletedStorageKey={`lighthouse_hide_completed_features_portfolio_${portfolio.id}`}
+				storageKey={`portfolio-features-${upperUnit.id}`}
+				hideCompletedStorageKey={`lighthouse_hide_completed_features_portfolio_${upperUnit.id}`}
 				status={featureList.look}
 				// Until an answer has arrived the list is not empty, only unanswered, so it must not claim to be.
 				emptyStateMessage={
 					featureList.look === "ready"
-						? `This ${portfolioTerm} has no ${featuresTerm} yet.`
+						? `This ${upperUnitTerm} has no ${featuresTerm} yet.`
 						: ""
 				}
 				allCompletedMessage={(count) =>
