@@ -1810,4 +1810,78 @@ None.
 
 ## Examination
 
+### E1
+
+not_examined
+
+```text
+No observation of an upgraded existing database on SQLite or Postgres; compare tools seed fresh and show shifted ids; metrics compare did not finish.
+```
+
+### E2
+
+not_examined
+
+```text
+No observation of creating a Team and a Portfolio on an upgraded database with overlapping ids; only fresh-seed id shift seen.
+```
+
+### E3
+
+unmet
+
+#### Observations
+
+```text
+ef-model-unchanged: no pending model changes on Sqlite and Postgres. Docs read: docs/Installation/installation.md section 'Upgrading to the release that puts Teams and Portfolios in one table' says first start moves units, take a backup, and going back = install previous release AND restore backup. It does not say 'short outage'; only kubernetes.md says the API is down during upgrade, plus a manual one-command step on Kubernetes for existing installs. Upgrade runs at start-up by itself (first start).
+```
+
+product_violation
+
+#### Waiver
+
 None.
+
+### E4
+
+met
+
+#### Observations
+
+```text
+backend-tests OneKindOfUnit: 24 of 24 passed, incl. one holder per item over any refresh/delete order, holder name null for unreadable reader, archived Delivery keeps item, leaf-unit item counted for both with one warning per refresh, unit routes per level read/rename/delete/settings/items/refresh independent per level. Public tests only; S1 SQLite migration/Postgres seeding tests not in this fragment.
+```
+
+### E5
+
+not_examined
+
+```text
+System Admin moved-Features view and real roles not observable by me; only runtime Delivery tests passed.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+backend-tests OneKindOfUnit: 24 of 24 passed, incl. one holder per item over any refresh/delete order, holder name null for unreadable reader, archived Delivery keeps item, leaf-unit item counted for both with one warning per refresh, unit routes per level read/rename/delete/settings/items/refresh independent per level. Public tests only; S1 SQLite migration/Postgres seeding tests not in this fragment.
+```
+
+### E7
+
+not_examined
+
+```text
+OpenAPI deprecation mark and old-route answers vs base not observed; compare diffs only show shifted ids and additive heldElsewhere.
+```
+
+### E8
+
+not_examined
+
+```text
+Only component tests passed; no real browser redirect of deep or bookmarked links observed.
+```

@@ -893,7 +893,7 @@
 "C": 2,
 "D": 6,
 "E": 8,
-"F": 644,
+"F": 651,
 "K": 6,
 "L": 9,
 "N": 5,
@@ -3899,6 +3899,47 @@
 }
 }
 },
+"examination": {
+"E1": {
+"reason": "F645",
+"verdict": "not_examined"
+},
+"E2": {
+"reason": "F646",
+"verdict": "not_examined"
+},
+"E3": {
+"class": "product_violation",
+"observations": [
+"F647"
+],
+"verdict": "unmet"
+},
+"E4": {
+"observations": [
+"F648"
+],
+"verdict": "met"
+},
+"E5": {
+"reason": "F649",
+"verdict": "not_examined"
+},
+"E6": {
+"observations": [
+"F648"
+],
+"verdict": "met"
+},
+"E7": {
+"reason": "F650",
+"verdict": "not_examined"
+},
+"E8": {
+"reason": "F651",
+"verdict": "not_examined"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -4528,7 +4569,14 @@
 "F642": "Address becomes /levels/2/units/7",
 "F643": "Old upper unit bookmarks still reach the unit",
 "F644": "No redirect, or the wrong level, fails it",
+"F645": "No observation of an upgraded existing database on SQLite or Postgres; compare tools seed fresh and show shifted ids; metrics compare did not finish.",
+"F646": "No observation of creating a Team and a Portfolio on an upgraded database with overlapping ids; only fresh-seed id shift seen.",
+"F647": "ef-model-unchanged: no pending model changes on Sqlite and Postgres. Docs read: docs/Installation/installation.md section 'Upgrading to the release that puts Teams and Portfolios in one table' says first start moves units, take a backup, and going back = install previous release AND restore backup. It does not say 'short outage'; only kubernetes.md says the API is down during upgrade, plus a manual one-command step on Kubernetes for existing installs. Upgrade runs at start-up by itself (first start).",
+"F648": "backend-tests OneKindOfUnit: 24 of 24 passed, incl. one holder per item over any refresh/delete order, holder name null for unreadable reader, archived Delivery keeps item, leaf-unit item counted for both with one warning per refresh, unit routes per level read/rename/delete/settings/items/refresh independent per level. Public tests only; S1 SQLite migration/Postgres seeding tests not in this fragment.",
+"F649": "System Admin moved-Features view and real roles not observable by me; only runtime Delivery tests passed.",
 "F65": "A migration that never finishes because the pod is restarted",
+"F650": "OpenAPI deprecation mark and old-route answers vs base not observed; compare diffs only show shifted ids and additive heldElsewhere.",
+"F651": "Only component tests passed; no real browser redirect of deep or bookmarked links observed.",
 "F66": "failureThreshold 360; DL1 timing on the curated dev backup",
 "F67": "Assumption: SQLite migration is atomic. Negated: crash mid table rebuild with foreign keys off",
 "F68": "The backup taken before the upgrade",
