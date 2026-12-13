@@ -42,9 +42,9 @@ namespace Lighthouse.Backend.Services.Implementation
             var verdicts = await featureMoveAuthorization.GetVerdictsAsync(user, readable, readablePortfolioIds, cancellationToken);
             var dependencies = await dependencyRendering.WhatTheseFeaturesWaitOn(user, readable, positions, everyFeatureIsLoaded: false, cancellationToken);
             var parents = await ParentsOf(user, readable, cancellationToken);
-            var teamsAtWork = await activeWork.Of(user, readable, cancellationToken);
+            var leafUnitsAtWork = await activeWork.Of(user, readable, cancellationToken);
 
-            return new FeatureListRead(readable, readablePortfolioIds, positions, verdicts, dependencies, parents, teamsAtWork, heldElsewhere);
+            return new FeatureListRead(readable, readablePortfolioIds, positions, verdicts, dependencies, parents, leafUnitsAtWork, heldElsewhere);
         }
 
         /// <summary>The items this upper unit's query returns that another unit holds. A holder the reader may not read is never named.</summary>

@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.API
 
             list.Features.AddRange(await Rows(read));
             list.Parents.AddRange(read.Parents.Select(parent => new FeatureListParentDto(parent.ReferenceId, parent.Name, parent.Url)));
-            list.ActiveWork.AddRange(read.ActiveWork.Select(work => new FeatureListActiveWorkDto(work.TeamId, work.FeatureReferenceIds)));
+            list.ActiveWork.AddRange(read.ActiveWork.Select(work => new FeatureListActiveWorkDto(work.LeafUnitId, work.FeatureReferenceIds)));
             list.HeldElsewhere.AddRange(read.HeldElsewhere);
 
             return list;

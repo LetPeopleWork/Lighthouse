@@ -124,7 +124,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(list.ActiveWork.Select(work => work.TeamId), Is.EqualTo(OnlyAtlas));
+                Assert.That(list.ActiveWork.Select(work => work.LeafUnitId), Is.EqualTo(OnlyAtlas));
                 Assert.That(list.ActiveWork.Single().FeatureReferenceIds, Is.EqualTo(OnlyCheckout));
             }
         }
