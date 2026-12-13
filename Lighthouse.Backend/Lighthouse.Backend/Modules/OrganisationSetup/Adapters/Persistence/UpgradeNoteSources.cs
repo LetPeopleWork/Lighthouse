@@ -36,14 +36,21 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
 
             return [.. rows
                 .GroupBy(row => (row.ItemId, row.LostByUnitId))
-                .Select(line => new MovedItemNote(
-                    line.First().ItemReferenceId,
-                    line.First().ItemName,
-                    line.First().LostByName,
-                    line.First().HolderName,
-                    [.. line.Select(row => row.LeftDeliveryName).OfType<string>().Order(StringComparer.Ordinal)]))
+                .Select(NoteOf)
                 .OrderBy(note => note.ReferenceId, StringComparer.Ordinal)
                 .ThenBy(note => note.LostByName, StringComparer.Ordinal)];
+        }
+
+        // Every row of one item and one losing unit repeats the item and the units; only the Delivery differs.
+        private static MovedItemNote NoteOf(IEnumerable<ItemMovedAtUpgradeRecord> rows)
+        {
+            var first = rows.First();
+            return new MovedItemNote(
+                first.ItemReferenceId,
+                first.ItemName,
+                first.LostByName,
+                first.HolderName,
+                [.. rows.Select(row => row.LeftDeliveryName).OfType<string>().Order(StringComparer.Ordinal)]);
         }
     }
 }
