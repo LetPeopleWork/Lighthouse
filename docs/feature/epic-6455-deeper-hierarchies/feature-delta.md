@@ -1175,3 +1175,15 @@ the rename spreads far):** `TeamDetail.tsx`, `TeamFeatureList.tsx`, `EditTeam.ts
 `PortfolioFeatureWipQuickSetting.tsx` and their test families; the `api: "teams" | "portfolios"` prop of `DataOverviewTable`
 and `RowActionsCell` (becomes a level); the stub name `mockUpdateTeamData` in the `ModifyTeamSettings` tests; the casts in the
 test mock `unitServiceOverTheOldOnes`, which goes once the detail-page tests stub the unit service directly. Also left after feature A's candidate review: `getTeams`, `getPortfolios`, `createTeam`, `createPortfolio`, `getTeamSettings` and `getPortfolioSettings` on the old frontend services have no production caller any more, but about 45 test files still stub them through the mock's delegation; they go with the test rewrite, at the latest with Epic #6749.
+
+## Wave: DELIVER / [REF] Maintainer decisions before feature B (2026-12-13)
+
+Feature B is recorded in nwdes as `epic-6455-b-units-on-any-level`: S1 = B1 #6851, S2 = B2 #6841, S3 = B3 #6852,
+S4 = B4 #6842, S5 = B5 #6844.
+
+| # | Decision |
+|---|---|
+| DL8 | **Rigor of feature B**: B1, B2 and B3 thorough (opus crafts, sonnet reviews); B4 and B5 standard (sonnet crafts, haiku reviews). |
+| DL9 | **Sketches approved under DL4**: B1 (today's `LevelsBox`, "+" adds a level above its row), B2's Overview (one table per level, highest first, each with its own Add) and the unit page of B2, B4 and B5. The loading and failure looks are those of design.md, section 14. |
+| DL10 | **Rights on a third level: option (a).** B2 maps every level above 1 to the upper-unit rights; C2 replaces it with rules keyed by level and unit. |
+| DL11 | **Lesson from A5.** A slice that moves an address or a service declares the existing tests it will migrate as supports before the craft, so the slice review does not count them as test changes outside the oracle. A slice that renames an earlier slice's oracle file makes that slice's oracle approval stale, so a rename waits for the wrap-up list or is agreed before the craft. |
