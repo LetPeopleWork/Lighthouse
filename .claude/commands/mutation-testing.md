@@ -151,7 +151,7 @@ pnpm exec stryker run docs/feature/<feature>/mutation/stryker.<id>.frontend.json
   "timeoutMS": 120000,
   "inPlace": true,
   "disableTypeChecks": false,
-  "ignorePatterns": ["/dist", "/coverage", "/playwright-report", "/reports"],
+  "ignorePatterns": ["/dist", "/coverage", "/playwright-report", "/reports", "/src-tauri/target"],
   "mutate": ["src/models/Common/DataRetrievalSchemaDefaults.ts:56-66"],
   "thresholds": { "high": 90, "low": 80, "break": 0 },
   "jsonReporter": { "fileName": "stryker-<id>-frontend.json" },
@@ -164,6 +164,9 @@ Four frontend-specific traps:
 - **`inPlace: true` mutates your working tree.** StrykerJS restores on a clean exit; a crash or a
   Ctrl-C can leave mutants in `src/`. **Always `git status` after a frontend run** and revert anything
   unexpected before committing.
+- **Keep `/src-tauri/target` in `ignorePatterns`.** StrykerJS copies everything not ignored into its sandbox, and
+  the Standalone app's Rust build folder can reach tens of gigabytes: Story 6838's first frontend run ran out of
+  memory after 3 minutes copying 33 GB of it.
 - **Anchor `ignorePatterns` to the root (`/reports`, not `reports`).** An unanchored pattern matches
   case-insensitively at any depth: `reports` silently dropped every `src/**/Reports/` source directory
   ("did not result in any files") in Epic 5878's first run.
