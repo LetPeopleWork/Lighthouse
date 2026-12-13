@@ -14,13 +14,20 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         IUnitReader unitReader,
         DefaultFeatureSize defaultFeatureSize)
     {
-        public async Task UpdateRemainingWorkForPortfolio(Portfolio portfolio, Lazy<PortfolioOnItsConnection?> portfolioOnItsConnection)
+        public Task UpdateRemainingWorkForPortfolio(Portfolio portfolio, Lazy<PortfolioOnItsConnection?> portfolioOnItsConnection)
+            => UpdateRemainingWork(portfolio, portfolioOnItsConnection, () => featureRepository.EveryFeatureOfPortfolio(portfolio.Id));
+
+        /// <summary>For a refresh of the Portfolio itself, which has just read the Features it holds and hands them on.</summary>
+        public Task UpdateRemainingWorkForPortfolio(Portfolio portfolio, Lazy<PortfolioOnItsConnection?> portfolioOnItsConnection, IReadOnlyList<Feature> held)
+            => UpdateRemainingWork(portfolio, portfolioOnItsConnection, () => held);
+
+        private async Task UpdateRemainingWork(Portfolio portfolio, Lazy<PortfolioOnItsConnection?> portfolioOnItsConnection, Func<IReadOnlyList<Feature>> heldFeatures)
         {
             // Stryker disable once all: entry trace of the remaining-work pass; the pass itself is the statements below, which Stryker mutates on their own.
             logger.LogDebug("Updating Remaining Work for Portfolio {PortfolioName}", portfolio.Name);
             await defaultFeatureSize.Load(portfolio);
 
-            var held = HeldBy(portfolio);
+            var held = new PortfolioFeatures(portfolio, heldFeatures(), defaultFeatureSize.InfersDefaultFeatureSize(portfolio));
 
             RefreshRemainingWork(held);
 
@@ -31,10 +38,6 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             // Stryker disable once all: exit trace of that same pass; nothing branches on it and no caller reads it.
             logger.LogDebug("Done Updating Remaining Work for Portfolio {PortfolioName}", portfolio.Name);
         }
-
-        private PortfolioFeatures HeldBy(Portfolio portfolio)
-            => new(portfolio, featureRepository.EveryFeatureOfPortfolio(portfolio.Id),
-                defaultFeatureSize.InfersDefaultFeatureSize(portfolio));
 
         private void RefreshRemainingWork(PortfolioFeatures portfolioFeatures)
         {

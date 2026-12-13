@@ -32,10 +32,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             var fetchShape = await fetchShapes.ForPortfolio(portfolioOnItsConnection);
 
             var featureHalf = await featureSync.RefreshFeatures(portfolioOnItsConnection, fetchShape.Changed);
-            await parentFeatureRefresh.RefreshParentFeatures(portfolioOnItsConnection, fetchShape.Changed, featureHalf.Downloaded);
+            await parentFeatureRefresh.RefreshParentFeatures(portfolioOnItsConnection, fetchShape.Changed, featureHalf.Downloaded, featureHalf.Held);
             var outcome = featureHalf.Outcome with { Reason = fetchShape.Reason };
 
-            await remainingWorkRefresh.UpdateRemainingWorkForPortfolio(portfolio, new Lazy<PortfolioOnItsConnection?>(portfolioOnItsConnection));
+            await remainingWorkRefresh.UpdateRemainingWorkForPortfolio(portfolio, new Lazy<PortfolioOnItsConnection?>(portfolioOnItsConnection), featureHalf.Held);
 
             await dependencyRefreshReporter.ReportOn(portfolio);
 

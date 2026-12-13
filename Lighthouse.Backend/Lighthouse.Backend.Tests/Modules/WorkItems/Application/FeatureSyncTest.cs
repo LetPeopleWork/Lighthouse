@@ -114,7 +114,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
         private static Feature AFeature(string referenceId, string state) => new() { ReferenceId = referenceId, Name = referenceId, State = state };
 
-        private Task<(SyncOutcome Outcome, HashSet<string> Downloaded)> Refresh()
+        private Task<(SyncOutcome Outcome, HashSet<string> Downloaded, IReadOnlyList<Feature> Held)> Refresh()
         {
             var factory = new Mock<IWorkTrackingConnectorFactory>();
             factory.Setup(f => f.GetWorkTrackingConnector(It.IsAny<WorkTrackingSystems>())).Returns((IWorkTrackingConnector)tracker.Object);

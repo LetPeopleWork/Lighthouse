@@ -38,8 +38,8 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         }
 
         public DateTime? EarliestClosedDateOfPortfolio(int portfolioId)
-            => Context.Features
-                .Where(feature => feature.ClosedDate != null && feature.Portfolios.Any(owner => owner.Id == portfolioId))
+            => OfUpperUnit(Context.Features, portfolioId)
+                .Where(feature => feature.ClosedDate != null)
                 .Min(feature => feature.ClosedDate);
 
         public IReadOnlyCollection<string> GetAllReferenceIds()
@@ -73,38 +73,34 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 f.FeatureWork.Any(fw => fw.TeamId == teamId && fw.TotalWorkItems > 0));
 
         public IReadOnlyList<Feature> DoneFeaturesOfPortfolio(int portfolioId)
-            => WholeFeaturesWhere(f =>
-                f.Portfolios.Any(p => p.Id == portfolioId) &&
-                f.StateCategory == StateCategories.Done);
+            => WholeFeaturesOfUpperUnit(portfolioId, f => f.StateCategory == StateCategories.Done);
 
         public IReadOnlyList<Feature> DoingOrDoneFeaturesOfPortfolio(int portfolioId)
-            => WholeFeaturesWhere(f =>
-                f.Portfolios.Any(p => p.Id == portfolioId) &&
-                (f.StateCategory == StateCategories.Doing || f.StateCategory == StateCategories.Done));
+            => WholeFeaturesOfUpperUnit(portfolioId, f => f.StateCategory == StateCategories.Doing || f.StateCategory == StateCategories.Done);
 
         public IReadOnlyList<Feature> ToDoOrDoingFeaturesOfPortfolio(int portfolioId)
-            => WholeFeaturesWhere(f =>
-                f.Portfolios.Any(p => p.Id == portfolioId) &&
-                (f.StateCategory == StateCategories.ToDo || f.StateCategory == StateCategories.Doing));
+            => WholeFeaturesOfUpperUnit(portfolioId, f => f.StateCategory == StateCategories.ToDo || f.StateCategory == StateCategories.Doing);
 
         public IReadOnlyList<Feature> ToDoDoingOrDoneFeaturesOfPortfolio(int portfolioId)
-            => WholeFeaturesWhere(f =>
-                f.Portfolios.Any(p => p.Id == portfolioId) &&
-                (f.StateCategory == StateCategories.Done ||
-                 f.StateCategory == StateCategories.ToDo ||
-                 f.StateCategory == StateCategories.Doing));
+            => WholeFeaturesOfUpperUnit(portfolioId, f =>
+                f.StateCategory == StateCategories.Done ||
+                f.StateCategory == StateCategories.ToDo ||
+                f.StateCategory == StateCategories.Doing);
 
         public IReadOnlyList<Feature> EveryFeatureOfPortfolio(int portfolioId)
-            => WholeFeaturesWhere(f => f.Portfolios.Any(p => p.Id == portfolioId));
+            => WholeFeaturesOfUpperUnit(portfolioId, _ => true);
 
         private List<Feature> WholeFeaturesWhere(Expression<Func<Feature, bool>> predicate)
             => [.. GetAllByPredicate(predicate)];
 
+        private List<Feature> WholeFeaturesOfUpperUnit(int upperUnitId, Expression<Func<Feature, bool>> alsoMatching)
+            => [.. featureOrdering.Order(OfUpperUnit(GetFeatures(), upperUnitId).Where(alsoMatching).AsEnumerable())];
+
         public IReadOnlyList<Feature> FeaturesOfPortfolio(int portfolioId)
-            => UntrackedListRead(GetFeatures().Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == portfolioId)));
+            => UntrackedListRead(OfUpperUnit(GetFeatures(), portfolioId));
 
         public IReadOnlyList<Feature> FeaturesOfPortfolioWithoutTheirPortfolios(int portfolioId)
-            => UntrackedListRead(FeaturesWithTheirWork().Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == portfolioId)));
+            => UntrackedListRead(OfUpperUnit(FeaturesWithTheirWork(), portfolioId));
 
         public IReadOnlyDictionary<int, IReadOnlyList<Feature>> FeaturesOfPortfolios(IReadOnlyCollection<int> portfolioIds)
         {
@@ -113,11 +109,22 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 return new Dictionary<int, IReadOnlyList<Feature>>();
             }
 
-            var held = UntrackedListRead(GetFeatures().Where(feature => feature.Portfolios.Any(portfolio => portfolioIds.Contains(portfolio.Id))));
+            var held = UntrackedListRead(OfAnyUpperUnit(GetFeatures(), portfolioIds));
             return portfolioIds.Distinct().ToDictionary(
                 portfolioId => portfolioId,
-                portfolioId => (IReadOnlyList<Feature>)[.. held.Where(feature => feature.Portfolios.Exists(portfolio => portfolio.Id == portfolioId))]);
+                portfolioId => (IReadOnlyList<Feature>)[.. held.Where(feature => IsOfUpperUnit(feature, portfolioId))]);
         }
+
+        // Every read of the Features an upper unit has goes through these three, so what "an upper unit's
+        // Features" means is decided here and nowhere else.
+        private static IQueryable<Feature> OfUpperUnit(IQueryable<Feature> features, int upperUnitId)
+            => features.Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == upperUnitId));
+
+        private static IQueryable<Feature> OfAnyUpperUnit(IQueryable<Feature> features, IReadOnlyCollection<int> upperUnitIds)
+            => features.Where(feature => feature.Portfolios.Any(portfolio => upperUnitIds.Contains(portfolio.Id)));
+
+        private static bool IsOfUpperUnit(Feature feature, int upperUnitId)
+            => feature.Portfolios.Exists(portfolio => portfolio.Id == upperUnitId);
 
         public IReadOnlyList<Feature> FeaturesOfTeam(int teamId)
             => UntrackedListRead(GetFeatures().Where(feature => feature.FeatureWork.Any(work => work.TeamId == teamId)));

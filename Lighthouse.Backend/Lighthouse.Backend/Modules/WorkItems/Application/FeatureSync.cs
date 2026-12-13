@@ -17,7 +17,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         private PortfolioFeatures HeldBy(Portfolio portfolio)
             => new(portfolio, featureRepository.EveryFeatureOfPortfolio(portfolio.Id), false);
 
-        public async Task<(SyncOutcome Outcome, HashSet<string> Downloaded)> RefreshFeatures(PortfolioOnItsConnection portfolio, bool fetchShapeChanged)
+        public async Task<(SyncOutcome Outcome, HashSet<string> Downloaded, IReadOnlyList<Feature> Held)> RefreshFeatures(PortfolioOnItsConnection portfolio, bool fetchShapeChanged)
         {
             var downloadedFeatures = new List<Feature>();
             var featuresWithTransitions = new List<FeatureTransitionWriter.FeatureWithTransitions>();
@@ -58,7 +58,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             // The whole surviving set, not the downloads: a Feature nobody had to download this cycle is
             // still one this portfolio holds. A Feature left in no portfolio is deleted by the
             // orphaned-Feature cleanup the updater runs, unless a Feature in a portfolio names it as its parent.
-            held.Replace(featureOrdering.Order(featuresTheQueryStillReturns));
+            var nowHeld = featureOrdering.Order(featuresTheQueryStillReturns).Distinct().ToList();
+            held.Replace(nowHeld);
 
             await featureRepository.Save();
 
@@ -79,7 +80,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             await featureBlockedEvents.SweepDepartedFeatureSpells(portfolio.Portfolio, featuresTheQueryStillReturns);
 
-            return (fetch.Outcome, fetch.Features.Select(feature => feature.ReferenceId).ToHashSet(StringComparer.Ordinal));
+            return (fetch.Outcome, fetch.Features.Select(feature => feature.ReferenceId).ToHashSet(StringComparer.Ordinal), nowHeld);
         }
 
         /// <summary>

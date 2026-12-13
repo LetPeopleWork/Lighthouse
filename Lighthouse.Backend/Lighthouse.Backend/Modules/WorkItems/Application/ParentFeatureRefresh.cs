@@ -15,9 +15,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         /// place it a second time, against the Features this refresh has just stored, and could save another
         /// parent over the one the Portfolio's counted line names.
         /// </summary>
-        public async Task RefreshParentFeatures(PortfolioOnItsConnection portfolio, bool fetchShapeChanged, HashSet<string> downloadedByTheFeatureHalf)
+        public async Task RefreshParentFeatures(PortfolioOnItsConnection portfolio, bool fetchShapeChanged, HashSet<string> downloadedByTheFeatureHalf, IReadOnlyList<Feature> held)
         {
-            var parentFeatureIds = featureRepository.EveryFeatureOfPortfolio(portfolio.Portfolio.Id)
+            var parentFeatureIds = held
                 .Where(f => !string.IsNullOrEmpty(f.ParentReferenceId))
                 .Select(f => f.ParentReferenceId)
                 .Distinct()
