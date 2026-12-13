@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
                 if (portfolio != null)
                 {
-                    await remainingWorkRefresh.UpdateRemainingWorkForPortfolio(
+                    await remainingWorkRefresh.UpdateRemainingWorkOfUpperUnit(
                         portfolio,
                         new Lazy<PortfolioOnItsConnection?>(() => OnItsConnection(portfolio, connectionsRead)));
                 }

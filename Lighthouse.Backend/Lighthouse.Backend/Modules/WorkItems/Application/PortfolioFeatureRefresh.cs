@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             await parentFeatureRefresh.RefreshParentFeatures(portfolioOnItsConnection, fetchShape.Changed, featureHalf.Downloaded, featureHalf.Held);
             var outcome = featureHalf.Outcome with { Reason = fetchShape.Reason };
 
-            await remainingWorkRefresh.UpdateRemainingWorkForPortfolio(portfolio, new Lazy<PortfolioOnItsConnection?>(portfolioOnItsConnection), featureHalf.Held);
+            await remainingWorkRefresh.UpdateRemainingWorkOfUpperUnit(portfolio, new Lazy<PortfolioOnItsConnection?>(portfolioOnItsConnection), featureHalf.Held);
 
             await dependencyRefreshReporter.ReportOn(portfolio);
 

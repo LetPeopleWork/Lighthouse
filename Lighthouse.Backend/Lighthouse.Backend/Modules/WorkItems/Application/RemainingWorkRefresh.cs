@@ -14,29 +14,29 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         IUnitReader unitReader,
         DefaultFeatureSize defaultFeatureSize)
     {
-        public Task UpdateRemainingWorkForPortfolio(Portfolio portfolio, Lazy<PortfolioOnItsConnection?> portfolioOnItsConnection)
-            => UpdateRemainingWork(portfolio, portfolioOnItsConnection, () => featureRepository.EveryFeatureOfPortfolio(portfolio.Id));
+        public Task UpdateRemainingWorkOfUpperUnit(Portfolio upperUnit, Lazy<PortfolioOnItsConnection?> upperUnitOnItsConnection)
+            => UpdateRemainingWork(upperUnit, upperUnitOnItsConnection, () => featureRepository.EveryFeatureOfPortfolio(upperUnit.Id));
 
-        /// <summary>For a refresh of the Portfolio itself, which has just read the Features it holds and hands them on.</summary>
-        public Task UpdateRemainingWorkForPortfolio(Portfolio portfolio, Lazy<PortfolioOnItsConnection?> portfolioOnItsConnection, IReadOnlyList<Feature> held)
-            => UpdateRemainingWork(portfolio, portfolioOnItsConnection, () => held);
+        /// <summary>For a refresh of the upper unit itself, which has just read the Features it holds and hands them on.</summary>
+        public Task UpdateRemainingWorkOfUpperUnit(Portfolio upperUnit, Lazy<PortfolioOnItsConnection?> upperUnitOnItsConnection, IReadOnlyList<Feature> held)
+            => UpdateRemainingWork(upperUnit, upperUnitOnItsConnection, () => held);
 
-        private async Task UpdateRemainingWork(Portfolio portfolio, Lazy<PortfolioOnItsConnection?> portfolioOnItsConnection, Func<IReadOnlyList<Feature>> heldFeatures)
+        private async Task UpdateRemainingWork(Portfolio upperUnit, Lazy<PortfolioOnItsConnection?> upperUnitOnItsConnection, Func<IReadOnlyList<Feature>> heldFeatures)
         {
             // Stryker disable once all: entry trace of the remaining-work pass; the pass itself is the statements below, which Stryker mutates on their own.
-            logger.LogDebug("Updating Remaining Work for Portfolio {PortfolioName}", portfolio.Name);
-            await defaultFeatureSize.Load(portfolio);
+            logger.LogDebug("Updating Remaining Work for Portfolio {PortfolioName}", upperUnit.Name);
+            await defaultFeatureSize.Load(upperUnit);
 
-            var held = new PortfolioFeatures(portfolio, heldFeatures(), defaultFeatureSize.InfersDefaultFeatureSize(portfolio));
+            var held = new PortfolioFeatures(upperUnit, heldFeatures(), defaultFeatureSize.InfersDefaultFeatureSize(upperUnit));
 
             RefreshRemainingWork(held);
 
-            ExtrapolateNotBrokenDownFeatures(portfolio, portfolioOnItsConnection, held);
+            ExtrapolateNotBrokenDownFeatures(upperUnit, upperUnitOnItsConnection, held);
 
             await featureRepository.Save();
 
             // Stryker disable once all: exit trace of that same pass; nothing branches on it and no caller reads it.
-            logger.LogDebug("Done Updating Remaining Work for Portfolio {PortfolioName}", portfolio.Name);
+            logger.LogDebug("Done Updating Remaining Work for Portfolio {PortfolioName}", upperUnit.Name);
         }
 
         private void RefreshRemainingWork(PortfolioFeatures portfolioFeatures)

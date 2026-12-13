@@ -160,7 +160,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     Mock.Of<IPortfolioMetricsService>());
                 var refresh = new RemainingWorkRefresh(Log, Features.Object, items.Object, units.Object, sizing);
 
-                await refresh.UpdateRemainingWorkForPortfolio(
+                await refresh.UpdateRemainingWorkOfUpperUnit(
                     portfolio,
                     new Lazy<PortfolioOnItsConnection?>(() => new PortfolioOnItsConnection(portfolio, new WorkTrackingSystemConnection())));
             }
