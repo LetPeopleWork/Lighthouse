@@ -3,7 +3,7 @@
 "B": 5,
 "C": 2,
 "D": 10,
-"F": 186,
+"F": 189,
 "K": 4,
 "L": 4,
 "P": 9,
@@ -375,15 +375,15 @@
 ]
 },
 "public_oracle": {
-"expected": "F130",
-"falsifier": "F131",
+"expected": "F188",
+"falsifier": "F189",
 "promises": [
 "P1",
 "P2",
 "P3",
 "P4"
 ],
-"stimulus": "F129"
+"stimulus": "F187"
 },
 "records": {
 "impact": [
@@ -842,10 +842,7 @@
 "F126": "Marks every always-written property of a response type required, decided by use",
 "F127": "Removes text/plain and text/json from response content only",
 "F128": "IsUpdateAvailable returns ActionResult of bool so the operation has a body schema; wire unchanged",
-"F129": "Build the OpenAPI document in-process through ISwaggerProvider.GetSwagger v1 with the application set-up (no host) and read named schemas and operations",
 "F13": "The served document is exact: required, nullable, JSON-only, a type for hasupdate",
-"F130": "FeatureDto required lists every property without JsonIgnore; FeatureDto.estimate and DeliveryWithLikelihoodDto.sourceUnavailableReason accept null (allOf plus nullable, checked by walking the schema tree, not by string match); FeatureDto.name is not nullable; no response lists text/plain or text/json; GET Version/hasupdate has a body schema; a request-only DTO keeps its properties optional",
-"F131": "Removing SupportNonNullableReferenceTypes, UseAllOfToExtendReferenceSchemas, either filter, or the ActionResult of bool turns the matching assertion red; a name-rule implementation (Request suffix) fails the request-only case; an Accept text/plain wire change is excluded by leaving existing controller tests green and unmodified",
 "F132": "L1 move: relocate the inline AddJsonOptions and AddSwaggerGen blocks of Program.cs into ApiDocumentConfiguration with identical behaviour, as its own refactor commit before the behaviour change; Program.cs holds one top-level type for this purpose and no layout move is made for it",
 "F133": "Served swagger and every response are byte-identical before and after the move; the follow-up change is the SupportNonNullable and filter edits",
 "F134": "Existing document filter, only registered by the new owner; not a configuration owner so it cannot hold the set-up",
@@ -906,6 +903,9 @@
 "F184": "New check before the early exit; behaviour for other pushes unchanged",
 "F185": "New script; CI and the hook are its only callers",
 "F186": "New script and test; the hook and workflow get an added step with no existing behaviour moved",
+"F187": "Build the OpenAPI document in-process through ISwaggerProvider.GetSwagger v1 with the application set-up (no host) and read named schemas and operations; in the same fixture build the MVC options from the same ApiDocumentConfiguration JSON set-up and run output formatter selection (MvcOptions.OutputFormatters, no host) for the answer type of GET Version/hasupdate and of one DTO answer, once with Accept */* and once with Accept text/plain",
+"F188": "FeatureDto required lists every property without JsonIgnore; FeatureDto.estimate and DeliveryWithLikelihoodDto.sourceUnavailableReason accept null (allOf plus nullable, checked by walking the schema tree, not by string match); FeatureDto.name is not nullable; no response lists text/plain or text/json; GET Version/hasupdate has a body schema; the request-only CreateApiKeyRequest (used only as FromBody of ApiKeyController.CreateApiKey) has no required entry, so Name, Description and Scope stay optional; wire guard: the output formatter type list equals the framework default list plus the application JSON options, and the selected content type for both named answers under Accept */* is application/json and under Accept text/plain equals the value recorded from the unmodified code (the behaviour-preserving move commit), written out in the test as a literal",
+"F189": "Removing SupportNonNullableReferenceTypes, UseAllOfToExtendReferenceSchemas, either filter, or the ActionResult of bool turns the matching assertion red; a Request-suffix name rule fails the request-only case only if it marks CreateApiKeyRequest required, and a use-blind rule that marks it required fails it; adding Produces application/json, removing a text formatter, or changing the formatter list changes the formatter list or the Accept text/plain content type and fails the wire guard, which is the D4 falsifier for what the server sends",
 "F19": "A stale or breaking push is refused",
 "F2": "The published OpenAPI document says exactly what the API answers, and a push fails when the contract moves without anyone meaning it",
 "F20": "A stale or contract-breaking push is refused locally and in CI, with a trailer to let a deliberate break through",

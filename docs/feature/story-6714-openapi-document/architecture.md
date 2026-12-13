@@ -775,15 +775,15 @@ None.
 #### Public oracle
 
 ```text
-Build the OpenAPI document in-process through ISwaggerProvider.GetSwagger v1 with the application set-up (no host) and read named schemas and operations
+Build the OpenAPI document in-process through ISwaggerProvider.GetSwagger v1 with the application set-up (no host) and read named schemas and operations; in the same fixture build the MVC options from the same ApiDocumentConfiguration JSON set-up and run output formatter selection (MvcOptions.OutputFormatters, no host) for the answer type of GET Version/hasupdate and of one DTO answer, once with Accept */* and once with Accept text/plain
 ```
 
 ```text
-FeatureDto required lists every property without JsonIgnore; FeatureDto.estimate and DeliveryWithLikelihoodDto.sourceUnavailableReason accept null (allOf plus nullable, checked by walking the schema tree, not by string match); FeatureDto.name is not nullable; no response lists text/plain or text/json; GET Version/hasupdate has a body schema; a request-only DTO keeps its properties optional
+FeatureDto required lists every property without JsonIgnore; FeatureDto.estimate and DeliveryWithLikelihoodDto.sourceUnavailableReason accept null (allOf plus nullable, checked by walking the schema tree, not by string match); FeatureDto.name is not nullable; no response lists text/plain or text/json; GET Version/hasupdate has a body schema; the request-only CreateApiKeyRequest (used only as FromBody of ApiKeyController.CreateApiKey) has no required entry, so Name, Description and Scope stay optional; wire guard: the output formatter type list equals the framework default list plus the application JSON options, and the selected content type for both named answers under Accept */* is application/json and under Accept text/plain equals the value recorded from the unmodified code (the behaviour-preserving move commit), written out in the test as a literal
 ```
 
 ```text
-Removing SupportNonNullableReferenceTypes, UseAllOfToExtendReferenceSchemas, either filter, or the ActionResult of bool turns the matching assertion red; a name-rule implementation (Request suffix) fails the request-only case; an Accept text/plain wire change is excluded by leaving existing controller tests green and unmodified
+Removing SupportNonNullableReferenceTypes, UseAllOfToExtendReferenceSchemas, either filter, or the ActionResult of bool turns the matching assertion red; a Request-suffix name rule fails the request-only case only if it marks CreateApiKeyRequest required, and a use-blind rule that marks it required fails it; adding Produces application/json, removing a text formatter, or changing the formatter list changes the formatter list or the Accept text/plain content type and fails the wire guard, which is the D4 falsifier for what the server sends
 ```
 
 ##### Promises
