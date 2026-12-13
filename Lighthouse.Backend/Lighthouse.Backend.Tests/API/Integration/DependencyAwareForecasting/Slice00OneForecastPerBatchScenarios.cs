@@ -123,10 +123,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
                 .Setup(f => f.GetWorkTrackingConnector(It.IsAny<WorkTrackingSystems>()))
                 .Returns(connectorMock.Object);
 
-            var portfolioFeatureRefreshMock = new Mock<IPortfolioFeatureRefresh>();
-            portfolioFeatureRefreshMock.Setup(s => s.UpdateFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>())).ReturnsAsync(SyncOutcome.None);
-            var teamWorkItemRefreshMock = new Mock<ITeamWorkItemRefresh>();
-            teamWorkItemRefreshMock.Setup(s => s.UpdateWorkItemsForTeam(It.IsAny<TeamOnItsConnection>())).ReturnsAsync(SyncOutcome.None);
+            var upperUnitRefreshMock = new Mock<IUpperUnitRefresh>();
+            upperUnitRefreshMock.Setup(s => s.UpdateFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>())).ReturnsAsync(SyncOutcome.None);
+            var leafUnitRefreshMock = new Mock<ILeafUnitRefresh>();
+            leafUnitRefreshMock.Setup(s => s.UpdateWorkItemsForTeam(It.IsAny<TeamOnItsConnection>())).ReturnsAsync(SyncOutcome.None);
 
             factory = rootFactory.WithWebHostBuilder(builder =>
             {
@@ -141,10 +141,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
                     services.RemoveAll<IForecastService>();
                     services.AddScoped(_ => forecastForThisTest.Object);
 
-                    services.RemoveAll<IPortfolioFeatureRefresh>();
-                    services.AddScoped(_ => portfolioFeatureRefreshMock.Object);
-                    services.RemoveAll<ITeamWorkItemRefresh>();
-                    services.AddScoped(_ => teamWorkItemRefreshMock.Object);
+                    services.RemoveAll<IUpperUnitRefresh>();
+                    services.AddScoped(_ => upperUnitRefreshMock.Object);
+                    services.RemoveAll<ILeafUnitRefresh>();
+                    services.AddScoped(_ => leafUnitRefreshMock.Object);
 
                     services.AddScoped<IDomainEventHandler<PortfolioForecastsUpdated>>(_ => new CapturingDomainEventHandler<PortfolioForecastsUpdated>(signalsForThisTest));
                     services.AddScoped<IDomainEventHandler<PortfolioFeaturesRefreshed>>(_ => new CapturingDomainEventHandler<PortfolioFeaturesRefreshed>(signalsForThisTest));

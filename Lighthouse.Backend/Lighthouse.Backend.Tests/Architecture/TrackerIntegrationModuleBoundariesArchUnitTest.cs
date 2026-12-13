@@ -475,7 +475,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static IEnumerable<TestCaseData> ModuleTypesReachingAnotherContext()
         {
-            yield return OtherContextCase("ReachingWorkItems", "Lighthouse.Backend.Modules.WorkItems.Application.ITeamWorkItemRefresh", "ATrackerIntegrationTypeReachingWorkItems_IsNamed");
+            yield return OtherContextCase("ReachingWorkItems", "Lighthouse.Backend.Modules.WorkItems.Application.ILeafUnitRefresh", "ATrackerIntegrationTypeReachingWorkItems_IsNamed");
             yield return OtherContextCase("ReachingForecasting", "Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastService", "ATrackerIntegrationTypeReachingForecasting_IsNamed");
             yield return OtherContextCase("ReachingFlowMetrics", "Lighthouse.Backend.Modules.FlowMetrics.Contracts.IPortfolioMetricsService", "ATrackerIntegrationTypeReachingFlowMetrics_IsNamed");
             yield return OtherContextCase("ReachingASecondPromisesType", "Lighthouse.Backend.Modules.Promises.Application.IDeliveryForecastPublishingService", "ATrackerIntegrationTypeReachingPromisesBeyondTheListedRenderer_IsNamed");
@@ -870,7 +870,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegrationFixtures.BoundariesOutbou
 {
     internal static class AConnector
     {
-        public static bool Reaches(global::Lighthouse.Backend.Modules.WorkItems.Application.ITeamWorkItemRefresh other) => other is not null;
+        public static bool Reaches(global::Lighthouse.Backend.Modules.WorkItems.Application.ILeafUnitRefresh other) => other is not null;
     }
 
     internal static class AConnectorMergingTheForecastBlock

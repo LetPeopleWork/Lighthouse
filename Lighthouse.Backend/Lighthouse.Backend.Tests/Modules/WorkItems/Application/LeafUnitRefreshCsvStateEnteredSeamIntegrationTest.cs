@@ -13,7 +13,7 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 
 namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 {
-    public class TeamWorkItemRefreshCsvStateEnteredSeamIntegrationTest : IntegrationTestBase
+    public class LeafUnitRefreshCsvStateEnteredSeamIntegrationTest : IntegrationTestBase
     {
         private const string StateSinceColumn = "StateSince";
 
@@ -107,7 +107,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             return ServiceProvider.GetService<IWorkTrackingSystemFactory>() ?? throw new InvalidOperationException("Could not resolve Work Tracking System Factory");
         }
 
-        private TeamWorkItemRefresh CreateSubject(Team team)
+        private LeafUnitRefresh CreateSubject(Team team)
         {
             var realConnector = ServiceProvider.GetService<IWorkTrackingConnectorFactory>()!
                 .GetWorkTrackingConnector(WorkTrackingSystems.Csv);

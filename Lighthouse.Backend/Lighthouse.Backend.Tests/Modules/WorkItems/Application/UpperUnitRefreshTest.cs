@@ -23,16 +23,16 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
     /// answer would remove every Feature the Portfolio holds. The operator is told why.
     /// </summary>
     [TestFixture]
-    public class PortfolioFeatureRefreshTest : WorkItemRefreshScenarios
+    public class UpperUnitRefreshTest : WorkItemRefreshScenarios
     {
         [Test]
         public async Task A_Portfolio_that_reads_no_item_types_is_kept_as_it_is_and_the_operator_is_told()
         {
-            var logger = new RecordingLogger<PortfolioFeatureRefresh>();
+            var logger = new RecordingLogger<UpperUnitRefresh>();
             var portfolio = new Portfolio { Id = 7, Name = "Release 1", NeedsItemTypes = true };
 
             // Every collaborator is left out on purpose: a refresh that went past the check would fail on the first one.
-            var outcome = await new PortfolioFeatureRefresh(logger, null!, null!, null!, null!, null!)
+            var outcome = await new UpperUnitRefresh(logger, null!, null!, null!, null!, null!)
                 .UpdateFeaturesForPortfolio(new PortfolioOnItsConnection(portfolio, new WorkTrackingSystemConnection()));
 
             using (Assert.EnterMultipleScope())
@@ -1138,12 +1138,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 LastChangedRemote = lastChangedRemote,
             };
 
-        private PortfolioFeatureRefresh CreateSubject()
+        private UpperUnitRefresh CreateSubject()
         {
             return CreateSubject(new FakeLighthouseClock(DateTimeOffset.UtcNow));
         }
 
-        private PortfolioFeatureRefresh CreateSubject(ILighthouseClock clock)
+        private UpperUnitRefresh CreateSubject(ILighthouseClock clock)
         {
             return TheRefreshBuilder(clock).BuildPortfolioRefresh();
         }

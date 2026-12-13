@@ -6,7 +6,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 {
     public class TeamDataService(
         ILogger<TeamDataService> logger,
-        ITeamWorkItemRefresh teamWorkItemRefresh,
+        ILeafUnitRefresh leafUnitRefresh,
         IDomainEventDispatcher domainEventDispatcher)
         : ITeamDataService
     {
@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             // Stryker disable once all: entry trace; what this pass reports is the SyncOutcome it returns, which the scenarios assert.
             logger.LogDebug("Updating Team Data for {TeamName}", team.Team.Name);
 
-            var outcome = await teamWorkItemRefresh.UpdateWorkItemsForTeam(team);
+            var outcome = await leafUnitRefresh.UpdateWorkItemsForTeam(team);
 
             await domainEventDispatcher.PublishAsync(new TeamDataRefreshed(team.Team.Id));
 

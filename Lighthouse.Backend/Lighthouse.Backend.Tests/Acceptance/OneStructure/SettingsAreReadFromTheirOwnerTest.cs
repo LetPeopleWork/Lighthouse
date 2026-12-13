@@ -287,7 +287,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             using (var fetching = harness.NewScope())
             {
                 var portfolios = fetching.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
-                await fetching.ServiceProvider.GetRequiredService<IPortfolioFeatureRefresh>().UpdateFeaturesForPortfolio(portfolios.GetById(Roadmap)!.OnItsConnection());
+                await fetching.ServiceProvider.GetRequiredService<IUpperUnitRefresh>().UpdateFeaturesForPortfolio(portfolios.GetById(Roadmap)!.OnItsConnection());
                 await portfolios.Save();
             }
 

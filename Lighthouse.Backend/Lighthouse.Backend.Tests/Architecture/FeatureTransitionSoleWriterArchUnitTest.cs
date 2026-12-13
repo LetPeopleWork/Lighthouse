@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         // least. The parent placement and the findings report serve the Team half and the Feature half alike.
         private static readonly object[] ClassesOfTheFeatureHalf =
         [
-            new object[] { "Lighthouse.Backend.Modules.WorkItems.Application.PortfolioFeatureRefresh", new[] { "Lighthouse.Backend.Modules.WorkItems.Application.PortfolioFeatureRefresh", "Lighthouse.Backend.Modules.WorkItems.Application.IPortfolioFeatureRefresh" }, 1 },
+            new object[] { "Lighthouse.Backend.Modules.WorkItems.Application.UpperUnitRefresh", new[] { "Lighthouse.Backend.Modules.WorkItems.Application.UpperUnitRefresh", "Lighthouse.Backend.Modules.WorkItems.Application.IUpperUnitRefresh" }, 1 },
             new object[] { FeatureSync, new[] { FeatureSync }, 1 },
             new object[] { "Lighthouse.Backend.Modules.WorkItems.Application.FeatureDownload", new[] { "Lighthouse.Backend.Modules.WorkItems.Application.FeatureDownload" }, 1 },
             new object[] { FeatureTransitionWriter, new[] { FeatureTransitionWriter }, 1 },

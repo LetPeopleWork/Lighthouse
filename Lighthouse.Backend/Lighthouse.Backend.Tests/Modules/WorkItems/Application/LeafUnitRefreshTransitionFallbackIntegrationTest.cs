@@ -13,7 +13,7 @@ using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 {
-    public class TeamWorkItemRefreshTransitionFallbackIntegrationTest
+    public class LeafUnitRefreshTransitionFallbackIntegrationTest
     {
         private ServicePortHarness harness = null!;
 
@@ -182,7 +182,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             return transitionRepository.GetAll().ToList();
         }
 
-        private TeamWorkItemRefresh CreateSubject(Team team, Mock<IWorkTrackingConnector> connector)
+        private LeafUnitRefresh CreateSubject(Team team, Mock<IWorkTrackingConnector> connector)
         {
             return new WorkItemRefreshTestBuilder()
                 .WithConnector(connector.Object)

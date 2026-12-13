@@ -567,7 +567,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
             using var scope = newScope();
             var upperUnits = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
             var stored = upperUnits.GetById(upperUnit)!;
-            await scope.ServiceProvider.GetRequiredService<IPortfolioFeatureRefresh>().UpdateFeaturesForPortfolio(stored.OnItsConnection());
+            await scope.ServiceProvider.GetRequiredService<IUpperUnitRefresh>().UpdateFeaturesForPortfolio(stored.OnItsConnection());
             await upperUnits.Save();
         }
 

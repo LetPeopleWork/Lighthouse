@@ -13,7 +13,7 @@ using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 {
-    public class PortfolioFeatureRefreshFeatureTransitionIntegrationTest
+    public class UpperUnitRefreshFeatureTransitionIntegrationTest
     {
         private ServicePortHarness harness = null!;
 
@@ -162,7 +162,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             return portfolio;
         }
 
-        private PortfolioFeatureRefresh CreateSubject(Portfolio portfolio, params Feature[] incomingFeatures)
+        private UpperUnitRefresh CreateSubject(Portfolio portfolio, params Feature[] incomingFeatures)
         {
             var connectorMock = new Mock<IWorkTrackingConnector>();
             connectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None)).ReturnsAsync(incomingFeatures.ToList());

@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Modules.WorkItems
             services.AddScoped<RemainingWorkRefresh>();
             services.AddScoped<DefaultFeatureSize>();
             services.AddScoped<PortfoliosFedByTeam>();
-            services.AddScoped<IPortfolioFeatureRefresh, PortfolioFeatureRefresh>();
+            services.AddScoped<IUpperUnitRefresh, UpperUnitRefresh>();
             services.AddScoped<FeatureSync>();
             services.AddScoped<UpperUnitHolding>();
             services.AddScoped<IUpperUnitStartsOver, UpperUnitStartsOver>();
@@ -62,9 +62,9 @@ namespace Lighthouse.Backend.Modules.WorkItems
             services.AddScoped<ParentPlacementPolicy>();
             services.AddScoped<RefreshFindingsReporter>();
             services.AddScoped<FetchShapeStore>();
-            services.AddScoped<ITeamWorkItemRefresh, TeamWorkItemRefresh>();
-            services.AddScoped<TeamItemSync>();
-            services.AddScoped<TeamItemDownload>();
+            services.AddScoped<ILeafUnitRefresh, LeafUnitRefresh>();
+            services.AddScoped<LeafItemSync>();
+            services.AddScoped<LeafItemDownload>();
             services.AddScoped<WorkItemTransitionWriter>();
             services.AddScoped<WorkItemRefreshEvents>();
 

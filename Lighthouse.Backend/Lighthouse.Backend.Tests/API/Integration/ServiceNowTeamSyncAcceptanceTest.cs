@@ -131,13 +131,13 @@ namespace Lighthouse.Backend.Tests.API.Integration
             await SeedDatabase();
 
             var team = await GivenATeamReadingItsOwnServiceNowQuery();
-            var teamWorkItemRefresh = ServiceProvider.GetRequiredService<ITeamWorkItemRefresh>();
+            var leafUnitRefresh = ServiceProvider.GetRequiredService<ILeafUnitRefresh>();
 
             instance.StateOfTheFirstRecord = ("In Progress", "2");
-            await teamWorkItemRefresh.UpdateWorkItemsForTeam(team.OnItsConnection());
+            await leafUnitRefresh.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             instance.StateOfTheFirstRecord = ("Resolved", "6");
-            await teamWorkItemRefresh.UpdateWorkItemsForTeam(team.OnItsConnection());
+            await leafUnitRefresh.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             var persisted = DatabaseContext.WorkItems.FirstOrDefault(item => item.ReferenceId == "INC0000001");
 
@@ -164,10 +164,10 @@ namespace Lighthouse.Backend.Tests.API.Integration
             await SeedDatabase();
 
             var team = await GivenATeamReadingItsOwnServiceNowQuery();
-            var teamWorkItemRefresh = ServiceProvider.GetRequiredService<ITeamWorkItemRefresh>();
+            var leafUnitRefresh = ServiceProvider.GetRequiredService<ILeafUnitRefresh>();
 
             instance.StateOfTheFirstRecord = ("In Progress", "2");
-            await teamWorkItemRefresh.UpdateWorkItemsForTeam(team.OnItsConnection());
+            await leafUnitRefresh.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             var persisted = DatabaseContext.WorkItems.FirstOrDefault(item => item.ReferenceId == "INC0000001");
 

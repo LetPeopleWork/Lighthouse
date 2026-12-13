@@ -367,7 +367,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 .SetName("AnAccessApplicationTypeReachingAnUnlistedPlatformType_IsNamed");
             yield return new TestCaseData(typeof(AnAccessServiceRunningAForecastingAdapter), OutboundTarget.BelowOrPlatform, "Lighthouse.Backend.Modules.Forecasting.Adapters.Background.ForecastUpdater")
                 .SetName("AnAccessApplicationTypeReachingAModuleAdapter_IsNamedByTheBelowRule");
-            yield return new TestCaseData(typeof(AnAccessServiceAskingWorkItems), OutboundTarget.AnotherContext, "Lighthouse.Backend.Modules.WorkItems.Application.ITeamWorkItemRefresh")
+            yield return new TestCaseData(typeof(AnAccessServiceAskingWorkItems), OutboundTarget.AnotherContext, "Lighthouse.Backend.Modules.WorkItems.Application.ILeafUnitRefresh")
                 .SetName("AnAccessTypeReachingAnotherModule_IsNamed");
             yield return new TestCaseData(typeof(AnAccessServiceTouchingTheUpdateCode), OutboundTarget.AnotherContext, "Lighthouse.Backend.Platform.UpdateQueue.UpdateKey")
                 .SetName("AnAccessTypeReachingTheUpdateCode_IsNamed");
@@ -584,7 +584,7 @@ namespace Lighthouse.Backend.Modules.AccessFixtures.BoundariesOutbound.RunningAF
 
 namespace Lighthouse.Backend.Modules.AccessFixtures.BoundariesOutbound.AskingWorkItems.Application
 {
-    internal sealed class AnAccessServiceAskingWorkItems(global::Lighthouse.Backend.Modules.WorkItems.Application.ITeamWorkItemRefresh workItems)
+    internal sealed class AnAccessServiceAskingWorkItems(global::Lighthouse.Backend.Modules.WorkItems.Application.ILeafUnitRefresh workItems)
     {
         public int Describe() => workItems.GetHashCode();
     }

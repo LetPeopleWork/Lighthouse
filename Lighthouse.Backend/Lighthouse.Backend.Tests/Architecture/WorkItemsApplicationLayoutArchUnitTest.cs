@@ -57,8 +57,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             "RemainingWorkRefresh",
             "DefaultFeatureSize",
             "PortfoliosFedByTeam",
-            "PortfolioFeatureRefresh",
-            "IPortfolioFeatureRefresh",
+            "UpperUnitRefresh",
+            "IUpperUnitRefresh",
             "FeatureSync",
             "FeatureDownload",
             "FeatureTransitionWriter",
@@ -70,10 +70,10 @@ namespace Lighthouse.Backend.Tests.Architecture
             "FetchShapeStore",
             "IncrementalSync",
             "StateTransitionRules",
-            "TeamWorkItemRefresh",
-            "ITeamWorkItemRefresh",
-            "TeamItemSync",
-            "TeamItemDownload",
+            "LeafUnitRefresh",
+            "ILeafUnitRefresh",
+            "LeafItemSync",
+            "LeafItemDownload",
             "WorkItemTransitionWriter",
             "WorkItemRefreshEvents",
             "BlockedItemService",
@@ -114,8 +114,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             "RemainingWorkRefresh.cs",
             "DefaultFeatureSize.cs",
             "PortfoliosFedByTeam.cs",
-            "PortfolioFeatureRefresh.cs",
-            "IPortfolioFeatureRefresh.cs",
+            "UpperUnitRefresh.cs",
+            "IUpperUnitRefresh.cs",
             "FeatureSync.cs",
             "FeatureDownload.cs",
             "FeatureTransitionWriter.cs",
@@ -127,10 +127,10 @@ namespace Lighthouse.Backend.Tests.Architecture
             "FetchShapeStore.cs",
             "IncrementalSync.cs",
             "StateTransitionRules.cs",
-            "TeamWorkItemRefresh.cs",
-            "ITeamWorkItemRefresh.cs",
-            "TeamItemSync.cs",
-            "TeamItemDownload.cs",
+            "LeafUnitRefresh.cs",
+            "ILeafUnitRefresh.cs",
+            "LeafItemSync.cs",
+            "LeafItemDownload.cs",
             "WorkItemTransitionWriter.cs",
             "WorkItemRefreshEvents.cs",
             "BlockedItemService.cs",
@@ -310,7 +310,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "The scan missed an old full name or file path. Why it matters: a scan that cannot see an old home cannot fail when a list keeps one. How to fix: match the old namespace and the old folder of every moved type.");
         }
 
-        [TestCase("\"Lighthouse.Backend.Modules.WorkItems.Application.TeamItemSync\",")]
+        [TestCase("\"Lighthouse.Backend.Modules.WorkItems.Application.LeafItemSync\",")]
         [TestCase("\"Lighthouse.Backend.Services.Implementation.WorkItems.SomethingThatDidNotMove\",")]
         [TestCase("\"Lighthouse.Backend.Modules.TrackerIntegration.Application.DependencySourceSelector\",")]
         [TestCase("\"**/Modules/WorkItems/Application/Dependencies/DependencyRefreshReporter.cs\",")]

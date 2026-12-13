@@ -3,14 +3,14 @@ using Lighthouse.Backend.Modules.WorkItems.Application.Dependencies;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Application
 {
-    public class PortfolioFeatureRefresh(
-        ILogger<PortfolioFeatureRefresh> logger,
+    public class UpperUnitRefresh(
+        ILogger<UpperUnitRefresh> logger,
         FeatureSync featureSync,
         ParentFeatureRefresh parentFeatureRefresh,
         RemainingWorkRefresh remainingWorkRefresh,
         IDependencyRefreshReporter dependencyRefreshReporter,
         FetchShapeStore fetchShapes)
-        : IPortfolioFeatureRefresh
+        : IUpperUnitRefresh
     {
         private SyncOutcome KeptBecauseItNeedsItemTypes(Unit unit)
         {

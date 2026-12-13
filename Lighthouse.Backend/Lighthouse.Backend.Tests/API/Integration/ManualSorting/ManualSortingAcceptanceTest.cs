@@ -93,7 +93,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ManualSorting
 
             // The work-tracking connector is the one driven port a refresh scenario may not reach for real
             // (external/non-deterministic, per docs/architecture/atdd-infrastructure-policy.md). Everything
-            // between it and the read port - PortfolioFeatureRefresh, EF, the ordering seam - stays production.
+            // between it and the read port - UpperUnitRefresh, EF, the ordering seam - stays production.
             ConnectorMock = new Mock<IWorkTrackingConnector>();
             ConnectorMock
                 .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
@@ -484,7 +484,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ManualSorting
 
         /// <summary>
         /// Drives one real work-item refresh for a Portfolio through the production
-        /// <see cref="IPortfolioFeatureRefresh"/>, with the connector handing back the rows given. This is the
+        /// <see cref="IUpperUnitRefresh"/>, with the connector handing back the rows given. This is the
         /// path that overwrites <c>WorkItemBase.Order</c> on every sync (S2) — the thing AC-2.2 asserts
         /// no longer moves anybody.
         /// </summary>
@@ -514,7 +514,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ManualSorting
             var portfolio = portfolioRepository.GetById(portfolioId)
                 ?? throw new InvalidOperationException($"Portfolio {portfolioId} not found");
 
-            await sp.GetRequiredService<IPortfolioFeatureRefresh>().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
+            await sp.GetRequiredService<IUpperUnitRefresh>().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
         }
 
         // --- Driven-port probes (the store, read directly — see the red-classification note on AC-5.2) ---

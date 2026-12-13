@@ -113,9 +113,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             [
                 "BlockedItemService", "TeamDataService", "ITeamDataService",
                 "RemainingWorkRefresh", "DefaultFeatureSize", "PortfoliosFedByTeam",
-                "PortfolioFeatureRefresh", "IPortfolioFeatureRefresh", "FeatureSync", "FeatureDownload", "FeatureTransitionWriter", "FeatureBlockedEvents",
+                "UpperUnitRefresh", "IUpperUnitRefresh", "FeatureSync", "FeatureDownload", "FeatureTransitionWriter", "FeatureBlockedEvents",
                 "StoredFeatureUpdate", "ParentFeatureRefresh", "ParentPlacementPolicy", "RefreshFindingsReporter", "FetchShapeStore", "IncrementalSync", "StateTransitionRules",
-                "TeamWorkItemRefresh", "ITeamWorkItemRefresh", "TeamItemSync", "TeamItemDownload", "WorkItemTransitionWriter", "WorkItemRefreshEvents",
+                "LeafUnitRefresh", "ILeafUnitRefresh", "LeafItemSync", "LeafItemDownload", "WorkItemTransitionWriter", "WorkItemRefreshEvents",
                 "RuleEvaluator`1", "WorkItemFieldProvider", "FeatureFieldProvider",
                 "ParentPlacementReport", "RecordPlacement", "RefreshLogService",
             ],
@@ -167,8 +167,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.WorkItems.Application.DefaultFeatureSize -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
             "Lighthouse.Backend.Modules.WorkItems.Application.FeatureDownload -> Lighthouse.Backend.Platform.UpdateQueue.UpdateCancellationContext",
             "Lighthouse.Backend.Modules.WorkItems.Application.FetchShapeStore -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
-            "Lighthouse.Backend.Modules.WorkItems.Application.TeamItemDownload -> Lighthouse.Backend.Platform.UpdateQueue.UpdateCancellationContext",
-            "Lighthouse.Backend.Modules.WorkItems.Application.TeamItemSync -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
+            "Lighthouse.Backend.Modules.WorkItems.Application.LeafItemDownload -> Lighthouse.Backend.Platform.UpdateQueue.UpdateCancellationContext",
+            "Lighthouse.Backend.Modules.WorkItems.Application.LeafItemSync -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
             "Lighthouse.Backend.Modules.WorkItems.Application.WorkItemRefreshEvents -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
         ];
 
@@ -726,7 +726,7 @@ namespace Lighthouse.Backend.WorkItemsBoundariesFixtures.Connectors
 {
     internal static class AConnectorReachingTheWorkItemsModule
     {
-        public static bool Hands(global::Lighthouse.Backend.Modules.WorkItems.Application.ITeamWorkItemRefresh service) => service is not null;
+        public static bool Hands(global::Lighthouse.Backend.Modules.WorkItems.Application.ILeafUnitRefresh service) => service is not null;
     }
 
     internal static class AConnectorReachingANamesake

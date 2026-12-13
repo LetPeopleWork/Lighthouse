@@ -74,8 +74,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
 
         private static readonly HashSet<string> WhatTheRefreshCalls =
         [
-            typeof(ITeamWorkItemRefresh).FullName!,
-            typeof(IPortfolioFeatureRefresh).FullName!,
+            typeof(ILeafUnitRefresh).FullName!,
+            typeof(IUpperUnitRefresh).FullName!,
             typeof(ITeamDataService).FullName!,
             typeof(FetchFingerprint).FullName!,
         ];

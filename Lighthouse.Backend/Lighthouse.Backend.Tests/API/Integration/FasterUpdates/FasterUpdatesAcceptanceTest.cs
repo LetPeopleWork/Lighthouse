@@ -44,13 +44,13 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
     /// its owners from one again - so a scenario ends by running out the filler's queue and making the
     /// memo forget each owner it seeded, and fails if the host is not left idle.
     ///
-    /// Real: EF over SQLite, the update queue, <c>TeamDataService</c>, <c>TeamWorkItemRefresh</c>, the
+    /// Real: EF over SQLite, the update queue, <c>TeamDataService</c>, <c>LeafUnitRefresh</c>, the
     /// metrics services, the domain-event dispatcher and <c>RefreshLogService</c>. Faked: the
     /// work-tracking connector and <see cref="IForecastService"/> — the two external / non-deterministic
     /// driven ports — and the licence service.
     ///
     /// Faking the data services (as the Quiet-write-back harness does) would make the noise assertions
-    /// vacuous: <c>TeamWorkItemRefresh</c> and <c>TeamDataService</c> are the loudest voices on the update
+    /// vacuous: <c>LeafUnitRefresh</c> and <c>TeamDataService</c> are the loudest voices on the update
     /// path and the quiet-log promise is about exactly them.
     /// </summary>
     public abstract class FasterUpdatesAcceptanceTest : IntegrationFixture

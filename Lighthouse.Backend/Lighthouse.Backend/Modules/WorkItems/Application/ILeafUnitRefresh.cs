@@ -2,7 +2,7 @@ using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Application
 {
-    public interface ITeamWorkItemRefresh
+    public interface ILeafUnitRefresh
     {
         Task<SyncOutcome> UpdateWorkItemsForTeam(TeamOnItsConnection teamOnItsConnection);
     }

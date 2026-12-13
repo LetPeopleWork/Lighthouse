@@ -160,14 +160,14 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             return holders.Object;
         }
 
-        public PortfolioFeatureRefresh BuildPortfolioRefresh()
+        public UpperUnitRefresh BuildPortfolioRefresh()
         {
             var parts = TheSharedParts();
             var featureDownload = new FeatureDownload(new TheServiceLog<FeatureDownload>(logger), parts.CancellationContext, workTrackingConnectorFactory, parts.ParentPlacement, parts.RefreshFindings);
             var storedFeatureUpdate = new StoredFeatureUpdate(new TheServiceLog<StoredFeatureUpdate>(logger), featureRepository, new DependencyReconciler());
 
-            return new PortfolioFeatureRefresh(
-                new TheServiceLog<PortfolioFeatureRefresh>(logger),
+            return new UpperUnitRefresh(
+                new TheServiceLog<UpperUnitRefresh>(logger),
                 new FeatureSync(
                     featureRepository,
                     new UpperUnitHolding(featureRepository, FeatureOrderingTestHelper.FollowingTheTracker(), EveryItemTakenByTheRefreshingUnit()),
@@ -189,17 +189,17 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         }
 
         /// <summary>The refresh of one Team's Work Items, as the Team data service asks for it.</summary>
-        public TeamWorkItemRefresh BuildTeamRefresh()
+        public LeafUnitRefresh BuildTeamRefresh()
         {
             var parts = TheSharedParts();
 
-            return new TeamWorkItemRefresh(
-                new TheServiceLog<TeamWorkItemRefresh>(logger),
-                new TeamItemSync(
-                    new TheServiceLog<TeamItemSync>(logger),
+            return new LeafUnitRefresh(
+                new TheServiceLog<LeafUnitRefresh>(logger),
+                new LeafItemSync(
+                    new TheServiceLog<LeafItemSync>(logger),
                     clock,
                     workItemRepository,
-                    new TeamItemDownload(new TheServiceLog<TeamItemDownload>(logger), parts.CancellationContext, workTrackingConnectorFactory, parts.ParentPlacement, parts.RefreshFindings),
+                    new LeafItemDownload(new TheServiceLog<LeafItemDownload>(logger), parts.CancellationContext, workTrackingConnectorFactory, parts.ParentPlacement, parts.RefreshFindings),
                     new WorkItemTransitionWriter(stateTransitionRepository),
                     new WorkItemRefreshEvents(new BlockedItemService(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider()), clock, domainEventDispatcher)),
                 new PortfoliosFedByTeam(featureWork, parts.UnitReader, ConnectionsOfTheUnitsRead.Of(), parts.RemainingWork),

@@ -335,7 +335,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             yield return new TestCaseData(typeof(ALicenceServiceAskingAccess), OutboundTarget.AccessOrAnotherContext, "Lighthouse.Backend.Modules.Access.Contracts.IRbacAdministrationService")
                 .SetName("ALicensingTypeReachingAccess_IsNamed");
-            yield return new TestCaseData(typeof(ALicenceServiceAskingWorkItems), OutboundTarget.AccessOrAnotherContext, "Lighthouse.Backend.Modules.WorkItems.Application.ITeamWorkItemRefresh")
+            yield return new TestCaseData(typeof(ALicenceServiceAskingWorkItems), OutboundTarget.AccessOrAnotherContext, "Lighthouse.Backend.Modules.WorkItems.Application.ILeafUnitRefresh")
                 .SetName("ALicensingTypeReachingAnotherContext_IsNamed");
             yield return new TestCaseData(typeof(ALicenceServiceHoldingADbSet), OutboundTarget.BelowOrPlatform, "Microsoft.EntityFrameworkCore.DbSet`1")
                 .SetName("ALicensingApplicationTypeHoldingAnEntityFrameworkCoreDbSet_IsNamed");
@@ -711,7 +711,7 @@ namespace Lighthouse.Backend.Modules.LicensingFixtures.BoundariesOutbound.Reachi
 
 namespace Lighthouse.Backend.Modules.LicensingFixtures.BoundariesOutbound.AskingWorkItems.Application
 {
-    internal sealed class ALicenceServiceAskingWorkItems(global::Lighthouse.Backend.Modules.WorkItems.Application.ITeamWorkItemRefresh workItems)
+    internal sealed class ALicenceServiceAskingWorkItems(global::Lighthouse.Backend.Modules.WorkItems.Application.ILeafUnitRefresh workItems)
     {
         public int Describe() => workItems.GetHashCode();
     }

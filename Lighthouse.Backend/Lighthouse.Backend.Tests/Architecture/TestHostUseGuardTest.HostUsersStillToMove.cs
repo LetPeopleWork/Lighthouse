@@ -286,7 +286,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.Models.FeatureDependencyReferenceStorageTest",
             "Lighthouse.Backend.Tests.Models.OAuth.OAuthCredentialTest",
             "Lighthouse.Backend.Tests.Modules.WorkItems.Application.DemoDataStateEnteredSeamIntegrationTest",
-            "Lighthouse.Backend.Tests.Modules.WorkItems.Application.TeamWorkItemRefreshCsvStateEnteredSeamIntegrationTest",
+            "Lighthouse.Backend.Tests.Modules.WorkItems.Application.LeafUnitRefreshCsvStateEnteredSeamIntegrationTest",
             "Lighthouse.Backend.Tests.Platform.DomainEvents.DomainEventDispatcherGoldTest",
             "Lighthouse.Backend.Tests.Services.Implementation.DomainEvents.SnapshotRecordedDayInstanceZoneTest",
             "Lighthouse.Backend.Tests.Services.Implementation.DomainEvents.TeamDataRefreshedGoldTest",

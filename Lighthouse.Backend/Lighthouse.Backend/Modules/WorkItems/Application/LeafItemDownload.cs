@@ -5,8 +5,8 @@ using Lighthouse.Backend.Platform.UpdateQueue;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Application
 {
-    public class TeamItemDownload(
-        ILogger<TeamItemDownload> logger,
+    public class LeafItemDownload(
+        ILogger<LeafItemDownload> logger,
         UpdateCancellationContext cancellationContext,
         IWorkTrackingConnectorFactory workTrackingConnectorFactory,
         ParentPlacementPolicy parentPlacement,

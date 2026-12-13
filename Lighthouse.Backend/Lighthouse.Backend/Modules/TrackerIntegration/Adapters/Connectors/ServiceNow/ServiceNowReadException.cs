@@ -5,7 +5,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Serv
 {
     /// <summary>
     /// Raised when a team's work could not be read from ServiceNow. Every failure on the read path
-    /// throws this rather than returning fewer records: <c>TeamItemSync.RefreshWorkItems</c>
+    /// throws this rather than returning fewer records: <c>LeafItemSync.RefreshWorkItems</c>
     /// deletes every stored item the sync did not bring back, so a read that answers a denial with
     /// an empty list destroys the team's SyncedTransitions and CurrentStateEnteredAt, and restoring
     /// the credential does not restore that history.

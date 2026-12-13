@@ -16,13 +16,13 @@ namespace Lighthouse.Backend.Tests.Architecture
     [TestFixture]
     public class WorkItemTransitionSoleWriterArchUnitTest
     {
-        private const string TeamWorkItemRefresh = "Lighthouse.Backend.Modules.WorkItems.Application.TeamWorkItemRefresh";
+        private const string LeafUnitRefresh = "Lighthouse.Backend.Modules.WorkItems.Application.LeafUnitRefresh";
 
-        private const string TheTeamRefreshPort = "Lighthouse.Backend.Modules.WorkItems.Application.ITeamWorkItemRefresh";
+        private const string TheTeamRefreshPort = "Lighthouse.Backend.Modules.WorkItems.Application.ILeafUnitRefresh";
 
-        private const string TeamItemSync = "Lighthouse.Backend.Modules.WorkItems.Application.TeamItemSync";
+        private const string LeafItemSync = "Lighthouse.Backend.Modules.WorkItems.Application.LeafItemSync";
 
-        private const string TeamItemDownload = "Lighthouse.Backend.Modules.WorkItems.Application.TeamItemDownload";
+        private const string LeafItemDownload = "Lighthouse.Backend.Modules.WorkItems.Application.LeafItemDownload";
 
         private const string WorkItemTransitionWriter = "Lighthouse.Backend.Modules.WorkItems.Application.WorkItemTransitionWriter";
 
@@ -46,9 +46,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         // matters here is that the Team refresh reaches it through the step before it.
         private static readonly object[] StepsOfTheTeamHalf =
         [
-            new object[] { TeamItemDownload, TeamItemSync },
-            new object[] { WorkItemTransitionWriter, TeamItemSync },
-            new object[] { WorkItemRefreshEvents, TeamItemSync },
+            new object[] { LeafItemDownload, LeafItemSync },
+            new object[] { WorkItemTransitionWriter, LeafItemSync },
+            new object[] { WorkItemRefreshEvents, LeafItemSync },
         ];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(WorkItem).Assembly));
@@ -83,7 +83,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void TheTeamRefresh_IsCalledFromOutsideTheTeamHalf()
         {
-            var reachedThrough = new[] { TeamWorkItemRefresh, TheTeamRefreshPort };
+            var reachedThrough = new[] { LeafUnitRefresh, TheTeamRefreshPort };
 
             var callers = CallersOf(reachedThrough)
                 .Where(caller => !reachedThrough.Contains(caller))
@@ -92,23 +92,23 @@ namespace Lighthouse.Backend.Tests.Architecture
             Assert.That(
                 callers,
                 Is.Not.Empty,
-                $"Expected {TeamWorkItemRefresh} to exist and to be called, directly or through {TheTeamRefreshPort}, by another " +
+                $"Expected {LeafUnitRefresh} to exist and to be called, directly or through {TheTeamRefreshPort}, by another " +
                 "production class than the module that registers it. Why it matters: a Team refresh that nobody runs leaves the " +
                 "Team half running from the old code, or not at all. How to fix: create the Team refresh with its port and let " +
                 "the Team update call it where it called the Work Items refresh before.");
         }
 
         [Test]
-        public void TheTeamItemSync_IsRunOnlyByTheTeamRefresh()
+        public void TheLeafItemSync_IsRunOnlyByTheTeamRefresh()
         {
-            var callers = CallersOf(TeamItemSync)
-                .Where(caller => caller != TeamItemSync)
+            var callers = CallersOf(LeafItemSync)
+                .Where(caller => caller != LeafItemSync)
                 .ToList();
 
             Assert.That(
                 callers,
-                Is.EqualTo(new[] { TeamWorkItemRefresh }),
-                $"Expected {TeamWorkItemRefresh} to be the only class that runs {TeamItemSync}, found [{string.Join(", ", callers)}]. " +
+                Is.EqualTo(new[] { LeafUnitRefresh }),
+                $"Expected {LeafUnitRefresh} to be the only class that runs {LeafItemSync}, found [{string.Join(", ", callers)}]. " +
                 "Why it matters: the sync of a Team's Work Items is one step of the Team refresh, which decides the fetch shape " +
                 "before it and updates the remaining work after it; a class that runs the sync on its own skips both, and a " +
                 "sync that does not exist means the old code still runs it. How to fix: move the sync into its own class and " +

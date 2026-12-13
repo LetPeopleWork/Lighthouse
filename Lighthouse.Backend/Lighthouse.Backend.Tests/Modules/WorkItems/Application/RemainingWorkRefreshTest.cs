@@ -1011,12 +1011,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 });
         }
 
-        private PortfolioFeatureRefresh CreateSubject()
+        private UpperUnitRefresh CreateSubject()
         {
             return CreateSubject(new FakeLighthouseClock(DateTimeOffset.UtcNow));
         }
 
-        private PortfolioFeatureRefresh CreateSubject(ILighthouseClock clock)
+        private UpperUnitRefresh CreateSubject(ILighthouseClock clock)
         {
             return TheRefreshBuilder(clock).BuildPortfolioRefresh();
         }

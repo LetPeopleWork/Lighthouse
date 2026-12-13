@@ -6,11 +6,11 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Application
 {
-    public class TeamItemSync(
-        ILogger<TeamItemSync> logger,
+    public class LeafItemSync(
+        ILogger<LeafItemSync> logger,
         ILighthouseClock clock,
         IWorkItemRepository workItemRepository,
-        TeamItemDownload teamItemDownload,
+        LeafItemDownload leafItemDownload,
         WorkItemTransitionWriter transitionWriter,
         WorkItemRefreshEvents refreshEvents)
     {
@@ -20,11 +20,11 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             logger.LogDebug("Updating Work Items for Team {TeamName}", team.Team.Name);
 
             var syncTime = clock.Now.UtcDateTime;
-            var connector = teamItemDownload.ConnectorFor(team);
+            var connector = leafItemDownload.ConnectorFor(team);
 
             List<WorkItem> storedWorkItems = [.. workItemRepository.ItemsOfTeam(team.Team.Id)];
 
-            var fetch = await teamItemDownload.ResolveRemoteFetch(connector, team, storedWorkItems, fetchShapeChanged);
+            var fetch = await leafItemDownload.ResolveRemoteFetch(connector, team, storedWorkItems, fetchShapeChanged);
 
             var itemsWithTransitions = SyncDownloadedItems(connector, team, storedWorkItems, fetch.WorkItems, syncTime);
             var itemsRemovedThisCycle = RemoveItemsThatLeftTheQuery(storedWorkItems, fetch.StillOnTheTracker);

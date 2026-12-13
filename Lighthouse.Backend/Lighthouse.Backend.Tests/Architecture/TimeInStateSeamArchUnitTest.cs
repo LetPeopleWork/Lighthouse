@@ -58,7 +58,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 $"Expected only [{string.Join(", ", TypesSettingTheMomentTheCurrentStateWasEntered)}] to set CurrentStateEnteredAt, " +
                 $"found [{string.Join(", ", setters)}]. Why it matters: a Work Item's time in its current state is derived from " +
                 "its stored state moves by the Work Item transition writer, which a Team refresh reaches only through " +
-                "ITeamWorkItemRefresh.UpdateWorkItemsForTeam; a second type that sets it can disagree with the stored moves, " +
+                "ILeafUnitRefresh.UpdateWorkItemsForTeam; a second type that sets it can disagree with the stored moves, " +
                 "so aging and staleness would be wrong. How to fix: let the transition writer derive it from the moves it " +
                 "records; a type that only builds a copy for a read goes on the list with the reason.");
         }

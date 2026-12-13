@@ -24,19 +24,19 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] TheTwoPorts =
         [
-            Application + "ITeamWorkItemRefresh",
-            Application + "IPortfolioFeatureRefresh",
+            Application + "ILeafUnitRefresh",
+            Application + "IUpperUnitRefresh",
         ];
 
         private static readonly string[] PortClasses =
         [
-            Application + "TeamWorkItemRefresh",
-            Application + "PortfolioFeatureRefresh",
+            Application + "LeafUnitRefresh",
+            Application + "UpperUnitRefresh",
         ];
 
         private static readonly string[] Steps =
         [
-            Application + "TeamItemSync",
+            Application + "LeafItemSync",
             Application + "FeatureSync",
             Application + "ParentFeatureRefresh",
             Application + "RemainingWorkRefresh",
@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] DownloadsWritersEventsAndPolicies =
         [
-            Application + "TeamItemDownload",
+            Application + "LeafItemDownload",
             Application + "FeatureDownload",
             Application + "WorkItemTransitionWriter",
             Application + "FeatureTransitionWriter",
@@ -155,23 +155,23 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void EachRefreshIsAskedThroughItsPort()
         {
-            var teamCallers = CallersOf(Application + "ITeamWorkItemRefresh");
-            var portfolioCallers = CallersOf(Application + "IPortfolioFeatureRefresh");
+            var teamCallers = CallersOf(Application + "ILeafUnitRefresh");
+            var portfolioCallers = CallersOf(Application + "IUpperUnitRefresh");
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(
                     teamCallers,
                     Does.Contain(Application + "TeamDataService"),
-                    "Expected the Team data service to ask ITeamWorkItemRefresh for a Team's refresh. Why it matters: the port is the one way " +
+                    "Expected the Team data service to ask ILeafUnitRefresh for a Team's refresh. Why it matters: the port is the one way " +
                     "in to the Team refresh, and a port nobody asks leaves the Team refresh without a caller. How to fix: inject " +
-                    "ITeamWorkItemRefresh into the Team data service.");
+                    "ILeafUnitRefresh into the Team data service.");
                 Assert.That(
                     portfolioCallers,
                     Does.Contain("Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.PortfolioUpdater"),
-                    "Expected the Portfolio updater to ask IPortfolioFeatureRefresh for a Portfolio's refresh. Why it matters: the port is the " +
+                    "Expected the Portfolio updater to ask IUpperUnitRefresh for a Portfolio's refresh. Why it matters: the port is the " +
                     "one way in to the Portfolio refresh, and a port nobody asks leaves the Portfolio refresh without a caller. How to fix: " +
-                    "resolve IPortfolioFeatureRefresh in the Portfolio updater.");
+                    "resolve IUpperUnitRefresh in the Portfolio updater.");
             }
         }
 
@@ -292,7 +292,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             Assert.That(
                 edges,
-                Does.Contain((From: Application + "TeamWorkItemRefresh", To: Application + "TeamItemSync")),
+                Does.Contain((From: Application + "LeafUnitRefresh", To: Application + "LeafItemSync")),
                 "Expected the graph the layer and cycle rules walk to hold the edge from the Team refresh port class to the Team item sync. " +
                 "Why it matters: a graph read as empty makes both rules pass over nothing. How to fix: make the IL reading return the edges " +
                 "the constructors and fields declare.");

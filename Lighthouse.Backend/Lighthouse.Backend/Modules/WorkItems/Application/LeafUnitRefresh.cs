@@ -3,13 +3,13 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Application
 {
-    public class TeamWorkItemRefresh(
-        ILogger<TeamWorkItemRefresh> logger,
-        TeamItemSync teamItemSync,
+    public class LeafUnitRefresh(
+        ILogger<LeafUnitRefresh> logger,
+        LeafItemSync leafItemSync,
         PortfoliosFedByTeam portfoliosFedByTeam,
         IUnitStore unitStore,
         FetchShapeStore fetchShapes)
-        : ITeamWorkItemRefresh
+        : ILeafUnitRefresh
     {
         private SyncOutcome KeptBecauseItNeedsItemTypes(Unit unit)
         {
@@ -30,7 +30,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             var fetchShape = await fetchShapes.ForTeam(teamOnItsConnection);
 
-            var outcome = (await teamItemSync.RefreshWorkItems(teamOnItsConnection, fetchShape.Changed)) with { Reason = fetchShape.Reason };
+            var outcome = (await leafItemSync.RefreshWorkItems(teamOnItsConnection, fetchShape.Changed)) with { Reason = fetchShape.Reason };
 
             // What is left under a feature is the sum of its teams' open work, so a team that just
             // refreshed changes that sum for every portfolio it delivers into. A team reaches a portfolio

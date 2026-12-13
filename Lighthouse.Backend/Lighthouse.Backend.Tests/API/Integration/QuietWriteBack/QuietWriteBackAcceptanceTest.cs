@@ -52,7 +52,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.QuietWriteBack
 
         protected Mock<ILicenseService> LicenseServiceMock = null!;
         protected Mock<IWorkTrackingConnector> ConnectorMock = null!;
-        protected Mock<IPortfolioFeatureRefresh> PortfolioFeatureRefreshMock = null!;
+        protected Mock<IUpperUnitRefresh> UpperUnitRefreshMock = null!;
         protected Mock<IForecastService> ForecastServiceMock = null!;
         protected Mock<ITeamDataService> TeamDataServiceMock = null!;
 
@@ -120,12 +120,12 @@ namespace Lighthouse.Backend.Tests.API.Integration.QuietWriteBack
             // The three services whose whole job is to fetch from the tracker. Faking them keeps the
             // recorded connector calls unambiguous - and keeps the refresh deterministic, which a real
             // Monte Carlo run would not be.
-            PortfolioFeatureRefreshMock = new Mock<IPortfolioFeatureRefresh>();
+            UpperUnitRefreshMock = new Mock<IUpperUnitRefresh>();
             ForecastServiceMock = new Mock<IForecastService>();
             TeamDataServiceMock = new Mock<ITeamDataService>();
 
             // An unstubbed sync hands back a null outcome, which the RefreshLog write then dereferences.
-            PortfolioFeatureRefreshMock
+            UpperUnitRefreshMock
                 .Setup(s => s.UpdateFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>()))
                 .ReturnsAsync(SyncOutcome.None);
             TeamDataServiceMock
@@ -147,8 +147,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.QuietWriteBack
                     services.RemoveAll<IWorkTrackingConnectorFactory>();
                     services.AddScoped(_ => connectorFactoryMock.Object);
 
-                    services.RemoveAll<IPortfolioFeatureRefresh>();
-                    services.AddScoped(_ => PortfolioFeatureRefreshMock.Object);
+                    services.RemoveAll<IUpperUnitRefresh>();
+                    services.AddScoped(_ => UpperUnitRefreshMock.Object);
 
                     services.RemoveAll<IForecastService>();
                     services.AddScoped(_ => ForecastServiceMock.Object);

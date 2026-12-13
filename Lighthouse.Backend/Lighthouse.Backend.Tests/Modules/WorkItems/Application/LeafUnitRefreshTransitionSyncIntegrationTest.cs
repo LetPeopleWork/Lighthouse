@@ -13,7 +13,7 @@ using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 {
-    public class TeamWorkItemRefreshTransitionSyncIntegrationTest
+    public class LeafUnitRefreshTransitionSyncIntegrationTest
     {
         private ServicePortHarness harness = null!;
 
@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             return team;
         }
 
-        private TeamWorkItemRefresh CreateSubject(Team team, params WorkItem[] incomingItems)
+        private LeafUnitRefresh CreateSubject(Team team, params WorkItem[] incomingItems)
         {
             var connectorMock = new Mock<IWorkTrackingConnector>();
             connectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync(incomingItems.ToList());

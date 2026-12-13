@@ -325,7 +325,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Dependencies
             // refresh had to say has to start listening here.
             CapturedLogs.Clear();
 
-            await sp.GetRequiredService<IPortfolioFeatureRefresh>().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
+            await sp.GetRequiredService<IUpperUnitRefresh>().UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
         }
 
         protected IDependencyReconciler TheReconcilerTheHostResolves()

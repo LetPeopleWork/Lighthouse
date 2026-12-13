@@ -125,7 +125,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
             return DatabaseContext.WorkItems.SingleOrDefault(wi => wi.ReferenceId == referenceId);
         }
 
-        private TeamWorkItemRefresh CreateSubject(Team team, params WorkItem[] incomingItems)
+        private LeafUnitRefresh CreateSubject(Team team, params WorkItem[] incomingItems)
         {
             var connectorMock = new Mock<IWorkTrackingConnector>();
             connectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync(incomingItems.ToList());

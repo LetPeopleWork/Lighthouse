@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
     /// Shared harness for the portfolio blocked-history acceptance suite, the portfolio twin of
     /// <see cref="BlockedItemsAcceptanceTest"/>. Scenarios reach the system through the real ASP.NET host
     /// on real SQLite (<see cref="WebApplicationFactory{TEntryPoint}"/>), via the portfolio metrics reads,
-    /// the portfolio refresh (<see cref="IPortfolioFeatureRefresh.UpdateFeaturesForPortfolio"/>) and the
+    /// the portfolio refresh (<see cref="IUpperUnitRefresh.UpdateFeaturesForPortfolio"/>) and the
     /// domain-event dispatcher (<see cref="IDomainEventDispatcher"/>). Only the licence check
     /// (<see cref="ILicenseService"/>) and the work-tracking connector are faked. SQLite rather than EF
     /// InMemory, because InMemory does not enforce foreign keys and the foreign-key assertions would pass
@@ -437,8 +437,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             var portfolio = portfolioRepository.GetById(portfolioId)
                 ?? throw new InvalidOperationException($"Portfolio {portfolioId} not found");
 
-            var portfolioFeatureRefresh = sp.GetRequiredService<IPortfolioFeatureRefresh>();
-            await portfolioFeatureRefresh.UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
+            var upperUnitRefresh = sp.GetRequiredService<IUpperUnitRefresh>();
+            await upperUnitRefresh.UpdateFeaturesForPortfolio(portfolio.OnItsConnection());
         }
 
         protected async Task DispatchPortfolioFeaturesRefreshed(int portfolioId)
