@@ -163,6 +163,220 @@
 "stimulus": "F362",
 "user_result": "F364"
 }
+],
+"S2": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F124"
+],
+"still_passes_if": "F477",
+"test": "An_item_two_upper_units_read_is_held_by_the_first_to_refresh_and_the_other_names_that_holder",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/OneHolderPerItemTest.cs"
+},
+"expected": "F475",
+"stimulus": "F474",
+"user_result": "F476"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F126"
+],
+"still_passes_if": "F481",
+"test": "An_item_stays_with_its_holder_while_its_query_returns_it_and_goes_to_the_other_upper_unit_once_it_does_not",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/OneHolderPerItemTest.cs"
+},
+"expected": "F479",
+"stimulus": "F478",
+"user_result": "F480"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F125"
+],
+"still_passes_if": "F485",
+"test": "An_item_whose_holder_is_deleted_goes_to_the_other_upper_unit_at_its_next_refresh",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/OneHolderPerItemTest.cs"
+},
+"expected": "F483",
+"stimulus": "F482",
+"user_result": "F484"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F124"
+],
+"still_passes_if": "F489",
+"test": "A_reader_who_may_not_read_the_holder_sees_the_item_held_elsewhere_without_the_holders_name",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/OneHolderPerItemTest.cs"
+},
+"expected": "F487",
+"stimulus": "F486",
+"user_result": "F488"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F124",
+"L1/F125",
+"L1/F126"
+],
+"still_passes_if": "F493",
+"test": "Over_any_order_of_refreshes_and_deletions_each_item_has_one_holder_that_keeps_it_while_its_query_returns_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/OneHolderPerItemTest.cs"
+},
+"expected": "F491",
+"stimulus": "F490",
+"user_result": "F492"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F426",
+"L2/F427",
+"L2/F428"
+],
+"still_passes_if": "F497",
+"test": "An_item_that_leaves_its_holder_leaves_that_units_active_Deliveries_and_stays_in_its_archived_ones",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/OneHolderPerItemTest.cs"
+},
+"expected": "F495",
+"stimulus": "F494",
+"user_result": "F496"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F431"
+],
+"still_passes_if": "F501",
+"test": "An_item_read_by_two_leaf_units_counts_for_both_and_each_refresh_warns_once_with_the_count",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/OneHolderPerItemTest.cs"
+},
+"expected": "F499",
+"stimulus": "F498",
+"user_result": "F500"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F430"
+],
+"still_passes_if": "F505",
+"test": "A_leaf_unit_whose_items_no_other_leaf_unit_reads_refreshes_without_a_sharing_warning",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/OneHolderPerItemTest.cs"
+},
+"expected": "F503",
+"stimulus": "F502",
+"user_result": "F504"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F124"
+],
+"still_passes_if": "F509",
+"test": "The note on an upper unit's Features tab about items another unit holds",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/ItemsHeldElsewhereNote.test.tsx"
+},
+"expected": "F507",
+"stimulus": "F506",
+"user_result": "F508"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9/F434",
+"L9/F435",
+"L9/F436",
+"L9/F437"
+],
+"still_passes_if": "F513",
+"test": "After_the_upgrade_an_item_two_upper_units_read_belongs_to_the_lower_number_and_leaves_the_others_active_Delivery",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/OneHolderPerItemTest.cs"
+},
+"expected": "F511",
+"stimulus": "F510",
+"user_result": "F512"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9/F438"
+],
+"still_passes_if": "F517",
+"test": "After_the_upgrade_on_Postgres_an_item_two_upper_units_read_belongs_to_the_lower_number_and_leaves_the_others_active_Delivery",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ItemHolderUpgradeOnPostgresTests.cs"
+},
+"expected": "F515",
+"stimulus": "F514",
+"user_result": "F516"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F521",
+"test": "OnlyTheHolderStoreWritesTheHolderArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyTheHolderStoreWritesTheHolderArchUnitTest.cs"
+},
+"expected": "F519",
+"stimulus": "F518",
+"user_result": "F520"
+}
 ]
 },
 "counters": {
@@ -170,7 +384,7 @@
 "C": 2,
 "D": 6,
 "E": 8,
-"F": 473,
+"F": 521,
 "K": 6,
 "L": 9,
 "N": 5,
@@ -3513,12 +3727,60 @@
 "F471": "PortfolioFeatureList renamed; same component",
 "F472": "The one production consumer of the renamed list; imports UpperUnitFeatureList",
 "F473": "Gains the Delivery repository registrations; Program.cs loses them in the same commit, so every resolver of IDeliveryRepository still gets it",
+"F474": "Two upper units whose queries return the same Feature refresh, in either order",
+"F475": "The first to refresh holds it and lists it under the name its own query gives; the other leaves it out and names the holder as held elsewhere",
+"F476": "A Feature two upper units read shows in one of them, and the other says which one has it",
+"F477": "The holder is chosen by a fixed rule (lowest number) that happens to agree with refresh order in one of the two orders",
+"F478": "The holder's query stops returning the Feature, the holder refreshes, then the other upper unit refreshes",
+"F479": "The holder keeps it through the other unit's refreshes while its query returns it; once released, the other unit takes it at its next refresh",
 "F48": "Database edits outside Lighthouse; the old snapshot tables, which nothing reads",
+"F480": "A Feature moves to the other upper unit only after the first one no longer reads it",
+"F481": "The released item is handed to the other unit at release time instead of at its next refresh",
+"F482": "The holder is deleted and the other upper unit refreshes",
+"F483": "The other upper unit holds and lists the Feature",
+"F484": "Deleting an upper unit does not lose a Feature another upper unit still reads",
+"F485": "Deleting the holder hands the item over at once rather than at the next refresh",
+"F486": "A reader who may not read the holder asks for the other upper unit's Feature list",
+"F487": "Its own Features are listed and the shared one is held elsewhere with no holder name; the holder is never named",
+"F488": "A person never learns the name of an upper unit they may not see",
+"F489": "Holder names hidden for every reader, which the other scenarios then catch",
 "F49": "No two units share a number, whatever their levels",
+"F490": "Generated runs of thirty refreshes, query changes and deletions over two or three upper units and one to four Features, four fixed seeds",
+"F491": "After every refresh and deletion each upper unit lists exactly what a dictionary model of claims and holders says it holds, under its own query's name, and names as held elsewhere exactly its claimed Features another unit holds",
+"F492": "However the upper units refresh, a Feature is shown by one of them with that unit's data",
+"F493": "A defect that shows only in runs longer than thirty steps or with more than four Features or three units",
+"F494": "A Feature in an active and an archived Delivery of its holder leaves the holder's query and the holder refreshes",
+"F495": "The active Delivery loses it, the archived Delivery keeps it, another unit's Delivery is untouched",
+"F496": "A Feature that moves away leaves the unit's current Deliveries and stays in the ones already archived",
+"F497": "The item also leaves active Deliveries of a third upper unit that never held it",
+"F498": "Two leaf units read twelve shared Work Items and one refreshes after the other",
+"F499": "Both hold all their Work Items, and the refresh logs exactly one warning naming the leaf unit and the count 12",
 "F5": "The upgrade runs by itself at start-up, and the docs say it has a short outage and that going back a release means restoring a backup",
 "F50": "A new unit never takes a number a deleted unit's rows still name",
+"F500": "A Work Item read by two leaf units counts for both, and the log says once how many are shared",
+"F501": "A warning that names both leaf units and the right count",
+"F502": "A leaf unit whose Work Items no other leaf unit reads refreshes",
+"F503": "No sharing warning is logged",
+"F504": "The log stays quiet when nothing is shared",
+"F505": "A zero-count warning worded without also read by another",
+"F506": "The Features tab note is given held-elsewhere items, or is loading, empty or failed",
+"F507": "Ready: the count, the item word and the upper-unit word, the reference ids grouped by holder, (no access) for a hidden holder; loading and empty: nothing; failed: one line with a Retry that asks again",
+"F508": "The other upper unit's Features tab says which Features belong elsewhere and never shows 0 while loading",
+"F509": "Holder groups shown in another order than the approved sketch",
 "F51": "one UPDATE RETURNING statement",
+"F510": "The upgrade migration runs on SQLite over claims by upper units 4 and 9 (9 stored first), with a shared Feature in an active and an archived Delivery of 9",
+"F511": "Unit 4 holds both shared Features, 9 names them held by Payments, 9's active Delivery loses the moved Feature and its archived one keeps it, unit 4's Delivery keeps it, and the upgrade notes carry one movedItems line per moved Feature with name, loser, holder and the left Delivery",
+"F512": "After the upgrade a System Admin sees which Features moved, and nothing archived changed",
+"F513": "Lines ordered wrongly only when one Feature has more than one loser",
+"F514": "The same upgrade over two claims on the shared Postgres container",
+"F515": "The same holders, Deliveries and notes as on SQLite",
+"F516": "The upgrade behaves the same on Postgres",
+"F517": "A Postgres-only difference in rows the scenario does not seed",
+"F518": "The architecture rule reads every type of the product assembly",
+"F519": "Only the holder store writes the holder of an item; any other writer fails the rule",
 "F52": "The database runs UPDATE ... RETURNING atomically inside the insert's transaction on SQLite and Postgres",
+"F520": "No other code path can give an item a second holder",
+"F521": "A writer that sets the holder through raw SQL the rule does not read",
 "F53": "Two writers; levels 1 and 2; one deleted unit still named by rows without a foreign key",
 "F54": "Read the counter in one statement and write it in another (non-atomic)",
 "F55": "Start the counter from the units left in the tables only, ignoring rows that name a deleted unit",

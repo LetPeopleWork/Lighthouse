@@ -293,6 +293,388 @@ A counter that starts at a number other than 1 on an empty installation (any sta
 
 
 
+### S2
+
+##### Covers
+
+P4
+
+```text
+Two upper units whose queries return the same Feature refresh, in either order
+```
+
+```text
+The first to refresh holds it and lists it under the name its own query gives; the other leaves it out and names the holder as held elsewhere
+```
+
+```text
+A Feature two upper units read shows in one of them, and the other says which one has it
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneKindOfUnit\/OneHolderPerItemTest\.cs
+
+An\_item\_two\_upper\_units\_read\_is\_held\_by\_the\_first\_to\_refresh\_and\_the\_other\_names\_that\_holder
+
+```text
+The holder is chosen by a fixed rule (lowest number) that happens to agree with refresh order in one of the two orders
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+The holder's query stops returning the Feature, the holder refreshes, then the other upper unit refreshes
+```
+
+```text
+The holder keeps it through the other unit's refreshes while its query returns it; once released, the other unit takes it at its next refresh
+```
+
+```text
+A Feature moves to the other upper unit only after the first one no longer reads it
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneKindOfUnit\/OneHolderPerItemTest\.cs
+
+An\_item\_stays\_with\_its\_holder\_while\_its\_query\_returns\_it\_and\_goes\_to\_the\_other\_upper\_unit\_once\_it\_does\_not
+
+```text
+The released item is handed to the other unit at release time instead of at its next refresh
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+The holder is deleted and the other upper unit refreshes
+```
+
+```text
+The other upper unit holds and lists the Feature
+```
+
+```text
+Deleting an upper unit does not lose a Feature another upper unit still reads
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneKindOfUnit\/OneHolderPerItemTest\.cs
+
+An\_item\_whose\_holder\_is\_deleted\_goes\_to\_the\_other\_upper\_unit\_at\_its\_next\_refresh
+
+```text
+Deleting the holder hands the item over at once rather than at the next refresh
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A reader who may not read the holder asks for the other upper unit's Feature list
+```
+
+```text
+Its own Features are listed and the shared one is held elsewhere with no holder name; the holder is never named
+```
+
+```text
+A person never learns the name of an upper unit they may not see
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneKindOfUnit\/OneHolderPerItemTest\.cs
+
+A\_reader\_who\_may\_not\_read\_the\_holder\_sees\_the\_item\_held\_elsewhere\_without\_the\_holders\_name
+
+```text
+Holder names hidden for every reader, which the other scenarios then catch
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Generated runs of thirty refreshes, query changes and deletions over two or three upper units and one to four Features, four fixed seeds
+```
+
+```text
+After every refresh and deletion each upper unit lists exactly what a dictionary model of claims and holders says it holds, under its own query's name, and names as held elsewhere exactly its claimed Features another unit holds
+```
+
+```text
+However the upper units refresh, a Feature is shown by one of them with that unit's data
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneKindOfUnit\/OneHolderPerItemTest\.cs
+
+Over\_any\_order\_of\_refreshes\_and\_deletions\_each\_item\_has\_one\_holder\_that\_keeps\_it\_while\_its\_query\_returns\_it
+
+```text
+A defect that shows only in runs longer than thirty steps or with more than four Features or three units
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P5
+
+```text
+A Feature in an active and an archived Delivery of its holder leaves the holder's query and the holder refreshes
+```
+
+```text
+The active Delivery loses it, the archived Delivery keeps it, another unit's Delivery is untouched
+```
+
+```text
+A Feature that moves away leaves the unit's current Deliveries and stays in the ones already archived
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneKindOfUnit\/OneHolderPerItemTest\.cs
+
+An\_item\_that\_leaves\_its\_holder\_leaves\_that\_units\_active\_Deliveries\_and\_stays\_in\_its\_archived\_ones
+
+```text
+The item also leaves active Deliveries of a third upper unit that never held it
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P6
+
+```text
+Two leaf units read twelve shared Work Items and one refreshes after the other
+```
+
+```text
+Both hold all their Work Items, and the refresh logs exactly one warning naming the leaf unit and the count 12
+```
+
+```text
+A Work Item read by two leaf units counts for both, and the log says once how many are shared
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneKindOfUnit\/OneHolderPerItemTest\.cs
+
+An\_item\_read\_by\_two\_leaf\_units\_counts\_for\_both\_and\_each\_refresh\_warns\_once\_with\_the\_count
+
+```text
+A warning that names both leaf units and the right count
+```
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+A leaf unit whose Work Items no other leaf unit reads refreshes
+```
+
+```text
+No sharing warning is logged
+```
+
+```text
+The log stays quiet when nothing is shared
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneKindOfUnit\/OneHolderPerItemTest\.cs
+
+A\_leaf\_unit\_whose\_items\_no\_other\_leaf\_unit\_reads\_refreshes\_without\_a\_sharing\_warning
+
+```text
+A zero-count warning worded without also read by another
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+The Features tab note is given held-elsewhere items, or is loading, empty or failed
+```
+
+```text
+Ready: the count, the item word and the upper-unit word, the reference ids grouped by holder, (no access) for a hidden holder; loading and empty: nothing; failed: one line with a Retry that asks again
+```
+
+```text
+The other upper unit's Features tab says which Features belong elsewhere and never shows 0 while loading
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/ItemsHeldElsewhereNote\.test\.tsx
+
+The note on an upper unit\'s Features tab about items another unit holds
+
+```text
+Holder groups shown in another order than the approved sketch
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+The upgrade migration runs on SQLite over claims by upper units 4 and 9 (9 stored first), with a shared Feature in an active and an archived Delivery of 9
+```
+
+```text
+Unit 4 holds both shared Features, 9 names them held by Payments, 9's active Delivery loses the moved Feature and its archived one keeps it, unit 4's Delivery keeps it, and the upgrade notes carry one movedItems line per moved Feature with name, loser, holder and the left Delivery
+```
+
+```text
+After the upgrade a System Admin sees which Features moved, and nothing archived changed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneKindOfUnit\/OneHolderPerItemTest\.cs
+
+After\_the\_upgrade\_an\_item\_two\_upper\_units\_read\_belongs\_to\_the\_lower\_number\_and\_leaves\_the\_others\_active\_Delivery
+
+```text
+Lines ordered wrongly only when one Feature has more than one loser
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P5
+
+```text
+The same upgrade over two claims on the shared Postgres container
+```
+
+```text
+The same holders, Deliveries and notes as on SQLite
+```
+
+```text
+The upgrade behaves the same on Postgres
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ItemHolderUpgradeOnPostgresTests\.cs
+
+After\_the\_upgrade\_on\_Postgres\_an\_item\_two\_upper\_units\_read\_belongs\_to\_the\_lower\_number\_and\_leaves\_the\_others\_active\_Delivery
+
+```text
+A Postgres-only difference in rows the scenario does not seed
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+The architecture rule reads every type of the product assembly
+```
+
+```text
+Only the holder store writes the holder of an item; any other writer fails the rule
+```
+
+```text
+No other code path can give an item a second holder
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OnlyTheHolderStoreWritesTheHolderArchUnitTest\.cs
+
+OnlyTheHolderStoreWritesTheHolderArchUnitTest
+
+```text
+A writer that sets the holder through raw SQL the rule does not read
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
