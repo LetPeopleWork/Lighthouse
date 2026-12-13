@@ -32,12 +32,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
     ///
     /// Every scenario ships [Ignore]d. DELIVER un-ignores one at a time; each is one TDD cycle.
     ///
-    /// The two AC-3.4 amendment scenarios were added after the slice was green, and they differ from the
-    /// rest only in why they exist. Every shared-Feature scenario above pre-refreshes BOTH portfolios over
-    /// the same Features, so nothing here ever sent a Feature into a portfolio's query for the FIRST time
-    /// while another portfolio already stored it - nor took a Feature out of one portfolio's query while
-    /// another portfolio still claimed it. Both are guards that pass on arrival; both have a recorded
-    /// probe that reds them and nothing else in this fixture.
+    /// An item two upper units read is held by one of them: only the holder lists it, and the other names the
+    /// holder. The scenarios over two upper units guard the cheaper refresh against that split: one download for
+    /// both, a newcomer that leaves the item with its holder, and a row that outlives its holder letting go while
+    /// the other upper unit still claims it.
     /// </summary>
     [TestFixture]
     [Category("acceptance")]
@@ -90,7 +88,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             GivenOneFeatureMovedOnTheTracker("FEAT-2");
             await WhenTheScheduledRefreshRuns(portfolio);
 
-            ThenThePortfolioStillHas(portfolio, "FEAT-1", "FEAT-2", "FEAT-3");
+            ThenTheUpperUnitLists(portfolio, "FEAT-1", "FEAT-2", "FEAT-3");
             ThenTheUntouchedFeatureIsStillStored("FEAT-1");
             ThenTheRefreshReportedACheaperUpdateOf(portfolio, scanned: 3, fetched: 1);
         }
@@ -125,17 +123,18 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             GivenOneFeatureLeftTheQuery("FEAT-3");
             await WhenTheScheduledRefreshRuns(portfolio);
 
-            ThenThePortfolioNoLongerHas(portfolio, "FEAT-3");
-            ThenThePortfolioStillHas(portfolio, "FEAT-1", "FEAT-2");
+            ThenTheUpperUnitNoLongerLists(portfolio, "FEAT-3");
+            ThenTheUpperUnitLists(portfolio, "FEAT-1", "FEAT-2");
             ThenTheRefreshReportedACheaperUpdateOf(portfolio, scanned: 2, fetched: 0);
         }
 
-        // A Feature two portfolios both claim is one stored record with one stamp, so the second
-        // portfolio's own cycle finds it already current — and must still show it.
+        // An item two upper units read is one stored record with one stamp, held by the first to refresh. The other
+        // upper unit's own cycle finds it already current, does not download it again, and names its holder instead
+        // of listing it.
         [Test]
-        public async Task A_feature_shared_by_two_portfolios_is_downloaded_once_and_shown_in_both()
+        public async Task An_item_two_upper_units_read_is_downloaded_once_and_listed_only_by_its_holder()
         {
-            var (first, second) = GivenTwoPortfoliosThatTrackTheSameFeatures();
+            var (first, second) = GivenTwoUpperUnitsThatReadTheSameItems();
             GivenTheTrackerHoldsThreeFeatures();
             await GivenThePortfolioHasAlreadyBeenRefreshed(first);
             await GivenThePortfolioHasAlreadyBeenRefreshed(second);
@@ -144,22 +143,21 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             await WhenTheScheduledRefreshRuns(first);
             await WhenTheScheduledRefreshRuns(second);
 
-            ThenTheSecondPortfolioDidNotDownloadTheFeatureAgain();
-            ThenThePortfolioStillHas(second, "FEAT-1", "FEAT-2", "FEAT-3");
-            ThenBothPortfoliosShowTheFeatureAsFinished(first, second, "FEAT-2");
+            ThenTheOtherUpperUnitDidNotDownloadTheItemAgain();
+            ThenTheUpperUnitLists(second);
+            ThenTheUpperUnitNamesTheHolder(second, first, "FEAT-1", "FEAT-2", "FEAT-3");
+            ThenTheHolderShowsTheItemAsFinished(first, "FEAT-2");
             ThenTheRefreshReportedACheaperUpdateOf(second, scanned: 3, fetched: 0);
         }
 
-        // The other half of AC-3.4, and the one no scenario reached: every shared-Feature scenario above
-        // pre-refreshes BOTH portfolios over the same Features, so a Feature never arrives in a
-        // portfolio's query for the first time while another portfolio already stores it stamped. What
-        // this portfolio has stored is the only thing its own cycle compares against, so a Feature it has
-        // never held has always moved as far as it is concerned - and the claim it takes out is what
-        // keeps the row alive when the other portfolio later lets go.
+        // Every scenario above refreshes both upper units over the same items, so none of them sends an item into an
+        // upper unit's query for the first time while another upper unit already holds it. The holder keeps it; the
+        // newcomer takes out a claim, which names the holder on its page and keeps the row alive should the holder
+        // later let go.
         [Test]
-        public async Task A_feature_another_portfolio_already_stores_joins_this_portfolio_the_first_time_its_query_returns_it()
+        public async Task An_item_another_upper_unit_already_holds_stays_with_that_holder_when_this_upper_unit_first_reads_it()
         {
-            var (first, second) = GivenTwoPortfoliosThatTrackTheSameFeatures();
+            var (first, second) = GivenTwoUpperUnitsThatReadTheSameItems();
             GivenTheTrackerHoldsTwoFeatures();
             await GivenThePortfolioHasAlreadyBeenRefreshed(second);
 
@@ -167,30 +165,31 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             await GivenThePortfolioHasAlreadyBeenRefreshed(first);
             await WhenTheScheduledRefreshRuns(second);
 
-            ThenThePortfolioStillHas(second, "FEAT-1", "FEAT-2", "FEAT-3");
-            ThenThePortfolioStillHas(first, "FEAT-1", "FEAT-2", "FEAT-3");
+            ThenTheUpperUnitLists(second, "FEAT-1", "FEAT-2");
+            ThenTheUpperUnitNamesTheHolder(second, first, "FEAT-3");
+            ThenTheUpperUnitLists(first, "FEAT-3");
             ThenTheRefreshReportedACheaperUpdateOf(second, scanned: 3, fetched: 1);
         }
 
-        // The mirror of the scenario above: letting go is per portfolio, deletion is not. A Feature that
-        // leaves one portfolio's query loses that portfolio's claim and nothing else, because the
-        // orphaned-Feature cleanup deletes only what no portfolio claims at all.
+        // Letting go is per upper unit, deletion is not. When the holder's query stops returning an item, the holder
+        // lets go of it, and the orphaned-item cleanup must still keep the row, because the other upper unit's claim
+        // is still there until its own refresh.
         [Test]
-        public async Task A_feature_that_left_one_portfolios_query_survives_because_the_other_portfolio_still_claims_it()
+        public async Task An_item_that_left_its_holders_query_survives_because_the_other_upper_unit_still_claims_it()
         {
-            var (first, second) = GivenTwoPortfoliosThatTrackTheSameFeatures();
+            var (first, second) = GivenTwoUpperUnitsThatReadTheSameItems();
             GivenTheTrackerHoldsThreeFeatures();
             await GivenThePortfolioHasAlreadyBeenRefreshed(first);
             await GivenThePortfolioHasAlreadyBeenRefreshed(second);
 
             GivenOneFeatureLeftTheQuery("FEAT-3");
-            await WhenTheScheduledRefreshRuns(second);
+            await WhenTheScheduledRefreshRuns(first);
 
-            ThenThePortfolioNoLongerHas(second, "FEAT-3");
+            ThenTheUpperUnitNoLongerLists(first, "FEAT-3");
             ThenTheDepartedFeatureIsStillStored("FEAT-3");
-            ThenThePortfolioStillHas(first, "FEAT-1", "FEAT-2", "FEAT-3");
-            ThenThePortfolioStillHas(second, "FEAT-1", "FEAT-2");
-            ThenTheRefreshReportedACheaperUpdateOf(second, scanned: 2, fetched: 0);
+            ThenTheUpperUnitLists(first, "FEAT-1", "FEAT-2");
+            ThenTheUpperUnitNamesTheHolder(second, first, "FEAT-1", "FEAT-2");
+            ThenTheRefreshReportedACheaperUpdateOf(first, scanned: 2, fetched: 0);
         }
 
         // Failure mode 2: the parent key list is derived from what the portfolio STORES. Derived from
@@ -242,7 +241,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
 
             ThenTheWholeFeatureQueryWasDownloaded();
             ThenTheRefreshReportedAFullUpdateOf(portfolio, scanned: 3, fetched: 3);
-            ThenThePortfolioStillHas(portfolio, "FEAT-1", "FEAT-2", "FEAT-3");
+            ThenTheUpperUnitLists(portfolio, "FEAT-1", "FEAT-2", "FEAT-3");
             ThenTheOperatorIsToldTheScanFailed();
         }
 
@@ -322,7 +321,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         [Test]
         public async Task A_feature_that_was_blocked_when_it_left_the_query_stops_accruing_blocked_time()
         {
-            var (first, second) = GivenTwoPortfoliosThatTrackTheSameFeatures();
+            var (first, second) = GivenTwoUpperUnitsThatReadTheSameItems();
             GivenTheTrackerHoldsThreeFeatures();
             await GivenThePortfolioHasAlreadyBeenRefreshed(first);
             await GivenThePortfolioHasAlreadyBeenRefreshed(second);
@@ -331,7 +330,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             GivenOneFeatureLeftTheQuery(TheDepartingFeature);
             await WhenTheScheduledRefreshRuns(second);
 
-            ThenThePortfolioNoLongerHas(second, TheDepartingFeature);
+            ThenTheUpperUnitNoLongerLists(second, TheDepartingFeature);
             ThenTheDepartedFeatureIsStillStored(TheDepartingFeature);
             ThenTheDepartedFeaturesBlockedSpellWasClosed(second, departingFeature);
         }

@@ -63,10 +63,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             SeededPortfolio portfolio, string referenceId)
             => await DrivePortfolioRefresh(portfolio.PortfolioId, [ConnectorFeature(referenceId, "In Progress")]);
 
-        private async Task WhenBothPortfoliosRefresh(SeededPortfolio portfolioA, SeededPortfolio portfolioB)
+        private async Task WhenTheHolderSeesItBlockedAndTheOtherUpperUnitSeesItInProgress(SeededPortfolio holder, SeededPortfolio other)
         {
-            await DrivePortfolioRefresh(portfolioA.PortfolioId, [ConnectorFeature("F-SHARED", "Blocked")]);
-            await DrivePortfolioRefresh(portfolioB.PortfolioId, [ConnectorFeature("F-SHARED", "Blocked")]);
+            await DrivePortfolioRefresh(holder.PortfolioId, [ConnectorFeature("F-SHARED", "Blocked")]);
+            await DrivePortfolioRefresh(other.PortfolioId, [ConnectorFeature("F-SHARED", "In Progress")]);
         }
 
         // --- Then ---
@@ -102,11 +102,15 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
                 $"The feature must read blocked on the portfolio whose rules match it. Item: {item}");
         }
 
-        private async Task ThenTheFeatureReadsNotBlockedOn(SeededPortfolio portfolio, string referenceId)
+        private async Task ThenTheItemIsNotInTheWorkInProgressOf(SeededPortfolio upperUnit, string referenceId)
         {
-            var item = await GetFeatureFromWip(portfolio, referenceId);
-            Assert.That(item.GetProperty("isBlocked").GetBoolean(), Is.False,
-                $"A feature blocked only by ANOTHER portfolio's rules must NOT render blocked here (blocked is judged per portfolio). Item: {item}");
+            var (status, body) = await GetPortfolioWip(upperUnit.PortfolioId, InstanceToday);
+            Assert.That(status, Is.EqualTo(HttpStatusCode.OK), body);
+
+            var listed = ReferencesIn(body);
+            Assert.That(listed, Does.Not.Contain(referenceId),
+                $"Another upper unit holds '{referenceId}', so it belongs to that unit's work in progress alone. Listed here "
+                + $"it would count twice and carry this unit's verdict on blocked as well as the holder's. Body: {body}");
         }
 
         private async Task ThenTheTeamFeatureListReportsTheFeatureBlocked(SeededTeamForPortfolio team, string referenceId)

@@ -14,7 +14,9 @@ using NUnit.Framework;
 namespace Lighthouse.Backend.Tests.Integration.Containers
 {
     /// <summary>
-    /// The Portfolio metrics read a Portfolio's Features and their state transitions through named reads. Each named
+    /// The upper-unit metrics read the Features an upper unit holds, and their state transitions, through named reads.
+    /// An upper unit has the Features it holds, not every Feature its query returns: Checkout is claimed by both
+    /// upper units and held by the lower number only. Each named
     /// read must give exactly what the predicate it stands for gives through the same repository: the same Features
     /// or transitions in the same sequence, with the same related data loaded, still tracked, on SQLite and on
     /// Postgres alike. Every read runs in a context of its own, so a navigation loaded by an earlier read cannot fill
@@ -35,7 +37,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         }
 
         [Test]
-        public async Task Every_named_Portfolio_read_gives_what_its_predicate_gives_on_Sqlite()
+        public async Task Every_named_upper_unit_read_gives_what_its_predicate_gives_on_Sqlite()
         {
             var databaseFile = Path.Combine(Path.GetTempPath(), $"lighthouse-portfolio-reads-parity-{Guid.NewGuid():N}.db");
             try
@@ -57,7 +59,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         }
 
         [Test]
-        public async Task Every_named_Portfolio_read_gives_what_its_predicate_gives_on_Postgres()
+        public async Task Every_named_upper_unit_read_gives_what_its_predicate_gives_on_Postgres()
         {
             postgres ??= await SharedPostgresContainer.StartAsync();
             var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
@@ -97,38 +99,38 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             yield return new ReadComparison($"done Features of Portfolio {portfolioId}",
                 DescribeFeatures(provider, repository => repository.DoneFeaturesOfPortfolio(portfolioId)),
                 DescribeFeaturesAsStored(provider, (context, repository) => repository.FeaturesWithIds([.. context.Features.Where(f =>
-                    f.Portfolios.Any(p => p.Id == portfolioId) &&
+                    f.HolderUnitId == portfolioId &&
                     f.StateCategory == StateCategories.Done).Select(feature => feature.Id)])));
 
             yield return new ReadComparison($"doing or done Features of Portfolio {portfolioId}, written doing first",
                 DescribeFeatures(provider, repository => repository.DoingOrDoneFeaturesOfPortfolio(portfolioId)),
                 DescribeFeaturesAsStored(provider, (context, repository) => repository.FeaturesWithIds([.. context.Features.Where(f =>
-                    f.Portfolios.Any(p => p.Id == portfolioId) &&
+                    f.HolderUnitId == portfolioId &&
                     (f.StateCategory == StateCategories.Doing || f.StateCategory == StateCategories.Done)).Select(feature => feature.Id)])));
 
             yield return new ReadComparison($"doing or done Features of Portfolio {portfolioId}, written done first",
                 DescribeFeatures(provider, repository => repository.DoingOrDoneFeaturesOfPortfolio(portfolioId)),
                 DescribeFeaturesAsStored(provider, (context, repository) => repository.FeaturesWithIds([.. context.Features.Where(f =>
-                    f.Portfolios.Any(p => p.Id == portfolioId) &&
+                    f.HolderUnitId == portfolioId &&
                     (f.StateCategory == StateCategories.Done || f.StateCategory == StateCategories.Doing)).Select(feature => feature.Id)])));
 
             yield return new ReadComparison($"to do or doing Features of Portfolio {portfolioId}",
                 DescribeFeatures(provider, repository => repository.ToDoOrDoingFeaturesOfPortfolio(portfolioId)),
                 DescribeFeaturesAsStored(provider, (context, repository) => repository.FeaturesWithIds([.. context.Features.Where(f =>
-                    f.Portfolios.Any(p => p.Id == portfolioId) &&
+                    f.HolderUnitId == portfolioId &&
                     (f.StateCategory == StateCategories.ToDo || f.StateCategory == StateCategories.Doing)).Select(feature => feature.Id)])));
 
             yield return new ReadComparison($"to do, doing or done Features of Portfolio {portfolioId}",
                 DescribeFeatures(provider, repository => repository.ToDoDoingOrDoneFeaturesOfPortfolio(portfolioId)),
                 DescribeFeaturesAsStored(provider, (context, repository) => repository.FeaturesWithIds([.. context.Features.Where(f =>
-                    f.Portfolios.Any(p => p.Id == portfolioId) &&
+                    f.HolderUnitId == portfolioId &&
                     (f.StateCategory == StateCategories.Done ||
                      f.StateCategory == StateCategories.ToDo ||
                      f.StateCategory == StateCategories.Doing)).Select(feature => feature.Id)])));
 
             yield return new ReadComparison($"every Feature of Portfolio {portfolioId}",
                 DescribeFeatures(provider, repository => repository.EveryFeatureOfPortfolio(portfolioId)),
-                DescribeFeaturesAsStored(provider, (context, repository) => repository.FeaturesWithIds([.. context.Features.Where(f => f.Portfolios.Any(p => p.Id == portfolioId)).Select(feature => feature.Id)])));
+                DescribeFeaturesAsStored(provider, (context, repository) => repository.FeaturesWithIds([.. context.Features.Where(f => f.HolderUnitId == portfolioId).Select(feature => feature.Id)])));
         }
 
         private static ReadComparison TransitionsComparison(ServiceProvider provider, HashSet<int> featureIds)

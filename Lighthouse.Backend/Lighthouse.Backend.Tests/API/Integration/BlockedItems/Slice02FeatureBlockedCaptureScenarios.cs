@@ -54,20 +54,20 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             await ThenTheFeatureExposesNoBlockedDuration(portfolio, "F-100");
         }
 
-        // (DDD-2 observable behaviour change —
-        // the divergent-rule-set probe ADR-103 requires as an integration test: a feature blocked only
-        // by Portfolio A's rules must NOT render blocked on Portfolio B's page.)
+        // Blocked is judged by the rules of the upper unit that holds the item. The other upper unit reads the same item
+        // on its own connection, where it is not blocked, and its rules block nothing; its refresh must neither write the
+        // item nor make it appear in its own work in progress.
         [Test]
-        public async Task A_feature_blocked_only_by_one_portfolios_rules_does_not_render_blocked_on_the_other_portfolio()
+        public async Task An_item_blocked_by_its_holders_rules_stays_blocked_there_when_the_other_upper_unit_refreshes_and_only_the_holder_lists_it()
         {
-            var portfolioA = GivenAPortfolioWhoseRulesBlockAFeatureState();
-            var portfolioB = GivenAPortfolioWhoseRulesBlockNothing();
-            GivenASharedFeature(portfolioA, portfolioB, "F-SHARED");
+            var holder = GivenAPortfolioWhoseRulesBlockAFeatureState();
+            var other = GivenAPortfolioWhoseRulesBlockNothing();
+            GivenASharedFeature(holder, other, "F-SHARED");
 
-            await WhenBothPortfoliosRefresh(portfolioA, portfolioB);
+            await WhenTheHolderSeesItBlockedAndTheOtherUpperUnitSeesItInProgress(holder, other);
 
-            await ThenTheFeatureReadsBlockedOn(portfolioA, "F-SHARED");
-            await ThenTheFeatureReadsNotBlockedOn(portfolioB, "F-SHARED");
+            await ThenTheFeatureReadsBlockedOn(holder, "F-SHARED");
+            await ThenTheItemIsNotInTheWorkInProgressOf(other, "F-SHARED");
         }
 
         // (Any-portfolio read projection —

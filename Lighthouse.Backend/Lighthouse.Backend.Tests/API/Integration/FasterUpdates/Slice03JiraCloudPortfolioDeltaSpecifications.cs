@@ -1,6 +1,8 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
+using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using Serilog.Events;
 
@@ -59,7 +61,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         /// </summary>
         private SeededPortfolio GivenAPortfolioWhoseTrackerRefusesToBeScanned() => SeedAPortfolio();
 
-        private (SeededPortfolio First, SeededPortfolio Second) GivenTwoPortfoliosThatTrackTheSameFeatures()
+        private (SeededPortfolio First, SeededPortfolio Second) GivenTwoUpperUnitsThatReadTheSameItems()
         {
             var connectionId = SeedConnection();
             var first = SeedAPortfolio(connectionId);
@@ -222,11 +224,11 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
                 + RenderFeatureDownloads());
         }
 
-        private void ThenTheSecondPortfolioDidNotDownloadTheFeatureAgain()
+        private void ThenTheOtherUpperUnitDidNotDownloadTheItemAgain()
             => Assert.That(FeaturePayloadDownloads, Is.Empty,
-                "A Feature two portfolios claim is one stored record carrying one remote change stamp. Once the first "
-                + "portfolio's cycle has refreshed it, the second portfolio's cycle finds it current and must not pay for it "
-                + "a second time. Requested: " + RenderFeatureDownloads());
+                "An item two upper units read is one stored record carrying one remote change stamp. Once its holder's "
+                + "cycle has refreshed it, the other upper unit's cycle finds it current and must not pay for it a second "
+                + "time. Requested: " + RenderFeatureDownloads());
 
         private void ThenTheParentFeaturesWereScannedFor(params string[] parentReferenceIds)
         {
@@ -311,14 +313,26 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
 
         // --- Then: what the portfolio still holds ---
 
-        private void ThenThePortfolioStillHas(SeededPortfolio portfolio, params string[] referenceIds)
-            => Assert.That(TheFeaturesInThePortfolio(portfolio.Id).ConvertAll(feature => feature.ReferenceId),
+        private void ThenTheUpperUnitLists(SeededPortfolio upperUnit, params string[] referenceIds)
+            => Assert.That(TheFeaturesInThePortfolio(upperUnit.Id).ConvertAll(feature => feature.ReferenceId),
                 Is.EquivalentTo(referenceIds),
-                "The portfolio is rebuilt from the list the refresh hands it, so under the cheaper refresh the Features at "
-                + "risk are the ones that did NOT move. A Feature that loses its last portfolio claim is deleted outright by "
-                + "the orphaned-Feature cleanup - data loss on a green sync.");
+                "An upper unit lists exactly the items it holds. It is rebuilt from the list the refresh hands it, so under "
+                + "the cheaper refresh the items at risk are the ones that did NOT move, and an item that loses its last claim "
+                + "is deleted outright by the orphaned-Feature cleanup - data loss on a green sync. An item another upper unit "
+                + "holds is not listed here at all: listing it would show one item on two pages with two sets of settings.");
 
-        private void ThenThePortfolioNoLongerHas(SeededPortfolio portfolio, string referenceId)
+        private void ThenTheUpperUnitNamesTheHolder(SeededPortfolio upperUnit, SeededPortfolio holder, params string[] referenceIds)
+        {
+            var heldElsewhere = TheItemsHeldElsewhereAsSeenBy(upperUnit);
+
+            Assert.That(heldElsewhere, Is.EquivalentTo(referenceIds.Select(referenceId => new KeyValuePair<string, int>(referenceId, holder.Id))),
+                $"'{upperUnit.Name}' reads these items but does not hold them, so its page names their holder '{holder.Name}' "
+                + "instead of listing them. An item missing here vanishes from that page without a word; an item named here "
+                + "after its holder let go of it points the reader at a unit that no longer has it. Named: "
+                + string.Join(",", heldElsewhere.Select(item => $"{item.Key} held by {item.Value}")));
+        }
+
+        private void ThenTheUpperUnitNoLongerLists(SeededPortfolio portfolio, string referenceId)
             => Assert.That(TheFeaturesInThePortfolio(portfolio.Id).Exists(feature => feature.ReferenceId == referenceId), Is.False,
                 $"'{referenceId}' left the query, so it must not outlive it - removal does not change under the cheaper refresh (D2).");
 
@@ -410,16 +424,9 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             }
         }
 
-        private void ThenBothPortfoliosShowTheFeatureAsFinished(SeededPortfolio first, SeededPortfolio second, string referenceId)
-        {
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(TheFeatureAsSeenBy(first, referenceId).State, Is.EqualTo("Done"),
-                    "The portfolio whose cycle downloaded it shows what the tracker now says.");
-                Assert.That(TheFeatureAsSeenBy(second, referenceId).State, Is.EqualTo("Done"),
-                    "So does the portfolio that did not have to download it - one stored record, claimed by both.");
-            }
-        }
+        private void ThenTheHolderShowsTheItemAsFinished(SeededPortfolio holder, string referenceId)
+            => Assert.That(TheFeatureAsSeenBy(holder, referenceId).State, Is.EqualTo("Done"),
+                "The holder's cycle downloaded the item that moved, so its page shows what the tracker now says.");
 
         // --- Then: the work that is left (D9) ---
 
@@ -476,6 +483,12 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             Assert.That(feature, Is.Not.Null, $"Portfolio '{portfolio.Name}' does not hold '{referenceId}'.");
 
             return feature!;
+        }
+
+        private IReadOnlyDictionary<string, int> TheItemsHeldElsewhereAsSeenBy(SeededPortfolio upperUnit)
+        {
+            using var scope = Factory.Services.CreateScope();
+            return scope.ServiceProvider.GetRequiredService<IFeatureListReader>().ClaimedButHeldElsewhere(upperUnit.Id);
         }
 
         private string TheHistoryOf(StoredFeature feature)
