@@ -29,6 +29,8 @@ namespace Lighthouse.Backend.API
         public UpperUnitCollectionEndpoints Upper => upper.Serving(this);
 
         [CheckedInHandler("Returns only the units of the level that the caller may read.")]
+        [ProducesResponseType<IEnumerable<TeamDto>>(StatusCodes.Status200OK)]
+        [ProducesResponseType<IEnumerable<PortfolioDto>>(StatusCodes.Status200OK)]
         [HttpGet]
         public async Task<IActionResult> All(int levelId)
         {
@@ -41,6 +43,8 @@ namespace Lighthouse.Backend.API
             return level == LevelId.Portfolio ? Ok(await Upper.All()) : NotFound();
         }
 
+        [ProducesResponseType<TeamSettingDto>(StatusCodes.Status200OK)]
+        [ProducesResponseType<PortfolioSettingDto>(StatusCodes.Status200OK)]
         [HttpPost]
         [LicenseGuard(LevelRouteKey = "levelId", TeamLimitOverride = 2, PortfolioLimitOverride = 0)]
         [RbacGuard(RbacGuardRequirement.CanCreateTeam, LevelRouteKey = "levelId")]

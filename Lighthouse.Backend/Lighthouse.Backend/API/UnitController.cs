@@ -37,6 +37,8 @@ namespace Lighthouse.Backend.API
         /// <summary>The upper unit routes, answering the request this controller was given.</summary>
         public UpperUnitEndpoints Upper => upper.Serving(this);
 
+        [ProducesResponseType<TeamDto>(StatusCodes.Status200OK)]
+        [ProducesResponseType<PortfolioDto>(StatusCodes.Status200OK)]
         [HttpGet]
         [RbacGuard(RbacGuardRequirement.TeamRead, LevelRouteKey = "levelId", ScopeIdRouteKey = "unitId")]
         public Task<IActionResult> Get(int levelId, int unitId)
@@ -44,6 +46,8 @@ namespace Lighthouse.Backend.API
                 async leafUnits => (await leafUnits.Get(unitId)).AsAnswer(),
                 async upperUnits => (await upperUnits.Get(unitId)).AsAnswer());
 
+        [ProducesResponseType<TeamSettingDto>(StatusCodes.Status200OK)]
+        [ProducesResponseType<PortfolioSettingDto>(StatusCodes.Status200OK)]
         [HttpGet("settings")]
         [RbacGuard(RbacGuardRequirement.TeamRead, LevelRouteKey = "levelId", ScopeIdRouteKey = "unitId")]
         public Task<IActionResult> Settings(int levelId, int unitId)
@@ -77,6 +81,8 @@ namespace Lighthouse.Backend.API
                 async leafUnits => await leafUnits.Refresh(unitId, cancellationToken),
                 async upperUnits => await upperUnits.Refresh(unitId, cancellationToken)));
 
+        [ProducesResponseType<TeamSettingDto>(StatusCodes.Status200OK)]
+        [ProducesResponseType<PortfolioSettingDto>(StatusCodes.Status200OK)]
         [HttpPut]
         [LicenseGuard(LevelRouteKey = "levelId")]
         [RbacGuard(RbacGuardRequirement.TeamWrite, LevelRouteKey = "levelId", ScopeIdRouteKey = "unitId")]
