@@ -24,14 +24,61 @@ namespace Lighthouse.Backend.API.Swagger
                 }
             }
 
+            var visited = new HashSet<OpenApiSchema>(ReferenceEqualityComparer.Instance);
+
+            foreach (var schema in swaggerDoc.Components?.Schemas?.Values ?? [])
+            {
+                SortProperties(schema, visited);
+            }
+
             foreach (var pathItem in swaggerDoc.Paths.Values)
             {
-                SortParameters(pathItem.Parameters);
+                SortParameters(pathItem.Parameters, visited);
 
                 foreach (var operation in pathItem.Operations?.Values.AsEnumerable() ?? [])
                 {
-                    SortParameters(operation.Parameters);
+                    SortParameters(operation.Parameters, visited);
+                    SortContent(operation.RequestBody?.Content, visited);
+
+                    foreach (var response in operation.Responses?.Values.AsEnumerable() ?? [])
+                    {
+                        SortContent(response.Content, visited);
+                    }
                 }
+            }
+        }
+
+        private static void SortContent(IDictionary<string, IOpenApiMediaType>? content, HashSet<OpenApiSchema> visited)
+        {
+            foreach (var mediaType in content?.Values ?? [])
+            {
+                SortProperties(mediaType.Schema, visited);
+            }
+        }
+
+        private static void SortProperties(IOpenApiSchema? candidate, HashSet<OpenApiSchema> visited)
+        {
+            if (candidate is not OpenApiSchema schema || !visited.Add(schema))
+            {
+                return;
+            }
+
+            if (schema.Properties is { Count: > 1 } properties)
+            {
+                Reorder(properties);
+            }
+
+            foreach (var property in schema.Properties?.Values ?? [])
+            {
+                SortProperties(property, visited);
+            }
+
+            SortProperties(schema.Items, visited);
+            SortProperties(schema.AdditionalProperties, visited);
+
+            foreach (var part in (schema.AllOf ?? []).Concat(schema.OneOf ?? []).Concat(schema.AnyOf ?? []))
+            {
+                SortProperties(part, visited);
             }
         }
 
@@ -45,8 +92,13 @@ namespace Lighthouse.Backend.API.Swagger
             }
         }
 
-        private static void SortParameters(IList<IOpenApiParameter>? parameters)
+        private static void SortParameters(IList<IOpenApiParameter>? parameters, HashSet<OpenApiSchema> visited)
         {
+            foreach (var parameter in parameters ?? [])
+            {
+                SortProperties(parameter.Schema, visited);
+            }
+
             if (parameters is not { Count: > 1 })
             {
                 return;
