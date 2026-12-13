@@ -1141,6 +1141,7 @@ off half-way on SQLite (DO4) covers the second.
   without a decision nobody could open a level-3 unit through the new routes. Options: (a) B2 maps every level above 1 to
   the upper-unit rights, which is unambiguous because all units share one number counter since A2, and C2 replaces it;
   (b) move C2's rule-on-one-unit change before B2. Recommendation: (a). Raised by the maintainer, 2026-12-13.
+  **Decided (maintainer, 2026-12-13): (a)**: B2 maps every level above 1 to the upper-unit rights; C2 replaces it.
 - **Wide unit endpoint classes.** The four endpoint classes the old controllers' bodies moved into keep their wide
   constructors (17, 14, 19 and 15 parameters, under the existing S107 pragmas). Split them along capabilities (settings,
   refresh, delete, validate) when C1 to C3 add the next unit controllers, not in a rename commit.
@@ -1173,4 +1174,4 @@ declares the existing tests it will migrate as supports before the craft.
 the rename spreads far):** `TeamDetail.tsx`, `TeamFeatureList.tsx`, `EditTeam.tsx`, `PortfolioDetail.tsx`, `EditPortfolio.tsx`,
 `PortfolioFeatureWipQuickSetting.tsx` and their test families; the `api: "teams" | "portfolios"` prop of `DataOverviewTable`
 and `RowActionsCell` (becomes a level); the stub name `mockUpdateTeamData` in the `ModifyTeamSettings` tests; the casts in the
-test mock `unitServiceOverTheOldOnes`, which goes once the detail-page tests stub the unit service directly.
+test mock `unitServiceOverTheOldOnes`, which goes once the detail-page tests stub the unit service directly. Also left after feature A's candidate review: `getTeams`, `getPortfolios`, `createTeam`, `createPortfolio`, `getTeamSettings` and `getPortfolioSettings` on the old frontend services have no production caller any more, but about 45 test files still stub them through the mock's delegation; they go with the test rewrite, at the latest with Epic #6749.
