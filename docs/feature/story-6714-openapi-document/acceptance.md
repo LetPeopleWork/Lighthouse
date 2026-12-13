@@ -509,7 +509,7 @@ Tested
 is refused with the break\, the reason and the way out when it removes a response property and carries no trailer
 
 ```text
-A script that exits 1 without naming the break or the trailer would still pass only if the output also lacks any reason text; one that prints only the break line and trailer key is excluded by the reason check
+A script that exits 1 and prints only oasdiff's lines and the trailer name is excluded: at least one output line must be neither an oasdiff line nor the trailer line
 ```
 
 ###### Obligations

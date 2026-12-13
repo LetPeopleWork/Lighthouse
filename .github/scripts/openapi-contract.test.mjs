@@ -157,6 +157,14 @@ const pushOf = async ({ previous, pushed, pushedMessage = ['change the document'
 	return { history, before, head };
 };
 
+// Lines the script wrote itself: not oasdiff's report lines (the stub's lines start with "error")
+// and not the line that names the trailer to add.
+const reasonLines = (output) =>
+	output
+		.split('\n')
+		.map((line) => line.trim())
+		.filter((line) => line.length > 0 && !line.startsWith('error') && !line.includes(TRAILER_KEY));
+
 const assertRefused = (outcome, expectation) => {
 	assert.equal(
 		outcome.status,
@@ -183,8 +191,8 @@ describe('A pushed change to the API document', () => {
 		assert.ok(outcome.output.includes(REMOVED_PROPERTY_LINE), `WHAT: the break is not named. Output: ${outcome.output}`);
 		assert.ok(outcome.output.includes(TRAILER_KEY), `HOW: the trailer to add is not named. Output: ${outcome.output}`);
 		assert.ok(
-			outcome.output.replaceAll(REMOVED_PROPERTY_LINE, '').replaceAll(TRAILER_KEY, '').trim().length > 0,
-			`WHY: the output only repeats the break and the trailer name, it gives no reason. Output: ${outcome.output}`,
+			reasonLines(outcome.output).length > 0,
+			`WHY: the script prints no line of its own giving the reason, only oasdiff output and the trailer name. Output: ${outcome.output}`,
 		);
 	});
 

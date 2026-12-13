@@ -280,7 +280,7 @@
 "obligations": [
 "L1/F64"
 ],
-"still_passes_if": "F308",
+"still_passes_if": "F345",
 "test": "is refused with the break, the reason and the way out when it removes a response property and carries no trailer",
 "test_path": ".github/scripts/openapi-contract.test.mjs"
 },
@@ -444,7 +444,7 @@
 "C": 2,
 "D": 10,
 "E": 9,
-"F": 344,
+"F": 345,
 "K": 4,
 "L": 4,
 "P": 9,
@@ -1534,7 +1534,6 @@
 "F305": "A push removes a response property from the committed API document and no pushed commit carries the break trailer",
 "F306": "The check exits 1 and names the break, why it is red and the trailer to add",
 "F307": "The maintainer sees the push refused with the break named and the way out",
-"F308": "A script that exits 1 without naming the break or the trailer would still pass only if the output also lacks any reason text; one that prints only the break line and trailer key is excluded by the reason check",
 "F309": "The committed document differs from the rebuilt one",
 "F31": "A11 Commit split per slice: first a refactor(api) commit that only moves the inline JSON options and AddSwaggerGen into ApiDocumentConfiguration with identical behaviour, then the feat or fix commit. Program.cs is touched once. A13 No formal model: the document is a pure function code to text with no shared mutable state, protocol, concurrency or crash window, so no Quint, TLA+ or Agda checker was selected; no checker was probed or run, and nothing is claimed beyond DESIGN reading (runtime DESIGNED_NOT_BUILT). No liveness claim: no eventual-progress property exists, every operation is a finite synchronous computation.",
 "F310": "The backend test run fails",
@@ -1575,6 +1574,7 @@
 "F342": "The check exits 1 naming oasdiff",
 "F343": "CI never silently skips the contract check",
 "F344": "A script that skips when oasdiff is missing exits 0 on the additive change and is excluded",
+"F345": "A script that exits 1 and prints only oasdiff's lines and the trailer name is excluded: at least one output line must be neither an oasdiff line nor the trailer line",
 "F35": "The committed file is Lighthouse.Backend/openapi/v1.json; the CI rebuild must equal it byte for byte; the break marker is the commit trailer API-Breaking-Change with a non-empty value (no pull requests, push to main). Input bounds: none are declared for the document size or the number of operations; no limit is invented. Out of scope: string-typed enums to C# enums, /api/latest routes, request body validation, the weekly regeneration job, frontend and clients.",
 "F36": "Test budget: defaults apply (per-test and suite shares); the document is built once per fixture in OneTimeSetUp as a shared read-only world; no derogation is requested; no broad generated domain exists so no property generator is designed; timing is measured at DELIVER under the test-writing skill rule. Release-page observation of openapi.json is INDETERMINATE until the next release.",
 "F37": "Swagger set-up moves into ApiDocumentConfiguration; Program.cs calls it",
