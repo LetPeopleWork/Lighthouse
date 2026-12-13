@@ -333,7 +333,9 @@ const TeamDetail: React.FC = () => {
 			const newView = "forecasts";
 			setActiveView(newView);
 			reportFailedNavigation(
-				navigate(unitAddress(TEAM_LEVEL, leafUnitId, newView), { replace: true }),
+				navigate(unitAddress(TEAM_LEVEL, leafUnitId, newView), {
+					replace: true,
+				}),
 			);
 		}
 	}, [team, activeView, leafUnitId, navigate]);
