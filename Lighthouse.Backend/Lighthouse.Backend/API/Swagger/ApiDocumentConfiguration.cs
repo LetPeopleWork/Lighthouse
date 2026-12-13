@@ -17,6 +17,7 @@ namespace Lighthouse.Backend.API.Swagger
             {
                 c.SupportNonNullableReferenceTypes();
                 c.UseAllOfToExtendReferenceSchemas();
+                c.OperationFilter<DateOnlyQueryParameterFilter>();
                 c.DocumentFilter<LatestRouteFilter>();
                 c.DocumentFilter<AlwaysWrittenIsRequiredFilter>();
                 c.DocumentFilter<JsonOnlyAnswersFilter>();
