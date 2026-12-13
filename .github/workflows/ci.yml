@@ -75,6 +75,14 @@ jobs:
     with:
       e2e: ${{ needs.changes.outputs.e2e }}
 
+  checks:
+    needs: changes
+    uses: ./.github/workflows/ci_checks.yml
+    name: Verify Checks
+    with:
+      backend: ${{ needs.changes.outputs.backend }}
+      frontend: ${{ needs.changes.outputs.frontend }}
+
   sonar-gates:
     needs: [frontend, backend]
     if: always() && !cancelled() && !contains(needs.*.result, 'failure')
@@ -162,7 +170,7 @@ jobs:
 
   # Linux standalone (Tauri AppImage)
   package-linux-standalone:
-    needs: [version, sbom, packageapp, verifysqlite, verifypostgres, sonar-gates]
+    needs: [version, sbom, packageapp, verifysqlite, verifypostgres, sonar-gates, checks]
     if: always() && !cancelled() && !contains(needs.*.result, 'failure')
     uses: ./.github/workflows/ci_package-linux-standalone.yml
     name: Package Linux Standalone
@@ -175,7 +183,7 @@ jobs:
 
   # Windows standalone (Tauri NSIS + MSI)
   package-win-standalone:
-    needs: [version, sbom, packageapp, verifysqlite, verifypostgres, sonar-gates]
+    needs: [version, sbom, packageapp, verifysqlite, verifypostgres, sonar-gates, checks]
     if: always() && !cancelled() && !contains(needs.*.result, 'failure')
     uses: ./.github/workflows/ci_package-win-standalone.yml
     name: Package Windows Standalone
@@ -212,7 +220,7 @@ jobs:
   
   # macOS standalone (Tauri DMG)
   package-macos-standalone:
-    needs: [version, sbom, packageapp, verifysqlite, verifypostgres, sonar-gates]
+    needs: [version, sbom, packageapp, verifysqlite, verifypostgres, sonar-gates, checks]
     # Run version even if some prior jobs were skipped, but not if they failed
     if: always() && !cancelled() && !contains(needs.*.result, 'failure')
     uses: ./.github/workflows/ci_package-macos-standalone.yml

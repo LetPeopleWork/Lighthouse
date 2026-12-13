@@ -143,24 +143,6 @@ jobs:
       run: |
         dotnet test -c Release --no-build --no-restore ./Lighthouse.Backend --filter "${{ steps.filter.outputs.filter }}" --logger trx -- RunConfiguration.MaxCpuCount=0
 
-    - name: Check the API contract
-      env:
-        OASDIFF_VERSION: '1.43.0'
-        OASDIFF_SHA256: bbea2c3c731e5f68fca65d459a239cc8cd55b2e9a0b67322c001c0c2d1ffb4c5
-        BEFORE_SHA: ${{ github.event.before }}
-        HEAD_SHA: ${{ github.sha }}
-      run: |
-        archive="oasdiff_${OASDIFF_VERSION}_linux_amd64.tar.gz"
-        curl --fail --silent --show-error --location --retry 3 \
-          --output "$RUNNER_TEMP/$archive" \
-          "https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSION}/${archive}"
-        echo "${OASDIFF_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check -
-        mkdir -p "$RUNNER_TEMP/oasdiff"
-        tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/oasdiff" oasdiff
-        export OASDIFF_BIN="$RUNNER_TEMP/oasdiff/oasdiff"
-        node .github/scripts/openapi-contract.mjs \
-          --before "${BEFORE_SHA:-0000000000000000000000000000000000000000}" --head "$HEAD_SHA"
-
     - name: Extract backend per-test timings
       if: always()
       run: |

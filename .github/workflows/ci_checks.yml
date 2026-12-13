@@ -1,0 +1,90 @@
+name: Verify Checks
+
+on:
+  workflow_call:
+    inputs:
+      backend:
+        required: true
+        type: string
+      frontend:
+        required: true
+        type: string
+
+jobs:
+  api-contract:
+    name: API contract
+    if: inputs.backend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: '0'
+
+      - name: Use Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Check the API contract
+        env:
+          OASDIFF_VERSION: '1.43.0'
+          OASDIFF_SHA256: bbea2c3c731e5f68fca65d459a239cc8cd55b2e9a0b67322c001c0c2d1ffb4c5
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          archive="oasdiff_${OASDIFF_VERSION}_linux_amd64.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 \
+            --output "$RUNNER_TEMP/$archive" \
+            "https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSION}/${archive}"
+          echo "${OASDIFF_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check -
+          mkdir -p "$RUNNER_TEMP/oasdiff"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/oasdiff" oasdiff
+          export OASDIFF_BIN="$RUNNER_TEMP/oasdiff/oasdiff"
+          node .github/scripts/openapi-contract.mjs \
+            --before "${BEFORE_SHA:-0000000000000000000000000000000000000000}" --head "$HEAD_SHA"
+
+  frontend-audit:
+    name: Frontend audit
+    if: inputs.frontend == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: Lighthouse.Frontend/package.json
+          run_install: false
+
+      - name: Use Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+          cache-dependency-path: './Lighthouse.Frontend/pnpm-lock.yaml'
+
+      - name: Audit Frontend Dependencies
+        working-directory: ./Lighthouse.Frontend
+        run: pnpm audit --audit-level=low --prod
+
+  backend-audit:
+    name: Backend audit
+    if: inputs.backend == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '11.0.101'
+
+      # dotnet list exits 0 even when it finds vulnerable packages, so the step fails on its output.
+      - name: Audit Backend Dependencies
+        working-directory: ./Lighthouse.Backend
+        run: |
+          dotnet list Lighthouse.sln package --vulnerable --include-transitive 2>&1 | tee audit.txt
+          ! grep -q "has the following vulnerable packages" audit.txt
