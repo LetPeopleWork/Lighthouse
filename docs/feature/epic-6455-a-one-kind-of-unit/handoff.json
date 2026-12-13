@@ -3707,7 +3707,28 @@
 ]
 },
 "supports": [
-"Lighthouse.Frontend/src/unitAddress.enforcement.test.ts"
+"Lighthouse.Frontend/src/unitAddress.enforcement.test.ts",
+"Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.reportsAndDeliveries.test.tsx",
+"Lighthouse.Frontend/src/components/Common/DataOverviewTable/DataOverviewTable.test.tsx",
+"Lighthouse.Frontend/src/components/Common/DataOverviewTable/DeliveriesChips.test.tsx",
+"Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.test.tsx",
+"Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.test.tsx",
+"Lighthouse.Frontend/src/components/Common/QuickSettings/PortfolioFeatureWipQuickSetting.test.tsx",
+"Lighthouse.Frontend/src/hooks/unitListsOwnChanges.test.tsx",
+"Lighthouse.Frontend/src/models/Units/unitAddress.test.ts",
+"Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySectionParts.test.tsx",
+"Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow.test.tsx",
+"Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetail.reportsTab.test.tsx",
+"Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetail.test.tsx",
+"Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetailAccessTab.test.tsx",
+"Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetail.refinementTab.test.tsx",
+"Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetail.reportsTab.test.tsx",
+"Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetail.test.tsx",
+"Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetailAccessTab.test.tsx",
+"Lighthouse.Frontend/src/services/Api/UnitService.test.ts",
+"Lighthouse.Frontend/src/services/UsageData/usageDataEvents.featuresHeld.test.tsx",
+"Lighthouse.Frontend/src/services/UsageData/usageDataRouteKeys.test.ts",
+"Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts"
 ],
 "targets": [
 {
@@ -3717,6 +3738,14 @@
 {
 "change": "Create",
 "path": "Lighthouse.Frontend/src/models/Units/unitAddress.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Units/Edit/UnitCreate.tsx"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/services/Api/UnitService.ts"
 },
 {
 "change": "Extend",
@@ -3781,6 +3810,14 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/services/UsageData/usageDataFeaturesHeld.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/DataOverviewTable/RowActionsCell.tsx"
 }
 ],
 "verification": [

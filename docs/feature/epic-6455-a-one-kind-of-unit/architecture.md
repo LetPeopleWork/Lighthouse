@@ -4496,6 +4496,18 @@ Create
 
 None.
 
+Lighthouse\.Frontend\/src\/pages\/Units\/Edit\/UnitCreate\.tsx
+
+Create
+
+None.
+
+Lighthouse\.Frontend\/src\/services\/Api\/UnitService\.ts
+
+Create
+
+None.
+
 Lighthouse\.Frontend\/src\/App\.tsx
 
 Extend
@@ -4592,39 +4604,7 @@ Extend
 
 None.
 
-Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitAddress\.test\.tsx
-
-Lighthouse\.Frontend\/src\/pages\/Units\/Edit\/UnitCreate\.tsx
-
-Create
-
-None.
-
-Lighthouse\.Frontend\/src\/services\/Api\/UnitService\.ts
-
-Create
-
-None.
-
-Lighthouse\.Frontend\/src\/services\/Api\/UnitService\.test\.ts
-
-Create
-
-None.
-
-Lighthouse\.Frontend\/src\/models\/Units\/unitAddress\.test\.ts
-
-Create
-
-None.
-
 Lighthouse\.Frontend\/src\/services\/Api\/ApiServiceContext\.ts
-
-Extend
-
-None.
-
-Lighthouse\.Frontend\/src\/tests\/MockApiServiceProvider\.ts
 
 Extend
 
@@ -4636,6 +4616,8 @@ Extend
 
 None.
 
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitAddress\.test\.tsx
+
 #### Verification
 
 ```text
@@ -4645,6 +4627,48 @@ pnpm --dir Lighthouse.Frontend test src/pages/Units/Detail/UnitAddress.test.tsx 
 #### Supports
 
 Lighthouse\.Frontend\/src\/unitAddress\.enforcement\.test\.ts
+
+Lighthouse\.Frontend\/src\/components\/Common\/DataOverviewTable\/DataOverviewTable\.reportsAndDeliveries\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/DataOverviewTable\/DataOverviewTable\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/DataOverviewTable\/DeliveriesChips\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/FeatureListDataGrid\/FeatureProgressIndicator\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/OnboardingStepper\/OnboardingStepper\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/QuickSettings\/PortfolioFeatureWipQuickSetting\.test\.tsx
+
+Lighthouse\.Frontend\/src\/hooks\/unitListsOwnChanges\.test\.tsx
+
+Lighthouse\.Frontend\/src\/models\/Units\/unitAddress\.test\.ts
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliverySectionParts\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/deliveryFeatureRow\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/PortfolioDetail\.reportsTab\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/PortfolioDetail\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/PortfolioDetailAccessTab\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamDetail\.refinementTab\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamDetail\.reportsTab\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamDetail\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamDetailAccessTab\.test\.tsx
+
+Lighthouse\.Frontend\/src\/services\/Api\/UnitService\.test\.ts
+
+Lighthouse\.Frontend\/src\/services\/UsageData\/usageDataEvents\.featuresHeld\.test\.tsx
+
+Lighthouse\.Frontend\/src\/services\/UsageData\/usageDataRouteKeys\.test\.ts
+
+Lighthouse\.Frontend\/src\/tests\/MockApiServiceProvider\.ts
 
 None.
 
@@ -4866,10 +4890,6 @@ CreateNew
 
 ```text
 One detail page from the parts of TeamDetail and PortfolioDetail
-```
-
-```text
-UnitDetail dispatches by level for A5; one page composed from the parts goes to B2
 ```
 
 unitAddress
