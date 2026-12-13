@@ -558,7 +558,7 @@
 "C": 2,
 "D": 10,
 "E": 9,
-"F": 393,
+"F": 405,
 "K": 4,
 "L": 4,
 "P": 9,
@@ -1414,6 +1414,81 @@
 }
 }
 },
+"examination": {
+"E1": {
+"class": "observation_gap",
+"observations": [
+"F394",
+"F395",
+"F396",
+"F397",
+"F398"
+],
+"verdict": "unmet"
+},
+"E2": {
+"observations": [
+"F397",
+"F399"
+],
+"verdict": "met"
+},
+"E3": {
+"class": "observation_gap",
+"observations": [
+"F394",
+"F400",
+"F401"
+],
+"verdict": "unmet"
+},
+"E4": {
+"observations": [
+"F395",
+"F402"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F403"
+],
+"verdict": "met"
+},
+"E6": {
+"class": "observation_gap",
+"observations": [
+"F394",
+"F395",
+"F401"
+],
+"verdict": "unmet"
+},
+"E7": {
+"class": "observation_gap",
+"observations": [
+"F401",
+"F404"
+],
+"verdict": "unmet"
+},
+"E8": {
+"class": "observation_gap",
+"observations": [
+"F401",
+"F404"
+],
+"verdict": "unmet"
+},
+"E9": {
+"class": "observation_gap",
+"observations": [
+"F401",
+"F405"
+],
+"verdict": "unmet"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -1784,8 +1859,20 @@
 "F391": "Dropping the checks job from the needs of any one packaging job is excluded; shown by removing it from one job",
 "F392": "Build the document and read its paths, each operation's tags and parameters, its component schemas, and the property names and required lists of every schema, including inline request schemas",
 "F393": "Paths, tags, component schemas, each operation's tags and parameter list, every schema's property names and every required list anywhere in the document are in ordinal order",
+"F394": "Probe nwdes --help refused ProbeRefused: admitted console scripts are architecture-rules, ef-model-unchanged, metrics/forecast/refresh/deliveries/access/platform-answers-compare, workitems-edge-show, backend-tests, connector-throws-count, frontend-tests, feature-proof, linux-appimage, ci-live-suites-show, ci-auth-suites-show, test-selection-show and selftests. None serves or prints the OpenAPI document, so no admitted probe captures the served document or its bytes.",
+"F395": "Committed document at HEAD path Lighthouse.Backend/openapi/v1.json read with git show HEAD: 509950 bytes, openapi 3.0.4, 235 paths, 307 component schemas. Provenance: committed copy, not a live served response and not a fresh build.",
+"F396": "Component FeatureDto required list has 34 names. Not required: isStale (optional, nullable) and staleReasons (optional, nullable). Whether those two are always written by the answer is not visible from public documents.",
+"F397": "FeatureDto.name is required and not nullable. FeatureDto.estimate is required and nullable via allOf-ref plus nullable true. FeatureDto.blockedSince, closedDate, startedDate, canMove are required and nullable.",
+"F398": "DeliverySourcePreviewDto.emptyBecause is an allOf-ref to an enum with no nullable flag. Whether the C# type allows null is not visible from public documents.",
+"F399": "DeliveryWithLikelihoodDto.sourceUnavailableReason is required, nullable, via allOf-ref plus nullable true.",
 "F4": "A nullable reference to another type or enum is expressed so it can be null",
 "F40": "Hook runs the same script before the push",
+"F400": "Across 268 response content entries the only media type is application/json. No text/plain or text/json appears. 71 2xx responses declare no content. Served bytes and actual response headers were not observed.",
+"F401": "Not observed: fresh build equality with the committed file, live served bytes, a live server response, and any behaviour of a real CI run or real release. No host was started and no build run.",
+"F402": "GET /api/v1/Version/hasupdate 200 response: content application/json with schema type boolean, description OK.",
+"F403": "Query parameters with format date: startDate and endDate on throughput, throughputInfo, throughput/pbc, cycleTime, cumulativeStateTime and other portfolio and team metrics; blockedItemsAtDate date parameter is format date on portfolio and on team operations. No query parameter in the document carries format date-time, so the keeps-date-time rows cannot be checked from the document.",
+"F404": "CI wiring text at HEAD: ci.yml checks job uses ci_checks.yml, and release, package and verify jobs need checks. ci_checks.yml line 44 runs node .github/scripts/openapi-contract.mjs. Files openapi-contract.mjs and openapi-contract.test.mjs present. Text only: no CI run observed, so failure behaviour on a stale or breaking file is not observed.",
+"F405": "CI release workflow ci_release.yml: step Prepare API document release file runs cp Lighthouse.Backend/openapi/v1.json openapi.json, and the release-action artifacts list ends with openapi.json. Source file Lighthouse.Backend/openapi/v1.json present at HEAD. Release page not observed.",
 "F41": "The frontend does not read the document yet; its generator is a later Story of the Epic; the Lighthouse-Clients repository is out of scope likewise",
 "F42": "No dependency or ownership law becomes newly reachable: the single owner of the set-up is enforced by the compiler (Program.cs calls ApiDocumentConfiguration) and by the committed-document test; existing ArchUnit rules cover the layer direction and are unchanged",
 "F43": "Producer (backend code) and consumers (CI script, release step) change in the same commit in one repository; the committed file plus oasdiff is itself the contract check; frontend and clients consume it only in later Stories",

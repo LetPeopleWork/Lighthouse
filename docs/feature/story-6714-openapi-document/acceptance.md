@@ -1241,4 +1241,180 @@ None.
 
 ## Examination
 
+### E1
+
+unmet
+
+#### Observations
+
+```text
+Probe nwdes --help refused ProbeRefused: admitted console scripts are architecture-rules, ef-model-unchanged, metrics/forecast/refresh/deliveries/access/platform-answers-compare, workitems-edge-show, backend-tests, connector-throws-count, frontend-tests, feature-proof, linux-appimage, ci-live-suites-show, ci-auth-suites-show, test-selection-show and selftests. None serves or prints the OpenAPI document, so no admitted probe captures the served document or its bytes.
+```
+
+```text
+Committed document at HEAD path Lighthouse.Backend/openapi/v1.json read with git show HEAD: 509950 bytes, openapi 3.0.4, 235 paths, 307 component schemas. Provenance: committed copy, not a live served response and not a fresh build.
+```
+
+```text
+Component FeatureDto required list has 34 names. Not required: isStale (optional, nullable) and staleReasons (optional, nullable). Whether those two are always written by the answer is not visible from public documents.
+```
+
+```text
+FeatureDto.name is required and not nullable. FeatureDto.estimate is required and nullable via allOf-ref plus nullable true. FeatureDto.blockedSince, closedDate, startedDate, canMove are required and nullable.
+```
+
+```text
+DeliverySourcePreviewDto.emptyBecause is an allOf-ref to an enum with no nullable flag. Whether the C# type allows null is not visible from public documents.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E2
+
+met
+
+#### Observations
+
+```text
+FeatureDto.name is required and not nullable. FeatureDto.estimate is required and nullable via allOf-ref plus nullable true. FeatureDto.blockedSince, closedDate, startedDate, canMove are required and nullable.
+```
+
+```text
+DeliveryWithLikelihoodDto.sourceUnavailableReason is required, nullable, via allOf-ref plus nullable true.
+```
+
+### E3
+
+unmet
+
+#### Observations
+
+```text
+Probe nwdes --help refused ProbeRefused: admitted console scripts are architecture-rules, ef-model-unchanged, metrics/forecast/refresh/deliveries/access/platform-answers-compare, workitems-edge-show, backend-tests, connector-throws-count, frontend-tests, feature-proof, linux-appimage, ci-live-suites-show, ci-auth-suites-show, test-selection-show and selftests. None serves or prints the OpenAPI document, so no admitted probe captures the served document or its bytes.
+```
+
+```text
+Across 268 response content entries the only media type is application/json. No text/plain or text/json appears. 71 2xx responses declare no content. Served bytes and actual response headers were not observed.
+```
+
+```text
+Not observed: fresh build equality with the committed file, live served bytes, a live server response, and any behaviour of a real CI run or real release. No host was started and no build run.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E4
+
+met
+
+#### Observations
+
+```text
+Committed document at HEAD path Lighthouse.Backend/openapi/v1.json read with git show HEAD: 509950 bytes, openapi 3.0.4, 235 paths, 307 component schemas. Provenance: committed copy, not a live served response and not a fresh build.
+```
+
+```text
+GET /api/v1/Version/hasupdate 200 response: content application/json with schema type boolean, description OK.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+Query parameters with format date: startDate and endDate on throughput, throughputInfo, throughput/pbc, cycleTime, cumulativeStateTime and other portfolio and team metrics; blockedItemsAtDate date parameter is format date on portfolio and on team operations. No query parameter in the document carries format date-time, so the keeps-date-time rows cannot be checked from the document.
+```
+
+### E6
+
+unmet
+
+#### Observations
+
+```text
+Probe nwdes --help refused ProbeRefused: admitted console scripts are architecture-rules, ef-model-unchanged, metrics/forecast/refresh/deliveries/access/platform-answers-compare, workitems-edge-show, backend-tests, connector-throws-count, frontend-tests, feature-proof, linux-appimage, ci-live-suites-show, ci-auth-suites-show, test-selection-show and selftests. None serves or prints the OpenAPI document, so no admitted probe captures the served document or its bytes.
+```
+
+```text
+Committed document at HEAD path Lighthouse.Backend/openapi/v1.json read with git show HEAD: 509950 bytes, openapi 3.0.4, 235 paths, 307 component schemas. Provenance: committed copy, not a live served response and not a fresh build.
+```
+
+```text
+Not observed: fresh build equality with the committed file, live served bytes, a live server response, and any behaviour of a real CI run or real release. No host was started and no build run.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E7
+
+unmet
+
+#### Observations
+
+```text
+Not observed: fresh build equality with the committed file, live served bytes, a live server response, and any behaviour of a real CI run or real release. No host was started and no build run.
+```
+
+```text
+CI wiring text at HEAD: ci.yml checks job uses ci_checks.yml, and release, package and verify jobs need checks. ci_checks.yml line 44 runs node .github/scripts/openapi-contract.mjs. Files openapi-contract.mjs and openapi-contract.test.mjs present. Text only: no CI run observed, so failure behaviour on a stale or breaking file is not observed.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E8
+
+unmet
+
+#### Observations
+
+```text
+Not observed: fresh build equality with the committed file, live served bytes, a live server response, and any behaviour of a real CI run or real release. No host was started and no build run.
+```
+
+```text
+CI wiring text at HEAD: ci.yml checks job uses ci_checks.yml, and release, package and verify jobs need checks. ci_checks.yml line 44 runs node .github/scripts/openapi-contract.mjs. Files openapi-contract.mjs and openapi-contract.test.mjs present. Text only: no CI run observed, so failure behaviour on a stale or breaking file is not observed.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E9
+
+unmet
+
+#### Observations
+
+```text
+Not observed: fresh build equality with the committed file, live served bytes, a live server response, and any behaviour of a real CI run or real release. No host was started and no build run.
+```
+
+```text
+CI release workflow ci_release.yml: step Prepare API document release file runs cp Lighthouse.Backend/openapi/v1.json openapi.json, and the release-action artifacts list ends with openapi.json. Source file Lighthouse.Backend/openapi/v1.json present at HEAD. Release page not observed.
+```
+
+observation_gap
+
+#### Waiver
+
 None.
