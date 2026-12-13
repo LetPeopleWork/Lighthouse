@@ -1,0 +1,167 @@
+{
+"counters": {
+"F": 22,
+"P": 9,
+"S": 5
+},
+"facts": {
+"F1": "Make the Swashbuckle document exact by configuration (SupportNonNullableReferenceTypes, UseAllOfToExtendReferenceSchemas, a filter marking every always-written property required, JSON-only answers, a response type for Version/hasupdate, date-only query parameters described as dates). Commit the document at Lighthouse.Backend/openapi/v1.json as the baseline. CI rebuilds it and fails when the committed copy is out of date, and runs oasdiff breaking --fail-on ERR against the previous main copy. Each release attaches openapi.json as an asset.",
+"F10": "CI fails when the rebuilt document breaks the contract of the previous main copy (oasdiff breaking --fail-on ERR), unless a pushed commit carries the trailer API-Breaking-Change",
+"F11": "Every release has openapi.json as an asset",
+"F12": "String-typed enums to C# enums, /api/latest/* routes in the document, validation of request bodies, the weekly regeneration job, anything in the frontend or the clients",
+"F13": "The served document is exact: required, nullable, JSON-only, a type for hasupdate",
+"F14": "The served OpenAPI document states exactly what each answer always writes and may be null",
+"F15": "Date-only query parameters say date",
+"F16": "Date-only query parameters are described as dates",
+"F17": "The document is written and committed, and the committed copy equals the built one",
+"F18": "One committed v1.json that equals the built document, built the same twice",
+"F19": "A stale or breaking push is refused",
+"F2": "The published OpenAPI document says exactly what the API answers, and a push fails when the contract moves without anyone meaning it",
+"F20": "A stale or contract-breaking push is refused locally and in CI, with a trailer to let a deliberate break through",
+"F21": "Each release carries openapi.json",
+"F22": "The release page carries openapi.json",
+"F3": "The served document marks every property an answer always writes as required, and says nullable only where C# allows null",
+"F4": "A nullable reference to another type or enum is expressed so it can be null",
+"F5": "Each answer lists application/json only, not also text/plain and text/json; what the server sends stays the same",
+"F6": "GET Version/hasupdate has a declared response type with a body schema",
+"F7": "Date-only query parameters are described as dates (format date), not date-times",
+"F8": "The document is committed at Lighthouse.Backend/openapi/v1.json and equals the freshly built document",
+"F9": "CI fails when the committed file differs from the rebuilt one"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F8"
+},
+{
+"id": "P7",
+"kind": "Outcome",
+"text": "F9"
+},
+{
+"id": "P8",
+"kind": "Outcome",
+"text": "F10"
+},
+{
+"id": "P9",
+"kind": "Outcome",
+"text": "F11"
+}
+],
+"scope_out": [
+"F12"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F13",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4"
+],
+"work": {
+"size": "M",
+"value": "F14"
+}
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F15",
+"promises": [
+"P5"
+],
+"work": {
+"size": "S",
+"value": "F16"
+}
+},
+{
+"depends_on": [
+"S2"
+],
+"id": "S3",
+"observation": "F17",
+"promises": [
+"P6"
+],
+"work": {
+"size": "M",
+"value": "F18"
+}
+},
+{
+"depends_on": [
+"S3"
+],
+"id": "S4",
+"observation": "F19",
+"promises": [
+"P7",
+"P8"
+],
+"work": {
+"size": "M",
+"value": "F20"
+}
+},
+{
+"depends_on": [
+"S3"
+],
+"id": "S5",
+"observation": "F21",
+"promises": [
+"P9"
+],
+"work": {
+"size": "S",
+"value": "F22"
+}
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6714-openapi-document",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}
