@@ -67,12 +67,12 @@ namespace Lighthouse.Backend.API.Swagger
 
         private static OpenApiSchema? TryFindObjectSchema(Type type, SchemaRepository repository)
         {
-            if (!repository.TryLookupByType(type, out var reference) || reference is not OpenApiSchemaReference schemaReference)
+            if (!repository.TryLookupByType(type, out var reference))
             {
                 return null;
             }
 
-            var id = schemaReference.Reference.Id;
+            var id = reference.Reference.Id;
             return id is not null && repository.Schemas.TryGetValue(id, out var schema) && schema is OpenApiSchema { Properties: not null } objectSchema
                 ? objectSchema
                 : null;
