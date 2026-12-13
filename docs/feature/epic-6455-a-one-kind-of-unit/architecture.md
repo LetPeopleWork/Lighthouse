@@ -4634,6 +4634,12 @@ Extend
 
 None.
 
+Lighthouse\.Frontend\/src\/pages\/Common\/Reports\/print\/reportPrintRoutes\.tsx
+
+Extend
+
+None.
+
 Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitAddress\.test\.tsx
 
 #### Verification
@@ -4707,6 +4713,24 @@ Lighthouse\.Frontend\/src\/components\/Common\/Team\/ModifyTeamSettings\.refinem
 Lighthouse\.Frontend\/src\/components\/Common\/Team\/ModifyTeamSettings\.refinementNeed\.test\.tsx
 
 Lighthouse\.Frontend\/src\/components\/Common\/Team\/ModifyTeamSettings\.usageData\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Common\/Reports\/print\/reportPrintRoutes\.test\.tsx
+
+Lighthouse\.EndToEndTests\/tests\/models\/metrics\/MetricsPage\.ts
+
+Lighthouse\.EndToEndTests\/tests\/models\/overview\/OverviewPage\.ts
+
+Lighthouse\.EndToEndTests\/tests\/models\/reports\/AllReportsPage\.ts
+
+Lighthouse\.EndToEndTests\/tests\/models\/reports\/ReportPage\.ts
+
+Lighthouse\.EndToEndTests\/tests\/models\/reports\/ReportsListPage\.ts
+
+Lighthouse\.EndToEndTests\/tests\/models\/teams\/TeamDetailPage\.ts
+
+Lighthouse\.EndToEndTests\/tests\/specs\/portfolios\/PortfolioOverview\.spec\.ts
+
+Lighthouse\.EndToEndTests\/tests\/specs\/teams\/TeamsOverview\.spec\.ts
 
 None.
 
