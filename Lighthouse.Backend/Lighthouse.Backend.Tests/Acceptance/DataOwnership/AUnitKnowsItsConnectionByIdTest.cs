@@ -627,7 +627,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
         {
             var teamId = Read(context => context.Teams.Single(team => team.WorkTrackingSystemConnectionId == stored.Id).Id);
             var settings = new TeamSettingDto(ATeam(requested).OnItsConnection(), UnitSettingsForms.CapacityOf(ATeam(requested)), DateOnly.FromDateTime(Now.UtcDateTime), null) { Id = teamId, Name = "Renamed", WorkTrackingSystemConnectionId = requested.Id, ConcurrencyToken = null };
-            var controller = ActivatorUtilities.CreateInstance<TeamController>(scope.ServiceProvider);
+            var controller = UnitControllers.Of<TeamController>(scope.ServiceProvider);
 
             reads.StartAfresh();
             var answer = await controller.UpdateTeam(teamId, settings);
@@ -640,7 +640,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
         {
             var portfolioId = Read(context => context.Portfolios.Single(portfolio => portfolio.WorkTrackingSystemConnectionId == stored.Id).Id);
             var settings = new PortfolioSettingDto(APortfolio(requested).OnItsConnection(), UnitSettingsForms.SizeGuessOf(APortfolio(requested)), [], UnitNames.None) { Id = portfolioId, Name = "Renamed", WorkTrackingSystemConnectionId = requested.Id, ConcurrencyToken = null };
-            var controller = ActivatorUtilities.CreateInstance<PortfolioController>(scope.ServiceProvider);
+            var controller = UnitControllers.Of<PortfolioController>(scope.ServiceProvider);
 
             reads.StartAfresh();
             var answer = await controller.UpdatePortfolio(portfolioId, settings);

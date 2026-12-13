@@ -100,8 +100,8 @@ namespace Lighthouse.Backend.Tests.API
             services.AddSingleton<OwnerSettingRefusals>();
 
             using var provider = services.BuildServiceProvider();
-            newPortfolios = ActivatorUtilities.CreateInstance<PortfoliosController>(provider).AnsweringWithProblemDetails();
-            storedPortfolios = ActivatorUtilities.CreateInstance<PortfolioController>(provider).AnsweringWithProblemDetails();
+            newPortfolios = UnitControllers.Of<PortfoliosController>(provider).AnsweringWithProblemDetails();
+            storedPortfolios = UnitControllers.Of<PortfolioController>(provider).AnsweringWithProblemDetails();
         }
 
         [Test]

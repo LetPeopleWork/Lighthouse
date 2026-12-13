@@ -460,8 +460,8 @@ namespace Lighthouse.Backend.Tests.API
             services.AddSingleton<OwnerSettingRefusals>();
 
             using var provider = services.BuildServiceProvider();
-            return (ActivatorUtilities.CreateInstance<TeamsController>(provider).AnsweringWithProblemDetails(),
-                ActivatorUtilities.CreateInstance<TeamController>(provider).AnsweringWithProblemDetails(),
+            return (UnitControllers.Of<TeamsController>(provider).AnsweringWithProblemDetails(),
+                UnitControllers.Of<TeamController>(provider).AnsweringWithProblemDetails(),
                 unitReader,
                 unitSettings);
         }
@@ -504,8 +504,8 @@ namespace Lighthouse.Backend.Tests.API
             services.AddSingleton<OwnerSettingRefusals>();
 
             using var provider = services.BuildServiceProvider();
-            return (ActivatorUtilities.CreateInstance<PortfoliosController>(provider).AnsweringWithProblemDetails(),
-                ActivatorUtilities.CreateInstance<PortfolioController>(provider).AnsweringWithProblemDetails(),
+            return (UnitControllers.Of<PortfoliosController>(provider).AnsweringWithProblemDetails(),
+                UnitControllers.Of<PortfolioController>(provider).AnsweringWithProblemDetails(),
                 unitReader,
                 unitSettings);
         }

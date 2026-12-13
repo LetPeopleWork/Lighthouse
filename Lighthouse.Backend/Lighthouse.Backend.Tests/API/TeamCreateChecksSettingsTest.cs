@@ -121,8 +121,8 @@ namespace Lighthouse.Backend.Tests.API
             services.AddSingleton<OwnerSettingRefusals>();
 
             using var provider = services.BuildServiceProvider();
-            newTeams = ActivatorUtilities.CreateInstance<TeamsController>(provider).AnsweringWithProblemDetails();
-            storedTeams = ActivatorUtilities.CreateInstance<TeamController>(provider).AnsweringWithProblemDetails();
+            newTeams = UnitControllers.Of<TeamsController>(provider).AnsweringWithProblemDetails();
+            storedTeams = UnitControllers.Of<TeamController>(provider).AnsweringWithProblemDetails();
         }
 
         [TestCase(Spoiled.ForecastFilterRefused, ForecastFilterText)]

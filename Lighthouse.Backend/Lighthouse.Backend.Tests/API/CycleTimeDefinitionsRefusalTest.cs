@@ -429,8 +429,8 @@ namespace Lighthouse.Backend.Tests.API
             services.AddSingleton<OwnerSettingRefusals>();
 
             using var provider = services.BuildServiceProvider();
-            return new TeamHost(ActivatorUtilities.CreateInstance<TeamsController>(provider).AnsweringWithProblemDetails(),
-                ActivatorUtilities.CreateInstance<TeamController>(provider).AnsweringWithProblemDetails(),
+            return new TeamHost(UnitControllers.Of<TeamsController>(provider).AnsweringWithProblemDetails(),
+                UnitControllers.Of<TeamController>(provider).AnsweringWithProblemDetails(),
                 stored,
                 unitReader,
                 createdTeams);

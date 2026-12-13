@@ -9,6 +9,11 @@ namespace Lighthouse.Backend.API.Helpers
             where T : ControllerBase
         {
             handler.ControllerContext = caller.ControllerContext;
+            if (caller.ProblemDetailsFactory is { } problemDetails)
+            {
+                handler.ProblemDetailsFactory = problemDetails;
+            }
+
             return handler;
         }
 
