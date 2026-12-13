@@ -118,6 +118,33 @@ describe("an address naming no tab is the first tab of that page", () => {
 	);
 });
 
+describe("an address that names the level of a unit is read like the older address of the same page", () => {
+	it.each([
+		["/levels/1/units/42/metrics", "/teams/42/metrics"],
+		["/levels/1/units/42/refinement", "/teams/42/refinement"],
+		["/levels/2/units/7/access", "/portfolios/7/access"],
+		["/levels/2/units/7/reports", "/portfolios/7/reports"],
+		["/levels/1/units/42", "/teams/42"],
+	])("answers %s as it answers %s", (address, older) => {
+		const opening = usageDataPageOpeningFor(address);
+
+		expect(opening).toBeDefined();
+		expect(opening).toEqual(usageDataPageOpeningFor(older));
+	});
+
+	it.each([
+		"/levels/1/units/new",
+		"/levels/2/units/new",
+		"/levels/3/units/7",
+		"/levels/1/units/7/deliveries",
+		"/levels/2/units/7/forecasts",
+		"/levels/1/units/42abc",
+		"/levels/2/units/7/reports/42",
+	])("does not read %s as a page somebody opened", (address) => {
+		expect(usageDataRouteKeyFor(address)).toBeUndefined();
+	});
+});
+
 describe("a page with no key is answered with nothing, never with a stand-in", () => {
 	it.each([
 		"/",
