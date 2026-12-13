@@ -40,6 +40,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         {
             portfoliosRefreshed[portfolio.Id] = portfolio;
             featureRepositoryMock.Setup(x => x.EveryFeatureOfPortfolio(portfolio.Id)).Returns(() => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolio.Id)).Concat(FeaturesAddedFor(portfolio)).Distinct()]);
+            featureRepositoryMock.Setup(x => x.EveryFeatureClaimedBy(portfolio.Id)).Returns(() => [.. arrangedFeatures.Where(feature => feature.Portfolios.Exists(owner => owner.Id == portfolio.Id)).Concat(FeaturesAddedFor(portfolio)).Distinct()]);
             return portfolio;
         }
 

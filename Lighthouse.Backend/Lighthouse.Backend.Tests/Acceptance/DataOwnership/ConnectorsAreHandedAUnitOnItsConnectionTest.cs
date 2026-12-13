@@ -347,6 +347,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             await scope.ServiceProvider.GetRequiredService<IDefaultSizeGuessStore>()
                 .Stage(UnitId.ForPortfolio(portfolio.Id), new DefaultSizeGuessValues(DefaultSize, false, null, 85, []), CancellationToken.None);
             await context.SaveChangesAsync();
+            await StoredItemHolders.GiveEachClaimedItemItsHolder(context);
 
             return team.Id;
         }

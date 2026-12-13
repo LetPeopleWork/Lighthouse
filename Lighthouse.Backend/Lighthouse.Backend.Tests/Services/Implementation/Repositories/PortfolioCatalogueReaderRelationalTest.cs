@@ -192,6 +192,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             context.Features.AddRange(checkout, search, paymentProvider);
             await context.SaveChangesAsync();
+            await StoredItemHolders.GiveEachClaimedItemItsHolder(context);
 
             AddForecasts(context, checkout, atlas, borealis);
             AddForecasts(context, search, atlas);

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Cache;
@@ -218,6 +219,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WithinSle
                     var features = scope.ServiceProvider.GetRequiredService<IFeatureRepository>();
                     features.Add(Dated(feature, startedOn, closedOn, isClosed));
                     features.Save().GetAwaiter().GetResult();
+                    StoredItemHolders.GiveEachClaimedItemItsHolderNow(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>());
                 };
             }
 

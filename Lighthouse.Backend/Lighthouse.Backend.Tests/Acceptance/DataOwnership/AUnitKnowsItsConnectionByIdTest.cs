@@ -383,6 +383,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
 
             team.DataRetrievalValue = AnUploadOfItemsUnder(items);
             await context.SaveChangesAsync();
+            await StoredItemHolders.GiveEachClaimedItemItsHolder(context);
 
             return team.Id;
         }

@@ -22,6 +22,9 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 .Setup(r => r.EveryFeatureOfPortfolio(It.IsAny<int>()))
                 .Returns(() => held);
             repository
+                .Setup(r => r.EveryFeatureClaimedBy(It.IsAny<int>()))
+                .Returns(() => held);
+            repository
                 .Setup(r => r.FeaturesOfPortfolio(It.IsAny<int>()))
                 .Returns(() => held);
             repository
@@ -64,6 +67,9 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             repository
                 .Setup(r => r.EveryFeatureOfPortfolio(It.IsAny<int>()))
                 .Returns((int portfolioId) => OfPortfolio(features(), portfolioId).ToList());
+            repository
+                .Setup(r => r.EveryFeatureClaimedBy(It.IsAny<int>()))
+                .Returns((int portfolioId) => OfPortfolio(features(), portfolioId).ToList());
         }
 
         /// <summary>
@@ -74,6 +80,9 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         {
             repository
                 .Setup(r => r.EveryFeatureOfPortfolio(It.IsAny<int>()))
+                .Returns((int portfolioId) => repository.TheFeaturesAddedFor(portfolioId));
+            repository
+                .Setup(r => r.EveryFeatureClaimedBy(It.IsAny<int>()))
                 .Returns((int portfolioId) => repository.TheFeaturesAddedFor(portfolioId));
         }
 

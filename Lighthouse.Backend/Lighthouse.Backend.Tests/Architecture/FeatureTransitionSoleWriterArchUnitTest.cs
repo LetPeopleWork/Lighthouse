@@ -22,6 +22,8 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string FeatureSync = "Lighthouse.Backend.Modules.WorkItems.Application.FeatureSync";
 
+        private const string UpperUnitHolding = "Lighthouse.Backend.Modules.WorkItems.Application.UpperUnitHolding";
+
         private const string ParentPlacementPolicy = "Lighthouse.Backend.Modules.WorkItems.Application.ParentPlacementPolicy";
 
         // Every type of the production assembly, whichever namespace or context it sits in.
@@ -39,7 +41,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly object[] CrossContextEdgesOfTheFeatureHalf =
         [
-            new object[] { typeof(IFeatureOrdering).FullName!, FeatureSync },
+            new object[] { typeof(IFeatureOrdering).FullName!, UpperUnitHolding },
             new object[] { typeof(ParentSourceSelector).FullName!, ParentPlacementPolicy },
         ];
 

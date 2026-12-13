@@ -99,6 +99,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 Features
                     .Setup(repository => repository.EveryFeatureOfPortfolio(It.IsAny<int>()))
                     .Returns((int portfolioId) => [featureOf[portfolioId]]);
+                Features
+                    .Setup(repository => repository.EveryFeatureClaimedBy(It.IsAny<int>()))
+                    .Returns((int portfolioId) => [featureOf[portfolioId]]);
                 Connections = new Mock<IConnectionReader>();
             }
 

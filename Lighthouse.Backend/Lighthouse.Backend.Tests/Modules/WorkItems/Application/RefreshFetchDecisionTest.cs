@@ -221,6 +221,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 held.IsHeldBy(portfolio);
             }
             featureRepository.Setup(repository => repository.EveryFeatureOfPortfolio(portfolio.Id)).Returns(() => [.. heldFeatures]);
+            featureRepository.Setup(repository => repository.EveryFeatureClaimedBy(portfolio.Id)).Returns(() => [.. heldFeatures]);
 
             scanner.Setup(source => source.SweepFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([.. TheStoredRecords.Select(referenceId => new RemoteRecordStamp(referenceId, TheDayEverythingWasLastRead))]);

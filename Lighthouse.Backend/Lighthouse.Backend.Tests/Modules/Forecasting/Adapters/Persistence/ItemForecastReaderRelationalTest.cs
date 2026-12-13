@@ -288,6 +288,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
 
             context.Features.AddRange(features);
             await context.SaveChangesAsync();
+            await StoredItemHolders.GiveEachClaimedItemItsHolder(context);
 
             var delivery = new Delivery("Release", WhenItWasSimulated.AddDays(60), portfolio.Id);
             delivery.ReplaceFeatures([checkout.Id, search.Id]);

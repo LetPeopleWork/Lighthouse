@@ -223,6 +223,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
             }
 
             context.SaveChanges();
+            StoredItemHolders.GiveEachClaimedItemItsHolderNow(context);
 
             foreach (var feature in features)
             {

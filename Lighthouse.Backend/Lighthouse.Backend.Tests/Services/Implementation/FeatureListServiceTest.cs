@@ -65,6 +65,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
             featureListReaderMock = new Mock<IFeatureListReader>();
             featureListReaderMock.Setup(r => r.WholeGraphWithoutHistograms()).Returns(() => []);
             featureListReaderMock.Setup(r => r.ParentsOf(It.IsAny<IReadOnlyCollection<string>>())).Returns([]);
+            featureListReaderMock.Setup(r => r.ClaimedButHeldElsewhere(It.IsAny<int>())).Returns(new Dictionary<string, int>());
             rbacMock = new Mock<IRbacAdministrationService>();
             teamMetricsMock = new Mock<ITeamMetricsService>();
 

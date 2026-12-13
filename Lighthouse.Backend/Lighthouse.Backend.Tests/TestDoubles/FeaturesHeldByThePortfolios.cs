@@ -22,6 +22,7 @@ namespace Lighthouse.Backend.Tests.TestDoubles
         {
             var repository = new Mock<IFeatureRepository>();
             repository.Setup(r => r.EveryFeatureOfPortfolio(It.IsAny<int>())).Returns((int portfolioId) => FeaturesOfPortfolio(portfolioId));
+            repository.Setup(r => r.EveryFeatureClaimedBy(It.IsAny<int>())).Returns((int portfolioId) => FeaturesOfPortfolio(portfolioId));
             repository.Setup(r => r.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>())).Returns([]);
             return repository.Object;
         }

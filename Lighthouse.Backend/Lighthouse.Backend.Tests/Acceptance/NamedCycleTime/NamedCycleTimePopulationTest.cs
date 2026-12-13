@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Cache;
@@ -391,6 +392,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.NamedCycleTime
                 var features = scope.ServiceProvider.GetRequiredService<IFeatureRepository>();
                 features.Add(Moved(feature, journey, currentState, lastMove, isDone));
                 features.Save().GetAwaiter().GetResult();
+                StoredItemHolders.GiveEachClaimedItemItsHolderNow(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>());
                 idsByReference[reference] = feature.Id;
 
                 var featureTransitions = scope.ServiceProvider.GetRequiredService<IFeatureStateTransitionRepository>();

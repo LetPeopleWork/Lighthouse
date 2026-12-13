@@ -97,6 +97,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             add(context);
             await context.SaveChangesAsync();
+            await StoredItemHolders.GiveEachClaimedItemItsHolder(context);
         }
 
         private static void Register(IServiceCollection services)

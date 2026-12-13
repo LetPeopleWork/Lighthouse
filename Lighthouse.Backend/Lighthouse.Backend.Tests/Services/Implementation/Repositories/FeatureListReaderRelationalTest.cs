@@ -29,6 +29,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
         private static readonly string[] CheckoutThenSearch = ["CHECKOUT-1", "SEARCH-1"];
         private static readonly string[] CheckoutThenPayments = ["CHECKOUT-1", "PAYMENTS-1"];
+
+        private static readonly string[] JustPayments = ["PAYMENTS-1"];
         private static readonly string[] PlatformAndPayments = ["Platform", "Payments"];
                 private static readonly string[] BothCopies = ["Copy in Payments", "Copy in Platform"];
 
@@ -128,14 +130,14 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         }
 
         [Test]
-        public void Two_Portfolios_sharing_a_Feature_each_answer_with_their_own_Features_including_the_shared_one()
+        public void Two_upper_units_reading_one_Feature_each_answer_with_their_own_and_only_the_holder_with_the_shared_one()
         {
             var byPortfolio = TheFeaturesOfThePortfolios([PortfolioId("Platform"), PortfolioId("Payments")]);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(byPortfolio[PortfolioId("Platform")].Select(feature => feature.ReferenceId), Is.EqualTo(CheckoutThenSearch));
-                Assert.That(byPortfolio[PortfolioId("Payments")].Select(feature => feature.ReferenceId), Is.EqualTo(CheckoutThenPayments));
+                Assert.That(byPortfolio[PortfolioId("Payments")].Select(feature => feature.ReferenceId), Is.EqualTo(JustPayments));
             }
         }
 
@@ -226,6 +228,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             context.Features.AddRange(checkout, search, paymentProvider);
             await context.SaveChangesAsync();
+            await StoredItemHolders.GiveEachClaimedItemItsHolder(context);
 
             AddForecasts(context, checkout, atlas, borealis);
             AddForecasts(context, search, atlas);

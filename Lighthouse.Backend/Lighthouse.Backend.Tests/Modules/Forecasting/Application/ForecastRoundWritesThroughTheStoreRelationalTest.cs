@@ -172,6 +172,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             context.Features.AddRange(checkout, refunds);
             await context.SaveChangesAsync();
+            await StoredItemHolders.GiveEachClaimedItemItsHolder(context);
 
             var delivery = new Delivery("Spring release", FirstRoundStartsAt.UtcDateTime.AddDays(45), portfolio.Id);
             delivery.ReplaceFeatures([checkout.Id, refunds.Id]);

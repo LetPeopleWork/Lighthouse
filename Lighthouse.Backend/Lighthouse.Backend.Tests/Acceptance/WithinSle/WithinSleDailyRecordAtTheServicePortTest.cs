@@ -589,6 +589,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WithinSle
                     var features = scope.ServiceProvider.GetRequiredService<IFeatureRepository>();
                     features.Add(Dated(feature, startedOn, closedOn));
                     features.Save().GetAwaiter().GetResult();
+                    StoredItemHolders.GiveEachClaimedItemItsHolderNow(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>());
                 };
             }
 

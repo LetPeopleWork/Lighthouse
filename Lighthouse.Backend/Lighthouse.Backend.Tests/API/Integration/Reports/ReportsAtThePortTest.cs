@@ -176,6 +176,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             }
 
             features.Save().GetAwaiter().GetResult();
+            StoredItemHolders.GiveEachClaimedItemItsHolderNow(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>());
         }
 
         /// <summary>A made report is read back as the route that opens one reads it.</summary>
