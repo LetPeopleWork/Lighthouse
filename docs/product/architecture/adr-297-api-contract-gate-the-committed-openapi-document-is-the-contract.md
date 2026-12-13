@@ -1,4 +1,4 @@
-# ADR-293: API contract gate: the committed OpenAPI document is the contract
+# ADR-297: API contract gate: the committed OpenAPI document is the contract
 Status: Accepted (2026-12-13)
 
 **Builds on**: ADR-288 (REST stays; the OpenAPI document is the contract that types are generated from).

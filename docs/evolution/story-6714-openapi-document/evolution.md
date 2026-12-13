@@ -1,7 +1,7 @@
 # Story 6714: OpenAPI document, exact, committed and checked in CI
 
 Delivered 2026-12-13. Story #6714 of Epic #6713 (API contract generated from the OpenAPI document; continuous improvement).
-Workspace: `docs/feature/story-6714-openapi-document/`. Decision record: ADR-293.
+Workspace: `docs/feature/story-6714-openapi-document/`. Decision record: ADR-297.
 
 ## What was delivered
 
@@ -23,7 +23,7 @@ No route, status code or answer body changed. The served swagger changed on purp
   workflow `ci_checks.yml`, so neither waits behind Sonar (`2095fe878`).
 - **S5. Each release carries `openapi.json`.** `ci_release.yml` copies the committed file and lists it as an asset
   (`9297dcf3b`).
-- **Docs.** ADR-293, `ARCHITECTURE.md` (section 10, section 15 CI line, ADR index), and one line on the System Info page
+- **Docs.** ADR-297, `ARCHITECTURE.md` (section 10, section 15 CI line, ADR index), and one line on the System Info page
   of the user docs that each release attaches `openapi.json`.
 
 Not pushed at the time of writing; the commit ids above are the worktree commits on `story-6714-openapi-document`.
@@ -77,7 +77,7 @@ six observation gaps (`27c8cb669`). The maintainer waived them on 2026-12-13 (`f
 
 | Item | Answer |
 |---|---|
-| Docs prose | Done: one line on `docs/settings/systeminfo.md` (the API documentation link) that each release attaches `openapi.json`; ADR-293 and `ARCHITECTURE.md` carry the rest |
+| Docs prose | Done: one line on `docs/settings/systeminfo.md` (the API documentation link) that each release attaches `openapi.json`; ADR-297 and `ARCHITECTURE.md` carry the rest |
 | Screenshots | N/A, because nothing a user sees in the app changed |
 | Demo data | N/A, because no data shape was added |
 | Website assets | N/A, because no asset hot-linked from `docs/assets/` changed |
