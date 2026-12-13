@@ -4594,6 +4594,48 @@ None.
 
 Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitAddress\.test\.tsx
 
+Lighthouse\.Frontend\/src\/pages\/Units\/Edit\/UnitCreate\.tsx
+
+Create
+
+None.
+
+Lighthouse\.Frontend\/src\/services\/Api\/UnitService\.ts
+
+Create
+
+None.
+
+Lighthouse\.Frontend\/src\/services\/Api\/UnitService\.test\.ts
+
+Create
+
+None.
+
+Lighthouse\.Frontend\/src\/models\/Units\/unitAddress\.test\.ts
+
+Create
+
+None.
+
+Lighthouse\.Frontend\/src\/services\/Api\/ApiServiceContext\.ts
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/tests\/MockApiServiceProvider\.ts
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/components\/Common\/DataOverviewTable\/RowActionsCell\.tsx
+
+Extend
+
+None.
+
 #### Verification
 
 ```text
@@ -4824,6 +4866,10 @@ CreateNew
 
 ```text
 One detail page from the parts of TeamDetail and PortfolioDetail
+```
+
+```text
+UnitDetail dispatches by level for A5; one page composed from the parts goes to B2
 ```
 
 unitAddress
