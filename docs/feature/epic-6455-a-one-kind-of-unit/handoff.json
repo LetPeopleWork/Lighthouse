@@ -170,14 +170,14 @@
 "C": 2,
 "D": 6,
 "E": 8,
-"F": 376,
+"F": 461,
 "K": 6,
-"L": 8,
+"L": 9,
 "N": 5,
 "P": 8,
 "S": 4,
 "T": 7,
-"Y": 8
+"Y": 11
 },
 "design": {
 "adrs": [
@@ -743,7 +743,7 @@
 {
 "decision": "Changed",
 "kind": "code",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/LevelId.cs:1",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/LevelId.cs:1",
 "reason": "F113"
 },
 {
@@ -1059,8 +1059,8 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/LevelId.cs:6",
-"reason": "F188",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/LevelId.cs:9",
+"reason": "F455",
 "symbol": "LevelId"
 },
 {
@@ -1136,22 +1136,22 @@
 "symbol": "ForecastInputFingerprintStore"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Startup/LeafCapacitySeeder.cs:1",
-"reason": "F105",
-"symbol": "LeafCapacitySeeder"
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
+"reason": "F456",
+"symbol": "LighthouseAppContext"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Startup/ForecastFingerprintSeeder.cs:1",
-"reason": "F105",
-"symbol": "ForecastFingerprintSeeder"
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
+"reason": "F457",
+"symbol": "LighthouseAppContext"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Startup/DefaultSizeGuessSeeder.cs:1",
-"reason": "F105",
-"symbol": "DefaultSizeGuessSeeder"
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
+"reason": "F458",
+"symbol": "LighthouseAppContext"
 },
 {
 "decision": "Extend",
@@ -1208,10 +1208,10 @@
 "symbol": "LighthouseAppContextModelSnapshot"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/HistoricalSchemaPatch.cs:1",
-"reason": "F105",
-"symbol": "HistoricalSchemaPatch"
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
+"reason": "F459",
+"symbol": "LighthouseAppContext"
 },
 {
 "decision": "Extend",
@@ -1232,10 +1232,10 @@
 "symbol": "NavigationsIntoAnotherContext"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Startup/ForecastFingerprintSeederTest.cs:1",
-"reason": "F105",
-"symbol": "ForecastFingerprintSeederTest"
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
+"reason": "F460",
+"symbol": "LighthouseAppContext"
 },
 {
 "decision": "Extend",
@@ -1334,10 +1334,10 @@
 "symbol": "FetchFingerprint"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
-"reason": "F285",
-"symbol": "WorkItemService"
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureSync.cs:20",
+"reason": "F461",
+"symbol": "FeatureSync"
 },
 {
 "decision": "Extend",
@@ -1405,7 +1405,7 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/LevelId.cs"
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/LevelId.cs"
 },
 {
 "change": "Extend",
@@ -1426,18 +1426,6 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Startup/LeafCapacitySeeder.cs"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Startup/ForecastFingerprintSeeder.cs"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Startup/DefaultSizeGuessSeeder.cs"
 },
 {
 "change": "Extend",
@@ -1479,10 +1467,6 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/HistoricalSchemaPatch.cs"
-},
-{
-"change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UnitColumnsKeptInTwoPlacesArchUnitTest.cs"
 },
 {
@@ -1492,10 +1476,6 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Startup/ForecastFingerprintSeederTest.cs"
 },
 {
 "change": "Extend",
@@ -1551,11 +1531,6 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs",
-"reason": "F277"
-},
-{
-"change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs",
 "reason": "F278"
 },
@@ -1579,24 +1554,24 @@
 ]
 },
 "S2": {
-"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/OneHolderPerFeatureTest.cs",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/OneHolderPerItemTest.cs",
 "prefactoring": {
 "existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs",
-"move": "F100",
-"preserved": "F101",
+"move": "F380",
+"preserved": "F381",
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NumbersStayTheSameTest|FullyQualifiedName~FeatureRepositoryTest|FullyQualifiedName~PortfolioFeaturesJoinWithoutANavigationTest\""
 ]
 },
 "public_oracle": {
-"expected": "F98",
-"falsifier": "F99",
+"expected": "F378",
+"falsifier": "F379",
 "promises": [
 "P4",
 "P5",
 "P6"
 ],
-"stimulus": "F97"
+"stimulus": "F377"
 },
 "records": {
 "agreement": [
@@ -1613,6 +1588,20 @@
 "locator": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx:1",
 "party": "Consumer",
 "reason": "F120"
+},
+{
+"contract": "Feature-list answer",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListDto.cs:7",
+"party": "Producer",
+"reason": "F422"
+},
+{
+"contract": "Feature-list answer",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/models/FeatureList.ts:5",
+"party": "Consumer",
+"reason": "F423"
 }
 ],
 "architectural_tests": [
@@ -1657,7 +1646,16 @@
 }
 ],
 "decisions": [
-"F321"
+"F321",
+"F382",
+"F383",
+"F384",
+"F385",
+"F386",
+"F387",
+"F388",
+"F389",
+"F390"
 ],
 "impact": [
 {
@@ -1682,12 +1680,6 @@
 "decision": "Changed",
 "kind": "code",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
-"reason": "F113"
-},
-{
-"decision": "Changed",
-"kind": "code",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
 "reason": "F113"
 },
 {
@@ -1735,32 +1727,122 @@
 {
 "decision": "Changed",
 "kind": "code",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Events/ItemLeftUnit.cs:1",
-"reason": "F114"
-},
-{
-"decision": "Changed",
-"kind": "code",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureHolderStore.cs:1",
-"reason": "F115"
-},
-{
-"decision": "Changed",
-"kind": "code",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/ItemLeftUnitDeliveryHandler.cs:1",
-"reason": "F116"
-},
-{
-"decision": "Changed",
-"kind": "code",
-"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/FeaturesHeldElsewhereNote.tsx:1",
-"reason": "F117"
-},
-{
-"decision": "Changed",
-"kind": "code",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyTheHolderStoreWritesTheHolderArchUnitTest.cs:1",
 "reason": "F118"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureSync.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/TeamItemSync.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/ItemLeftUpperUnit.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/ItemHolderStore.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/ItemLeftUpperUnitDeliveryHandler.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/MovedItemNote.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ItemMovedAtUpgradeRecord.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/OrganisationStructureQuery.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/IFeatureListService.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/ItemHeldElsewhere.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "wire",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpgradeNotesDto.cs:1",
+"reason": "F419"
+},
+{
+"decision": "Changed",
+"kind": "wire",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListDto.cs:1",
+"reason": "F420"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnership.cs:1",
+"reason": "F421"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/models/FeatureList.ts:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/models/Levels/UpgradeNotes.ts:1",
+"reason": "F113"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/ItemsHeldElsewhereNote.tsx:1",
+"reason": "F113"
 }
 ],
 "laws": [
@@ -1794,13 +1876,13 @@
 "id": "L2",
 "kind": "Invariant",
 "layer": "Application",
-"owner": "ItemLeftUnitDeliveryHandler",
-"statement": "F130",
+"owner": "ItemLeftUpperUnitDeliveryHandler",
+"statement": "F425",
 "treatment": {
 "cases": [
-"F131",
-"F132",
-"F133"
+"F426",
+"F427",
+"F428"
 ],
 "kind": "Finite",
 "reason": "F134"
@@ -1810,22 +1892,40 @@
 "id": "L3",
 "kind": "Invariant",
 "layer": "Application",
-"owner": "WorkItemService",
-"statement": "F135",
+"owner": "TeamItemSync",
+"statement": "F429",
 "treatment": {
 "cases": [
-"F136",
-"F137"
+"F430",
+"F431"
 ],
 "kind": "Finite",
-"reason": "F138"
+"reason": "F432"
+}
+},
+{
+"id": "L9",
+"kind": "Invariant",
+"layer": "Infrastructure",
+"owner": "ItemMovedAtUpgradeRecord",
+"statement": "F433",
+"treatment": {
+"cases": [
+"F434",
+"F435",
+"F436",
+"F437",
+"F438"
+],
+"kind": "Finite",
+"reason": "F439"
 }
 }
 ],
 "not_applicable": [
 {
 "analysis": "contract_tests",
-"reason": "F121"
+"reason": "F424"
 }
 ],
 "reuse": [
@@ -1842,12 +1942,6 @@
 "symbol": "IDomainEvent"
 },
 {
-"decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
-"reason": "F104",
-"symbol": "FeatureHolderStore"
-},
-{
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:1",
 "reason": "F105",
@@ -1858,12 +1952,6 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
 "reason": "F105",
 "symbol": "LighthouseAppContext"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
-"reason": "F105",
-"symbol": "WorkItemService"
 },
 {
 "decision": "Extend",
@@ -1909,39 +1997,221 @@
 },
 {
 "decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Events/ItemLeftUnit.cs:1",
-"reason": "F106",
-"symbol": "ItemLeftUnit"
-},
-{
-"decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureHolderStore.cs:1",
-"reason": "F107",
-"symbol": "FeatureHolderStore"
-},
-{
-"decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/ItemLeftUnitDeliveryHandler.cs:1",
-"reason": "F108",
-"symbol": "ItemLeftUnitDeliveryHandler"
-},
-{
-"decision": "CreateNew",
-"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/FeaturesHeldElsewhereNote.tsx:1",
-"reason": "F109",
-"symbol": "FeaturesHeldElsewhereNote"
-},
-{
-"decision": "CreateNew",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyTheHolderStoreWritesTheHolderArchUnitTest.cs:1",
 "reason": "F110",
 "symbol": "OnlyTheHolderStoreWritesTheHolderArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
+"reason": "F391",
+"symbol": "FeatureRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureSync.cs:20",
+"reason": "F392",
+"symbol": "FeatureSync"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/TeamItemSync.cs:1",
+"reason": "F393",
+"symbol": "TeamItemSync"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
+"reason": "F394",
+"symbol": "ItemHolderStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/PortfolioFeaturesRefreshed.cs:5",
+"reason": "F395",
+"symbol": "ItemLeftUpperUnit"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/PromisesModule.cs:7",
+"reason": "F396",
+"symbol": "ItemLeftUpperUnitDeliveryHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1436",
+"reason": "F397",
+"symbol": "RegisterDomainEventHandlers"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UpgradeNotesView.cs:4",
+"reason": "F398",
+"symbol": "UpgradeNotesView"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/TypeOnBothLevelsNote.cs:4",
+"reason": "F399",
+"symbol": "MovedItemNote"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UpgradeNoteDismissalRecord.cs:3",
+"reason": "F400",
+"symbol": "ItemMovedAtUpgradeRecord"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/OrganisationStructureQuery.cs:44",
+"reason": "F401",
+"symbol": "OrganisationStructureQuery"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpgradeNotesDto.cs:5",
+"reason": "F402",
+"symbol": "UpgradeNotesDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/IFeatureListService.cs:9",
+"reason": "F403",
+"symbol": "IFeatureListService"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/IFeatureListService.cs:28",
+"reason": "F404",
+"symbol": "ItemHeldElsewhere"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs:1",
+"reason": "F105",
+"symbol": "FeatureListService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListDto.cs:7",
+"reason": "F405",
+"symbol": "FeatureListDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:20",
+"reason": "F406",
+"symbol": "FeatureListRows"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnership.cs:1",
+"reason": "F407",
+"symbol": "TableOwnership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/models/FeatureList.ts:5",
+"reason": "F408",
+"symbol": "FeatureListSchema"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/models/Levels/UpgradeNotes.ts:23",
+"reason": "F409",
+"symbol": "UpgradeNotesSchema"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/hooks/useFeatureList.ts:15",
+"reason": "F410",
+"symbol": "useFeatureList"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx:1",
+"reason": "F411",
+"symbol": "ItemsHeldElsewhereNote"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/ItemLeftUpperUnit.cs:1",
+"reason": "F412",
+"symbol": "ItemLeftUpperUnit"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/ItemHolderStore.cs:1",
+"reason": "F413",
+"symbol": "ItemHolderStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/ItemLeftUpperUnitDeliveryHandler.cs:1",
+"reason": "F414",
+"symbol": "ItemLeftUpperUnitDeliveryHandler"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/MovedItemNote.cs:1",
+"reason": "F415",
+"symbol": "MovedItemNote"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ItemMovedAtUpgradeRecord.cs:1",
+"reason": "F416",
+"symbol": "ItemMovedAtUpgradeRecord"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/ItemHeldElsewhere.cs:1",
+"reason": "F417",
+"symbol": "ItemHeldElsewhere"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/ItemsHeldElsewhereNote.tsx:1",
+"reason": "F418",
+"symbol": "ItemsHeldElsewhereNote"
+}
+],
+"risks": [
+{
+"allowed": "F442",
+"forbidden": "F443",
+"id": "Y9",
+"kind": "Stressor",
+"owner": "OrganisationStructureMigrator",
+"preserved": "F441",
+"residue": "F444",
+"source": "F440"
+},
+{
+"allowed": "F447",
+"forbidden": "F448",
+"id": "Y10",
+"kind": "Stressor",
+"owner": "DeliverySourceResolver",
+"preserved": "F446",
+"residue": "F449",
+"source": "F445"
+},
+{
+"allowed": "F452",
+"forbidden": "F453",
+"id": "Y11",
+"kind": "Stressor",
+"owner": "ProductOwner",
+"preserved": "F451",
+"residue": "F454",
+"source": "F450"
 }
 ]
 },
 "supports": [
-"Lighthouse.Frontend/src/pages/Portfolios/Detail/FeaturesHeldElsewhereNote.test.tsx",
-"Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureHolderUpgradeOnPostgresTests.cs"
+"Lighthouse.Frontend/src/pages/Portfolios/Detail/ItemsHeldElsewhereNote.test.tsx",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ItemHolderUpgradeOnPostgresTests.cs"
 ],
 "targets": [
 {
@@ -1955,10 +2225,6 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs"
 },
 {
 "change": "Extend",
@@ -1977,18 +2243,6 @@
 "path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs"
 },
 {
-"change": "Create",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Events/ItemLeftUnit.cs"
-},
-{
-"change": "Create",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureHolderStore.cs"
-},
-{
-"change": "Create",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/ItemLeftUnitDeliveryHandler.cs"
-},
-{
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs",
 "reason": "F96"
@@ -2002,22 +2256,94 @@
 "path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioFeatureList.tsx"
 },
 {
-"change": "Create",
-"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/FeaturesHeldElsewhereNote.tsx"
-},
-{
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx"
 },
 {
 "change": "Create",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyTheHolderStoreWritesTheHolderArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureSync.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/TeamItemSync.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/ItemLeftUpperUnit.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/ItemHolderStore.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/ItemLeftUpperUnitDeliveryHandler.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/MovedItemNote.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ItemMovedAtUpgradeRecord.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/OrganisationStructureQuery.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UpgradeNotesDto.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/IFeatureListService.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/ItemHeldElsewhere.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListDto.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnership.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/FeatureList.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/Levels/UpgradeNotes.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/ItemsHeldElsewhereNote.tsx"
 }
 ],
 "verification": [
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~OneHolderPerFeatureTest\"",
-"pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/FeaturesHeldElsewhereNote.test.tsx",
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~FeatureHolderUpgradeOnPostgresTests\""
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~OneHolderPerItemTest\"",
+"pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/ItemsHeldElsewhereNote.test.tsx",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ItemHolderUpgradeOnPostgresTests\""
 ]
 },
 "S3": {
@@ -2739,30 +3065,18 @@
 "facts": {
 "F1": "Epic 6455, feature A (one kind of unit), Stories 6850, 6838, 6839 and 6840: Teams and Portfolios become units in one table keyed by level and id, with no id, link, role or history entry changed; a Feature belongs to one Portfolio and the other says which; an API client reads and changes any unit through one set of routes, the old ones still answering, marked deprecated; a unit opens at one kind of page address and old links redirect.",
 "F10": "Every unit page opens at /levels/{level}/units/{unit}/..., and old /teams/... and /portfolios/... links and bookmarks redirect there",
-"F100": "Behavior-free commit: the unit's Features read through one query owned by Work Items (the holder's queries out of FeatureRepository), and a Portfolio refresh reads its Features once. Follow-up made easier: switching that one query from claim to holder",
-"F101": "Features shown per Portfolio and every forecast recorded by NumbersStayTheSameTest",
 "F102": "Existing upgrade-note channel for System Admins",
 "F103": "Domain-event bus carries ItemLeftUnit from Work Items to Promises",
-"F104": "Only writer of the holder, one conditional update; FeatureRepository keeps reads",
 "F105": "Existing owner of this part; extended in place, no other owner decides it",
-"F106": "No event says an item left a unit",
-"F107": "Sole writer of the holder by one conditional update; FeatureRepository keeps reads",
-"F108": "Promises reacts to the event like the existing deletion handlers",
-"F109": "The approved info alert; no note component lists held-elsewhere items",
 "F11": "No third level and no new page: those start with feature B",
 "F110": "No existing rule guards the holder",
 "F111": "Nullable holder (level, unit) on Features beside the FeaturePortfolio claim",
 "F112": "Adds the moved-Features note",
 "F113": "Changed by this slice; its consumers are in the same deployable and change in the same commit",
-"F114": "Published by Work Items, consumed by Promises",
-"F115": "Used by the refresh only",
-"F116": "New handler, registered with the event bus",
-"F117": "Rendered by PortfolioFeatureList",
 "F118": "New test",
 "F119": "Adds moved Features",
 "F12": "No write-back above level 2 and no shared defaults per connection and level: Epic 6349",
 "F120": "Shows them; zod model extended",
-"F121": "Upgrade notes producer and consumer ship in one deployable and change in the same commit; the primary oracle covers them",
 "F122": "At most one holder per Feature; the holder's query returns it; the holder keeps it while its query returns it; only the holder's refresh writes it",
 "F123": "sequences of refreshes and deletions over 2-3 Portfolios whose queries return subsets of 1-4 Features",
 "F124": "two Portfolios returning the same Feature",
@@ -2772,15 +3086,7 @@
 "F128": "a dictionary reference model of claims and holders in the test",
 "F129": "claiming without the empty-holder condition",
 "F13": "The removal of the deprecated /teams and /portfolios routes: a later major version",
-"F130": "A Feature that moves leaves the losing unit's active Deliveries; archived Deliveries keep it; the upgrade gives it to the lowest Portfolio number with a claim",
-"F131": "active Delivery loses it",
-"F132": "archived Delivery keeps it",
-"F133": "upgrade with claims by Portfolios 4 and 9 gives 4",
 "F134": "Finite cases of one event",
-"F135": "A Team refresh logs one warning with the count of its Work Items another Team also reads, none when zero",
-"F136": "count 0",
-"F137": "count 12",
-"F138": "One query, two outcomes",
 "F139": "one holder",
 "F14": "Teams and Portfolios live in one Units table keyed by level and id, and new units get their ids from one counter, with nothing visible changed",
 "F140": "item_ownership.qnt run and Apalache verify, six mutants killed",
@@ -2832,7 +3138,6 @@
 "F182": "Every unit is readable through the unit services as (1, n) or (2, n) with its name and settings unchanged; every stored reference names the same unit as in the kept Teams and Portfolios snapshot tables; nothing dangles; the two new units get two different numbers, both above every number any row ever named. The Postgres support runs the same seeding and comparison on the shared Postgres container",
 "F183": "A fill rule that maps a Portfolio number to level 1, a counter started from the remaining units only, or a read-then-write counter: a reference names a different unit, or a new unit reuses the deleted unit's number, or two new units share one",
 "F187": "Already the unit identity; its level becomes an integer LevelId",
-"F188": "Already the level identity; becomes an integer",
 "F189": "The unit port stays; only its adapter changes table",
 "F19": "Level ids are integers given once: Teams 1, today's Portfolios 2. LevelId (Modules/OrganisationSetup/Domain/Structure/LevelId.cs) becomes an integer value object and UnitId (Models/UnitId.cs) becomes (LevelId, int); the text keys Team and Portfolio leave stored rows, Levels, ConnectionLevelMappings and dismissals in S1.",
 "F190": "SQLite cannot number a two-column key; no existing numbering covers levels",
@@ -2928,13 +3233,11 @@
 "F274": "No liveness claim: synchronous client routing",
 "F275": "Only unitAddress builds a unit page address; no other source builds /teams/ or /portfolios/ page links, apart from the redirect routes and usage-data keys",
 "F276": "UnitController serves one unit at /levels/{level id}/units/{unit id}, UnitsController a level's collection at /levels/{level id}/units (a different resource); the old Team and Portfolio controllers only forward, ratcheted by DeprecatedUnitControllersOnlyForwardArchUnitTest. The Lighthouse-Clients major version comes at D3; S3 adds only the deprecation marks",
-"F277": "Fetch fingerprint read and written through UnitFetchStateStore",
 "F278": "Reads the fingerprint per unit; follows the move",
 "F279": "WorkItemService -> Team and -> Portfolio entries removed",
 "F282": "Work Items owns its refresh state; FetchFingerprint computes the value, nothing stores it per unit outside the unit row",
 "F283": "Only writer of the Work Items fetch-state table, like LeafCapacityStore for Forecasting",
 "F284": "Computes the fingerprint; unchanged",
-"F285": "Writes the fingerprint through the new store instead of the unit",
 "F286": "Exception list shrinks by the two WorkItemService entries",
 "F287": "New Work Items record keyed (level id, unit id)",
 "F288": "New store, registered in the Work Items module",
@@ -3027,16 +3330,101 @@
 "F374": "The same installation, started by this release on Postgres, where one table still carries a legacy key into Portfolios beside its current one",
 "F375": "The same units, references, kept old tables, refresh state and item-type mapping as on SQLite; a row that names its unit through two keys counts as one reference",
 "F376": "A migration correct on the seed but too slow on a large database; a row whose duplicate key is dropped while its other key stays correct",
+"F377": "Through the service-port harness: two upper units whose queries return the same Feature refresh in either order; the holder query stops returning it; the holder is deleted; the upgrade migration runs over claims by upper units 4 and 9, with the Feature in an active and an archived Delivery of 9; the feature-list read and the upgrade notes are asked as a reader who may and who may not read the holder; two leaf units read one item and refresh",
+"F378": "Each Feature has one holder: after the upgrade 4, later the one that keeps returning it; the feature list of the other upper unit leaves it out of its rows and carries it in heldElsewhere with the holder name, or null when the reader may not read the holder; the moved Feature left the active Delivery of 9 and stays in the archived one; the upgrade notes carry one movedItems line with reference id, name, lost by 9, holder 4 and the left active Delivery; at runtime a Feature that leaves its holder leaves that unit active Deliveries only; an item read by two leaf units counts for both with one warning per leaf-unit refresh naming the count",
+"F379": "Both upper units write the holder, the holder changes while its query still returns it, an archived Delivery loses the Feature, an active Delivery of the loser keeps it after the upgrade, the note names no Delivery that was left, a holder the reader may not read is named, or a warning per item",
 "F38": "Two units are equal when level id and number agree; two stored states are equal when every reference set and every unit view agrees",
+"F380": "Behavior-free commit: the unit Features read through one query owned by Work Items (the holder queries out of FeatureRepository), a refresh of an upper unit reads its Features once, IFeatureListService.cs split into one type per file (FeatureListRead.cs, TeamAtWork.cs) and SyncedItem moved out of TeamItemSync.cs. Follow-up made easier: switching that one query from claim to holder",
+"F381": "Features shown per upper unit and every forecast recorded by NumbersStayTheSameTest",
+"F382": "Upgrade versus active Deliveries: the same generated migration that fills the holder (SQL in the SQLite and the Postgres migration, written through CreateMigration) also, for every Feature whose claimants include an upper unit other than its new holder, deletes the DeliveryFeature rows of that losing unit active Deliveries (Deliveries.PortfolioId is the loser and ArchivedOn is null); rows of archived Deliveries stay. There is no runtime rule that a returned but not held item counts as lost: after the upgrade that is the normal held-elsewhere state. At runtime only ItemLeftUpperUnit removes an item from Deliveries.",
+"F383": "Moved-items record: the same migration writes one ItemsMovedAtUpgrade row per (moved Feature, losing upper unit, left active Delivery or none), with a snapshot of the names taken at the upgrade: ItemId, ItemReferenceId, ItemName, LostByUnitId, LostByName, HolderUnitId, HolderName, LeftDeliveryId (nullable), LeftDeliveryName (nullable). Carrier ItemMovedAtUpgradeRecord in OrganisationSetup Adapters Persistence; table owned by Organisation Setup; written only by that migration, never at runtime; read by UpgradeNoteSources. Names are snapshots, so a later rename or deletion does not change or drop a line.",
+"F384": "Upgrade note line: UpgradeNotesView gains a third member MovedItems of IReadOnlyList<MovedItemNote>, MovedItemNote(string ReferenceId, string ItemName, string LostByName, string HolderName, IReadOnlyList<string> LeftDeliveries), one line per moved Feature and losing upper unit, LeftDeliveries empty when it was in no active Delivery of the loser, ordered by ReferenceId then LostByName (ordinal). IUpgradeNoteSources gains MovedItems(CancellationToken) returning those lines grouped from the rows. OrganisationStructureQuery.UpgradeNotes adds them; with no structure all three lists are empty. UpgradeNotesDto gains MovedItems passed through unchanged, wire field movedItems with referenceId, itemName, lostByName, holderName, leftDeliveries. The lines are not dismissable in this slice (no product promise asks for it). UpgradeNotesBox shows them to System Admins in the approved note style, under the seeded terminology words.",
+"F385": "Held elsewhere on the feature-list answer: FeatureListRead (IFeatureListService) gains HeldElsewhere of IReadOnlyList<ItemHeldElsewhere>, ItemHeldElsewhere(string ReferenceId, string? HolderName) in its own file Services/Interfaces/ItemHeldElsewhere.cs: the items whose claim this upper unit has (its query returns them) but whose holder is another unit, ordered by ReferenceId (ordinal). HolderName is null exactly when the reader may not read the holder (the RBAC filter already used for ReadablePortfolioIds decides), and the answer then never names that unit. For a leaf-unit owner the list is empty. FeatureListDto gains HeldElsewhere (List<ItemHeldElsewhere>), wire field heldElsewhere: [{referenceId: string, holderName: string | null}], copied by FeatureListRows. The frontend FeatureListSchema gains heldElsewhere with the same shape, and IFeatureList gains it.",
+"F386": "ItemsHeldElsewhereNote props: { items: IItemHeldElsewhere[] | undefined; look: FeatureListLook; onRetry: () => void }. PortfolioFeatureList passes featureList.data?.heldElsewhere, featureList.look and featureList.refetch from the useFeatureList query it already runs, so no second request. look loading renders nothing (never 0); look error renders one line saying the note could not be loaded with a Retry button that calls onRetry; ready with no items renders nothing; ready with items renders one info alert: the count, the items word (plural from terminology) your query returns belong to another (upper unit word), then referenceIds grouped by holder name, a null holder shown as (no access), as in the approved sketch.",
+"F387": "Event and handler: the event is the record ItemLeftUpperUnit(int ItemId, UnitId Unit) : IDomainEvent, full type name Lighthouse.Backend.Modules.WorkItems.Contracts.ItemLeftUpperUnit, published by FeatureSync through the existing domain-event publisher when the holder upper unit query stops returning the item, and for each held item when the holder is deleted. The handler ItemLeftUpperUnitDeliveryHandler (Lighthouse.Backend.Modules.Promises.Application.Policies) depends only on IDeliveryRepository and an ILogger, both available wherever AddPromises runs; it removes the item from that unit active Deliveries and leaves archived ones. It is registered in Program.RegisterDomainEventHandlers as AddScoped<IDomainEventHandler<ItemLeftUpperUnit>, ItemLeftUpperUnitDeliveryHandler>(), so the oracle can add it through StartUpDomainEventHandlers.EventNamed and RegistrationsOf.",
+"F388": "Names follow the level words: ItemHolderStore, ItemLeftUpperUnit, ItemLeftUpperUnitDeliveryHandler, ItemsHeldElsewhereNote, MovedItemNote, ItemMovedAtUpgradeRecord, ItemHeldElsewhere, OneHolderPerItemTest, ItemHolderUpgradeOnPostgresTests. Existing names this slice touches that still say Portfolio or Team or Feature (PortfolioFeatureList, FeatureSync, FeatureListRead, TeamAtWork, IFeatureListService, the FeaturePortfolio join) keep their names here: renaming them spreads into routes, wire fields and many callers outside the slice, so they are listed for the rename at the wrap-up.",
+"F389": "File layout of touched files: IFeatureListService.cs holds IFeatureListService, FeatureListRead and TeamAtWork (split-now, in the prefactoring commit: FeatureListRead to Services/Interfaces/FeatureListRead.cs, TeamAtWork to Services/Interfaces/TeamAtWork.cs). TeamItemSync.cs holds TeamItemSync and SyncedItem (split-now: SyncedItem to Modules/WorkItems/Application/SyncedItem.cs). Every other touched file holds one type or is new (not-applicable). The migrations are generated files (generated, by CreateMigration).",
 "F39": "A unit key always names its level: UnitId cannot be built without a LevelId, and LevelId only from an integer id",
+"F390": "Rule-based Delivery sources draw from the items the unit holds, through the one holder query of the prefactoring, so a rule sync cannot put back an item the unit lost.",
+"F391": "Existing owner of this part; extended in place, no other owner decides it; keeps the reads, the holder write moves to ItemHolderStore",
+"F392": "Owns the refresh of an upper unit items since WorkItemService was split; claims the holder there and publishes ItemLeftUpperUnit",
+"F393": "Owns the leaf unit item sync since WorkItemService was split; logs the one shared-items warning per refresh",
+"F394": "Only writer of the holder, one conditional update; FeatureRepository is a generic repository whose writes save whole Features, which cannot express a compare-and-set on one column",
+"F395": "Work Items publishes its events from its Contracts namespace, as PortfolioFeaturesRefreshed; no existing event says an item left an upper unit",
+"F396": "No Promises policy removes an item from a Delivery on an event; it uses IDeliveryRepository, which AddPromises callers already have",
+"F397": "Every domain-event handler is registered here; the new one is added in the same list",
+"F398": "The one upgrade-note answer for System Admins; a third list is added beside the two existing ones",
+"F399": "Same shape of note as TypeOnBothLevelsNote, but a different fact; passed to the wire unchanged as that one is",
 "F4": "A new Team or Portfolio gets an id that no unit on any level already has",
 "F40": "A Portfolio number read as a Team number names the wrong unit",
+"F400": "No stored fact says which items moved at the upgrade; only the migration knows, so it writes them here once",
+"F401": "Assembles the upgrade notes; adds the moved items from IUpgradeNoteSources",
+"F402": "The wire of the upgrade notes; gains movedItems",
+"F403": "The one read behind the Features tab; FeatureListRead gains the items held elsewhere, so no second request",
+"F404": "No carrier names an item and the unit that holds it; one record, used on the wire as it is",
+"F405": "The wire of the Features tab; gains heldElsewhere",
+"F406": "Turns the read into the answer; copies heldElsewhere",
+"F407": "Every table names its owning context; the new upgrade table is owned by Organisation Setup",
+"F408": "The zod model of the feature-list answer; gains heldElsewhere",
+"F409": "The zod model of the upgrade notes; gains movedItems",
 "F41": "level id and number from a route, a stored row or a unit",
+"F410": "The note reads the same query as the list, with its look and refetch; no second request",
+"F411": "No component shows items held by another unit; an info alert in the style of the existing notes",
+"F412": "New event; no existing event says an item left an upper unit",
+"F413": "Only writer of the holder, one conditional update",
+"F414": "New Promises policy reacting to ItemLeftUpperUnit",
+"F415": "New note line of the upgrade notes",
+"F416": "New record of the items the upgrade moved",
+"F417": "New carrier of an item and the unit that holds it",
+"F418": "New info note on the upper unit Features tab",
+"F419": "Gains movedItems; additive, older readers ignore it",
 "F42": "GET /levels/{level id}/units/{unit id} answers that unit or 404",
+"F420": "Gains heldElsewhere; additive, older readers ignore it",
+"F421": "Names the owner of the new upgrade table",
+"F422": "Adds heldElsewhere; existing fields unchanged",
+"F423": "zod model gains heldElsewhere; read by PortfolioFeatureList and ItemsHeldElsewhereNote",
+"F424": "The upgrade-notes and feature-list producers and consumers ship in one deployable and change in the same commit; the primary oracle and the frontend support cover both shapes",
+"F425": "At runtime, when ItemLeftUpperUnit is published for an item and an upper unit, the item leaves that unit active Deliveries and stays in its archived ones; no other Delivery changes",
+"F426": "active Delivery of the unit loses the item",
+"F427": "archived Delivery of the unit keeps the item",
+"F428": "a Delivery of another unit holding the item keeps it",
+"F429": "A leaf unit refresh logs one warning with the count of its items another leaf unit also reads, none when zero; each such item still counts for both",
 "F43": "About 220 files still pass a Portfolio as a bare int; safe only because one counter keeps numbers unique across levels; EF materialization; raw SQL in OrganisationStructureMigrator",
+"F430": "count 0 logs no warning",
+"F431": "count 12 logs one warning naming 12",
+"F432": "Two cases decide the one branch",
+"F433": "The upgrade gives each Feature to the lowest upper unit number with a claim; for every other claimant it removes the Feature from that unit active Deliveries, keeps it in archived ones, and writes one moved-items row per (Feature, loser, left active Delivery or none); the upgrade notes then list one line per (Feature, loser) naming the holder and the left Deliveries",
+"F434": "claims by upper units 4 and 9: holder 4, one line lost by 9",
+"F435": "unit 9 had it in an active Delivery: it leaves, and the line names that Delivery",
+"F436": "unit 9 had it in an archived Delivery: it stays, and the line names no Delivery",
+"F437": "one claim only: no line",
+"F438": "the same cases on Postgres",
+"F439": "The migration is one SQL statement set; the cases cover each branch on both providers",
 "F44": "A Team row is exactly a level-1 row: database check Kind = Team iff LevelId = 1; leaf references (WorkItems, FeatureWork, LeafCapacities, SizingLogEntries) checked LevelId = 1; upper references checked LevelId <> 1",
+"F440": "Assumption negated: the upgrade runs once on a quiet database. It is interrupted, or re-run on a database already upgraded",
+"F441": "Each Feature has one holder and each moved line is written once",
+"F442": "The upgrade is re-applied from the start after a restore",
+"F443": "Duplicate moved-items rows or a second holder",
+"F444": "EF runs each migration once in a transaction on Postgres; on SQLite a crash mid-migration needs the documented backup restore",
+"F445": "Assumption negated: a rule-based Delivery only lists items its unit holds. A rule sync runs after the upgrade for the losing unit",
+"F446": "An item the unit lost does not come back into its Delivery",
+"F447": "The rule shows fewer items than its query returns",
+"F448": "The lost item re-enters the active Delivery",
+"F449": "Covered by the decision that rule sources read the holder query",
 "F45": "A Work Item pointing at an upper unit",
+"F450": "Assumption negated: System Admins want the moved list only until they have read it. The list stays",
+"F451": "Every moved Feature is listed",
+"F452": "The lines stay visible after upgrade",
+"F453": "A line disappears silently",
+"F454": "No dismissal in this slice; product owner decides if one is wanted",
+"F455": "F188",
+"F456": "LeafCapacitySeeder was deleted by this slice: the unit settings are kept only in their records, mapped in LighthouseAppContext",
+"F457": "ForecastFingerprintSeeder was deleted by this slice: the unit settings are kept only in their records, mapped in LighthouseAppContext",
+"F458": "DefaultSizeGuessSeeder was deleted by this slice: the unit settings are kept only in their records, mapped in LighthouseAppContext",
+"F459": "HistoricalSchemaPatch was deleted by this slice: nothing names the old unit tables any more",
 "F46": "rows written by EF or migration SQL",
+"F460": "ForecastFingerprintSeederTest was deleted by this slice with its seeder",
+"F461": "WorkItemService was later split by an improvement item; its upper-unit refresh is FeatureSync and its leaf-unit refresh TeamItemSync",
 "F47": "an insert breaking the rule is refused by the database",
 "F48": "Database edits outside Lighthouse; the old snapshot tables, which nothing reads",
 "F49": "No two units share a number, whatever their levels",
@@ -3091,10 +3479,7 @@
 "F93": "Demo installs start",
 "F94": "Demo units with no LeafCapacity or DefaultSizeGuess after the seeders are deleted",
 "F95": "DemoDataService must write the records itself in S1",
-"F96": "Holder column on Features, filled with the lowest Portfolio number with a claim",
-"F97": "Through the service-port harness: two Portfolios whose queries return the same Feature refresh in either order; the holder's query stops returning it; the holder is deleted; the upgrade runs over two claims; two Teams read one Work Item and refresh",
-"F98": "Each Feature has one holder: after the upgrade the lowest Portfolio number with a claim, later the one that keeps returning it; the other Portfolio lists it as held by the holder; a Feature that moves leaves the loser's active Deliveries and stays in archived ones; the upgrade note lists the moved Features for System Admins; a Work Item read by two Teams counts for both with one warning per Team refresh naming the count",
-"F99": "Both Portfolios write the Feature, the holder changes while its query still returns it, an archived Delivery loses the Feature, or a warning per Work Item"
+"F96": "Holder column on Features, filled with the lowest Portfolio number with a claim"
 },
 "product": {
 "promises": [
