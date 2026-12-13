@@ -488,7 +488,7 @@
 "C": 2,
 "D": 10,
 "E": 9,
-"F": 355,
+"F": 371,
 "K": 4,
 "L": 4,
 "P": 9,
@@ -681,7 +681,7 @@
 },
 {
 "id": "D8",
-"text": "F268"
+"text": "F356"
 },
 {
 "id": "D9",
@@ -1163,21 +1163,21 @@
 "S4": {
 "oracle": ".github/scripts/openapi-contract.test.mjs",
 "public_oracle": {
-"expected": "F177",
-"falsifier": "F178",
+"expected": "F362",
+"falsifier": "F363",
 "promises": [
 "P7",
 "P8"
 ],
-"stimulus": "F176"
+"stimulus": "F361"
 },
 "records": {
 "impact": [
 {
 "decision": "Changed",
 "kind": "ci",
-"locator": ".github/workflows/ci_backend.yml:142",
-"reason": "F183"
+"locator": ".github/workflows/ci_backend.yml:161",
+"reason": "F368"
 },
 {
 "decision": "Changed",
@@ -1190,6 +1190,24 @@
 "kind": "script",
 "locator": ".github/scripts/openapi-contract.mjs:1",
 "reason": "F185"
+},
+{
+"decision": "Changed",
+"kind": "ci",
+"locator": ".github/workflows/ci_checks.yml:1",
+"reason": "F369"
+},
+{
+"decision": "Changed",
+"kind": "ci",
+"locator": ".github/workflows/ci.yml:80",
+"reason": "F370"
+},
+{
+"decision": "Changed",
+"kind": "ci",
+"locator": ".github/workflows/ci_sonar_gates.yml:73",
+"reason": "F371"
 }
 ],
 "not_applicable": [
@@ -1214,7 +1232,7 @@
 {
 "decision": "Extend",
 "locator": ".github/workflows/ci_backend.yml:142",
-"reason": "F181",
+"reason": "F364",
 "symbol": "Test"
 },
 {
@@ -1222,6 +1240,24 @@
 "locator": ".githooks/pre-push:11",
 "reason": "F182",
 "symbol": "sonar"
+},
+{
+"decision": "CreateNew",
+"locator": ".github/workflows/ci_checks.yml:1",
+"reason": "F365",
+"symbol": "ci_checks"
+},
+{
+"decision": "Extend",
+"locator": ".github/workflows/ci.yml:80",
+"reason": "F366",
+"symbol": "always"
+},
+{
+"decision": "Extend",
+"locator": ".github/workflows/ci_sonar_gates.yml:73",
+"reason": "F367",
+"symbol": "audit"
 }
 ]
 },
@@ -1234,12 +1270,27 @@
 {
 "change": "Extend",
 "path": ".github/workflows/ci_backend.yml",
-"reason": "F174"
+"reason": "F357"
 },
 {
 "change": "Extend",
 "path": ".githooks/pre-push",
 "reason": "F175"
+},
+{
+"change": "Create",
+"path": ".github/workflows/ci_checks.yml",
+"reason": "F358"
+},
+{
+"change": "Extend",
+"path": ".github/workflows/ci.yml",
+"reason": "F359"
+},
+{
+"change": "Extend",
+"path": ".github/workflows/ci_sonar_gates.yml",
+"reason": "F360"
 }
 ],
 "verification": [
@@ -1460,17 +1511,11 @@
 "F171": "New document filter that only reorders",
 "F172": "New files plus one registration and one attribute line; no existing file layout or behaviour is moved",
 "F173": "Contract script: read v1.json at before and head from git, run oasdiff, read the trailer, print WHAT/WHY/HOW",
-"F174": "Step after Test Backend: pinned checksummed oasdiff install and the script call",
 "F175": "Run the same script before the sonar early exit when the pushed range touches v1.json",
-"F176": "Run node .github/scripts/openapi-contract.mjs --before SHA --head SHA against a temporary git repository whose v1.json differs between the commits, with oasdiff injected as a stub",
-"F177": "Removed response property: exit 1 with WHAT, WHY and the trailer HOW; same plus a pushed commit with API-Breaking-Change and a reason: exit 0 and the break printed; empty trailer value: exit 1; no v1.json at before: skip stated, exit 0; zero before SHA: compares with origin/main and says so; additive change: exit 0; oasdiff missing: exit 1",
-"F178": "A script that ignores the trailer fails the trailer case; one that accepts an empty trailer fails the empty case; one that skips on missing oasdiff fails the missing case; a stub that reports ERR for an additive change is excluded by the additive case using the stub output",
 "F179": "Existing node:test style with temp repositories; the new test follows it and node --test already runs all .github/scripts tests in CI",
 "F18": "One committed v1.json that equals the built document, built the same twice",
 "F180": "No existing script reads a file from git history or trailers; the neighbouring scripts check workflow pins and versions, other facts",
-"F181": "Existing Verify Backend job with full git history; one step added after Test Backend, no new job or runner",
 "F182": "Existing pre-push hook already installed by the hook setup script; the new check runs before its sonar early exit",
-"F183": "One step added; no job, input or permission added",
 "F184": "New check before the early exit; behaviour for other pushes unchanged",
 "F185": "New script; CI and the hook are its only callers",
 "F186": "New script and test; the hook and workflow get an added step with no existing behaviour moved",
@@ -1539,7 +1584,6 @@
 "F259": "Only some other operation, or only one of the two parameters, is changed",
 "F26": "D5 Required by use, decided on CLR types: AlwaysWrittenIsRequiredFilter (IDocumentFilter) walks the response CLR types of every operation transitively (properties, array elements, generic arguments, dictionary values), looks each up in the SchemaRepository and marks every property without JsonIgnore as required (JSON name from JsonPropertyName else camelCase). A type reachable only from request bodies is never visited; a DTO used in both directions counts as an answer type. No Request name rule.",
 "F262": "Every date-only query parameter in the document is described as a date",
-"F268": "A8 A9 A10 CI and release: ci_backend.yml gets one step after Test Backend that installs a pinned, sha256-checked oasdiff tarball (version in one env variable) and runs the script with github.event.before and github.sha; workflow_dispatch compares with origin/main. The stale check needs no step (it is a test in Test Backend). .githooks/pre-push calls the script before its early exit for a missing sonar CLI, runs only when the pushed range touches v1.json, and says loudly (then lets the push go) when oasdiff is not installed. ci_release.yml copies v1.json to openapi.json and adds it to the release-action artifacts. P4: VersionController.IsUpdateAvailable returns ActionResult of bool (same Ok bool body); if UpdateAvailable is not bool, use ProducesResponseType typeof of its type. P5: DateOnlyQueryParameterFilter sets format date on a query parameter whose CLR type is DateTime or DateTime? and whose name ends in Date (case-sensitive: startDate, endDate, asOfDate) or is exactly date (blockedItemsAtDate on the team and portfolio metrics, read as a day only); this is a documented designation, and the pin table lists every DateTime query parameter with its expected format so a new one is visible. C# stays DateTime so binding is unchanged.",
 "F269": "Each such parameter whose name ends in Date (startDate, endDate, asOfDate) or is exactly date has format date; every other DateTime parameter keeps date-time; named cases: GET teams/{teamId}/metrics/throughput startDate, and the date parameter of the team and the portfolio blockedItemsAtDate operations",
 "F27": "D4 JsonOnlyAnswersFilter (IDocumentFilter) removes text/plain and text/json from every response content; no Produces attribute and no formatter change, so the wire is identical. Request body media types stay. P2 is configuration only: SupportNonNullableReferenceTypes and UseAllOfToExtendReferenceSchemas in ApiDocumentConfiguration.",
 "F270": "Dropping the filter leaves date-time on the named operations and fails; a suffix-only rule leaves the blockedItemsAtDate date parameters at date-time and fails; a rule that changed every DateTime parameter fails the keeps-date-time rows; changing the C# type to DateOnly is excluded because binding must not change",
@@ -1630,8 +1674,24 @@
 "F353": "The copy of openapi.json runs before the step that publishes the release",
 "F354": "The published release does not miss the file for being copied too late",
 "F355": "The copy and the listing both exist but the copy runs after publishing",
+"F356": "A8 A9 A10 CI and release (maintainer decision): the API contract check does not run in ci_backend.yml. A new reusable workflow .github/workflows/ci_checks.yml, called from ci.yml with needs changes only (parallel to Verify Backend and Verify Frontend), holds three jobs: API contract (if backend changed; checkout fetch-depth 0, setup-node from .nvmrc, pinned oasdiff 1.43.0 tarball with sha256 check, then node .github/scripts/openapi-contract.mjs --before github.event.before --head github.sha; workflow_dispatch compares with origin/main), Frontend audit (if frontend changed and on main: pnpm audit --audit-level=low --prod) and Backend audit (if backend changed and on main: dotnet list package --vulnerable --include-transitive with the existing grep). The contract step leaves ci_backend.yml; the two audit steps and their setup leave ci_sonar_gates.yml, which keeps only the Sonar quality-gate waits. Every ci.yml job that needs sonar-gates before packaging or releasing also needs the checks job, keeping the always() && !cancelled() && !contains(needs.*.result, failure) pattern. All actions pinned by SHA as in the existing workflows. The stale check needs no step (a test in Test Backend). .githooks/pre-push calls the script before its early exit for a missing sonar CLI, runs only when the pushed range touches v1.json, and says loudly (then lets the push go) when oasdiff is not installed. ci_release.yml copies v1.json to openapi.json and adds it to the release-action artifacts. P4: VersionController.IsUpdateAvailable returns ActionResult of bool (same Ok bool body); if UpdateAvailable is not bool, use ProducesResponseType typeof of its type. P5: DateOnlyQueryParameterFilter sets format date on a query parameter whose CLR type is DateTime or DateTime? and whose name ends in Date (case-sensitive: startDate, endDate, asOfDate) or is exactly date (blockedItemsAtDate on the team and portfolio metrics, read as a day only); this is a documented designation, and the pin table lists every DateTime query parameter with its expected format so a new one is visible. C# stays DateTime so binding is unchanged.",
+"F357": "The contract step and its oasdiff install leave this workflow; the stale check stays a test in Test Backend",
+"F358": "Reusable workflow with jobs API contract, Frontend audit and Backend audit, called with needs changes only",
+"F359": "Calls ci_checks.yml with needs changes; every job that needs sonar-gates before packaging or releasing also needs the checks job",
 "F36": "Test budget: defaults apply (per-test and suite shares); the document is built once per fixture in OneTimeSetUp as a shared read-only world; no derogation is requested; no broad generated domain exists so no property generator is designed; timing is measured at DELIVER under the test-writing skill rule. Release-page observation of openapi.json is INDETERMINATE until the next release.",
+"F360": "The two audit steps and their pnpm, node and dotnet setup leave; only the quality-gate waits remain",
+"F361": "Run node .github/scripts/openapi-contract.mjs --before SHA --head SHA against a temporary git repository whose v1.json differs between the commits, with oasdiff injected as a stub; and read .github/workflows/ci.yml, ci_checks.yml, ci_backend.yml and ci_sonar_gates.yml as text",
+"F362": "Removed response property: exit 1 with WHAT, WHY and the trailer HOW; same plus a pushed commit with API-Breaking-Change and a reason: exit 0 and the break printed; empty trailer value: exit 1; no v1.json at before: skip stated, exit 0; zero before SHA: compares with origin/main and says so; additive change: exit 0; oasdiff missing: exit 1. Structure cases in the same oracle file .github/scripts/openapi-contract.test.mjs: ci_checks.yml exists and ci.yml calls it with needs changes only; it runs the contract script and the two audits; ci_backend.yml no longer mentions openapi-contract.mjs; ci_sonar_gates.yml no longer runs pnpm audit or dotnet list package --vulnerable; every ci.yml job that needs sonar-gates for packaging or releasing also needs the checks job",
+"F363": "A script that ignores the trailer fails the trailer case; one that accepts an empty trailer fails the empty case; one that skips on missing oasdiff fails the missing case; leaving the contract step in ci_backend.yml, the audits in ci_sonar_gates.yml, or a package job without the checks need fails its structure case. Payoff proof, recorded once by hand with the real oasdiff 1.43.0 (verified by the maintainer): removing FeatureDto.blockedSince from the document exits 1 with response-required-property-removed, identical documents exit 0",
+"F364": "Existing Verify Backend job; the contract step added earlier is removed again, nothing is added here",
+"F365": "No workflow holds these independent checks; the existing audit steps and the contract step move here so none waits behind Sonar or the backend tests",
+"F366": "Existing job graph and the always-and-not-failed condition pattern; the new job joins it",
+"F367": "Existing audit steps are moved verbatim to ci_checks.yml, keeping command and pins",
+"F368": "Contract step removed; it runs from ci_checks.yml",
+"F369": "New reusable workflow; no new secret or permission",
 "F37": "Swagger set-up moves into ApiDocumentConfiguration; Program.cs calls it",
+"F370": "One call added and a needs entry on the package and release jobs",
+"F371": "Audit steps removed; the same audits run in ci_checks.yml on main for changed areas",
 "F38": "New Contract step after Test Backend consumes v1.json at before and head through the script",
 "F39": "Release job copies v1.json to openapi.json and attaches it",
 "F4": "A nullable reference to another type or enum is expressed so it can be null",

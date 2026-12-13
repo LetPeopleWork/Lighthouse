@@ -53,7 +53,7 @@ A6 A7 Contract check: one node script .github/scripts/openapi-contract.mjs --bef
 #### D8
 
 ```text
-A8 A9 A10 CI and release: ci_backend.yml gets one step after Test Backend that installs a pinned, sha256-checked oasdiff tarball (version in one env variable) and runs the script with github.event.before and github.sha; workflow_dispatch compares with origin/main. The stale check needs no step (it is a test in Test Backend). .githooks/pre-push calls the script before its early exit for a missing sonar CLI, runs only when the pushed range touches v1.json, and says loudly (then lets the push go) when oasdiff is not installed. ci_release.yml copies v1.json to openapi.json and adds it to the release-action artifacts. P4: VersionController.IsUpdateAvailable returns ActionResult of bool (same Ok bool body); if UpdateAvailable is not bool, use ProducesResponseType typeof of its type. P5: DateOnlyQueryParameterFilter sets format date on a query parameter whose CLR type is DateTime or DateTime? and whose name ends in Date (case-sensitive: startDate, endDate, asOfDate) or is exactly date (blockedItemsAtDate on the team and portfolio metrics, read as a day only); this is a documented designation, and the pin table lists every DateTime query parameter with its expected format so a new one is visible. C# stays DateTime so binding is unchanged.
+A8 A9 A10 CI and release (maintainer decision): the API contract check does not run in ci_backend.yml. A new reusable workflow .github/workflows/ci_checks.yml, called from ci.yml with needs changes only (parallel to Verify Backend and Verify Frontend), holds three jobs: API contract (if backend changed; checkout fetch-depth 0, setup-node from .nvmrc, pinned oasdiff 1.43.0 tarball with sha256 check, then node .github/scripts/openapi-contract.mjs --before github.event.before --head github.sha; workflow_dispatch compares with origin/main), Frontend audit (if frontend changed and on main: pnpm audit --audit-level=low --prod) and Backend audit (if backend changed and on main: dotnet list package --vulnerable --include-transitive with the existing grep). The contract step leaves ci_backend.yml; the two audit steps and their setup leave ci_sonar_gates.yml, which keeps only the Sonar quality-gate waits. Every ci.yml job that needs sonar-gates before packaging or releasing also needs the checks job, keeping the always() && !cancelled() && !contains(needs.*.result, failure) pattern. All actions pinned by SHA as in the existing workflows. The stale check needs no step (a test in Test Backend). .githooks/pre-push calls the script before its early exit for a missing sonar CLI, runs only when the pushed range touches v1.json, and says loudly (then lets the push go) when oasdiff is not installed. ci_release.yml copies v1.json to openapi.json and adds it to the release-action artifacts. P4: VersionController.IsUpdateAvailable returns ActionResult of bool (same Ok bool body); if UpdateAvailable is not bool, use ProducesResponseType typeof of its type. P5: DateOnlyQueryParameterFilter sets format date on a query parameter whose CLR type is DateTime or DateTime? and whose name ends in Date (case-sensitive: startDate, endDate, asOfDate) or is exactly date (blockedItemsAtDate on the team and portfolio metrics, read as a day only); this is a documented designation, and the pin table lists every DateTime query parameter with its expected format so a new one is visible. C# stays DateTime so binding is unchanged.
 ```
 
 #### D9
@@ -1456,7 +1456,7 @@ Contract script: read v1.json at before and head from git, run oasdiff, read the
 Extend
 
 ```text
-Step after Test Backend: pinned checksummed oasdiff install and the script call
+The contract step and its oasdiff install leave this workflow; the stale check stays a test in Test Backend
 ```
 
 \.githooks\/pre\-push
@@ -1465,6 +1465,30 @@ Extend
 
 ```text
 Run the same script before the sonar early exit when the pushed range touches v1.json
+```
+
+\.github\/workflows\/ci\_checks\.yml
+
+Create
+
+```text
+Reusable workflow with jobs API contract, Frontend audit and Backend audit, called with needs changes only
+```
+
+\.github\/workflows\/ci\.yml
+
+Extend
+
+```text
+Calls ci_checks.yml with needs changes; every job that needs sonar-gates before packaging or releasing also needs the checks job
+```
+
+\.github\/workflows\/ci\_sonar\_gates\.yml
+
+Extend
+
+```text
+The two audit steps and their pnpm, node and dotnet setup leave; only the quality-gate waits remain
 ```
 
 \.github\/scripts\/openapi\-contract\.test\.mjs
@@ -1486,15 +1510,15 @@ None.
 #### Public oracle
 
 ```text
-Run node .github/scripts/openapi-contract.mjs --before SHA --head SHA against a temporary git repository whose v1.json differs between the commits, with oasdiff injected as a stub
+Run node .github/scripts/openapi-contract.mjs --before SHA --head SHA against a temporary git repository whose v1.json differs between the commits, with oasdiff injected as a stub; and read .github/workflows/ci.yml, ci_checks.yml, ci_backend.yml and ci_sonar_gates.yml as text
 ```
 
 ```text
-Removed response property: exit 1 with WHAT, WHY and the trailer HOW; same plus a pushed commit with API-Breaking-Change and a reason: exit 0 and the break printed; empty trailer value: exit 1; no v1.json at before: skip stated, exit 0; zero before SHA: compares with origin/main and says so; additive change: exit 0; oasdiff missing: exit 1
+Removed response property: exit 1 with WHAT, WHY and the trailer HOW; same plus a pushed commit with API-Breaking-Change and a reason: exit 0 and the break printed; empty trailer value: exit 1; no v1.json at before: skip stated, exit 0; zero before SHA: compares with origin/main and says so; additive change: exit 0; oasdiff missing: exit 1. Structure cases in the same oracle file .github/scripts/openapi-contract.test.mjs: ci_checks.yml exists and ci.yml calls it with needs changes only; it runs the contract script and the two audits; ci_backend.yml no longer mentions openapi-contract.mjs; ci_sonar_gates.yml no longer runs pnpm audit or dotnet list package --vulnerable; every ci.yml job that needs sonar-gates for packaging or releasing also needs the checks job
 ```
 
 ```text
-A script that ignores the trailer fails the trailer case; one that accepts an empty trailer fails the empty case; one that skips on missing oasdiff fails the missing case; a stub that reports ERR for an additive change is excluded by the additive case using the stub output
+A script that ignores the trailer fails the trailer case; one that accepts an empty trailer fails the empty case; one that skips on missing oasdiff fails the missing case; leaving the contract step in ci_backend.yml, the audits in ci_sonar_gates.yml, or a package job without the checks need fails its structure case. Payoff proof, recorded once by hand with the real oasdiff 1.43.0 (verified by the maintainer): removing FeatureDto.blockedSince from the document exits 1 with response-required-property-removed, identical documents exit 0
 ```
 
 ##### Promises
@@ -1546,7 +1570,7 @@ Test
 Extend
 
 ```text
-Existing Verify Backend job with full git history; one step added after Test Backend, no new job or runner
+Existing Verify Backend job; the contract step added earlier is removed again, nothing is added here
 ```
 
 sonar
@@ -1559,16 +1583,46 @@ Extend
 Existing pre-push hook already installed by the hook setup script; the new check runs before its sonar early exit
 ```
 
+ci\_checks
+
+\.github\/workflows\/ci\_checks\.yml\:1
+
+CreateNew
+
+```text
+No workflow holds these independent checks; the existing audit steps and the contract step move here so none waits behind Sonar or the backend tests
+```
+
+always
+
+\.github\/workflows\/ci\.yml\:80
+
+Extend
+
+```text
+Existing job graph and the always-and-not-failed condition pattern; the new job joins it
+```
+
+audit
+
+\.github\/workflows\/ci\_sonar\_gates\.yml\:73
+
+Extend
+
+```text
+Existing audit steps are moved verbatim to ci_checks.yml, keeping command and pins
+```
+
 ##### Impact
 
 ci
 
-\.github\/workflows\/ci\_backend\.yml\:142
+\.github\/workflows\/ci\_backend\.yml\:161
 
 Changed
 
 ```text
-One step added; no job, input or permission added
+Contract step removed; it runs from ci_checks.yml
 ```
 
 hook
@@ -1589,6 +1643,36 @@ Changed
 
 ```text
 New script; CI and the hook are its only callers
+```
+
+ci
+
+\.github\/workflows\/ci\_checks\.yml\:1
+
+Changed
+
+```text
+New reusable workflow; no new secret or permission
+```
+
+ci
+
+\.github\/workflows\/ci\.yml\:80
+
+Changed
+
+```text
+One call added and a needs entry on the package and release jobs
+```
+
+ci
+
+\.github\/workflows\/ci\_sonar\_gates\.yml\:73
+
+Changed
+
+```text
+Audit steps removed; the same audits run in ci_checks.yml on main for changed areas
 ```
 
 ##### Agreement
