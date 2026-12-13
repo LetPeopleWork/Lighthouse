@@ -101,6 +101,25 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             workItemRepositoryMock.Verify(x => x.Save(), Times.AtLeastOnce);
         }
 
+        [TestCase(2, 1)]
+        [TestCase(1, 1)]
+        [TestCase(0, 0)]
+        public async Task A_leaf_unit_whose_items_another_leaf_unit_reads_too_warns_the_operator_once(int shared, int warnings)
+        {
+            var team = CreateTeam();
+            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync([]);
+            workItemRepositoryMock.Setup(x => x.CountItemsOfLeafUnitAlsoReadByAnother(team.Id)).Returns(shared);
+
+            await CreateSubject().UpdateWorkItemsForTeam(team.OnItsConnection());
+
+            var sharedWarnings = whatTheRefreshWrote.Warnings.Where(line => line.Contains("also read by another leaf unit")).ToList();
+            Assert.That(sharedWarnings, Has.Count.EqualTo(warnings));
+            if (warnings > 0)
+            {
+                Assert.That(sharedWarnings[0], Does.StartWith($"{shared} Work Items of {team.Name}"));
+            }
+        }
+
         [Test]
         public async Task UpdateWorkItemsForTeam_ItemsDontExistAnymore_RemovesWorkItems()
         {

@@ -416,6 +416,90 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             }
         }
 
+        [Test]
+        public async Task ClaimedButHeldElsewhere_NamesTheHolderOfEachItemTheUpperUnitReadsButAnotherHolds()
+        {
+            var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
+            var atlas = new Portfolio { Name = "Atlas", StoredOn = connection };
+            var borealis = new Portfolio { Name = "Borealis", StoredOn = connection };
+            var heldByBorealis = AFeature("F-shared", "1", "Feature");
+            heldByBorealis.Portfolios.AddRange([atlas, borealis]);
+            var heldByAtlas = AFeature("F-own", "2", "Feature");
+            heldByAtlas.Portfolios.Add(atlas);
+            var heldByNobody = AFeature("F-new", "3", "Feature");
+            heldByNobody.Portfolios.Add(atlas);
+            var onlyBorealis = AFeature("F-other", "4", "Feature");
+            onlyBorealis.Portfolios.Add(borealis);
+            var writer = CreateSubject();
+            new[] { heldByBorealis, heldByAtlas, heldByNobody, onlyBorealis }.ToList().ForEach(writer.Add);
+            await writer.Save();
+            await GivenTheUpperUnitHolds(borealis, heldByBorealis);
+            await GivenTheUpperUnitHolds(atlas, heldByAtlas);
+            await GivenTheUpperUnitHolds(borealis, onlyBorealis);
+
+            var subject = new FeatureRepository(AFreshContext(), FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>());
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(subject.ClaimedButHeldElsewhere(atlas.Id), Is.EqualTo(new Dictionary<string, int> { ["F-shared"] = borealis.Id }));
+                Assert.That(subject.EveryFeatureClaimedBy(atlas.Id).Select(feature => feature.ReferenceId), Is.EqualTo(ClaimedByAtlasInForecastOrder),
+                    "What the unit's query returns, whoever holds it.");
+            }
+        }
+
+        [Test]
+        public async Task TheStateReadsOfAnUpperUnit_ReadOnlyTheItemsItHolds_InTheirStateCategories()
+        {
+            var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
+            var atlas = new Portfolio { Name = "Atlas", StoredOn = connection };
+            var borealis = new Portfolio { Name = "Borealis", StoredOn = connection };
+            var seeded = new[]
+            {
+                (Reference: "F-todo", Category: StateCategories.ToDo, Holder: atlas),
+                (Reference: "F-doing", Category: StateCategories.Doing, Holder: atlas),
+                (Reference: "F-done", Category: StateCategories.Done, Holder: atlas),
+                (Reference: "F-unknown", Category: StateCategories.Unknown, Holder: atlas),
+                (Reference: "F-elsewhere", Category: StateCategories.Done, Holder: borealis),
+            };
+            var writer = CreateSubject();
+            var stored = new List<(Feature Feature, Portfolio Holder)>();
+            foreach (var (reference, category, holder) in seeded)
+            {
+                var feature = AFeature(reference, (stored.Count + 1).ToString(), "Feature");
+                feature.StateCategory = category;
+                feature.Portfolios.AddRange([atlas, borealis]);
+                writer.Add(feature);
+                stored.Add((feature, holder));
+            }
+
+            await writer.Save();
+            foreach (var (feature, holder) in stored)
+            {
+                await GivenTheUpperUnitHolds(holder, feature);
+            }
+
+            var subject = new FeatureRepository(AFreshContext(), FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>());
+            static IEnumerable<string> References(IReadOnlyList<Feature> read) => read.Select(feature => feature.ReferenceId);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(References(subject.DoneFeaturesOfPortfolio(atlas.Id)), Is.EqualTo(OnlyDone));
+                Assert.That(References(subject.DoingOrDoneFeaturesOfPortfolio(atlas.Id)), Is.EqualTo(DoingThenDone));
+                Assert.That(References(subject.ToDoOrDoingFeaturesOfPortfolio(atlas.Id)), Is.EqualTo(ToDoThenDoing));
+                Assert.That(References(subject.ToDoDoingOrDoneFeaturesOfPortfolio(atlas.Id)), Is.EqualTo(ToDoDoingThenDone));
+            }
+        }
+
+        private static readonly string[] ClaimedByAtlasInForecastOrder = ["F-shared", "F-own", "F-new"];
+
+        private static readonly string[] OnlyDone = ["F-done"];
+
+        private static readonly string[] DoingThenDone = ["F-doing", "F-done"];
+
+        private static readonly string[] ToDoThenDoing = ["F-todo", "F-doing"];
+
+        private static readonly string[] ToDoDoingThenDone = ["F-todo", "F-doing", "F-done"];
+
         private static readonly DateTime TheFirstOfNovember = new(2025, 11, 1, 0, 0, 0, DateTimeKind.Utc);
 
         private static readonly DateTime TheFifteenthOfJanuary = new(2026, 1, 15, 0, 0, 0, DateTimeKind.Utc);

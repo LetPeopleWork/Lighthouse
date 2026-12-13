@@ -94,17 +94,52 @@ namespace Lighthouse.Backend.Tests.Repository
             Assert.Throws<ArgumentException>(() => new RecordableDeliveries([archived]));
         }
 
-        private async Task<int> AStoredDeliveryHoldingCheckout(string name)
+        [Test]
+        public async Task RemoveItemFromActiveDeliveriesOf_TakesTheItemOutOfThatUpperUnitsActiveDeliveriesOnly()
+        {
+            const int billing = 2;
+            const int refunds = 8;
+            await UnitPorts.Stored(harness, context => context.Portfolios.Add(UnitPorts.APortfolio(billing, "Billing", context.WorkTrackingSystemConnections.First().Id)));
+            await UnitPorts.Stored(harness, context => context.Features.Add(UnitPorts.AFeature(refunds, "Refunds")));
+            var active = await AStoredDelivery("Spring Launch", Payments, Checkout, refunds);
+            var archived = await AStoredDelivery("Winter Launch", Payments, Checkout);
+            var anotherUnits = await AStoredDelivery("Autumn Launch", billing, Checkout);
+            using (var scope = harness.NewScope())
+            {
+                var repository = Deliveries(scope);
+                repository.GetByIdForUpdate(archived)!.Archive(TestToday.FrozenNow.UtcDateTime);
+                await repository.Save();
+            }
+
+            int removed;
+            using (var scope = harness.NewScope())
+            {
+                removed = await Deliveries(scope).RemoveItemFromActiveDeliveriesOf(Checkout, Payments, CancellationToken.None);
+            }
+
+            using var afterwards = harness.NewScope();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(removed, Is.EqualTo(1));
+                Assert.That(Deliveries(afterwards).GetById(active)!.FeatureIds, Is.EqualTo(new[] { refunds }), "Only the item that left goes, the rest of the Delivery stays.");
+                Assert.That(Deliveries(afterwards).GetById(archived)!.FeatureIds, Is.EqualTo(new[] { Checkout }), "An archived Delivery keeps what it held when it was closed.");
+                Assert.That(Deliveries(afterwards).GetById(anotherUnits)!.FeatureIds, Is.EqualTo(new[] { Checkout }), "Another upper unit's Delivery keeps the item.");
+            }
+        }
+
+        private async Task<int> AStoredDelivery(string name, int upperUnitId, params int[] itemIds)
         {
             using var scope = harness.NewScope();
             var repository = Deliveries(scope);
-            var delivery = new Delivery(name, TestToday.FrozenNow.UtcDateTime.AddDays(30), Payments);
-            delivery.ReplaceFeatures([Checkout]);
+            var delivery = new Delivery(name, TestToday.FrozenNow.UtcDateTime.AddDays(30), upperUnitId);
+            delivery.ReplaceFeatures(itemIds);
             repository.Add(delivery);
             await repository.Save();
 
             return delivery.Id;
         }
+
+        private Task<int> AStoredDeliveryHoldingCheckout(string name) => AStoredDelivery(name, Payments, Checkout);
 
         private static IDeliveryRepository Deliveries(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<IDeliveryRepository>();
     }

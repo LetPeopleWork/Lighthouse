@@ -134,6 +134,33 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             }
         }
 
+        [Test]
+        public async Task CountItemsOfLeafUnitAlsoReadByAnother_CountsOnlyThatLeafUnitsItemsAnotherLeafUnitReadsToo()
+        {
+            var platform = ATeam("Platform");
+            var checkout = ATeam("Checkout");
+            var quiet = ATeam("Quiet");
+            var writer = CreateSubject();
+            foreach (var referenceId in new[] { "WI-1", "WI-2", "WI-3", "WI-4" })
+            {
+                writer.Add(new WorkItem(AnItem(referenceId, string.Empty), platform));
+            }
+
+            writer.Add(new WorkItem(AnItem("WI-2", string.Empty), checkout));
+            writer.Add(new WorkItem(AnItem("WI-9", string.Empty), checkout));
+            writer.Add(new WorkItem(AnItem("WI-7", string.Empty), quiet));
+            await writer.Save();
+
+            var subject = new WorkItemRepository(AFreshContext(), Mock.Of<ILogger<WorkItemRepository>>());
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(subject.CountItemsOfLeafUnitAlsoReadByAnother(platform.Id), Is.EqualTo(1));
+                Assert.That(subject.CountItemsOfLeafUnitAlsoReadByAnother(checkout.Id), Is.EqualTo(1));
+                Assert.That(subject.CountItemsOfLeafUnitAlsoReadByAnother(quiet.Id), Is.Zero);
+            }
+        }
+
         private static Team ATeam(string name)
         {
             var connection = new WorkTrackingSystemConnection { Name = name, WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
