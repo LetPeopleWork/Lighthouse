@@ -1188,3 +1188,17 @@ S4 = B4 #6842, S5 = B5 #6844.
 | DL10 | **Rights on a third level: option (a).** B2 maps every level above 1 to the upper-unit rights; C2 replaces it with rules keyed by level and unit. |
 | DL11 | **Lesson from A5.** A slice that moves an address or a service declares the existing tests it will migrate as supports before the craft, so the slice review does not count them as test changes outside the oracle. A slice that renames an earlier slice's oracle file makes that slice's oracle approval stale, so a rename waits for the wrap-up list or is agreed before the craft. |
 | DL12 | **A new level is named while it is added** (maintainer, 2026-12-13): "+" on a row opens today's rename fields (unit and item, singular and plural), empty, and Add saves the level with those words. No placeholder is ever shown; `RenameLevelDialog` is reused. |
+
+### Resume here (2026-12-13, end of day)
+
+Feature A is shipped (CI green, run 49154995255). Feature B is recorded in nwdes; B1 #6851 is Active. Its first
+acceptance-designer run refused (the port could not express B1); the architect closed those gaps
+(b65d48521) and DL12 settles the new level's words (0d2582c77). Next:
+
+1. `nwdes design close --outcome accepted` is refused with 141 MissingFact: feature B's design was never recorded
+   through the nwdes design verbs (reuse and impact per target for all 67 targets, prefactoring for S2 to S5,
+   the feature-wide agreement, architectural-test and contract-test records). Dispatch an architect (opus) to record
+   that pass from design.md sections 4, 8 and 15, keeping the open draft in
+   `docs/feature/epic-6455-b-units-on-any-level/.nwdes-drafts/` (it holds S1's prefactoring and decisions), then close.
+2. Rebuild the S1 acceptance-designer prompt with a root context made for feature B (the shared `root.md` still
+   describes feature A) and dispatch it (opus). The crafter's first commit is the prefactoring stubs.
