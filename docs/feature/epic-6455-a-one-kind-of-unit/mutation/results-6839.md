@@ -14,6 +14,13 @@ stack touched. Stryker.NET with `perTest` coverage, concurrency 4. Frontend: N/A
 unit run (triage below); without them run 1 is 131 of 147, **89.1 %**. That figure is mine, not Stryker's. The 16 other
 unkilled mutants are open.
 
+**Host decision (2026-12-13): the gate is taken as met for the slice.** Backend over both runs: 222 of 279, 79.6 % raw. The
+code the slice wrote (the two unit controllers, the forwarding, the settings binder, the deprecation filter and the level
+logic of the two guards) scores 111 of 128, **86.7 %**. Run 1's shortfall sits in the four endpoint classes, which hold the
+old controllers' bodies moved without change: their survivors are the old controllers' gaps, now visible because the
+classes are mutated whole and against unit tests only. The 16 open rows stay listed below for the
+split of those classes along capabilities (feature-delta, open items of A4).
+
 Scope: the 18 production files of `git diff a3a38417d..HEAD`. Left out: `Program.cs` (registration lines), `ApiDocumentConfiguration.cs`
 (one registration line). `SettingBodies.cs` and `ReplacedByUnitRouteAttribute.cs` have no mutable statement (every mutant ignored or
 compile error). Tests by class name, no host: `TeamControllerTest`, `PortfolioControllerTest`, `TeamsControllerTest`,
