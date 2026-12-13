@@ -14,61 +14,28 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         FeatureBlockedEvents featureBlockedEvents,
         StoredFeatureUpdate storedFeatureUpdate)
     {
-
-        public async Task<(SyncOutcome Outcome, HashSet<string> Downloaded, IReadOnlyList<Feature> Held)> RefreshFeatures(PortfolioOnItsConnection portfolio, bool fetchShapeChanged)
+        public async Task<(SyncOutcome Outcome, HashSet<string> Downloaded, IReadOnlyList<Feature> Held)> RefreshFeatures(PortfolioOnItsConnection upperUnit, bool fetchShapeChanged)
         {
-            var downloadedFeatures = new List<Feature>();
-            var featuresWithTransitions = new List<FeatureTransitionWriter.FeatureWithTransitions>();
-            var syncedFeatures = new List<FeatureBlockedEvents.SyncedFeature>();
-
-            // Read BEFORE the Replace below rewrites who holds what: what the portfolio already stores is
-            // the resolver's input, and an empty or unstamped set is what keeps an upgraded instance on the
-            // full path for one cycle.
-            var claimed = holding.ClaimedBy(portfolio.Portfolio);
+            // Read BEFORE Settle below rewrites what this unit claims: what it already claims is the resolver's
+            // input, and an empty or unstamped set is what keeps an upgraded instance on the full path for one cycle.
+            var claimed = holding.ClaimedBy(upperUnit.Portfolio);
             var storedFeatures = claimed.All.ToList();
 
-            var fetch = await featureDownload.ResolveRemoteFeatureFetch(portfolio, storedFeatures, fetchShapeChanged);
+            var fetch = await featureDownload.ResolveRemoteFeatureFetch(upperUnit, storedFeatures, fetchShapeChanged);
+            var synced = SyncDownloadedFeatures(upperUnit.Portfolio, fetch.Features);
 
-            foreach (var feature in fetch.Features)
-            {
-                // Read the PRE-UPDATE per-portfolio blocked verdict BEFORE AddOrUpdateFeature mutates the
-                // persisted feature in place - otherwise the prior state is destroyed
-                // before the rising/falling edge can be observed.
-                var existingFeature = featureRepository.FeatureWithReferenceId(feature.ReferenceId);
-
-                // Only the holder's refresh writes an item. This unit still claims it below, since its query returns it.
-                if (existingFeature != null && existingFeature.IsHeldByAnotherUpperUnitThan(portfolio.Portfolio.Id))
-                {
-                    continue;
-                }
-                var wasObservedBeforeSync = existingFeature != null;
-                var wasBlockedBeforeSync = existingFeature != null && featureBlockedEvents.IsBlocked(existingFeature, portfolio.Portfolio);
-
-                var featureFromDatabase = storedFeatureUpdate.AddOrUpdateFeature(feature, existingFeature);
-
-                downloadedFeatures.Add(featureFromDatabase);
-                featuresWithTransitions.Add(new FeatureTransitionWriter.FeatureWithTransitions(featureFromDatabase, feature.SyncedTransitions, feature.TransitionsAreItsWholeHistory));
-
-                // Parent features are captured through RefreshParentFeatures and never emit blocked
-                // spells - exclude them from the eligible edge-detection set.
-                if (!featureFromDatabase.IsParentFeature)
-                {
-                    syncedFeatures.Add(new FeatureBlockedEvents.SyncedFeature(featureFromDatabase, wasObservedBeforeSync, wasBlockedBeforeSync));
-                }
-            }
-
-            var featuresTheQueryStillReturns = TheFeaturesTheQueryStillReturns(fetch.StillOnTheTracker, downloadedFeatures);
+            var featuresTheQueryStillReturns = TheFeaturesTheQueryStillReturns(fetch.StillOnTheTracker, synced.Downloaded);
 
             var events = new List<IDomainEvent>();
-            var nowHeld = await holding.Settle(portfolio.Portfolio, claimed, featuresTheQueryStillReturns, events);
+            var nowHeld = await holding.Settle(upperUnit.Portfolio, claimed, featuresTheQueryStillReturns, events);
 
             // Edge detection runs in the SAME second pass as SyncFeatureStateTransitions because feature.Id
-            // is 0 until the Save above — the FeatureBlocked/Unblocked events must carry the persisted id.
-            featuresWithTransitions.ForEach(featureTransitionWriter.SyncFeatureStateTransitions);
+            // is 0 until Settle saves — the FeatureBlocked/Unblocked events must carry the persisted id.
+            synced.WithTransitions.ForEach(featureTransitionWriter.SyncFeatureStateTransitions);
 
-            foreach (var syncedFeature in syncedFeatures)
+            foreach (var syncedFeature in synced.ForEdgeDetection)
             {
-                events.AddRange(featureBlockedEvents.CollectFeatureBlockedEvents(portfolio.Portfolio, syncedFeature));
+                events.AddRange(featureBlockedEvents.CollectFeatureBlockedEvents(upperUnit.Portfolio, syncedFeature));
             }
 
             await featureTransitionWriter.Save();
@@ -76,9 +43,45 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             await featureBlockedEvents.PublishDomainEvents(events);
 
-            await featureBlockedEvents.SweepDepartedFeatureSpells(portfolio.Portfolio, featuresTheQueryStillReturns);
+            await featureBlockedEvents.SweepDepartedFeatureSpells(upperUnit.Portfolio, featuresTheQueryStillReturns);
 
             return (fetch.Outcome, fetch.Features.Select(feature => feature.ReferenceId).ToHashSet(StringComparer.Ordinal), nowHeld);
+        }
+
+        private UpperItemsSynced SyncDownloadedFeatures(Portfolio upperUnit, IEnumerable<Feature> fetched)
+        {
+            var synced = new UpperItemsSynced([], [], []);
+
+            foreach (var feature in fetched)
+            {
+                // Read the PRE-UPDATE per-portfolio blocked verdict BEFORE AddOrUpdateFeature mutates the
+                // persisted feature in place - otherwise the prior state is destroyed
+                // before the rising/falling edge can be observed.
+                var existingFeature = featureRepository.FeatureWithReferenceId(feature.ReferenceId);
+
+                // Only the holder's refresh writes an item. This unit still claims it, since its query returns it.
+                if (existingFeature != null && existingFeature.IsHeldByAnotherUpperUnitThan(upperUnit.Id))
+                {
+                    continue;
+                }
+
+                var wasObservedBeforeSync = existingFeature != null;
+                var wasBlockedBeforeSync = existingFeature != null && featureBlockedEvents.IsBlocked(existingFeature, upperUnit);
+
+                var featureFromDatabase = storedFeatureUpdate.AddOrUpdateFeature(feature, existingFeature);
+
+                synced.Downloaded.Add(featureFromDatabase);
+                synced.WithTransitions.Add(new FeatureTransitionWriter.FeatureWithTransitions(featureFromDatabase, feature.SyncedTransitions, feature.TransitionsAreItsWholeHistory));
+
+                // Parent features are captured through RefreshParentFeatures and never emit blocked
+                // spells - exclude them from the eligible edge-detection set.
+                if (!featureFromDatabase.IsParentFeature)
+                {
+                    synced.ForEdgeDetection.Add(new FeatureBlockedEvents.SyncedFeature(featureFromDatabase, wasObservedBeforeSync, wasBlockedBeforeSync));
+                }
+            }
+
+            return synced;
         }
 
         /// <summary>
