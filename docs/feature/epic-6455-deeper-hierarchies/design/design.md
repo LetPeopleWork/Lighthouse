@@ -205,7 +205,7 @@ still holds.
 | Where the level goes | `ILevelAdministration.AddLevelAbove(LevelId below, LevelNames names)`. The new level sits directly above `below` (the row whose "+" was pressed); every level above it moves up one place in the same save. `below` must be a level the structure holds; otherwise `NotFound`. The parameterless `AddLevelAbove()` stays as it is: it adds the level above the Teams back with its seeded words while only the Teams exist, and answers `AlreadyThere` otherwise (`LevelAddBack`, free) |
 | Its id | The highest id the structure holds, plus one: 3, then 4. A held id is never given again and the id never follows the position. An id comes back only after its level was removed empty, which section 2 asks for id 2. No counter column, so no migration |
 | Premium | New case `LevelWriteOutcome.NeedsPremium`. `LevelAdministrationService` reads `ILicenseService.CanUsePremiumFeatures()` (Licensing's contract; the harness registers `PortDoubles.PremiumLicence()` or a double answering false). It turns the answer into a `LevelAllowance` (two levels, or any number) and hands it to `OrganisationStructure.AddLevelAbove`, which answers `LevelAddOutcome.NeedsPremium` when the add would leave more than two levels. The structure owns the count, Licensing owns the licence. Adding the second level back stays free, so `POST levels` keeps no `[LicenseGuard]`: the service is the one owner of the rule, and the controller maps `NeedsPremium` to 403 with the problem code `level-needs-premium` and a text naming Premium. Nothing is saved or published on a refusal |
-| Starting words | **Open, for the maintainer** (see below). Pending the answer the port takes `LevelNames names`, as DISCUSS's journey step 1 says ("adds a level ... naming its unit and item"); a blank name answers today's `NameMissing` |
+| Starting words | **Decided by the maintainer (DL12):** "+" opens today's `RenameLevelDialog` fields (unit and item, singular and plural), empty, and Add saves the level with those words through `AddLevelAbove(LevelId below, LevelNames names)`. No placeholder is ever shown. A blank name answers today's `NameMissing` |
 | `LevelIntroduced` | `LevelIntroduced(LevelId Level, LevelId RightAboveTheLeaf)`: the added level, and the level at place 2 after the add. Published once the save succeeded, as `LevelRenamed` and `LevelRemoved` are |
 | What leaves level 2 loses | Every item held by a unit on a level other than 1 and `RightAboveTheLeaf` loses its `FeatureWork` rows (Work Items' handler) and its `WhenForecast` rows (Forecasting's handler). The refresh of any upper unit not on place 2 deletes them too |
 | How a test reads that | `IFeatureWorkReader.FeaturesWithTheirWork(ids)`: each such Feature has an empty `FeatureWork`. `IItemForecastReader.ForecastsOf(ids, parts)`: each such id answers a forecast with no rows. Both exist; neither changes |
@@ -229,15 +229,8 @@ does not build, which is BROKEN, not RED. Each stub compiles and keeps today's b
 
 The old `AddLevelAbove()` keeps its body and callers.
 
-**Open question for the maintainer: the new level's words.** The approved sketch shows "+" on a row and nothing after it;
-the journey says the admin names the unit and item while adding.
-(a) "+" opens today's `RenameLevelDialog` fields (unit and item, singular and plural), empty, and Add saves the level with
-them. One step, no placeholder ever shown to anybody. **Recommended**: it is what the journey says and reuses a dialog.
-(b) "+" adds at once with placeholder words ("Level 3" / "Level 3 items"), which the admin changes with Edit. The port
-would then be `AddLevelAbove(LevelId below)`; a reader can see a placeholder on the Overview.
-(c) "+" adds at once with seeded words per place (as add-back gives "Portfolio"/"Feature"); there is no seeded word for
-place 3 or higher, so this needs new words chosen by the maintainer.
-The oracle's naming steps wait for this answer; the rest of the oracle does not.
+**The new level's words (decided, DL12).** Of the three options offered (the admin names the level while adding; placeholder
+words then Edit; seeded words per place), the maintainer chose the first, on 2026-12-13.
 
 ## 5. Dates (slices B3, B4)
 
