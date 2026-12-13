@@ -1132,3 +1132,17 @@ off half-way on SQLite (DO4) covers the second.
 | DA5 | Upgrade tests that roll back to an old schema write that schema's rows themselves (`OldSchemaRows`), and `HistoricalSchemaPatch` is gone: such a test describes the schema it migrates from, not today's model. Where a test compares a stored fetch fingerprint across the upgrade, the helper copies today's stored values into the old columns, so the fingerprint stays the same. |
 | DA6 | New units in demo and fixture data draw from the one counter, so tests that named a Portfolio by its old number now use the counter's number; every recorded value stays the same. |
 | DA7 | **DL2's check on `kind` (Kubernetes 1.34, Helm 4.3.0).** Helm 4 upgrades with server-side apply, and Kubernetes refuses to switch such a running Deployment to `Recreate` (`spec.strategy.rollingUpdate: Forbidden`); `rollingUpdate: null` in the chart does not help. A rolling update with no extra pod and every pod allowed down was tried instead and refuted: the new pod starts while the old one is still stopping, for up to 30 s. **The maintainer chose `Recreate` plus a documented one-time `kubectl patch` of the API Deployment before the first upgrade of an existing install**; later upgrades and new installs need nothing. A `kind` scenario checks that two API pods never exist at once during the upgrade; it is red without the patch and green with it. Argo CD stays unchecked. |
+
+## Wave: DELIVER / [REF] Slice A4: open items for later slices (2026-12-13)
+
+- **Rights on a third level, before C2 (decide at the start of B2).** A4's unit routes check rights through a stopgap in
+  `RbacGuardAttribute`: level 1 asks the Team right, level 2 the Portfolio right, and every other level answers not found.
+  B2 is the first slice that creates a unit on a third level, and C2 (rules keyed by level and unit) comes after it, so
+  without a decision nobody could open a level-3 unit through the new routes. Options: (a) B2 maps every level above 1 to
+  the upper-unit rights, which is unambiguous because all units share one number counter since A2, and C2 replaces it;
+  (b) move C2's rule-on-one-unit change before B2. Recommendation: (a). Raised by the maintainer, 2026-12-13.
+- **Wide unit endpoint classes.** The four endpoint classes the old controllers' bodies moved into keep their wide
+  constructors (17, 14, 19 and 15 parameters, under the existing S107 pragmas). Split them along capabilities (settings,
+  refresh, delete, validate) when C1 to C3 add the next unit controllers, not in a rename commit.
+- **Old actions with no unit route** (`forecast-filter/schema`, `size`, `update-all`, `refresh-all`, `validate`) are not
+  marked deprecated; each gets a unit route, or stays, in the slice that owns its area.
