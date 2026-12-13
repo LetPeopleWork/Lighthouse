@@ -11,6 +11,8 @@ export default defineConfig({
 		env: { VITE_API_SERVICE_TYPE: "DEMO" },
 		css: { modules: { classNameStrategy: "non-scoped" } },
 		include: [
+			"src/pages/Teams/Detail/TeamDetail.refreshFailure.test.tsx",
+			"src/pages/Portfolios/Detail/PortfolioDetail.involvedTeams.test.tsx",
 			"src/models/Units/unitAddress.edit.test.ts",
 			"src/pages/Overview/OverviewDashboard.addUnit.test.tsx",
 			"src/pages/Units/Edit/UnitSaveAddresses.test.tsx",
