@@ -29,5 +29,8 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         DeliveryClosureRecord GetOrCreateClosureRecord(int deliveryId);
 
         IReadOnlyDictionary<int, DeliveryClosureRecord> GetClosureRecordsByDelivery(IEnumerable<int> deliveryIds);
+
+        /// <returns>How many Deliveries the item left.</returns>
+        Task<int> RemoveItemFromActiveDeliveriesOf(int itemId, int upperUnitId, CancellationToken cancellationToken);
     }
 }

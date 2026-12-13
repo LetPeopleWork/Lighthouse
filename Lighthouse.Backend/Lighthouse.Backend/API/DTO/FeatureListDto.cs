@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Services.Interfaces;
+
 namespace Lighthouse.Backend.API.DTO
 {
     /// <summary>
@@ -11,5 +13,7 @@ namespace Lighthouse.Backend.API.DTO
         public List<FeatureListParentDto> Parents { get; } = [];
 
         public List<FeatureListActiveWorkDto> ActiveWork { get; } = [];
+
+        public List<ItemHeldElsewhere> HeldElsewhere { get; } = [];
     }
 }

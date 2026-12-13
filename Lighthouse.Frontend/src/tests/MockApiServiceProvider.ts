@@ -219,9 +219,11 @@ export const createMockLevelService = (): ILevelService => {
 				unitCount: 0,
 			},
 		]),
-		getUpgradeNotes: vi
-			.fn()
-			.mockResolvedValue({ needsItemTypes: [], typesOnBothLevels: [] }),
+		getUpgradeNotes: vi.fn().mockResolvedValue({
+			needsItemTypes: [],
+			typesOnBothLevels: [],
+			movedItems: [],
+		}),
 		dismissTypeOnBothLevels: vi.fn().mockResolvedValue(undefined),
 		renameLevel: vi.fn().mockResolvedValue(undefined),
 		removeLevelAbove: vi.fn().mockResolvedValue(undefined),

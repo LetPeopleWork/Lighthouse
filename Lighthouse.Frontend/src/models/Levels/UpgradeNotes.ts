@@ -19,14 +19,26 @@ export const TypeOnBothLevelsNoteSchema = z.object({
 	type: z.string(),
 });
 
-/** What the upgrade left for a System Admin to act on. */
+/** An item the upgrade gave to another upper unit, with the active Deliveries of the losing unit it left. */
+export const MovedItemNoteSchema = z.object({
+	referenceId: z.string(),
+	itemName: z.string(),
+	lostByName: z.string(),
+	holderName: z.string(),
+	leftDeliveries: z.array(z.string()),
+});
+
+/** What the upgrade left for a System Admin to act on or know. */
 export const UpgradeNotesSchema = z.object({
 	needsItemTypes: z.array(NeedsItemTypesNoteSchema),
 	typesOnBothLevels: z.array(TypeOnBothLevelsNoteSchema),
+	movedItems: z.array(MovedItemNoteSchema),
 });
 
 export type INeedsItemTypesNote = z.infer<typeof NeedsItemTypesNoteSchema>;
 
 export type ITypeOnBothLevelsNote = z.infer<typeof TypeOnBothLevelsNoteSchema>;
+
+export type IMovedItemNote = z.infer<typeof MovedItemNoteSchema>;
 
 export type IUpgradeNotes = z.infer<typeof UpgradeNotesSchema>;

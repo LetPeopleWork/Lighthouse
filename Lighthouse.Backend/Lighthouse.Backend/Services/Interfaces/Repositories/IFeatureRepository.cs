@@ -97,5 +97,11 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         /// </summary>
         DateTime? EarliestClosedDateOfPortfolio(int portfolioId);
 
+        /// <summary>
+        /// Every Feature the upper unit's query returned at its last refresh, held by it or not, read whole and tracked.
+        /// Only that unit's refresh needs them: to drop the claims its query no longer makes.
+        /// </summary>
+        IReadOnlyList<Feature> EveryFeatureClaimedBy(int upperUnitId);
+
     }
 }

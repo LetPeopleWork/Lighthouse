@@ -145,5 +145,11 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         {
             return Context.Deliveries.Include(Delivery.FeatureLinks);
         }
+
+        public Task<int> RemoveItemFromActiveDeliveriesOf(int itemId, int upperUnitId, CancellationToken cancellationToken)
+            => Context.Set<DeliveryFeature>()
+                .Where(link => link.FeatureId == itemId
+                    && Context.Deliveries.Any(delivery => delivery.Id == link.DeliveryId && delivery.PortfolioId == upperUnitId && delivery.ArchivedOn == null))
+                .ExecuteDeleteAsync(cancellationToken);
     }
 }

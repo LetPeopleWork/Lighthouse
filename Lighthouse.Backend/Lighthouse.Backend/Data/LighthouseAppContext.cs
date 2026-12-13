@@ -126,6 +126,8 @@ namespace Lighthouse.Backend.Data
 
         public DbSet<UpgradeNoteDismissalRecord> UpgradeNoteDismissals { get; set; } = null!;
 
+        public DbSet<ItemMovedAtUpgradeRecord> ItemsMovedAtUpgrade { get; set; } = null!;
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             // Restore SQLite's legacy double-quoted-string tolerance on every EF-opened connection.
@@ -327,6 +329,17 @@ namespace Lighthouse.Backend.Data
                         join.HasKey("FeaturesId", "PortfoliosLevelId", "PortfoliosId");
                         join.HasIndex("PortfoliosLevelId", "PortfoliosId");
                     });
+
+            // A deleted upper unit holds nothing, so the item waits, unheld, for the next upper unit whose query returns it.
+            modelBuilder.Entity<Feature>(feature =>
+            {
+                feature.Property(item => item.HolderUnitId);
+                feature.HasOne<Portfolio>()
+                    .WithMany()
+                    .HasForeignKey(UnitLevelColumn.For(feature, nameof(Feature.HolderUnitId), LevelId.Portfolio, "HolderLevelId", nullable: true))
+                    .OnDelete(DeleteBehavior.SetNull);
+                feature.HasIndex("HolderLevelId", nameof(Feature.HolderUnitId));
+            });
 
             modelBuilder.Entity<Feature>()
                 .HasMany(f => f.DependsOnReferences)
@@ -804,6 +817,16 @@ namespace Lighthouse.Backend.Data
                 entity.HasKey(notice => notice.Id);
                 entity.Property(notice => notice.StoredKind).IsRequired();
                 entity.Property(notice => notice.LostType).IsRequired();
+            });
+
+            modelBuilder.Entity<ItemMovedAtUpgradeRecord>(entity =>
+            {
+                entity.ToTable("ItemsMovedAtUpgrade");
+                entity.HasKey(moved => moved.Id);
+                entity.Property(moved => moved.ItemReferenceId).IsRequired();
+                entity.Property(moved => moved.ItemName).IsRequired();
+                entity.Property(moved => moved.LostByName).IsRequired();
+                entity.Property(moved => moved.HolderName).IsRequired();
             });
 
             modelBuilder.Entity<UpgradeNoteDismissalRecord>(entity =>

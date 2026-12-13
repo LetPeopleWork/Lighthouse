@@ -9,5 +9,7 @@ namespace Lighthouse.Backend.Services.Implementation
         public bool PortfolioExists(int portfolioId) => units.Exists(UnitId.ForPortfolio(portfolioId));
 
         public bool TeamExists(int teamId) => units.Exists(UnitId.ForTeam(teamId));
+
+        public string? UpperUnitName(int upperUnitId) => units.FindPortfolio(upperUnitId)?.Name;
     }
 }

@@ -115,16 +115,26 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 portfolioId => (IReadOnlyList<Feature>)[.. held.Where(feature => IsOfUpperUnit(feature, portfolioId))]);
         }
 
-        // Every read of the Features an upper unit has goes through these three, so what "an upper unit's
-        // Features" means is decided here and nowhere else.
+        public IReadOnlyList<Feature> EveryFeatureClaimedBy(int upperUnitId)
+            => [.. featureOrdering.Order(GetFeatures().Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == upperUnitId)).AsEnumerable())];
+
+        public IReadOnlyDictionary<string, int> ClaimedButHeldElsewhere(int upperUnitId)
+            => Context.Features.AsNoTracking()
+                .Where(feature => feature.HolderUnitId != null && feature.HolderUnitId != upperUnitId && feature.Portfolios.Any(portfolio => portfolio.Id == upperUnitId))
+                .Select(feature => new { feature.ReferenceId, Holder = feature.HolderUnitId!.Value })
+                .AsEnumerable()
+                .ToDictionary(claim => claim.ReferenceId, claim => claim.Holder, StringComparer.Ordinal);
+
+        // Every read of the Features an upper unit has goes through these three: an upper unit has the Features it
+        // holds, whichever other units' queries return them too.
         private static IQueryable<Feature> OfUpperUnit(IQueryable<Feature> features, int upperUnitId)
-            => features.Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == upperUnitId));
+            => features.Where(feature => feature.HolderUnitId == upperUnitId);
 
         private static IQueryable<Feature> OfAnyUpperUnit(IQueryable<Feature> features, IReadOnlyCollection<int> upperUnitIds)
-            => features.Where(feature => feature.Portfolios.Any(portfolio => upperUnitIds.Contains(portfolio.Id)));
+            => features.Where(feature => feature.HolderUnitId != null && upperUnitIds.Contains(feature.HolderUnitId.Value));
 
         private static bool IsOfUpperUnit(Feature feature, int upperUnitId)
-            => feature.Portfolios.Exists(portfolio => portfolio.Id == upperUnitId);
+            => feature.HolderUnitId == upperUnitId;
 
         public IReadOnlyList<Feature> FeaturesOfTeam(int teamId)
             => UntrackedListRead(GetFeatures().Where(feature => feature.FeatureWork.Any(work => work.TeamId == teamId)));

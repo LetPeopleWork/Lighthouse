@@ -110,6 +110,15 @@ namespace Lighthouse.Backend.Models
 
         public string OwningTeam { get; set; } = string.Empty;
 
+        /// <summary>
+        /// The upper unit that holds this Feature: the one unit that lists it and whose refresh writes it. Empty until an
+        /// upper unit whose query returns it takes it. Only the holder store changes it, with one conditional update.
+        /// </summary>
+        public int? HolderUnitId { get; }
+
+        /// <summary>Whether another upper unit than this one holds the Feature, so this one may neither list nor write it.</summary>
+        public bool IsHeldByAnotherUpperUnitThan(int upperUnitId) => HolderUnitId is { } holder && holder != upperUnitId;
+
         /// <summary>Writes the join row from this side: the Portfolio no longer holds the Feature.</summary>
         public void IsNoLongerHeldBy(Portfolio portfolio) => Portfolios.RemoveAll(owner => owner.Id == portfolio.Id);
 

@@ -81,6 +81,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 case FeatureUnblocked featureUnblocked:
                     await domainEventDispatcher.PublishAsync(featureUnblocked, CancellationToken.None);
                     break;
+                case ItemLeftUpperUnit itemLeft:
+                    await domainEventDispatcher.PublishAsync(itemLeft, CancellationToken.None);
+                    break;
             }
         }
     }

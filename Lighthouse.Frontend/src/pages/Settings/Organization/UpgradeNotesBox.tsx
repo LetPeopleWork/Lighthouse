@@ -10,6 +10,7 @@ import InputGroup from "../../../components/Common/InputGroup/InputGroup";
 import { usePageFreshQuery } from "../../../hooks/usePageFreshQuery";
 import { useRbac } from "../../../hooks/useRbac";
 import type {
+	IMovedItemNote,
 	INeedsItemTypesNote,
 	ITypeOnBothLevelsNote,
 } from "../../../models/Levels/UpgradeNotes";
@@ -116,6 +117,19 @@ const TypeOnBothLevelsLine: React.FC<{
 	);
 };
 
+const MovedItemLine: React.FC<{ note: IMovedItemNote }> = ({ note }) => {
+	const { getTerm } = useTerminology();
+	const left =
+		note.leftDeliveries.length === 0
+			? ""
+			: ` It left ${note.leftDeliveries.join(", ")}.`;
+	return (
+		<Typography variant="body2">
+			{`${note.referenceId} ${note.itemName} belongs to ${note.holderName} now: ${getTerm(TERMINOLOGY_KEYS.PORTFOLIOS)} that read the same ${getTerm(TERMINOLOGY_KEYS.FEATURE)} keep it with the lower number, so ${note.lostByName} lost it.${left}`}
+		</Typography>
+	);
+};
+
 const CouldNotLoadTheNotes: React.FC<{ onTryAgain: () => void }> = ({
 	onTryAgain,
 }) => (
@@ -150,7 +164,8 @@ const UpgradeNotesOfASystemAdmin: React.FC<{
 	if (
 		answer === undefined ||
 		(answer.needsItemTypes.length === 0 &&
-			answer.typesOnBothLevels.length === 0)
+			answer.typesOnBothLevels.length === 0 &&
+			answer.movedItems.length === 0)
 	) {
 		return null;
 	}
@@ -168,13 +183,19 @@ const UpgradeNotesOfASystemAdmin: React.FC<{
 					onDismissed={notes.askAgain}
 				/>
 			))}
+			{answer.movedItems.map((note) => (
+				<MovedItemLine
+					key={`${note.referenceId}-${note.lostByName}`}
+					note={note}
+				/>
+			))}
 		</NotesFrame>
 	);
 };
 
 /**
- * What the upgrade left for a System Admin to act on: units that read no types, and types a connection lists on
- * both levels. Nobody else sees it, and it never shows empty.
+ * What the upgrade left for a System Admin to act on or know: units that read no types, types a connection lists
+ * on both levels, and items it gave to another upper unit. Nobody else sees it, and it never shows empty.
  */
 const UpgradeNotesBox: React.FC = () => {
 	const rbac = useRbac();

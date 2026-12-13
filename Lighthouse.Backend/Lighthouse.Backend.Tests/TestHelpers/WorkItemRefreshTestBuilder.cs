@@ -152,6 +152,14 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         }
 
         /// <summary>The refresh of one Portfolio's Features, as the Portfolio updater asks for it.</summary>
+        // These fixtures read one upper unit at a time, so it holds every item its query returns.
+        private static IItemHolders EveryItemTakenByTheRefreshingUnit()
+        {
+            var holders = new Mock<IItemHolders>();
+            holders.Setup(store => store.TakeIfUnheld(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+            return holders.Object;
+        }
+
         public PortfolioFeatureRefresh BuildPortfolioRefresh()
         {
             var parts = TheSharedParts();
@@ -166,7 +174,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                     featureDownload,
                     new FeatureTransitionWriter(featureStateTransitionRepository),
                     new FeatureBlockedEvents(new BlockedItemService(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider()), NoOpenBlockedSpells(), domainEventDispatcher),
-                    storedFeatureUpdate),
+                    storedFeatureUpdate,
+                    EveryItemTakenByTheRefreshingUnit()),
                 new ParentFeatureRefresh(new TheServiceLog<ParentFeatureRefresh>(logger), featureRepository, featureDownload, storedFeatureUpdate),
                 parts.RemainingWork,
                 // The real one: it only reads what the refresh already holds and writes a log line, so a

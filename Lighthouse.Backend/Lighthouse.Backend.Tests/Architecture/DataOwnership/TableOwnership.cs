@@ -31,6 +31,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             TableOwnershipEntry.Of<Portfolio>(OrganisationSetup, "Unit (Portfolio root)"),
             TableOwnershipEntry.Of<Unit>(OrganisationSetup, "Unit (one table for every level)"),
             TableOwnershipEntry.Of<UnitCounter>(OrganisationSetup, "Unit numbers"),
+            TableOwnershipEntry.Of<ItemMovedAtUpgradeRecord>(OrganisationSetup, "Items the upgrade moved"),
             TableOwnershipEntry.Of<AppSetting>(OrganisationSetup, "Single-row settings"),
             TableOwnershipEntry.Of<OptionalFeature>(OrganisationSetup, "Single-row settings"),
             TableOwnershipEntry.Of<TerminologyEntry>(OrganisationSetup, "Single-row settings"),

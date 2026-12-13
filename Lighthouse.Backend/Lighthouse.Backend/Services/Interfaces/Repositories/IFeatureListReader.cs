@@ -34,6 +34,12 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         IReadOnlyList<Feature> FeaturesOfTeam(int teamId);
 
         /// <summary>
+        /// The Features the upper unit's query returns that another upper unit holds: each one's reference id and the
+        /// number of the unit that holds it. Nothing is tracked.
+        /// </summary>
+        IReadOnlyDictionary<string, int> ClaimedButHeldElsewhere(int upperUnitId);
+
+        /// <summary>
         /// Every Feature held, in forecast order, with its Portfolios, its work per Team and those Teams, and what
         /// it depends on. With the forecasts it asks Forecasting for, that is everything the dependency decision
         /// reads. Nothing is tracked, yet a Team or Portfolio

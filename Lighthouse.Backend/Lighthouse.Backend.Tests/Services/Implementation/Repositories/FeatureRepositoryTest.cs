@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidates;
@@ -210,13 +211,19 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 (Reference: "F-2", Order: "2", Owner: atlas),
             };
             var writer = CreateSubject();
+            var stored = new List<(Feature Feature, Portfolio Owner)>();
             foreach (var (reference, order, owner) in seeded)
             {
                 var feature = AFeature(reference, order, "Feature");
                 feature.Portfolios.Add(owner);
                 writer.Add(feature);
+                stored.Add((feature, owner));
             }
             await writer.Save();
+            foreach (var (feature, owner) in stored)
+            {
+                await GivenTheUpperUnitHolds(owner, feature);
+            }
             var atlasId = DatabaseContext.Portfolios.Single(portfolio => portfolio.Name == "Atlas").Id;
 
             var reading = AFreshContext();
@@ -230,7 +237,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         }
 
         [Test]
-        public async Task EveryFeatureOfPortfolio_AFeatureOfTwoPortfolios_IsReadForEachOfThem()
+        public async Task EveryFeatureOfPortfolio_AFeatureOfTwoUpperUnits_IsReadOnlyByItsHolder()
         {
             var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
             var atlas = new Portfolio { Name = "Atlas", StoredOn = connection };
@@ -241,11 +248,15 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var writer = CreateSubject();
             writer.Add(shared);
             await writer.Save();
-            var borealisId = DatabaseContext.Portfolios.Single(portfolio => portfolio.Name == "Borealis").Id;
+            await GivenTheUpperUnitHolds(borealis, shared);
 
-            var read = new FeatureRepository(AFreshContext(), FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>()).EveryFeatureOfPortfolio(borealisId);
+            var subject = new FeatureRepository(AFreshContext(), FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>());
 
-            Assert.That(read.Select(feature => feature.ReferenceId), Is.EqualTo(JustTheSharedFeature));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(subject.EveryFeatureOfPortfolio(borealis.Id).Select(feature => feature.ReferenceId), Is.EqualTo(JustTheSharedFeature));
+                Assert.That(subject.EveryFeatureOfPortfolio(atlas.Id), Is.Empty);
+            }
         }
 
         [Test]
@@ -361,6 +372,11 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var writer = CreateSubject();
             seeded.ForEach(writer.Add);
             await writer.Save();
+            foreach (var feature in seeded)
+            {
+                await GivenTheUpperUnitHolds(feature.Portfolios[0], feature);
+            }
+
             var idOf = (string name) => DatabaseContext.Portfolios.Single(portfolio => portfolio.Name == name).Id;
             var expectedAtlas = seeded.Where(feature => feature.Portfolios[0] == portfolios[0] && feature.ClosedDate != null).Min(feature => feature.ClosedDate);
             var expectedBorealis = seeded.Where(feature => feature.Portfolios[0] == portfolios[1] && feature.ClosedDate != null).Min(feature => feature.ClosedDate);
@@ -377,7 +393,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         }
 
         [Test]
-        public async Task EarliestClosedDateOfPortfolio_AFeatureOfTwoPortfolios_CountsForEachOfThem()
+        public async Task EarliestClosedDateOfPortfolio_AFeatureOfTwoUpperUnits_CountsOnlyForItsHolder()
         {
             var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
             var atlas = new Portfolio { Name = "Atlas", StoredOn = connection };
@@ -389,14 +405,14 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var writer = CreateSubject();
             writer.Add(shared);
             await writer.Save();
-            var idOf = (string name) => DatabaseContext.Portfolios.Single(portfolio => portfolio.Name == name).Id;
+            await GivenTheUpperUnitHolds(atlas, shared);
 
             var subject = new FeatureRepository(AFreshContext(), FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>());
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(subject.EarliestClosedDateOfPortfolio(idOf("Atlas")), Is.EqualTo(shared.ClosedDate));
-                Assert.That(subject.EarliestClosedDateOfPortfolio(idOf("Borealis")), Is.EqualTo(shared.ClosedDate));
+                Assert.That(subject.EarliestClosedDateOfPortfolio(atlas.Id), Is.EqualTo(shared.ClosedDate));
+                Assert.That(subject.EarliestClosedDateOfPortfolio(borealis.Id), Is.Null);
             }
         }
 
@@ -443,6 +459,11 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 Type = type,
             };
         }
+
+        // An item an upper unit reads is listed by that unit once it holds it, which a refresh would otherwise do.
+        private async Task GivenTheUpperUnitHolds(Portfolio upperUnit, Feature item)
+            => Assert.That(await new ItemHolderStore(DatabaseContext).TakeIfUnheld(item.Id, upperUnit.Id, CancellationToken.None), Is.True,
+                $"Upper unit {upperUnit.Name} could not take {item.ReferenceId}; another unit already holds it.");
 
         private FeatureRepository CreateSubject()
         {

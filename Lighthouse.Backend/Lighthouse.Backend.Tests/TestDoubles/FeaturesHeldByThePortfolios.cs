@@ -31,6 +31,8 @@ namespace Lighthouse.Backend.Tests.TestDoubles
 
         public IReadOnlyList<Feature> FeaturesOfTeam(int teamId) => throw new NotSupportedException();
 
+        public IReadOnlyDictionary<string, int> ClaimedButHeldElsewhere(int upperUnitId) => new Dictionary<string, int>();
+
         public IReadOnlyList<Feature> WholeGraphWithoutHistograms() => throw new NotSupportedException();
 
         public IReadOnlyList<FeatureParent> ParentsOf(IReadOnlyCollection<string> referenceIds) => throw new NotSupportedException();

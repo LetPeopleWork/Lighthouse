@@ -10,6 +10,11 @@ export const FeatureListSchema = z.object({
 	activeWork: z.array(
 		z.object({ teamId: z.number(), featureReferenceIds: z.array(z.string()) }),
 	),
+	heldElsewhere: z
+		.array(
+			z.object({ referenceId: z.string(), holderName: z.string().nullable() }),
+		)
+		.default([]),
 });
 
 /** Whose Features a list shows: a Portfolio's, or the ones a Team works on. */
@@ -30,9 +35,16 @@ export interface IFeatureListActiveWork {
 	featureReferenceIds: string[];
 }
 
+/** An item the upper unit's query returns that another unit holds; no holder name when the reader may not read it. */
+export interface IItemHeldElsewhere {
+	referenceId: string;
+	holderName: string | null;
+}
+
 /** Everything a Features tab shows, in one answer. */
 export interface IFeatureList {
 	features: IFeature[];
 	parents: IFeatureListParent[];
 	activeWork: IFeatureListActiveWork[];
+	heldElsewhere?: IItemHeldElsewhere[];
 }

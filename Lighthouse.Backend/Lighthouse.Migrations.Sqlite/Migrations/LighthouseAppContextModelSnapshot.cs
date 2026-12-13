@@ -16,7 +16,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212105211_MoveUnitsIntoOneTable";
+    public override string LastMigrationId => "20261213084849_GiveEachItemOneHolder";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -681,6 +681,14 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<int>("EstimatedSize")
                     .HasColumnType("INTEGER");
 
+                b.Property<int?>("HolderLevelId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(2);
+
+                b.Property<int?>("HolderUnitId")
+                    .HasColumnType("INTEGER");
+
                 b.Property<bool>("IsParentFeature")
                     .HasColumnType("INTEGER");
 
@@ -736,7 +744,12 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("Features");
+                b.HasIndex("HolderLevelId", "HolderUnitId");
+
+                b.ToTable("Features", t =>
+                    {
+                        t.HasCheckConstraint("CK_Features_HolderLevelId", "\"HolderLevelId\" IS NULL OR \"HolderLevelId\" = 2");
+                    });
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.FeatureBlockedTransition", b =>
@@ -1976,6 +1989,48 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.ToTable("ConnectionMappings");
             });
 
+        modelBuilder.Entity("Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.ItemMovedAtUpgradeRecord", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("HolderName")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("HolderUnitId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("ItemId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("ItemName")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ItemReferenceId")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<int?>("LeftDeliveryId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("LeftDeliveryName")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("LostByName")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("LostByUnitId")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Id");
+
+                b.ToTable("ItemsMovedAtUpgrade");
+            });
+
         modelBuilder.Entity("Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.LevelRecord", b =>
             {
                 b.Property<int>("Key")
@@ -2487,6 +2542,14 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("Lighthouse.Backend.Models.Feature", b =>
+            {
+                b.HasOne("Lighthouse.Backend.Models.Portfolio", null)
+                    .WithMany()
+                    .HasForeignKey("HolderLevelId", "HolderUnitId")
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
         modelBuilder.Entity("Lighthouse.Backend.Models.FeatureBlockedTransition", b =>
             {
                 b.HasOne("Lighthouse.Backend.Models.Feature", null)
@@ -2733,7 +2796,6 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.Navigation("Portfolio");
             });
-
 
         modelBuilder.Entity("Lighthouse.Backend.Modules.WorkItems.Domain.UnitFetchState", b =>
             {

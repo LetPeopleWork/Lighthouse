@@ -161,9 +161,11 @@ const openStructureAndTerms = ({
 				rbacService,
 				levelService: {
 					getLevels: vi.fn(async () => [levelOne(levelOneWords), levelTwo]),
-					getUpgradeNotes: vi
-						.fn()
-						.mockResolvedValue({ needsItemTypes: [], typesOnBothLevels: [] }),
+					getUpgradeNotes: vi.fn().mockResolvedValue({
+						needsItemTypes: [],
+						typesOnBothLevels: [],
+						movedItems: [],
+					}),
 					renameLevel: theRenameIsSaved,
 				},
 			} as Parameters<typeof createMockApiServiceContext>[0])}

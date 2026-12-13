@@ -39,6 +39,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             stored = [];
             features = new Mock<IFeatureRepository>();
             features.Setup(repository => repository.EveryFeatureOfPortfolio(It.IsAny<int>())).Returns(() => [.. stored.Values]);
+            features.Setup(repository => repository.EveryFeatureClaimedBy(It.IsAny<int>())).Returns(() => [.. stored.Values]);
             features.Setup(repository => repository.FeatureWithReferenceId(It.IsAny<string>()))
                 .Returns((string referenceId) => stored.GetValueOrDefault(referenceId));
             transitions = new Mock<IFeatureStateTransitionRepository>();
@@ -134,7 +135,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 download,
                 new FeatureTransitionWriter(transitions.Object),
                 new FeatureBlockedEvents(blocked.Object, spells.Object, dispatcher.Object),
-                new StoredFeatureUpdate(Mock.Of<ILogger<StoredFeatureUpdate>>(), features.Object, new DependencyReconciler()))
+                new StoredFeatureUpdate(Mock.Of<ILogger<StoredFeatureUpdate>>(), features.Object, new DependencyReconciler()),
+                Mock.Of<IItemHolders>(holders => holders.TakeIfUnheld(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()) == Task.FromResult(true)))
                 .RefreshFeatures(portfolio.OnItsConnection(), false);
         }
     }

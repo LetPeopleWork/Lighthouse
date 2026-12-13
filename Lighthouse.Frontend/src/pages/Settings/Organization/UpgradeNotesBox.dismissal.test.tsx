@@ -31,6 +31,7 @@ const onlyTheEpicLine: IUpgradeNotes = {
 	typesOnBothLevels: [
 		{ connectionId: 3, connectionName: "Jira", type: "Epic" },
 	],
+	movedItems: [],
 };
 
 const onlyAPortfolioReadingNoTypes: IUpgradeNotes = {
@@ -43,6 +44,7 @@ const onlyAPortfolioReadingNoTypes: IUpgradeNotes = {
 		},
 	],
 	typesOnBothLevels: [],
+	movedItems: [],
 };
 
 const aSystemAdmin: UserAuthorizationSummary = {

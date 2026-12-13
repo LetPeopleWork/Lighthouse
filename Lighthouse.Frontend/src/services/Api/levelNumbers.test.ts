@@ -66,6 +66,7 @@ const someUpgradeNotes = (level: unknown) => ({
 	typesOnBothLevels: [
 		{ connectionId: 3, connectionName: "Jira", type: "Epic" },
 	],
+	movedItems: [],
 });
 
 const someFreshness = (first: unknown, second: unknown) => [

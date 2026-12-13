@@ -24,15 +24,16 @@ namespace Lighthouse.Backend.Services.Implementation
 
         public async Task<FeatureListRead> ForPortfolioAsync(ClaimsPrincipal user, int portfolioId, CancellationToken cancellationToken)
         {
-            return await ListOf(user, reader.FeaturesOfPortfolio(portfolioId), cancellationToken);
+            var heldElsewhere = await HeldElsewhere(user, portfolioId, cancellationToken);
+            return await ListOf(user, reader.FeaturesOfPortfolio(portfolioId), heldElsewhere, cancellationToken);
         }
 
         public async Task<FeatureListRead> ForTeamAsync(ClaimsPrincipal user, int teamId, CancellationToken cancellationToken)
         {
-            return await ListOf(user, reader.FeaturesOfTeam(teamId), cancellationToken);
+            return await ListOf(user, reader.FeaturesOfTeam(teamId), [], cancellationToken);
         }
 
-        private async Task<FeatureListRead> ListOf(ClaimsPrincipal user, IReadOnlyList<Feature> held, CancellationToken cancellationToken)
+        private async Task<FeatureListRead> ListOf(ClaimsPrincipal user, IReadOnlyList<Feature> held, IReadOnlyList<ItemHeldElsewhere> heldElsewhere, CancellationToken cancellationToken)
         {
             var readablePortfolioIds = await ReadablePortfolioIds(user, held.SelectMany(feature => feature.Portfolios).Select(portfolio => portfolio.Id), cancellationToken);
             var readable = held.Where(feature => FeatureReadability.IsReadableBy(feature, readablePortfolioIds)).ToList();
@@ -43,7 +44,18 @@ namespace Lighthouse.Backend.Services.Implementation
             var parents = await ParentsOf(user, readable, cancellationToken);
             var teamsAtWork = await activeWork.Of(user, readable, cancellationToken);
 
-            return new FeatureListRead(readable, readablePortfolioIds, positions, verdicts, dependencies, parents, teamsAtWork);
+            return new FeatureListRead(readable, readablePortfolioIds, positions, verdicts, dependencies, parents, teamsAtWork, heldElsewhere);
+        }
+
+        /// <summary>The items this upper unit's query returns that another unit holds. A holder the reader may not read is never named.</summary>
+        private async Task<List<ItemHeldElsewhere>> HeldElsewhere(ClaimsPrincipal user, int upperUnitId, CancellationToken cancellationToken)
+        {
+            var claims = reader.ClaimedButHeldElsewhere(upperUnitId);
+            var readableHolders = await ReadablePortfolioIds(user, claims.Values, cancellationToken);
+
+            return [.. claims
+                .OrderBy(claim => claim.Key, StringComparer.Ordinal)
+                .Select(claim => new ItemHeldElsewhere(claim.Key, readableHolders.Contains(claim.Value) ? owners.UpperUnitName(claim.Value) : null))];
         }
 
         private async Task<List<FeatureParent>> ParentsOf(ClaimsPrincipal user, IReadOnlyCollection<Feature> features, CancellationToken cancellationToken)

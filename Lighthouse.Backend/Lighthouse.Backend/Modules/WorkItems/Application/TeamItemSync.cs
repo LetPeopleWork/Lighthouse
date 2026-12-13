@@ -43,6 +43,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             await transitionWriter.Save();
             await workItemRepository.Save();
 
+            WarnOnceAboutItemsAnotherLeafUnitReads(team);
+
             await refreshEvents.PublishDomainEvents(events);
 
             return fetch.Outcome;
@@ -99,6 +101,15 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 .FindAll(persistedItem => !survivors.Contains(persistedItem)));
 
             return survivors;
+        }
+
+        private void WarnOnceAboutItemsAnotherLeafUnitReads(TeamOnItsConnection leafUnit)
+        {
+            var shared = workItemRepository.CountItemsOfLeafUnitAlsoReadByAnother(leafUnit.Team.Id);
+            if (shared > 0)
+            {
+                logger.LogWarning("{SharedCount} Work Items of {LeafUnitName} are also read by another leaf unit; each counts for both", shared, leafUnit.Team.Name);
+            }
         }
 
         private WorkItem SyncWorkItem(WorkItem item, WorkItem? existingItem)

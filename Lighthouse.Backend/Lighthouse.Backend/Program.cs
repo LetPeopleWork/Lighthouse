@@ -1278,9 +1278,6 @@ namespace Lighthouse.Backend
             builder.Services.AddScoped<IFeatureBlockedTransitionRepository, FeatureBlockedTransitionRepository>();
             builder.Services.AddFlowMetrics();
             builder.Services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
-            builder.Services.AddScoped<DeliveryRepository>();
-            builder.Services.AddScoped<IDeliveryRepository>(services => services.GetRequiredService<DeliveryRepository>());
-            builder.Services.AddScoped<IRepository<Delivery>>(services => services.GetRequiredService<DeliveryRepository>());
             builder.Services.AddScoped<IDeliveryMetricSnapshotRepository, DeliveryMetricSnapshotRepository>();
             builder.Services.AddScoped<ConnectionHealthVerdictRepository>();
             builder.Services.AddScoped<IRepository<ConnectionHealthVerdict>>(services => services.GetRequiredService<ConnectionHealthVerdictRepository>());
@@ -1435,6 +1432,7 @@ namespace Lighthouse.Backend
             serviceCollection.AddScoped<IDomainEventHandler<PortfolioFeaturesRefreshed>, PortfolioFeaturesRefreshedMetricsInvalidationHandler>();
             serviceCollection.AddScoped<IDomainEventHandler<BlackoutConfigurationChanged>, BlackoutConfigurationChangedMetricsInvalidationHandler>();
             serviceCollection.AddScoped<IDomainEventHandler<PortfolioForecastsUpdated>, DeliveryMetricSnapshotRecordingHandler>();
+            serviceCollection.AddScoped<IDomainEventHandler<ItemLeftUpperUnit>, ItemLeftUpperUnitDeliveryHandler>();
             serviceCollection.AddScoped<IDomainEventHandler<PortfolioForecastsUpdated>, DeliveryForecastPublishingHandler>();
             serviceCollection.AddScoped<IDomainEventHandler<ForecastRoundFinished>, ForecastRoundFinishedRefreshLogHandler>();
              serviceCollection.AddScoped<IDomainEventHandler<TeamDataRefreshed>, TeamDataRefreshedForecastTriggerHandler>();

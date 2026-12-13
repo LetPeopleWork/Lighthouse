@@ -2,6 +2,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Domain;
 using Lighthouse.Backend.Models.Events;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Application
@@ -12,10 +13,11 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         FeatureDownload featureDownload,
         FeatureTransitionWriter featureTransitionWriter,
         FeatureBlockedEvents featureBlockedEvents,
-        StoredFeatureUpdate storedFeatureUpdate)
+        StoredFeatureUpdate storedFeatureUpdate,
+        IItemHolders itemHolders)
     {
-        private PortfolioFeatures HeldBy(Portfolio portfolio)
-            => new(portfolio, featureRepository.EveryFeatureOfPortfolio(portfolio.Id), false);
+        private PortfolioFeatures ClaimedBy(Portfolio portfolio)
+            => new(portfolio, featureRepository.EveryFeatureClaimedBy(portfolio.Id), false);
 
         public async Task<(SyncOutcome Outcome, HashSet<string> Downloaded, IReadOnlyList<Feature> Held)> RefreshFeatures(PortfolioOnItsConnection portfolio, bool fetchShapeChanged)
         {
@@ -26,8 +28,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             // Read BEFORE the Replace below rewrites who holds what: what the portfolio already stores is
             // the resolver's input, and an empty or unstamped set is what keeps an upgraded instance on the
             // full path for one cycle.
-            var held = HeldBy(portfolio.Portfolio);
-            var storedFeatures = held.All.ToList();
+            var claimed = ClaimedBy(portfolio.Portfolio);
+            var storedFeatures = claimed.All.ToList();
 
             var fetch = await featureDownload.ResolveRemoteFeatureFetch(portfolio, storedFeatures, fetchShapeChanged);
 
@@ -37,6 +39,12 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 // persisted feature in place - otherwise the prior state is destroyed
                 // before the rising/falling edge can be observed.
                 var existingFeature = featureRepository.FeatureWithReferenceId(feature.ReferenceId);
+
+                // Only the holder's refresh writes an item. This unit still claims it below, since its query returns it.
+                if (existingFeature != null && existingFeature.IsHeldByAnotherUpperUnitThan(portfolio.Portfolio.Id))
+                {
+                    continue;
+                }
                 var wasObservedBeforeSync = existingFeature != null;
                 var wasBlockedBeforeSync = existingFeature != null && featureBlockedEvents.IsBlocked(existingFeature, portfolio.Portfolio);
 
@@ -58,14 +66,16 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             // The whole surviving set, not the downloads: a Feature nobody had to download this cycle is
             // still one this portfolio holds. A Feature left in no portfolio is deleted by the
             // orphaned-Feature cleanup the updater runs, unless a Feature in a portfolio names it as its parent.
-            var nowHeld = featureOrdering.Order(featuresTheQueryStillReturns).Distinct().ToList();
-            held.Replace(nowHeld);
+            var nowClaimed = featureOrdering.Order(featuresTheQueryStillReturns).Distinct().ToList();
+            claimed.Replace(nowClaimed);
 
             await featureRepository.Save();
 
+            var events = new List<IDomainEvent>();
+            var nowHeld = await TakeWhatNobodyHoldsAndLetGoOfTheRest(portfolio.Portfolio, nowClaimed, events);
+
             // Edge detection runs in the SAME second pass as SyncFeatureStateTransitions because feature.Id
             // is 0 until the Save above — the FeatureBlocked/Unblocked events must carry the persisted id.
-            var events = new List<IDomainEvent>();
             featuresWithTransitions.ForEach(featureTransitionWriter.SyncFeatureStateTransitions);
 
             foreach (var syncedFeature in syncedFeatures)
@@ -81,6 +91,32 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             await featureBlockedEvents.SweepDepartedFeatureSpells(portfolio.Portfolio, featuresTheQueryStillReturns);
 
             return (fetch.Outcome, fetch.Features.Select(feature => feature.ReferenceId).ToHashSet(StringComparer.Ordinal), nowHeld);
+        }
+
+        /// <summary>
+        /// The unit lets go of every item it held that its query no longer returns, and takes every returned item nobody
+        /// holds. Items another unit holds stay with that unit. Returns what the unit holds afterwards.
+        /// </summary>
+        private async Task<List<Feature>> TakeWhatNobodyHoldsAndLetGoOfTheRest(Portfolio upperUnit, List<Feature> nowClaimed, List<IDomainEvent> events)
+        {
+            foreach (var left in featureRepository.EveryFeatureOfPortfolio(upperUnit.Id).Where(held => !nowClaimed.Contains(held)).Select(held => held.Id))
+            {
+                if (await itemHolders.Release(left, upperUnit.Id, CancellationToken.None))
+                {
+                    events.Add(new ItemLeftUpperUnit(left, UnitId.ForPortfolio(upperUnit.Id)));
+                }
+            }
+
+            var nowHeld = new List<Feature>();
+            foreach (var returned in nowClaimed)
+            {
+                if (await itemHolders.TakeIfUnheld(returned.Id, upperUnit.Id, CancellationToken.None))
+                {
+                    nowHeld.Add(returned);
+                }
+            }
+
+            return nowHeld;
         }
 
         /// <summary>

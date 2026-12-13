@@ -35,6 +35,10 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         public IReadOnlyList<WorkItem> ItemsOfTeam(int teamId)
             => GetAllByPredicate(item => item.TeamId == teamId).ToList();
 
+        public int CountItemsOfLeafUnitAlsoReadByAnother(int leafUnitId)
+            => Context.WorkItems.Count(item => item.TeamId == leafUnitId
+                && Context.WorkItems.Any(other => other.ReferenceId == item.ReferenceId && other.TeamId != leafUnitId));
+
         public DateTime? EarliestClosedDateOfTeam(int teamId)
             => GetAllByPredicate(item => item.TeamId == teamId && item.ClosedDate != null)
                 .Select(item => item.ClosedDate)

@@ -51,13 +51,15 @@ const epicOnBothLevelsLine = {
 const bothLines = {
 	needsItemTypes: [roadmapCrewNeedsATypeLine],
 	typesOnBothLevels: [epicOnBothLevelsLine],
+	movedItems: [],
 };
 
-const noLines = { needsItemTypes: [], typesOnBothLevels: [] };
+const noLines = { needsItemTypes: [], typesOnBothLevels: [], movedItems: [] };
 
 const onlyTheNeedsATypeLine = {
 	needsItemTypes: [roadmapCrewNeedsATypeLine],
 	typesOnBothLevels: [],
+	movedItems: [],
 };
 
 const theSeededLevels = [

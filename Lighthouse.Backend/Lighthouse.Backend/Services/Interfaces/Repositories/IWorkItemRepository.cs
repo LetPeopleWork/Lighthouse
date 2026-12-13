@@ -31,6 +31,9 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         /// <summary>Every work item of the Team, whatever its state, each with its Team, tracked.</summary>
         IReadOnlyList<WorkItem> ItemsOfTeam(int teamId);
 
+        /// <summary>How many of the leaf unit's Work Items another leaf unit reads too; each still counts for both.</summary>
+        int CountItemsOfLeafUnitAlsoReadByAnother(int leafUnitId);
+
         /// <summary>The earliest close of the Team's work items that have one, taken by the database, or null when none of them is closed.</summary>
         DateTime? EarliestClosedDateOfTeam(int teamId);
 

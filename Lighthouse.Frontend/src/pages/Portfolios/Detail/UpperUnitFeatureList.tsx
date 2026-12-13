@@ -20,6 +20,7 @@ import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { getWorkItemName } from "../../../utils/featureName";
 import { fireAndForget } from "../../../utils/fireAndForget";
+import ItemsHeldElsewhereNote from "./ItemsHeldElsewhereNote";
 
 const NO_FEATURES: IFeature[] = [];
 
@@ -94,6 +95,11 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 
 	return (
 		<>
+			<ItemsHeldElsewhereNote
+				items={featureList.data?.heldElsewhere}
+				look={featureList.look}
+				onRetry={() => fireAndForget(featureList.refetch())}
+			/>
 			<FeatureListDataGrid
 				features={features}
 				columns={columns}

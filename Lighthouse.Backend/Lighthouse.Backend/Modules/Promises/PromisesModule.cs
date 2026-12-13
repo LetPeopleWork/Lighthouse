@@ -1,4 +1,7 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Promises.Application;
+using Lighthouse.Backend.Services.Implementation.Repositories;
+using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.Promises
 {
@@ -6,6 +9,9 @@ namespace Lighthouse.Backend.Modules.Promises
     {
         public static IServiceCollection AddPromises(this IServiceCollection serviceCollection)
         {
+            serviceCollection.AddScoped<DeliveryRepository>();
+            serviceCollection.AddScoped<IDeliveryRepository>(services => services.GetRequiredService<DeliveryRepository>());
+            serviceCollection.AddScoped<IRepository<Delivery>>(services => services.GetRequiredService<DeliveryRepository>());
             serviceCollection.AddScoped<IDeliveryRuleService, DeliveryRuleService>();
             serviceCollection.AddScoped<IDeliverySourceResolver, DeliverySourceResolver>();
             serviceCollection.AddScoped<IDeliverySourceSyncService, DeliverySourceSyncService>();

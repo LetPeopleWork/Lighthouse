@@ -129,6 +129,15 @@ describe("LevelService upgrade notes", () => {
 		const notes = {
 			needsItemTypes: [roadmapCrewReadsNoTypes, platformTribeReadsNoTypes],
 			typesOnBothLevels: [epicOnBothLevels],
+			movedItems: [
+				{
+					referenceId: "CHK-1",
+					itemName: "One-click checkout",
+					lostByName: "Growth",
+					holderName: "Payments",
+					leftDeliveries: ["Spring release"],
+				},
+			],
 		};
 		mockedAxios.get.mockResolvedValueOnce({ data: notes });
 
@@ -140,6 +149,7 @@ describe("LevelService upgrade notes", () => {
 		const notes = {
 			needsItemTypes: [{ ...roadmapCrewReadsNoTypes, connectionName: null }],
 			typesOnBothLevels: [],
+			movedItems: [],
 		};
 		mockedAxios.get.mockResolvedValueOnce({ data: notes });
 

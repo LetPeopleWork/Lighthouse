@@ -12,5 +12,6 @@ namespace Lighthouse.Backend.Services.Interfaces
         IReadOnlyDictionary<int, FeatureMoveVerdict> Verdicts,
         DependenciesAsRead Dependencies,
         IReadOnlyList<FeatureParent> Parents,
-        IReadOnlyList<LeafUnitAtWork> ActiveWork);
+        IReadOnlyList<LeafUnitAtWork> ActiveWork,
+        IReadOnlyList<ItemHeldElsewhere> HeldElsewhere);
 }

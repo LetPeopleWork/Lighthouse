@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             var structure = await structureStore.Load(cancellationToken);
             if (structure is null)
             {
-                return new UpgradeNotesView([], []);
+                return new UpgradeNotesView([], [], []);
             }
 
             var connectionNames = await noteSources.ConnectionNames(cancellationToken);
@@ -65,7 +65,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 
             return new UpgradeNotesView(
                 [.. needsItemTypes.OrderBy(note => note.ConnectionName, StringComparer.Ordinal).ThenBy(note => note.UnitName, StringComparer.Ordinal)],
-                [.. typesOnBothLevels.OrderBy(note => note.ConnectionName, StringComparer.Ordinal).ThenBy(note => note.Type, StringComparer.Ordinal)]);
+                [.. typesOnBothLevels.OrderBy(note => note.ConnectionName, StringComparer.Ordinal).ThenBy(note => note.Type, StringComparer.Ordinal)],
+                await noteSources.MovedItems(cancellationToken));
         }
     }
 }

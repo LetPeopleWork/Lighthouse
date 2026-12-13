@@ -79,6 +79,7 @@ namespace Lighthouse.Backend.Tests.API
                 new Dictionary<int, FeatureMoveVerdict> { [1] = verdict },
                 new DependenciesAsRead([], [1, 2], []),
                 [],
+                [],
                 []);
     }
 }
