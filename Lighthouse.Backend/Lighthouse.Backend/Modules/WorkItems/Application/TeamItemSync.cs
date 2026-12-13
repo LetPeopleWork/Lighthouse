@@ -52,9 +52,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         /// Downloaded payloads only. SyncWorkItem writes the item and WithSyncDeltaTransition dates a move at
         /// this sync, so an item whose remote stamp did not move must never reach this loop.
         /// </summary>
-        private List<SyncedItem> SyncDownloadedItems(IWorkTrackingConnector connector, TeamOnItsConnection team, List<WorkItem> storedWorkItems, List<WorkItem> downloaded, DateTime syncTime)
+        private List<LeafItemSyncResult> SyncDownloadedItems(IWorkTrackingConnector connector, TeamOnItsConnection team, List<WorkItem> storedWorkItems, List<WorkItem> downloaded, DateTime syncTime)
         {
-            var itemsWithTransitions = new List<SyncedItem>();
+            var itemsWithTransitions = new List<LeafItemSyncResult>();
 
             foreach (var item in downloaded)
             {
@@ -64,7 +64,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 var persistedItem = SyncWorkItem(item, existingItem);
 
                 var syncedTransitions = WorkItemTransitionWriter.WithSyncDeltaTransition(connector, team.Connection, persistedItem, item.SyncedTransitions, priorState, syncTime);
-                itemsWithTransitions.Add(new SyncedItem(
+                itemsWithTransitions.Add(new LeafItemSyncResult(
                     new WorkItemTransitionWriter.WorkItemWithTransitions(persistedItem, syncedTransitions, item.TransitionsAreItsWholeHistory),
                     new WorkItemRefreshEvents.SyncedItem(persistedItem, wasBlocked)));
             }
@@ -91,7 +91,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         /// tracker no longer returns - raising staleness for a just-deleted item would name a dead id -
         /// plus whatever this cycle added.
         /// </summary>
-        private static List<WorkItem> EverythingTheTeamStillHas(List<WorkItem> storedWorkItems, List<SyncedItem> syncedItems, List<WorkItem> itemsRemovedThisCycle)
+        private static List<WorkItem> EverythingTheTeamStillHas(List<WorkItem> storedWorkItems, List<LeafItemSyncResult> syncedItems, List<WorkItem> itemsRemovedThisCycle)
         {
             var survivors = storedWorkItems.FindAll(stored => !itemsRemovedThisCycle.Contains(stored));
             survivors.AddRange(syncedItems
@@ -99,12 +99,6 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 .FindAll(persistedItem => !survivors.Contains(persistedItem)));
 
             return survivors;
-        }
-
-        /// <summary>What the transition writer and the event policy each need of one Work Item this cycle synced.</summary>
-        private sealed record SyncedItem(WorkItemTransitionWriter.WorkItemWithTransitions WithTransitions, WorkItemRefreshEvents.SyncedItem Synced)
-        {
-            public WorkItem PersistedItem => Synced.PersistedItem;
         }
 
         private WorkItem SyncWorkItem(WorkItem item, WorkItem? existingItem)

@@ -293,7 +293,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "FeatureListRead",
                 "IFeatureListService",
                 "IOrphanedFeatureCleanupService",
-                "TeamAtWork"),
+                "LeafUnitAtWork"),
             .. Stays("The update pipelines", "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update",
                 "PortfolioUpdater",
                 "TeamUpdater",

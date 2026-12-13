@@ -19,7 +19,7 @@ namespace Lighthouse.Backend.Services.Implementation
         ILighthouseClock clock,
         IUnitReader unitReader)
     {
-        public async Task<List<TeamAtWork>> Of(
+        public async Task<List<LeafUnitAtWork>> Of(
             ClaimsPrincipal user, IReadOnlyCollection<Feature> features, CancellationToken cancellationToken)
         {
             var teamsById = unitReader.AllTeams().ToDictionary(team => team.Id);
@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Services.Implementation
 
             return [.. involved
                 .Where(team => readableTeamIds.Contains(team.Id))
-                .Select(team => new TeamAtWork(team.Id, WorkedOnToday(team, shown)))];
+                .Select(team => new LeafUnitAtWork(team.Id, WorkedOnToday(team, shown)))];
         }
 
         private List<string> WorkedOnToday(Team team, HashSet<string> shown)

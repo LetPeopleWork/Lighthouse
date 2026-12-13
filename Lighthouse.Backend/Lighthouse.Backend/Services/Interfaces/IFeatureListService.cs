@@ -1,7 +1,4 @@
 using System.Security.Claims;
-using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Modules.WorkItems.Application.Dependencies;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Services.Interfaces
 {
@@ -21,17 +18,4 @@ namespace Lighthouse.Backend.Services.Interfaces
         /// <summary>The Features a Team works on across Portfolios, read and filtered as a Portfolio's are.</summary>
         Task<FeatureListRead> ForTeamAsync(ClaimsPrincipal user, int teamId, CancellationToken cancellationToken);
     }
-
-    /// <summary>What one read of a list worked out. Turning it into the rows of an answer is the caller's.</summary>
-    public sealed record FeatureListRead(
-        IReadOnlyList<Feature> Features,
-        HashSet<int> ReadablePortfolioIds,
-        IReadOnlyDictionary<int, int> Positions,
-        IReadOnlyDictionary<int, FeatureMoveVerdict> Verdicts,
-        DependenciesAsRead Dependencies,
-        IReadOnlyList<FeatureParent> Parents,
-        IReadOnlyList<TeamAtWork> ActiveWork);
-
-    /// <summary>The Features, by reference id, a Team has work in progress under today.</summary>
-    public sealed record TeamAtWork(int TeamId, IReadOnlyList<string> FeatureReferenceIds);
 }

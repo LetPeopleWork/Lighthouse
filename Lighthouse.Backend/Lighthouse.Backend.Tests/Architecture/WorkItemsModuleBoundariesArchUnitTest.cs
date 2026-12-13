@@ -59,7 +59,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         // They are matched by full name, nested types included, never as a namespace, so each rule sees exactly the types it saw before the move.
         internal const string StrayLooseImplementation = @"^(?:Lighthouse\.Backend\.Services\.Implementation\.(EstimateNormalizationResult|EstimateNormalizationBatchResult|EstimateNormalizer|FeatureListActiveWork|FeatureListOwners|FeatureListService|FeaturePositionMap|InProgressFeatureResolution|OrphanedFeatureCleanupService)|Lighthouse\.Backend\.Modules\.Forecasting\.Application\.WriteBack\.(WriteBackCollector|WriteBackRoundContext|WriteBackRound|WriteBackService|WriteBackTriggerService))(\+.*)?$";
 
-        internal const string StrayLooseInterfaces = @"^(?:Lighthouse\.Backend\.Services\.Interfaces\.(IFeatureListService|FeatureListRead|TeamAtWork|IFeaturePositionMap|IOrphanedFeatureCleanupService)|Lighthouse\.Backend\.Modules\.Forecasting\.Application\.WriteBack\.(IWriteBackCollector|IWriteBackService|IWriteBackTriggerService))(\+.*)?$";
+        internal const string StrayLooseInterfaces = @"^(?:Lighthouse\.Backend\.Services\.Interfaces\.(IFeatureListService|FeatureListRead|LeafUnitAtWork|IFeaturePositionMap|IOrphanedFeatureCleanupService)|Lighthouse\.Backend\.Modules\.Forecasting\.Application\.WriteBack\.(IWriteBackCollector|IWriteBackService|IWriteBackTriggerService))(\+.*)?$";
 
         internal static readonly string StrayLooseServices = $"(?:{StrayLooseImplementation})|(?:{StrayLooseInterfaces})";
 
