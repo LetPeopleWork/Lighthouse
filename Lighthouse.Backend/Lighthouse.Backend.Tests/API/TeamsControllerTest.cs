@@ -742,6 +742,65 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public async Task CreateTeam_MakesTheCreatorAnAdminOfTheNewLeafUnit()
+        {
+            var subject = CreateSubject();
+
+            await subject.CreateTeam(new TeamSettingDto { Name = "New", ThroughputHistory = 30, WorkTrackingSystemConnectionId = 2 });
+
+            rbacAdministrationServiceMock.Verify(x => x.EnsureCreatorTeamAdminAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Test]
+        public async Task CreateTeam_ASecondCsvLeafUnitWithoutPremium_SaysThatOnlyOneIsAllowed()
+        {
+            licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(false);
+            var csvConnection = new WorkTrackingSystemConnection { Id = 1, WorkTrackingSystem = WorkTrackingSystems.Csv };
+            connectionReaderMock.Setup(x => x.All()).Returns([csvConnection]);
+            var existing = new Team { Id = 1, Name = "CSV", WorkTrackingSystemConnectionId = 1, StoredOn = csvConnection };
+
+            var subject = CreateSubject([existing]);
+
+            var response = await subject.CreateTeam(new TeamSettingDto { Name = "Second", ThroughputHistory = 30, WorkTrackingSystemConnectionId = 1 });
+
+            Assert.That(((ObjectResult)response.Result!).Value!.ToString(), Does.Contain("Only 1 Team with the CSV Provider is allowed"));
+        }
+
+        [Test]
+        public async Task ValidateTeamSettings_AsksTheTrackerToValidateALeafUnitCarryingThePostedSettings()
+        {
+            var connection = new WorkTrackingSystemConnection { Id = 1886, WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
+            var connector = new Mock<IWorkTrackingConnector>();
+            TeamOnItsConnection? asked = null;
+            connectionReaderMock.Setup(x => x.Find(1886)).Returns(connection);
+            workTrackingConnectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(connection.WorkTrackingSystem)).Returns(connector.Object);
+            connector.Setup(x => x.ValidateTeamSettings(It.IsAny<TeamOnItsConnection>()))
+                .Callback<TeamOnItsConnection>(team => asked = team)
+                .ReturnsAsync(ConnectionValidationResult.Success());
+
+            await CreateSubject().ValidateTeamSettings(new TeamSettingDto { Name = "Posted", WorkTrackingSystemConnectionId = 1886 });
+
+            Assert.That(asked?.Team.Name, Is.EqualTo("Posted"));
+        }
+
+        [Test]
+        public async Task ValidateTeamSettings_ARefinementCadenceOfZeroWeeks_IsRefusedWithoutAskingTheTracker()
+        {
+            var connection = new WorkTrackingSystemConnection { Id = 1886, WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
+            connectionReaderMock.Setup(x => x.Find(1886)).Returns(connection);
+            var settings = new TeamSettingDto
+            {
+                WorkTrackingSystemConnectionId = 1886,
+                Refinement = new RefinementSettingsDto { Cadence = new RefinementCadenceDto { Weekdays = ["Monday"], IntervalWeeks = 0 } },
+            };
+
+            var response = await CreateSubject().ValidateTeamSettings(settings);
+
+            Assert.That(response.Result, Is.InstanceOf<BadRequestObjectResult>());
+            workTrackingConnectorFactoryMock.VerifyNoOtherCalls();
+        }
+
+        [Test]
         public async Task CreateTeam_InvalidStateMappings_ReturnsBadRequest()
         {
             var dto = new TeamSettingDto

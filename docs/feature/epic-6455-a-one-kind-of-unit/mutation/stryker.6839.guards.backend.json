@@ -14,7 +14,7 @@
     ],
     "thresholds": { "high": 80, "low": 70, "break": 0 },
     "coverage-analysis": "perTest",
-    "test-case-filter": "(FullyQualifiedName~.TeamControllerTest|FullyQualifiedName~.PortfolioControllerTest|FullyQualifiedName~.TeamsControllerTest|FullyQualifiedName~.PortfoliosControllerTest|FullyQualifiedName~.FeatureListControllerTest|FullyQualifiedName~.UnitRoutesTest|FullyQualifiedName~.RbacGuardAtALevelTest|FullyQualifiedName~.UnitRoutesApiDescriptionTest|FullyQualifiedName~.OpenApiExactDocumentTest|FullyQualifiedName~.OpenApiCommittedDocumentTest|FullyQualifiedName~.DeprecatedUnitControllersOnlyForwardArchUnitTest|FullyQualifiedName~.RbacGuardAttributeTest|FullyQualifiedName~.LicenseGuardAttributeTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "test-case-filter": "(FullyQualifiedName~.TeamControllerTest|FullyQualifiedName~.PortfolioControllerTest|FullyQualifiedName~.TeamsControllerTest|FullyQualifiedName~.PortfoliosControllerTest|FullyQualifiedName~.FeatureListControllerTest|FullyQualifiedName~.UnitRoutesTest|FullyQualifiedName~.RbacGuardAtALevelTest|FullyQualifiedName~.UnitRoutesApiDescriptionTest|FullyQualifiedName~.OpenApiExactDocumentTest|FullyQualifiedName~.OpenApiCommittedDocumentTest|FullyQualifiedName~.DeprecatedUnitControllersOnlyForwardArchUnitTest|FullyQualifiedName~.RbacGuardAttributeTest|FullyQualifiedName~.LicenseGuardAttributeTest|FullyQualifiedName~.UnitSettingBinderTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
     "reporters": ["progress", "json", "cleartext"],
     "concurrency": 4,
     "additional-timeout": 30000,
