@@ -91,12 +91,20 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.Http
 
         public bool RequiresScope() => RequiresScope(Requirement);
 
-        // The leaf unit right at level 1 and the same right on the unit above it at level 2; a right with no level form stays as it is.
+        // The right as written names the leaf unit form. A right with no form on the level of the address is not offered
+        // there: the unit is not found, and a right added later is refused on both levels until it is mapped here.
         private static RbacGuardRequirement? RequirementAt(LevelId level, RbacGuardRequirement leafUnitRequirement)
         {
             if (level == LevelId.Team)
             {
-                return leafUnitRequirement;
+                return leafUnitRequirement switch
+                {
+                    RbacGuardRequirement.TeamRead or RbacGuardRequirement.TeamWrite or RbacGuardRequirement.TeamContribute
+                        or RbacGuardRequirement.CanCreateTeam => leafUnitRequirement,
+                    RbacGuardRequirement.SystemAdmin or RbacGuardRequirement.SystemAdminOrBootstrap
+                        or RbacGuardRequirement.AnyScopedAdmin or RbacGuardRequirement.CanDeleteUnit => leafUnitRequirement,
+                    _ => null,
+                };
             }
 
             if (level != LevelId.Portfolio)
@@ -109,7 +117,9 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.Http
                 RbacGuardRequirement.TeamRead => RbacGuardRequirement.PortfolioRead,
                 RbacGuardRequirement.TeamWrite => RbacGuardRequirement.PortfolioWrite,
                 RbacGuardRequirement.CanCreateTeam => RbacGuardRequirement.CanCreatePortfolio,
-                _ => leafUnitRequirement,
+                RbacGuardRequirement.SystemAdmin or RbacGuardRequirement.SystemAdminOrBootstrap
+                    or RbacGuardRequirement.AnyScopedAdmin or RbacGuardRequirement.CanDeleteUnit => leafUnitRequirement,
+                _ => null,
             };
         }
 
