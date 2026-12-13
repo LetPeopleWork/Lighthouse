@@ -1,0 +1,40 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Models/Feature.cs",
+      "**/Modules/WorkItems/Adapters/Persistence/ItemHolderStore.cs",
+      "**/Modules/WorkItems/Application/FeatureBlockedEvents.cs",
+      "**/Modules/WorkItems/Application/FeatureSync.cs",
+      "**/Modules/WorkItems/Application/TeamItemSync.cs",
+      "**/Modules/WorkItems/Application/UpperUnitHolding.cs",
+      "**/Modules/WorkItems/Application/UpperUnitStartsOver.cs",
+      "**/API/FeatureListRows.cs",
+      "**/Modules/OrganisationSetup/Adapters/Persistence/UpgradeNoteSources.cs",
+      "**/Modules/Promises/Application/Policies/ItemLeftUpperUnitDeliveryHandler.cs",
+      "**/Services/Implementation/FeatureListService.cs",
+      "**/Services/Implementation/Repositories/DeliveryRepository.cs",
+      "**/Services/Implementation/Repositories/FeatureRepository.cs",
+      "**/Services/Implementation/Repositories/WorkItemRepository.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~Tests.Models.|FullyQualifiedName~.FeatureSyncTest|FullyQualifiedName~.RemainingWorkRefreshTest|FullyQualifiedName~.FeatureBlockedEventsTest|FullyQualifiedName~.PortfolioFeatureRefreshTest|FullyQualifiedName~.TeamWorkItemRefreshTest|FullyQualifiedName~.PortfoliosFedByTeamTest|FullyQualifiedName~.FeatureRepositoryTest|FullyQualifiedName~.DefaultFeatureSizingTest|FullyQualifiedName~.DefaultFeatureSizingOverrideStatesTest|FullyQualifiedName~.ZeroDefaultFeatureSizeTest|FullyQualifiedName~.DefaultSizedWorkReadsThePortfolioOnceTest|FullyQualifiedName~.RefreshFetchDecisionTest|FullyQualifiedName~.DependencyRefreshReporterTest|FullyQualifiedName~.PortfolioUpdaterTest|FullyQualifiedName~.RefreshLogKeepsTheSyncModeTest|FullyQualifiedName~.WorkItemRepositoryTest|FullyQualifiedName~.DeliveryRepositoryTest|FullyQualifiedName~.FeatureListServiceTest|FullyQualifiedName~.FeatureListRowsTest|FullyQualifiedName~.FeatureListControllerTest|FullyQualifiedName~.FeatureListReaderRelationalTest|FullyQualifiedName~.PortfolioControllerTest|FullyQualifiedName~.PortfolioCreateChecksSettingsTest|FullyQualifiedName~.OrganisationStructureQueryTest|FullyQualifiedName~.ItemHolderStoreTest|FullyQualifiedName~.UpperUnitHoldingTest|FullyQualifiedName~.UpperUnitStartsOverTest|FullyQualifiedName~.ItemLeftUpperUnitDeliveryHandlerTest|FullyQualifiedName~.UpgradeNoteSourcesTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
