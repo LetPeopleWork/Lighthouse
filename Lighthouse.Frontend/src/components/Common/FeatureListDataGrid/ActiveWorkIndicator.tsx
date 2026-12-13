@@ -3,6 +3,8 @@ import HourglassEmptyIcon from "@mui/icons-material/HourglassEmpty";
 import { IconButton, Tooltip } from "@mui/material";
 import React from "react";
 import type { IEntityReference } from "../../../models/EntityReference";
+import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
+import { unitAddress } from "../../../models/Units/unitAddress";
 import StyledLink from "../StyledLink/StyledLink";
 
 type ActiveWorkIndicatorProps = {
@@ -14,7 +16,7 @@ const TeamLinksList: React.FC<{ teams: IEntityReference[] }> = ({ teams }) => (
 		{teams.map((team, index) => (
 			<React.Fragment key={team.id}>
 				{index > 0 && ", "}
-				<StyledLink to={`/teams/${team.id}`} variant="body2">
+				<StyledLink to={unitAddress(TEAM_LEVEL, team.id)} variant="body2">
 					{team.name}
 				</StyledLink>
 			</React.Fragment>

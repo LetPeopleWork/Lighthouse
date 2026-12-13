@@ -26,10 +26,12 @@ import {
 	useUnitListsChanged,
 } from "../../hooks/useUnitLists";
 import type { IFeatureOwner } from "../../models/IFeatureOwner";
+import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../models/Mapping/UnitLevel";
 import type { Portfolio } from "../../models/Portfolio/Portfolio";
 import type { IReportOwner } from "../../models/Reports/Report";
 import type { Team } from "../../models/Team/Team";
 import { TERMINOLOGY_KEYS } from "../../models/TerminologyKeys";
+import { newUnitAddress } from "../../models/Units/unitAddress";
 import type { IWorkTrackingSystemConnection } from "../../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiError } from "../../services/Api/ApiError";
 import { ApiServiceContext } from "../../services/Api/ApiServiceContext";
@@ -214,12 +216,12 @@ const OverviewDashboard: React.FC = () => {
 	};
 
 	const handleAddPortfolio = () => {
-		reportFailedNavigation(navigate("/portfolios/new"));
+		reportFailedNavigation(navigate(newUnitAddress(PORTFOLIO_LEVEL)));
 		return Promise.resolve();
 	};
 
 	const handleAddTeam = () => {
-		reportFailedNavigation(navigate("/teams/new"));
+		reportFailedNavigation(navigate(newUnitAddress(TEAM_LEVEL)));
 		return Promise.resolve();
 	};
 

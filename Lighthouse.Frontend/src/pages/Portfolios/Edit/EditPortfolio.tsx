@@ -13,8 +13,10 @@ import {
 	useTeamsLoader,
 	useUnitListsChanged,
 } from "../../../hooks/useUnitLists";
+import { PORTFOLIO_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { IPortfolioSettings } from "../../../models/Portfolio/PortfolioSettings";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import { unitAddress } from "../../../models/Units/unitAddress";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
@@ -85,12 +87,14 @@ const EditPortfolio: React.FC = () => {
 			await unitListsChanged();
 			await portfolioService.refreshFeaturesForPortfolio(savedSettings.id);
 			reportFailedNavigation(
-				navigate(`/portfolios/${savedSettings.id}/settings`),
+				navigate(unitAddress(PORTFOLIO_LEVEL, savedSettings.id, "settings")),
 			);
 		} else {
 			savedSettings = await portfolioService.updatePortfolio(updatedSettings);
 			await unitListsChanged();
-			reportFailedNavigation(navigate(`/portfolios/${savedSettings.id}`));
+			reportFailedNavigation(
+				navigate(unitAddress(PORTFOLIO_LEVEL, savedSettings.id)),
+			);
 		}
 		return savedSettings;
 	};
@@ -108,7 +112,9 @@ const EditPortfolio: React.FC = () => {
 		await refreshPermissions();
 		await unitListsChanged();
 		await portfolioService.refreshFeaturesForPortfolio(savedSettings.id);
-		reportFailedNavigation(navigate(`/portfolios/${savedSettings.id}/metrics`));
+		reportFailedNavigation(
+			navigate(unitAddress(PORTFOLIO_LEVEL, savedSettings.id, "metrics")),
+		);
 	};
 
 	if (gate.isLoading) {

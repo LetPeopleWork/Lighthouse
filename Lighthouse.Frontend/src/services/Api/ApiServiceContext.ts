@@ -74,6 +74,7 @@ import {
 	type ITerminologyService,
 	TerminologyService,
 } from "./TerminologyService";
+import { type IUnitService, UnitService } from "./UnitService";
 import { type IUsageDataService, UsageDataService } from "./UsageDataService";
 import { type IVersionService, VersionService } from "./VersionService";
 import { type IWizardService, WizardService } from "./WizardService";
@@ -90,6 +91,7 @@ export interface IApiServiceContext {
 	portfolioService: IPortfolioService;
 	settingsService: ISettingsService;
 	teamService: ITeamService;
+	unitService: IUnitService;
 	teamMetricsService: ITeamMetricsService;
 	portfolioMetricsService: IProjectMetricsService;
 	versionService: IVersionService;
@@ -128,6 +130,7 @@ const defaultServices: IApiServiceContext = {
 	portfolioService: new PortfolioService(),
 	settingsService: new SettingsService(),
 	teamService: new TeamService(),
+	unitService: new UnitService(),
 	teamMetricsService: new TeamMetricsService(),
 	portfolioMetricsService: new ProjectMetricsService(),
 	versionService: new VersionService(),

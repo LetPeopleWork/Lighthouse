@@ -11,8 +11,10 @@ import { useRefreshPermissions } from "../../../hooks/useRbac";
 import { useRbacGate } from "../../../hooks/useRbacGate";
 import { useRefinementSetUpReporter } from "../../../hooks/useRefinementSetUpReporter";
 import { useUnitListsChanged } from "../../../hooks/useUnitLists";
+import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import { unitAddress } from "../../../models/Units/unitAddress";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
@@ -59,12 +61,14 @@ const EditTeamPage: React.FC = () => {
 			await refreshPermissions();
 			await unitListsChanged();
 			await teamService.updateTeamData(newSettings.id);
-			reportFailedNavigation(navigate(`/teams/${newSettings.id}/settings`));
+			reportFailedNavigation(
+				navigate(unitAddress(TEAM_LEVEL, newSettings.id, "settings")),
+			);
 		} else {
 			const updated = await teamService.updateTeam(updatedSettings);
 			await unitListsChanged();
 			newSettings = settingsSaved(updated);
-			reportFailedNavigation(navigate(`/teams/${newSettings.id}`));
+			reportFailedNavigation(navigate(unitAddress(TEAM_LEVEL, newSettings.id)));
 		}
 		return newSettings;
 	};
@@ -100,7 +104,9 @@ const EditTeamPage: React.FC = () => {
 		await refreshPermissions();
 		await unitListsChanged();
 		await teamService.updateTeamData(newSettings.id);
-		reportFailedNavigation(navigate(`/teams/${newSettings.id}/metrics`));
+		reportFailedNavigation(
+			navigate(unitAddress(TEAM_LEVEL, newSettings.id, "metrics")),
+		);
 	};
 
 	if (gate.isLoading) {

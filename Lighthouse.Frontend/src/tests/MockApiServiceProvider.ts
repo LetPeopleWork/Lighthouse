@@ -25,6 +25,7 @@ import type { ISurveyNudgeService } from "../services/Api/SurveyNudgeService";
 import type { ISystemInfoService } from "../services/Api/SystemInfoService";
 import type { ITeamService } from "../services/Api/TeamService";
 import type { ITerminologyService } from "../services/Api/TerminologyService";
+import type { IUnitService } from "../services/Api/UnitService";
 import type { IUsageDataService } from "../services/Api/UsageDataService";
 import type { IVersionService } from "../services/Api/VersionService";
 import type { IWorkTrackingSystemService } from "../services/Api/WorkTrackingSystemService";
@@ -52,6 +53,7 @@ export const createMockApiServiceContext = (
 		portfolioService: null as unknown as IApiServiceContext["portfolioService"],
 		settingsService: null as unknown as IApiServiceContext["settingsService"],
 		teamService: null as unknown as IApiServiceContext["teamService"],
+		unitService: null as unknown as IApiServiceContext["unitService"],
 		teamMetricsService:
 			null as unknown as IApiServiceContext["teamMetricsService"],
 		versionService: null as unknown as IApiServiceContext["versionService"],
@@ -285,6 +287,16 @@ export const createMockPortfolioService = (): IPortfolioService => {
 		refreshFeaturesForAllPortfolios: vi.fn(),
 		validatePortfolioSettings: vi.fn(),
 		getSize: vi.fn(),
+	};
+};
+
+export const createMockUnitService = (): IUnitService => {
+	return {
+		getUnit: vi.fn(),
+		getUnitSettings: vi.fn(),
+		saveUnit: vi.fn(),
+		refreshUnit: vi.fn(),
+		deleteUnit: vi.fn(),
 	};
 };
 

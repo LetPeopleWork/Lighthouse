@@ -25,12 +25,15 @@ import {
 	useTeamsLoader,
 	useUnitListsChanged,
 } from "../../../hooks/useUnitLists";
+import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type {
 	IPortfolio,
 	Portfolio,
 } from "../../../models/Portfolio/Portfolio";
+import type { IPortfolioSettings } from "../../../models/Portfolio/PortfolioSettings";
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import { unitAddress } from "../../../models/Units/unitAddress";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
@@ -61,12 +64,12 @@ const initialViewFor = (tabParam: string | undefined): PortfolioViewType =>
 
 const PortfolioDetail: React.FC = () => {
 	const navigate = useNavigate();
-	const { id, tab, reportId } = useParams<{
-		id: string;
+	const { unit, tab, reportId } = useParams<{
+		unit: string;
 		tab?: string;
 		reportId?: string;
 	}>();
-	const portfolioId = Number(id);
+	const portfolioId = Number(unit);
 	const refreshFeatureList = useRefreshFeatureList({
 		kind: "portfolio",
 		id: portfolioId,
@@ -96,7 +99,7 @@ const PortfolioDetail: React.FC = () => {
 
 	const {
 		portfolioService,
-		teamService,
+		unitService,
 		updateSubscriptionService,
 		workTrackingSystemService,
 	} = useContext(ApiServiceContext);
@@ -133,17 +136,22 @@ const PortfolioDetail: React.FC = () => {
 		): Promise<ITeamSettings[]> =>
 			Promise.all(
 				(portfolioData?.involvedTeams ?? []).map((involvedTeam) =>
-					teamService.getTeamSettings(involvedTeam.id),
+					unitService.getUnitSettings(TEAM_LEVEL, involvedTeam.id),
 				),
 			);
 
 		setHasNoAccess(false);
 
 		try {
-			const portfolioData = await portfolioService.getPortfolio(portfolioId);
+			const portfolioData = await unitService.getUnit(
+				PORTFOLIO_LEVEL,
+				portfolioId,
+			);
 			if (portfolioData) {
-				const settings =
-					await portfolioService.getPortfolioSettings(portfolioId);
+				const settings = await unitService.getUnitSettings(
+					PORTFOLIO_LEVEL,
+					portfolioId,
+				);
 				const involvedTeamData = await fetchInvolvedTeams(portfolioData);
 
 				if (settings) {
@@ -162,48 +170,35 @@ const PortfolioDetail: React.FC = () => {
 		}
 
 		setIsLoading(false);
-	}, [portfolioService, teamService, portfolioId]);
+	}, [unitService, portfolioId]);
 
 	const updatePortfolioSettings = useCallback(
-		async (
-			updateFn: (
-				settings: ReturnType<
-					typeof portfolioService.getPortfolioSettings
-				> extends Promise<infer T>
-					? T
-					: never,
-			) => void,
-		) => {
+		async (updateFn: (settings: IPortfolioSettings) => void) => {
 			if (!portfolio) return;
 
-			const settings = await portfolioService.getPortfolioSettings(
+			const settings = await unitService.getUnitSettings(
+				PORTFOLIO_LEVEL,
 				portfolio.id,
 			);
 			updateFn(settings);
-			await portfolioService.updatePortfolio(settings);
+			await unitService.saveUnit(PORTFOLIO_LEVEL, settings);
 			await unitListsChanged();
 			await fetchPortfolio();
 		},
-		[portfolio, portfolioService, fetchPortfolio, unitListsChanged],
+		[portfolio, unitService, fetchPortfolio, unitListsChanged],
 	);
 
 	const updateTeamSettingsFromPortfolio = useCallback(
 		async (
 			teamId: number,
-			updateFn: (
-				settings: ReturnType<
-					typeof teamService.getTeamSettings
-				> extends Promise<infer T>
-					? T
-					: never,
-			) => void,
+			updateFn: (settings: ITeamSettings) => void,
 			shouldRefreshForecasts = false,
 		) => {
 			if (!portfolio) return;
 
-			const settings = await teamService.getTeamSettings(teamId);
+			const settings = await unitService.getUnitSettings(TEAM_LEVEL, teamId);
 			updateFn(settings);
-			await teamService.updateTeam(settings);
+			await unitService.saveUnit(TEAM_LEVEL, settings);
 			await unitListsChanged();
 			await fetchPortfolio();
 
@@ -213,7 +208,7 @@ const PortfolioDetail: React.FC = () => {
 		},
 		[
 			portfolio,
-			teamService,
+			unitService,
 			portfolioService,
 			fetchPortfolio,
 			unitListsChanged,
@@ -227,7 +222,11 @@ const PortfolioDetail: React.FC = () => {
 
 		setIsPortfolioUpdating(true);
 		reportUsage({ name: UsageDataEventName.PortfolioRefreshTriggered });
-		await portfolioService.refreshFeaturesForPortfolio(portfolio.id);
+		await unitService
+			.refreshUnit(PORTFOLIO_LEVEL, portfolio.id)
+			.catch((error) => {
+				console.error("Error requesting an upper unit refresh:", error);
+			});
 	};
 
 	const handleViewChange = (
@@ -236,7 +235,9 @@ const PortfolioDetail: React.FC = () => {
 	) => {
 		setActiveView(newView);
 		reportFailedNavigation(
-			navigate(`/portfolios/${id}/${newView}`, { replace: true }),
+			navigate(unitAddress(PORTFOLIO_LEVEL, portfolioId, newView), {
+				replace: true,
+			}),
 		);
 	};
 

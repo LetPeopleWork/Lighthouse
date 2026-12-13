@@ -2,6 +2,8 @@ import { Box } from "@mui/material";
 import type React from "react";
 import type { IEntityReference } from "../../../models/EntityReference";
 import type { IFeature } from "../../../models/Feature";
+import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
+import { unitAddress } from "../../../models/Units/unitAddress";
 import ProgressIndicator from "../ProgressIndicator/ProgressIndicator";
 import ProgressTitle from "../ProgressIndicator/ProgressTitle";
 import StyledLink from "../StyledLink/StyledLink";
@@ -52,7 +54,7 @@ const FeatureProgressIndicator: React.FC<FeatureProgressIndicatorProps> = ({
 				onShowDetails={onShowDetails}
 			/>
 		) : (
-			<StyledLink to={`/teams/${team.id}`}>{team.name}</StyledLink>
+			<StyledLink to={unitAddress(TEAM_LEVEL, team.id)}>{team.name}</StyledLink>
 		);
 		return (
 			<Box sx={{ width: "100%" }}>
@@ -92,7 +94,9 @@ const FeatureProgressIndicator: React.FC<FeatureProgressIndicatorProps> = ({
 				<Box key={team.id}>
 					<ProgressIndicator
 						title={
-							<StyledLink to={`/teams/${team.id}`}>{team.name}</StyledLink>
+							<StyledLink to={unitAddress(TEAM_LEVEL, team.id)}>
+								{team.name}
+							</StyledLink>
 						}
 						progressableItem={{
 							remainingWork: feature.getRemainingWorkForTeam(team.id),

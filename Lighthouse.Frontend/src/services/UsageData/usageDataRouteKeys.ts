@@ -32,6 +32,18 @@ const portfolioViews = new Map<string, UsageDataRouteKey>([
 
 const detailPages = [
 	{
+		route: "/levels/1/units/:id/:tab?",
+		views: teamViews,
+		shownWhenNoTabIsNamed: UsageDataRouteKey.TeamDetail_Features,
+		opensAs: UsageDataEventName.TeamTabOpened,
+	},
+	{
+		route: "/levels/2/units/:id/:tab?",
+		views: portfolioViews,
+		shownWhenNoTabIsNamed: UsageDataRouteKey.PortfolioDetail_Features,
+		opensAs: UsageDataEventName.PortfolioTabOpened,
+	},
+	{
 		route: "/teams/:id/:tab?",
 		views: teamViews,
 		shownWhenNoTabIsNamed: UsageDataRouteKey.TeamDetail_Features,

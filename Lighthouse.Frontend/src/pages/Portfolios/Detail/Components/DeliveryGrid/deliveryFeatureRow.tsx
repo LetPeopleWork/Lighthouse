@@ -20,6 +20,8 @@ import StyledLink from "../../../../../components/Common/StyledLink/StyledLink";
 import type { Delivery } from "../../../../../models/Delivery";
 import type { IEntityReference } from "../../../../../models/EntityReference";
 import type { IFeature } from "../../../../../models/Feature";
+import { TEAM_LEVEL } from "../../../../../models/Mapping/UnitLevel";
+import { unitAddress } from "../../../../../models/Units/unitAddress";
 import { PREMIUM_UPGRADE_TOOLTIP } from "../../../../../utils/premiumUpgradeTooltip";
 
 // A Feature's own chance of landing, not the Delivery's — the Delivery's asks whether they ALL land,
@@ -181,7 +183,7 @@ export const OwningTeams: React.FC<{
 	return (
 		<Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
 			{teamsWithWork.map((team) => (
-				<StyledLink key={team.id} to={`/teams/${team.id}`}>
+				<StyledLink key={team.id} to={unitAddress(TEAM_LEVEL, team.id)}>
 					<Typography variant="body2">{team.name}</Typography>
 				</StyledLink>
 			))}

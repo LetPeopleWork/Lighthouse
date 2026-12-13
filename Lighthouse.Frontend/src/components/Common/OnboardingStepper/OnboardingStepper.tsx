@@ -17,10 +17,12 @@ import { useMemo, useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router";
 import type { LicenseCheckStatus } from "../../../hooks/useLicenseRestrictions";
 import type { ILevel } from "../../../models/Levels/Level";
+import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import {
 	newConnectionPath,
 	settingsTabPath,
 } from "../../../models/Settings/settingsAreas";
+import { newUnitAddress } from "../../../models/Units/unitAddress";
 import { LicenseTooltip } from "../../App/License/LicenseToolTip";
 import { levelsSentence } from "./levelsSentence";
 import TeamsOnlyQuestion from "./TeamsOnlyQuestion";
@@ -125,7 +127,7 @@ const OnboardingStepper: React.FC<OnboardingStepperProps> = ({
 		{
 			label: `Add ${teamTerm}`,
 			description: `Configure a ${teamTerm} to start tracking flow metrics and run manual forecasts.`,
-			action: () => navigate("/teams/new"),
+			action: () => navigate(newUnitAddress(TEAM_LEVEL)),
 			actionLabel: `Add ${teamTerm}`,
 			enabled: hasConnections && canCreateTeam,
 			licenseGated: true,
@@ -133,7 +135,7 @@ const OnboardingStepper: React.FC<OnboardingStepperProps> = ({
 		{
 			label: `Add ${portfolioTerm}`,
 			description: `Group ${teamTerm}s into a ${portfolioTerm} for Flight Level II metrics and continuous forecasting.`,
-			action: () => navigate("/portfolios/new"),
+			action: () => navigate(newUnitAddress(PORTFOLIO_LEVEL)),
 			actionLabel: `Add ${portfolioTerm}`,
 			enabled: hasTeams && canCreatePortfolio,
 			licenseGated: true,

@@ -1,11 +1,13 @@
 import { Box, TextField } from "@mui/material";
 import type React from "react";
 import { useCallback } from "react";
+import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import {
 	type ITeamSettings,
 	LEAST_FEATURE_WIP,
 } from "../../../models/Team/TeamSettings";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import { unitAddress } from "../../../models/Units/unitAddress";
 import { useTerminology } from "../../../services/TerminologyContext";
 import StyledLink from "../StyledLink/StyledLink";
 import {
@@ -114,7 +116,9 @@ const PortfolioFeatureWipQuickSetting: React.FC<
 						<TextField
 							key={team.id}
 							label={
-								<StyledLink to={`/teams/${team.id}`}>{team.name}</StyledLink>
+								<StyledLink to={unitAddress(TEAM_LEVEL, team.id)}>
+									{team.name}
+								</StyledLink>
 							}
 							type="number"
 							fullWidth

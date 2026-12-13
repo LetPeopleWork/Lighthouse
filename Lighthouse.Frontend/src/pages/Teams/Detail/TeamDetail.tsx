@@ -32,9 +32,11 @@ import { useRbac } from "../../../hooks/useRbac";
 import { useRefinementSetUpReporter } from "../../../hooks/useRefinementSetUpReporter";
 import { useScopedAccess } from "../../../hooks/useScopedAccess";
 import { useUnitListsChanged } from "../../../hooks/useUnitLists";
+import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { Team } from "../../../models/Team/Team";
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import { unitAddress } from "../../../models/Units/unitAddress";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
@@ -88,12 +90,12 @@ const refinementTabTooltip = (
 
 const TeamDetail: React.FC = () => {
 	const navigate = useNavigate();
-	const { id, tab, reportId } = useParams<{
-		id: string;
+	const { unit, tab, reportId } = useParams<{
+		unit: string;
 		tab?: string;
 		reportId?: string;
 	}>();
-	const teamId = Number(id);
+	const teamId = Number(unit);
 	const refreshFeatureList = useRefreshFeatureList({
 		kind: "team",
 		id: teamId,
@@ -125,8 +127,12 @@ const TeamDetail: React.FC = () => {
 	const activeViewRef = useRef(activeView);
 	activeViewRef.current = activeView;
 
-	const { teamService, updateSubscriptionService, workTrackingSystemService } =
-		useContext(ApiServiceContext);
+	const {
+		teamService,
+		unitService,
+		updateSubscriptionService,
+		workTrackingSystemService,
+	} = useContext(ApiServiceContext);
 	const unitListsChanged = useUnitListsChanged();
 	const reportUsage = useUsageDataReporter();
 	useFeaturesHeldForUsageData(
@@ -147,31 +153,27 @@ const TeamDetail: React.FC = () => {
 	const fetchTeam = useCallback(async () => {
 		setHasNoAccess(false);
 
-		const teamData = await teamService.getTeam(teamId).catch(() => undefined);
+		const teamData = await unitService
+			.getUnit(TEAM_LEVEL, teamId)
+			.catch(() => undefined);
 
 		setTeam(teamData ?? undefined);
 		setHasNoAccess(!teamData);
 		setIsLoading(false);
 
 		return teamData;
-	}, [teamService, teamId]);
+	}, [unitService, teamId]);
 
 	const updateTeamSettings = useCallback(
 		async (
-			updateFn: (
-				settings: ReturnType<
-					typeof teamService.getTeamSettings
-				> extends Promise<infer T>
-					? T
-					: never,
-			) => void,
+			updateFn: (settings: ITeamSettings) => void,
 			shouldUpdatePortfolioForecasts = false,
 		) => {
 			if (!team) return;
 
-			const settings = await teamService.getTeamSettings(team.id);
+			const settings = await unitService.getUnitSettings(TEAM_LEVEL, team.id);
 			updateFn(settings);
-			await teamService.updateTeam(settings);
+			await unitService.saveUnit(TEAM_LEVEL, settings);
 			await unitListsChanged();
 			await fetchTeam();
 
@@ -179,29 +181,31 @@ const TeamDetail: React.FC = () => {
 				await teamService.updateForecastsForTeamPortfolios(team.id);
 			}
 		},
-		[team, teamService, fetchTeam, unitListsChanged],
+		[team, teamService, unitService, fetchTeam, unitListsChanged],
 	);
 
 	// The save already went through, so a failed read here keeps the Team on screen rather than
 	// saying it can no longer be reached.
 	const rereadTeamAfterSave = useCallback(async () => {
-		const teamData = await teamService.getTeam(teamId).catch(() => undefined);
+		const teamData = await unitService
+			.getUnit(TEAM_LEVEL, teamId)
+			.catch(() => undefined);
 		if (teamData) {
 			setTeam(teamData);
 		}
-	}, [teamService, teamId]);
+	}, [unitService, teamId]);
 
 	// The settings form saves without leaving Settings, so the Team is read again right after an
 	// accepted save: anything the saved settings switch on, such as the Refinement tab, shows at once.
 	const saveTeamSettings = useCallback(
 		async (settings: ITeamSettings) => {
-			const savedSettings = await teamService.updateTeam(settings);
+			const savedSettings = await unitService.saveUnit(TEAM_LEVEL, settings);
 			await unitListsChanged();
 			settingsSaved(savedSettings);
 			await rereadTeamAfterSave();
 			return savedSettings;
 		},
-		[teamService, rereadTeamAfterSave, settingsSaved, unitListsChanged],
+		[unitService, rereadTeamAfterSave, settingsSaved, unitListsChanged],
 	);
 
 	const onUpdateTeamData = async () => {
@@ -211,7 +215,9 @@ const TeamDetail: React.FC = () => {
 
 		setIsTeamUpdating(true);
 		reportUsage({ name: UsageDataEventName.TeamRefreshTriggered });
-		await teamService.updateTeamData(team.id);
+		await unitService.refreshUnit(TEAM_LEVEL, team.id).catch((error) => {
+			console.error("Error requesting a team data update:", error);
+		});
 	};
 
 	const fetchTeamRef = useRef(fetchTeam);
@@ -327,10 +333,10 @@ const TeamDetail: React.FC = () => {
 			const newView = "forecasts";
 			setActiveView(newView);
 			reportFailedNavigation(
-				navigate(`/teams/${id}/${newView}`, { replace: true }),
+				navigate(unitAddress(TEAM_LEVEL, teamId, newView), { replace: true }),
 			);
 		}
-	}, [team, activeView, id, navigate]);
+	}, [team, activeView, teamId, navigate]);
 
 	// Flush any pending background refresh as soon as the user leaves the settings tab
 	useEffect(() => {
@@ -352,7 +358,7 @@ const TeamDetail: React.FC = () => {
 	) => {
 		setActiveView(newView);
 		reportFailedNavigation(
-			navigate(`/teams/${id}/${newView}`, { replace: true }),
+			navigate(unitAddress(TEAM_LEVEL, teamId, newView), { replace: true }),
 		);
 	};
 
@@ -560,7 +566,9 @@ const TeamDetail: React.FC = () => {
 											workTrackingSystemService.getConnectionSummaries()
 										}
 										getTeamSettings={() =>
-											teamService.getTeamSettings(team.id).then(settingsLoaded)
+											unitService
+												.getUnitSettings(TEAM_LEVEL, team.id)
+												.then(settingsLoaded)
 										}
 										saveTeamSettings={saveTeamSettings}
 										validateTeamSettings={(settings) =>

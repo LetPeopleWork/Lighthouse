@@ -6,6 +6,10 @@ import { Box, IconButton, Tooltip, useTheme } from "@mui/material";
 import type React from "react";
 import { Link, useNavigate } from "react-router";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
+import {
+	levelOfCollection,
+	unitAddress,
+} from "../../../models/Units/unitAddress";
 import { reportFailedNavigation } from "../../../utils/navigation";
 import RowActionsMenu from "./RowActionsMenu";
 
@@ -76,10 +80,19 @@ const RowActionsCell: React.FC<RowActionsCellProps> = ({
 		return (
 			<RowActionsMenu
 				rowName={row.name}
-				onDetails={() => reportFailedNavigation(navigate(`/${api}/${row.id}`))}
+				onDetails={() =>
+					reportFailedNavigation(
+						navigate(unitAddress(levelOfCollection(api), row.id)),
+					)
+				}
 				onEdit={
 					canEdit
-						? () => reportFailedNavigation(navigate(`/${api}/edit/${row.id}`))
+						? () =>
+								reportFailedNavigation(
+									navigate(
+										unitAddress(levelOfCollection(api), row.id, "settings"),
+									),
+								)
 						: undefined
 				}
 				onClone={canClone ? () => onClone(row) : undefined}
@@ -100,14 +113,14 @@ const RowActionsCell: React.FC<RowActionsCellProps> = ({
 			<ActionIconButton
 				label="Details"
 				isTablet={isTablet}
-				to={`/${api}/${row.id}`}
+				to={unitAddress(levelOfCollection(api), row.id)}
 				icon={<InfoIcon fontSize={iconSize} />}
 			/>
 			{canEdit && (
 				<ActionIconButton
 					label="Edit"
 					isTablet={isTablet}
-					to={`/${api}/edit/${row.id}`}
+					to={unitAddress(levelOfCollection(api), row.id, "settings")}
 					icon={<EditIcon fontSize={iconSize} />}
 				/>
 			)}

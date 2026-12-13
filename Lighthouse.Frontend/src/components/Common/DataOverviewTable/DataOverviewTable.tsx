@@ -14,9 +14,15 @@ import type React from "react";
 import { useCallback, useMemo } from "react";
 import { Link, useNavigate } from "react-router";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
+import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { IPortfolio } from "../../../models/Portfolio/Portfolio";
 import { settingsTabPath } from "../../../models/Settings/settingsAreas";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import {
+	levelOfCollection,
+	newUnitAddress,
+	unitAddress,
+} from "../../../models/Units/unitAddress";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { reportFailedNavigation } from "../../../utils/navigation";
 import { NAME_MIN_WIDTH } from "../DataGrid/columnFit";
@@ -88,10 +94,10 @@ const DataOverviewTable: React.FC<DataOverviewTableProps<IFeatureOwner>> = ({
 	const handleClone = useCallback(
 		(item: IFeatureOwner) => {
 			if (api === "teams") {
-				reportFailedNavigation(navigate(`/teams/new?cloneFrom=${item.id}`));
+				reportFailedNavigation(navigate(newUnitAddress(TEAM_LEVEL, item.id)));
 			} else if (api === "portfolios") {
 				reportFailedNavigation(
-					navigate(`/portfolios/new?cloneFrom=${item.id}`),
+					navigate(newUnitAddress(PORTFOLIO_LEVEL, item.id)),
 				);
 			}
 		},
@@ -115,7 +121,7 @@ const DataOverviewTable: React.FC<DataOverviewTableProps<IFeatureOwner>> = ({
 					fit: { kind: "text", minWidth: NAME_MIN_WIDTH },
 					renderCell: ({ row }) => (
 						<Link
-							to={`/${api}/${row.id}`}
+							to={unitAddress(levelOfCollection(api), row.id)}
 							style={{
 								textDecoration: "none",
 								color: theme.palette.primary.main,

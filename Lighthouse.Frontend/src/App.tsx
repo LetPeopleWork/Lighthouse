@@ -11,6 +11,7 @@ import {
 	Route,
 	BrowserRouter as Router,
 	Routes,
+	useLocation,
 	useParams,
 } from "react-router";
 import BlockedPage from "./components/App/Auth/BlockedPage";
@@ -24,6 +25,12 @@ import SplashScreen from "./components/App/SplashScreen/SplashScreen";
 import { UsageDataAsk } from "./components/UsageData/UsageDataAsk";
 import { useAuthGuard } from "./hooks/useAuthGuard";
 import { UsageDataConsentProvider } from "./hooks/useUsageDataConsent";
+import {
+	PORTFOLIO_LEVEL,
+	TEAM_LEVEL,
+	type UnitLevel,
+} from "./models/Mapping/UnitLevel";
+import { addressOfOldLink } from "./models/Units/unitAddress";
 import { reportPrintRoutes } from "./pages/Common/Reports/print/reportPrintRoutes";
 import { settingsRoutes } from "./pages/Settings/settingsRoutes";
 import "./App.css";
@@ -44,16 +51,10 @@ const OverviewDashboard = lazy(
 const OAuthPopupComplete = lazy(
 	() => import("./components/Common/Connections/OAuthPopupComplete"),
 );
-const PortfolioDetail = lazy(
-	() => import("./pages/Portfolios/Detail/PortfolioDetail"),
-);
-const EditPortfolio = lazy(
-	() => import("./pages/Portfolios/Edit/EditPortfolio"),
-);
 const FeaturesView = lazy(() => import("./pages/Features/FeaturesView"));
 const ReportsPage = lazy(() => import("./pages/Reports/ReportsPage"));
-const TeamDetail = lazy(() => import("./pages/Teams/Detail/TeamDetail"));
-const EditTeam = lazy(() => import("./pages/Teams/Edit/EditTeam"));
+const UnitDetail = lazy(() => import("./pages/Units/Detail/UnitDetail"));
+const UnitCreate = lazy(() => import("./pages/Units/Edit/UnitCreate"));
 
 const RouteFallback: React.FC = () => (
 	<Box
@@ -81,14 +82,11 @@ const queryClient = new QueryClient({
 	},
 });
 
-const TeamEditRedirect: React.FC = () => {
-	const { id } = useParams<{ id: string }>();
-	return <Navigate to={`/teams/${id}/settings`} replace />;
-};
-
-const PortfolioEditRedirect: React.FC = () => {
-	const { id } = useParams<{ id: string }>();
-	return <Navigate to={`/portfolios/${id}/settings`} replace />;
+/** An address of the old kind, under /teams or /portfolios, sends the reader to the same page at its level and number. */
+const OldUnitLink: React.FC<{ readonly level: UnitLevel }> = ({ level }) => {
+	const { "*": rest = "" } = useParams();
+	const { search } = useLocation();
+	return <Navigate to={addressOfOldLink(level, rest, search)} replace />;
 };
 
 const SPLASH_MIN_MS = 5000;
@@ -255,27 +253,22 @@ const App: React.FC = () => {
 											path="/oauth/popup-complete"
 											element={<OAuthPopupComplete />}
 										/>
-										<Route path="/teams">
-											<Route path=":id/:tab?" element={<TeamDetail />} />
+										<Route path="/levels/:level/units">
+											<Route path="new" element={<UnitCreate />} />
+											<Route path=":unit/:tab?" element={<UnitDetail />} />
 											<Route
-												path=":id/:tab/:reportId"
-												element={<TeamDetail />}
+												path=":unit/:tab/:reportId"
+												element={<UnitDetail />}
 											/>
-											<Route path="edit/:id" element={<TeamEditRedirect />} />
-											<Route path="new" element={<EditTeam />} />
 										</Route>
-										<Route path="/portfolios">
-											<Route path=":id/:tab?" element={<PortfolioDetail />} />
-											<Route
-												path=":id/:tab/:reportId"
-												element={<PortfolioDetail />}
-											/>
-											<Route
-												path="edit/:id"
-												element={<PortfolioEditRedirect />}
-											/>
-											<Route path="new" element={<EditPortfolio />} />
-										</Route>
+										<Route
+											path="/teams/*"
+											element={<OldUnitLink level={TEAM_LEVEL} />}
+										/>
+										<Route
+											path="/portfolios/*"
+											element={<OldUnitLink level={PORTFOLIO_LEVEL} />}
+										/>
 										<Route path="/features" element={<FeaturesView />} />
 										<Route path="/reports" element={<ReportsPage />} />
 										{settingsRoutes()}

@@ -19,6 +19,8 @@ const listeners = new Set<() => void>();
 const keyOf = (kind: OwnerKind, id: string): string => `${kind}:${id}`;
 
 const owners = [
+	{ route: "/levels/1/units/:id/*", kind: "Team" },
+	{ route: "/levels/2/units/:id/*", kind: "Portfolio" },
 	{ route: "/teams/:id/*", kind: "Team" },
 	{ route: "/portfolios/:id/*", kind: "Portfolio" },
 ] as const;
