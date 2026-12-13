@@ -56,6 +56,27 @@ const bothLines = {
 
 const noLines = { needsItemTypes: [], typesOnBothLevels: [], movedItems: [] };
 
+const checkoutMovedOutOfTwoDeliveries = {
+	needsItemTypes: [],
+	typesOnBothLevels: [],
+	movedItems: [
+		{
+			referenceId: "CHK-1",
+			itemName: "One-click checkout",
+			lostByName: "Growth",
+			holderName: "Payments",
+			leftDeliveries: ["Spring release", "Summer release"],
+		},
+		{
+			referenceId: "CHK-3",
+			itemName: "Search",
+			lostByName: "Growth",
+			holderName: "Payments",
+			leftDeliveries: [],
+		},
+	],
+};
+
 const onlyTheNeedsATypeLine = {
 	needsItemTypes: [roadmapCrewNeedsATypeLine],
 	typesOnBothLevels: [],
@@ -312,6 +333,28 @@ describe("Structure & terms tab after the upgrade", () => {
 					teams: "Squads",
 					portfolios: "Tribes",
 				}),
+			),
+		).toBeVisible();
+	});
+
+	it("says which items the upgrade gave to the unit with the lower number, in the organisation's words, and which Deliveries they left", async () => {
+		openStructureAndTerms({
+			getUpgradeNotes: vi
+				.fn()
+				.mockResolvedValue(checkoutMovedOutOfTwoDeliveries),
+			words: { portfolio: "Tribe", deliveries: "Releases" },
+		});
+
+		await screen.findByText(AFTER_THE_UPGRADE);
+
+		expect(
+			theSentence(
+				"CHK-1 One-click checkout now belongs to Payments only. Growth read it too and no longer lists it (the Tribe with the lower number keeps it). Removed from Growth's Releases: Spring release, Summer release.",
+			),
+		).toBeVisible();
+		expect(
+			theSentence(
+				"CHK-3 Search now belongs to Payments only. Growth read it too and no longer lists it (the Tribe with the lower number keeps it).",
 			),
 		).toBeVisible();
 	});

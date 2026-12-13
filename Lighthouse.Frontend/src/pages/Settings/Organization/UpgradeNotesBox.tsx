@@ -25,6 +25,7 @@ import type { IUpgradeNotesService } from "../../../services/Api/LevelService";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { fireAndForget } from "../../../utils/fireAndForget";
 import { COULD_NOT_SAVE } from "./couldNotSave";
+import { movedItemSentence } from "./movedItemSentence";
 import { needsItemTypesSentence } from "./needsItemTypesSentence";
 
 const UPGRADE_NOTES = ["levels", "upgrade-notes"] as const;
@@ -119,13 +120,13 @@ const TypeOnBothLevelsLine: React.FC<{
 
 const MovedItemLine: React.FC<{ note: IMovedItemNote }> = ({ note }) => {
 	const { getTerm } = useTerminology();
-	const left =
-		note.leftDeliveries.length === 0
-			? ""
-			: ` It left ${note.leftDeliveries.join(", ")}.`;
 	return (
 		<Typography variant="body2">
-			{`${note.referenceId} ${note.itemName} belongs to ${note.holderName} now: ${getTerm(TERMINOLOGY_KEYS.PORTFOLIOS)} that read the same ${getTerm(TERMINOLOGY_KEYS.FEATURE)} keep it with the lower number, so ${note.lostByName} lost it.${left}`}
+			{movedItemSentence(note, {
+				portfolio: getTerm(TERMINOLOGY_KEYS.PORTFOLIO),
+				delivery: getTerm(TERMINOLOGY_KEYS.DELIVERY),
+				deliveries: getTerm(TERMINOLOGY_KEYS.DELIVERIES),
+			})}
 		</Typography>
 	);
 };
