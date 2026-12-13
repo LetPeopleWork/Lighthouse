@@ -51,6 +51,18 @@ const unitServiceOverTheOldOnes = (
 		upper: () => U,
 	): T | U => (level === 1 ? leaf() : upper());
 	return {
+		listUnits: ((level: number) =>
+			atLevel(
+				level,
+				() => overrides.teamService?.getTeams(),
+				() => overrides.portfolioService?.getPortfolios(),
+			)) as IUnitService["listUnits"],
+		createUnit: ((level: number, settings: never) =>
+			atLevel(
+				level,
+				() => overrides.teamService?.createTeam(settings),
+				() => overrides.portfolioService?.createPortfolio(settings),
+			)) as IUnitService["createUnit"],
 		getUnit: ((level: number, unit: number) =>
 			atLevel(
 				level,
@@ -338,6 +350,8 @@ export const createMockPortfolioService = (): IPortfolioService => {
 
 export const createMockUnitService = (): IUnitService => {
 	return {
+		listUnits: vi.fn(),
+		createUnit: vi.fn(),
 		getUnit: vi.fn(),
 		getUnitSettings: vi.fn(),
 		saveUnit: vi.fn(),

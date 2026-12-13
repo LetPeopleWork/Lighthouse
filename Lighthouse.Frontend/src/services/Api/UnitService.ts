@@ -28,6 +28,12 @@ export type UnitOfLevel<L extends UnitLevel> = UnitsByLevel[L];
 export type UnitSettingsOfLevel<L extends UnitLevel> = SettingsByLevel[L];
 
 export interface IUnitService {
+	/** Every unit of a level the caller may read. */
+	listUnits<L extends UnitLevel>(level: L): Promise<UnitsByLevel[L][]>;
+	createUnit<L extends UnitLevel>(
+		level: L,
+		settings: SettingsByLevel[L],
+	): Promise<SettingsByLevel[L]>;
 	/** The unit, or nothing when it is not there or the caller may not read it. */
 	getUnit<L extends UnitLevel>(
 		level: L,
@@ -92,6 +98,40 @@ export class UnitService extends BaseApiService implements IUnitService {
 		[TEAM_LEVEL]: (answer) => BaseApiService.deserializeTeam(answer),
 		[PORTFOLIO_LEVEL]: (answer) => BaseApiService.deserializePortfolio(answer),
 	};
+
+	private static readonly listOfLevel: {
+		[L in UnitLevel]: (answer: unknown[]) => UnitsByLevel[L][];
+	} = {
+		[TEAM_LEVEL]: (answer) =>
+			answer
+				.map((element) => BaseApiService.deserializeTeam(element))
+				.filter((team): team is Team => team !== null),
+		[PORTFOLIO_LEVEL]: (answer) =>
+			answer.map((element) => BaseApiService.deserializePortfolio(element)),
+	};
+
+	listUnits<L extends UnitLevel>(level: L): Promise<UnitsByLevel[L][]> {
+		return this.withErrorHandling(async () => {
+			const endpoint = `/levels/${level}/units`;
+			const response = await this.apiService.get<unknown[]>(endpoint);
+			return UnitService.listOfLevel[level](
+				BaseApiService.asArray(response.data, endpoint),
+			);
+		});
+	}
+
+	createUnit<L extends UnitLevel>(
+		level: L,
+		settings: SettingsByLevel[L],
+	): Promise<SettingsByLevel[L]> {
+		return this.withErrorHandling(async () => {
+			const response = await this.apiService.post<SettingsByLevel[L]>(
+				`/levels/${level}/units`,
+				settings,
+			);
+			return response.data;
+		});
+	}
 
 	async getUnit<L extends UnitLevel>(
 		level: L,

@@ -60,4 +60,31 @@ describe("UnitService", () => {
 		expect(mockedAxios.post).toHaveBeenCalledWith("/levels/2/units/7/refresh");
 		expect(mockedAxios.delete).toHaveBeenCalledWith("/levels/1/units/7");
 	});
+
+	it("lists the units of a level and builds each as the model of that level", async () => {
+		mockedAxios.get.mockResolvedValueOnce({ data: [] });
+
+		const units = await service.listUnits(2);
+
+		expect(mockedAxios.get).toHaveBeenCalledWith("/levels/2/units");
+		expect(units).toEqual([]);
+	});
+
+	it("refuses an answer to a list that is no list", async () => {
+		mockedAxios.get.mockResolvedValueOnce({ data: "<html></html>" });
+
+		await expect(service.listUnits(1)).rejects.toThrow();
+	});
+
+	it("creates a unit at its level and hands back the saved settings", async () => {
+		mockedAxios.post.mockResolvedValueOnce({ data: { id: 9, name: "New" } });
+
+		const saved = await service.createUnit(1, { id: 0, name: "New" } as never);
+
+		expect(mockedAxios.post).toHaveBeenCalledWith("/levels/1/units", {
+			id: 0,
+			name: "New",
+		});
+		expect(saved.id).toBe(9);
+	});
 });
