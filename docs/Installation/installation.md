@@ -47,7 +47,8 @@ See [Server Installation](./server.html) for all options including Docker setup 
 
 ## Upgrading to the release that puts Teams and Portfolios in one table
 
-On its first start, this release moves every Team and every Portfolio into one table. Before you upgrade:
+On its first start, this release moves every Team and every Portfolio into one table. **Plan a short outage:** Lighthouse
+does not answer while the move runs, usually for less than a minute, longer on a large database. Before you upgrade:
 
 - **Take a backup** under *Settings → System → Database* (see [Database Management](../settings/databasemanagement.html#backup)).
   The backup does not hold the encryption key. Keep the key folder (or the key you configured) as well.
