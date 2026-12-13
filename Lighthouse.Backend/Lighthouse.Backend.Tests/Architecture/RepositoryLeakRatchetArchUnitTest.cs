@@ -33,12 +33,12 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.API.DeliveriesController",
             "Lighthouse.Backend.API.DeliveryNotesController",
             "Lighthouse.Backend.API.FeaturesController",
-            "Lighthouse.Backend.API.PortfolioController",
+            "Lighthouse.Backend.API.UpperUnitEndpoints",
             "Lighthouse.Backend.API.PortfolioMetricsController",
-            "Lighthouse.Backend.API.PortfoliosController",
-            "Lighthouse.Backend.API.TeamController",
+            "Lighthouse.Backend.API.UpperUnitCollectionEndpoints",
+            "Lighthouse.Backend.API.LeafUnitEndpoints",
             "Lighthouse.Backend.API.TeamMetricsController",
-            "Lighthouse.Backend.API.TeamsController",
+            "Lighthouse.Backend.API.LeafUnitCollectionEndpoints",
         ];
 
 

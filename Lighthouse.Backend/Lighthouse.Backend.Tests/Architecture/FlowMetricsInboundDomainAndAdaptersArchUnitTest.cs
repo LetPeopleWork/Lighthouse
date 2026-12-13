@@ -44,10 +44,10 @@ namespace Lighthouse.Backend.Tests.Architecture
         // Every outside type that reached the module's Domain when the module was cut out. The list only shrinks.
         private static readonly string[] OutsideTypesReachingTheDomain =
         [
-            "Lighthouse.Backend.API.PortfolioController",
-            "Lighthouse.Backend.API.PortfoliosController",
-            "Lighthouse.Backend.API.TeamController",
-            "Lighthouse.Backend.API.TeamsController",
+            "Lighthouse.Backend.API.UpperUnitEndpoints",
+            "Lighthouse.Backend.API.UpperUnitCollectionEndpoints",
+            "Lighthouse.Backend.API.LeafUnitEndpoints",
+            "Lighthouse.Backend.API.LeafUnitCollectionEndpoints",
             "Lighthouse.Backend.Modules.WorkItems.Application.DefaultFeatureSize",
             "Lighthouse.Backend.Modules.Reports.Application.Metrics.DailySeriesSummary",
         ];

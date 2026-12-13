@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string FixtureHttpNamespace = "Lighthouse.Backend.Modules.AccessHttpFixtures.Http";
 
-        private const int TheMeasuredNumberOfGuardedActions = 266;
+        private const int TheMeasuredNumberOfGuardedActions = 274;
 
         private static readonly string[] TheFourAttributeNames = ["RbacGuardAttribute", "AccessMarkerAttribute", "SignedInOnlyAttribute", "CheckedInHandlerAttribute"];
 
@@ -38,6 +38,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Boolean Check { get; set; }",
             "Boolean RequiresScope()",
             "RbacGuardRequirement Requirement { get; set; }",
+            "String LevelRouteKey { get; set; }",
             "String ScopeIdRouteKey { get; set; }",
             "Task OnAuthorizationAsync(AuthorizationFilterContext)",
             "new()",
