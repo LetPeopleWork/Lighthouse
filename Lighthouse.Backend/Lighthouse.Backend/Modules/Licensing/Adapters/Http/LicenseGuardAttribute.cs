@@ -20,6 +20,12 @@ namespace Lighthouse.Backend.Modules.Licensing.Adapters.Http
 
         public bool CheckPortfolioConstraint { get; set; } = false;
 
+        /// <summary>
+        /// The route parameter that names the level of the unit. When it is set, the limit of that level is checked, with the
+        /// override of that level; a level nobody has is left to the access guard to refuse.
+        /// </summary>
+        public string? LevelRouteKey { get; set; }
+
         public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
         {
             var licenseService = context.HttpContext.RequestServices.GetService<ILicenseService>();
@@ -44,12 +50,16 @@ namespace Lighthouse.Backend.Modules.Licensing.Adapters.Http
                 return;
             }
 
-            if (CheckTeamConstraint)
+            var level = LevelRouteKey is not null && context.RouteData.Values.TryGetValue(LevelRouteKey, out var routed) && int.TryParse(routed?.ToString(), out var number)
+                ? LevelId.FromNumber(number)
+                : (LevelId?)null;
+
+            if (CheckTeamConstraint || level == LevelId.Team)
             {
                 await RefuseAboveTheLimit(context, LevelId.Team, TeamLimitOverride, units => units.TeamCount());
             }
 
-            if (CheckPortfolioConstraint)
+            if (CheckPortfolioConstraint || level == LevelId.Portfolio)
             {
                 await RefuseAboveTheLimit(context, LevelId.Portfolio, PortfolioLimitOverride, units => units.PortfolioCount());
             }

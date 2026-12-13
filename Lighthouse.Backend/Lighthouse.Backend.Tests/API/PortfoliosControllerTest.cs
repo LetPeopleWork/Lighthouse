@@ -557,7 +557,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private PortfoliosController CreateSubject()
         {
-            return new PortfoliosController(
+            return new PortfoliosController(new UnitsController(null!, new UpperUnitCollectionEndpoints(
                 portfolioRepoMock.Object,
                 unitReaderMock.Object,
                 unitRefreshMock.Object,
@@ -573,7 +573,7 @@ namespace Lighthouse.Backend.Tests.API
                 fingerprintStoreMock.Object,
                 defaultSizeGuessStoreMock.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id))
-            );
+            ), null!));
         }
 
         private static List<Portfolio> GetTestPortfolios()

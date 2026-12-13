@@ -1,0 +1,60 @@
+using System.Text.Json;
+using Lighthouse.Backend.API.DTO;
+using Lighthouse.Backend.API.Helpers;
+using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Authorization;
+using Lighthouse.Backend.Modules.Access.Adapters.Http;
+using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Lighthouse.Backend.API
+{
+    /// <summary>
+    /// The units of one level: listed and created through the level in the address. The old Team and Portfolio collection
+    /// controllers hand their requests to <see cref="Leaf"/> and <see cref="Upper"/> and answer as they always did.
+    /// </summary>
+    [Route("api/v1/levels/{levelId:int}/units")]
+    [Route("api/latest/levels/{levelId:int}/units")]
+    [ApiController]
+    public class UnitsController(
+        LeafUnitCollectionEndpoints leaf,
+        UpperUnitCollectionEndpoints upper,
+        SettingBodies settingBodies)
+        : ControllerBase
+    {
+        /// <summary>The routes of the leaf units as a collection, answering the request this controller was given.</summary>
+        public LeafUnitCollectionEndpoints Leaf => leaf.Serving(this);
+
+        /// <summary>The routes of the upper units as a collection, answering the request this controller was given.</summary>
+        public UpperUnitCollectionEndpoints Upper => upper.Serving(this);
+
+        [CheckedInHandler("Returns only the units of the level that the caller may read.")]
+        [HttpGet]
+        public async Task<IActionResult> All(int levelId)
+        {
+            var level = LevelId.FromNumber(levelId);
+            if (level == LevelId.Team)
+            {
+                return Ok(await Leaf.All());
+            }
+
+            return level == LevelId.Portfolio ? Ok(await Upper.All()) : NotFound();
+        }
+
+        [HttpPost]
+        [LicenseGuard(LevelRouteKey = "levelId", TeamLimitOverride = 2, PortfolioLimitOverride = 0)]
+        [RbacGuard(RbacGuardRequirement.CanCreateTeam, LevelRouteKey = "levelId")]
+        public async Task<IActionResult> Create(int levelId, [FromBody] JsonElement setting, CancellationToken cancellationToken)
+        {
+            var level = LevelId.FromNumber(levelId);
+            if (level == LevelId.Team)
+            {
+                return settingBodies.Refusal<TeamSettingDto>(this, setting, out var leafSetting) ?? (await Leaf.Create(leafSetting!, cancellationToken)).AsAnswer();
+            }
+
+            return level == LevelId.Portfolio
+                ? settingBodies.Refusal<PortfolioSettingDto>(this, setting, out var upperSetting) ?? (await Upper.Create(upperSetting!, cancellationToken)).AsAnswer()
+                : NotFound();
+        }
+    }
+}

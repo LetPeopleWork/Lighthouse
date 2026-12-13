@@ -778,7 +778,7 @@ namespace Lighthouse.Backend.Tests.API
             unitReaderMock.Setup(x => x.AllTeams()).Returns(teams);
             portfolioRepositoryMock.Setup(x => x.AllWithoutForecasts()).Returns(portfolios);
 
-            return new TeamsController(
+            return new TeamsController(new UnitsController(new LeafUnitCollectionEndpoints(
                 unitReaderMock.Object,
                 portfolioRepositoryMock.Object,
                 connectionReaderMock.Object,
@@ -797,7 +797,7 @@ namespace Lighthouse.Backend.Tests.API
                 fingerprintStoreMock.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(id => FeaturesHeldBy(id)),
                 featureWorkMock.Object,
-                new Lighthouse.Backend.Tests.TestDoubles.RefinementSettingsHeldInMemory());
+                new Lighthouse.Backend.Tests.TestDoubles.RefinementSettingsHeldInMemory()), null!, null!));
         }
     }
 }

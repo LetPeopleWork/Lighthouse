@@ -1,46 +1,32 @@
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
+using Lighthouse.Backend.API.Helpers;
+using Lighthouse.Backend.API.Swagger;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
-using Lighthouse.Backend.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Lighthouse.Backend.API
 {
     /// <summary>
-    /// The Features list of a Portfolio or a Team as the Features tab draws it: every row, the parents it hangs under and
-    /// which Teams are at work, in one answer. An owner that does not exist, or that the reader may not open, is not found.
+    /// The deprecated routes of the Features list of a Portfolio or a Team: each is answered by the items route of the unit
+    /// controller, which says what the list holds.
     /// </summary>
     [Route("api/v1")]
     [Route("api/latest")]
     [ApiController]
-    public class FeatureListController(IFeatureListService featureListService, FeatureListRows rows) : ControllerBase
+    public class FeatureListController(UnitController units) : ControllerBase
     {
+        [ReplacedByUnitRoute]
         [HttpGet("portfolios/{portfolioId:int}/feature-list")]
         [RbacGuard(RbacGuardRequirement.PortfolioRead, ScopeIdRouteKey = "portfolioId")]
         public async Task<ActionResult<FeatureListDto>> ForPortfolio(int portfolioId)
-        {
-            if (!featureListService.PortfolioExists(portfolioId))
-            {
-                return NotFound();
-            }
+            => await units.Serving(this).Items(LevelId.Portfolio.ToNumber(), portfolioId);
 
-            var read = await featureListService.ForPortfolioAsync(User, portfolioId, HttpContext.RequestAborted);
-
-            return Ok(await rows.Of(read));
-        }
-
+        [ReplacedByUnitRoute]
         [HttpGet("teams/{teamId:int}/feature-list")]
         [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "teamId")]
         public async Task<ActionResult<FeatureListDto>> ForTeam(int teamId)
-        {
-            if (!featureListService.TeamExists(teamId))
-            {
-                return NotFound();
-            }
-
-            var read = await featureListService.ForTeamAsync(User, teamId, HttpContext.RequestAborted);
-
-            return Ok(await rows.Of(read));
-        }
+            => await units.Serving(this).Items(LevelId.Team.ToNumber(), teamId);
     }
 }

@@ -1305,6 +1305,13 @@ namespace Lighthouse.Backend
             builder.Services.AddScoped<IFeatureListService, FeatureListService>();
             builder.Services.AddLicensing();
             builder.Services.AddScoped<Lighthouse.Backend.API.Helpers.OwnerSettingRefusals>();
+            builder.Services.AddScoped<Lighthouse.Backend.API.Helpers.SettingBodies>();
+            builder.Services.AddScoped<Lighthouse.Backend.API.LeafUnitEndpoints>();
+            builder.Services.AddScoped<Lighthouse.Backend.API.UpperUnitEndpoints>();
+            builder.Services.AddScoped<Lighthouse.Backend.API.LeafUnitCollectionEndpoints>();
+            builder.Services.AddScoped<Lighthouse.Backend.API.UpperUnitCollectionEndpoints>();
+            builder.Services.AddScoped<Lighthouse.Backend.API.UnitController>();
+            builder.Services.AddScoped<Lighthouse.Backend.API.UnitsController>();
             builder.Services.AddScoped<IDemoDataService, DemoDataService>();
             builder.Services.AddPromises();
             builder.Services.AddScoped<IDescriptionBlockMerger, DeliveryForecastBlockRenderer>();

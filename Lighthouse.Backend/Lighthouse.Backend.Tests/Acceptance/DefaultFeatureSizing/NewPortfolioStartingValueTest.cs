@@ -224,7 +224,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                 var connections = new ConnectionReader(new WorkTrackingSystemConnectionRepository(context, NullLogger<WorkTrackingSystemConnectionRepository>.Instance));
                 var portfolios = new PortfolioRepository(context, NullLogger<PortfolioRepository>.Instance);
                 var teams = new TeamRepository(context, NullLogger<TeamRepository>.Instance);
-                var controller = new PortfoliosController(
+                var controller = new PortfoliosController(new UnitsController(null!, new UpperUnitCollectionEndpoints(
                     portfolios,
                     new UnitReader(teams, portfolios),
                     Mock.Of<IUnitRefresh>(),
@@ -239,7 +239,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                     Mock.Of<IBlockedItemService>(),
                     new ForecastInputFingerprintStore(context),
                     new DefaultSizeGuessStore(context),
-                    new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(_ => []));
+                    new Lighthouse.Backend.Tests.TestDoubles.FeaturesHeldByThePortfolios(_ => [])), null!));
 
                 var response = await controller.CreatePortfolio(Read(payload));
 

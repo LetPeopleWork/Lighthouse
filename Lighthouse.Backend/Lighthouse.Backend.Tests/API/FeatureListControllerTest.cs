@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             serviceMock = new Mock<IFeatureListService>();
             var rows = new FeatureListRows(Mock.Of<IBlackoutPeriodService>(), Mock.Of<IBlockedItemService>(), new FakeLighthouseClock(DateTimeOffset.UtcNow), new ForecastsArrangedForTheFeatures(), UnitsOfTheTeams.Of([]));
-            subject = new FeatureListController(serviceMock.Object, rows);
+            subject = new FeatureListController(new UnitController(null!, null!, null!, null!, serviceMock.Object, rows));
         }
 
         [Test]

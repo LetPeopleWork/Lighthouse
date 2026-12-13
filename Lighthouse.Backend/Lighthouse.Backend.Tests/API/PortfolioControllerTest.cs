@@ -1085,7 +1085,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private PortfolioController CreateSubject()
         {
-            return new PortfolioController(
+            return new PortfolioController(new UnitController(null!, new UpperUnitEndpoints(
                 portfolioRepoMock.Object,
                 unitReaderMock.Object,
                 connectionReaderMock.Object,
@@ -1100,7 +1100,7 @@ namespace Lighthouse.Backend.Tests.API
                 defaultSizeGuessStore,
                 TheFeaturesOfTheRepositoryPortfolios(),
                 upperUnitStartsOverMock.Object
-            );
+            ), unitReaderMock.Object, null!, null!, null!));
         }
 
         private IFeatureRepository TheFeaturesOfTheRepositoryPortfolios()

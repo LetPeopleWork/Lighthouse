@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
@@ -23,6 +24,12 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.Http
 
         public string? ScopeIdRouteKey { get; set; }
 
+        /// <summary>
+        /// The route parameter that names the level of the unit. When it is set, <see cref="Requirement"/> is the leaf unit
+        /// form of the right and the level decides which unit's right is checked; a level nobody has is not found.
+        /// </summary>
+        public string? LevelRouteKey { get; set; }
+
         public bool Check { get; set; } = true;
 
         public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
@@ -41,8 +48,26 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.Http
                 return;
             }
 
+            var requirement = Requirement;
+            if (LevelRouteKey is not null)
+            {
+                if (!TryResolveRouteNumber(context, LevelRouteKey, out var levelNumber))
+                {
+                    context.Result = new StatusCodeResult(StatusCodes.Status500InternalServerError);
+                    return;
+                }
+
+                if (RequirementAt(LevelId.FromNumber(levelNumber!.Value), Requirement) is not { } atLevel)
+                {
+                    context.Result = new NotFoundResult();
+                    return;
+                }
+
+                requirement = atLevel;
+            }
+
             int? scopeId = null;
-            if (RequiresScope() && !TryResolveScopeId(context, out scopeId))
+            if (RequiresScope(requirement) && !TryResolveRouteNumber(context, ScopeIdRouteKey, out scopeId))
             {
                 context.Result = new StatusCodeResult(StatusCodes.Status500InternalServerError);
                 return;
@@ -50,7 +75,7 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.Http
 
             var canAccess = await rbacAdministrationService.CanSatisfyRequirementAsync(
                 context.HttpContext.User,
-                Requirement,
+                requirement,
                 scopeId,
                 context.HttpContext?.RequestAborted ?? default);
 
@@ -59,37 +84,61 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.Http
                 return;
             }
 
-            context.Result = IsReadRequirement()
+            context.Result = IsReadRequirement(requirement)
                 ? new NotFoundResult()
                 : new ForbidResult();
         }
 
-        public bool RequiresScope()
+        public bool RequiresScope() => RequiresScope(Requirement);
+
+        // The leaf unit right at level 1 and the same right on the unit above it at level 2; a right with no level form stays as it is.
+        private static RbacGuardRequirement? RequirementAt(LevelId level, RbacGuardRequirement leafUnitRequirement)
         {
-            return Requirement is RbacGuardRequirement.TeamRead
+            if (level == LevelId.Team)
+            {
+                return leafUnitRequirement;
+            }
+
+            if (level != LevelId.Portfolio)
+            {
+                return null;
+            }
+
+            return leafUnitRequirement switch
+            {
+                RbacGuardRequirement.TeamRead => RbacGuardRequirement.PortfolioRead,
+                RbacGuardRequirement.TeamWrite => RbacGuardRequirement.PortfolioWrite,
+                RbacGuardRequirement.CanCreateTeam => RbacGuardRequirement.CanCreatePortfolio,
+                _ => leafUnitRequirement,
+            };
+        }
+
+        private static bool RequiresScope(RbacGuardRequirement requirement)
+        {
+            return requirement is RbacGuardRequirement.TeamRead
                 or RbacGuardRequirement.TeamContribute
                 or RbacGuardRequirement.TeamWrite
                 or RbacGuardRequirement.PortfolioRead
                 or RbacGuardRequirement.PortfolioWrite;
         }
 
-        private bool IsReadRequirement()
+        private static bool IsReadRequirement(RbacGuardRequirement requirement)
         {
-            return Requirement is RbacGuardRequirement.TeamRead
+            return requirement is RbacGuardRequirement.TeamRead
                 or RbacGuardRequirement.TeamContribute
                 or RbacGuardRequirement.PortfolioRead;
         }
 
-        private bool TryResolveScopeId(AuthorizationFilterContext context, out int? scopeId)
+        private static bool TryResolveRouteNumber(AuthorizationFilterContext context, string? routeKey, out int? scopeId)
         {
             scopeId = null;
 
-            if (string.IsNullOrWhiteSpace(ScopeIdRouteKey))
+            if (string.IsNullOrWhiteSpace(routeKey))
             {
                 return false;
             }
 
-            if (!context.RouteData.Values.TryGetValue(ScopeIdRouteKey, out var routeValue) || routeValue is null)
+            if (!context.RouteData.Values.TryGetValue(routeKey, out var routeValue) || routeValue is null)
             {
                 return false;
             }
