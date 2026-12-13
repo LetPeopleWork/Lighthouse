@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.API
 {
     public class LeafUnitCollectionEndpoints(
         IUnitReader unitReader,
-        IPortfolioRepository portfolioRepository,
+        IPortfolioRepository upperUnitRepository,
         IConnectionReader connectionReader,
         IUnitRefresh unitRefresh,
         IWorkTrackingConnectorFactory workTrackingConnectorFactory,
@@ -45,90 +45,90 @@ namespace Lighthouse.Backend.API
         [NonAction]
         public async Task<IEnumerable<TeamDto>> All()
         {
-            var teamDtos = new List<TeamDto>();
+            var leafUnitDtos = new List<TeamDto>();
 
-            var allTeams = unitReader.AllTeams();
-            var teamIds = allTeams.Select(t => t.Id).ToArray();
-            var readableTeamIds = await rbacAdministrationService
-                .GetReadableTeamIdsAsync(User, teamIds, HttpContext?.RequestAborted ?? default)
+            var allLeafUnits = unitReader.AllTeams();
+            var leafUnitIds = allLeafUnits.Select(t => t.Id).ToArray();
+            var readableLeafUnitIds = await rbacAdministrationService
+                .GetReadableTeamIdsAsync(User, leafUnitIds, HttpContext?.RequestAborted ?? default)
                 .ConfigureAwait(false);
-            var allPortfolios = portfolioRepository.AllWithoutForecasts().ToList();
-            var portfolioIds = allPortfolios.Select(p => p.Id).ToArray();
-            var featuresByPortfolio = featureListReader.FeaturesOfPortfolios(portfolioIds);
-            var readablePortfolioIdSet = await rbacAdministrationService
-                .GetReadablePortfolioIdsAsync(User, portfolioIds, HttpContext?.RequestAborted ?? default)
+            var allUpperUnits = upperUnitRepository.AllWithoutForecasts().ToList();
+            var upperUnitIds = allUpperUnits.Select(p => p.Id).ToArray();
+            var featuresByUpperUnit = featureListReader.FeaturesOfPortfolios(upperUnitIds);
+            var readableUpperUnitIds = await rbacAdministrationService
+                .GetReadablePortfolioIdsAsync(User, upperUnitIds, HttpContext?.RequestAborted ?? default)
                 .ConfigureAwait(false);
-            var effectiveReadableTeamIds = readableTeamIds ?? teamIds;
-            var readableTeamIdSet = effectiveReadableTeamIds.ToHashSet();
-            var effectiveReadablePortfolioIds = readablePortfolioIdSet ?? portfolioIds;
-            var readablePortfolioIdsSet = effectiveReadablePortfolioIds
+            var effectiveReadableLeafUnitIds = readableLeafUnitIds ?? leafUnitIds;
+            var readableLeafUnitIdSet = effectiveReadableLeafUnitIds.ToHashSet();
+            var effectiveReadableUpperUnitIds = readableUpperUnitIds ?? upperUnitIds;
+            var readableUpperUnitIdSet = effectiveReadableUpperUnitIds
                 .ToHashSet();
 
             var capacities = (await leafCapacityStore.All(HttpContext?.RequestAborted ?? default)).ToDictionary(held => held.Team.Number);
-            var refiningTeams = refinementSettings.TeamsWithRefinementStates();
+            var refiningLeafUnits = refinementSettings.TeamsWithRefinementStates();
 
-            foreach (var team in allTeams.Where(team => readableTeamIdSet.Contains(team.Id)))
+            foreach (var leafUnit in allLeafUnits.Where(leafUnit => readableLeafUnitIdSet.Contains(leafUnit.Id)))
             {
-                var capacity = capacities.TryGetValue(team.Id, out var held)
+                var capacity = capacities.TryGetValue(leafUnit.Id, out var held)
                     ? held
-                    : await leafCapacityStore.ForTeam(UnitId.ForTeam(team.Id), HttpContext?.RequestAborted ?? default);
-                var teamDto = team.CreateTeamDto(allPortfolios, featuresByPortfolio, capacity, clock.Today, refiningTeams.Contains(team.Id), readablePortfolioIdsSet);
+                    : await leafCapacityStore.ForTeam(UnitId.ForTeam(leafUnit.Id), HttpContext?.RequestAborted ?? default);
+                var leafUnitDto = leafUnit.CreateTeamDto(allUpperUnits, featuresByUpperUnit, capacity, clock.Today, refiningLeafUnits.Contains(leafUnit.Id), readableUpperUnitIdSet);
                 var throughputSettings = capacity.ThroughputWindowOn(clock.Today);
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(throughputSettings.StartDate, throughputSettings.EndDate);
-                teamDto.HasThroughputBlackoutOverlap = blackoutPeriods.HasOverlapWithDateRange(throughputSettings.StartDate, throughputSettings.EndDate);
-                teamDto.HasForecastFilter = forecastFilterRuleService.GetEffectiveRuleSet(capacity.ForecastFilterRuleSetJson) != null;
+                leafUnitDto.HasThroughputBlackoutOverlap = blackoutPeriods.HasOverlapWithDateRange(throughputSettings.StartDate, throughputSettings.EndDate);
+                leafUnitDto.HasForecastFilter = forecastFilterRuleService.GetEffectiveRuleSet(capacity.ForecastFilterRuleSetJson) != null;
 
-                teamDtos.Add(teamDto);
+                leafUnitDtos.Add(leafUnitDto);
             }
 
-            return teamDtos;
+            return leafUnitDtos;
         }
 
         [NonAction]
         public async Task<ActionResult> RefreshAll(CancellationToken cancellationToken)
         {
-            var teams = unitReader.AllTeams();
-            var portfolioIds = featureWork.GetPortfolioIdsForTeams(teams.Select(team => team.Id).ToList());
-            await fingerprintStore.Invalidate([.. portfolioIds.Select(UnitId.ForPortfolio)], cancellationToken);
+            var leafUnits = unitReader.AllTeams();
+            var upperUnitIds = featureWork.GetPortfolioIdsForTeams(leafUnits.Select(leafUnit => leafUnit.Id).ToList());
+            await fingerprintStore.Invalidate([.. upperUnitIds.Select(UnitId.ForPortfolio)], cancellationToken);
 
-            foreach (var team in teams)
+            foreach (var leafUnit in leafUnits)
             {
-                unitRefresh.TriggerUpdate(UnitId.ForTeam(team.Id));
+                unitRefresh.TriggerUpdate(UnitId.ForTeam(leafUnit.Id));
             }
 
             return Ok();
         }
 
         [NonAction]
-        public async Task<ActionResult<TeamSettingDto>> Create(TeamSettingDto teamSetting, CancellationToken cancellationToken = default)
+        public async Task<ActionResult<TeamSettingDto>> Create(TeamSettingDto leafUnitSetting, CancellationToken cancellationToken = default)
         {
             var baselineValidation = BaselineValidationService.Validate(
-                teamSetting.ProcessBehaviourChartBaselineStartDate,
-                teamSetting.ProcessBehaviourChartBaselineEndDate,
-                teamSetting.DoneItemsCutoffDays, clock.Today);
+                leafUnitSetting.ProcessBehaviourChartBaselineStartDate,
+                leafUnitSetting.ProcessBehaviourChartBaselineEndDate,
+                leafUnitSetting.DoneItemsCutoffDays, clock.Today);
 
             if (!baselineValidation.IsValid)
             {
                 return BadRequest(baselineValidation.ErrorMessage);
             }
 
-            var connection = connectionReader.Find(teamSetting.WorkTrackingSystemConnectionId);
-            teamSetting.Id = 0;
-            var newTeam = new Team { WorkTrackingSystemConnectionId = teamSetting.WorkTrackingSystemConnectionId };
+            var connection = connectionReader.Find(leafUnitSetting.WorkTrackingSystemConnectionId);
+            leafUnitSetting.Id = 0;
+            var newLeafUnit = new Team { WorkTrackingSystemConnectionId = leafUnitSetting.WorkTrackingSystemConnectionId };
 
             // A connection that is not stored holds no default.
-            var newTeamOnItsConnection = new TeamOnItsConnection(newTeam, connection ?? new WorkTrackingSystemConnection { Id = newTeam.WorkTrackingSystemConnectionId });
+            var newLeafUnitOnItsConnection = new TeamOnItsConnection(newLeafUnit, connection ?? new WorkTrackingSystemConnection { Id = newLeafUnit.WorkTrackingSystemConnectionId });
             var canUsePremiumFeatures = licenseService.CanUsePremiumFeatures();
             if (TeamSettingsChecks.RefusalOf(this, ownerSettingRefusals, forecastFilterRuleService, blockedItemService,
-                    new TeamToCheck(null, newTeamOnItsConnection, connection, canUsePremiumFeatures, null), teamSetting, out var built) is { } refusal)
+                    new TeamToCheck(null, newLeafUnitOnItsConnection, connection, canUsePremiumFeatures, null), leafUnitSetting, out var built) is { } refusal)
             {
                 return refusal;
             }
 
-            newTeamOnItsConnection.SyncTeamWithTeamSettings(teamSetting, built!);
-            if (newTeamOnItsConnection.RefinementSettingsAsSaved(teamSetting, null) is { } refinement)
+            newLeafUnitOnItsConnection.SyncTeamWithTeamSettings(leafUnitSetting, built!);
+            if (newLeafUnitOnItsConnection.RefinementSettingsAsSaved(leafUnitSetting, null) is { } refinement)
             {
-                refinementSettings.Stage(newTeam, refinement);
+                refinementSettings.Stage(newLeafUnit, refinement);
             }
 
             if (!canUsePremiumFeatures)
@@ -138,7 +138,7 @@ namespace Lighthouse.Backend.API
                     .Select(wts => wts.Id)
                     .ToHashSet();
 
-                if (csvWorkTrackingSystems.Contains(teamSetting.WorkTrackingSystemConnectionId)
+                if (csvWorkTrackingSystems.Contains(leafUnitSetting.WorkTrackingSystemConnectionId)
                     && unitReader.AllTeams().Any(t => csvWorkTrackingSystems.Contains(t.WorkTrackingSystemConnectionId)))
                 {
                     return StatusCode(StatusCodes.Status403Forbidden, new
@@ -149,55 +149,55 @@ namespace Lighthouse.Backend.API
             }
 
             // Keyed through the new Team, so the create's own save gives the capacity the Team's id.
-            if (await leafCapacityStore.StageForNewTeam(newTeam, teamSetting.RequestedCapacity(), cancellationToken) is CapacityStaging.FeatureWipRefused featureWipRefused)
+            if (await leafCapacityStore.StageForNewTeam(newLeafUnit, leafUnitSetting.RequestedCapacity(), cancellationToken) is CapacityStaging.FeatureWipRefused featureWipRefused)
             {
                 return ownerSettingRefusals.FeatureWipRefused(this, featureWipRefused);
             }
 
-            if (await unitLifecycle.CreateTeam(newTeam, cancellationToken) is UnitSaveOutcome.ItemTypeNotMapped refused)
+            if (await unitLifecycle.CreateTeam(newLeafUnit, cancellationToken) is UnitSaveOutcome.ItemTypeNotMapped refused)
             {
                 return this.ItemTypeNotOnLevel(UnitRefusals.TeamItemTypeNotOnLevel, refused);
             }
 
-            await rbacAdministrationService.EnsureCreatorTeamAdminAsync(User, newTeam.Id, cancellationToken);
+            await rbacAdministrationService.EnsureCreatorTeamAdminAsync(User, newLeafUnit.Id, cancellationToken);
 
-            var capacity = await leafCapacityStore.ForTeam(UnitId.ForTeam(newTeam.Id), cancellationToken);
-            var teamSettingDto = new TeamSettingDto(newTeamOnItsConnection, capacity, clock.Today, refinementSettings.Of(newTeam.Id));
-            return Ok(teamSettingDto);
+            var capacity = await leafCapacityStore.ForTeam(UnitId.ForTeam(newLeafUnit.Id), cancellationToken);
+            var leafUnitSettingDto = new TeamSettingDto(newLeafUnitOnItsConnection, capacity, clock.Today, refinementSettings.Of(newLeafUnit.Id));
+            return Ok(leafUnitSettingDto);
         }
 
         [NonAction]
-        public async Task<ActionResult<object>> Validate(TeamSettingDto teamSettingDto, CancellationToken cancellationToken = default)
+        public async Task<ActionResult<object>> Validate(TeamSettingDto leafUnitSettingDto, CancellationToken cancellationToken = default)
         {
-            var workTrackingSystem = connectionReader.Find(teamSettingDto.WorkTrackingSystemConnectionId);
+            var workTrackingSystem = connectionReader.Find(leafUnitSettingDto.WorkTrackingSystemConnectionId);
             if (workTrackingSystem == null)
             {
                 return NotFound();
             }
 
-            var refinementErrors = RefinementSettingsValidator.ValidateSettings(teamSettingDto, null);
+            var refinementErrors = RefinementSettingsValidator.ValidateSettings(leafUnitSettingDto, null);
             if (refinementErrors.Count > 0)
             {
                 return BadRequest(refinementErrors);
             }
 
-            var team = new Team { WorkTrackingSystemConnectionId = teamSettingDto.WorkTrackingSystemConnectionId };
-            var teamOnItsConnection = new TeamOnItsConnection(team, workTrackingSystem);
-            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Team, teamOnItsConnection, workTrackingSystem, teamSettingDto) is { } settingRefusal)
+            var leafUnit = new Team { WorkTrackingSystemConnectionId = leafUnitSettingDto.WorkTrackingSystemConnectionId };
+            var leafUnitOnItsConnection = new TeamOnItsConnection(leafUnit, workTrackingSystem);
+            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Team, leafUnitOnItsConnection, workTrackingSystem, leafUnitSettingDto) is { } settingRefusal)
             {
                 return settingRefusal;
             }
 
-            teamOnItsConnection.SyncTeamWithTeamSettings(teamSettingDto);
+            leafUnitOnItsConnection.SyncTeamWithTeamSettings(leafUnitSettingDto);
 
-            if (await unitItemTypes.Validate(team, cancellationToken) is { } refused)
+            if (await unitItemTypes.Validate(leafUnit, cancellationToken) is { } refused)
             {
                 return this.ItemTypeNotOnLevel(UnitRefusals.TeamItemTypeNotOnLevel, refused);
             }
 
             var workItemService = workTrackingConnectorFactory.GetWorkTrackingConnector(workTrackingSystem.WorkTrackingSystem);
 
-            var validationResult = await workItemService.ValidateTeamSettings(teamOnItsConnection);
+            var validationResult = await workItemService.ValidateTeamSettings(leafUnitOnItsConnection);
             if (!validationResult.IsValid)
             {
                 return BadRequest(validationResult);

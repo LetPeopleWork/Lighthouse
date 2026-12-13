@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.API
     // take one place - see PortfolioController.
 #pragma warning disable S107
     public class UpperUnitCollectionEndpoints(
-        IPortfolioRepository portfolioRepository,
+        IPortfolioRepository upperUnitRepository,
         IUnitReader unitReader,
         IUnitRefresh unitRefresh,
         IWorkTrackingConnectorFactory workTrackingConnectorFactory,
@@ -42,80 +42,80 @@ namespace Lighthouse.Backend.API
         [NonAction]
         public async Task<IEnumerable<PortfolioDto>> All()
         {
-            var portfolioDtos = new List<PortfolioDto>();
+            var upperUnitDtos = new List<PortfolioDto>();
 
-            var allPortfolios = portfolioRepository.AllWithoutForecasts();
-            var portfolioIds = allPortfolios.Select(p => p.Id).ToArray();
-            var readablePortfolioIds = await rbacAdministrationService
-                .GetReadablePortfolioIdsAsync(User, portfolioIds, HttpContext?.RequestAborted ?? default)
+            var allUpperUnits = upperUnitRepository.AllWithoutForecasts();
+            var upperUnitIds = allUpperUnits.Select(p => p.Id).ToArray();
+            var readableUpperUnitIds = await rbacAdministrationService
+                .GetReadablePortfolioIdsAsync(User, upperUnitIds, HttpContext?.RequestAborted ?? default)
                 .ConfigureAwait(false);
-            var readablePortfolioIdSet = (readablePortfolioIds ?? portfolioIds).ToHashSet();
-            var featuresByPortfolio = featureListReader.FeaturesOfPortfolios([.. allPortfolios.Select(p => p.Id)]);
-            var teamIds = featuresByPortfolio.Values.SelectMany(Feature.LeafUnitIdsOf).Distinct().ToArray();
-            var unitNames = unitReader.NamesOf(teamIds);
-            var readableTeamIdSet = await rbacAdministrationService
-                .GetReadableTeamIdsAsync(User, teamIds, HttpContext?.RequestAborted ?? default)
+            var readableUpperUnitIdSet = (readableUpperUnitIds ?? upperUnitIds).ToHashSet();
+            var featuresByUpperUnit = featureListReader.FeaturesOfPortfolios([.. allUpperUnits.Select(p => p.Id)]);
+            var leafUnitIds = featuresByUpperUnit.Values.SelectMany(Feature.LeafUnitIdsOf).Distinct().ToArray();
+            var unitNames = unitReader.NamesOf(leafUnitIds);
+            var readableLeafUnitIdSet = await rbacAdministrationService
+                .GetReadableTeamIdsAsync(User, leafUnitIds, HttpContext?.RequestAborted ?? default)
                 .ConfigureAwait(false);
-            var effectiveReadableTeamIds = (readableTeamIdSet ?? teamIds)
+            var effectiveReadableLeafUnitIds = (readableLeafUnitIdSet ?? leafUnitIds)
                 .ToHashSet();
 
             var sizeGuesses = await defaultSizeGuessStore.All(HttpContext?.RequestAborted ?? default);
 
-            foreach (var portfolio in allPortfolios.Where(portfolio => readablePortfolioIdSet.Contains(portfolio.Id)))
+            foreach (var upperUnit in allUpperUnits.Where(upperUnit => readableUpperUnitIdSet.Contains(upperUnit.Id)))
             {
-                var portfolioDto = new PortfolioDto(portfolio, featuresByPortfolio[portfolio.Id], featureOrdering, unitNames, sizeGuesses[UnitId.ForPortfolio(portfolio.Id)], effectiveReadableTeamIds);
-                portfolioDtos.Add(portfolioDto);
+                var upperUnitDto = new PortfolioDto(upperUnit, featuresByUpperUnit[upperUnit.Id], featureOrdering, unitNames, sizeGuesses[UnitId.ForPortfolio(upperUnit.Id)], effectiveReadableLeafUnitIds);
+                upperUnitDtos.Add(upperUnitDto);
             }
 
-            return portfolioDtos;
+            return upperUnitDtos;
         }
 
         [NonAction]
         public async Task<ActionResult> RefreshAll(CancellationToken cancellationToken)
         {
-            var portfolios = unitReader.AllPortfolios();
-            await fingerprintStore.Invalidate([.. portfolios.Select(portfolio => UnitId.ForPortfolio(portfolio.Id))], cancellationToken);
+            var upperUnits = unitReader.AllPortfolios();
+            await fingerprintStore.Invalidate([.. upperUnits.Select(upperUnit => UnitId.ForPortfolio(upperUnit.Id))], cancellationToken);
 
-            foreach (var portfolio in portfolios)
+            foreach (var upperUnit in upperUnits)
             {
-                unitRefresh.TriggerUpdate(UnitId.ForPortfolio(portfolio.Id));
+                unitRefresh.TriggerUpdate(UnitId.ForPortfolio(upperUnit.Id));
             }
 
             return Ok();
         }
 
         [NonAction]
-        public async Task<ActionResult<PortfolioSettingDto>> Create(PortfolioSettingDto portfolioSetting, CancellationToken cancellationToken = default)
+        public async Task<ActionResult<PortfolioSettingDto>> Create(PortfolioSettingDto upperUnitSetting, CancellationToken cancellationToken = default)
         {
             var baselineValidation = BaselineValidationService.Validate(
-                portfolioSetting.ProcessBehaviourChartBaselineStartDate,
-                portfolioSetting.ProcessBehaviourChartBaselineEndDate,
-                portfolioSetting.DoneItemsCutoffDays, clock.Today);
+                upperUnitSetting.ProcessBehaviourChartBaselineStartDate,
+                upperUnitSetting.ProcessBehaviourChartBaselineEndDate,
+                upperUnitSetting.DoneItemsCutoffDays, clock.Today);
 
             if (!baselineValidation.IsValid)
             {
                 return BadRequest(baselineValidation.ErrorMessage);
             }
 
-            portfolioSetting.Id = 0;
+            upperUnitSetting.Id = 0;
 
-            var newPortfolio = new Portfolio { WorkTrackingSystemConnectionId = portfolioSetting.WorkTrackingSystemConnectionId };
-            var connection = connectionReader.Find(portfolioSetting.WorkTrackingSystemConnectionId);
-            var startsGuessingTheSize = connection is not null && newPortfolio.StartOnConnection(connection);
+            var newUpperUnit = new Portfolio { WorkTrackingSystemConnectionId = upperUnitSetting.WorkTrackingSystemConnectionId };
+            var connection = connectionReader.Find(upperUnitSetting.WorkTrackingSystemConnectionId);
+            var startsGuessingTheSize = connection is not null && newUpperUnit.StartOnConnection(connection);
 
             // A connection that is not stored holds no default.
-            var newPortfolioOnItsConnection = new PortfolioOnItsConnection(newPortfolio, connection ?? new WorkTrackingSystemConnection { Id = newPortfolio.WorkTrackingSystemConnectionId });
+            var newUpperUnitOnItsConnection = new PortfolioOnItsConnection(newUpperUnit, connection ?? new WorkTrackingSystemConnection { Id = newUpperUnit.WorkTrackingSystemConnectionId });
             if (PortfolioSettingsChecks.RefusalOf(this, ownerSettingRefusals, blockedItemService,
-                    new PortfolioToCheck(null, newPortfolioOnItsConnection, connection), portfolioSetting, out var built) is { } refusal)
+                    new PortfolioToCheck(null, newUpperUnitOnItsConnection, connection), upperUnitSetting, out var built) is { } refusal)
             {
                 return refusal;
             }
 
-            newPortfolioOnItsConnection.SyncWithPortfolioSettings(portfolioSetting, unitReader, built!);
-            var sizeGuess = portfolioSetting.ToDefaultSizeGuess() with { InfersDefaultFeatureSize = portfolioSetting.InfersDefaultFeatureSize ?? startsGuessingTheSize };
-            await defaultSizeGuessStore.StageForNewPortfolio(newPortfolio, sizeGuess, cancellationToken);
+            newUpperUnitOnItsConnection.SyncWithPortfolioSettings(upperUnitSetting, unitReader, built!);
+            var sizeGuess = upperUnitSetting.ToDefaultSizeGuess() with { InfersDefaultFeatureSize = upperUnitSetting.InfersDefaultFeatureSize ?? startsGuessingTheSize };
+            await defaultSizeGuessStore.StageForNewPortfolio(newUpperUnit, sizeGuess, cancellationToken);
 
-            var outcome = await unitLifecycle.CreatePortfolio(newPortfolio, cancellationToken);
+            var outcome = await unitLifecycle.CreatePortfolio(newUpperUnit, cancellationToken);
             if (outcome is UnitSaveOutcome.ItemTypeNotMapped refused)
             {
                 return this.ItemTypeNotOnLevel(UnitRefusals.PortfolioItemTypeNotOnLevel, refused);
@@ -131,37 +131,37 @@ namespace Lighthouse.Backend.API
                 return this.LevelsChangedMeanwhile();
             }
 
-            await rbacAdministrationService.EnsureCreatorPortfolioAdminAsync(User, newPortfolio.Id, cancellationToken);
+            await rbacAdministrationService.EnsureCreatorPortfolioAdminAsync(User, newUpperUnit.Id, cancellationToken);
 
-            return Ok(newPortfolioOnItsConnection.ToPortfolioSettingDto(sizeGuess, [], UnitNames.None));
+            return Ok(newUpperUnitOnItsConnection.ToPortfolioSettingDto(sizeGuess, [], UnitNames.None));
         }
 
         [NonAction]
-        public async Task<ActionResult<object>> Validate(PortfolioSettingDto portfolioSettingDto, CancellationToken cancellationToken = default)
+        public async Task<ActionResult<object>> Validate(PortfolioSettingDto upperUnitSettingDto, CancellationToken cancellationToken = default)
         {
-            var workTrackingSystem = connectionReader.Find(portfolioSettingDto.WorkTrackingSystemConnectionId);
+            var workTrackingSystem = connectionReader.Find(upperUnitSettingDto.WorkTrackingSystemConnectionId);
             if (workTrackingSystem == null)
             {
                 return NotFound();
             }
 
-            var portfolio = new Portfolio { WorkTrackingSystemConnectionId = portfolioSettingDto.WorkTrackingSystemConnectionId };
-            var portfolioOnItsConnection = new PortfolioOnItsConnection(portfolio, workTrackingSystem);
-            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Portfolio, portfolioOnItsConnection, workTrackingSystem, portfolioSettingDto) is { } settingRefusal)
+            var upperUnit = new Portfolio { WorkTrackingSystemConnectionId = upperUnitSettingDto.WorkTrackingSystemConnectionId };
+            var upperUnitOnItsConnection = new PortfolioOnItsConnection(upperUnit, workTrackingSystem);
+            if (ownerSettingRefusals.RefusalOf(this, SettingsOwnerKind.Portfolio, upperUnitOnItsConnection, workTrackingSystem, upperUnitSettingDto) is { } settingRefusal)
             {
                 return settingRefusal;
             }
 
-            portfolioOnItsConnection.SyncWithPortfolioSettings(portfolioSettingDto, unitReader);
+            upperUnitOnItsConnection.SyncWithPortfolioSettings(upperUnitSettingDto, unitReader);
 
-            if (await unitItemTypes.Validate(portfolio, cancellationToken) is { } refused)
+            if (await unitItemTypes.Validate(upperUnit, cancellationToken) is { } refused)
             {
                 return this.ItemTypeNotOnLevel(UnitRefusals.PortfolioItemTypeNotOnLevel, refused);
             }
 
             var workItemService = workTrackingConnectorFactory.GetWorkTrackingConnector(workTrackingSystem.WorkTrackingSystem);
 
-            var validationResult = await workItemService.ValidatePortfolioSettings(portfolioOnItsConnection);
+            var validationResult = await workItemService.ValidatePortfolioSettings(upperUnitOnItsConnection);
             if (!validationResult.IsValid)
             {
                 return BadRequest(validationResult);

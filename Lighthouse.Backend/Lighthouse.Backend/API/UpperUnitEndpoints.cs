@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.API
     // allowed to construct their own.
 #pragma warning disable S107, S6960
     public class UpperUnitEndpoints(
-        IPortfolioRepository portfolioRepository,
+        IPortfolioRepository upperUnitRepository,
         IUnitReader unitReader,
         IConnectionReader connectionReader,
         IUnitStore unitStore,
@@ -45,27 +45,27 @@ namespace Lighthouse.Backend.API
 #pragma warning restore S107, S6960
     {
         [NonAction]
-        public async Task<ActionResult<PortfolioDto>> Get(int portfolioId)
+        public async Task<ActionResult<PortfolioDto>> Get(int unitId)
         {
-            return await ReadPortfolio(portfolioId, async portfolio =>
+            return await ReadUpperUnit(unitId, async upperUnit =>
             {
-                var features = featureRepository.FeaturesOfPortfolioWithoutTheirPortfolios(portfolio.Id);
-                var teamIds = Feature.LeafUnitIdsOf(features).ToArray();
-                var readableTeamIds = await rbacAdministrationService
-                    .GetReadableTeamIdsAsync(User, teamIds, HttpContext?.RequestAborted ?? default)
+                var features = featureRepository.FeaturesOfPortfolioWithoutTheirPortfolios(upperUnit.Id);
+                var leafUnitIds = Feature.LeafUnitIdsOf(features).ToArray();
+                var readableLeafUnitIds = await rbacAdministrationService
+                    .GetReadableTeamIdsAsync(User, leafUnitIds, HttpContext?.RequestAborted ?? default)
                     .ConfigureAwait(false);
-                var readableTeamIdSet = (readableTeamIds ?? teamIds)
+                var readableLeafUnitIdSet = (readableLeafUnitIds ?? leafUnitIds)
                     .ToHashSet();
 
-                var sizeGuess = await defaultSizeGuessStore.For(portfolio, HttpContext?.RequestAborted ?? default);
-                return new PortfolioDto(portfolio, features, featureOrdering, unitReader.NamesOf(teamIds), sizeGuess, readableTeamIdSet);
+                var sizeGuess = await defaultSizeGuessStore.For(upperUnit, HttpContext?.RequestAborted ?? default);
+                return new PortfolioDto(upperUnit, features, featureOrdering, unitReader.NamesOf(leafUnitIds), sizeGuess, readableLeafUnitIdSet);
             });
         }
 
         [NonAction]
-        public async Task<ActionResult> Refresh(int portfolioId, CancellationToken cancellationToken)
+        public async Task<ActionResult> Refresh(int unitId, CancellationToken cancellationToken)
         {
-            var refresh = await unitSettings.RequestRefresh(UnitId.ForPortfolio(portfolioId), cancellationToken);
+            var refresh = await unitSettings.RequestRefresh(UnitId.ForPortfolio(unitId), cancellationToken);
 
             if (refresh is RefreshRequest.UnitNeedsItemTypes)
             {
@@ -76,11 +76,11 @@ namespace Lighthouse.Backend.API
         }
 
         [NonAction]
-        public async Task<IActionResult> Delete(int portfolioId)
+        public async Task<IActionResult> Delete(int unitId)
         {
             var cancellationToken = HttpContext?.RequestAborted ?? default;
 
-            var outcome = await unitLifecycle.Delete(UnitId.ForPortfolio(portfolioId), cancellationToken);
+            var outcome = await unitLifecycle.Delete(UnitId.ForPortfolio(unitId), cancellationToken);
             if (outcome is DeletionOutcome.UnitNotFound)
             {
                 return NotFound();
@@ -90,77 +90,77 @@ namespace Lighthouse.Backend.API
         }
 
         [NonAction]
-        public async Task<ActionResult<PortfolioSettingDto>> Save(int portfolioId, PortfolioSettingDto portfolioSetting)
+        public async Task<ActionResult<PortfolioSettingDto>> Save(int unitId, PortfolioSettingDto upperUnitSetting)
         {
             var baselineValidation = BaselineValidationService.Validate(
-                portfolioSetting.ProcessBehaviourChartBaselineStartDate,
-                portfolioSetting.ProcessBehaviourChartBaselineEndDate,
-                portfolioSetting.DoneItemsCutoffDays, clock.Today);
+                upperUnitSetting.ProcessBehaviourChartBaselineStartDate,
+                upperUnitSetting.ProcessBehaviourChartBaselineEndDate,
+                upperUnitSetting.DoneItemsCutoffDays, clock.Today);
 
             if (!baselineValidation.IsValid)
             {
                 return BadRequest(baselineValidation.ErrorMessage);
             }
 
-            var storedPortfolio = unitReader.PortfolioOnItsConnection(connectionReader, portfolioId);
+            var storedUpperUnit = unitReader.PortfolioOnItsConnection(connectionReader, unitId);
             if (PortfolioSettingsChecks.RefusalOf(this, ownerSettingRefusals, blockedItemService,
-                    new PortfolioToCheck(storedPortfolio, storedPortfolio, storedPortfolio?.Connection), portfolioSetting, out var built) is { } refusal)
+                    new PortfolioToCheck(storedUpperUnit, storedUpperUnit, storedUpperUnit?.Connection), upperUnitSetting, out var built) is { } refusal)
             {
                 return refusal;
             }
 
-            if (storedPortfolio is null)
+            if (storedUpperUnit is null)
             {
                 return NotFound();
             }
 
-            await KeepOwningTeamTheCallerCannotRead(storedPortfolio.Portfolio, portfolioSetting);
+            await KeepOwningLeafUnitTheCallerCannotRead(storedUpperUnit.Portfolio, upperUnitSetting);
 
-            var sizeGuess = await defaultSizeGuessStore.Stage(UnitId.ForPortfolio(portfolioId), portfolioSetting.ToDefaultSizeGuess(), portfolioSetting.ToGuessedSizeUpdate(), HttpContext?.RequestAborted ?? default);
+            var sizeGuess = await defaultSizeGuessStore.Stage(UnitId.ForPortfolio(unitId), upperUnitSetting.ToDefaultSizeGuess(), upperUnitSetting.ToGuessedSizeUpdate(), HttpContext?.RequestAborted ?? default);
 
-            Portfolio? savedPortfolio = null;
+            Portfolio? savedUpperUnit = null;
             var startsOver = false;
-            var outcome = await unitSettings.SavePortfolio(portfolioId, portfolio =>
+            var outcome = await unitSettings.SavePortfolio(unitId, upperUnit =>
             {
-                startsOver = portfolio.WorkItemRelatedSettingsChanged(portfolioSetting);
-                ApplyRequestedSettings(OnTheConnectionItIsStoredOn(portfolio, storedPortfolio.Connection), portfolioSetting, built!);
-                savedPortfolio = portfolio;
+                startsOver = upperUnit.WorkItemRelatedSettingsChanged(upperUnitSetting);
+                ApplyRequestedSettings(OnTheConnectionItIsStoredOn(upperUnit, storedUpperUnit.Connection), upperUnitSetting, built!);
+                savedUpperUnit = upperUnit;
             }, HttpContext?.RequestAborted ?? default);
 
             // Only once the new settings are stored: a refused save keeps the items with the question it still asks.
-            if (startsOver && outcome is UnitSaveOutcome.UnitSaved && savedPortfolio is not null)
+            if (startsOver && outcome is UnitSaveOutcome.UnitSaved && savedUpperUnit is not null)
             {
-                await upperUnitStartsOver.LetGoOfEveryItem(savedPortfolio);
+                await upperUnitStartsOver.LetGoOfEveryItem(savedUpperUnit);
             }
 
-            return AnswerTo(outcome, savedPortfolio, storedPortfolio.Connection, sizeGuess);
+            return AnswerTo(outcome, savedUpperUnit, storedUpperUnit.Connection, sizeGuess);
         }
 
-        private IReadOnlyCollection<int> LeafUnitIdsOf(Portfolio portfolio) => Feature.LeafUnitIdsOf(featureRepository.FeaturesOfPortfolioWithoutTheirPortfolios(portfolio.Id));
+        private IReadOnlyCollection<int> LeafUnitIdsOf(Portfolio upperUnit) => Feature.LeafUnitIdsOf(featureRepository.FeaturesOfPortfolioWithoutTheirPortfolios(upperUnit.Id));
 
-        private PortfolioSettingDto SettingDtoOf(PortfolioOnItsConnection portfolio, DefaultSizeGuessValues sizeGuess)
+        private PortfolioSettingDto SettingDtoOf(PortfolioOnItsConnection upperUnit, DefaultSizeGuessValues sizeGuess)
         {
-            var leafUnitIds = LeafUnitIdsOf(portfolio.Portfolio);
-            return portfolio.ToPortfolioSettingDto(sizeGuess, leafUnitIds, unitReader.NamesOf(leafUnitIds.ToArray()));
+            var leafUnitIds = LeafUnitIdsOf(upperUnit.Portfolio);
+            return upperUnit.ToPortfolioSettingDto(sizeGuess, leafUnitIds, unitReader.NamesOf(leafUnitIds.ToArray()));
         }
 
-        private void ApplyRequestedSettings(PortfolioOnItsConnection portfolioOnItsConnection, PortfolioSettingDto portfolioSetting, PortfolioSettingsBuilt built)
+        private void ApplyRequestedSettings(PortfolioOnItsConnection upperUnitOnItsConnection, PortfolioSettingDto upperUnitSetting, PortfolioSettingsBuilt built)
         {
-            var portfolio = portfolioOnItsConnection.Portfolio;
+            var upperUnit = upperUnitOnItsConnection.Portfolio;
 
-            portfolioOnItsConnection.SyncWithPortfolioSettings(portfolioSetting, unitReader, built);
-            portfolio.BlockedRuleSetJson = portfolioSetting.BlockedRuleSetJson;
+            upperUnitOnItsConnection.SyncWithPortfolioSettings(upperUnitSetting, unitReader, built);
+            upperUnit.BlockedRuleSetJson = upperUnitSetting.BlockedRuleSetJson;
 
-            if (portfolioSetting.ConcurrencyToken.HasValue)
+            if (upperUnitSetting.ConcurrencyToken.HasValue)
             {
-                unitStore.ApplyConcurrencyTokenForEdit(portfolio, portfolioSetting.ConcurrencyToken.Value);
+                unitStore.ApplyConcurrencyTokenForEdit(upperUnit, upperUnitSetting.ConcurrencyToken.Value);
             }
         }
 
-        private ActionResult<PortfolioSettingDto> AnswerTo(UnitSaveOutcome outcome, Portfolio? savedPortfolio, WorkTrackingSystemConnection storedOn, DefaultSizeGuessValues sizeGuess) => outcome switch
+        private ActionResult<PortfolioSettingDto> AnswerTo(UnitSaveOutcome outcome, Portfolio? savedUpperUnit, WorkTrackingSystemConnection storedOn, DefaultSizeGuessValues sizeGuess) => outcome switch
         {
             UnitSaveOutcome.ItemTypeNotMapped refused => this.ItemTypeNotOnLevel(UnitRefusals.PortfolioItemTypeNotOnLevel, refused),
-            UnitSaveOutcome.UnitSaved when savedPortfolio is not null => Ok(SettingDtoOf(OnTheConnectionItIsStoredOn(savedPortfolio, storedOn), sizeGuess)),
+            UnitSaveOutcome.UnitSaved when savedUpperUnit is not null => Ok(SettingDtoOf(OnTheConnectionItIsStoredOn(savedUpperUnit, storedOn), sizeGuess)),
             UnitSaveOutcome.ChangedMeanwhile => this.SavedByAnotherMeanwhile(),
             _ => NotFound(),
         };
@@ -168,79 +168,79 @@ namespace Lighthouse.Backend.API
         // The settings leave out an Owning Team the caller cannot read, so the form sends no owner back.
         // That must not read as "clear the owner", or any save by such a caller would wipe it. The stored owner
         // is read from its id: the loaded Portfolio only carries the Team itself when something else pulled it in.
-        private async Task KeepOwningTeamTheCallerCannotRead(Portfolio portfolio, PortfolioSettingDto portfolioSetting)
+        private async Task KeepOwningLeafUnitTheCallerCannotRead(Portfolio upperUnit, PortfolioSettingDto upperUnitSetting)
         {
-            var storedOwnerId = portfolio.OwningTeamId;
-            if (portfolioSetting.OwningTeam is not null || storedOwnerId is null)
+            var storedOwnerId = upperUnit.OwningTeamId;
+            if (upperUnitSetting.OwningTeam is not null || storedOwnerId is null)
             {
                 return;
             }
 
-            var readableTeamIds = await rbacAdministrationService
+            var readableLeafUnitIds = await rbacAdministrationService
                 .GetReadableTeamIdsAsync(User, [storedOwnerId.Value], HttpContext?.RequestAborted ?? default)
                 .ConfigureAwait(false);
 
-            if (!readableTeamIds.Contains(storedOwnerId.Value))
+            if (!readableLeafUnitIds.Contains(storedOwnerId.Value))
             {
                 var storedOwnerName = unitReader.FindTeam(storedOwnerId.Value)?.Name ?? string.Empty;
-                portfolioSetting.OwningTeam = new EntityReferenceDto(storedOwnerId.Value, storedOwnerName);
+                upperUnitSetting.OwningTeam = new EntityReferenceDto(storedOwnerId.Value, storedOwnerName);
             }
         }
 
         // A save may move the Portfolio to another connection, which is then the one its settings are answered from.
-        private PortfolioOnItsConnection OnTheConnectionItIsStoredOn(Portfolio portfolio, WorkTrackingSystemConnection storedOn)
-            => new(portfolio, storedOn.Id == portfolio.WorkTrackingSystemConnectionId
+        private PortfolioOnItsConnection OnTheConnectionItIsStoredOn(Portfolio upperUnit, WorkTrackingSystemConnection storedOn)
+            => new(upperUnit, storedOn.Id == upperUnit.WorkTrackingSystemConnectionId
                 ? storedOn
-                : connectionReader.Find(portfolio.WorkTrackingSystemConnectionId)!);
+                : connectionReader.Find(upperUnit.WorkTrackingSystemConnectionId)!);
 
         [NonAction]
-        public async Task<ActionResult<PortfolioSettingDto>> Settings(int portfolioId)
+        public async Task<ActionResult<PortfolioSettingDto>> Settings(int unitId)
         {
-            return await ReadPortfolio(portfolioId, OnItsConnection, async portfolioOnItsConnection =>
+            return await ReadUpperUnit(unitId, OnItsConnection, async upperUnitOnItsConnection =>
             {
-                var portfolio = portfolioOnItsConnection.Portfolio;
-                var leafUnitIds = LeafUnitIdsOf(portfolio);
-                var relatedTeamIds = leafUnitIds.AsEnumerable();
-                if (portfolio.OwningTeam is not null)
+                var upperUnit = upperUnitOnItsConnection.Portfolio;
+                var leafUnitIds = LeafUnitIdsOf(upperUnit);
+                var relatedLeafUnitIds = leafUnitIds.AsEnumerable();
+                if (upperUnit.OwningTeam is not null)
                 {
-                    relatedTeamIds = relatedTeamIds.Append(portfolio.OwningTeam.Id);
+                    relatedLeafUnitIds = relatedLeafUnitIds.Append(upperUnit.OwningTeam.Id);
                 }
 
-                var relatedTeamIdArray = relatedTeamIds.Distinct().ToArray();
+                var relatedLeafUnitIdArray = relatedLeafUnitIds.Distinct().ToArray();
 
-                var readableTeamIds = await rbacAdministrationService
-                    .GetReadableTeamIdsAsync(User, relatedTeamIdArray, HttpContext?.RequestAborted ?? default)
+                var readableLeafUnitIds = await rbacAdministrationService
+                    .GetReadableTeamIdsAsync(User, relatedLeafUnitIdArray, HttpContext?.RequestAborted ?? default)
                     .ConfigureAwait(false);
-                var readableTeamIdSet = (readableTeamIds ?? relatedTeamIdArray)
+                var readableLeafUnitIdSet = (readableLeafUnitIds ?? relatedLeafUnitIdArray)
                     .ToHashSet();
 
-                var sizeGuess = await defaultSizeGuessStore.For(portfolio, HttpContext?.RequestAborted ?? default);
-                var portfolioSettingDto = portfolioOnItsConnection.ToPortfolioSettingDto(sizeGuess, leafUnitIds, unitReader.NamesOf(leafUnitIds.ToArray()), readableTeamIdSet);
-                portfolioSettingDto.BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(portfolio, portfolioOnItsConnection.Connection);
-                return portfolioSettingDto;
+                var sizeGuess = await defaultSizeGuessStore.For(upperUnit, HttpContext?.RequestAborted ?? default);
+                var upperUnitSettingDto = upperUnitOnItsConnection.ToPortfolioSettingDto(sizeGuess, leafUnitIds, unitReader.NamesOf(leafUnitIds.ToArray()), readableLeafUnitIdSet);
+                upperUnitSettingDto.BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(upperUnit, upperUnitOnItsConnection.Connection);
+                return upperUnitSettingDto;
             });
         }
 
         [NonAction]
-        public ActionResult<PortfolioSizeDto> Size(int portfolioId)
+        public ActionResult<PortfolioSizeDto> Size(int unitId)
         {
-            if (!unitReader.Exists(UnitId.ForPortfolio(portfolioId)))
+            if (!unitReader.Exists(UnitId.ForPortfolio(unitId)))
             {
                 return NotFound();
             }
 
-            return Ok(new PortfolioSizeDto(new PortfolioSize(portfolioRepository.FeatureCountOf(portfolioId))));
+            return Ok(new PortfolioSizeDto(new PortfolioSize(upperUnitRepository.FeatureCountOf(unitId))));
         }
 
         // The Portfolio is read for its names and counts only, so no forecast comes with it.
-        private Task<ActionResult<TResult>> ReadPortfolio<TResult>(int portfolioId, Func<Portfolio, Task<TResult>> describe)
-            => ReadPortfolio(portfolioId, portfolio => portfolio, describe);
+        private Task<ActionResult<TResult>> ReadUpperUnit<TResult>(int unitId, Func<Portfolio, Task<TResult>> describe)
+            => ReadUpperUnit(unitId, upperUnit => upperUnit, describe);
 
-        private async Task<ActionResult<TResult>> ReadPortfolio<TRead, TResult>(int portfolioId, Func<Portfolio, TRead?> read, Func<TRead, Task<TResult>> describe)
+        private async Task<ActionResult<TResult>> ReadUpperUnit<TRead, TResult>(int unitId, Func<Portfolio, TRead?> read, Func<TRead, Task<TResult>> describe)
             where TRead : class
         {
-            var portfolio = portfolioRepository.OneWithoutForecasts(portfolioId);
-            if (portfolio is null || read(portfolio) is not { } found)
+            var upperUnit = upperUnitRepository.OneWithoutForecasts(unitId);
+            if (upperUnit is null || read(upperUnit) is not { } found)
             {
                 return NotFound();
             }
@@ -248,7 +248,7 @@ namespace Lighthouse.Backend.API
             return Ok(await describe(found));
         }
 
-        private PortfolioOnItsConnection? OnItsConnection(Portfolio portfolio)
-            => connectionReader.Find(portfolio.WorkTrackingSystemConnectionId) is { } connection ? new PortfolioOnItsConnection(portfolio, connection) : null;
+        private PortfolioOnItsConnection? OnItsConnection(Portfolio upperUnit)
+            => connectionReader.Find(upperUnit.WorkTrackingSystemConnectionId) is { } connection ? new PortfolioOnItsConnection(upperUnit, connection) : null;
     }
 }
