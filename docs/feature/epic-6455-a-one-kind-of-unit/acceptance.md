@@ -1527,6 +1527,99 @@ A create link left at the old address, a dropped query, or 'new' read as a unit 
 
 None.
 
+##### Covers
+
+P8
+
+```text
+Open the old link /teams/7/settings
+```
+
+```text
+Address becomes /levels/1/units/7/settings
+```
+
+```text
+Old leaf unit tab links open the same tab
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitAddress\.test\.tsx
+
+sends the old link \/teams\/7\/settings to \/levels\/1\/units\/7\/settings\, keeping tab and report
+
+```text
+A redirect that drops the tab fails it
+```
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+Open the old edit link /teams/edit/7
+```
+
+```text
+Address becomes /levels/1/units/7/settings
+```
+
+```text
+Old edit links open the leaf unit settings
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitAddress\.test\.tsx
+
+sends the old link \/teams\/edit\/7 to \/levels\/1\/units\/7\/settings\, keeping tab and report
+
+```text
+An edit link left at the old address fails it
+```
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+Open the old link /portfolios/7
+```
+
+```text
+Address becomes /levels/2/units/7
+```
+
+```text
+Old upper unit bookmarks still reach the unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitAddress\.test\.tsx
+
+sends the old link \/portfolios\/7 to \/levels\/2\/units\/7\, keeping tab and report
+
+```text
+No redirect, or the wrong level, fails it
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

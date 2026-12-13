@@ -322,6 +322,9 @@ describe("UnitAddress", () => {
 
 	it.each([
 		["/teams/7", "/levels/1/units/7"],
+		["/teams/7/settings", "/levels/1/units/7/settings"],
+		["/teams/edit/7", "/levels/1/units/7/settings"],
+		["/portfolios/7", "/levels/2/units/7"],
 		["/portfolios/7/deliveries", "/levels/2/units/7/deliveries"],
 		["/teams/7/reports/3", "/levels/1/units/7/reports/3"],
 		["/portfolios/edit/7", "/levels/2/units/7/settings"],

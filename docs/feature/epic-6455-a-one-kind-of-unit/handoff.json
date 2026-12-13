@@ -834,6 +834,57 @@
 "expected": "F629",
 "stimulus": "F628",
 "user_result": "F630"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F268"
+],
+"still_passes_if": "F611",
+"test": "sends the old link /teams/7/settings to /levels/1/units/7/settings, keeping tab and report",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx"
+},
+"expected": "F637",
+"stimulus": "F636",
+"user_result": "F638"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F270"
+],
+"still_passes_if": "F619",
+"test": "sends the old link /teams/edit/7 to /levels/1/units/7/settings, keeping tab and report",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx"
+},
+"expected": "F637",
+"stimulus": "F639",
+"user_result": "F640"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F267"
+],
+"still_passes_if": "F644",
+"test": "sends the old link /portfolios/7 to /levels/2/units/7, keeping tab and report",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx"
+},
+"expected": "F642",
+"stimulus": "F641",
+"user_result": "F643"
 }
 ]
 },
@@ -842,7 +893,7 @@
 "C": 2,
 "D": 6,
 "E": 8,
-"F": 635,
+"F": 644,
 "K": 6,
 "L": 9,
 "N": 5,
@@ -4357,7 +4408,16 @@
 "F633": "Address becomes /levels/2/units/7/deliveries, the tab kept",
 "F634": "Open the old edit link /portfolios/edit/7",
 "F635": "Address becomes /levels/2/units/7/settings",
+"F636": "Open the old link /teams/7/settings",
+"F637": "Address becomes /levels/1/units/7/settings",
+"F638": "Old leaf unit tab links open the same tab",
+"F639": "Open the old edit link /teams/edit/7",
 "F64": "Slow first start up to 30 minutes",
+"F640": "Old edit links open the leaf unit settings",
+"F641": "Open the old link /portfolios/7",
+"F642": "Address becomes /levels/2/units/7",
+"F643": "Old upper unit bookmarks still reach the unit",
+"F644": "No redirect, or the wrong level, fails it",
 "F65": "A migration that never finishes because the pod is restarted",
 "F66": "failureThreshold 360; DL1 timing on the curated dev backup",
 "F67": "Assumption: SQLite migration is atomic. Negated: crash mid table rebuild with foreign keys off",

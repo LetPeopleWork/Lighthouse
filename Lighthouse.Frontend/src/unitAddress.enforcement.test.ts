@@ -22,7 +22,8 @@ const ADDRESS_OWNER = "src/models/Units/unitAddress.ts";
  */
 const ALLOWED_OLD_ADDRESS_LINES: Record<string, (line: string) => boolean> = {
 	[ADDRESS_OWNER]: () => true,
-	"src/App.tsx": (line) => /\bpath=/.test(line),
+	"src/App.tsx": (line) =>
+		/\bpath=/.test(line) && !/navigate\(|<Navigate\b/i.test(line),
 	"src/services/UsageData/usageDataRouteKeys.ts": (line) =>
 		/\broute:/.test(line),
 	"src/services/UsageData/usageDataFeaturesHeld.ts": (line) =>
@@ -66,6 +67,10 @@ const productionFiles = (root: string): { path: string; text: string }[] => {
 	return found;
 };
 
+/** Calls to the server keep the old routes and are not page addresses. */
+const isServerCall = (path: string, line: string): boolean =>
+	path.startsWith("src/services/Api/") || /\bapiService\b/.test(line);
+
 const isCommentLine = (line: string): boolean => /^\s*(\/\/|\/?\*)/.test(line);
 
 /** Every line outside the allowed ones that builds a unit page address of the old kind, with its lines. */
@@ -78,6 +83,7 @@ const offendersIn = (root: string): string[] =>
 				.filter(
 					({ line }) =>
 						!isCommentLine(line) &&
+						!isServerCall(file.path, line) &&
 						OLD_UNIT_PAGE_ADDRESS.test(line) &&
 						!ALLOWED_OLD_ADDRESS_LINES[file.path]?.(line),
 				)
@@ -125,17 +131,22 @@ describe("The address of a unit page", () => {
 				'export const go = () => navigate("/portfolios/new");\n',
 			[ADDRESS_OWNER]: "export const old = '/teams/1';\n",
 			"src/App.tsx":
-				'<Route path="/portfolios" />;\nexport const go = () => navigate("/teams/1");\n',
+				'<Route path="/portfolios" />;\nexport const go = () => navigate("/teams/1");\n<Route path="/teams" element={<Navigate to="/teams/1" />} />;\n',
 			"src/services/UsageData/usageDataRouteKeys.ts":
 				'const page = { route: "/teams/:id/:tab?" };\n',
 			"src/components/Note.tsx":
 				"// see /teams/7 for the old shape\nexport const x = 1;\n",
+			"src/services/Api/TeamService.ts":
+				"const r = this.apiService.get<ITeam>('/teams/' + id);\n",
+			"src/components/Fetch.tsx":
+				"const r = await apiService.get('/portfolios/' + id);\n",
 			"src/components/Api.tsx": 'export const url = "/api/latest/teams";\n',
 			"src/components/Link.test.tsx": "export const t = '/teams/1';\n",
 		});
 
 		expect(offendersIn(root)).toEqual([
 			'src/App.tsx:2: export const go = () => navigate("/teams/1");',
+			'src/App.tsx:3: <Route path="/teams" element={<Navigate to="/teams/1" />} />;',
 			"src/components/Link.tsx:1: export const to = (id: number) => '/teams/' + id;",
 			'src/pages/Go.tsx:1: export const go = () => navigate("/portfolios/new");',
 		]);

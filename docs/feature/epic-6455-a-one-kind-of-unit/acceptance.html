@@ -1489,6 +1489,87 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Open the old link /teams/7/settings
+</code></pre>
+
+<pre><code>Address becomes /levels/1/units/7/settings
+</code></pre>
+
+<pre><code>Old leaf unit tab links open the same tab
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx</p>
+
+<p>sends the old link /teams/7/settings to /levels/1/units/7/settings, keeping tab and report</p>
+
+<pre><code>A redirect that drops the tab fails it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Open the old edit link /teams/edit/7
+</code></pre>
+
+<pre><code>Address becomes /levels/1/units/7/settings
+</code></pre>
+
+<pre><code>Old edit links open the leaf unit settings
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx</p>
+
+<p>sends the old link /teams/edit/7 to /levels/1/units/7/settings, keeping tab and report</p>
+
+<pre><code>An edit link left at the old address fails it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Open the old link /portfolios/7
+</code></pre>
+
+<pre><code>Address becomes /levels/2/units/7
+</code></pre>
+
+<pre><code>Old upper unit bookmarks still reach the unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx</p>
+
+<p>sends the old link /portfolios/7 to /levels/2/units/7, keeping tab and report</p>
+
+<pre><code>No redirect, or the wrong level, fails it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
