@@ -21,6 +21,7 @@ namespace Lighthouse.Backend.API.Swagger
                 c.DocumentFilter<LatestRouteFilter>();
                 c.DocumentFilter<AlwaysWrittenIsRequiredFilter>();
                 c.DocumentFilter<JsonOnlyAnswersFilter>();
+                c.DocumentFilter<DocumentOrderFilter>();
             });
 
             return mvcBuilder;
