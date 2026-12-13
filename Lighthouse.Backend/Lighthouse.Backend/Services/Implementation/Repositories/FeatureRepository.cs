@@ -116,14 +116,18 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         }
 
         public IReadOnlyList<Feature> EveryFeatureClaimedBy(int upperUnitId)
-            => [.. featureOrdering.Order(GetFeatures().Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == upperUnitId)).AsEnumerable())];
+            => [.. featureOrdering.Order(ClaimedBy(GetFeatures(), upperUnitId).AsEnumerable())];
 
         public IReadOnlyDictionary<string, int> ClaimedButHeldElsewhere(int upperUnitId)
-            => Context.Features.AsNoTracking()
-                .Where(feature => feature.HolderUnitId != null && feature.HolderUnitId != upperUnitId && feature.Portfolios.Any(portfolio => portfolio.Id == upperUnitId))
+            => ClaimedBy(Context.Features.AsNoTracking(), upperUnitId)
+                .Where(feature => feature.HolderUnitId != null && feature.HolderUnitId != upperUnitId)
                 .Select(feature => new { feature.ReferenceId, Holder = feature.HolderUnitId!.Value })
                 .AsEnumerable()
                 .ToDictionary(claim => claim.ReferenceId, claim => claim.Holder, StringComparer.Ordinal);
+
+        // What an upper unit's query returned at its last refresh, whoever holds it.
+        private static IQueryable<Feature> ClaimedBy(IQueryable<Feature> features, int upperUnitId)
+            => features.Where(feature => feature.Portfolios.Any(upperUnit => upperUnit.Id == upperUnitId));
 
         // Every read of the Features an upper unit has goes through these three: an upper unit has the Features it
         // holds, whichever other units' queries return them too.
