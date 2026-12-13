@@ -1237,7 +1237,89 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>Waivers</h3>
 
-<p>None.</p>
+<h4>E1</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-13T10:24:48Z
+</code></pre>
+
+<pre><code>Observation gap: no admitted probe shows which C# properties are always written or their nullability.
+</code></pre>
+
+<pre><code>S1 oracle OpenApiExactDocumentTest: literal 35-name FeatureDto required list and nullable checks by an independent schema walk, green at HEAD.
+</code></pre>
+
+<h4>E3</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-13T10:24:48Z
+</code></pre>
+
+<pre><code>Observation gap: no admitted probe serves the document or shows live headers.
+</code></pre>
+
+<pre><code>Host live check 2026-12-13: served /swagger/v1/swagger.json equals committed v1.json as JSON and is served as application/json; wire unchanged by design D4(c).
+</code></pre>
+
+<h4>E6</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-13T10:24:48Z
+</code></pre>
+
+<pre><code>Observation gap: no admitted probe builds the document fresh.
+</code></pre>
+
+<pre><code>OpenApiCommittedDocumentTest compares a fresh in-process build with v1.json byte for byte in every dotnet test; host live check found the served document equal.
+</code></pre>
+
+<h4>E7</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-13T10:24:48Z
+</code></pre>
+
+<pre><code>Observation gap: the refusal of a stale push needs a CI run.
+</code></pre>
+
+<pre><code>Node tests of openapi-contract.mjs (injected oasdiff); the staleness test in dotnet test; the first CI run after the push.
+</code></pre>
+
+<h4>E8</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-13T10:24:48Z
+</code></pre>
+
+<pre><code>Observation gap: the refusal of a breaking push needs a CI run with oasdiff.
+</code></pre>
+
+<pre><code>Host run of real oasdiff 1.43.0 (pin sha256 checked): removing FeatureDto.blockedSince exits 1, identical documents exit 0; trailer cases in the node tests; the first CI run.
+</code></pre>
+
+<h4>E9</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-13T10:24:49Z
+</code></pre>
+
+<pre><code>Observation gap: the release page shows the asset only at the next release.
+</code></pre>
+
+<pre><code>release-assets.test.mjs pins the copy step and the artifacts entry in ci_release.yml.
+</code></pre>
 
 <h2>Charter</h2>
 

@@ -1233,7 +1233,113 @@ None.
 
 ### Waivers
 
-None.
+#### E1
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-13T10:24:48Z
+```
+
+```text
+Observation gap: no admitted probe shows which C# properties are always written or their nullability.
+```
+
+```text
+S1 oracle OpenApiExactDocumentTest: literal 35-name FeatureDto required list and nullable checks by an independent schema walk, green at HEAD.
+```
+
+#### E3
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-13T10:24:48Z
+```
+
+```text
+Observation gap: no admitted probe serves the document or shows live headers.
+```
+
+```text
+Host live check 2026-12-13: served /swagger/v1/swagger.json equals committed v1.json as JSON and is served as application/json; wire unchanged by design D4(c).
+```
+
+#### E6
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-13T10:24:48Z
+```
+
+```text
+Observation gap: no admitted probe builds the document fresh.
+```
+
+```text
+OpenApiCommittedDocumentTest compares a fresh in-process build with v1.json byte for byte in every dotnet test; host live check found the served document equal.
+```
+
+#### E7
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-13T10:24:48Z
+```
+
+```text
+Observation gap: the refusal of a stale push needs a CI run.
+```
+
+```text
+Node tests of openapi-contract.mjs (injected oasdiff); the staleness test in dotnet test; the first CI run after the push.
+```
+
+#### E8
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-13T10:24:48Z
+```
+
+```text
+Observation gap: the refusal of a breaking push needs a CI run with oasdiff.
+```
+
+```text
+Host run of real oasdiff 1.43.0 (pin sha256 checked): removing FeatureDto.blockedSince exits 1, identical documents exit 0; trailer cases in the node tests; the first CI run.
+```
+
+#### E9
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-13T10:24:49Z
+```
+
+```text
+Observation gap: the release page shows the asset only at the next release.
+```
+
+```text
+release-assets.test.mjs pins the copy step and the artifacts entry in ci_release.yml.
+```
 
 ## Charter
 
