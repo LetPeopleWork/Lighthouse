@@ -3,6 +3,8 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Platform.UpdateQueue;
+using Lighthouse.Backend.Services.Implementation.BackgroundServices.Update;
 using Lighthouse.Backend.Models.Dependencies;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Modules.WorkItems.Application.Dependencies;
@@ -267,9 +269,34 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
                 {
                     Assert.That(actual.Status, Is.EqualTo(expected.Status),
                         $"WHAT: {request} answered {actual.Status} {actual.Body}, {expectedBecause} answers {expected.Status}. WHY: a client moving to the unit routes must get what the old routes gave for the same unit. HOW: answer the status of the old route and serve the unit on the level named in the address.");
-                    Assert.That(JsonNode.DeepEquals(Json(actual.Body), Json(expected.Body)), Is.True,
+                    Assert.That(JsonNode.DeepEquals(WithoutWhatEachDatabaseMints(Json(actual.Body)), WithoutWhatEachDatabaseMints(Json(expected.Body))), Is.True,
                         $"WHAT: {request} answered {actual.Body}, {expectedBecause} answers {expected.Body}. WHY: the body is what the client reads. HOW: answer the body the old route gives, field for field.");
                 }
+            }
+
+            /// <summary>Each database mints its own concurrency token for a unit, so two worlds never hold the same one.</summary>
+            private static JsonNode? WithoutWhatEachDatabaseMints(JsonNode? body)
+            {
+                switch (body)
+                {
+                    case JsonObject unit:
+                        unit.Remove("concurrencyToken");
+                        foreach (var member in unit.Select(pair => pair.Value).ToList())
+                        {
+                            WithoutWhatEachDatabaseMints(member);
+                        }
+
+                        break;
+                    case JsonArray list:
+                        foreach (var element in list)
+                        {
+                            WithoutWhatEachDatabaseMints(element);
+                        }
+
+                        break;
+                }
+
+                return body;
             }
 
             public static void TheBodyNames(Answer answer, string name)
@@ -342,6 +369,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
                     services.AddScoped<IUnitLifecycle>(provider => ActivatorUtilities.CreateInstance<UnitLifecycleService>(new FallbackServices(provider)));
                     services.AddScoped<IUnitSettings>(provider => ActivatorUtilities.CreateInstance<UnitSettingsService>(new FallbackServices(provider)));
                     services.AddScoped<ILeafCapacityStore, Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.LeafCapacityStore>();
+                    services.AddScoped<IUpdateQueueService>(provider => QueuedWork.RunningAtOnceOn(new FallbackServices(provider)));
+                    services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure.IConnectionMappingStore, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.ConnectionMappingStore>();
                     services.AddSingleton(EveryoneReadsEverything());
                     services.AddSingleton(NoDependenciesAreWaitedOn());
                     services.AddSingleton(NoForecastsAreHeld());
@@ -451,6 +480,18 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
                 };
 
                 return new Answer(status, result is ObjectResult { Value: { } value } ? JsonSerializer.Serialize(value, AsTheRoutesRead) : string.Empty);
+            }
+        }
+
+        private static class QueuedWork
+        {
+            /// <summary>A queue that runs what it is handed at once, on the scope that asked, so an awaited update has happened when the call returns.</summary>
+            public static IUpdateQueueService RunningAtOnceOn(IServiceProvider scope)
+            {
+                var queue = new Mock<IUpdateQueueService>();
+                queue.Setup(service => service.EnqueueAndAwaitAsync(It.IsAny<UpdateType>(), It.IsAny<int>(), It.IsAny<Func<IServiceProvider, Task>>(), It.IsAny<CancellationToken>()))
+                    .Returns((UpdateType _, int _, Func<IServiceProvider, Task> work, CancellationToken _) => work(scope));
+                return queue.Object;
             }
         }
 
