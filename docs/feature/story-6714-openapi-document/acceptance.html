@@ -160,6 +160,172 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>The served OpenAPI document lists every property the answer always writes as required, and marks a property nullable only where the C# type allows null.
+</code></pre>
+
+<pre><code>Checks the served document only; does not show a consumer rejecting an answer whose required fields are missing at runtime.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>A nullable reference to another type or enum is described in the document so that the value may be null.
+</code></pre>
+
+<pre><code>Does not show that a real answer with null for that field is accepted by a client generated from the document.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>Each answer&#x27;s content type in the served document is application/json only, with no text/plain or text/json entries, and the bytes the server sends are unchanged.
+</code></pre>
+
+<pre><code>Shows the declared media types, not the actual response headers and bytes for every endpoint.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>GET Version/hasupdate has a declared response type and a body schema in the served document.
+</code></pre>
+
+<pre><code>Checks the declaration only; does not show that the live endpoint returns a body matching that schema.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>Date-only query parameters are described in the document with format date, not date-time.
+</code></pre>
+
+<pre><code>Does not show that the server parses a date-only value correctly when called.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>The document is committed at Lighthouse.Backend/openapi/v1.json and its content equals a freshly built document.
+</code></pre>
+
+<pre><code>Compares one build on one machine; does not show the equality holds across other build environments or after later unrelated edits.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>The CI run fails when the committed openapi file differs from the one rebuilt in CI.
+</code></pre>
+
+<pre><code>Needs a CI run with a deliberately stale file to show the failure; the examiner cannot trigger CI.
+</code></pre>
+
+<p>yes</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>The CI run fails when the rebuilt document breaks the previous main copy under oasdiff breaking with fail-on ERR, unless a pushed commit carries the trailer API-Breaking-Change.
+</code></pre>
+
+<pre><code>Needs a CI run with a deliberately breaking change and with and without the trailer; the examiner cannot trigger CI or push commits.
+</code></pre>
+
+<p>yes</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E9</h4>
+
+<h5>Promises</h5>
+
+<p>P9</p>
+
+<pre><code>Every published release carries openapi.json as a release asset.
+</code></pre>
+
+<pre><code>Needs a real release to inspect its assets; a release is not produced by the examiner.
+</code></pre>
+
+<p>yes</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>

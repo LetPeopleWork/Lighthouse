@@ -3,7 +3,8 @@
 "B": 5,
 "C": 2,
 "D": 10,
-"F": 189,
+"E": 9,
+"F": 207,
 "K": 4,
 "L": 4,
 "P": 9,
@@ -808,6 +809,100 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"isolated": "no",
+"lacuna": "F191",
+"promises": [
+"P1"
+],
+"text": "F190"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"isolated": "no",
+"lacuna": "F193",
+"promises": [
+"P2"
+],
+"text": "F192"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"isolated": "no",
+"lacuna": "F195",
+"promises": [
+"P3"
+],
+"text": "F194"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"isolated": "no",
+"lacuna": "F197",
+"promises": [
+"P4"
+],
+"text": "F196"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"isolated": "no",
+"lacuna": "F199",
+"promises": [
+"P5"
+],
+"text": "F198"
+},
+{
+"blocking": "yes",
+"id": "E6",
+"isolated": "no",
+"lacuna": "F201",
+"promises": [
+"P6"
+],
+"text": "F200"
+},
+{
+"blocking": "yes",
+"id": "E7",
+"isolated": "yes",
+"lacuna": "F203",
+"promises": [
+"P7"
+],
+"text": "F202"
+},
+{
+"blocking": "yes",
+"id": "E8",
+"isolated": "yes",
+"lacuna": "F205",
+"promises": [
+"P8"
+],
+"text": "F204"
+},
+{
+"blocking": "yes",
+"id": "E9",
+"isolated": "yes",
+"lacuna": "F207",
+"promises": [
+"P9"
+],
+"text": "F206"
+}
+]
+},
 "facts": {
 "F1": "Make the Swashbuckle document exact by configuration (SupportNonNullableReferenceTypes, UseAllOfToExtendReferenceSchemas, a filter marking every always-written property required, JSON-only answers, a response type for Version/hasupdate, date-only query parameters described as dates). Commit the document at Lighthouse.Backend/openapi/v1.json as the baseline. CI rebuilds it and fails when the committed copy is out of date, and runs oasdiff breaking --fail-on ERR against the previous main copy. Each release attaches openapi.json as an asset.",
 "F10": "CI fails when the rebuilt document breaks the contract of the previous main copy (oasdiff breaking --fail-on ERR), unless a pushed commit carries the trailer API-Breaking-Change",
@@ -907,8 +1002,26 @@
 "F188": "FeatureDto required lists every property without JsonIgnore; FeatureDto.estimate and DeliveryWithLikelihoodDto.sourceUnavailableReason accept null (allOf plus nullable, checked by walking the schema tree, not by string match); FeatureDto.name is not nullable; no response lists text/plain or text/json; GET Version/hasupdate has a body schema; the request-only CreateApiKeyRequest (used only as FromBody of ApiKeyController.CreateApiKey) has no required entry, so Name, Description and Scope stay optional; wire guard: the output formatter type list equals the framework default list plus the application JSON options, and the selected content type for both named answers under Accept */* is application/json and under Accept text/plain equals the value recorded from the unmodified code (the behaviour-preserving move commit), written out in the test as a literal",
 "F189": "Removing SupportNonNullableReferenceTypes, UseAllOfToExtendReferenceSchemas, either filter, or the ActionResult of bool turns the matching assertion red; a Request-suffix name rule fails the request-only case only if it marks CreateApiKeyRequest required, and a use-blind rule that marks it required fails it; adding Produces application/json, removing a text formatter, or changing the formatter list changes the formatter list or the Accept text/plain content type and fails the wire guard, which is the D4 falsifier for what the server sends",
 "F19": "A stale or breaking push is refused",
+"F190": "The served OpenAPI document lists every property the answer always writes as required, and marks a property nullable only where the C# type allows null.",
+"F191": "Checks the served document only; does not show a consumer rejecting an answer whose required fields are missing at runtime.",
+"F192": "A nullable reference to another type or enum is described in the document so that the value may be null.",
+"F193": "Does not show that a real answer with null for that field is accepted by a client generated from the document.",
+"F194": "Each answer's content type in the served document is application/json only, with no text/plain or text/json entries, and the bytes the server sends are unchanged.",
+"F195": "Shows the declared media types, not the actual response headers and bytes for every endpoint.",
+"F196": "GET Version/hasupdate has a declared response type and a body schema in the served document.",
+"F197": "Checks the declaration only; does not show that the live endpoint returns a body matching that schema.",
+"F198": "Date-only query parameters are described in the document with format date, not date-time.",
+"F199": "Does not show that the server parses a date-only value correctly when called.",
 "F2": "The published OpenAPI document says exactly what the API answers, and a push fails when the contract moves without anyone meaning it",
 "F20": "A stale or contract-breaking push is refused locally and in CI, with a trailer to let a deliberate break through",
+"F200": "The document is committed at Lighthouse.Backend/openapi/v1.json and its content equals a freshly built document.",
+"F201": "Compares one build on one machine; does not show the equality holds across other build environments or after later unrelated edits.",
+"F202": "The CI run fails when the committed openapi file differs from the one rebuilt in CI.",
+"F203": "Needs a CI run with a deliberately stale file to show the failure; the examiner cannot trigger CI.",
+"F204": "The CI run fails when the rebuilt document breaks the previous main copy under oasdiff breaking with fail-on ERR, unless a pushed commit carries the trailer API-Breaking-Change.",
+"F205": "Needs a CI run with a deliberately breaking change and with and without the trailer; the examiner cannot trigger CI or push commits.",
+"F206": "Every published release carries openapi.json as a release asset.",
+"F207": "Needs a real release to inspect its assets; a release is not produced by the examiner.",
 "F21": "Each release carries openapi.json",
 "F22": "The release page carries openapi.json",
 "F23": "A1 One owner ApiDocumentConfiguration (API/Swagger) holds the MVC JSON options (enum as string, UtcDateTimeConverter) and the SwaggerGenOptions. Program.cs calls it and the in-process document build calls the same entry, so the committed file cannot describe a different set-up than the served one. LatestRouteFilter stays a filter registered by it.",
