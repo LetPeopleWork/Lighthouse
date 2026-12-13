@@ -1,5 +1,10 @@
+import type { IBaseSettings } from "../../models/Common/BaseSettings";
 import { parseBlockedStalenessThreshold } from "../../models/Common/BaseSettings";
-import { TEAM_LEVEL, type UnitLevel } from "../../models/Mapping/UnitLevel";
+import {
+	PORTFOLIO_LEVEL,
+	TEAM_LEVEL,
+	type UnitLevel,
+} from "../../models/Mapping/UnitLevel";
 import type { Portfolio } from "../../models/Portfolio/Portfolio";
 import type { IPortfolioSettings } from "../../models/Portfolio/PortfolioSettings";
 import type { Team } from "../../models/Team/Team";
@@ -7,14 +12,20 @@ import type { ITeamSettings } from "../../models/Team/TeamSettings";
 import { ApiError } from "./ApiError";
 import { BaseApiService } from "./BaseApiService";
 
-/** The unit a level holds: a leaf unit on the Teams level, an upper unit above it. */
-export type UnitOfLevel<L extends UnitLevel> = L extends typeof TEAM_LEVEL
-	? Team
-	: Portfolio;
+/** What each level holds: a leaf unit on the Teams level, an upper unit above it. */
+interface UnitsByLevel {
+	[TEAM_LEVEL]: Team;
+	[PORTFOLIO_LEVEL]: Portfolio;
+}
 
-/** The settings of the unit a level holds. */
-export type UnitSettingsOfLevel<L extends UnitLevel> =
-	L extends typeof TEAM_LEVEL ? ITeamSettings : IPortfolioSettings;
+/** The settings of what each level holds. */
+interface SettingsByLevel {
+	[TEAM_LEVEL]: ITeamSettings;
+	[PORTFOLIO_LEVEL]: IPortfolioSettings;
+}
+
+export type UnitOfLevel<L extends UnitLevel> = UnitsByLevel[L];
+export type UnitSettingsOfLevel<L extends UnitLevel> = SettingsByLevel[L];
 
 export interface IUnitService {
 	/** The unit, or nothing when it is not there or the caller may not read it. */
@@ -40,22 +51,58 @@ const addressOf = (level: UnitLevel, unit: number): string =>
 const dayOrNull = (value: Date | string | null | undefined): Date | null =>
 	value ? new Date(value) : null;
 
+/** Turns the answer's text into the dates and numbers every unit's settings carry. */
+const withBaseValues = <S extends IBaseSettings>(settings: S): S => {
+	settings.blockedStalenessThresholdDays = parseBlockedStalenessThreshold(
+		settings.blockedStalenessThresholdDays,
+	);
+	settings.processBehaviourChartBaselineStartDate = dayOrNull(
+		settings.processBehaviourChartBaselineStartDate,
+	);
+	settings.processBehaviourChartBaselineEndDate = dayOrNull(
+		settings.processBehaviourChartBaselineEndDate,
+	);
+	return settings;
+};
+
+/** How each level's answers become its models; the pairing of level and type is the compiler's to check. */
+type PerLevel = {
+	[L in UnitLevel]: (answer: SettingsByLevel[L]) => SettingsByLevel[L];
+};
+
+const settingsOfLevel: PerLevel = {
+	[TEAM_LEVEL]: (answer) => {
+		const settings = withBaseValues(answer);
+		settings.throughputHistoryStartDate = new Date(
+			settings.throughputHistoryStartDate,
+		);
+		settings.throughputHistoryEndDate = new Date(
+			settings.throughputHistoryEndDate,
+		);
+		return settings;
+	},
+	[PORTFOLIO_LEVEL]: (answer) => withBaseValues(answer),
+};
+
 /** Reads and changes any unit through the one set of routes every level answers. */
 export class UnitService extends BaseApiService implements IUnitService {
+	private static readonly unitOfLevel: {
+		[L in UnitLevel]: (answer: unknown) => UnitsByLevel[L] | null;
+	} = {
+		[TEAM_LEVEL]: (answer) => BaseApiService.deserializeTeam(answer),
+		[PORTFOLIO_LEVEL]: (answer) => BaseApiService.deserializePortfolio(answer),
+	};
+
 	async getUnit<L extends UnitLevel>(
 		level: L,
 		unit: number,
-	): Promise<UnitOfLevel<L> | null> {
+	): Promise<UnitsByLevel[L] | null> {
 		try {
 			return await this.withErrorHandling(async () => {
 				const response = await this.apiService.get<unknown>(
 					addressOf(level, unit),
 				);
-				return (
-					level === TEAM_LEVEL
-						? BaseApiService.deserializeTeam(response.data)
-						: BaseApiService.deserializePortfolio(response.data)
-				) as UnitOfLevel<L> | null;
+				return UnitService.unitOfLevel[level](response.data);
 			});
 		} catch (error) {
 			if (error instanceof ApiError && error.code === 404) {
@@ -69,41 +116,21 @@ export class UnitService extends BaseApiService implements IUnitService {
 	getUnitSettings<L extends UnitLevel>(
 		level: L,
 		unit: number,
-	): Promise<UnitSettingsOfLevel<L>> {
+	): Promise<SettingsByLevel[L]> {
 		return this.withErrorHandling(async () => {
-			const response = await this.apiService.get<
-				ITeamSettings | IPortfolioSettings
-			>(`${addressOf(level, unit)}/settings`);
-			const settings = response.data;
-
-			settings.blockedStalenessThresholdDays = parseBlockedStalenessThreshold(
-				settings.blockedStalenessThresholdDays,
+			const response = await this.apiService.get<SettingsByLevel[L]>(
+				`${addressOf(level, unit)}/settings`,
 			);
-			settings.processBehaviourChartBaselineStartDate = dayOrNull(
-				settings.processBehaviourChartBaselineStartDate,
-			);
-			settings.processBehaviourChartBaselineEndDate = dayOrNull(
-				settings.processBehaviourChartBaselineEndDate,
-			);
-
-			if (level === TEAM_LEVEL) {
-				const leaf = settings as ITeamSettings;
-				leaf.throughputHistoryStartDate = new Date(
-					leaf.throughputHistoryStartDate,
-				);
-				leaf.throughputHistoryEndDate = new Date(leaf.throughputHistoryEndDate);
-			}
-
-			return settings as UnitSettingsOfLevel<L>;
+			return settingsOfLevel[level](response.data);
 		});
 	}
 
 	saveUnit<L extends UnitLevel>(
 		level: L,
-		settings: UnitSettingsOfLevel<L>,
-	): Promise<UnitSettingsOfLevel<L>> {
+		settings: SettingsByLevel[L],
+	): Promise<SettingsByLevel[L]> {
 		return this.withErrorHandling(async () => {
-			const response = await this.apiService.put<UnitSettingsOfLevel<L>>(
+			const response = await this.apiService.put<SettingsByLevel[L]>(
 				addressOf(level, settings.id),
 				settings,
 			);
