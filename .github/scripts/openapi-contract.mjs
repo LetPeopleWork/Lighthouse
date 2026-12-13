@@ -4,12 +4,15 @@
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 const DOCUMENT_PATH = 'Lighthouse.Backend/openapi/v1.json';
 const TRAILER_KEY = 'API-Breaking-Change';
 const MAIN_REF = 'origin/main';
 const ALL_ZERO = /^0+$/;
+// Swashbuckle closes almost every answer object, so oasdiff would count a new answer field as
+// breaking; these levels count it as info, because Lighthouse adds answer fields in minor releases.
+const SEVERITY_LEVELS = resolve(import.meta.dirname, '..', 'openapi-severity-levels.txt');
 
 const argumentValue = (name) => {
 	const index = process.argv.indexOf(name);
@@ -97,7 +100,7 @@ try {
 	const newPath = join(work, 'new.json');
 	writeFileSync(oldPath, previous);
 	writeFileSync(newPath, pushed);
-	comparison = spawnSync(oasdiff, ['breaking', oldPath, newPath, '--fail-on', 'ERR'], { encoding: 'utf8' });
+	comparison = spawnSync(oasdiff, ['breaking', oldPath, newPath, '--fail-on', 'ERR', '--severity-levels', SEVERITY_LEVELS], { encoding: 'utf8' });
 } finally {
 	rmSync(work, { recursive: true, force: true });
 }

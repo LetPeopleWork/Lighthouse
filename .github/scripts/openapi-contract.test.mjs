@@ -7,6 +7,7 @@ import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, test } from 'node:test';
 
 const SCRIPT = resolve(import.meta.dirname, 'openapi-contract.mjs');
+const SEVERITY_LEVELS = resolve(import.meta.dirname, '..', 'openapi-severity-levels.txt');
 const DOCUMENT_PATH = 'Lighthouse.Backend/openapi/v1.json';
 const TRAILER_KEY = 'API-Breaking-Change';
 const ZERO_SHA = '0'.repeat(40);
@@ -205,7 +206,11 @@ describe('A pushed change to the API document', () => {
 		assert.equal(calls.length, 1, 'WHAT: oasdiff must run once for one pushed range');
 		const [{ args, oldDocument, newDocument }] = calls;
 		assert.equal(args[0], 'breaking', 'WHAT: oasdiff must be asked for breaking changes');
-		assert.deepEqual(args.slice(3), ['--fail-on', 'ERR'], 'WHAT: oasdiff must fail on ERR only');
+		assert.deepEqual(
+			args.slice(3),
+			['--fail-on', 'ERR', '--severity-levels', SEVERITY_LEVELS],
+			'WHAT: oasdiff must fail on ERR only, with the committed severity levels',
+		);
 		assert.equal(oldDocument, WITH_NAME, 'WHAT: the old side must be the document at the before commit');
 		assert.equal(newDocument, WITH_EXTRA_PROPERTY, 'WHAT: the new side must be the document at the head commit');
 	});
@@ -417,3 +422,15 @@ describe('The contract check and the dependency audits run in a workflow beside 
 		assert.deepEqual(without, [], `WHAT: jobs that wait for Sonar but not for the checks: ${without.join(', ')}. WHY: a refused contract would still be packaged and released. HOW: add the checks job to their needs.`);
 	});
 });
+
+// Swashbuckle closes almost every answer object (additionalProperties: false), so oasdiff would
+// count each new answer field as breaking; Lighthouse adds answer fields in minor releases.
+test('the committed severity levels count a new answer field as info, and nothing else', () => {
+	const lines = readFileSync(SEVERITY_LEVELS, 'utf8').trim().split('\n');
+	assert.deepEqual(
+		lines,
+		['response-optional-property-added INFO', 'response-required-property-added INFO'],
+		'WHAT: only the two "answer field added" checks may be lowered; any other line would let a real break through',
+	);
+});
+

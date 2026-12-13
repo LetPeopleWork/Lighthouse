@@ -1,0 +1,2 @@
+response-optional-property-added INFO
+response-required-property-added INFO

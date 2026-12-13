@@ -44,6 +44,12 @@ version of it with the next. Work goes straight to main, so there is no pull req
 6. The document is exact about answers by use, not by name. AlwaysWrittenIsRequiredFilter walks the CLR types that
    operations answer with and marks their properties required; a type only ever used as a request body is left alone.
    Nullable references are expressed so they can be null (allOf plus nullable).
+
+7. A new answer field is not a break. Swashbuckle closes almost every answer object (additionalProperties: false), so
+   oasdiff would report each added answer field as an error. .github/openapi-severity-levels.txt lowers exactly the two
+   checks for an added answer property to INFO; every other break stays an error. Lighthouse adds answer fields in minor
+   releases, and a client that rejects unknown fields is not protected by the gate. (Added 2026-12-13, when the first
+   additive change after the gate, Epic 6455 A3, was refused by it.)
 ```
 
 ## Known limit
