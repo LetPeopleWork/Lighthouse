@@ -83,7 +83,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 {
                     npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
                     npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres");
-                }));
+                }).AddInterceptors(NewItemsTakeTheirHolder.Instance));
                 CapturedMaterialisations.CountInto(services, materialised);
             }));
 
