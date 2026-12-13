@@ -222,11 +222,7 @@ const PortfolioDetail: React.FC = () => {
 
 		setIsPortfolioUpdating(true);
 		reportUsage({ name: UsageDataEventName.PortfolioRefreshTriggered });
-		await unitService
-			.refreshUnit(PORTFOLIO_LEVEL, portfolio.id)
-			.catch((error) => {
-				console.error("Error requesting an upper unit refresh:", error);
-			});
+		await unitService.refreshUnit(PORTFOLIO_LEVEL, portfolio.id);
 	};
 
 	const handleViewChange = (
