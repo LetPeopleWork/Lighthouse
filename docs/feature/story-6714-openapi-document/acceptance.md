@@ -789,6 +789,104 @@ A script that skips when oasdiff is missing exits 0 on the additive change and i
 ###### Obligations
 
 
+### S5
+
+##### Covers
+
+P9
+
+```text
+Read the release workflow and the repository file tree
+```
+
+```text
+A step copies the committed API document to openapi.json, and that document exists in the repository
+```
+
+```text
+The release has a file to attach, taken from the document CI checks
+```
+
+##### Disposition
+
+Tested
+
+\.github\/scripts\/release\-assets\.test\.mjs
+
+a release copies the committed API document into the release folder as openapi\.json
+
+```text
+The copy takes another file, or the release lists the name without any step producing it
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+Read the release workflow
+```
+
+```text
+The release action's attached files include openapi.json
+```
+
+```text
+The release page carries openapi.json
+```
+
+##### Disposition
+
+Tested
+
+\.github\/scripts\/release\-assets\.test\.mjs
+
+a release lists openapi\.json among the files attached to the release page
+
+```text
+A copy step exists but the name is left out of the attached files
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+Read the release workflow
+```
+
+```text
+The copy of openapi.json runs before the step that publishes the release
+```
+
+```text
+The published release does not miss the file for being copied too late
+```
+
+##### Disposition
+
+Tested
+
+\.github\/scripts\/release\-assets\.test\.mjs
+
+a release puts openapi\.json in place before the release page is published
+
+```text
+The copy and the listing both exist but the copy runs after publishing
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

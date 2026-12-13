@@ -843,6 +843,92 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S5</h3>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>Read the release workflow and the repository file tree
+</code></pre>
+
+<pre><code>A step copies the committed API document to openapi.json, and that document exists in the repository
+</code></pre>
+
+<pre><code>The release has a file to attach, taken from the document CI checks
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>.github/scripts/release-assets.test.mjs</p>
+
+<p>a release copies the committed API document into the release folder as openapi.json</p>
+
+<pre><code>The copy takes another file, or the release lists the name without any step producing it
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>Read the release workflow
+</code></pre>
+
+<pre><code>The release action&#x27;s attached files include openapi.json
+</code></pre>
+
+<pre><code>The release page carries openapi.json
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>.github/scripts/release-assets.test.mjs</p>
+
+<p>a release lists openapi.json among the files attached to the release page</p>
+
+<pre><code>A copy step exists but the name is left out of the attached files
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>Read the release workflow
+</code></pre>
+
+<pre><code>The copy of openapi.json runs before the step that publishes the release
+</code></pre>
+
+<pre><code>The published release does not miss the file for being copied too late
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>.github/scripts/release-assets.test.mjs</p>
+
+<p>a release puts openapi.json in place before the release page is published</p>
+
+<pre><code>The copy and the listing both exist but the copy runs after publishing
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

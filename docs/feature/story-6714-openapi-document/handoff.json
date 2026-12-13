@@ -437,6 +437,50 @@
 "stimulus": "F341",
 "user_result": "F343"
 }
+],
+"S5": [
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F349",
+"test": "a release copies the committed API document into the release folder as openapi.json",
+"test_path": ".github/scripts/release-assets.test.mjs"
+},
+"expected": "F347",
+"stimulus": "F346",
+"user_result": "F348"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F352",
+"test": "a release lists openapi.json among the files attached to the release page",
+"test_path": ".github/scripts/release-assets.test.mjs"
+},
+"expected": "F351",
+"stimulus": "F350",
+"user_result": "F22"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F355",
+"test": "a release puts openapi.json in place before the release page is published",
+"test_path": ".github/scripts/release-assets.test.mjs"
+},
+"expected": "F353",
+"stimulus": "F350",
+"user_result": "F354"
+}
 ]
 },
 "counters": {
@@ -444,7 +488,7 @@
 "C": 2,
 "D": 10,
 "E": 9,
-"F": 345,
+"F": 355,
 "K": 4,
 "L": 4,
 "P": 9,
@@ -1575,7 +1619,17 @@
 "F343": "CI never silently skips the contract check",
 "F344": "A script that skips when oasdiff is missing exits 0 on the additive change and is excluded",
 "F345": "A script that exits 1 and prints only oasdiff's lines and the trailer name is excluded: at least one output line must be neither an oasdiff line nor the trailer line",
+"F346": "Read the release workflow and the repository file tree",
+"F347": "A step copies the committed API document to openapi.json, and that document exists in the repository",
+"F348": "The release has a file to attach, taken from the document CI checks",
+"F349": "The copy takes another file, or the release lists the name without any step producing it",
 "F35": "The committed file is Lighthouse.Backend/openapi/v1.json; the CI rebuild must equal it byte for byte; the break marker is the commit trailer API-Breaking-Change with a non-empty value (no pull requests, push to main). Input bounds: none are declared for the document size or the number of operations; no limit is invented. Out of scope: string-typed enums to C# enums, /api/latest routes, request body validation, the weekly regeneration job, frontend and clients.",
+"F350": "Read the release workflow",
+"F351": "The release action's attached files include openapi.json",
+"F352": "A copy step exists but the name is left out of the attached files",
+"F353": "The copy of openapi.json runs before the step that publishes the release",
+"F354": "The published release does not miss the file for being copied too late",
+"F355": "The copy and the listing both exist but the copy runs after publishing",
 "F36": "Test budget: defaults apply (per-test and suite shares); the document is built once per fixture in OneTimeSetUp as a shared read-only world; no derogation is requested; no broad generated domain exists so no property generator is designed; timing is measured at DELIVER under the test-writing skill rule. Release-page observation of openapi.json is INDETERMINATE until the next release.",
 "F37": "Swagger set-up moves into ApiDocumentConfiguration; Program.cs calls it",
 "F38": "New Contract step after Test Backend consumes v1.json at before and head through the script",
