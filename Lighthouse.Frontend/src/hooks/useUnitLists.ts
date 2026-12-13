@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useContext } from "react";
+import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../models/Mapping/UnitLevel";
 import type { Portfolio } from "../models/Portfolio/Portfolio";
 import type { Team } from "../models/Team/Team";
 import { ApiError } from "../services/Api/ApiError";
@@ -17,8 +18,8 @@ interface UnitListOptions {
 }
 
 const useAskTeams = (): (() => Promise<Team[]>) => {
-	const { teamService } = useContext(ApiServiceContext);
-	return useCallback(() => teamService.getTeams(), [teamService]);
+	const { unitService } = useContext(ApiServiceContext);
+	return useCallback(() => unitService.listUnits(TEAM_LEVEL), [unitService]);
 };
 
 /** The Teams every component on the page shares, asked once per page and once per own change. */
@@ -32,10 +33,10 @@ export function useTeamsQuery(
 export function usePortfoliosQuery(
 	options?: UnitListOptions,
 ): PageFreshRead<Portfolio[]> {
-	const { portfolioService } = useContext(ApiServiceContext);
+	const { unitService } = useContext(ApiServiceContext);
 	const ask = useCallback(
-		() => portfolioService.getPortfolios(),
-		[portfolioService],
+		() => unitService.listUnits(PORTFOLIO_LEVEL),
+		[unitService],
 	);
 	return usePageFreshQuery(PORTFOLIOS, ask, options);
 }

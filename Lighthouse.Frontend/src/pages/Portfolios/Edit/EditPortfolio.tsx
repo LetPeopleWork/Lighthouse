@@ -84,7 +84,10 @@ const EditPortfolio: React.FC = () => {
 	const saveProjectSettings = async (updatedSettings: IPortfolioSettings) => {
 		let savedSettings: IPortfolioSettings;
 		if (isNewPortfolio) {
-			savedSettings = await portfolioService.createPortfolio(updatedSettings);
+			savedSettings = await unitService.createUnit(
+				PORTFOLIO_LEVEL,
+				updatedSettings,
+			);
 			reportUsage({ name: UsageDataEventName.PortfolioCreated });
 			await refreshPermissions();
 			await unitListsChanged();
@@ -112,8 +115,10 @@ const EditPortfolio: React.FC = () => {
 	const wizardSavePortfolioSettings = async (
 		updatedSettings: IPortfolioSettings,
 	) => {
-		const savedSettings =
-			await portfolioService.createPortfolio(updatedSettings);
+		const savedSettings = await unitService.createUnit(
+			PORTFOLIO_LEVEL,
+			updatedSettings,
+		);
 		reportUsage({ name: UsageDataEventName.PortfolioCreated });
 		await refreshPermissions();
 		await unitListsChanged();

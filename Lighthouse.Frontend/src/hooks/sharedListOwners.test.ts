@@ -72,7 +72,7 @@ const expectOnlyOwner = (
 describe("The Teams, the Portfolios and the license each have one owner in the product source", () => {
 	it("lets only the shared lists hook ask for the Teams", () => {
 		expectOnlyOwner(
-			"getTeams",
+			"listUnits",
 			"the Teams",
 			"hooks/useUnitLists.ts",
 			"useTeamsQuery",
@@ -81,7 +81,7 @@ describe("The Teams, the Portfolios and the license each have one owner in the p
 
 	it("lets only the shared lists hook ask for the Portfolios", () => {
 		expectOnlyOwner(
-			"getPortfolios",
+			"listUnits",
 			"the Portfolios",
 			"hooks/useUnitLists.ts",
 			"usePortfoliosQuery",

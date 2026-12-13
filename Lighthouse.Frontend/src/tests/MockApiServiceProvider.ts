@@ -42,6 +42,9 @@ type MockApiServiceOverrides = Partial<
  * A unit service that answers from the team and portfolio mocks a test already set up, read when
  * called, so a test that swaps one of those mocks still steers what the unit page reads.
  */
+/** What a test that set up no stub for a read gets: an answer that never comes, as a service that never replies. */
+const unanswered = () => new Promise<never>(() => {});
+
 const unitServiceOverTheOldOnes = (
 	overrides: MockApiServiceOverrides,
 ): IUnitService => {
@@ -56,31 +59,31 @@ const unitServiceOverTheOldOnes = (
 				level,
 				() => overrides.teamService?.getTeams(),
 				() => overrides.portfolioService?.getPortfolios(),
-			)) as IUnitService["listUnits"],
+			) ?? unanswered()) as IUnitService["listUnits"],
 		createUnit: ((level: number, settings: never) =>
 			atLevel(
 				level,
 				() => overrides.teamService?.createTeam(settings),
 				() => overrides.portfolioService?.createPortfolio(settings),
-			)) as IUnitService["createUnit"],
+			) ?? unanswered()) as IUnitService["createUnit"],
 		getUnit: ((level: number, unit: number) =>
 			atLevel(
 				level,
 				() => overrides.teamService?.getTeam(unit),
 				() => overrides.portfolioService?.getPortfolio(unit),
-			)) as IUnitService["getUnit"],
+			) ?? unanswered()) as IUnitService["getUnit"],
 		getUnitSettings: ((level: number, unit: number) =>
 			atLevel(
 				level,
 				() => overrides.teamService?.getTeamSettings(unit),
 				() => overrides.portfolioService?.getPortfolioSettings(unit),
-			)) as IUnitService["getUnitSettings"],
+			) ?? unanswered()) as IUnitService["getUnitSettings"],
 		saveUnit: ((level: number, settings: never) =>
 			atLevel(
 				level,
 				() => overrides.teamService?.updateTeam(settings),
 				() => overrides.portfolioService?.updatePortfolio(settings),
-			)) as IUnitService["saveUnit"],
+			) ?? unanswered()) as IUnitService["saveUnit"],
 		refreshUnit: (level: number, unit: number) =>
 			atLevel(
 				level,

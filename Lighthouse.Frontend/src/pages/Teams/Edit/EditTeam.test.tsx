@@ -97,10 +97,10 @@ globalThis.URLSearchParams =
 
 const mockTeamService = {
 	validateTeamSettings: vi.fn(),
-	createTeam: vi.fn(),
 };
 
 const mockUnitService = {
+	createUnit: vi.fn(),
 	getUnitSettings: vi.fn(),
 	saveUnit: vi.fn(),
 	refreshUnit: vi.fn().mockResolvedValue(undefined),
@@ -337,14 +337,17 @@ describe("EditTeam", () => {
 				key === "cloneFrom" ? "7" : null,
 			);
 			mockUnitService.getUnitSettings.mockResolvedValue(storedSettings);
-			mockTeamService.createTeam.mockImplementation(
-				async (settings: ITeamSettings) => ({ ...settings, id: 8 }),
+			mockUnitService.createUnit.mockImplementation(
+				async (_level: number, settings: ITeamSettings) => ({
+					...settings,
+					id: 8,
+				}),
 			);
 
 			renderEditTeamWithContext();
 			await saveBacklogThroughForm();
 
-			expect(mockTeamService.createTeam).toHaveBeenCalled();
+			expect(mockUnitService.createUnit).toHaveBeenCalled();
 			expect(reportsOfRefinementSetUp()).toHaveLength(0);
 		});
 	});

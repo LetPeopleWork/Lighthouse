@@ -124,6 +124,11 @@ const renderWithProviders = (
 	const mockTeamService = createMockTeamService();
 	const mockUnitService = createMockUnitService();
 	mockUnitService.deleteUnit = vi.fn().mockResolvedValue(undefined);
+	mockUnitService.listUnits = vi.fn((level: number) =>
+		level === 1
+			? mockTeamService.getTeams()
+			: mockPortfolioService.getPortfolios(),
+	) as unknown as typeof mockUnitService.listUnits;
 	const mockRbacService = createMockRbacService();
 	const mockTerminologyService = createMockTerminologyService();
 	const mockUpdateSubscriptionService = createMockUpdateSubscriptionService();
@@ -551,6 +556,10 @@ describe("OverviewDashboard", () => {
 			rbacService: mockRbacService,
 			portfolioService: mockPortfolioService,
 			teamService: mockTeamService,
+			unitService: {
+				...createMockUnitService(),
+				listUnits: vi.fn().mockRejectedValue(new ApiError(403, "Forbidden")),
+			},
 		});
 
 		await waitFor(() => {

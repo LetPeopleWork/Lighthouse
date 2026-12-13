@@ -18,6 +18,7 @@ import type {
 	IForecastInputCandidates,
 } from "../../../models/Forecasts/ForecastInputCandidates";
 import type { ManualForecast } from "../../../models/Forecasts/ManualForecast";
+import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { Team } from "../../../models/Team/Team";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -105,19 +106,19 @@ const TeamForecastView: React.FC<TeamForecastViewProps> = ({ team }) => {
 	const [newItemForecastRevision, setNewItemForecastRevision] = useState(0);
 	const newItemRequestSeqRef = useRef(0);
 
-	const { forecastService, teamMetricsService, teamService } =
+	const { forecastService, teamMetricsService, unitService } =
 		useContext(ApiServiceContext);
 	const reportUsage = useUsageDataReporter();
 	const { showError } = useErrorSnackbar();
 
 	useEffect(() => {
-		if (!team?.id || !teamService) {
+		if (!team?.id || !unitService) {
 			return;
 		}
 
 		let cancelled = false;
-		teamService
-			.getTeamSettings(team.id)
+		unitService
+			.getUnitSettings(TEAM_LEVEL, team.id)
 			.then((settings) => {
 				if (cancelled) return;
 				const json = settings.forecastFilterRuleSetJson;
@@ -141,7 +142,7 @@ const TeamForecastView: React.FC<TeamForecastViewProps> = ({ team }) => {
 		return () => {
 			cancelled = true;
 		};
-	}, [team?.id, teamService]);
+	}, [team?.id, unitService]);
 
 	useEffect(() => {
 		if (team.useFixedDatesForThroughput) {

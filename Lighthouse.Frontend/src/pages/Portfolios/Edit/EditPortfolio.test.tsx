@@ -105,13 +105,13 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 describe("EditPortfolio", () => {
 	let mockPortfolioService: {
 		validatePortfolioSettings: MockedFunction<() => Promise<boolean>>;
-		createPortfolio: MockedFunction<() => Promise<IPortfolioSettings>>;
 	};
 
 	let mockUnitService: {
 		getUnitSettings: MockedFunction<
 			(level: number, unit: number) => Promise<IPortfolioSettings>
 		>;
+		createUnit: MockedFunction<() => Promise<IPortfolioSettings>>;
 		saveUnit: MockedFunction<() => Promise<IPortfolioSettings>>;
 		refreshUnit: MockedFunction<() => Promise<void>>;
 	};
@@ -159,11 +159,11 @@ describe("EditPortfolio", () => {
 
 		mockPortfolioService = {
 			validatePortfolioSettings: vi.fn(),
-			createPortfolio: vi.fn(),
 		};
 
 		mockUnitService = {
 			getUnitSettings: vi.fn(),
+			createUnit: vi.fn(),
 			saveUnit: vi.fn(),
 			refreshUnit: vi.fn(),
 		};

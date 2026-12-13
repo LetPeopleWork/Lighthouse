@@ -1,6 +1,7 @@
 import type React from "react";
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { EvaluatorCondition } from "../../../components/Common/Charts/ThroughputChart/evaluateCondition";
+import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { Team } from "../../../models/Team/Team";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
@@ -31,11 +32,11 @@ interface TeamMetricsViewProps {
 
 const TeamMetricsView: React.FC<TeamMetricsViewProps> = ({ team }) => {
 	const [inProgressFeatures, setInProgressFeatures] = useState<IWorkItem[]>([]);
-	const { teamMetricsService, teamService } = useContext(ApiServiceContext);
+	const { teamMetricsService, unitService } = useContext(ApiServiceContext);
 	const [dateRange, setDateRange] = useState<number | undefined>(undefined);
 	const getTeamSettings = useCallback(
-		(teamId: number) => teamService.getTeamSettings(teamId),
-		[teamService],
+		(teamId: number) => unitService.getUnitSettings(TEAM_LEVEL, teamId),
+		[unitService],
 	);
 	const {
 		settings,

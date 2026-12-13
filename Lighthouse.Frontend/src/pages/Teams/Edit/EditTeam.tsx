@@ -60,7 +60,7 @@ const EditTeamPage: React.FC = () => {
 		let newSettings: ITeamSettings;
 		if (isNewTeam) {
 			// A clone copies refinement states somebody already chose, so creating a Team never counts as setting it up.
-			newSettings = await teamService.createTeam(updatedSettings);
+			newSettings = await unitService.createUnit(TEAM_LEVEL, updatedSettings);
 			reportUsage({ name: UsageDataEventName.TeamCreated });
 			await refreshPermissions();
 			await unitListsChanged();
@@ -108,7 +108,10 @@ const EditTeamPage: React.FC = () => {
 	};
 
 	const wizardSaveTeamSettings = async (updatedSettings: ITeamSettings) => {
-		const newSettings = await teamService.createTeam(updatedSettings);
+		const newSettings = await unitService.createUnit(
+			TEAM_LEVEL,
+			updatedSettings,
+		);
 		reportUsage({ name: UsageDataEventName.TeamCreated });
 		await refreshPermissions();
 		await unitListsChanged();

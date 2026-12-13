@@ -492,12 +492,14 @@ const PortfolioDetail: React.FC = () => {
 											workTrackingSystemService.getConnectionSummaries()
 										}
 										getProjectSettings={() =>
-											portfolioService.getPortfolioSettings(portfolio.id)
+											unitService.getUnitSettings(PORTFOLIO_LEVEL, portfolio.id)
 										}
 										getAllTeams={getAllTeams}
 										saveProjectSettings={async (settings) => {
-											const saved =
-												await portfolioService.updatePortfolio(settings);
+											const saved = await unitService.saveUnit(
+												PORTFOLIO_LEVEL,
+												settings,
+											);
 											await unitListsChanged();
 											return saved;
 										}}
