@@ -394,11 +394,11 @@ Builds are identical only because one process happens to enumerate in the same o
 P6
 
 ```text
-Build the document and read its paths, each operation's tags and parameters, its component schemas and every schema's properties
+Build the document and read its paths, each operation's tags and parameters, its component schemas and the properties of every schema, including inline request schemas
 ```
 
 ```text
-Paths, tags, component schemas, each operation's tags and parameter list, and each schema's property names are in ordinal order
+Paths, tags, component schemas, each operation's tags and parameter list, and the property names of every schema anywhere in the document are in ordinal order
 ```
 
 ```text
