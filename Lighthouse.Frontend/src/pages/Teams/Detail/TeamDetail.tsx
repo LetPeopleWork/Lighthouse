@@ -95,10 +95,10 @@ const TeamDetail: React.FC = () => {
 		tab?: string;
 		reportId?: string;
 	}>();
-	const teamId = Number(unit);
+	const leafUnitId = Number(unit);
 	const refreshFeatureList = useRefreshFeatureList({
 		kind: "team",
-		id: teamId,
+		id: leafUnitId,
 	});
 
 	const { getTerm } = useTerminology();
@@ -137,7 +137,7 @@ const TeamDetail: React.FC = () => {
 	const reportUsage = useUsageDataReporter();
 	useFeaturesHeldForUsageData(
 		"Team",
-		teamId,
+		leafUnitId,
 		isLoading,
 		team && { id: team.id, featuresCount: team.features.length },
 	);
@@ -153,16 +153,16 @@ const TeamDetail: React.FC = () => {
 	const fetchTeam = useCallback(async () => {
 		setHasNoAccess(false);
 
-		const teamData = await unitService
-			.getUnit(TEAM_LEVEL, teamId)
+		const leafUnitData = await unitService
+			.getUnit(TEAM_LEVEL, leafUnitId)
 			.catch(() => undefined);
 
-		setTeam(teamData ?? undefined);
-		setHasNoAccess(!teamData);
+		setTeam(leafUnitData ?? undefined);
+		setHasNoAccess(!leafUnitData);
 		setIsLoading(false);
 
-		return teamData;
-	}, [unitService, teamId]);
+		return leafUnitData;
+	}, [unitService, leafUnitId]);
 
 	const updateTeamSettings = useCallback(
 		async (
@@ -187,13 +187,13 @@ const TeamDetail: React.FC = () => {
 	// The save already went through, so a failed read here keeps the Team on screen rather than
 	// saying it can no longer be reached.
 	const rereadTeamAfterSave = useCallback(async () => {
-		const teamData = await unitService
-			.getUnit(TEAM_LEVEL, teamId)
+		const leafUnitData = await unitService
+			.getUnit(TEAM_LEVEL, leafUnitId)
 			.catch(() => undefined);
-		if (teamData) {
-			setTeam(teamData);
+		if (leafUnitData) {
+			setTeam(leafUnitData);
 		}
-	}, [unitService, teamId]);
+	}, [unitService, leafUnitId]);
 
 	// The settings form saves without leaving Settings, so the Team is read again right after an
 	// accepted save: anything the saved settings switch on, such as the Refinement tab, shows at once.
@@ -257,13 +257,13 @@ const TeamDetail: React.FC = () => {
 
 		const setUpTeamSubscription = async () => {
 			await updateSubscriptionService.subscribeToTeamUpdates(
-				teamId,
+				leafUnitId,
 				handleTeamUpdate,
 			);
 
 			const updateStatus = await updateSubscriptionService.getUpdateStatus(
 				"Team",
-				teamId,
+				leafUnitId,
 			);
 			updateTeamRefreshButton(updateStatus);
 		};
@@ -274,12 +274,12 @@ const TeamDetail: React.FC = () => {
 
 		return () => {
 			updateSubscriptionService
-				.unsubscribeFromTeamUpdates(teamId)
+				.unsubscribeFromTeamUpdates(leafUnitId)
 				.catch((error) => {
 					console.error("Error cleaning up team subscription:", error);
 				});
 		};
-	}, [teamId, updateSubscriptionService, refreshFeatureList]);
+	}, [leafUnitId, updateSubscriptionService, refreshFeatureList]);
 
 	const portfolioSubscriptionKey = team?.portfolios
 		?.map((portfolio) => portfolio.id)
@@ -333,10 +333,10 @@ const TeamDetail: React.FC = () => {
 			const newView = "forecasts";
 			setActiveView(newView);
 			reportFailedNavigation(
-				navigate(unitAddress(TEAM_LEVEL, teamId, newView), { replace: true }),
+				navigate(unitAddress(TEAM_LEVEL, leafUnitId, newView), { replace: true }),
 			);
 		}
-	}, [team, activeView, teamId, navigate]);
+	}, [team, activeView, leafUnitId, navigate]);
 
 	// Flush any pending background refresh as soon as the user leaves the settings tab
 	useEffect(() => {
@@ -358,7 +358,7 @@ const TeamDetail: React.FC = () => {
 	) => {
 		setActiveView(newView);
 		reportFailedNavigation(
-			navigate(unitAddress(TEAM_LEVEL, teamId, newView), { replace: true }),
+			navigate(unitAddress(TEAM_LEVEL, leafUnitId, newView), { replace: true }),
 		);
 	};
 

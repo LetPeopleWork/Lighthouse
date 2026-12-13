@@ -69,10 +69,10 @@ const PortfolioDetail: React.FC = () => {
 		tab?: string;
 		reportId?: string;
 	}>();
-	const portfolioId = Number(unit);
+	const upperUnitId = Number(unit);
 	const refreshFeatureList = useRefreshFeatureList({
 		kind: "portfolio",
-		id: portfolioId,
+		id: upperUnitId,
 	});
 
 	const [portfolio, setPortfolio] = useState<Portfolio>();
@@ -108,7 +108,7 @@ const PortfolioDetail: React.FC = () => {
 	const reportUsage = useUsageDataReporter();
 	useFeaturesHeldForUsageData(
 		"Portfolio",
-		portfolioId,
+		upperUnitId,
 		isLoading,
 		portfolio && {
 			id: portfolio.id,
@@ -132,10 +132,10 @@ const PortfolioDetail: React.FC = () => {
 
 	const fetchPortfolio = useCallback(async () => {
 		const fetchInvolvedTeams = (
-			portfolioData: IPortfolio | null,
+			upperUnitData: IPortfolio | null,
 		): Promise<ITeamSettings[]> =>
 			Promise.all(
-				(portfolioData?.involvedTeams ?? []).map((involvedTeam) =>
+				(upperUnitData?.involvedTeams ?? []).map((involvedTeam) =>
 					unitService.getUnitSettings(TEAM_LEVEL, involvedTeam.id),
 				),
 			);
@@ -143,19 +143,19 @@ const PortfolioDetail: React.FC = () => {
 		setHasNoAccess(false);
 
 		try {
-			const portfolioData = await unitService.getUnit(
+			const upperUnitData = await unitService.getUnit(
 				PORTFOLIO_LEVEL,
-				portfolioId,
+				upperUnitId,
 			);
-			if (portfolioData) {
+			if (upperUnitData) {
 				const settings = await unitService.getUnitSettings(
 					PORTFOLIO_LEVEL,
-					portfolioId,
+					upperUnitId,
 				);
-				const involvedTeamData = await fetchInvolvedTeams(portfolioData);
+				const involvedTeamData = await fetchInvolvedTeams(upperUnitData);
 
 				if (settings) {
-					setPortfolio(portfolioData);
+					setPortfolio(upperUnitData);
 					setInvolvedTeams(involvedTeamData);
 				}
 			} else {
@@ -170,7 +170,7 @@ const PortfolioDetail: React.FC = () => {
 		}
 
 		setIsLoading(false);
-	}, [unitService, portfolioId]);
+	}, [unitService, upperUnitId]);
 
 	const updatePortfolioSettings = useCallback(
 		async (updateFn: (settings: IPortfolioSettings) => void) => {
@@ -235,7 +235,7 @@ const PortfolioDetail: React.FC = () => {
 	) => {
 		setActiveView(newView);
 		reportFailedNavigation(
-			navigate(unitAddress(PORTFOLIO_LEVEL, portfolioId, newView), {
+			navigate(unitAddress(PORTFOLIO_LEVEL, upperUnitId, newView), {
 				replace: true,
 			}),
 		);
@@ -288,25 +288,25 @@ const PortfolioDetail: React.FC = () => {
 
 		const setUpSubscriptions = async () => {
 			await updateSubscriptionService.subscribeToFeatureUpdates(
-				portfolioId,
+				upperUnitId,
 				handlePortfolioUpdate,
 			);
 			await updateSubscriptionService.subscribeToForecastUpdates(
-				portfolioId,
+				upperUnitId,
 				handlePortfolioUpdate,
 			);
 
 			const portfolioUpdateStatus =
 				await updateSubscriptionService.getUpdateStatus(
 					"Features",
-					portfolioId,
+					upperUnitId,
 				);
 			updatePortfolioRefreshButton(portfolioUpdateStatus);
 
 			const forecastUpdateStatus =
 				await updateSubscriptionService.getUpdateStatus(
 					"Forecasts",
-					portfolioId,
+					upperUnitId,
 				);
 			updatePortfolioRefreshButton(forecastUpdateStatus);
 		};
@@ -317,7 +317,7 @@ const PortfolioDetail: React.FC = () => {
 
 		return () => {
 			updateSubscriptionService
-				.unsubscribeFromFeatureUpdates(portfolioId)
+				.unsubscribeFromFeatureUpdates(upperUnitId)
 				.catch((error) => {
 					console.error(
 						"Error cleaning up portfolio feature subscription:",
@@ -325,7 +325,7 @@ const PortfolioDetail: React.FC = () => {
 					);
 				});
 			updateSubscriptionService
-				.unsubscribeFromForecastUpdates(portfolioId)
+				.unsubscribeFromForecastUpdates(upperUnitId)
 				.catch((error) => {
 					console.error(
 						"Error cleaning up portfolio forecast subscription:",
@@ -333,7 +333,7 @@ const PortfolioDetail: React.FC = () => {
 					);
 				});
 		};
-	}, [portfolioId, updateSubscriptionService, refreshFeatureList]);
+	}, [upperUnitId, updateSubscriptionService, refreshFeatureList]);
 
 	// Flush any pending background refresh as soon as the user leaves the settings tab
 	useEffect(() => {
