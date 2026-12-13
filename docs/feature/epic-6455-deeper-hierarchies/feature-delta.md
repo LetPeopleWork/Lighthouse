@@ -1146,3 +1146,31 @@ off half-way on SQLite (DO4) covers the second.
   refresh, delete, validate) when C1 to C3 add the next unit controllers, not in a rename commit.
 - **Old actions with no unit route** (`forecast-filter/schema`, `size`, `update-all`, `refresh-all`, `validate`) are not
   marked deprecated; each gets a unit route, or stays, in the slice that owns its area.
+
+## Wave: DELIVER / [REF] Slice A5: host rulings, maintainer decision and wrap-up items (2026-12-13)
+
+**Rulings during the oracle and the craft.**
+
+- **The unit page reads through a new frontend `UnitService`** over `/api/latest/levels/{level}/units/{unit}` (read, settings,
+  save, refresh, delete). The deprecated `/teams` and `/portfolios` API routes go with Epic #6749, so the app stops calling them
+  for everything A4 serves: the detail pages, the edit pages, the Overview's delete and the settings refreshes. Create, validate,
+  metrics, reports, forecasts and Deliveries keep the old services until C1-C3 give them unit routes.
+- **Create pages get the level form too**: `/levels/{level}/units/new`; `/teams/new` and `/portfolios/new` redirect there.
+- **`UnitDetail` dispatches by level** to the existing leaf and upper pages, each loaded lazily. One page composed from the parts
+  of both goes to B2, which builds the unit page for level 3.
+- **Error behaviour does not change in a slice that only moves addresses**: the upper unit page's refresh failure propagates
+  as before, and the forecast settings' throughput reload logs a failure with the old text. One deliberate exception: a refresh
+  failure in a leaf unit's settings form now reaches the form's existing "Reload now" offer, which the old service's swallowing
+  made unreachable.
+
+**Maintainer decision (2026-12-13): the existing tests the slice migrated are recorded as supports of S4** (option A). The craft
+moved every page address, so 31 existing tests and the mock service provider follow the new addresses; nwdes counted them as
+test changes outside the oracle and the slice review rejected twice. Recording them as supports, with an oracle review of the
+revision, was chosen over accepting a rejected review. Lesson for later slices: a slice that moves an address or a service
+declares the existing tests it will migrate as supports before the craft.
+
+**For the wrap-up (naming rule, existing files the slice touched but did not rename, because `git mv` is blocked for agents and
+the rename spreads far):** `TeamDetail.tsx`, `TeamFeatureList.tsx`, `EditTeam.tsx`, `PortfolioDetail.tsx`, `EditPortfolio.tsx`,
+`PortfolioFeatureWipQuickSetting.tsx` and their test families; the `api: "teams" | "portfolios"` prop of `DataOverviewTable`
+and `RowActionsCell` (becomes a level); the stub name `mockUpdateTeamData` in the `ModifyTeamSettings` tests; the casts in the
+test mock `unitServiceOverTheOldOnes`, which goes once the detail-page tests stub the unit service directly.
