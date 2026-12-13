@@ -14,7 +14,6 @@ import type React from "react";
 import { useCallback, useMemo } from "react";
 import { Link, useNavigate } from "react-router";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
-import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { IPortfolio } from "../../../models/Portfolio/Portfolio";
 import { settingsTabPath } from "../../../models/Settings/settingsAreas";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
@@ -93,13 +92,9 @@ const DataOverviewTable: React.FC<DataOverviewTableProps<IFeatureOwner>> = ({
 
 	const handleClone = useCallback(
 		(item: IFeatureOwner) => {
-			if (api === "teams") {
-				reportFailedNavigation(navigate(newUnitAddress(TEAM_LEVEL, item.id)));
-			} else if (api === "portfolios") {
-				reportFailedNavigation(
-					navigate(newUnitAddress(PORTFOLIO_LEVEL, item.id)),
-				);
-			}
+			reportFailedNavigation(
+				navigate(newUnitAddress(levelOfCollection(api), item.id)),
+			);
 		},
 		[navigate, api],
 	);

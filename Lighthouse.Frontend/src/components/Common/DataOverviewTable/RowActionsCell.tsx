@@ -75,23 +75,20 @@ const RowActionsCell: React.FC<RowActionsCellProps> = ({
 }) => {
 	const navigate = useNavigate();
 	const iconSize = isTablet ? "small" : "medium";
+	const level = levelOfCollection(api);
 
 	if (isMobile) {
 		return (
 			<RowActionsMenu
 				rowName={row.name}
 				onDetails={() =>
-					reportFailedNavigation(
-						navigate(unitAddress(levelOfCollection(api), row.id)),
-					)
+					reportFailedNavigation(navigate(unitAddress(level, row.id)))
 				}
 				onEdit={
 					canEdit
 						? () =>
 								reportFailedNavigation(
-									navigate(
-										unitAddress(levelOfCollection(api), row.id, "settings"),
-									),
+									navigate(unitAddress(level, row.id, "settings")),
 								)
 						: undefined
 				}
@@ -113,14 +110,14 @@ const RowActionsCell: React.FC<RowActionsCellProps> = ({
 			<ActionIconButton
 				label="Details"
 				isTablet={isTablet}
-				to={unitAddress(levelOfCollection(api), row.id)}
+				to={unitAddress(level, row.id)}
 				icon={<InfoIcon fontSize={iconSize} />}
 			/>
 			{canEdit && (
 				<ActionIconButton
 					label="Edit"
 					isTablet={isTablet}
-					to={unitAddress(levelOfCollection(api), row.id, "settings")}
+					to={unitAddress(level, row.id, "settings")}
 					icon={<EditIcon fontSize={iconSize} />}
 				/>
 			)}
