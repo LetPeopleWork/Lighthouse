@@ -95,6 +95,7 @@ describe("The note on an upper unit's Features tab about items another unit hold
 		});
 
 		expect(container.textContent).not.toContain("belong to another");
+		expect(container.textContent).toMatch(/could(n't| not) be loaded/i);
 		fireEvent.click(screen.getByRole("button", { name: /retry/i }));
 		expect(onRetry).toHaveBeenCalledTimes(1);
 	});

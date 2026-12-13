@@ -180,7 +180,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
             await world.GivenTheUpperUnitWasRefreshed(units[Growth]);
             var spring = world.GivenADelivery(units[Payments], "Spring release", archived: false, "CHK-1", "CHK-2");
             var winter = world.GivenADelivery(units[Payments], "Winter release", archived: true, "CHK-1", "CHK-2");
-            var search = world.GivenADelivery(units[Growth], "Search launch", archived: false, "CHK-3");
+            var search = world.GivenADelivery(units[Growth], "Search launch", archived: false, "CHK-1", "CHK-3");
             world.GivenTheQueryOfTheUpperUnitReturns(units[Payments], new QueriedItem("CHK-2", "Dark mode"));
 
             await world.WhenTheUpperUnitIsRefreshed(units[Payments]);
@@ -189,7 +189,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
             {
                 world.ThenTheDeliveryHolds(spring, "CHK-2");
                 world.ThenTheDeliveryHolds(winter, "CHK-1", "CHK-2");
-                world.ThenTheDeliveryHolds(search, "CHK-3");
+                world.ThenTheDeliveryHolds(search, "CHK-1", "CHK-3");
             }
         }
 
@@ -228,17 +228,17 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
         }
 
         /// <summary>
-        /// L1: at most one holder per item; the holder's query returns it; the holder keeps it while its query returns
+        /// At most one holder per item; the holder's query returns it; the holder keeps it while its query returns
         /// it; only the holder's refresh writes it. Sequences of refreshes, query changes and deletions over two or three
         /// upper units whose queries return subsets of one to four items, compared after every refresh and deletion with
         /// a dictionary model of claims and holders. Each query gives an item a name of its own, so a write by a unit
         /// that does not hold the item shows. There is no shrinking: a failure prints its seed and the steps so far, and
         /// the seed replays it.
         /// </summary>
-        [TestCase(6838)]
-        [TestCase(1)]
-        [TestCase(2)]
-        [TestCase(3)]
+        [TestCase(4)]
+        [TestCase(6)]
+        [TestCase(10)]
+        [TestCase(12)]
         public async Task Over_any_order_of_refreshes_and_deletions_each_item_has_one_holder_that_keeps_it_while_its_query_returns_it(int seed)
         {
             var steps = HolderSteps.Generated(seed);
@@ -255,6 +255,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
                     await world.ThenEveryUpperUnitShowsWhatTheModelHolds(model, units, $"seed {seed}, after {steps.Trace(step)}");
                 }
             }
+
+            Assert.That(model.CasesReached, Is.EquivalentTo(HolderModel.EveryCase),
+                $"Seed {seed} reached only [{string.Join(", ", model.CasesReached)}] of the cases the property must cover. "
+                + "A seed that never makes two units return one item, deletes a holder or drops an item from the holder's query proves nothing about that case; pick a seed that reaches all three.");
         }
 
         /// <summary>
@@ -1002,7 +1006,19 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
             }
         }
 
+        public const string Shared = "two upper units return the same item";
+
+        public const string HolderDeleted = "the holder is deleted";
+
+        public const string HolderDropsIt = "the holder's query stops returning it";
+
+        public static readonly string[] EveryCase = [Shared, HolderDeleted, HolderDropsIt];
+
+        private readonly HashSet<string> casesReached = [];
+
         public IReadOnlyList<string> LiveUpperUnits => live;
+
+        public IReadOnlyCollection<string> CasesReached => casesReached;
 
         public QueriedItem[] QueryOf(string unit) => [.. queries[unit]];
 
@@ -1021,6 +1037,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
                     claims.Remove(step.UpperUnit);
                     foreach (var item in holders.Where(pair => pair.Value == step.UpperUnit).Select(pair => pair.Key).ToList())
                     {
+                        casesReached.Add(HolderDeleted);
                         holders.Remove(item);
                     }
 
@@ -1042,11 +1059,17 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
             var returned = queries[unit];
             foreach (var item in holders.Where(pair => pair.Value == unit && returned.All(each => each.ReferenceId != pair.Key)).Select(pair => pair.Key).ToList())
             {
+                casesReached.Add(HolderDropsIt);
                 holders.Remove(item);
             }
 
             foreach (var item in returned)
             {
+                if (holders.TryGetValue(item.ReferenceId, out var holder) && holder != unit)
+                {
+                    casesReached.Add(Shared);
+                }
+
                 if (!holders.ContainsKey(item.ReferenceId))
                 {
                     holders[item.ReferenceId] = unit;
