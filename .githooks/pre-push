@@ -8,6 +8,33 @@
 # Bypass once: git push --no-verify.
 set -uo pipefail
 
+# The API contract check runs first: it must not depend on the sonar CLI being installed.
+DOCUMENT="Lighthouse.Backend/openapi/v1.json"
+CONTRACT_ZERO="0000000000000000000000000000000000000000"
+CONTRACT_SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/.github/scripts/openapi-contract.mjs"
+pushes="$(cat)"
+while read -r _local_ref local_sha _remote_ref remote_sha; do
+  [ -z "${local_sha:-}" ] && continue
+  [ "$local_sha" = "$CONTRACT_ZERO" ] && continue
+  if [ "$remote_sha" = "$CONTRACT_ZERO" ] || ! git cat-file -e "${remote_sha}^{commit}" 2>/dev/null; then
+    range_base="$(git rev-parse --verify --quiet origin/main || true)"
+  else
+    range_base="$remote_sha"
+  fi
+  if [ -n "$range_base" ] && [ -z "$(git diff --name-only "$range_base" "$local_sha" -- "$DOCUMENT" 2>/dev/null)" ]; then
+    continue
+  fi
+  if ! command -v oasdiff >/dev/null 2>&1 && [ -z "${OASDIFF_BIN:-}" ]; then
+    echo "WARNING: oasdiff not found - the API contract check is skipped for this push (install: https://github.com/oasdiff/oasdiff#install)" >&2
+    break
+  fi
+  if ! node "$CONTRACT_SCRIPT" --before "$remote_sha" --head "$local_sha" >&2; then
+    echo "" >&2
+    echo "Push blocked: the API document check failed above. Bypass once with: git push --no-verify" >&2
+    exit 1
+  fi
+done <<< "$pushes"
+
 if ! command -v sonar >/dev/null 2>&1; then
   if [ -x "$HOME/.local/share/sonarqube-cli/bin/sonar" ]; then
     export PATH="$PATH:$HOME/.local/share/sonarqube-cli/bin"
@@ -27,7 +54,7 @@ while read -r _local_ref _local_sha _remote_ref remote_sha; do
   if [ "$remote_sha" != "$ZERO" ] && git cat-file -e "$remote_sha" 2>/dev/null; then
     base_ref="$remote_sha"
   fi
-done
+done <<< "$pushes"
 
 if [ -z "$base_ref" ]; then
   base_ref="$(git rev-parse --verify --quiet origin/main || echo HEAD~1)"
