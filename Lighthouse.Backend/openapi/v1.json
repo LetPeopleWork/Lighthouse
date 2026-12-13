@@ -13974,6 +13974,7 @@
         "required": [
           "activeWork",
           "features",
+          "heldElsewhere",
           "parents"
         ],
         "type": "object",
@@ -13989,6 +13990,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FeatureListRowDto"
+            },
+            "readOnly": true
+          },
+          "heldElsewhere": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemHeldElsewhere"
             },
             "readOnly": true
           },
@@ -14629,6 +14637,23 @@
         },
         "additionalProperties": false
       },
+      "ItemHeldElsewhere": {
+        "required": [
+          "holderName",
+          "referenceId"
+        ],
+        "type": "object",
+        "properties": {
+          "holderName": {
+            "type": "string",
+            "nullable": true
+          },
+          "referenceId": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "ItemTypeAddRequest": {
         "type": "object",
         "properties": {
@@ -15082,6 +15107,37 @@
           "WorkItemAge"
         ],
         "type": "string"
+      },
+      "MovedItemNote": {
+        "required": [
+          "holderName",
+          "itemName",
+          "leftDeliveries",
+          "lostByName",
+          "referenceId"
+        ],
+        "type": "object",
+        "properties": {
+          "holderName": {
+            "type": "string"
+          },
+          "itemName": {
+            "type": "string"
+          },
+          "leftDeliveries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lostByName": {
+            "type": "string"
+          },
+          "referenceId": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
       },
       "NamedCycleTimeValue": {
         "required": [
@@ -19844,11 +19900,18 @@
       },
       "UpgradeNotesDto": {
         "required": [
+          "movedItems",
           "needsItemTypes",
           "typesOnBothLevels"
         ],
         "type": "object",
         "properties": {
+          "movedItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovedItemNote"
+            }
+          },
           "needsItemTypes": {
             "type": "array",
             "items": {
