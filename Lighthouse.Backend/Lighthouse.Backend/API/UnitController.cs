@@ -86,10 +86,10 @@ namespace Lighthouse.Backend.API
         [HttpPut]
         [LicenseGuard(LevelRouteKey = "levelId")]
         [RbacGuard(RbacGuardRequirement.TeamWrite, LevelRouteKey = "levelId", ScopeIdRouteKey = "unitId")]
-        public Task<IActionResult> Save(int levelId, int unitId, [FromBody] JsonElement setting)
+        public Task<IActionResult> Save(int levelId, int unitId, [FromBody, ModelBinder(typeof(UnitSettingBinder))] JsonElement setting)
             => AtLevel(levelId,
-                async leafUnits => settingBodies.Refusal<TeamSettingDto>(this, setting, out var leafSetting) ?? (await leafUnits.Save(unitId, leafSetting!)).AsAnswer(),
-                async upperUnits => settingBodies.Refusal<PortfolioSettingDto>(this, setting, out var upperSetting) ?? (await upperUnits.Save(unitId, upperSetting!)).AsAnswer());
+                async leafUnits => (await leafUnits.Save(unitId, settingBodies.Read<TeamSettingDto>(setting))).AsAnswer(),
+                async upperUnits => (await upperUnits.Save(unitId, settingBodies.Read<PortfolioSettingDto>(setting))).AsAnswer());
 
         [HttpDelete]
         [RbacGuard(RbacGuardRequirement.CanDeleteUnit)]

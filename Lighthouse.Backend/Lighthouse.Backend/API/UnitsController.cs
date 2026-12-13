@@ -48,16 +48,16 @@ namespace Lighthouse.Backend.API
         [HttpPost]
         [LicenseGuard(LevelRouteKey = "levelId", TeamLimitOverride = 2, PortfolioLimitOverride = 0)]
         [RbacGuard(RbacGuardRequirement.CanCreateTeam, LevelRouteKey = "levelId")]
-        public async Task<IActionResult> Create(int levelId, [FromBody] JsonElement setting, CancellationToken cancellationToken)
+        public async Task<IActionResult> Create(int levelId, [FromBody, ModelBinder(typeof(UnitSettingBinder))] JsonElement setting, CancellationToken cancellationToken)
         {
             var level = LevelId.FromNumber(levelId);
             if (level == LevelId.Team)
             {
-                return settingBodies.Refusal<TeamSettingDto>(this, setting, out var leafSetting) ?? (await Leaf.Create(leafSetting!, cancellationToken)).AsAnswer();
+                return (await Leaf.Create(settingBodies.Read<TeamSettingDto>(setting), cancellationToken)).AsAnswer();
             }
 
             return level == LevelId.Portfolio
-                ? settingBodies.Refusal<PortfolioSettingDto>(this, setting, out var upperSetting) ?? (await Upper.Create(upperSetting!, cancellationToken)).AsAnswer()
+                ? (await Upper.Create(settingBodies.Read<PortfolioSettingDto>(setting), cancellationToken)).AsAnswer()
                 : NotFound();
         }
     }
