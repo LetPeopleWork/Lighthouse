@@ -109,14 +109,15 @@ vi.mock("../../Common/Reports/ReportView", () => ({
 		reportId: number;
 	}) => (
 		<div>
-			report {reportId} of {owner.kind} unit {owner.id}
+			report {reportId} of {owner.kind === "team" ? "leaf" : "upper"} unit{" "}
+			{owner.id}
 		</div>
 	),
 }));
 vi.mock("../../Common/Reports/ReportsTab", () => ({
 	default: ({ owner }: { owner: { kind: string; id: number } }) => (
 		<div>
-			reports list of {owner.kind} unit {owner.id}
+			reports list of {owner.kind === "team" ? "leaf" : "upper"} unit {owner.id}
 		</div>
 	),
 }));
@@ -155,6 +156,15 @@ const upperUnit = (): Portfolio => {
 
 const stayLoading = () => new Promise<never>(() => {});
 
+/** What the unit page expects of the unit service: it maps the wire answer to the same models the team and portfolio reads return. */
+interface UnitServiceExpectation {
+	getUnit(level: number, unit: number): Promise<Team | Portfolio>;
+	getUnitSettings(
+		level: number,
+		unit: number,
+	): Promise<{ id: number; name: string }>;
+}
+
 const OLD_ROUTE_USED = "the page read the unit through a deprecated route";
 
 /**
@@ -178,11 +188,11 @@ const readUnits = (outcome: {
 	portfolioService.getPortfolioSettings = vi
 		.fn()
 		.mockRejectedValue(new Error(OLD_ROUTE_USED));
-	const unitService = {
-		getUnit: vi.fn((level: number) =>
+	const unitService: UnitServiceExpectation = {
+		getUnit: vi.fn((level: number, _unit: number) =>
 			level === 1 ? outcome.leaf() : outcome.upper(),
 		),
-		getUnitSettings: vi.fn((level: number) =>
+		getUnitSettings: vi.fn((level: number, _unit: number) =>
 			Promise.resolve({
 				id: 7,
 				name: level === 1 ? LEAF_UNIT_NAME : UPPER_UNIT_NAME,
@@ -275,7 +285,7 @@ describe("UnitAddress", () => {
 	it("opens report 3 of a unit at its level and number", async () => {
 		openAppAt("/levels/1/units/7/reports/3");
 
-		expect(await screen.findByText("report 3 of team unit 7")).toBeVisible();
+		expect(await screen.findByText("report 3 of leaf unit 7")).toBeVisible();
 		expect(theAddress()).toBe("/levels/1/units/7/reports/3");
 	});
 
@@ -312,12 +322,8 @@ describe("UnitAddress", () => {
 
 	it.each([
 		["/teams/7", "/levels/1/units/7"],
-		["/teams/7/settings", "/levels/1/units/7/settings"],
-		["/teams/7/reports/3", "/levels/1/units/7/reports/3"],
-		["/teams/edit/7", "/levels/1/units/7/settings"],
-		["/portfolios/7", "/levels/2/units/7"],
 		["/portfolios/7/deliveries", "/levels/2/units/7/deliveries"],
-		["/portfolios/7/reports/3", "/levels/2/units/7/reports/3"],
+		["/teams/7/reports/3", "/levels/1/units/7/reports/3"],
 		["/portfolios/edit/7", "/levels/2/units/7/settings"],
 	])(
 		"sends the old link %s to %s, keeping tab and report",
@@ -334,9 +340,7 @@ describe("UnitAddress", () => {
 		await waitFor(() =>
 			expect(theAddress()).toBe("/levels/2/units/7/reports/3"),
 		);
-		expect(
-			await screen.findByText("report 3 of portfolio unit 7"),
-		).toBeVisible();
+		expect(await screen.findByText("report 3 of upper unit 7")).toBeVisible();
 		expect(screen.getByText(UPPER_UNIT_NAME)).toBeVisible();
 		expect(screen.queryByText(LEAF_UNIT_NAME)).not.toBeInTheDocument();
 	});

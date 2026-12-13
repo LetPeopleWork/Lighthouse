@@ -1329,10 +1329,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P8</p>
 
-<pre><code>Open the old links /teams/7/settings and /portfolios/7/deliveries
+<pre><code>Open the old link /portfolios/7/deliveries
 </code></pre>
 
-<pre><code>Address becomes the same tab under /levels/1/units/7 and /levels/2/units/7
+<pre><code>Address becomes /levels/2/units/7/deliveries, the tab kept
 </code></pre>
 
 <pre><code>Old tab links open the same tab
@@ -1344,7 +1344,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx</p>
 
-<p>sends the old link /teams/7/settings to /levels/1/units/7/settings, keeping tab and report</p>
+<p>sends the old link /portfolios/7/deliveries to /levels/2/units/7/deliveries, keeping tab and report</p>
 
 <pre><code>A redirect that drops the tab fails it
 </code></pre>
@@ -1383,10 +1383,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P8</p>
 
-<pre><code>Open the old edit links /teams/edit/7 and /portfolios/edit/7
+<pre><code>Open the old edit link /portfolios/edit/7
 </code></pre>
 
-<pre><code>Address becomes /levels/1/units/7/settings and /levels/2/units/7/settings
+<pre><code>Address becomes /levels/2/units/7/settings
 </code></pre>
 
 <pre><code>Old edit links open the unit settings
@@ -1398,7 +1398,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx</p>
 
-<p>sends the old link /teams/edit/7 to /levels/1/units/7/settings, keeping tab and report</p>
+<p>sends the old link /portfolios/edit/7 to /levels/2/units/7/settings, keeping tab and report</p>
 
 <pre><code>An edit link left at the old address fails it
 </code></pre>

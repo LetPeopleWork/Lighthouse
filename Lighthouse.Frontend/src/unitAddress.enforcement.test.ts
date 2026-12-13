@@ -17,15 +17,17 @@ const frontendRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ADDRESS_OWNER = "src/models/Units/unitAddress.ts";
 
 /**
- * The only other places that may name the old address shapes: the router, which redirects them to
- * the new address, and the two usage-data files that keep counting under the old route keys.
+ * Where else an old address shape may be named, and only on the lines that need it: the router names
+ * the old paths it redirects, and the usage-data files name the route patterns they count under.
  */
-const ALLOWED_TO_NAME_OLD_ADDRESSES = [
-	ADDRESS_OWNER,
-	"src/App.tsx",
-	"src/services/UsageData/usageDataRouteKeys.ts",
-	"src/services/UsageData/usageDataFeaturesHeld.ts",
-];
+const ALLOWED_OLD_ADDRESS_LINES: Record<string, (line: string) => boolean> = {
+	[ADDRESS_OWNER]: () => true,
+	"src/App.tsx": (line) => /\bpath=/.test(line),
+	"src/services/UsageData/usageDataRouteKeys.ts": (line) =>
+		/\broute:/.test(line),
+	"src/services/UsageData/usageDataFeaturesHeld.ts": (line) =>
+		/\broute:/.test(line),
+};
 
 /** A string or template literal that starts with a unit page address of the old kind. */
 const OLD_UNIT_PAGE_ADDRESS = /["'`]\/(teams|portfolios)(?=[/"'`?$]|\$\{)/;
@@ -66,17 +68,18 @@ const productionFiles = (root: string): { path: string; text: string }[] => {
 
 const isCommentLine = (line: string): boolean => /^\s*(\/\/|\/?\*)/.test(line);
 
-/** Every source outside the allowed files that builds a unit page address of the old kind, with its lines. */
+/** Every line outside the allowed ones that builds a unit page address of the old kind, with its lines. */
 const offendersIn = (root: string): string[] =>
 	productionFiles(root)
-		.filter((file) => !ALLOWED_TO_NAME_OLD_ADDRESSES.includes(file.path))
 		.flatMap((file) =>
 			file.text
 				.split("\n")
 				.map((line, index) => ({ line, number: index + 1 }))
 				.filter(
 					({ line }) =>
-						!isCommentLine(line) && OLD_UNIT_PAGE_ADDRESS.test(line),
+						!isCommentLine(line) &&
+						OLD_UNIT_PAGE_ADDRESS.test(line) &&
+						!ALLOWED_OLD_ADDRESS_LINES[file.path]?.(line),
 				)
 				.map(({ line, number }) => `${file.path}:${number}: ${line.trim()}`),
 		)
@@ -102,6 +105,10 @@ afterEach(() => {
 
 describe("The address of a unit page", () => {
 	it("is built by one owner, and no other source builds an old team or portfolio page link", () => {
+		expect(
+			productionFiles(frontendRoot).length,
+			"WHAT: the scan read no source files. WHY: a scan of nothing finds nothing. HOW: point it at the frontend src folder.",
+		).toBeGreaterThan(100);
 		const offenders = offendersIn(frontendRoot);
 
 		expect(
@@ -117,9 +124,10 @@ describe("The address of a unit page", () => {
 			"src/pages/Go.tsx":
 				'export const go = () => navigate("/portfolios/new");\n',
 			[ADDRESS_OWNER]: "export const old = '/teams/1';\n",
-			"src/App.tsx": 'export const redirect = "/portfolios/:id";\n',
+			"src/App.tsx":
+				'<Route path="/portfolios" />;\nexport const go = () => navigate("/teams/1");\n',
 			"src/services/UsageData/usageDataRouteKeys.ts":
-				'export const key = "/teams/:id/:tab?";\n',
+				'const page = { route: "/teams/:id/:tab?" };\n',
 			"src/components/Note.tsx":
 				"// see /teams/7 for the old shape\nexport const x = 1;\n",
 			"src/components/Api.tsx": 'export const url = "/api/latest/teams";\n',
@@ -127,6 +135,7 @@ describe("The address of a unit page", () => {
 		});
 
 		expect(offendersIn(root)).toEqual([
+			'src/App.tsx:2: export const go = () => navigate("/teams/1");',
 			"src/components/Link.tsx:1: export const to = (id: number) => '/teams/' + id;",
 			'src/pages/Go.tsx:1: export const go = () => navigate("/portfolios/new");',
 		]);

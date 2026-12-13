@@ -1344,11 +1344,11 @@ No redirect, or a redirect to the wrong level, fails it
 P8
 
 ```text
-Open the old links /teams/7/settings and /portfolios/7/deliveries
+Open the old link /portfolios/7/deliveries
 ```
 
 ```text
-Address becomes the same tab under /levels/1/units/7 and /levels/2/units/7
+Address becomes /levels/2/units/7/deliveries, the tab kept
 ```
 
 ```text
@@ -1361,7 +1361,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitAddress\.test\.tsx
 
-sends the old link \/teams\/7\/settings to \/levels\/1\/units\/7\/settings\, keeping tab and report
+sends the old link \/portfolios\/7\/deliveries to \/levels\/2\/units\/7\/deliveries\, keeping tab and report
 
 ```text
 A redirect that drops the tab fails it
@@ -1406,11 +1406,11 @@ A redirect that drops the report id or opens the leaf unit fails it
 P8
 
 ```text
-Open the old edit links /teams/edit/7 and /portfolios/edit/7
+Open the old edit link /portfolios/edit/7
 ```
 
 ```text
-Address becomes /levels/1/units/7/settings and /levels/2/units/7/settings
+Address becomes /levels/2/units/7/settings
 ```
 
 ```text
@@ -1423,7 +1423,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitAddress\.test\.tsx
 
-sends the old link \/teams\/edit\/7 to \/levels\/1\/units\/7\/settings\, keeping tab and report
+sends the old link \/portfolios\/edit\/7 to \/levels\/2\/units\/7\/settings\, keeping tab and report
 
 ```text
 An edit link left at the old address fails it

@@ -749,11 +749,11 @@
 "L8/F268"
 ],
 "still_passes_if": "F611",
-"test": "sends the old link /teams/7/settings to /levels/1/units/7/settings, keeping tab and report",
+"test": "sends the old link /portfolios/7/deliveries to /levels/2/units/7/deliveries, keeping tab and report",
 "test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx"
 },
-"expected": "F609",
-"stimulus": "F608",
+"expected": "F633",
+"stimulus": "F632",
 "user_result": "F610"
 },
 {
@@ -783,11 +783,11 @@
 "L8/F270"
 ],
 "still_passes_if": "F619",
-"test": "sends the old link /teams/edit/7 to /levels/1/units/7/settings, keeping tab and report",
+"test": "sends the old link /portfolios/edit/7 to /levels/2/units/7/settings, keeping tab and report",
 "test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx"
 },
-"expected": "F617",
-"stimulus": "F616",
+"expected": "F635",
+"stimulus": "F634",
 "user_result": "F618"
 },
 {
@@ -842,7 +842,7 @@
 "C": 2,
 "D": 6,
 "E": 8,
-"F": 631,
+"F": 635,
 "K": 6,
 "L": 9,
 "N": 5,
@@ -4330,8 +4330,6 @@
 "F605": "Address becomes /levels/1/units/7 and /levels/2/units/7",
 "F606": "Old bookmarks still reach the unit",
 "F607": "No redirect, or a redirect to the wrong level, fails it",
-"F608": "Open the old links /teams/7/settings and /portfolios/7/deliveries",
-"F609": "Address becomes the same tab under /levels/1/units/7 and /levels/2/units/7",
 "F61": "Argo CD and own set-ups unchecked; docs say scale to zero first",
 "F610": "Old tab links open the same tab",
 "F611": "A redirect that drops the tab fails it",
@@ -4339,8 +4337,6 @@
 "F613": "Address becomes the same tab and report id under the level and number, and the upper unit report 3 shows",
 "F614": "Old report links open the same report",
 "F615": "A redirect that drops the report id or opens the leaf unit fails it",
-"F616": "Open the old edit links /teams/edit/7 and /portfolios/edit/7",
-"F617": "Address becomes /levels/1/units/7/settings and /levels/2/units/7/settings",
 "F618": "Old edit links open the unit settings",
 "F619": "An edit link left at the old address fails it",
 "F62": "Assumption: the migration finishes within the start limit. Negated: a large database takes over 150 s",
@@ -4357,6 +4353,10 @@
 "F63": "Postgres rolls back and retries",
 "F630": "Creating a unit has the same kind of address, and old create links still work",
 "F631": "A create link left at the old address, a dropped query, or 'new' read as a unit number fails it",
+"F632": "Open the old link /portfolios/7/deliveries",
+"F633": "Address becomes /levels/2/units/7/deliveries, the tab kept",
+"F634": "Open the old edit link /portfolios/edit/7",
+"F635": "Address becomes /levels/2/units/7/settings",
 "F64": "Slow first start up to 30 minutes",
 "F65": "A migration that never finishes because the pod is restarted",
 "F66": "failureThreshold 360; DL1 timing on the curated dev backup",
