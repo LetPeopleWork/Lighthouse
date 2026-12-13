@@ -820,6 +820,20 @@
 "expected": "F625",
 "stimulus": "F624",
 "user_result": "F626"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F631",
+"test": "sends the old create link /teams/new?cloneFrom=3 to /levels/1/units/new, keeping what was asked for",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx"
+},
+"expected": "F629",
+"stimulus": "F628",
+"user_result": "F630"
 }
 ]
 },
@@ -828,7 +842,7 @@
 "C": 2,
 "D": 6,
 "E": 8,
-"F": 627,
+"F": 631,
 "K": 6,
 "L": 9,
 "N": 5,
@@ -4338,7 +4352,11 @@
 "F625": "The same keys the old /teams and /portfolios addresses were counted under",
 "F626": "Usage counts stay comparable across the address change",
 "F627": "An unmapped new address, counted as no page, fails it",
+"F628": "Open /levels/2/units/new, then the old create links /teams/new?cloneFrom=3 and /portfolios/new",
+"F629": "The create page of level 2 opens at its own address; old create links redirect to /levels/1/units/new?cloneFrom=3 and /levels/2/units/new",
 "F63": "Postgres rolls back and retries",
+"F630": "Creating a unit has the same kind of address, and old create links still work",
+"F631": "A create link left at the old address, a dropped query, or 'new' read as a unit number fails it",
 "F64": "Slow first start up to 30 minutes",
 "F65": "A migration that never finishes because the pod is restarted",
 "F66": "failureThreshold 360; DL1 timing on the curated dev backup",

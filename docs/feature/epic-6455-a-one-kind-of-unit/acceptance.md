@@ -1495,6 +1495,38 @@ An unmapped new address, counted as no page, fails it
 
 None.
 
+##### Covers
+
+P8
+
+```text
+Open /levels/2/units/new, then the old create links /teams/new?cloneFrom=3 and /portfolios/new
+```
+
+```text
+The create page of level 2 opens at its own address; old create links redirect to /levels/1/units/new?cloneFrom=3 and /levels/2/units/new
+```
+
+```text
+Creating a unit has the same kind of address, and old create links still work
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitAddress\.test\.tsx
+
+sends the old create link \/teams\/new\?cloneFrom\=3 to \/levels\/1\/units\/new\, keeping what was asked for
+
+```text
+A create link left at the old address, a dropped query, or 'new' read as a unit number fails it
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

@@ -67,6 +67,12 @@ vi.mock("../../../components/App/PageMoveRefresh/PageMoveRefresh", () => ({
 	default: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
+vi.mock("../../Teams/Edit/EditTeam", () => ({
+	default: () => <div>leaf unit create page</div>,
+}));
+vi.mock("../../Portfolios/Edit/EditPortfolio", () => ({
+	default: () => <div>upper unit create page</div>,
+}));
 vi.mock("../../Teams/Detail/TeamFeaturesView", () => ({
 	default: () => <div>leaf unit features tab</div>,
 }));
@@ -149,17 +155,40 @@ const upperUnit = (): Portfolio => {
 
 const stayLoading = () => new Promise<never>(() => {});
 
+const OLD_ROUTE_USED = "the page read the unit through a deprecated route";
+
+/**
+ * The unit page reads through the unit service over /api/latest/levels/{level}/units/{unit}: its
+ * `getUnit(level, unit)` and `getUnitSettings(level, unit)`. The team and portfolio reads refuse, so a
+ * page that still uses them shows no unit at all.
+ */
 const readUnits = (outcome: {
 	leaf: () => Promise<Team>;
 	upper: () => Promise<Portfolio>;
 }) => {
 	const teamService = createMockTeamService();
-	teamService.getTeam = vi.fn(outcome.leaf);
+	teamService.getTeam = vi.fn().mockRejectedValue(new Error(OLD_ROUTE_USED));
+	teamService.getTeamSettings = vi
+		.fn()
+		.mockRejectedValue(new Error(OLD_ROUTE_USED));
 	const portfolioService = createMockPortfolioService();
-	portfolioService.getPortfolio = vi.fn(outcome.upper);
+	portfolioService.getPortfolio = vi
+		.fn()
+		.mockRejectedValue(new Error(OLD_ROUTE_USED));
 	portfolioService.getPortfolioSettings = vi
 		.fn()
-		.mockResolvedValue({ id: 7, name: UPPER_UNIT_NAME });
+		.mockRejectedValue(new Error(OLD_ROUTE_USED));
+	const unitService = {
+		getUnit: vi.fn((level: number) =>
+			level === 1 ? outcome.leaf() : outcome.upper(),
+		),
+		getUnitSettings: vi.fn((level: number) =>
+			Promise.resolve({
+				id: 7,
+				name: level === 1 ? LEAF_UNIT_NAME : UPPER_UNIT_NAME,
+			}),
+		),
+	};
 	const updateSubscriptionService = createMockUpdateSubscriptionService();
 	updateSubscriptionService.subscribeToTeamUpdates = vi
 		.fn()
@@ -180,11 +209,14 @@ const readUnits = (outcome: {
 		.fn()
 		.mockResolvedValue(undefined);
 	updateSubscriptionService.getUpdateStatus = vi.fn().mockResolvedValue(null);
-	unitServices.current = createMockApiServiceContext({
-		teamService,
-		portfolioService,
-		updateSubscriptionService,
-	});
+	unitServices.current = {
+		...createMockApiServiceContext({
+			teamService,
+			portfolioService,
+			updateSubscriptionService,
+		}),
+		unitService,
+	} as unknown as IApiServiceContext;
 };
 
 const theAddress = () => globalThis.location.pathname;
@@ -256,6 +288,27 @@ describe("UnitAddress", () => {
 		expect(await screen.findByText("upper unit metrics tab")).toBeVisible();
 		expect(theAddress()).toBe("/levels/2/units/7/metrics");
 	});
+
+	it("opens the create page of a level at its own address, not as unit number new", async () => {
+		openAppAt("/levels/2/units/new");
+
+		expect(await screen.findByText("upper unit create page")).toBeVisible();
+		expect(screen.queryByText("leaf unit create page")).not.toBeInTheDocument();
+		expect(theAddress()).toBe("/levels/2/units/new");
+	});
+
+	it.each([
+		["/teams/new?cloneFrom=3", "/levels/1/units/new", "?cloneFrom=3"],
+		["/portfolios/new", "/levels/2/units/new", ""],
+	])(
+		"sends the old create link %s to %s, keeping what was asked for",
+		async (oldLink, newAddress, search) => {
+			openAppAt(oldLink);
+
+			await waitFor(() => expect(theAddress()).toBe(newAddress));
+			expect(globalThis.location.search).toBe(search);
+		},
+	);
 
 	it.each([
 		["/teams/7", "/levels/1/units/7"],
