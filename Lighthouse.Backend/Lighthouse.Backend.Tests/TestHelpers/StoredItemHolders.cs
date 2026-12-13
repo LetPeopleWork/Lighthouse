@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Data;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,17 +12,23 @@ namespace Lighthouse.Backend.Tests.TestHelpers
     /// </summary>
     internal static class StoredItemHolders
     {
-        public static async Task GiveEachClaimedItemItsHolder(LighthouseAppContext context)
+        public static Task GiveEachClaimedItemItsHolder(LighthouseAppContext context)
+            => GiveItsHolder(context, context.Features, CancellationToken.None);
+
+        public static Task GiveEachClaimedItemItsHolder(LighthouseAppContext context, IReadOnlyCollection<int> itemIds, CancellationToken cancellationToken)
+            => GiveItsHolder(context, context.Features.Where(item => itemIds.Contains(item.Id)), cancellationToken);
+
+        private static async Task GiveItsHolder(LighthouseAppContext context, IQueryable<Feature> items, CancellationToken cancellationToken)
         {
             var store = new ItemHolderStore(context);
-            var unheld = await context.Features.AsNoTracking()
+            var unheld = await items.AsNoTracking()
                 .Where(item => item.HolderUnitId == null && item.Portfolios.Any())
                 .Select(item => new { item.Id, Lowest = item.Portfolios.Min(upperUnit => upperUnit.Id) })
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             foreach (var item in unheld)
             {
-                await store.TakeIfUnheld(item.Id, item.Lowest, CancellationToken.None);
+                await store.TakeIfUnheld(item.Id, item.Lowest, cancellationToken);
             }
         }
 
