@@ -30,7 +30,7 @@ Not pushed at the time of writing; the commit ids above are the worktree commits
 
 Gates: <to fill>
 
-Mutation: <to fill>
+Mutation: backend 92.23 % (95 of 103 mutants killed, 8 survivors accepted with reasons) after a kill round from 68.93 %; frontend N/A; see `docs/feature/story-6714-openapi-document/mutation/results.md`.
 
 ## Review and EXAMINE
 
@@ -84,5 +84,5 @@ six observation gaps (`27c8cb669`). The maintainer waived them on 2026-12-13 (`f
 | Clients (CLI, MCP) | N/A, because no route or DTO changed, so no command or version bump; the release asset is the source a later Story of the Epic will use |
 | Context map, `ARCHITECTURE.md` | ADR-270 N/A, because no concept, context or edge was added (Platform / API surface, no glossary term); `ARCHITECTURE.md` updated: section 10, the CI line of section 15, ADR index row 293 |
 | Usage data | N/A, because there is no user action to count; nothing was appended to `UsageDataEventName` |
-| Mutation | <to fill> |
+| Mutation | Backend 92.23 % (gate 80 %), five `API/Swagger` files; frontend N/A, no frontend change; `.github/scripts/*.mjs` N/A, covered by node tests, no Stryker setup |
 | Release notes | None, by decision D3 of the maintainer (2026-12-12); looked at again at /release |
