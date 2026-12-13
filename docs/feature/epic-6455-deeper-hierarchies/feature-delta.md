@@ -1042,7 +1042,7 @@ These win over the drafts in `design/`, which the architect revises once the A a
 B2 #6841, B3 #6852, B4 #6842, B5 #6844. C: C1 to C5 #6853 to #6857. D: D1 to D3 #6858 to #6860. Removed: #6843, #6845, #6861 (D4, moved to Epic #6349, DD27). The slice letters
 in "Levels, as many as needed" are the earlier ones; `design/design.md` has the current list.
 
-**At the wrap-up:** the reminder Story for the old tables (DD3), the reminder Story to remove the deprecated Team and Portfolio routes (DD28), and a note on where "Portfolio" is still in the code (DD21), and a standing reminder in `CLAUDE.md`: a change that touches a Team or Portfolio name in code renames it to leaf unit / upper unit, for as long as those words remain spread over the codebase (maintainer, 2026-12-13).
+**At the wrap-up:** the reminder Story for the old tables (DD3), the removal of the deprecated Team and Portfolio routes (DD28), which goes into Epic #6749 "Connect your LLM to Lighthouse in one minute": that Epic changes the MCP server and may retire the CLI, the two clients of those routes, so the routes go with them (maintainer, 2026-12-13); a Story under #6749, not a reminder Story here, and a note on where "Portfolio" is still in the code (DD21), and a standing reminder in `CLAUDE.md`: a change that touches a Team or Portfolio name in code renames it to leaf unit / upper unit, for as long as those words remain spread over the codebase (maintainer, 2026-12-13).
 
 ## Wave: DEVOPS / [REF] Upgrade and usage data (2026-12-11)
 
