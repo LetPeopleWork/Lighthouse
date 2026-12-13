@@ -40,6 +40,7 @@ namespace Lighthouse.Backend.API
 
         [SignedInOnly("Public release information that the update notification shows to everybody, with nothing about this instance's data.")]
         [HttpGet("hasupdate")]
+        [ProducesResponseType<bool>(StatusCodes.Status200OK)]
         public async Task<ActionResult> IsUpdateAvailable()
         {
             var isUpdateAvailable = await lighthouseReleaseService.UpdateAvailable();

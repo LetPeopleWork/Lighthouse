@@ -15,7 +15,11 @@ namespace Lighthouse.Backend.API.Swagger
             mvcBuilder.Services.AddEndpointsApiExplorer();
             mvcBuilder.Services.AddSwaggerGen(c =>
             {
+                c.SupportNonNullableReferenceTypes();
+                c.UseAllOfToExtendReferenceSchemas();
                 c.DocumentFilter<LatestRouteFilter>();
+                c.DocumentFilter<AlwaysWrittenIsRequiredFilter>();
+                c.DocumentFilter<JsonOnlyAnswersFilter>();
             });
 
             return mvcBuilder;
