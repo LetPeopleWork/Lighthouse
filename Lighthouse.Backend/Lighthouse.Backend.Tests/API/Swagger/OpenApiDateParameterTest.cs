@@ -17,8 +17,8 @@ namespace Lighthouse.Backend.Tests.API.Swagger
         private const string LeafUnitThroughputPath = "/api/v1/teams/{teamId}/metrics/throughput";
 
         private static readonly string[] ThroughputDates = ["startDate", "endDate"];
-        private static readonly string[] DateNamedParameters = ["asOfDate", "endDate", "startDate"];
-        private static readonly string[] OtherParameters = ["date"];
+        private static readonly string[] DateNamedParameters = ["asOfDate", "date", "endDate", "startDate"];
+        private static readonly string[] BlockedItemsPaths = ["/api/v1/teams/{teamId}/metrics/blockedItemsAtDate", "/api/v1/portfolios/{portfolioId}/metrics/blockedItemsAtDate"];
 
         private JsonNode document = null!;
         private List<DateQueryParameter> dateTimeQueryParameters = null!;
@@ -55,30 +55,30 @@ namespace Lighthouse.Backend.Tests.API.Swagger
         }
 
         [Test]
-        public void Every_date_time_query_parameter_named_like_a_date_is_described_as_a_date()
+        public void Every_day_only_date_time_query_parameter_is_described_as_a_date()
         {
-            var named = dateTimeQueryParameters.Where(parameter => parameter.Name.EndsWith("Date", StringComparison.Ordinal)).ToList();
+            var named = dateTimeQueryParameters.Where(parameter => parameter.Name.EndsWith("Date", StringComparison.Ordinal) || parameter.Name == "date").ToList();
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(named.Select(parameter => parameter.Name).Distinct().Order(), Is.EqualTo(DateNamedParameters),
-                    "WHAT: the date-named DateTime query parameters of the document are not startDate, endDate and asOfDate. WHY: the check covers the whole population of such parameters. HOW: keep these parameters in the document.");
+                    "WHAT: the date-named DateTime query parameters of the document are not startDate, endDate, asOfDate and date. WHY: the check covers the whole population of such parameters. HOW: keep these parameters in the document.");
                 Assert.That(named.Where(parameter => parameter.Format != "date").Select(parameter => $"{parameter.Method} {parameter.Path} {parameter.Name}={parameter.Format}"), Is.Empty,
-                    "WHAT: these operations still describe a date-named parameter as a date-time. WHY: the application reads only the day. HOW: register an operation filter that sets format date on DateTime and nullable DateTime query parameters whose name ends in Date.");
+                    "WHAT: these operations still describe a date-named parameter as a date-time. WHY: the application reads only the day. HOW: register an operation filter that sets format date on DateTime and nullable DateTime query parameters whose name ends in Date or is date.");
             }
         }
 
         [Test]
-        public void Date_time_query_parameter_not_named_like_a_date_keeps_date_time()
+        public void Blocked_items_at_a_date_describes_its_date_parameter_as_a_date_for_a_leaf_unit_and_an_upper_unit()
         {
-            var others = dateTimeQueryParameters.Where(parameter => !parameter.Name.EndsWith("Date", StringComparison.Ordinal)).ToList();
+            var parameters = dateTimeQueryParameters.Where(parameter => BlockedItemsPaths.Contains(parameter.Path) && parameter.Method == "get").ToList();
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(others.Select(parameter => parameter.Name).Distinct(), Is.EqualTo(OtherParameters),
-                    "WHAT: the DateTime query parameters not ending in Date are not just 'date' (blocked items at a date). WHY: the check needs at least one parameter that must stay a date-time. HOW: keep the operation in the document.");
-                Assert.That(others.Where(parameter => parameter.Format != "date-time").Select(parameter => $"{parameter.Method} {parameter.Path} {parameter.Name}={parameter.Format}"), Is.Empty,
-                    "WHAT: a DateTime query parameter whose name does not end in Date lost date-time. WHY: only parameters named like a date are meant to change. HOW: restrict the filter to names ending in Date.");
+                Assert.That(parameters.Select(parameter => parameter.Path + " " + parameter.Name), Is.EquivalentTo(BlockedItemsPaths.Select(path => path + " date")),
+                    "WHAT: the blocked items at a date operations do not list one date query parameter each. WHY: the check names both operations. HOW: keep both operations in the document.");
+                Assert.That(parameters.Select(parameter => parameter.Format), Is.All.EqualTo("date"),
+                    "WHAT: the date parameter of blocked items at a date is not format date. WHY: it is a day-only value, so a client must send a day. HOW: set format date on DateTime query parameters named date or ending in Date.");
             }
         }
 

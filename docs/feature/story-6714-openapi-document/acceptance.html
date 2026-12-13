@@ -410,10 +410,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P5</p>
 
-<pre><code>Build the document and list every query parameter of date-time type whose name ends in Date, including optional ones
+<pre><code>Build the document and list every day-only query parameter of date-time type: names ending in Date and the parameter named date, including optional ones
 </code></pre>
 
-<pre><code>startDate, endDate and asOfDate are all described as dates on every operation
+<pre><code>startDate, endDate, asOfDate and date are all described as dates on every operation
 </code></pre>
 
 <pre><code>Every date-only query parameter in the document is described as a date
@@ -425,9 +425,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiDateParameterTest.cs</p>
 
-<p>Every_date_time_query_parameter_named_like_a_date_is_described_as_a_date</p>
+<p>Every_day_only_date_time_query_parameter_is_described_as_a_date</p>
 
-<pre><code>Optional date parameters or asOfDate stay date-time
+<pre><code>Optional date parameters, asOfDate or the date parameter stay date-time
 </code></pre>
 
 <h6>Obligations</h6>
@@ -440,13 +440,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P5</p>
 
-<pre><code>Build the document and list every query parameter of date-time type whose name does not end in Date
+<pre><code>Build the document and read the date query parameter of the blocked items at a date operation of a leaf unit and of an upper unit
 </code></pre>
 
-<pre><code>Such parameters keep date-time
+<pre><code>Both are described as dates (format date)
 </code></pre>
 
-<pre><code>Parameters that carry a point in time are not turned into dates
+<pre><code>A client sends a day when asking which items were blocked on a day
 </code></pre>
 
 <h5>Disposition</h5>
@@ -455,9 +455,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiDateParameterTest.cs</p>
 
-<p>Date_time_query_parameter_not_named_like_a_date_keeps_date_time</p>
+<p>Blocked_items_at_a_date_describes_its_date_parameter_as_a_date_for_a_leaf_unit_and_an_upper_unit</p>
 
-<pre><code>A filter that turns every date-time parameter into a date is rejected only through the single parameter named date
+<pre><code>Only one of the two operations is changed
 </code></pre>
 
 <h6>Obligations</h6>

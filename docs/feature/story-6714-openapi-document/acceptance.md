@@ -293,11 +293,11 @@ Only some other operation, or only one of the two parameters, is changed
 P5
 
 ```text
-Build the document and list every query parameter of date-time type whose name ends in Date, including optional ones
+Build the document and list every day-only query parameter of date-time type: names ending in Date and the parameter named date, including optional ones
 ```
 
 ```text
-startDate, endDate and asOfDate are all described as dates on every operation
+startDate, endDate, asOfDate and date are all described as dates on every operation
 ```
 
 ```text
@@ -310,10 +310,10 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiDateParameterTest\.cs
 
-Every\_date\_time\_query\_parameter\_named\_like\_a\_date\_is\_described\_as\_a\_date
+Every\_day\_only\_date\_time\_query\_parameter\_is\_described\_as\_a\_date
 
 ```text
-Optional date parameters or asOfDate stay date-time
+Optional date parameters, asOfDate or the date parameter stay date-time
 ```
 
 ###### Obligations
@@ -327,15 +327,15 @@ Optional date parameters or asOfDate stay date-time
 P5
 
 ```text
-Build the document and list every query parameter of date-time type whose name does not end in Date
+Build the document and read the date query parameter of the blocked items at a date operation of a leaf unit and of an upper unit
 ```
 
 ```text
-Such parameters keep date-time
+Both are described as dates (format date)
 ```
 
 ```text
-Parameters that carry a point in time are not turned into dates
+A client sends a day when asking which items were blocked on a day
 ```
 
 ##### Disposition
@@ -344,10 +344,10 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiDateParameterTest\.cs
 
-Date\_time\_query\_parameter\_not\_named\_like\_a\_date\_keeps\_date\_time
+Blocked\_items\_at\_a\_date\_describes\_its\_date\_parameter\_as\_a\_date\_for\_a\_leaf\_unit\_and\_an\_upper\_unit
 
 ```text
-A filter that turns every date-time parameter into a date is rejected only through the single parameter named date
+Only one of the two operations is changed
 ```
 
 ###### Obligations

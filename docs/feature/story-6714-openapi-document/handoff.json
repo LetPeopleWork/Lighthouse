@@ -171,12 +171,12 @@
 "L3/F70",
 "L4/F73"
 ],
-"still_passes_if": "F263",
-"test": "Every_date_time_query_parameter_named_like_a_date_is_described_as_a_date",
+"still_passes_if": "F274",
+"test": "Every_day_only_date_time_query_parameter_is_described_as_a_date",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiDateParameterTest.cs"
 },
-"expected": "F261",
-"stimulus": "F260",
+"expected": "F273",
+"stimulus": "F272",
 "user_result": "F262"
 },
 {
@@ -191,13 +191,13 @@
 "L3/F70",
 "L4/F73"
 ],
-"still_passes_if": "F267",
-"test": "Date_time_query_parameter_not_named_like_a_date_keeps_date_time",
+"still_passes_if": "F277",
+"test": "Blocked_items_at_a_date_describes_its_date_parameter_as_a_date_for_a_leaf_unit_and_an_upper_unit",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiDateParameterTest.cs"
 },
-"expected": "F265",
-"stimulus": "F264",
-"user_result": "F266"
+"expected": "F257",
+"stimulus": "F278",
+"user_result": "F276"
 }
 ]
 },
@@ -206,7 +206,7 @@
 "C": 2,
 "D": 10,
 "E": 9,
-"F": 271,
+"F": 278,
 "K": 4,
 "L": 4,
 "P": 9,
@@ -1262,19 +1262,18 @@
 "F258": "A client sees a day-only parameter and sends a day, not a full time",
 "F259": "Only some other operation, or only one of the two parameters, is changed",
 "F26": "D5 Required by use, decided on CLR types: AlwaysWrittenIsRequiredFilter (IDocumentFilter) walks the response CLR types of every operation transitively (properties, array elements, generic arguments, dictionary values), looks each up in the SchemaRepository and marks every property without JsonIgnore as required (JSON name from JsonPropertyName else camelCase). A type reachable only from request bodies is never visited; a DTO used in both directions counts as an answer type. No Request name rule.",
-"F260": "Build the document and list every query parameter of date-time type whose name ends in Date, including optional ones",
-"F261": "startDate, endDate and asOfDate are all described as dates on every operation",
 "F262": "Every date-only query parameter in the document is described as a date",
-"F263": "Optional date parameters or asOfDate stay date-time",
-"F264": "Build the document and list every query parameter of date-time type whose name does not end in Date",
-"F265": "Such parameters keep date-time",
-"F266": "Parameters that carry a point in time are not turned into dates",
-"F267": "A filter that turns every date-time parameter into a date is rejected only through the single parameter named date",
 "F268": "A8 A9 A10 CI and release: ci_backend.yml gets one step after Test Backend that installs a pinned, sha256-checked oasdiff tarball (version in one env variable) and runs the script with github.event.before and github.sha; workflow_dispatch compares with origin/main. The stale check needs no step (it is a test in Test Backend). .githooks/pre-push calls the script before its early exit for a missing sonar CLI, runs only when the pushed range touches v1.json, and says loudly (then lets the push go) when oasdiff is not installed. ci_release.yml copies v1.json to openapi.json and adds it to the release-action artifacts. P4: VersionController.IsUpdateAvailable returns ActionResult of bool (same Ok bool body); if UpdateAvailable is not bool, use ProducesResponseType typeof of its type. P5: DateOnlyQueryParameterFilter sets format date on a query parameter whose CLR type is DateTime or DateTime? and whose name ends in Date (case-sensitive: startDate, endDate, asOfDate) or is exactly date (blockedItemsAtDate on the team and portfolio metrics, read as a day only); this is a documented designation, and the pin table lists every DateTime query parameter with its expected format so a new one is visible. C# stays DateTime so binding is unchanged.",
 "F269": "Each such parameter whose name ends in Date (startDate, endDate, asOfDate) or is exactly date has format date; every other DateTime parameter keeps date-time; named cases: GET teams/{teamId}/metrics/throughput startDate, and the date parameter of the team and the portfolio blockedItemsAtDate operations",
 "F27": "D4 JsonOnlyAnswersFilter (IDocumentFilter) removes text/plain and text/json from every response content; no Produces attribute and no formatter change, so the wire is identical. Request body media types stay. P2 is configuration only: SupportNonNullableReferenceTypes and UseAllOfToExtendReferenceSchemas in ApiDocumentConfiguration.",
 "F270": "Dropping the filter leaves date-time on the named operations and fails; a suffix-only rule leaves the blockedItemsAtDate date parameters at date-time and fails; a rule that changed every DateTime parameter fails the keeps-date-time rows; changing the C# type to DateOnly is excluded because binding must not change",
 "F271": "Held the inline set-up; the block moved out so one owner remains",
+"F272": "Build the document and list every day-only query parameter of date-time type: names ending in Date and the parameter named date, including optional ones",
+"F273": "startDate, endDate, asOfDate and date are all described as dates on every operation",
+"F274": "Optional date parameters, asOfDate or the date parameter stay date-time",
+"F276": "A client sends a day when asking which items were blocked on a day",
+"F277": "Only one of the two operations is changed",
+"F278": "Build the document and read the date query parameter of the blocked items at a date operation of a leaf unit and of an upper unit",
 "F28": "A5 Local stale check is the staleness test itself (dotnet test and Test-Fast run it). Regeneration is LIGHTHOUSE_WRITE_OPENAPI=1 dotnet test filtered to the committed-document test; ignored when CI=true. Its failure text states WHAT (committed v1.json differs from the code), WHY, and HOW (the exact command).",
 "F29": "A6 A7 Contract check: one node script .github/scripts/openapi-contract.mjs --before SHA --head SHA reads v1.json at the before SHA from git, runs oasdiff breaking old new --fail-on ERR, and reads the trailer API-Breaking-Change from git log before..head. A non-empty trailer lets the break through and prints each break and the reason; an empty trailer value is not accepted; before file absent: skip stated; zero or unfetchable before SHA: compare with origin/main stated; oasdiff missing in CI: red. oasdiff is injected so the script is testable. CI and the pre-push hook run the same script, so the verdict is the same locally and in CI.",
 "F3": "The served document marks every property an answer always writes as required, and says nullable only where C# allows null",
