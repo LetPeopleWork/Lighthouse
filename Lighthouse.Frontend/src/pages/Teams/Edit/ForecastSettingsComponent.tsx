@@ -82,7 +82,11 @@ const PremiumGatedForecastFilter: React.FC<PremiumGatedForecastFilterProps> = ({
 	const throughputTerm = getTerm(TERMINOLOGY_KEYS.THROUGHPUT);
 	const heading = `Exclude Items for ${throughputTerm}`;
 	const reloadThroughput = () => {
-		fireAndForget(unitService.refreshUnit(TEAM_LEVEL, teamId));
+		fireAndForget(
+			unitService.refreshUnit(TEAM_LEVEL, teamId).catch((error: unknown) => {
+				console.error("Error requesting a team data update:", error);
+			}),
+		);
 	};
 
 	return (
