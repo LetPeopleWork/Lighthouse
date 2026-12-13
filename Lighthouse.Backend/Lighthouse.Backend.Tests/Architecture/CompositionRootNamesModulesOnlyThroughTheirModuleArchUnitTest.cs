@@ -88,6 +88,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             [
                 $"{TheModulesRoot}.Promises.Application.Policies.DeliveryForecastPublishingHandler",
                 $"{TheModulesRoot}.Promises.Application.Policies.DeliveryMetricSnapshotRecordingHandler",
+                $"{TheModulesRoot}.Promises.Application.Policies.ItemLeftUpperUnitDeliveryHandler",
             ],
         };
 

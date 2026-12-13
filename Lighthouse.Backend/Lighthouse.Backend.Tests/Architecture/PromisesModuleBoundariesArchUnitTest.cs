@@ -116,7 +116,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 ],
                 KernelRules.TheServices
             ),
-            [PromisesPoliciesNamespace] = (["DeliveryForecastPublishingHandler", "DeliveryMetricSnapshotRecordingHandler"], KernelRules.TheServices),
+            [PromisesPoliciesNamespace] = (["DeliveryForecastPublishingHandler", "DeliveryMetricSnapshotRecordingHandler", "ItemLeftUpperUnitDeliveryHandler"], KernelRules.TheServices),
         };
 
         // The outside types that reach Promises' Domain. The list only shrinks.
@@ -160,6 +160,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.Promises.Application.Policies.DeliveryMetricSnapshotRecordingHandler -> Lighthouse.Backend.Services.Interfaces.Repositories.IDeliveryMetricSnapshotRepository",
             "Lighthouse.Backend.Modules.Promises.Application.Policies.DeliveryMetricSnapshotRecordingHandler -> Lighthouse.Backend.Services.Interfaces.Repositories.IDeliveryRepository",
             "Lighthouse.Backend.Modules.Promises.Application.Policies.DeliveryMetricSnapshotRecordingHandler -> Lighthouse.Backend.Services.Interfaces.Repositories.RecordableDeliveries",
+            "Lighthouse.Backend.Modules.Promises.Application.Policies.ItemLeftUpperUnitDeliveryHandler -> Lighthouse.Backend.Platform.DomainEvents.IDomainEventHandler`1",
+            "Lighthouse.Backend.Modules.Promises.Application.Policies.ItemLeftUpperUnitDeliveryHandler -> Lighthouse.Backend.Services.Interfaces.Repositories.IDeliveryRepository",
         ];
 
         // The edges from anywhere in Promises into another module's adapters, the update code, the write-back round,

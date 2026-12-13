@@ -51,6 +51,7 @@ namespace Lighthouse.Backend.Modules.WorkItems
             services.AddScoped<PortfoliosFedByTeam>();
             services.AddScoped<IPortfolioFeatureRefresh, PortfolioFeatureRefresh>();
             services.AddScoped<FeatureSync>();
+            services.AddScoped<UpperUnitHolding>();
             services.AddScoped<IItemHolders, Adapters.Persistence.ItemHolderStore>();
             services.AddScoped<FeatureDownload>();
             services.AddScoped<FeatureTransitionWriter>();

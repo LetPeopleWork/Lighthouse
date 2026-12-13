@@ -77,6 +77,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Seed("IWhatTheForecastWaitsFor", "WorkItems", "Application.Dependencies"),
             Event("FeatureBlocked", "WorkItems"),
             Event("FeatureUnblocked", "WorkItems"),
+            Event("ItemLeftUpperUnit", "WorkItems"),
             Event("PortfolioFeaturesRefreshed", "WorkItems"),
             Event("TeamDataRefreshed", "WorkItems"),
             Event("WorkItemBecameStale", "WorkItems"),
@@ -105,6 +106,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Closure("UpgradeNotesView", "OrganisationSetup", "Application.Structure"),
             Closure("NeedsItemTypesNote", "OrganisationSetup", "Application.Structure"),
             Closure("TypeOnBothLevelsNote", "OrganisationSetup", "Application.Structure"),
+            Closure("MovedItemNote", "OrganisationSetup", "Application.Structure"),
         ];
 
         /// <summary>Types that were created in their context's Contracts and so never move: they are published, but no rule that follows a move looks at them.</summary>

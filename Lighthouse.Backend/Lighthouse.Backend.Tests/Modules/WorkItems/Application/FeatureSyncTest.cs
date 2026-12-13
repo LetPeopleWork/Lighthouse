@@ -131,12 +131,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             return new FeatureSync(
                 features.Object,
-                FeatureOrderingTestHelper.FollowingTheTracker(),
+                new UpperUnitHolding(features.Object, FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<IItemHolders>(holders => holders.TakeIfUnheld(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()) == Task.FromResult(true))),
                 download,
                 new FeatureTransitionWriter(transitions.Object),
                 new FeatureBlockedEvents(blocked.Object, spells.Object, dispatcher.Object),
-                new StoredFeatureUpdate(Mock.Of<ILogger<StoredFeatureUpdate>>(), features.Object, new DependencyReconciler()),
-                Mock.Of<IItemHolders>(holders => holders.TakeIfUnheld(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()) == Task.FromResult(true)))
+                new StoredFeatureUpdate(Mock.Of<ILogger<StoredFeatureUpdate>>(), features.Object, new DependencyReconciler()))
                 .RefreshFeatures(portfolio.OnItsConnection(), false);
         }
     }

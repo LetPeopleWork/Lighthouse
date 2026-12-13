@@ -79,6 +79,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ("Services/Interfaces/IFeatureListService.cs", "Work Items"),
             ("Services/Interfaces/IFeaturePositionMap.cs", "Organisation set-up"),
             ("Services/Interfaces/IOrphanedFeatureCleanupService.cs", "Work Items"),
+            ("Services/Interfaces/ItemHeldElsewhere.cs", "Work Items"),
             ("Services/Interfaces/LeafUnitAtWork.cs", "Work Items"),
             ("Services/Interfaces/Repositories/IApiKeyRepository.cs", "Access, its persistence"),
             ("Services/Interfaces/Repositories/IDeliveryMetricSnapshotRepository.cs", "Promises, its persistence"),

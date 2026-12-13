@@ -75,6 +75,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Of("Forecasting", HandlerCategory, "Application.Policies.UnitRefreshRequestedForecastInputsInvalidationHandler"),
             Of("Promises", HandlerCategory, "Application.Policies.DeliveryForecastPublishingHandler"),
             Of("Promises", HandlerCategory, "Application.Policies.DeliveryMetricSnapshotRecordingHandler"),
+            Of("Promises", HandlerCategory, "Application.Policies.ItemLeftUpperUnitDeliveryHandler"),
             Of("WorkItems", HandlerCategory, "Application.Policies.ConnectionFetchShapeChangedUpdateTriggerHandler"),
             Of("WorkItems", HandlerCategory, "Application.Policies.FeatureBlockedTransitionCaptureHandler"),
             Of("WorkItems", HandlerCategory, "Application.Policies.FeatureBlockedTransitionCloseHandler"),

@@ -16,6 +16,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "DeliveryForecastPublishingHandler",
             "DeliveryForecastPublishingService",
             "DeliveryMetricSnapshotRecordingHandler",
+            "ItemLeftUpperUnitDeliveryHandler",
             "DeliveryMetricValues",
             "DeliveryMetricValuesProjector",
             "DeliveryRuleService",

@@ -170,12 +170,11 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 new TheServiceLog<PortfolioFeatureRefresh>(logger),
                 new FeatureSync(
                     featureRepository,
-                    FeatureOrderingTestHelper.FollowingTheTracker(),
+                    new UpperUnitHolding(featureRepository, FeatureOrderingTestHelper.FollowingTheTracker(), EveryItemTakenByTheRefreshingUnit()),
                     featureDownload,
                     new FeatureTransitionWriter(featureStateTransitionRepository),
                     new FeatureBlockedEvents(new BlockedItemService(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider()), NoOpenBlockedSpells(), domainEventDispatcher),
-                    storedFeatureUpdate,
-                    EveryItemTakenByTheRefreshingUnit()),
+                    storedFeatureUpdate),
                 new ParentFeatureRefresh(new TheServiceLog<ParentFeatureRefresh>(logger), featureRepository, featureDownload, storedFeatureUpdate),
                 parts.RemainingWork,
                 // The real one: it only reads what the refresh already holds and writes a log line, so a
