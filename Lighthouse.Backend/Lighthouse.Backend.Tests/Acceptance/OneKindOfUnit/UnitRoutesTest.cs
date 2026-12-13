@@ -3,6 +3,9 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Dependencies;
+using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.WorkItems.Application.Dependencies;
 using Microsoft.EntityFrameworkCore;
 using Lighthouse.Backend.Platform.Host;
 using Microsoft.AspNetCore.Mvc.Controllers;
@@ -196,6 +199,26 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
         }
 
         [Test]
+        public async Task A_client_reads_the_items_of_a_leaf_unit_and_an_upper_unit_at_their_own_level()
+        {
+            var leafBefore = await oldRoutes.Send("GET", "/teams/1/feature-list");
+            var upperBefore = await oldRoutes.Send("GET", "/portfolios/1/feature-list");
+
+            var leaf = await unitRoutes.Send("GET", "/levels/1/units/1/items");
+            var upper = await unitRoutes.Send("GET", "/levels/2/units/1/items");
+            var noLevel = await unitRoutes.Send("GET", "/levels/3/units/1/items");
+            var noUnit = await unitRoutes.Send("GET", "/levels/2/units/99/items");
+
+            using (Assert.EnterMultipleScope())
+            {
+                Then.Answers(leaf, leafBefore, "level 1 unit 1 items", "the items the old feature list of the leaf unit gives");
+                Then.Answers(upper, upperBefore, "level 2 unit 1 items", "the items the old feature list of the upper unit gives");
+                Then.IsNotFound(noLevel, "an items read at level 3");
+                Then.IsNotFound(noUnit, "an items read of upper unit 99");
+            }
+        }
+
+        [Test]
         public async Task A_client_lists_the_units_of_a_level_as_the_old_lists_do()
         {
             var leavesBefore = await oldRoutes.Send("GET", "/teams");
@@ -319,6 +342,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
                     services.AddScoped<IUnitLifecycle>(provider => ActivatorUtilities.CreateInstance<UnitLifecycleService>(new FallbackServices(provider)));
                     services.AddScoped<IUnitSettings>(provider => ActivatorUtilities.CreateInstance<UnitSettingsService>(new FallbackServices(provider)));
                     services.AddScoped<ILeafCapacityStore, Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.LeafCapacityStore>();
+                    services.AddSingleton(EveryoneReadsEverything());
+                    services.AddSingleton(NoDependenciesAreWaitedOn());
+                    services.AddSingleton(NoForecastsAreHeld());
                     services.AddSingleton(Mock.Of<IBlackoutPeriodService>(blackouts => blackouts.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()) == new List<BlackoutPeriod>()));
                     services.AddScoped<IDefaultSizeGuessStore, Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence.DefaultSizeGuessStore>();
                     services.AddSingleton(FeatureOrderingTestHelper.FollowingTheTracker());
@@ -349,6 +375,32 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
 
             public void Dispose() => Harness.Dispose();
 
+            private static Lighthouse.Backend.Modules.Access.Contracts.IRbacAdministrationService EveryoneReadsEverything()
+            {
+                var rbac = new Mock<Lighthouse.Backend.Modules.Access.Contracts.IRbacAdministrationService>();
+                rbac.Setup(access => access.GetReadableTeamIdsAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                    .ReturnsAsync((System.Security.Claims.ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => (IReadOnlyList<int>)[.. ids]);
+                rbac.Setup(access => access.GetReadablePortfolioIdsAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                    .ReturnsAsync((System.Security.Claims.ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => (IReadOnlyList<int>)[.. ids]);
+                return rbac.Object;
+            }
+
+            private static IItemForecastReader NoForecastsAreHeld()
+            {
+                var forecasts = new Mock<IItemForecastReader>();
+                forecasts.Setup(reader => reader.ForecastsOf(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<ForecastParts>()))
+                    .ReturnsAsync(new Dictionary<int, ItemForecast>());
+                return forecasts.Object;
+            }
+
+            private static IDependencyDecision NoDependenciesAreWaitedOn()
+            {
+                var decision = new Mock<IDependencyDecision>();
+                decision.Setup(about => about.About(It.IsAny<IReadOnlyCollection<Feature>>(), It.IsAny<IReadOnlyDictionary<int, ItemForecast>>(), It.IsAny<IReadOnlyDictionary<int, int>?>()))
+                    .Returns(new HonouredDependencies([]));
+                return decision.Object;
+            }
+
             /// <summary>The settings the client reads at an address, as the body of the save that renames the unit.</summary>
             public async Task<string> SettingsRenamedTo(string settingsPath, string name, bool withoutId = false)
             {
@@ -373,7 +425,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
                 var route = Routes.Value.FirstOrDefault(candidate => candidate.HttpMethod == method && candidate.Matches(asked));
                 if (route is null)
                 {
-                    return new Answer(404, $"no controller answers {method} {path}");
+                    throw new AssertionException($"WHAT: no controller answers {method} {path}. WHY: the route is part of the unit routes a client uses. HOW: serve it from the unit controller with the route and verb attributes.");
                 }
 
                 using var scope = Harness.NewScope();

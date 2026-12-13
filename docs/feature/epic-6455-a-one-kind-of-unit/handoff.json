@@ -510,6 +510,24 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
+"L4/F163",
+"L4/F168"
+],
+"still_passes_if": "F577",
+"test": "A_client_reads_the_items_of_a_leaf_unit_and_an_upper_unit_at_their_own_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/UnitRoutesTest.cs"
+},
+"expected": "F575",
+"stimulus": "F574",
+"user_result": "F576"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
 "L4"
 ],
 "still_passes_if": "F557",
@@ -548,7 +566,7 @@
 "L4/F168"
 ],
 "still_passes_if": "F565",
-"test": "A_unit_route_answers_the_status_and_body_of_the_old_route_of_the_same_unit; A_level_or_a_number_nobody_has_is_a_404; A_person_who_reads_only_one_level_reads_only_that_levels_unit; A_person_who_administers_only_one_level_changes_only_that_levels_unit_and_deletes_none; A_create_at_the_unit_collection_is_guarded_and_answered_as_the_old_create; A_save_is_refused_by_the_licence_limit_at_the_unit_route_as_at_the_old_route",
+"test": "A_unit_route_answers_the_status_and_body_of_the_old_route_of_the_same_unit; A_level_or_a_number_nobody_has_is_a_404_where_the_unit_beside_it_answers; A_person_who_reads_only_one_level_reads_only_that_levels_unit; A_person_who_administers_only_one_level_changes_only_that_levels_unit_and_deletes_none; A_create_at_the_unit_collection_is_guarded_and_answered_as_the_old_create; A_save_is_refused_by_the_licence_limit_at_the_unit_route_as_at_the_old_route",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitRoutesWireContractTest.cs"
 },
 "expected": "F563",
@@ -565,8 +583,8 @@
 "T3"
 ],
 "still_passes_if": "F569",
-"test": "The_API_description_lists_the_unit_routes_and_marks_the_old_unit_routes_deprecated",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitRoutesWireContractTest.cs"
+"test": "The_API_description_lists_the_unit_routes_and_marks_the_old_routes_they_replace_deprecated",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitRoutesApiDescriptionTest.cs"
 },
 "expected": "F567",
 "stimulus": "F566",
@@ -596,7 +614,7 @@
 "C": 2,
 "D": 6,
 "E": 8,
-"F": 573,
+"F": 577,
 "K": 6,
 "L": 9,
 "N": 5,
@@ -4046,6 +4064,10 @@
 "F571": "Each old unit controller takes nothing but the unit controller that serves its routes",
 "F572": "The deprecated routes only forward, so they cannot drift from the unit routes",
 "F573": "A controller that keeps one service beside the unit controller fails the taken-list check",
+"F574": "A client reads the items of unit 1 at level 1 and at level 2, and asks level 3 and unit 99",
+"F575": "Same answer as the old feature list of the unit; level 3 and unit 99 answer 404",
+"F576": "The unit's items are read at the unit's own address",
+"F577": "Items of the leaf unit served for level 2 fail the body check",
 "F58": "Units and references as migrated",
 "F59": "Short outage",
 "F6": "When two Portfolios read the same Feature, it belongs to one of them: after the upgrade the one with the lowest id, later the one that holds it for as long as its query returns it; the other Portfolio names the owner",

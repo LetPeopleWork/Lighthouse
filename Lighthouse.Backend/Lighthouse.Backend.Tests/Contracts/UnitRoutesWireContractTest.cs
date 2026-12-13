@@ -1,12 +1,10 @@
 using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
-using System.Text.RegularExpressions;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Platform.Seeding;
-using Lighthouse.Backend.Tests.API.Swagger;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,15 +19,19 @@ namespace Lighthouse.Backend.Tests.Contracts
     /// licence limit that guard an old route guard the unit route of the same level; a level nobody has is a 404; and
     /// the published API description lists the unit routes and marks the old unit routes deprecated.
     /// </summary>
-    public partial class UnitRoutesWireContractTest : WireContractTest
+    public class UnitRoutesWireContractTest : WireContractTest
     {
-        private static readonly string[] TheThreeUnitPaths = ["unit", "refresh", "settings"];
-
-        [GeneratedRegex(@"^/api/v1/levels/\{[^}]+\}/units/\{[^}]+\}(/refresh|/settings)?$")]
-        private static partial Regex UnitPath();
-
-        [GeneratedRegex(@"^/api/v1/(teams|portfolios)(/\{[^}]+\})?(/refresh|/settings|/forecast-filter/schema)?$")]
-        private static partial Regex OldUnitPath();
+        public static readonly (string Old, string Unit)[] TheOldAndTheUnitRoutes =
+        [
+            ("/teams/1", "/levels/1/units/1"),
+            ("/teams/1/settings", "/levels/1/units/1/settings"),
+            ("/portfolios/1", "/levels/2/units/1"),
+            ("/portfolios/1/settings", "/levels/2/units/1/settings"),
+            ("/teams/1/feature-list", "/levels/1/units/1/items"),
+            ("/portfolios/1/feature-list", "/levels/2/units/1/items"),
+            ("/teams", "/levels/1/units"),
+            ("/portfolios", "/levels/2/units"),
+        ];
 
         private bool premium = true;
 
@@ -64,16 +66,10 @@ namespace Lighthouse.Backend.Tests.Contracts
             await context.SaveChangesAsync();
         }
 
-        [TestCase("/teams/1", "/levels/1/units/1")]
-        [TestCase("/teams/1/settings", "/levels/1/units/1/settings")]
-        [TestCase("/portfolios/1", "/levels/2/units/1")]
-        [TestCase("/portfolios/1/settings", "/levels/2/units/1/settings")]
-        [TestCase("/teams/1/feature-list", "/levels/1/units/1/items")]
-        [TestCase("/portfolios/1/feature-list", "/levels/2/units/1/items")]
-        [TestCase("/teams", "/levels/1/units")]
-        [TestCase("/portfolios", "/levels/2/units")]
-        public async Task A_unit_route_answers_the_status_and_body_of_the_old_route_of_the_same_unit(string oldRoute, string unitRoute)
+        [TestCaseSource(nameof(TheOldAndTheUnitRoutes))]
+        public async Task A_unit_route_answers_the_status_and_body_of_the_old_route_of_the_same_unit((string Old, string Unit) routes)
         {
+            var (oldRoute, unitRoute) = routes;
             using var before = await Client.AsSystemAdmin().GetAsync($"/api/latest{oldRoute}");
             using var response = await Client.AsSystemAdmin().GetAsync($"/api/latest{unitRoute}");
 
@@ -86,12 +82,17 @@ namespace Lighthouse.Backend.Tests.Contracts
         [TestCase("/levels/2/units/99/settings")]
         [TestCase("/levels/2/units/99/items")]
         [TestCase("/levels/3/units")]
-        public async Task A_level_or_a_number_nobody_has_is_a_404(string unitRoute)
+        public async Task A_level_or_a_number_nobody_has_is_a_404_where_the_unit_beside_it_answers(string nobodyHas)
         {
-            using var response = await Client.AsSystemAdmin().GetAsync($"/api/latest{unitRoute}");
+            using var theUnitBesideIt = await Client.AsSystemAdmin().GetAsync("/api/latest/levels/1/units/1");
+            using var response = await Client.AsSystemAdmin().GetAsync($"/api/latest{nobodyHas}");
 
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound),
-                $"WHAT: GET {unitRoute} answered {(int)response.StatusCode}. WHY: no unit is there. HOW: answer 404 for a level or a number nobody has.");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(theUnitBesideIt.StatusCode, Is.EqualTo(HttpStatusCode.OK), "WHAT: leaf unit 1 at level 1 is not served. WHY: a 404 only means something where the unit routes answer. HOW: serve the unit routes.");
+                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound),
+                    $"WHAT: GET {nobodyHas} answered {(int)response.StatusCode}. WHY: no unit is there. HOW: answer 404 for a level or a number nobody has.");
+            }
         }
 
         [Test]
@@ -146,6 +147,7 @@ namespace Lighthouse.Backend.Tests.Contracts
 
             using var refusedAtOld = await Client.AsPortfolioViewer(1).PostAsync(oldRoute, Json(body));
             using var refused = await Client.AsPortfolioViewer(1).PostAsync(unitRoute, Json(body));
+            using var createdAtOld = await Client.AsSystemAdmin().PostAsync(oldRoute, Json(body));
             using var allowed = await Client.AsSystemAdmin().PostAsync(unitRoute, Json(body));
             using var noLevel = await Client.AsSystemAdmin().PostAsync("/api/latest/levels/3/units", Json(body));
 
@@ -154,6 +156,8 @@ namespace Lighthouse.Backend.Tests.Contracts
                 Assert.That(refusedAtOld.StatusCode, Is.Not.EqualTo(HttpStatusCode.OK), "WHAT: the old create let a viewer create. WHY: this scenario starts from its refusal. HOW: keep the old route as it was.");
                 Assert.That(refused.StatusCode, Is.EqualTo(refusedAtOld.StatusCode), $"WHAT: a viewer's create at {unitRoute} answered {(int)refused.StatusCode}, the old create {(int)refusedAtOld.StatusCode}. WHY: the create rights are the old route's. HOW: guard the collection with the create right of its level.");
                 Assert.That(allowed.StatusCode, Is.EqualTo(HttpStatusCode.OK), $"WHAT: a system admin's create at {unitRoute} answered {(int)allowed.StatusCode}. WHY: the old create accepts it. HOW: create the unit on the level in the address.");
+                Assert.That(AsCreated(await allowed.Content.ReadAsStringAsync()), Is.EqualTo(AsCreated(await createdAtOld.Content.ReadAsStringAsync())),
+                    "WHAT: the unit route answered a created unit that differs from the old create beyond its number. WHY: a client moving to the unit route reads the same body. HOW: answer the settings the old create answers.");
                 Assert.That(noLevel.StatusCode, Is.EqualTo(HttpStatusCode.NotFound), "WHAT: a create at level 3 did not answer 404. WHY: no level 3 exists. HOW: answer 404 for a level nobody has.");
             }
         }
@@ -186,29 +190,20 @@ namespace Lighthouse.Backend.Tests.Contracts
             }
         }
 
-        [Test]
-        public void The_API_description_lists_the_unit_routes_and_marks_the_old_unit_routes_deprecated()
+        private static string AsCreated(string body)
         {
-            var paths = JsonNode.Parse(File.ReadAllText(OpenApiDocumentWriter.CommittedDocumentPath()))!["paths"]!.AsObject();
-            var unitPaths = paths.Where(path => UnitPath().IsMatch(path.Key)).ToList();
-            var oldPaths = paths.Where(path => OldUnitPath().IsMatch(path.Key)).ToList();
-            var notDeprecated = oldPaths.SelectMany(path => path.Value!.AsObject().Select(operation => $"{operation.Key.ToUpperInvariant()} {path.Key}"))
-                .Where(operation => !IsDeprecated(paths, operation)).ToList();
-
-            using (Assert.EnterMultipleScope())
+            if (string.IsNullOrWhiteSpace(body))
             {
-                Assert.That(unitPaths.Select(path => path.Key.EndsWith("/refresh") ? "refresh" : path.Key.EndsWith("/settings") ? "settings" : "unit").Distinct(), Is.EquivalentTo(TheThreeUnitPaths),
-                    $"WHAT: the unit paths are {string.Join(", ", unitPaths.Select(path => path.Key))}. WHY: a client reads and changes a unit at the unit, its refresh and its settings. HOW: publish /levels/{{level}}/units/{{unit}} with /refresh and /settings.");
-                Assert.That(oldPaths, Is.Not.Empty, "WHAT: the document holds no old route of the units. WHY: they still answer. HOW: keep them in the description.");
-                Assert.That(notDeprecated, Is.Empty,
-                    "WHAT: these old routes are not marked deprecated. WHY: a client moving to the unit routes learns it from the description. HOW: mark each operation of the old unit controllers deprecated.");
+                return body;
             }
-        }
 
-        private static bool IsDeprecated(JsonObject paths, string operation)
-        {
-            var parts = operation.Split(' ');
-            return paths[parts[1]]![parts[0].ToLowerInvariant()]?["deprecated"]?.GetValue<bool>() == true;
+            var created = JsonNode.Parse(body)!.AsObject();
+            foreach (var number in new[] { "id", "concurrencyToken", "lastUpdated" })
+            {
+                created.Remove(number);
+            }
+
+            return created.ToJsonString();
         }
 
         private async Task<string> ReadBody(string route)

@@ -904,6 +904,38 @@ A refresh of the leaf unit for level 2 fails the recorded unit list
 P7
 
 ```text
+A client reads the items of unit 1 at level 1 and at level 2, and asks level 3 and unit 99
+```
+
+```text
+Same answer as the old feature list of the unit; level 3 and unit 99 answer 404
+```
+
+```text
+The unit's items are read at the unit's own address
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneKindOfUnit\/UnitRoutesTest\.cs
+
+A\_client\_reads\_the\_items\_of\_a\_leaf\_unit\_and\_an\_upper\_unit\_at\_their\_own\_level
+
+```text
+Items of the leaf unit served for level 2 fail the body check
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P7
+
+```text
 A client lists and creates units at level 2, and asks level 3
 ```
 
@@ -983,7 +1015,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/UnitRoutesWireContractTest\.cs
 
-A\_unit\_route\_answers\_the\_status\_and\_body\_of\_the\_old\_route\_of\_the\_same\_unit\; A\_level\_or\_a\_number\_nobody\_has\_is\_a\_404\; A\_person\_who\_reads\_only\_one\_level\_reads\_only\_that\_levels\_unit\; A\_person\_who\_administers\_only\_one\_level\_changes\_only\_that\_levels\_unit\_and\_deletes\_none\; A\_create\_at\_the\_unit\_collection\_is\_guarded\_and\_answered\_as\_the\_old\_create\; A\_save\_is\_refused\_by\_the\_licence\_limit\_at\_the\_unit\_route\_as\_at\_the\_old\_route
+A\_unit\_route\_answers\_the\_status\_and\_body\_of\_the\_old\_route\_of\_the\_same\_unit\; A\_level\_or\_a\_number\_nobody\_has\_is\_a\_404\_where\_the\_unit\_beside\_it\_answers\; A\_person\_who\_reads\_only\_one\_level\_reads\_only\_that\_levels\_unit\; A\_person\_who\_administers\_only\_one\_level\_changes\_only\_that\_levels\_unit\_and\_deletes\_none\; A\_create\_at\_the\_unit\_collection\_is\_guarded\_and\_answered\_as\_the\_old\_create\; A\_save\_is\_refused\_by\_the\_licence\_limit\_at\_the\_unit\_route\_as\_at\_the\_old\_route
 
 ```text
 A unit route lacking the level's role check lets a viewer of the other level read or write
@@ -1013,9 +1045,9 @@ A client learns from the description to move to the unit routes
 
 Tested
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/UnitRoutesWireContractTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/UnitRoutesApiDescriptionTest\.cs
 
-The\_API\_description\_lists\_the\_unit\_routes\_and\_marks\_the\_old\_unit\_routes\_deprecated
+The\_API\_description\_lists\_the\_unit\_routes\_and\_marks\_the\_old\_routes\_they\_replace\_deprecated
 
 ```text
 An old route left unmarked fails the list of operations

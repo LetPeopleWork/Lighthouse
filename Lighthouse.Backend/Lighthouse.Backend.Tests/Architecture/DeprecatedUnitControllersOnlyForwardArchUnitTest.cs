@@ -1,5 +1,6 @@
 using System.Reflection;
 using Lighthouse.Backend.API;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Lighthouse.Backend.Tests.Architecture
 {
@@ -27,8 +28,15 @@ namespace Lighthouse.Backend.Tests.Architecture
             var target = Product.GetType(forwardsTo);
             var taken = oldController.GetConstructors().SelectMany(constructor => constructor.GetParameters()).Select(parameter => parameter.ParameterType).Distinct().ToList();
 
+            var fromServices = oldController.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                .SelectMany(action => action.GetParameters().Where(parameter => parameter.GetCustomAttribute<FromServicesAttribute>() is not null).Select(parameter => $"{action.Name}({parameter.Name})")).ToList();
+
             using (Assert.EnterMultipleScope())
             {
+                Assert.That(taken, Does.Contain(target),
+                    $"WHAT: {oldController.Name} does not take {forwardsTo}. WHY: a controller that forwards must hold the one it forwards to. HOW: take {forwardsTo} in the constructor and call it from each action.");
+                Assert.That(fromServices, Is.Empty,
+                    $"WHAT: these actions of {oldController.Name} take a service from the container: {string.Join(", ", fromServices)}. WHY: that reaches a service without the unit controller. HOW: forward to {forwardsTo} and read nothing else.");
                 Assert.That(target, Is.Not.Null,
                     $"WHAT: {forwardsTo} does not exist. WHY: {oldController.Name} can only forward to the controller that serves the unit routes. HOW: add it in the API folder.");
                 Assert.That(taken.Where(type => type != target).Select(type => type.Name), Is.Empty,

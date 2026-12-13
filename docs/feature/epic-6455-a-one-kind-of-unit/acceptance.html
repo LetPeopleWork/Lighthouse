@@ -945,6 +945,34 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P7</p>
 
+<pre><code>A client reads the items of unit 1 at level 1 and at level 2, and asks level 3 and unit 99
+</code></pre>
+
+<pre><code>Same answer as the old feature list of the unit; level 3 and unit 99 answer 404
+</code></pre>
+
+<pre><code>The unit&#x27;s items are read at the unit&#x27;s own address
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/UnitRoutesTest.cs</p>
+
+<p>A_client_reads_the_items_of_a_leaf_unit_and_an_upper_unit_at_their_own_level</p>
+
+<pre><code>Items of the leaf unit served for level 2 fail the body check
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
 <pre><code>A client lists and creates units at level 2, and asks level 3
 </code></pre>
 
@@ -1014,7 +1042,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitRoutesWireContractTest.cs</p>
 
-<p>A_unit_route_answers_the_status_and_body_of_the_old_route_of_the_same_unit; A_level_or_a_number_nobody_has_is_a_404; A_person_who_reads_only_one_level_reads_only_that_levels_unit; A_person_who_administers_only_one_level_changes_only_that_levels_unit_and_deletes_none; A_create_at_the_unit_collection_is_guarded_and_answered_as_the_old_create; A_save_is_refused_by_the_licence_limit_at_the_unit_route_as_at_the_old_route</p>
+<p>A_unit_route_answers_the_status_and_body_of_the_old_route_of_the_same_unit; A_level_or_a_number_nobody_has_is_a_404_where_the_unit_beside_it_answers; A_person_who_reads_only_one_level_reads_only_that_levels_unit; A_person_who_administers_only_one_level_changes_only_that_levels_unit_and_deletes_none; A_create_at_the_unit_collection_is_guarded_and_answered_as_the_old_create; A_save_is_refused_by_the_licence_limit_at_the_unit_route_as_at_the_old_route</p>
 
 <pre><code>A unit route lacking the level&#x27;s role check lets a viewer of the other level read or write
 </code></pre>
@@ -1040,9 +1068,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Tested</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitRoutesWireContractTest.cs</p>
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitRoutesApiDescriptionTest.cs</p>
 
-<p>The_API_description_lists_the_unit_routes_and_marks_the_old_unit_routes_deprecated</p>
+<p>The_API_description_lists_the_unit_routes_and_marks_the_old_routes_they_replace_deprecated</p>
 
 <pre><code>An old route left unmarked fails the list of operations
 </code></pre>
