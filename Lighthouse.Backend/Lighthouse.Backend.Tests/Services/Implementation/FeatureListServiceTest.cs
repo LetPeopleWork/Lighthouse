@@ -25,12 +25,17 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         private const int Strategy = 2;
         private const int Atlas = 10;
         private const int Cobalt = 11;
+        private const int Orbit = 3;
 
         private static readonly DateTimeOffset Now = new(2026, 10, 24, 9, 0, 0, TimeSpan.Zero);
 
         private static readonly int[] OnlyAtlas = [Atlas];
 
         private static readonly int[] OnlyPlatform = [Platform];
+
+        private static readonly int[] PlatformAndOrbit = [Platform, Orbit];
+
+        private static readonly ItemHeldElsewhere[] OrbitNamedAndTheHiddenHolderNot = [new("NW-3", "Orbit"), new("NW-9", null)];
 
         private static readonly string[] ParentsOfTheRows = ["ST-1", "ST-2"];
 
@@ -266,6 +271,22 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
             var list = await TheListOfThePlatform();
 
             Assert.That(list.ActiveWork.Single().FeatureReferenceIds, Is.Empty);
+        }
+
+        [Test]
+        public async Task Items_held_elsewhere_come_in_reference_order_and_name_only_a_holder_the_reader_may_read()
+        {
+            featureListReaderMock.Setup(r => r.FeaturesOfPortfolio(Platform)).Returns([]);
+            featureListReaderMock.Setup(r => r.ClaimedButHeldElsewhere(Platform)).Returns(new Dictionary<string, int> { ["NW-9"] = Strategy, ["NW-3"] = Orbit });
+            rbacMock.Setup(rbac => rbac.GetReadablePortfolioIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(PlatformAndOrbit);
+            var units = new Mock<IUnitReader>();
+            units.Setup(reader => reader.FindPortfolio(Orbit)).Returns(new Portfolio { Id = Orbit, Name = "Orbit" });
+            units.Setup(reader => reader.FindPortfolio(Strategy)).Returns(new Portfolio { Id = Strategy, Name = "Hidden strategy" });
+
+            var list = await AService(units.Object).ForPortfolioAsync(reader, Platform, CancellationToken.None);
+
+            Assert.That(list.HeldElsewhere, Is.EqualTo(OrbitNamedAndTheHiddenHolderNot));
         }
 
         private async Task<FeatureListRead> TheListOfThePlatform()

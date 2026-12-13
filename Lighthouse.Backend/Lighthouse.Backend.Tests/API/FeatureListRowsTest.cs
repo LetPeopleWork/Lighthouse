@@ -18,6 +18,8 @@ namespace Lighthouse.Backend.Tests.API
 
         private static readonly string[] OnlyStrategy = ["Strategy"];
 
+        private static readonly string[] OnlyCheckout = ["NW-1"];
+
         private Mock<IBlockedItemService> blockedMock = null!;
         private Portfolio platform = null!;
         private Portfolio strategy = null!;
@@ -60,6 +62,25 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Assert.That(list.Features.Single().CanMove, Is.False);
                 Assert.That(list.Features.Single().BlockingPortfolios.Select(portfolio => portfolio.Name), Is.EqualTo(OnlyStrategy));
+            }
+        }
+
+        [Test]
+        public async Task The_list_carries_the_active_work_and_the_items_held_elsewhere_it_was_read_with()
+        {
+            var read = ARead(FeatureMoveVerdict.Allowed) with
+            {
+                ActiveWork = [new LeafUnitAtWork(3, OnlyCheckout)],
+                HeldElsewhere = [new ItemHeldElsewhere("NW-7", "Orbit")],
+            };
+
+            var list = await TheRows().Of(read);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(list.ActiveWork.Single().TeamId, Is.EqualTo(3));
+                Assert.That(list.ActiveWork.Single().FeatureReferenceIds, Is.EqualTo(OnlyCheckout));
+                Assert.That(list.HeldElsewhere, Is.EqualTo(new List<ItemHeldElsewhere> { new("NW-7", "Orbit") }));
             }
         }
 
