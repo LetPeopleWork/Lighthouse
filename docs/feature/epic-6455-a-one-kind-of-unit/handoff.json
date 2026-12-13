@@ -377,6 +377,218 @@
 "stimulus": "F518",
 "user_result": "F520"
 }
+],
+"S3": [
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F163",
+"L4/F168"
+],
+"still_passes_if": "F529",
+"test": "A_client_reads_a_leaf_unit_and_an_upper_unit_of_the_same_number_at_their_own_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/UnitRoutesTest.cs"
+},
+"expected": "F527",
+"stimulus": "F526",
+"user_result": "F528"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F167",
+"L4/F168"
+],
+"still_passes_if": "F533",
+"test": "A_client_reads_the_settings_of_a_leaf_unit_and_an_upper_unit_at_their_own_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/UnitRoutesTest.cs"
+},
+"expected": "F531",
+"stimulus": "F530",
+"user_result": "F532"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F164",
+"L4/F168"
+],
+"still_passes_if": "F537",
+"test": "A_client_renames_the_unit_of_one_level_and_the_unit_of_the_other_level_with_the_same_number_stays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/UnitRoutesTest.cs"
+},
+"expected": "F535",
+"stimulus": "F534",
+"user_result": "F536"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F164"
+],
+"still_passes_if": "F541",
+"test": "A_client_renames_a_leaf_unit_at_level_1_and_the_upper_unit_with_the_same_number_stays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/UnitRoutesTest.cs"
+},
+"expected": "F539",
+"stimulus": "F538",
+"user_result": "F540"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F165",
+"L4/F168"
+],
+"still_passes_if": "F545",
+"test": "A_client_deletes_the_unit_of_one_level_and_the_unit_of_the_other_level_with_the_same_number_stays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/UnitRoutesTest.cs"
+},
+"expected": "F543",
+"stimulus": "F542",
+"user_result": "F544"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F165"
+],
+"still_passes_if": "F549",
+"test": "A_client_deletes_a_leaf_unit_at_level_1_and_the_upper_unit_with_the_same_number_stays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/UnitRoutesTest.cs"
+},
+"expected": "F547",
+"stimulus": "F546",
+"user_result": "F548"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F166",
+"L4/F168"
+],
+"still_passes_if": "F553",
+"test": "A_client_asks_the_unit_of_one_level_to_refresh_and_only_that_unit_is_fetched_again",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/UnitRoutesTest.cs"
+},
+"expected": "F551",
+"stimulus": "F550",
+"user_result": "F552"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"still_passes_if": "F557",
+"test": "A_client_lists_the_units_of_a_level_as_the_old_lists_do",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/UnitRoutesTest.cs"
+},
+"expected": "F555",
+"stimulus": "F554",
+"user_result": "F556"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"still_passes_if": "F561",
+"test": "A_client_creates_a_unit_on_a_level_and_it_is_stored_on_that_level_only",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/UnitRoutesTest.cs"
+},
+"expected": "F559",
+"stimulus": "F558",
+"user_result": "F560"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3",
+"L4/F168"
+],
+"still_passes_if": "F565",
+"test": "A_unit_route_answers_the_status_and_body_of_the_old_route_of_the_same_unit; A_level_or_a_number_nobody_has_is_a_404; A_person_who_reads_only_one_level_reads_only_that_levels_unit; A_person_who_administers_only_one_level_changes_only_that_levels_unit_and_deletes_none; A_create_at_the_unit_collection_is_guarded_and_answered_as_the_old_create; A_save_is_refused_by_the_licence_limit_at_the_unit_route_as_at_the_old_route",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitRoutesWireContractTest.cs"
+},
+"expected": "F563",
+"stimulus": "F562",
+"user_result": "F564"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F569",
+"test": "The_API_description_lists_the_unit_routes_and_marks_the_old_unit_routes_deprecated",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitRoutesWireContractTest.cs"
+},
+"expected": "F567",
+"stimulus": "F566",
+"user_result": "F568"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F573",
+"test": "An_old_unit_controller_takes_nothing_but_the_unit_controller_that_serves_its_routes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeprecatedUnitControllersOnlyForwardArchUnitTest.cs"
+},
+"expected": "F571",
+"stimulus": "F570",
+"user_result": "F572"
+}
 ]
 },
 "counters": {
@@ -384,7 +596,7 @@
 "C": 2,
 "D": 6,
 "E": 8,
-"F": 525,
+"F": 573,
 "K": 6,
 "L": 9,
 "N": 5,
@@ -3781,11 +3993,59 @@
 "F523": "A Feature in an active and an archived Delivery of its holder, and in an active Delivery of another upper unit, leaves the holder's query and the holder refreshes",
 "F524": "The item leaves the holder's active Deliveries and also those of a third upper unit not in the scenario",
 "F525": "Ready: the count, the item word and the upper-unit word, the reference ids grouped by holder, (no access) for a hidden holder; loading and empty: nothing; failed: one line saying it could not be loaded, with a Retry that asks again",
+"F526": "A client reads, and reads the settings of, unit 1 at level 1 and at level 2, and asks level 3 and unit 99",
+"F527": "Each answers what /teams/1 or /portfolios/1 answers (status and body), each body names its own unit, level 3 and unit 99 answer 404",
+"F528": "The client gets the right unit for the level in the address",
+"F529": "A route that answers 404 for level 3 but the leaf unit for level 2 would fail on the name",
 "F53": "Two writers; levels 1 and 2; one deleted unit still named by rows without a foreign key",
+"F530": "A client reads the settings of unit 1 at levels 1 and 2",
+"F531": "Same status and body as the old settings routes; level 3 and unit 99 answer 404",
+"F532": "Settings come from the right unit",
+"F533": "Settings of the leaf unit served for level 2 fail the name check",
+"F534": "A client renames unit 1 at level 2, at level 1, level 3 and unit 99",
+"F535": "Same answer as the old route; only that level's unit changes; level 3 and unit 99 answer 404",
+"F536": "The right unit is renamed and its namesake on the other level stays",
+"F537": "A save on the wrong level passes only if the other name is not read back",
+"F538": "A client renames leaf unit 1 at level 1",
+"F539": "Same answer as the old route; the upper unit 1 keeps its name",
 "F54": "Read the counter in one statement and write it in another (non-atomic)",
+"F540": "Renaming never touches the namesake",
+"F541": "A save that renames both units fails the namesake check",
+"F542": "A client deletes unit 1 at level 2, level 3 and unit 99",
+"F543": "Same answer as old route; only the named unit is gone; level 3 and unit 99 answer 404",
+"F544": "Deleting never removes the unit of the other level",
+"F545": "A delete removing both units of number 1 fails the stays check",
+"F546": "A client deletes leaf unit 1 at level 1",
+"F547": "Same answer as old route; upper unit 1 stays",
+"F548": "Deleting a leaf unit leaves the namesake",
+"F549": "A delete removing both fails the stays check",
 "F55": "Start the counter from the units left in the tables only, ignoring rows that name a deleted unit",
+"F550": "A client asks level 2 and level 1 unit 1 to refresh, and level 3 and unit 99",
+"F551": "Same answer as old route and exactly those two units are fetched again; level 3 and unit 99 answer 404",
+"F552": "Only the named unit is refreshed",
+"F553": "A refresh of the leaf unit for level 2 fails the recorded unit list",
+"F554": "A client lists and creates units at level 2, and asks level 3",
+"F555": "List and create answer as /portfolios; the created unit is listed at level 2 only; level 3 answers 404",
+"F556": "A level's units are listed and created at its own address",
+"F557": "A list of the other level fails the names check",
+"F558": "A client creates a unit at level 2",
+"F559": "Answers as old create; the unit is listed at level 2 only",
 "F56": "Three units, one item; a refresh observes the holder through one conditional update",
+"F560": "Creating lands on the level in the address",
+"F561": "A create on the wrong level shows in the lists",
+"F562": "A client reads, lists and creates through the unit routes on a host, with scoped viewers and admins, the free licence and items",
+"F563": "Status and body equal to the old route; a person of one level acts only on that level; the free limit refuses as before; level 3 answers 404; items read as the old feature list",
+"F564": "Roles and licence rules are those of the old routes",
+"F565": "A unit route lacking the level's role check lets a viewer of the other level read or write",
+"F566": "The published API description is read",
+"F567": "Unit routes listed; old unit routes and collections marked deprecated",
+"F568": "A client learns from the description to move to the unit routes",
+"F569": "An old route left unmarked fails the list of operations",
 "F57": "Assumption: no old copy runs during the upgrade. Negated: Kubernetes rolling update keeps the old pod",
+"F570": "The old controllers are inspected for what they take",
+"F571": "Each old unit controller takes nothing but the unit controller that serves its routes",
+"F572": "The deprecated routes only forward, so they cannot drift from the unit routes",
+"F573": "A controller that keeps one service beside the unit controller fails the taken-list check",
 "F58": "Units and references as migrated",
 "F59": "Short outage",
 "F6": "When two Portfolios read the same Feature, it belongs to one of them: after the upgrade the one with the lowest id, later the one that holds it for as long as its query returns it; the other Portfolio names the owner",

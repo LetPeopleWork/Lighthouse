@@ -675,6 +675,386 @@ A writer that sets the holder through raw SQL the rule does not read
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P7
+
+```text
+A client reads, and reads the settings of, unit 1 at level 1 and at level 2, and asks level 3 and unit 99
+```
+
+```text
+Each answers what /teams/1 or /portfolios/1 answers (status and body), each body names its own unit, level 3 and unit 99 answer 404
+```
+
+```text
+The client gets the right unit for the level in the address
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneKindOfUnit\/UnitRoutesTest\.cs
+
+A\_client\_reads\_a\_leaf\_unit\_and\_an\_upper\_unit\_of\_the\_same\_number\_at\_their\_own\_level
+
+```text
+A route that answers 404 for level 3 but the leaf unit for level 2 would fail on the name
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P7
+
+```text
+A client reads the settings of unit 1 at levels 1 and 2
+```
+
+```text
+Same status and body as the old settings routes; level 3 and unit 99 answer 404
+```
+
+```text
+Settings come from the right unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneKindOfUnit\/UnitRoutesTest\.cs
+
+A\_client\_reads\_the\_settings\_of\_a\_leaf\_unit\_and\_an\_upper\_unit\_at\_their\_own\_level
+
+```text
+Settings of the leaf unit served for level 2 fail the name check
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P7
+
+```text
+A client renames unit 1 at level 2, at level 1, level 3 and unit 99
+```
+
+```text
+Same answer as the old route; only that level's unit changes; level 3 and unit 99 answer 404
+```
+
+```text
+The right unit is renamed and its namesake on the other level stays
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneKindOfUnit\/UnitRoutesTest\.cs
+
+A\_client\_renames\_the\_unit\_of\_one\_level\_and\_the\_unit\_of\_the\_other\_level\_with\_the\_same\_number\_stays
+
+```text
+A save on the wrong level passes only if the other name is not read back
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P7
+
+```text
+A client renames leaf unit 1 at level 1
+```
+
+```text
+Same answer as the old route; the upper unit 1 keeps its name
+```
+
+```text
+Renaming never touches the namesake
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneKindOfUnit\/UnitRoutesTest\.cs
+
+A\_client\_renames\_a\_leaf\_unit\_at\_level\_1\_and\_the\_upper\_unit\_with\_the\_same\_number\_stays
+
+```text
+A save that renames both units fails the namesake check
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+A client deletes unit 1 at level 2, level 3 and unit 99
+```
+
+```text
+Same answer as old route; only the named unit is gone; level 3 and unit 99 answer 404
+```
+
+```text
+Deleting never removes the unit of the other level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneKindOfUnit\/UnitRoutesTest\.cs
+
+A\_client\_deletes\_the\_unit\_of\_one\_level\_and\_the\_unit\_of\_the\_other\_level\_with\_the\_same\_number\_stays
+
+```text
+A delete removing both units of number 1 fails the stays check
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P7
+
+```text
+A client deletes leaf unit 1 at level 1
+```
+
+```text
+Same answer as old route; upper unit 1 stays
+```
+
+```text
+Deleting a leaf unit leaves the namesake
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneKindOfUnit\/UnitRoutesTest\.cs
+
+A\_client\_deletes\_a\_leaf\_unit\_at\_level\_1\_and\_the\_upper\_unit\_with\_the\_same\_number\_stays
+
+```text
+A delete removing both fails the stays check
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+A client asks level 2 and level 1 unit 1 to refresh, and level 3 and unit 99
+```
+
+```text
+Same answer as old route and exactly those two units are fetched again; level 3 and unit 99 answer 404
+```
+
+```text
+Only the named unit is refreshed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneKindOfUnit\/UnitRoutesTest\.cs
+
+A\_client\_asks\_the\_unit\_of\_one\_level\_to\_refresh\_and\_only\_that\_unit\_is\_fetched\_again
+
+```text
+A refresh of the leaf unit for level 2 fails the recorded unit list
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P7
+
+```text
+A client lists and creates units at level 2, and asks level 3
+```
+
+```text
+List and create answer as /portfolios; the created unit is listed at level 2 only; level 3 answers 404
+```
+
+```text
+A level's units are listed and created at its own address
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneKindOfUnit\/UnitRoutesTest\.cs
+
+A\_client\_lists\_the\_units\_of\_a\_level\_as\_the\_old\_lists\_do
+
+```text
+A list of the other level fails the names check
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+A client creates a unit at level 2
+```
+
+```text
+Answers as old create; the unit is listed at level 2 only
+```
+
+```text
+Creating lands on the level in the address
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneKindOfUnit\/UnitRoutesTest\.cs
+
+A\_client\_creates\_a\_unit\_on\_a\_level\_and\_it\_is\_stored\_on\_that\_level\_only
+
+```text
+A create on the wrong level shows in the lists
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+A client reads, lists and creates through the unit routes on a host, with scoped viewers and admins, the free licence and items
+```
+
+```text
+Status and body equal to the old route; a person of one level acts only on that level; the free limit refuses as before; level 3 answers 404; items read as the old feature list
+```
+
+```text
+Roles and licence rules are those of the old routes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/UnitRoutesWireContractTest\.cs
+
+A\_unit\_route\_answers\_the\_status\_and\_body\_of\_the\_old\_route\_of\_the\_same\_unit\; A\_level\_or\_a\_number\_nobody\_has\_is\_a\_404\; A\_person\_who\_reads\_only\_one\_level\_reads\_only\_that\_levels\_unit\; A\_person\_who\_administers\_only\_one\_level\_changes\_only\_that\_levels\_unit\_and\_deletes\_none\; A\_create\_at\_the\_unit\_collection\_is\_guarded\_and\_answered\_as\_the\_old\_create\; A\_save\_is\_refused\_by\_the\_licence\_limit\_at\_the\_unit\_route\_as\_at\_the\_old\_route
+
+```text
+A unit route lacking the level's role check lets a viewer of the other level read or write
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P7
+
+```text
+The published API description is read
+```
+
+```text
+Unit routes listed; old unit routes and collections marked deprecated
+```
+
+```text
+A client learns from the description to move to the unit routes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/UnitRoutesWireContractTest\.cs
+
+The\_API\_description\_lists\_the\_unit\_routes\_and\_marks\_the\_old\_unit\_routes\_deprecated
+
+```text
+An old route left unmarked fails the list of operations
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+The old controllers are inspected for what they take
+```
+
+```text
+Each old unit controller takes nothing but the unit controller that serves its routes
+```
+
+```text
+The deprecated routes only forward, so they cannot drift from the unit routes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DeprecatedUnitControllersOnlyForwardArchUnitTest\.cs
+
+An\_old\_unit\_controller\_takes\_nothing\_but\_the\_unit\_controller\_that\_serves\_its\_routes
+
+```text
+A controller that keeps one service beside the unit controller fails the taken-list check
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

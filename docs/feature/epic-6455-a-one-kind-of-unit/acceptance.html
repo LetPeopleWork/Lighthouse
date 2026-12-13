@@ -745,6 +745,338 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>A client reads, and reads the settings of, unit 1 at level 1 and at level 2, and asks level 3 and unit 99
+</code></pre>
+
+<pre><code>Each answers what /teams/1 or /portfolios/1 answers (status and body), each body names its own unit, level 3 and unit 99 answer 404
+</code></pre>
+
+<pre><code>The client gets the right unit for the level in the address
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/UnitRoutesTest.cs</p>
+
+<p>A_client_reads_a_leaf_unit_and_an_upper_unit_of_the_same_number_at_their_own_level</p>
+
+<pre><code>A route that answers 404 for level 3 but the leaf unit for level 2 would fail on the name
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>A client reads the settings of unit 1 at levels 1 and 2
+</code></pre>
+
+<pre><code>Same status and body as the old settings routes; level 3 and unit 99 answer 404
+</code></pre>
+
+<pre><code>Settings come from the right unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/UnitRoutesTest.cs</p>
+
+<p>A_client_reads_the_settings_of_a_leaf_unit_and_an_upper_unit_at_their_own_level</p>
+
+<pre><code>Settings of the leaf unit served for level 2 fail the name check
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>A client renames unit 1 at level 2, at level 1, level 3 and unit 99
+</code></pre>
+
+<pre><code>Same answer as the old route; only that level&#x27;s unit changes; level 3 and unit 99 answer 404
+</code></pre>
+
+<pre><code>The right unit is renamed and its namesake on the other level stays
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/UnitRoutesTest.cs</p>
+
+<p>A_client_renames_the_unit_of_one_level_and_the_unit_of_the_other_level_with_the_same_number_stays</p>
+
+<pre><code>A save on the wrong level passes only if the other name is not read back
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>A client renames leaf unit 1 at level 1
+</code></pre>
+
+<pre><code>Same answer as the old route; the upper unit 1 keeps its name
+</code></pre>
+
+<pre><code>Renaming never touches the namesake
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/UnitRoutesTest.cs</p>
+
+<p>A_client_renames_a_leaf_unit_at_level_1_and_the_upper_unit_with_the_same_number_stays</p>
+
+<pre><code>A save that renames both units fails the namesake check
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>A client deletes unit 1 at level 2, level 3 and unit 99
+</code></pre>
+
+<pre><code>Same answer as old route; only the named unit is gone; level 3 and unit 99 answer 404
+</code></pre>
+
+<pre><code>Deleting never removes the unit of the other level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/UnitRoutesTest.cs</p>
+
+<p>A_client_deletes_the_unit_of_one_level_and_the_unit_of_the_other_level_with_the_same_number_stays</p>
+
+<pre><code>A delete removing both units of number 1 fails the stays check
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>A client deletes leaf unit 1 at level 1
+</code></pre>
+
+<pre><code>Same answer as old route; upper unit 1 stays
+</code></pre>
+
+<pre><code>Deleting a leaf unit leaves the namesake
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/UnitRoutesTest.cs</p>
+
+<p>A_client_deletes_a_leaf_unit_at_level_1_and_the_upper_unit_with_the_same_number_stays</p>
+
+<pre><code>A delete removing both fails the stays check
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>A client asks level 2 and level 1 unit 1 to refresh, and level 3 and unit 99
+</code></pre>
+
+<pre><code>Same answer as old route and exactly those two units are fetched again; level 3 and unit 99 answer 404
+</code></pre>
+
+<pre><code>Only the named unit is refreshed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/UnitRoutesTest.cs</p>
+
+<p>A_client_asks_the_unit_of_one_level_to_refresh_and_only_that_unit_is_fetched_again</p>
+
+<pre><code>A refresh of the leaf unit for level 2 fails the recorded unit list
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>A client lists and creates units at level 2, and asks level 3
+</code></pre>
+
+<pre><code>List and create answer as /portfolios; the created unit is listed at level 2 only; level 3 answers 404
+</code></pre>
+
+<pre><code>A level&#x27;s units are listed and created at its own address
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/UnitRoutesTest.cs</p>
+
+<p>A_client_lists_the_units_of_a_level_as_the_old_lists_do</p>
+
+<pre><code>A list of the other level fails the names check
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>A client creates a unit at level 2
+</code></pre>
+
+<pre><code>Answers as old create; the unit is listed at level 2 only
+</code></pre>
+
+<pre><code>Creating lands on the level in the address
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/UnitRoutesTest.cs</p>
+
+<p>A_client_creates_a_unit_on_a_level_and_it_is_stored_on_that_level_only</p>
+
+<pre><code>A create on the wrong level shows in the lists
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>A client reads, lists and creates through the unit routes on a host, with scoped viewers and admins, the free licence and items
+</code></pre>
+
+<pre><code>Status and body equal to the old route; a person of one level acts only on that level; the free limit refuses as before; level 3 answers 404; items read as the old feature list
+</code></pre>
+
+<pre><code>Roles and licence rules are those of the old routes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitRoutesWireContractTest.cs</p>
+
+<p>A_unit_route_answers_the_status_and_body_of_the_old_route_of_the_same_unit; A_level_or_a_number_nobody_has_is_a_404; A_person_who_reads_only_one_level_reads_only_that_levels_unit; A_person_who_administers_only_one_level_changes_only_that_levels_unit_and_deletes_none; A_create_at_the_unit_collection_is_guarded_and_answered_as_the_old_create; A_save_is_refused_by_the_licence_limit_at_the_unit_route_as_at_the_old_route</p>
+
+<pre><code>A unit route lacking the level&#x27;s role check lets a viewer of the other level read or write
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>The published API description is read
+</code></pre>
+
+<pre><code>Unit routes listed; old unit routes and collections marked deprecated
+</code></pre>
+
+<pre><code>A client learns from the description to move to the unit routes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitRoutesWireContractTest.cs</p>
+
+<p>The_API_description_lists_the_unit_routes_and_marks_the_old_unit_routes_deprecated</p>
+
+<pre><code>An old route left unmarked fails the list of operations
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>The old controllers are inspected for what they take
+</code></pre>
+
+<pre><code>Each old unit controller takes nothing but the unit controller that serves its routes
+</code></pre>
+
+<pre><code>The deprecated routes only forward, so they cannot drift from the unit routes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DeprecatedUnitControllersOnlyForwardArchUnitTest.cs</p>
+
+<p>An_old_unit_controller_takes_nothing_but_the_unit_controller_that_serves_its_routes</p>
+
+<pre><code>A controller that keeps one service beside the unit controller fails the taken-list check
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
