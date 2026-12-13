@@ -23,11 +23,11 @@ import { fireAndForget } from "../../../utils/fireAndForget";
 
 const NO_FEATURES: IFeature[] = [];
 
-interface PortfolioFeatureListProps {
+interface UpperUnitFeatureListProps {
 	portfolio: IPortfolio;
 }
 
-const PortfolioFeatureList: React.FC<PortfolioFeatureListProps> = ({
+const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 	portfolio,
 }) => {
 	const featureList = useFeatureList({ kind: "portfolio", id: portfolio.id });
@@ -133,4 +133,4 @@ const PortfolioFeatureList: React.FC<PortfolioFeatureListProps> = ({
 	);
 };
 
-export default PortfolioFeatureList;
+export default UpperUnitFeatureList;

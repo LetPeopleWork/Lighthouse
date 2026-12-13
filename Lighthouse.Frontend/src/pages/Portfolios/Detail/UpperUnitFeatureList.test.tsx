@@ -32,7 +32,7 @@ import {
 	barMarksFor,
 	warningsColumnFor,
 } from "./Components/DeliveryGrid/timeline/deliveryBarMarks";
-import PortfolioFeatureList from "./PortfolioFeatureList";
+import UpperUnitFeatureList from "./UpperUnitFeatureList";
 
 vi.mock("../../../components/Common/Forecasts/ForecastInfoList", () => ({
 	default: ({
@@ -174,7 +174,7 @@ const MockApiServiceProvider = ({
 	);
 };
 
-describe("PortfolioFeatureList component", () => {
+describe("UpperUnitFeatureList component", () => {
 	const team1: Team = (() => {
 		const team = new Team();
 		team.name = "Team A";
@@ -308,7 +308,7 @@ describe("PortfolioFeatureList component", () => {
 		renderWithQueryClient(
 			<MockApiServiceProvider>
 				<MemoryRouter>
-					<PortfolioFeatureList portfolio={portfolio} />
+					<UpperUnitFeatureList portfolio={portfolio} />
 				</MemoryRouter>
 			</MockApiServiceProvider>,
 		);
@@ -346,7 +346,7 @@ describe("PortfolioFeatureList component", () => {
 		renderWithQueryClient(
 			<MockApiServiceProvider>
 				<MemoryRouter>
-					<PortfolioFeatureList portfolio={portfolio} />
+					<UpperUnitFeatureList portfolio={portfolio} />
 				</MemoryRouter>
 			</MockApiServiceProvider>,
 		);
@@ -373,7 +373,7 @@ describe("PortfolioFeatureList component", () => {
 		renderWithQueryClient(
 			<MockApiServiceProvider>
 				<MemoryRouter>
-					<PortfolioFeatureList portfolio={portfolio} />
+					<UpperUnitFeatureList portfolio={portfolio} />
 				</MemoryRouter>
 			</MockApiServiceProvider>,
 		);
@@ -391,7 +391,7 @@ describe("PortfolioFeatureList component", () => {
 		renderWithQueryClient(
 			<MockApiServiceProvider>
 				<MemoryRouter>
-					<PortfolioFeatureList portfolio={portfolio} />
+					<UpperUnitFeatureList portfolio={portfolio} />
 				</MemoryRouter>
 			</MockApiServiceProvider>,
 		);
@@ -411,7 +411,7 @@ describe("PortfolioFeatureList component", () => {
 		renderWithQueryClient(
 			<MockApiServiceProvider>
 				<MemoryRouter>
-					<PortfolioFeatureList portfolio={portfolio} />
+					<UpperUnitFeatureList portfolio={portfolio} />
 				</MemoryRouter>
 			</MockApiServiceProvider>,
 		);
@@ -440,7 +440,7 @@ const theRowOf = (name: RegExp) => screen.findByRole("row", { name });
 
 const renderListOf = (...rows: IFeature[]) =>
 	renderAFeatureList(
-		<PortfolioFeatureList
+		<UpperUnitFeatureList
 			portfolio={Object.assign(new Portfolio(), { id: 2 })}
 		/>,
 		{

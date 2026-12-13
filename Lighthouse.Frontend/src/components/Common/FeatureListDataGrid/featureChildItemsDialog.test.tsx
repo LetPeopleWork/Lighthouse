@@ -14,7 +14,7 @@ import { Portfolio } from "../../../models/Portfolio/Portfolio";
 import { Team } from "../../../models/Team/Team";
 import type { IWorkItem } from "../../../models/WorkItem";
 import DeliverySection from "../../../pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection";
-import PortfolioFeatureList from "../../../pages/Portfolios/Detail/PortfolioFeatureList";
+import UpperUnitFeatureList from "../../../pages/Portfolios/Detail/UpperUnitFeatureList";
 import TeamFeatureList from "../../../pages/Teams/Detail/TeamFeatureList";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { deferred } from "../../../tests/HeldMetricsService";
@@ -188,7 +188,7 @@ const everyFeatureList: [string, () => void][] = [
 	],
 	[
 		"the Portfolio's Feature list",
-		() => showWithin(<PortfolioFeatureList portfolio={oceanExplorer} />),
+		() => showWithin(<UpperUnitFeatureList portfolio={oceanExplorer} />),
 	],
 	[
 		"a Delivery's Features",

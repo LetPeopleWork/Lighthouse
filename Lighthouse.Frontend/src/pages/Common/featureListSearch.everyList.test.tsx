@@ -17,7 +17,7 @@ import {
 } from "../../tests/FeatureListTestKit";
 import { featureColumns } from "../Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow";
 import WorkItemsTab from "../Portfolios/Detail/Components/DeliveryGrid/WorkItemsTab";
-import PortfolioFeatureList from "../Portfolios/Detail/PortfolioFeatureList";
+import UpperUnitFeatureList from "../Portfolios/Detail/UpperUnitFeatureList";
 import TeamFeatureList from "../Teams/Detail/TeamFeatureList";
 
 /**
@@ -95,7 +95,7 @@ beforeEach(() => {
 describe("Feature list search on every full list", () => {
 	it("finds a Feature by its reference ID on the Portfolio Features tab", async () => {
 		await givenTheList(
-			<PortfolioFeatureList portfolio={NorthwindPlatform} />,
+			<UpperUnitFeatureList portfolio={NorthwindPlatform} />,
 			twoFeatures(),
 		);
 
