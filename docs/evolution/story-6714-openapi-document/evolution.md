@@ -28,7 +28,7 @@ No route, status code or answer body changed. The served swagger changed on purp
 
 Not pushed at the time of writing; the commit ids above are the worktree commits on `story-6714-openapi-document`.
 
-Gates: <to fill>
+Gates (2026-12-13, at 27c8cb669 plus docs): `dotnet build` 0 warnings; filtered `dotnet test` 18676 passed, 2 failed only for the gitignored licence fixture a worktree lacks, both green once it was copied in; `node --test .github/scripts/*.test.mjs` green. The kill-round unit tests (b1c49c059) came after and pass on their own.
 
 Mutation: backend 92.23 % (95 of 103 mutants killed, 8 survivors accepted with reasons) after a kill round from 68.93 %; frontend N/A; see `docs/feature/story-6714-openapi-document/mutation/results.md`.
 
