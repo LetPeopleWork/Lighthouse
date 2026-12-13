@@ -1234,7 +1234,23 @@ None.
 
 ### Waivers
 
-None.
+#### E4
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-13T07:30:17Z
+```
+
+```text
+Examiner miscount: git grep 'disable S107' also matches the one 'disable S1075' file (StubOAuthProvider.cs). Counted on the rule alone (git grep -lE 'disable S107\b') the list is 19 at base 012dab620 and 18 at HEAD, none under Work Items, exactly as E4 says.
+```
+
+```text
+S07a S4 oracle and the BannedSymbols/S107 placement list pin the count; the examiner's own observation shows WorkItems carries no S107 suppression.
+```
 
 ## Charter
 

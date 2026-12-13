@@ -45,3 +45,23 @@ S2/S3 Feature half 85.57 %, Team half 83.05 %; S4 and S5 had nothing new to muta
   is met; they are input for the Epic wrap-up's check of which host tests can move down.
 - Four controller tests still end in `...FromWorkItemService` (`PortfoliosControllerTest`, `TeamsControllerTest`).
   The names are stale; the tests are right.
+
+## Review and EXAMINE
+
+The whole-candidate review accepted with no findings (`37457f656`). EXAMINE met E1–E3 and E5–E8. It judged E4 unmet
+because `git grep 'disable S107'` also matches the one `disable S1075` file (`StubOAuthProvider.cs`); counted on the
+rule alone the list goes 19 → 18, as E4 says. The maintainer waived E4 as an examiner miscount on 2026-12-13.
+
+## Finalize checklist
+
+| Item | Answer |
+|---|---|
+| Docs prose | N/A, the Story changes no behaviour |
+| Screenshots | N/A, nothing a user sees changed |
+| Demo data | N/A, no new data shape |
+| Website assets | N/A, nothing to market |
+| Lighthouse-Clients (CLI/MCP) | N/A, no API change |
+| Context map and `ARCHITECTURE.md` | Updated in S5 (`ccf2f61e1`) |
+| Usage data | N/A, no new user action |
+| Mutation | Recorded in `docs/feature/story-6377-s07a-split-workitemservice/mutation/results.md` |
+| Release notes | N/A, behaviour-free improvement |

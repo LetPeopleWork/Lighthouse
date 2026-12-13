@@ -538,7 +538,7 @@
 "C": 2,
 "D": 14,
 "E": 8,
-"F": 397,
+"F": 401,
 "K": 6,
 "L": 4,
 "N": 1,
@@ -2521,7 +2521,15 @@
 ],
 "text": "F33"
 }
-]
+],
+"waivers": {
+"E4": {
+"by": "F398",
+"coverage": "F401",
+"reason": "F400",
+"waived_at": "F399"
+}
+}
 },
 "facts": {
 "F1": "Story #6377 S07a: split WorkItemService along its use cases (improvement, behaviour-free; design in docs/feature/story-6377-s07a-split-workitemservice/feature-delta.md, accepted by the maintainer 2026-12-12)",
@@ -2844,7 +2852,11 @@
 "F395": "Own git grep of 'disable S107' in production Lighthouse.Backend/*.cs: base 012dab620 had 20 files incl Modules/WorkItems/Application/WorkItemService.cs; HEAD has 19 files, 0 under Modules/WorkItems. This matches P2 (20 to 19). Expectation E4 text says '18 entries instead of 19', which contradicts P2.",
 "F396": "Moved capability oracles: FeatureSourceCapabilityTest.cs, WriteBackTargetCapabilityTest.cs and IncrementalSourceCapabilityTest.cs all in Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application. Diff of old Architecture/*CapabilityArchUnitTest.cs vs new: only namespace, class name and test-builder construction lines (WorkItemServiceTestBuilder.Build -> WorkItemRefreshTestBuilder.BuildPortfolioRefresh) differ; no assertion changed. CapabilityTest run 16/16 passed.",
 "F397": "Docs read via git grep: ARCHITECTURE.md row 2 names ITeamWorkItemRefresh/IPortfolioFeatureRefresh, TeamWorkItemRefresh/PortfolioFeatureRefresh and the use-case classes, says Story 6377 split the former WorkItemService. ADR-270 has section 'Edges after splitting WorkItemService (Story 6377, 2026-12-12)' and older table rows annotated 'since Story 6377' with DefaultFeatureSize/ParentPlacementPolicy replacing WorkItemService; remaining WorkItemService mentions are historical, marked former/split.",
+"F398": "Benjamin Huser-Berta (maintainer)",
+"F399": "2026-12-13T07:30:17Z",
 "F40": "PortfoliosFedByTeam reads IFeatureWorkReader, not IPortfolioRepository: A2 moved GetPortfolioIdsForTeam to Work Items' own contract IFeatureWorkReader",
+"F400": "Examiner miscount: git grep 'disable S107' also matches the one 'disable S1075' file (StubOAuthProvider.cs). Counted on the rule alone (git grep -lE 'disable S107\\b') the list is 19 at base 012dab620 and 18 at HEAD, none under Work Items, exactly as E4 says.",
+"F401": "S07a S4 oracle and the BannedSymbols/S107 placement list pin the count; the examiner's own observation shows WorkItems carries no S107 suppression.",
 "F41": "Default-size caches live in DefaultFeatureSize: it is the only shared mutable state; the Feature half builds PortfolioFeatures with false, which models/refresh_caches.qnt shows changes no answer while one scope runs one entry point",
 "F42": "Register every successor AddScoped in one place: WorkItemsModule.AddWorkItemRefresh() is called by AddWorkItems and by the eight acceptance harnesses that register the refresh by hand, so later slices change registrations once",
 "F43": "Each sole writer holds its transition repository alone: WorkItemTransitionWriter is the only successor depending on IWorkItemStateTransitionRepository and FeatureTransitionWriter on IFeatureStateTransitionRepository, readers and the adapter excepted, pinned by one IL rule each",
