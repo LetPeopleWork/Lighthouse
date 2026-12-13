@@ -304,18 +304,7 @@ namespace Lighthouse.Backend
                         options.Filters.Add<BlockedModeFilter>();
                     }
                 })
-                .AddJsonOptions(options =>
-                {
-                    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
-                    options.JsonSerializerOptions.Converters.Add(new API.JsonConverters.UtcDateTimeConverter());
-                });
-
-            // Add Swagger services
-            builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen(c =>
-            {
-                c.DocumentFilter<LatestRouteFilter>();
-            });
+                .AddApiDocument();
 
             // Add SignalR
             var redisConnectionString = builder.Configuration.GetConnectionString(RedisIdentifier);
