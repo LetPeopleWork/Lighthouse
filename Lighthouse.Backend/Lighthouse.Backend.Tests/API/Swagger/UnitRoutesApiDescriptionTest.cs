@@ -1,8 +1,8 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using Lighthouse.Backend.Tests.API.Swagger;
+using Lighthouse.Backend.Tests.Contracts;
 
-namespace Lighthouse.Backend.Tests.Contracts
+namespace Lighthouse.Backend.Tests.API.Swagger
 {
     /// <summary>
     /// What the published API description (the committed openapi/v1.json) tells a client about the unit routes: the unit

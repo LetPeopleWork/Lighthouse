@@ -584,7 +584,7 @@
 ],
 "still_passes_if": "F569",
 "test": "The_API_description_lists_the_unit_routes_and_marks_the_old_routes_they_replace_deprecated",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnitRoutesApiDescriptionTest.cs"
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/UnitRoutesApiDescriptionTest.cs"
 },
 "expected": "F567",
 "stimulus": "F566",

@@ -1045,7 +1045,7 @@ A client learns from the description to move to the unit routes
 
 Tested
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/UnitRoutesApiDescriptionTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/UnitRoutesApiDescriptionTest\.cs
 
 The\_API\_description\_lists\_the\_unit\_routes\_and\_marks\_the\_old\_routes\_they\_replace\_deprecated
 
