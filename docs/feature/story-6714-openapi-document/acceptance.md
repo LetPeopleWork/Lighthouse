@@ -252,6 +252,110 @@ A type used in both directions is mistaken for request-only
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P5
+
+```text
+Build the document for version 1 and read the start and end date query parameters of the team throughput operation
+```
+
+```text
+Both are described as dates (format date)
+```
+
+```text
+A client sees a day-only parameter and sends a day, not a full time
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiDateParameterTest\.cs
+
+Team\_throughput\_start\_and\_end\_date\_are\_described\_as\_dates
+
+```text
+Only some other operation, or only one of the two parameters, is changed
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P5
+
+```text
+Build the document and list every query parameter of date-time type whose name ends in Date, including optional ones
+```
+
+```text
+startDate, endDate and asOfDate are all described as dates on every operation
+```
+
+```text
+Every date-only query parameter in the document is described as a date
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiDateParameterTest\.cs
+
+Every\_date\_time\_query\_parameter\_named\_like\_a\_date\_is\_described\_as\_a\_date
+
+```text
+Optional date parameters or asOfDate stay date-time
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P5
+
+```text
+Build the document and list every query parameter of date-time type whose name does not end in Date
+```
+
+```text
+Such parameters keep date-time
+```
+
+```text
+Parameters that carry a point in time are not turned into dates
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiDateParameterTest\.cs
+
+Date\_time\_query\_parameter\_not\_named\_like\_a\_date\_keeps\_date\_time
+
+```text
+A filter that turns every date-time parameter into a date is rejected only through the single parameter named date
+```
+
+###### Obligations
+
+
+
+
+
 ## Expectations
 
 ### Rows
