@@ -52,6 +52,7 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<IConnectionReader> connectionReaderMock;
         private Mock<ITerminologyService> terminologyServiceMock;
         private IDefaultSizeGuessStore defaultSizeGuessStore = null!;
+        private Mock<IUpperUnitStartsOver> upperUnitStartsOverMock;
 
         [SetUp]
         public void Setup()
@@ -59,6 +60,7 @@ namespace Lighthouse.Backend.Tests.API
             arrangedFeatures.Clear();
 
             portfolioRepoMock = new Mock<IPortfolioRepository>();
+            upperUnitStartsOverMock = new Mock<IUpperUnitStartsOver>();
             connectionReaderMock = new Mock<IConnectionReader>();
             connectionReaderMock.Setup(x => x.Find(It.IsAny<int>())).Returns((int id) => TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock, portfolioRepoMock).Find(id) ?? new WorkTrackingSystemConnection { Id = id });
             terminologyServiceMock = new Mock<ITerminologyService>();
@@ -274,6 +276,21 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(portfolio.OwningTeamId, Is.EqualTo(owner.Id));
                 Assert.That(portfolio.OwningTeam, Is.SameAs(owner));
             }
+        }
+
+        [TestCase(8, 1)]
+        [TestCase(7, 0)]
+        public async Task UpdatePortfolio_TheUpperUnitStartsOverOnlyWhenItMovesToAnotherConnection(int sentConnectionId, int timesStartedOver)
+        {
+            var owner = new Team { Id = 2, Name = "Owner" };
+            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeamId = owner.Id, StoredOn = new WorkTrackingSystemConnection { Id = 7 }, WorkTrackingSystemConnectionId = 7 };
+            ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: [owner.Id]);
+            var subject = CreateSubject();
+
+            var settings = new PortfolioSettingDto(portfolio.OnItsConnection(), UnitSettingsForms.SizeGuessOf(portfolio), Feature.LeafUnitIdsOf(FeaturesHeldBy(portfolio)), UnitNames.None) { WorkTrackingSystemConnectionId = sentConnectionId };
+            await subject.UpdatePortfolio(42, settings);
+
+            upperUnitStartsOverMock.Verify(x => x.LetGoOfEveryItem(portfolio), Times.Exactly(timesStartedOver));
         }
 
         [Test]
@@ -1081,7 +1098,8 @@ namespace Lighthouse.Backend.Tests.API
                 TestToday.Clock,
                 new OwnerSettingRefusals(connectionReaderMock.Object, terminologyServiceMock.Object),
                 defaultSizeGuessStore,
-                TheFeaturesOfTheRepositoryPortfolios()
+                TheFeaturesOfTheRepositoryPortfolios(),
+                upperUnitStartsOverMock.Object
             );
         }
 

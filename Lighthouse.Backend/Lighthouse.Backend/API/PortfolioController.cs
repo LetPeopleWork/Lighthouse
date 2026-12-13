@@ -44,7 +44,8 @@ namespace Lighthouse.Backend.API
         ILighthouseClock clock,
         OwnerSettingRefusals ownerSettingRefusals,
         IDefaultSizeGuessStore defaultSizeGuessStore,
-        IFeatureRepository featureRepository)
+        IFeatureRepository featureRepository,
+        IUpperUnitStartsOver upperUnitStartsOver)
         : ControllerBase
 #pragma warning restore S107
     {
@@ -129,11 +130,19 @@ namespace Lighthouse.Backend.API
             var sizeGuess = await defaultSizeGuessStore.Stage(UnitId.ForPortfolio(portfolioId), portfolioSetting.ToDefaultSizeGuess(), portfolioSetting.ToGuessedSizeUpdate(), HttpContext?.RequestAborted ?? default);
 
             Portfolio? savedPortfolio = null;
+            var startsOver = false;
             var outcome = await unitSettings.SavePortfolio(portfolioId, portfolio =>
             {
+                startsOver = portfolio.WorkItemRelatedSettingsChanged(portfolioSetting);
                 ApplyRequestedSettings(OnTheConnectionItIsStoredOn(portfolio, storedPortfolio.Connection), portfolioSetting, built!);
                 savedPortfolio = portfolio;
             }, HttpContext?.RequestAborted ?? default);
+
+            // Only once the new settings are stored: a refused save keeps the items with the question it still asks.
+            if (startsOver && outcome is UnitSaveOutcome.UnitSaved && savedPortfolio is not null)
+            {
+                await upperUnitStartsOver.LetGoOfEveryItem(savedPortfolio);
+            }
 
             return AnswerTo(outcome, savedPortfolio, storedPortfolio.Connection, sizeGuess);
         }
@@ -149,17 +158,6 @@ namespace Lighthouse.Backend.API
         private void ApplyRequestedSettings(PortfolioOnItsConnection portfolioOnItsConnection, PortfolioSettingDto portfolioSetting, PortfolioSettingsBuilt built)
         {
             var portfolio = portfolioOnItsConnection.Portfolio;
-
-            if (portfolio.WorkItemRelatedSettingsChanged(portfolioSetting))
-            {
-                // Drop this portfolio's claim on its Features rather than deleting them: another
-                // portfolio may still hold the same Feature. The orphan cleanup deletes the ones
-                // nobody claims any more.
-                foreach (var held in featureRepository.EveryFeatureOfPortfolio(portfolio.Id))
-                {
-                    held.IsNoLongerHeldBy(portfolio);
-                }
-            }
 
             portfolioOnItsConnection.SyncWithPortfolioSettings(portfolioSetting, unitReader, built);
             portfolio.BlockedRuleSetJson = portfolioSetting.BlockedRuleSetJson;
