@@ -12,6 +12,7 @@ import {
 	type IApiServiceContext,
 } from "../../../services/Api/ApiServiceContext";
 import type { ITeamService } from "../../../services/Api/TeamService";
+import type { IUnitService } from "../../../services/Api/UnitService";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import { pastTheAutosaveDelay } from "../../../tests/pastTheAutosaveDelay";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
@@ -263,9 +264,11 @@ describe("ModifyTeamSettings", () => {
 	const renderModifyTeamSettings = async () => {
 		const context: IApiServiceContext = createMockApiServiceContext({
 			teamService: {
-				updateTeamData: mockUpdateTeamData,
 				getForecastFilterSchema: vi.fn().mockResolvedValue(null),
 			} as unknown as ITeamService,
+			unitService: {
+				refreshUnit: mockUpdateTeamData,
+			} as unknown as IUnitService,
 		});
 
 		render(
@@ -649,7 +652,7 @@ describe("ModifyTeamSettings", () => {
 
 		await waitFor(() => expect(mockSaveTeamSettings).toHaveBeenCalled());
 		await waitFor(() =>
-			expect(mockUpdateTeamData).toHaveBeenCalledExactlyOnceWith(42),
+			expect(mockUpdateTeamData).toHaveBeenCalledExactlyOnceWith(1, 42),
 		);
 		expect(
 			screen.queryByRole("button", { name: "Reload now" }),

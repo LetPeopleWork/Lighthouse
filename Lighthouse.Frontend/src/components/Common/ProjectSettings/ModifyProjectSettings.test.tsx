@@ -14,6 +14,7 @@ import {
 	createMockPortfolioService,
 	createMockSuggestionService,
 	createMockTeamService,
+	createMockUnitService,
 } from "../../../tests/MockApiServiceProvider";
 import { pastTheAutosaveDelay } from "../../../tests/pastTheAutosaveDelay";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
@@ -293,7 +294,10 @@ describe("ModifyProjectSettings", () => {
 		doneStates: ["Done", "Closed", "Completed"],
 	});
 
+	const mockUnitService = createMockUnitService();
+
 	const mockApiServiceContext = createMockApiServiceContext({
+		unitService: mockUnitService,
 		licensingService: mockLicensingService,
 		suggestionService: mockSuggestionService,
 		teamService: mockTeamService,
@@ -406,9 +410,7 @@ describe("ModifyProjectSettings", () => {
 		mockGetAllTeams.mockResolvedValue(teams);
 		mockCanUpdatePortfolioData.mockReturnValue(true);
 		mockSaveProjectSettings.mockResolvedValue(undefined);
-		mockPortfolioService.refreshFeaturesForPortfolio = vi
-			.fn()
-			.mockResolvedValue(undefined);
+		mockUnitService.refreshUnit = vi.fn().mockResolvedValue(undefined);
 	});
 
 	it("a connection read from the summary is selected and saved by its id", async () => {
@@ -745,9 +747,10 @@ describe("ModifyProjectSettings", () => {
 
 		await waitFor(() => expect(mockSaveProjectSettings).toHaveBeenCalled());
 		await waitFor(() =>
-			expect(
-				mockPortfolioService.refreshFeaturesForPortfolio,
-			).toHaveBeenCalledWith(projectSettings.id),
+			expect(mockUnitService.refreshUnit).toHaveBeenCalledWith(
+				2,
+				projectSettings.id,
+			),
 		);
 	});
 

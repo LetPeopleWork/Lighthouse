@@ -21,6 +21,10 @@ import { useTerminology } from "../../../services/TerminologyContext";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import { reportFailedNavigation } from "../../../utils/navigation";
 
+const refreshFailed = (error: unknown) => {
+	console.error("Error requesting a team data update:", error);
+};
+
 const EditTeamPage: React.FC = () => {
 	const { id } = useParams<{ id?: string }>();
 	const isNewTeam = id === undefined;
@@ -42,7 +46,7 @@ const EditTeamPage: React.FC = () => {
 	const teamTerm = getTerm(TERMINOLOGY_KEYS.TEAM);
 
 	const pageTitle = isNewTeam ? `Create ${teamTerm}` : `Update ${teamTerm}`;
-	const { teamService, workTrackingSystemService } =
+	const { teamService, unitService, workTrackingSystemService } =
 		useContext(ApiServiceContext);
 
 	const { status, canCreateTeam, canUpdateTeamData } = useLicenseRestrictions();
@@ -60,12 +64,14 @@ const EditTeamPage: React.FC = () => {
 			reportUsage({ name: UsageDataEventName.TeamCreated });
 			await refreshPermissions();
 			await unitListsChanged();
-			await teamService.updateTeamData(newSettings.id);
+			await unitService
+				.refreshUnit(TEAM_LEVEL, newSettings.id)
+				.catch(refreshFailed);
 			reportFailedNavigation(
 				navigate(unitAddress(TEAM_LEVEL, newSettings.id, "settings")),
 			);
 		} else {
-			const updated = await teamService.updateTeam(updatedSettings);
+			const updated = await unitService.saveUnit(TEAM_LEVEL, updatedSettings);
 			await unitListsChanged();
 			newSettings = settingsSaved(updated);
 			reportFailedNavigation(navigate(unitAddress(TEAM_LEVEL, newSettings.id)));
@@ -76,11 +82,14 @@ const EditTeamPage: React.FC = () => {
 	const getTeamSettings = async (): Promise<ITeamSettings> => {
 		if (id !== undefined) {
 			return settingsLoaded(
-				await teamService.getTeamSettings(Number.parseInt(id, 10)),
+				await unitService.getUnitSettings(TEAM_LEVEL, Number.parseInt(id, 10)),
 			);
 		}
 
-		const sourceSettings = await teamService.getTeamSettings(cloneFromId);
+		const sourceSettings = await unitService.getUnitSettings(
+			TEAM_LEVEL,
+			cloneFromId,
+		);
 		return {
 			...sourceSettings,
 			id: 0,
@@ -103,7 +112,9 @@ const EditTeamPage: React.FC = () => {
 		reportUsage({ name: UsageDataEventName.TeamCreated });
 		await refreshPermissions();
 		await unitListsChanged();
-		await teamService.updateTeamData(newSettings.id);
+		await unitService
+			.refreshUnit(TEAM_LEVEL, newSettings.id)
+			.catch(refreshFailed);
 		reportFailedNavigation(
 			navigate(unitAddress(TEAM_LEVEL, newSettings.id, "metrics")),
 		);

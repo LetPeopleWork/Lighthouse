@@ -26,6 +26,7 @@ import {
 	createMockRbacService,
 	createMockTeamService,
 	createMockTerminologyService,
+	createMockUnitService,
 	createMockUpdateSubscriptionService,
 	createMockWorkTrackingSystemService,
 } from "../../tests/MockApiServiceProvider";
@@ -121,6 +122,8 @@ const renderWithProviders = (
 ) => {
 	const mockPortfolioService = createMockPortfolioService();
 	const mockTeamService = createMockTeamService();
+	const mockUnitService = createMockUnitService();
+	mockUnitService.deleteUnit = vi.fn().mockResolvedValue(undefined);
 	const mockRbacService = createMockRbacService();
 	const mockTerminologyService = createMockTerminologyService();
 	const mockUpdateSubscriptionService = createMockUpdateSubscriptionService();
@@ -298,6 +301,7 @@ const renderWithProviders = (
 	const mockApiServiceContext = createMockApiServiceContext({
 		portfolioService: mockPortfolioService,
 		teamService: mockTeamService,
+		unitService: mockUnitService,
 		rbacService: mockRbacService,
 		terminologyService: mockTerminologyService,
 		updateSubscriptionService: mockUpdateSubscriptionService,
@@ -1135,13 +1139,15 @@ describe("OverviewDashboard", () => {
 				await askToDeleteTheFirstRowOf("teams", 1);
 			// Once deleted, the server stops listing the Team, so its row and its Reports cell go away
 			// instead of reading the reports again straight after they were forgotten.
-			const { teamService } = apiContext;
-			vi.mocked(teamService.deleteTeam).mockImplementation(async (id) => {
-				const remaining = await teamService.getTeams();
-				vi.mocked(teamService.getTeams).mockResolvedValue(
-					remaining.filter((team) => team.id !== id),
-				);
-			});
+			const { teamService, unitService } = apiContext;
+			vi.mocked(unitService.deleteUnit).mockImplementation(
+				async (_level, id) => {
+					const remaining = await teamService.getTeams();
+					vi.mocked(teamService.getTeams).mockResolvedValue(
+						remaining.filter((team) => team.id !== id),
+					);
+				},
+			);
 			queryClient.setQueryData(["report", "team", 1, 1], { name: "Report 1" });
 			queryClient.setQueryData(["report", "team", 2, 1], { name: "Kept" });
 			await waitFor(() => expect(dialog).toHaveTextContent("and its report?"));
@@ -1171,7 +1177,7 @@ describe("OverviewDashboard", () => {
 				.mockImplementation(() => undefined);
 			const { dialog, queryClient, apiContext } =
 				await askToDeleteTheFirstRowOf("teams", 1);
-			vi.mocked(apiContext.teamService.deleteTeam).mockRejectedValue(
+			vi.mocked(apiContext.unitService.deleteUnit).mockRejectedValue(
 				new Error("the network dropped"),
 			);
 			queryClient.setQueryData(["report", "team", 1, 1], { name: "Report 1" });

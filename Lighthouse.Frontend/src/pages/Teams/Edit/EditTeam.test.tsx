@@ -96,11 +96,14 @@ globalThis.URLSearchParams =
 	MockURLSearchParams as unknown as typeof URLSearchParams;
 
 const mockTeamService = {
-	getTeamSettings: vi.fn(),
 	validateTeamSettings: vi.fn(),
 	createTeam: vi.fn(),
-	updateTeam: vi.fn(),
-	updateTeamData: vi.fn(),
+};
+
+const mockUnitService = {
+	getUnitSettings: vi.fn(),
+	saveUnit: vi.fn(),
+	refreshUnit: vi.fn().mockResolvedValue(undefined),
 };
 
 const mockSettingsService = {
@@ -140,6 +143,7 @@ const renderEditTeamWithContext = () => {
 	const mockApiServiceContext = {
 		settingsService: mockSettingsService,
 		teamService: mockTeamService,
+		unitService: mockUnitService,
 		workTrackingSystemService: mockWorkTrackingSystemService,
 		suggestionService: mockSuggestionService,
 	} as unknown as IApiServiceContext;
@@ -252,12 +256,12 @@ describe("EditTeam", () => {
 
 		it("loads the stored settings of the Team being edited unchanged", async () => {
 			mockParams = { id: "7" };
-			mockTeamService.getTeamSettings.mockResolvedValue(sourceSettings);
+			mockUnitService.getUnitSettings.mockResolvedValue(sourceSettings);
 
 			renderEditTeamWithContext();
 			const loaded = await loadSettingsThroughForm();
 
-			expect(mockTeamService.getTeamSettings).toHaveBeenCalledWith(7);
+			expect(mockUnitService.getUnitSettings).toHaveBeenCalledWith(1, 7);
 			expect(loaded).toEqual(sourceSettings);
 		});
 
@@ -266,12 +270,12 @@ describe("EditTeam", () => {
 			mockGet.mockImplementation((key: string) =>
 				key === "cloneFrom" ? "5" : null,
 			);
-			mockTeamService.getTeamSettings.mockResolvedValue(sourceSettings);
+			mockUnitService.getUnitSettings.mockResolvedValue(sourceSettings);
 
 			renderEditTeamWithContext();
 			const loaded = await loadSettingsThroughForm();
 
-			expect(mockTeamService.getTeamSettings).toHaveBeenCalledWith(5);
+			expect(mockUnitService.getUnitSettings).toHaveBeenCalledWith(1, 5);
 			expect(loaded).toEqual({
 				...sourceSettings,
 				id: 0,
@@ -315,9 +319,9 @@ describe("EditTeam", () => {
 
 		it("reports it when the edit form saves the first refinement states of a Team", async () => {
 			mockParams = { id: "7" };
-			mockTeamService.getTeamSettings.mockResolvedValue(storedSettings);
-			mockTeamService.updateTeam.mockImplementation(
-				async (settings: ITeamSettings) => settings,
+			mockUnitService.getUnitSettings.mockResolvedValue(storedSettings);
+			mockUnitService.saveUnit.mockImplementation(
+				async (_level: number, settings: ITeamSettings) => settings,
 			);
 
 			renderEditTeamWithContext();
@@ -332,7 +336,7 @@ describe("EditTeam", () => {
 			mockGet.mockImplementation((key: string) =>
 				key === "cloneFrom" ? "7" : null,
 			);
-			mockTeamService.getTeamSettings.mockResolvedValue(storedSettings);
+			mockUnitService.getUnitSettings.mockResolvedValue(storedSettings);
 			mockTeamService.createTeam.mockImplementation(
 				async (settings: ITeamSettings) => ({ ...settings, id: 8 }),
 			);

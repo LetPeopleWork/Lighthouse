@@ -19,6 +19,7 @@ import ForecastFilterEditor from "../../../components/Teams/ForecastFilterEditor
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import type { SaveState } from "../../../hooks/useModifySettings";
 import { useRuleRowDraft } from "../../../hooks/useRuleRowDraft";
+import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import {
@@ -77,11 +78,11 @@ const PremiumGatedForecastFilter: React.FC<PremiumGatedForecastFilterProps> = ({
 	const { licenseStatus } = useLicenseRestrictions();
 	const isPremium = licenseStatus?.canUsePremiumFeatures ?? true;
 	const { getTerm } = useTerminology();
-	const { teamService } = useContext(ApiServiceContext);
+	const { unitService } = useContext(ApiServiceContext);
 	const throughputTerm = getTerm(TERMINOLOGY_KEYS.THROUGHPUT);
 	const heading = `Exclude Items for ${throughputTerm}`;
 	const reloadThroughput = () => {
-		fireAndForget(teamService.updateTeamData(teamId));
+		fireAndForget(unitService.refreshUnit(TEAM_LEVEL, teamId));
 	};
 
 	return (

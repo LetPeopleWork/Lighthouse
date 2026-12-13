@@ -40,7 +40,7 @@ const EditPortfolio: React.FC = () => {
 	const useWizard = isNewPortfolio && !hasCloneSource;
 
 	const navigate = useNavigate();
-	const { portfolioService, workTrackingSystemService } =
+	const { portfolioService, unitService, workTrackingSystemService } =
 		useContext(ApiServiceContext);
 	const { getTerm } = useTerminology();
 	const { status, canCreatePortfolio } = useLicenseRestrictions();
@@ -52,13 +52,16 @@ const EditPortfolio: React.FC = () => {
 
 	const getPortfolioSettings = async (): Promise<IPortfolioSettings> => {
 		if (id !== undefined) {
-			return await portfolioService.getPortfolioSettings(
+			return await unitService.getUnitSettings(
+				PORTFOLIO_LEVEL,
 				Number.parseInt(id, 10),
 			);
 		}
 
-		const sourceSettings =
-			await portfolioService.getPortfolioSettings(cloneFromId);
+		const sourceSettings = await unitService.getUnitSettings(
+			PORTFOLIO_LEVEL,
+			cloneFromId,
+		);
 		return {
 			...sourceSettings,
 			id: 0,
@@ -85,12 +88,15 @@ const EditPortfolio: React.FC = () => {
 			reportUsage({ name: UsageDataEventName.PortfolioCreated });
 			await refreshPermissions();
 			await unitListsChanged();
-			await portfolioService.refreshFeaturesForPortfolio(savedSettings.id);
+			await unitService.refreshUnit(PORTFOLIO_LEVEL, savedSettings.id);
 			reportFailedNavigation(
 				navigate(unitAddress(PORTFOLIO_LEVEL, savedSettings.id, "settings")),
 			);
 		} else {
-			savedSettings = await portfolioService.updatePortfolio(updatedSettings);
+			savedSettings = await unitService.saveUnit(
+				PORTFOLIO_LEVEL,
+				updatedSettings,
+			);
 			await unitListsChanged();
 			reportFailedNavigation(
 				navigate(unitAddress(PORTFOLIO_LEVEL, savedSettings.id)),
@@ -111,7 +117,7 @@ const EditPortfolio: React.FC = () => {
 		reportUsage({ name: UsageDataEventName.PortfolioCreated });
 		await refreshPermissions();
 		await unitListsChanged();
-		await portfolioService.refreshFeaturesForPortfolio(savedSettings.id);
+		await unitService.refreshUnit(PORTFOLIO_LEVEL, savedSettings.id);
 		reportFailedNavigation(
 			navigate(unitAddress(PORTFOLIO_LEVEL, savedSettings.id, "metrics")),
 		);

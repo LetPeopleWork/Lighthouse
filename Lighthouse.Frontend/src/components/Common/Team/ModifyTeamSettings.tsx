@@ -67,16 +67,16 @@ const ModifyTeamSettings: React.FC<ModifyTeamSettingsProps> = ({
 	isNew = false,
 	notSavedReason,
 }) => {
-	const { teamService } = useContext(ApiServiceContext);
+	const { unitService } = useContext(ApiServiceContext);
 	const { getTerm } = useTerminology();
 	const teamIdRef = useRef(0);
 	const { settingsLoaded, settingsSaved } = useParentSourcesSavedReporter();
 
 	const refreshDependentData = useCallback(async () => {
 		if (teamIdRef.current > 0) {
-			await teamService.updateTeamData(teamIdRef.current);
+			await unitService.refreshUnit(TEAM_LEVEL, teamIdRef.current);
 		}
-	}, [teamService]);
+	}, [unitService]);
 
 	const mappedTypesOn = useMappedTypesLoader(TEAM_LEVEL);
 

@@ -97,7 +97,7 @@ const OverviewDashboard: React.FC = () => {
 	const portfolioTerm = getTerm(TERMINOLOGY_KEYS.PORTFOLIO);
 	const connectionTerm = getTerm(TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEM);
 
-	const { portfolioService, teamService, workTrackingSystemService } =
+	const { unitService, workTrackingSystemService } =
 		useContext(ApiServiceContext);
 	const reportUsage = useUsageDataReporter();
 	const {
@@ -177,10 +177,10 @@ const OverviewDashboard: React.FC = () => {
 		try {
 			setIsDeleting(true);
 			if (deleteType === "portfolio") {
-				await portfolioService.deletePortfolio(selectedItem.id);
+				await unitService.deleteUnit(PORTFOLIO_LEVEL, selectedItem.id);
 				reportUsage({ name: UsageDataEventName.PortfolioDeleted });
 			} else if (deleteType === "team") {
-				await teamService.deleteTeam(selectedItem.id);
+				await unitService.deleteUnit(TEAM_LEVEL, selectedItem.id);
 				reportUsage({ name: UsageDataEventName.TeamDeleted });
 			}
 			forgetReportsOf(owner);

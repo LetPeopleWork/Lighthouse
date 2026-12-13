@@ -14,6 +14,7 @@ import type { IWorkItemRuleSchema } from "../../../models/WorkItemRules";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { ITeamService } from "../../../services/Api/TeamService";
+import type { IUnitService } from "../../../services/Api/UnitService";
 import { actAndSettle } from "../../../tests/actAndSettle";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import { pastTheAutosaveDelay } from "../../../tests/pastTheAutosaveDelay";
@@ -135,8 +136,10 @@ const renderGravitysSettingsForm = async (settings: ITeamSettings) => {
 	render(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
+				unitService: {
+					refreshUnit: vi.fn().mockResolvedValue(undefined),
+				} as unknown as IUnitService,
 				teamService: {
-					updateTeamData: vi.fn().mockResolvedValue(undefined),
 					getForecastFilterSchema: vi
 						.fn()
 						.mockResolvedValue(workItemRuleSchema),

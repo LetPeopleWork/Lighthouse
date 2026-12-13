@@ -10,6 +10,7 @@ import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { ITeamService } from "../../../services/Api/TeamService";
+import type { IUnitService } from "../../../services/Api/UnitService";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import { pastTheAutosaveDelay } from "../../../tests/pastTheAutosaveDelay";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
@@ -121,8 +122,10 @@ const renderGravitysSettingsForm = async (settings: ITeamSettings) => {
 	render(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
+				unitService: {
+					refreshUnit: vi.fn().mockResolvedValue(undefined),
+				} as unknown as IUnitService,
 				teamService: {
-					updateTeamData: vi.fn().mockResolvedValue(undefined),
 					getForecastFilterSchema: vi.fn().mockResolvedValue(null),
 				} as unknown as ITeamService,
 			})}

@@ -7,6 +7,7 @@ import {
 	type IApiServiceContext,
 } from "../../../services/Api/ApiServiceContext";
 import type { ITeamService } from "../../../services/Api/TeamService";
+import type { IUnitService } from "../../../services/Api/UnitService";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import { pastTheAutosaveDelay } from "../../../tests/pastTheAutosaveDelay";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
@@ -66,8 +67,10 @@ describe("ModifyTeamSettings query field", () => {
 
 	const openTeamSettings = async () => {
 		const context: IApiServiceContext = createMockApiServiceContext({
+			unitService: {
+				refreshUnit: vi.fn().mockResolvedValue(undefined),
+			} as unknown as IUnitService,
 			teamService: {
-				updateTeamData: vi.fn().mockResolvedValue(undefined),
 				getForecastFilterSchema: vi.fn().mockResolvedValue(null),
 			} as unknown as ITeamService,
 		});

@@ -8,6 +8,7 @@ import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IPortfolioService } from "../../../services/Api/PortfolioService";
 import type { ITeamService } from "../../../services/Api/TeamService";
+import type { IUnitService } from "../../../services/Api/UnitService";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import { pastTheAutosaveDelay } from "../../../tests/pastTheAutosaveDelay";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
@@ -127,15 +128,16 @@ const parentSettings = (
 });
 
 const theService = {
-	updateTeamData: vi.fn(),
 	getForecastFilterSchema: vi.fn().mockResolvedValue(null),
-	refreshFeaturesForPortfolio: vi.fn(),
 };
+
+const theUnitService = { refreshUnit: vi.fn() };
 
 const save = vi.fn();
 
 const renderPage = (page: React.ReactElement) => {
 	const context = createMockApiServiceContext({
+		unitService: theUnitService as unknown as IUnitService,
 		teamService: theService as unknown as ITeamService,
 		portfolioService: theService as unknown as IPortfolioService,
 	});

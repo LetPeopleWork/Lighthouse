@@ -80,7 +80,7 @@ const ModifyProjectSettings: React.FC<ModifyProjectSettingsProps> = ({
 	const { canUpdatePortfolioData } = useLicenseRestrictions();
 	const canSave =
 		disableSave === undefined ? canUpdatePortfolioData : !disableSave;
-	const { portfolioService } = useContext(ApiServiceContext);
+	const { unitService } = useContext(ApiServiceContext);
 	const { getTerm } = useTerminology();
 	const portfolioIdRef = useRef(0);
 	const {
@@ -97,11 +97,9 @@ const ModifyProjectSettings: React.FC<ModifyProjectSettingsProps> = ({
 	const refreshDependentData = useCallback(async () => {
 		await loadTeams();
 		if (portfolioIdRef.current > 0) {
-			await portfolioService.refreshFeaturesForPortfolio(
-				portfolioIdRef.current,
-			);
+			await unitService.refreshUnit(PORTFOLIO_LEVEL, portfolioIdRef.current);
 		}
-	}, [loadTeams, portfolioService]);
+	}, [loadTeams, unitService]);
 
 	const mappedTypesOn = useMappedTypesLoader(PORTFOLIO_LEVEL);
 

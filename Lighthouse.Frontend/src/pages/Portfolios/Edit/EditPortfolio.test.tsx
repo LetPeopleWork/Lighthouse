@@ -104,11 +104,16 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 
 describe("EditPortfolio", () => {
 	let mockPortfolioService: {
-		getPortfolioSettings: MockedFunction<() => Promise<IPortfolioSettings>>;
 		validatePortfolioSettings: MockedFunction<() => Promise<boolean>>;
 		createPortfolio: MockedFunction<() => Promise<IPortfolioSettings>>;
-		updatePortfolio: MockedFunction<() => Promise<IPortfolioSettings>>;
-		refreshFeaturesForPortfolio: MockedFunction<() => Promise<void>>;
+	};
+
+	let mockUnitService: {
+		getUnitSettings: MockedFunction<
+			(level: number, unit: number) => Promise<IPortfolioSettings>
+		>;
+		saveUnit: MockedFunction<() => Promise<IPortfolioSettings>>;
+		refreshUnit: MockedFunction<() => Promise<void>>;
 	};
 
 	let mockSettingsService: {
@@ -128,6 +133,7 @@ describe("EditPortfolio", () => {
 	const renderEditPortfolioWithContext = () => {
 		const mockApiServiceContext = {
 			portfolioService: mockPortfolioService,
+			unitService: mockUnitService,
 			settingsService: mockSettingsService,
 			workTrackingSystemService: mockWorkTrackingSystemService,
 			teamService: mockTeamService,
@@ -152,11 +158,14 @@ describe("EditPortfolio", () => {
 		globalThis.location.search = "";
 
 		mockPortfolioService = {
-			getPortfolioSettings: vi.fn(),
 			validatePortfolioSettings: vi.fn(),
 			createPortfolio: vi.fn(),
-			updatePortfolio: vi.fn(),
-			refreshFeaturesForPortfolio: vi.fn(),
+		};
+
+		mockUnitService = {
+			getUnitSettings: vi.fn(),
+			saveUnit: vi.fn(),
+			refreshUnit: vi.fn(),
 		};
 
 		mockSettingsService = {
@@ -273,14 +282,12 @@ describe("EditPortfolio", () => {
 
 		it("loads the stored settings of the Portfolio being edited unchanged", async () => {
 			mockParams = { id: "7" };
-			mockPortfolioService.getPortfolioSettings.mockResolvedValue(
-				sourceSettings,
-			);
+			mockUnitService.getUnitSettings.mockResolvedValue(sourceSettings);
 
 			renderEditPortfolioWithContext();
 			const loaded = await loadSettingsThroughForm();
 
-			expect(mockPortfolioService.getPortfolioSettings).toHaveBeenCalledWith(7);
+			expect(mockUnitService.getUnitSettings).toHaveBeenCalledWith(2, 7);
 			expect(loaded).toEqual(sourceSettings);
 		});
 
@@ -289,14 +296,12 @@ describe("EditPortfolio", () => {
 			mockGet.mockImplementation((key: string) =>
 				key === "cloneFrom" ? "5" : null,
 			);
-			mockPortfolioService.getPortfolioSettings.mockResolvedValue(
-				sourceSettings,
-			);
+			mockUnitService.getUnitSettings.mockResolvedValue(sourceSettings);
 
 			renderEditPortfolioWithContext();
 			const loaded = await loadSettingsThroughForm();
 
-			expect(mockPortfolioService.getPortfolioSettings).toHaveBeenCalledWith(5);
+			expect(mockUnitService.getUnitSettings).toHaveBeenCalledWith(2, 5);
 			expect(loaded).toEqual({
 				...sourceSettings,
 				id: 0,
