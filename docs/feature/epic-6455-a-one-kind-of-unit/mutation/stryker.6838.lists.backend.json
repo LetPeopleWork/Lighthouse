@@ -1,0 +1,26 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": ["Lighthouse.Backend.Tests.csproj"],
+    "mutate": [
+      "**/Services/Implementation/Repositories/FeatureRepository.cs",
+      "**/Services/Implementation/Repositories/WorkItemRepository.cs",
+      "**/Services/Implementation/Repositories/DeliveryRepository.cs",
+      "**/Services/Implementation/FeatureListService.cs",
+      "**/Services/Implementation/FeatureListOwners.cs",
+      "**/API/FeatureListRows.cs",
+      "**/API/PortfolioController.cs",
+      "**/Modules/OrganisationSetup/Adapters/Persistence/UpgradeNoteSources.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/OrganisationStructureQuery.cs",
+      "**/Modules/Promises/Application/Policies/ItemLeftUpperUnitDeliveryHandler.cs"
+    ],
+    "thresholds": { "high": 80, "low": 70, "break": 0 },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.FeatureRepositoryTest|FullyQualifiedName~.WorkItemRepositoryTest|FullyQualifiedName~.DeliveryRepositoryTest|FullyQualifiedName~.FeatureListServiceTest|FullyQualifiedName~.FeatureListRowsTest|FullyQualifiedName~.FeatureListControllerTest|FullyQualifiedName~.FeatureListReaderRelationalTest|FullyQualifiedName~.PortfolioControllerTest|FullyQualifiedName~.PortfolioCreateChecksSettingsTest|FullyQualifiedName~.OrganisationStructureQueryTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": ["progress", "json", "cleartext"],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
