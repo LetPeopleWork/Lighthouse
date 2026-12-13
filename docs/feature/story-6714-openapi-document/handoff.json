@@ -1,10 +1,150 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3"
+],
+"still_passes_if": "F211",
+"test": "Document_lists_every_property_a_feature_answer_always_writes_as_required",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs"
+},
+"expected": "F209",
+"stimulus": "F208",
+"user_result": "F210"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3"
+],
+"still_passes_if": "F215",
+"test": "Document_does_not_let_a_feature_name_be_null",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs"
+},
+"expected": "F213",
+"stimulus": "F212",
+"user_result": "F214"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F219",
+"test": "Document_lets_a_feature_estimate_and_a_delivery_source_reason_be_null",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs"
+},
+"expected": "F217",
+"stimulus": "F216",
+"user_result": "F218"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"still_passes_if": "F223",
+"test": "Document_lists_only_json_for_answers_and_keeps_the_text_types_a_request_accepts",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs"
+},
+"expected": "F221",
+"stimulus": "F220",
+"user_result": "F222"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"still_passes_if": "F227",
+"test": "Server_answers_json_when_any_type_is_accepted_and_keeps_its_reply_to_a_plain_text_request",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs"
+},
+"expected": "F225",
+"stimulus": "F224",
+"user_result": "F226"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"still_passes_if": "F231",
+"test": "Server_keeps_the_formatters_it_had_so_what_it_sends_does_not_change",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs"
+},
+"expected": "F229",
+"stimulus": "F228",
+"user_result": "F230"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F235",
+"test": "Document_gives_the_update_check_a_boolean_body",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs"
+},
+"expected": "F233",
+"stimulus": "F232",
+"user_result": "F234"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3"
+],
+"still_passes_if": "F239",
+"test": "Document_keeps_the_properties_of_a_request_only_body_optional",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs"
+},
+"expected": "F237",
+"stimulus": "F236",
+"user_result": "F238"
+}
+]
+},
 "counters": {
 "B": 5,
 "C": 2,
 "D": 10,
 "E": 9,
-"F": 207,
+"F": 239,
 "K": 4,
 "L": 4,
 "P": 9,
@@ -1022,9 +1162,41 @@
 "F205": "Needs a CI run with a deliberately breaking change and with and without the trailer; the examiner cannot trigger CI or push commits.",
 "F206": "Every published release carries openapi.json as a release asset.",
 "F207": "Needs a real release to inspect its assets; a release is not produced by the examiner.",
+"F208": "Build the served document and read the feature answer schema",
+"F209": "Every property the feature answer always writes is listed required",
 "F21": "Each release carries openapi.json",
+"F210": "A generated client treats always-present values as present",
+"F211": "Only some properties are marked required, or a conditionally written one is",
+"F212": "Read the feature name property",
+"F213": "The name is not marked nullable",
+"F214": "A client can rely on the name",
+"F215": "Every string property is marked nullable",
+"F216": "Read the feature estimate and the delivery source reason properties",
+"F217": "Each is a reference extended by allOf and marked nullable",
+"F218": "A client knows these may be null",
+"F219": "A bare reference or nullable without the reference",
 "F22": "The release page carries openapi.json",
+"F220": "Read every answer and the API key request body media types",
+"F221": "No answer lists text/plain or text/json; answers list JSON; the request keeps text/json",
+"F222": "A client sees JSON as the only answer type",
+"F223": "Request media types are also trimmed, or no answers are listed",
+"F224": "Select the output formatter for the update check and a delivery answer with Accept */* and text/plain, and list the formatters",
+"F225": "Formatter list equals framework default; */* gives JSON; text/plain gives the value recorded before the change",
+"F226": "What the server sends is unchanged",
+"F227": "Only one of the two answers or one Accept value is guarded",
+"F228": "Compare application output formatters and JSON converters with the framework default",
+"F229": "Same formatter types; enum and UTC date converters present",
 "F23": "A1 One owner ApiDocumentConfiguration (API/Swagger) holds the MVC JSON options (enum as string, UtcDateTimeConverter) and the SwaggerGenOptions. Program.cs calls it and the in-process document build calls the same entry, so the committed file cannot describe a different set-up than the served one. LatestRouteFilter stays a filter registered by it.",
+"F230": "The wire format is unchanged",
+"F231": "A formatter is replaced by one of the same name",
+"F232": "Read the update check operation",
+"F233": "A 200 JSON answer with a boolean schema",
+"F234": "A generated client gets a typed answer",
+"F235": "A string schema or an empty body schema",
+"F236": "Read the request-only API key body schema",
+"F237": "No required entry",
+"F238": "Client may omit optional request fields",
+"F239": "A type used in both directions is mistaken for request-only",
 "F24": "A2 The document is produced in-process with no web host: a ServiceCollection with AddControllers plus the backend assembly as application part, AddEndpointsApiExplorer and AddSwaggerGen through ApiDocumentConfiguration, then ISwaggerProvider.GetSwagger v1, the same call the served /swagger/v1/swagger.json makes. Controllers are described, never built, so no DB, licence or tracker is needed. The Swashbuckle CLI and a started app are rejected: both run the real start-up.",
 "F25": "A3 Serialisation is fixed: OpenApiSpecVersion 3.0, indented JSON, UTF-8 without BOM, LF, one final newline; .gitattributes marks Lighthouse.Backend/openapi/*.json as eol=lf. A4 Determinism by construction: DocumentOrderFilter sorts paths, parameters, tags and component schemas by ordinal order so reflection order cannot change the bytes.",
 "F26": "D5 Required by use, decided on CLR types: AlwaysWrittenIsRequiredFilter (IDocumentFilter) walks the response CLR types of every operation transitively (properties, array elements, generic arguments, dictionary values), looks each up in the SchemaRepository and marks every property without JsonIgnore as required (JSON name from JsonPropertyName else camelCase). A type reachable only from request bodies is never visited; a DTO used in both directions counts as an answer type. No Request name rule.",

@@ -156,7 +156,223 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
-<p>None.</p>
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Build the served document and read the feature answer schema
+</code></pre>
+
+<pre><code>Every property the feature answer always writes is listed required
+</code></pre>
+
+<pre><code>A generated client treats always-present values as present
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs</p>
+
+<p>Document_lists_every_property_a_feature_answer_always_writes_as_required</p>
+
+<pre><code>Only some properties are marked required, or a conditionally written one is
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read the feature name property
+</code></pre>
+
+<pre><code>The name is not marked nullable
+</code></pre>
+
+<pre><code>A client can rely on the name
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs</p>
+
+<p>Document_does_not_let_a_feature_name_be_null</p>
+
+<pre><code>Every string property is marked nullable
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Read the feature estimate and the delivery source reason properties
+</code></pre>
+
+<pre><code>Each is a reference extended by allOf and marked nullable
+</code></pre>
+
+<pre><code>A client knows these may be null
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs</p>
+
+<p>Document_lets_a_feature_estimate_and_a_delivery_source_reason_be_null</p>
+
+<pre><code>A bare reference or nullable without the reference
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Read every answer and the API key request body media types
+</code></pre>
+
+<pre><code>No answer lists text/plain or text/json; answers list JSON; the request keeps text/json
+</code></pre>
+
+<pre><code>A client sees JSON as the only answer type
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs</p>
+
+<p>Document_lists_only_json_for_answers_and_keeps_the_text_types_a_request_accepts</p>
+
+<pre><code>Request media types are also trimmed, or no answers are listed
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Select the output formatter for the update check and a delivery answer with Accept */* and text/plain, and list the formatters
+</code></pre>
+
+<pre><code>Formatter list equals framework default; */* gives JSON; text/plain gives the value recorded before the change
+</code></pre>
+
+<pre><code>What the server sends is unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs</p>
+
+<p>Server_answers_json_when_any_type_is_accepted_and_keeps_its_reply_to_a_plain_text_request</p>
+
+<pre><code>Only one of the two answers or one Accept value is guarded
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Compare application output formatters and JSON converters with the framework default
+</code></pre>
+
+<pre><code>Same formatter types; enum and UTC date converters present
+</code></pre>
+
+<pre><code>The wire format is unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs</p>
+
+<p>Server_keeps_the_formatters_it_had_so_what_it_sends_does_not_change</p>
+
+<pre><code>A formatter is replaced by one of the same name
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Read the update check operation
+</code></pre>
+
+<pre><code>A 200 JSON answer with a boolean schema
+</code></pre>
+
+<pre><code>A generated client gets a typed answer
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs</p>
+
+<p>Document_gives_the_update_check_a_boolean_body</p>
+
+<pre><code>A string schema or an empty body schema
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read the request-only API key body schema
+</code></pre>
+
+<pre><code>No required entry
+</code></pre>
+
+<pre><code>Client may omit optional request fields
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs</p>
+
+<p>Document_keeps_the_properties_of_a_request_only_body_optional</p>
+
+<pre><code>A type used in both directions is mistaken for request-only
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

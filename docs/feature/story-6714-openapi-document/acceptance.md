@@ -2,7 +2,255 @@
 
 ## Slices
 
-None.
+### S1
+
+##### Covers
+
+P1
+
+```text
+Build the served document and read the feature answer schema
+```
+
+```text
+Every property the feature answer always writes is listed required
+```
+
+```text
+A generated client treats always-present values as present
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiExactDocumentTest\.cs
+
+Document\_lists\_every\_property\_a\_feature\_answer\_always\_writes\_as\_required
+
+```text
+Only some properties are marked required, or a conditionally written one is
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Read the feature name property
+```
+
+```text
+The name is not marked nullable
+```
+
+```text
+A client can rely on the name
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiExactDocumentTest\.cs
+
+Document\_does\_not\_let\_a\_feature\_name\_be\_null
+
+```text
+Every string property is marked nullable
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Read the feature estimate and the delivery source reason properties
+```
+
+```text
+Each is a reference extended by allOf and marked nullable
+```
+
+```text
+A client knows these may be null
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiExactDocumentTest\.cs
+
+Document\_lets\_a\_feature\_estimate\_and\_a\_delivery\_source\_reason\_be\_null
+
+```text
+A bare reference or nullable without the reference
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Read every answer and the API key request body media types
+```
+
+```text
+No answer lists text/plain or text/json; answers list JSON; the request keeps text/json
+```
+
+```text
+A client sees JSON as the only answer type
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiExactDocumentTest\.cs
+
+Document\_lists\_only\_json\_for\_answers\_and\_keeps\_the\_text\_types\_a\_request\_accepts
+
+```text
+Request media types are also trimmed, or no answers are listed
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Select the output formatter for the update check and a delivery answer with Accept */* and text/plain, and list the formatters
+```
+
+```text
+Formatter list equals framework default; */* gives JSON; text/plain gives the value recorded before the change
+```
+
+```text
+What the server sends is unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiExactDocumentTest\.cs
+
+Server\_answers\_json\_when\_any\_type\_is\_accepted\_and\_keeps\_its\_reply\_to\_a\_plain\_text\_request
+
+```text
+Only one of the two answers or one Accept value is guarded
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Compare application output formatters and JSON converters with the framework default
+```
+
+```text
+Same formatter types; enum and UTC date converters present
+```
+
+```text
+The wire format is unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiExactDocumentTest\.cs
+
+Server\_keeps\_the\_formatters\_it\_had\_so\_what\_it\_sends\_does\_not\_change
+
+```text
+A formatter is replaced by one of the same name
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Read the update check operation
+```
+
+```text
+A 200 JSON answer with a boolean schema
+```
+
+```text
+A generated client gets a typed answer
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiExactDocumentTest\.cs
+
+Document\_gives\_the\_update\_check\_a\_boolean\_body
+
+```text
+A string schema or an empty body schema
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Read the request-only API key body schema
+```
+
+```text
+No required entry
+```
+
+```text
+Client may omit optional request fields
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiExactDocumentTest\.cs
+
+Document\_keeps\_the\_properties\_of\_a\_request\_only\_body\_optional
+
+```text
+A type used in both directions is mistaken for request-only
+```
+
+###### Obligations
+
 
 ## Expectations
 
