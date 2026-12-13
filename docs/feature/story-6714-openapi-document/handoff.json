@@ -269,6 +269,174 @@
 "stimulus": "F291",
 "user_result": "F293"
 }
+],
+"S4": [
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F64"
+],
+"still_passes_if": "F308",
+"test": "is refused with the break, the reason and the way out when it removes a response property and carries no trailer",
+"test_path": ".github/scripts/openapi-contract.test.mjs"
+},
+"expected": "F306",
+"stimulus": "F305",
+"user_result": "F307"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "crafter",
+"reason": "F312"
+},
+"expected": "F310",
+"stimulus": "F309",
+"user_result": "F311"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F67"
+],
+"still_passes_if": "F316",
+"test": "is let through with the break printed when one pushed commit carries the trailer with a reason",
+"test_path": ".github/scripts/openapi-contract.test.mjs"
+},
+"expected": "F314",
+"stimulus": "F313",
+"user_result": "F315"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F67"
+],
+"still_passes_if": "F320",
+"test": "is refused when the trailer sits on the commit already on main before the push",
+"test_path": ".github/scripts/openapi-contract.test.mjs"
+},
+"expected": "F318",
+"stimulus": "F317",
+"user_result": "F319"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F67"
+],
+"still_passes_if": "F324",
+"test": "is refused when the trailer is present with an empty value",
+"test_path": ".github/scripts/openapi-contract.test.mjs"
+},
+"expected": "F322",
+"stimulus": "F321",
+"user_result": "F323"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F70"
+],
+"still_passes_if": "F328",
+"test": "passes without a break when it only adds a property",
+"test_path": ".github/scripts/openapi-contract.test.mjs"
+},
+"expected": "F326",
+"stimulus": "F325",
+"user_result": "F327"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F70"
+],
+"still_passes_if": "F332",
+"test": "compares the previous copy of the document with the pushed copy using oasdiff breaking with fail-on ERR",
+"test_path": ".github/scripts/openapi-contract.test.mjs"
+},
+"expected": "F330",
+"stimulus": "F329",
+"user_result": "F331"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F70"
+],
+"still_passes_if": "F336",
+"test": "is not compared when the before commit has no document yet and the skip is stated",
+"test_path": ".github/scripts/openapi-contract.test.mjs"
+},
+"expected": "F334",
+"stimulus": "F333",
+"user_result": "F335"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F73"
+],
+"still_passes_if": "F340",
+"test": "is compared with main and says so when the push has an all-zero before commit of a new branch",
+"test_path": ".github/scripts/openapi-contract.test.mjs"
+},
+"expected": "F338",
+"stimulus": "F337",
+"user_result": "F339"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F73"
+],
+"still_passes_if": "F344",
+"test": "is refused in CI when oasdiff is not installed, even for an additive change",
+"test_path": ".github/scripts/openapi-contract.test.mjs"
+},
+"expected": "F342",
+"stimulus": "F341",
+"user_result": "F343"
+}
 ]
 },
 "counters": {
@@ -276,7 +444,7 @@
 "C": 2,
 "D": 10,
 "E": 9,
-"F": 304,
+"F": 344,
 "K": 4,
 "L": 4,
 "P": 9,
@@ -1363,10 +1531,50 @@
 "F300": "Ordering is a separate rule from required, media type or date format; no filter sorts the document, schema properties included",
 "F303": "Build the document and read its paths, each operation's tags and parameters, its component schemas and the properties of every schema, including inline request schemas",
 "F304": "Paths, tags, component schemas, each operation's tags and parameter list, and the property names of every schema anywhere in the document are in ordinal order",
+"F305": "A push removes a response property from the committed API document and no pushed commit carries the break trailer",
+"F306": "The check exits 1 and names the break, why it is red and the trailer to add",
+"F307": "The maintainer sees the push refused with the break named and the way out",
+"F308": "A script that exits 1 without naming the break or the trailer would still pass only if the output also lacks any reason text; one that prints only the break line and trailer key is excluded by the reason check",
+"F309": "The committed document differs from the rebuilt one",
 "F31": "A11 Commit split per slice: first a refactor(api) commit that only moves the inline JSON options and AddSwaggerGen into ApiDocumentConfiguration with identical behaviour, then the feat or fix commit. Program.cs is touched once. A13 No formal model: the document is a pure function code to text with no shared mutable state, protocol, concurrency or crash window, so no Quint, TLA+ or Agda checker was selected; no checker was probed or run, and nothing is claimed beyond DESIGN reading (runtime DESIGNED_NOT_BUILT). No liveness claim: no eventual-progress property exists, every operation is a finite synchronous computation.",
+"F310": "The backend test run fails",
+"F311": "A stale committed document is refused in CI",
+"F312": "Observed by the document staleness test of the backend suite recorded in the earlier slice; the contract script has no stale check",
+"F313": "A push whose pushed commit carries the break trailer with a reason, followed by a later commit without it",
+"F314": "The check exits 0, prints the break and prints the reason",
+"F315": "A deliberate break goes through and stays visible in the log",
+"F316": "A script that only reads the trailer of the head commit is excluded since the trailer sits on an earlier pushed commit; one that never prints the reason is excluded",
+"F317": "A break is pushed while the only trailer sits on the commit already on main",
+"F318": "The check exits 1",
+"F319": "An old accepted break does not excuse a new one",
 "F32": "Paradigm object_oriented, repository-settled. Smell classes applied from nw-code-design-oo: duplicated decision owner, anemic filter, flag parameters, pass-through layer. Each filter is a cohesive owner of one document rule; ApiDocumentConfiguration owns the set-up (composition root helper, effect-free, no state); the contract script is a procedural node script beside the other tested .github/scripts. Carriers: decisions and errors of the contract check are the script exit code plus WHAT/WHY/HOW text (owner openapi-contract.mjs); document text is the only per-run state, owned by the test fixture.",
+"F320": "A script reading the range including the before commit would accept; excluded",
+"F321": "A break is pushed with the trailer key present and an empty value",
+"F322": "The check exits 1 and still names the break",
+"F323": "A bare trailer does not silence the check",
+"F324": "A script that accepts any trailer line regardless of value is excluded",
+"F325": "An additive change is pushed",
+"F326": "The check exits 0 without a reported break",
+"F327": "Harmless changes are not blocked",
+"F328": "A script that flags every change is excluded since the stub reports ERR only for a removal",
+"F329": "The previous and pushed documents are passed to oasdiff",
 "F33": "No wire change: routes, status codes, headers and response bodies stay identical; existing API and controller tests stay green unmodified. Only the served and committed document changes.",
+"F330": "oasdiff is called once with breaking, the document at the before commit, the document at the head commit, fail-on ERR",
+"F331": "The verdict is oasdiff's verdict on the right two documents",
+"F332": "A script that passes the wrong side or the wrong level is excluded by the argument and content checks",
+"F333": "The first push of the document, the before commit has none",
+"F334": "The check exits 0, states the skip and runs no comparison",
+"F335": "The first baseline push is not blocked and the log says why",
+"F336": "A script that fails on a missing before file, or compares silently, is excluded",
+"F337": "A push with an all-zero before commit, and a push with a before commit that cannot be fetched",
+"F338": "The check compares with origin/main, says so, exits 1 naming the break",
+"F339": "A new branch is still checked against main",
 "F34": "New tests start no web host and no container; the document test has no Integration category so Test-Fast.ps1 and plain dotnet test run it. Production code has no file-writing path; the writer lives in the test project.",
+"F340": "A script that skips on a zero before commit is excluded; the unfetchable variant is the sibling test of the same name pattern",
+"F341": "The check runs in CI with oasdiff missing, for an additive change",
+"F342": "The check exits 1 naming oasdiff",
+"F343": "CI never silently skips the contract check",
+"F344": "A script that skips when oasdiff is missing exits 0 on the additive change and is excluded",
 "F35": "The committed file is Lighthouse.Backend/openapi/v1.json; the CI rebuild must equal it byte for byte; the break marker is the commit trailer API-Breaking-Change with a non-empty value (no pull requests, push to main). Input bounds: none are declared for the document size or the number of operations; no limit is invented. Out of scope: string-typed enums to C# enums, /api/latest routes, request body validation, the weekly regeneration job, frontend and clients.",
 "F36": "Test budget: defaults apply (per-test and suite shares); the document is built once per fixture in OneTimeSetUp as a shared read-only world; no derogation is requested; no broad generated domain exists so no property generator is designed; timing is measured at DELIVER under the test-writing skill rule. Release-page observation of openapi.json is INDETERMINATE until the next release.",
 "F37": "Swagger set-up moves into ApiDocumentConfiguration; Program.cs calls it",

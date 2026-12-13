@@ -482,6 +482,313 @@ Switch values other than the listed ones are not exercised
 ###### Obligations
 
 
+### S4
+
+##### Covers
+
+P8
+
+```text
+A push removes a response property from the committed API document and no pushed commit carries the break trailer
+```
+
+```text
+The check exits 1 and names the break, why it is red and the trailer to add
+```
+
+```text
+The maintainer sees the push refused with the break named and the way out
+```
+
+##### Disposition
+
+Tested
+
+\.github\/scripts\/openapi\-contract\.test\.mjs
+
+is refused with the break\, the reason and the way out when it removes a response property and carries no trailer
+
+```text
+A script that exits 1 without naming the break or the trailer would still pass only if the output also lacks any reason text; one that prints only the break line and trailer key is excluded by the reason check
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+The committed document differs from the rebuilt one
+```
+
+```text
+The backend test run fails
+```
+
+```text
+A stale committed document is refused in CI
+```
+
+##### Disposition
+
+NotTested
+
+```text
+Observed by the document staleness test of the backend suite recorded in the earlier slice; the contract script has no stale check
+```
+
+crafter
+
+##### Covers
+
+P8
+
+```text
+A push whose pushed commit carries the break trailer with a reason, followed by a later commit without it
+```
+
+```text
+The check exits 0, prints the break and prints the reason
+```
+
+```text
+A deliberate break goes through and stays visible in the log
+```
+
+##### Disposition
+
+Tested
+
+\.github\/scripts\/openapi\-contract\.test\.mjs
+
+is let through with the break printed when one pushed commit carries the trailer with a reason
+
+```text
+A script that only reads the trailer of the head commit is excluded since the trailer sits on an earlier pushed commit; one that never prints the reason is excluded
+```
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+A break is pushed while the only trailer sits on the commit already on main
+```
+
+```text
+The check exits 1
+```
+
+```text
+An old accepted break does not excuse a new one
+```
+
+##### Disposition
+
+Tested
+
+\.github\/scripts\/openapi\-contract\.test\.mjs
+
+is refused when the trailer sits on the commit already on main before the push
+
+```text
+A script reading the range including the before commit would accept; excluded
+```
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+A break is pushed with the trailer key present and an empty value
+```
+
+```text
+The check exits 1 and still names the break
+```
+
+```text
+A bare trailer does not silence the check
+```
+
+##### Disposition
+
+Tested
+
+\.github\/scripts\/openapi\-contract\.test\.mjs
+
+is refused when the trailer is present with an empty value
+
+```text
+A script that accepts any trailer line regardless of value is excluded
+```
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+An additive change is pushed
+```
+
+```text
+The check exits 0 without a reported break
+```
+
+```text
+Harmless changes are not blocked
+```
+
+##### Disposition
+
+Tested
+
+\.github\/scripts\/openapi\-contract\.test\.mjs
+
+passes without a break when it only adds a property
+
+```text
+A script that flags every change is excluded since the stub reports ERR only for a removal
+```
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+The previous and pushed documents are passed to oasdiff
+```
+
+```text
+oasdiff is called once with breaking, the document at the before commit, the document at the head commit, fail-on ERR
+```
+
+```text
+The verdict is oasdiff's verdict on the right two documents
+```
+
+##### Disposition
+
+Tested
+
+\.github\/scripts\/openapi\-contract\.test\.mjs
+
+compares the previous copy of the document with the pushed copy using oasdiff breaking with fail\-on ERR
+
+```text
+A script that passes the wrong side or the wrong level is excluded by the argument and content checks
+```
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+The first push of the document, the before commit has none
+```
+
+```text
+The check exits 0, states the skip and runs no comparison
+```
+
+```text
+The first baseline push is not blocked and the log says why
+```
+
+##### Disposition
+
+Tested
+
+\.github\/scripts\/openapi\-contract\.test\.mjs
+
+is not compared when the before commit has no document yet and the skip is stated
+
+```text
+A script that fails on a missing before file, or compares silently, is excluded
+```
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+A push with an all-zero before commit, and a push with a before commit that cannot be fetched
+```
+
+```text
+The check compares with origin/main, says so, exits 1 naming the break
+```
+
+```text
+A new branch is still checked against main
+```
+
+##### Disposition
+
+Tested
+
+\.github\/scripts\/openapi\-contract\.test\.mjs
+
+is compared with main and says so when the push has an all\-zero before commit of a new branch
+
+```text
+A script that skips on a zero before commit is excluded; the unfetchable variant is the sibling test of the same name pattern
+```
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+The check runs in CI with oasdiff missing, for an additive change
+```
+
+```text
+The check exits 1 naming oasdiff
+```
+
+```text
+CI never silently skips the contract check
+```
+
+##### Disposition
+
+Tested
+
+\.github\/scripts\/openapi\-contract\.test\.mjs
+
+is refused in CI when oasdiff is not installed\, even for an additive change
+
+```text
+A script that skips when oasdiff is missing exits 0 on the additive change and is excluded
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

@@ -576,6 +576,273 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>A push removes a response property from the committed API document and no pushed commit carries the break trailer
+</code></pre>
+
+<pre><code>The check exits 1 and names the break, why it is red and the trailer to add
+</code></pre>
+
+<pre><code>The maintainer sees the push refused with the break named and the way out
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>.github/scripts/openapi-contract.test.mjs</p>
+
+<p>is refused with the break, the reason and the way out when it removes a response property and carries no trailer</p>
+
+<pre><code>A script that exits 1 without naming the break or the trailer would still pass only if the output also lacks any reason text; one that prints only the break line and trailer key is excluded by the reason check
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>The committed document differs from the rebuilt one
+</code></pre>
+
+<pre><code>The backend test run fails
+</code></pre>
+
+<pre><code>A stale committed document is refused in CI
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Observed by the document staleness test of the backend suite recorded in the earlier slice; the contract script has no stale check
+</code></pre>
+
+<p>crafter</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>A push whose pushed commit carries the break trailer with a reason, followed by a later commit without it
+</code></pre>
+
+<pre><code>The check exits 0, prints the break and prints the reason
+</code></pre>
+
+<pre><code>A deliberate break goes through and stays visible in the log
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>.github/scripts/openapi-contract.test.mjs</p>
+
+<p>is let through with the break printed when one pushed commit carries the trailer with a reason</p>
+
+<pre><code>A script that only reads the trailer of the head commit is excluded since the trailer sits on an earlier pushed commit; one that never prints the reason is excluded
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>A break is pushed while the only trailer sits on the commit already on main
+</code></pre>
+
+<pre><code>The check exits 1
+</code></pre>
+
+<pre><code>An old accepted break does not excuse a new one
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>.github/scripts/openapi-contract.test.mjs</p>
+
+<p>is refused when the trailer sits on the commit already on main before the push</p>
+
+<pre><code>A script reading the range including the before commit would accept; excluded
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>A break is pushed with the trailer key present and an empty value
+</code></pre>
+
+<pre><code>The check exits 1 and still names the break
+</code></pre>
+
+<pre><code>A bare trailer does not silence the check
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>.github/scripts/openapi-contract.test.mjs</p>
+
+<p>is refused when the trailer is present with an empty value</p>
+
+<pre><code>A script that accepts any trailer line regardless of value is excluded
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>An additive change is pushed
+</code></pre>
+
+<pre><code>The check exits 0 without a reported break
+</code></pre>
+
+<pre><code>Harmless changes are not blocked
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>.github/scripts/openapi-contract.test.mjs</p>
+
+<p>passes without a break when it only adds a property</p>
+
+<pre><code>A script that flags every change is excluded since the stub reports ERR only for a removal
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>The previous and pushed documents are passed to oasdiff
+</code></pre>
+
+<pre><code>oasdiff is called once with breaking, the document at the before commit, the document at the head commit, fail-on ERR
+</code></pre>
+
+<pre><code>The verdict is oasdiff&#x27;s verdict on the right two documents
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>.github/scripts/openapi-contract.test.mjs</p>
+
+<p>compares the previous copy of the document with the pushed copy using oasdiff breaking with fail-on ERR</p>
+
+<pre><code>A script that passes the wrong side or the wrong level is excluded by the argument and content checks
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>The first push of the document, the before commit has none
+</code></pre>
+
+<pre><code>The check exits 0, states the skip and runs no comparison
+</code></pre>
+
+<pre><code>The first baseline push is not blocked and the log says why
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>.github/scripts/openapi-contract.test.mjs</p>
+
+<p>is not compared when the before commit has no document yet and the skip is stated</p>
+
+<pre><code>A script that fails on a missing before file, or compares silently, is excluded
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>A push with an all-zero before commit, and a push with a before commit that cannot be fetched
+</code></pre>
+
+<pre><code>The check compares with origin/main, says so, exits 1 naming the break
+</code></pre>
+
+<pre><code>A new branch is still checked against main
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>.github/scripts/openapi-contract.test.mjs</p>
+
+<p>is compared with main and says so when the push has an all-zero before commit of a new branch</p>
+
+<pre><code>A script that skips on a zero before commit is excluded; the unfetchable variant is the sibling test of the same name pattern
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>The check runs in CI with oasdiff missing, for an additive change
+</code></pre>
+
+<pre><code>The check exits 1 naming oasdiff
+</code></pre>
+
+<pre><code>CI never silently skips the contract check
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>.github/scripts/openapi-contract.test.mjs</p>
+
+<p>is refused in CI when oasdiff is not installed, even for an additive change</p>
+
+<pre><code>A script that skips when oasdiff is missing exits 0 on the additive change and is excluded
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
