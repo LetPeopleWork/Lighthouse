@@ -466,6 +466,116 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Build the API document twice from independent set-ups and write both as text
+</code></pre>
+
+<pre><code>Both texts are identical, are OpenAPI 3.0, use LF only and end in exactly one newline
+</code></pre>
+
+<pre><code>A client or CI rebuilding the document gets the same bytes every time
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs</p>
+
+<p>Document_built_twice_gives_identical_text_in_the_committed_form</p>
+
+<pre><code>Builds are identical only because one process happens to enumerate in the same order; ordering is pinned by the next row
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Build the document and read its paths, tags, schemas and operation parameters
+</code></pre>
+
+<pre><code>Paths, tags, component schemas and every parameter list are in ordinal order
+</code></pre>
+
+<pre><code>The committed document does not change when code order changes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs</p>
+
+<p>Document_lists_paths_tags_schemas_and_parameters_in_ordinal_order</p>
+
+<pre><code>Parameters sorted by name alone or by location then name are both accepted
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Compare the committed document file with the built document text
+</code></pre>
+
+<pre><code>The file exists and equals the built text byte for byte; a failure names what differs, why, and the regenerate command
+</code></pre>
+
+<pre><code>A developer who changes an answer type without regenerating the document is told the exact command
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs</p>
+
+<p>Committed_document_equals_the_document_the_code_builds</p>
+
+<pre><code>A differently ordered but equal-length file is not accepted; only an exact byte match passes
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Ask whether a run may rewrite the committed document for each combination of write switch and CI value
+</code></pre>
+
+<pre><code>Rewrite only when the switch is 1 and CI is not true in any letter case
+</code></pre>
+
+<pre><code>A build server never changes the committed document; a developer can regenerate it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs</p>
+
+<p>Committed_document_is_rewritten_only_when_asked_and_not_on_the_build_server</p>
+
+<pre><code>Switch values other than the listed ones are not exercised
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

@@ -356,6 +356,132 @@ Only one of the two operations is changed
 
 
 
+### S3
+
+##### Covers
+
+P6
+
+```text
+Build the API document twice from independent set-ups and write both as text
+```
+
+```text
+Both texts are identical, are OpenAPI 3.0, use LF only and end in exactly one newline
+```
+
+```text
+A client or CI rebuilding the document gets the same bytes every time
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiCommittedDocumentTest\.cs
+
+Document\_built\_twice\_gives\_identical\_text\_in\_the\_committed\_form
+
+```text
+Builds are identical only because one process happens to enumerate in the same order; ordering is pinned by the next row
+```
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+Build the document and read its paths, tags, schemas and operation parameters
+```
+
+```text
+Paths, tags, component schemas and every parameter list are in ordinal order
+```
+
+```text
+The committed document does not change when code order changes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiCommittedDocumentTest\.cs
+
+Document\_lists\_paths\_tags\_schemas\_and\_parameters\_in\_ordinal\_order
+
+```text
+Parameters sorted by name alone or by location then name are both accepted
+```
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+Compare the committed document file with the built document text
+```
+
+```text
+The file exists and equals the built text byte for byte; a failure names what differs, why, and the regenerate command
+```
+
+```text
+A developer who changes an answer type without regenerating the document is told the exact command
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiCommittedDocumentTest\.cs
+
+Committed\_document\_equals\_the\_document\_the\_code\_builds
+
+```text
+A differently ordered but equal-length file is not accepted; only an exact byte match passes
+```
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+Ask whether a run may rewrite the committed document for each combination of write switch and CI value
+```
+
+```text
+Rewrite only when the switch is 1 and CI is not true in any letter case
+```
+
+```text
+A build server never changes the committed document; a developer can regenerate it
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/OpenApiCommittedDocumentTest\.cs
+
+Committed\_document\_is\_rewritten\_only\_when\_asked\_and\_not\_on\_the\_build\_server
+
+```text
+Switch values other than the listed ones are not exercised
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

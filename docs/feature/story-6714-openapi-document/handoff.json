@@ -199,6 +199,76 @@
 "stimulus": "F278",
 "user_result": "F276"
 }
+],
+"S3": [
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F282",
+"test": "Document_built_twice_gives_identical_text_in_the_committed_form",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs"
+},
+"expected": "F280",
+"stimulus": "F279",
+"user_result": "F281"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F286",
+"test": "Document_lists_paths_tags_schemas_and_parameters_in_ordinal_order",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs"
+},
+"expected": "F284",
+"stimulus": "F283",
+"user_result": "F285"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F290",
+"test": "Committed_document_equals_the_document_the_code_builds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs"
+},
+"expected": "F288",
+"stimulus": "F287",
+"user_result": "F289"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F294",
+"test": "Committed_document_is_rewritten_only_when_asked_and_not_on_the_build_server",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiCommittedDocumentTest.cs"
+},
+"expected": "F292",
+"stimulus": "F291",
+"user_result": "F293"
+}
 ]
 },
 "counters": {
@@ -206,7 +276,7 @@
 "C": 2,
 "D": 10,
 "E": 9,
-"F": 278,
+"F": 294,
 "K": 4,
 "L": 4,
 "P": 9,
@@ -1274,8 +1344,24 @@
 "F276": "A client sends a day when asking which items were blocked on a day",
 "F277": "Only one of the two operations is changed",
 "F278": "Build the document and read the date query parameter of the blocked items at a date operation of a leaf unit and of an upper unit",
+"F279": "Build the API document twice from independent set-ups and write both as text",
 "F28": "A5 Local stale check is the staleness test itself (dotnet test and Test-Fast run it). Regeneration is LIGHTHOUSE_WRITE_OPENAPI=1 dotnet test filtered to the committed-document test; ignored when CI=true. Its failure text states WHAT (committed v1.json differs from the code), WHY, and HOW (the exact command).",
+"F280": "Both texts are identical, are OpenAPI 3.0, use LF only and end in exactly one newline",
+"F281": "A client or CI rebuilding the document gets the same bytes every time",
+"F282": "Builds are identical only because one process happens to enumerate in the same order; ordering is pinned by the next row",
+"F283": "Build the document and read its paths, tags, schemas and operation parameters",
+"F284": "Paths, tags, component schemas and every parameter list are in ordinal order",
+"F285": "The committed document does not change when code order changes",
+"F286": "Parameters sorted by name alone or by location then name are both accepted",
+"F287": "Compare the committed document file with the built document text",
+"F288": "The file exists and equals the built text byte for byte; a failure names what differs, why, and the regenerate command",
+"F289": "A developer who changes an answer type without regenerating the document is told the exact command",
 "F29": "A6 A7 Contract check: one node script .github/scripts/openapi-contract.mjs --before SHA --head SHA reads v1.json at the before SHA from git, runs oasdiff breaking old new --fail-on ERR, and reads the trailer API-Breaking-Change from git log before..head. A non-empty trailer lets the break through and prints each break and the reason; an empty trailer value is not accepted; before file absent: skip stated; zero or unfetchable before SHA: compare with origin/main stated; oasdiff missing in CI: red. oasdiff is injected so the script is testable. CI and the pre-push hook run the same script, so the verdict is the same locally and in CI.",
+"F290": "A differently ordered but equal-length file is not accepted; only an exact byte match passes",
+"F291": "Ask whether a run may rewrite the committed document for each combination of write switch and CI value",
+"F292": "Rewrite only when the switch is 1 and CI is not true in any letter case",
+"F293": "A build server never changes the committed document; a developer can regenerate it",
+"F294": "Switch values other than the listed ones are not exercised",
 "F3": "The served document marks every property an answer always writes as required, and says nullable only where C# allows null",
 "F31": "A11 Commit split per slice: first a refactor(api) commit that only moves the inline JSON options and AddSwaggerGen into ApiDocumentConfiguration with identical behaviour, then the feat or fix commit. Program.cs is touched once. A13 No formal model: the document is a pure function code to text with no shared mutable state, protocol, concurrency or crash window, so no Quint, TLA+ or Agda checker was selected; no checker was probed or run, and nothing is claimed beyond DESIGN reading (runtime DESIGNED_NOT_BUILT). No liveness claim: no eventual-progress property exists, every operation is a finite synchronous computation.",
 "F32": "Paradigm object_oriented, repository-settled. Smell classes applied from nw-code-design-oo: duplicated decision owner, anemic filter, flag parameters, pass-through layer. Each filter is a cohesive owner of one document rule; ApiDocumentConfiguration owns the set-up (composition root helper, effect-free, no state); the contract script is a procedural node script beside the other tested .github/scripts. Carriers: decisions and errors of the contract check are the script exit code plus WHAT/WHY/HOW text (owner openapi-contract.mjs); document text is the only per-run state, owned by the test fixture.",
