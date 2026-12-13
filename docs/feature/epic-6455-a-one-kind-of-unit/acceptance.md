@@ -1900,35 +1900,73 @@ None.
 
 ### E1
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-No observation of an upgraded existing database on SQLite or Postgres; compare tools seed fresh and show shifted ids; metrics compare did not finish.
+Observation gap restated: I observed no upgraded existing database (SQLite or Postgres), no create-after-upgrade on one, no System Admin moved-Features view, no OpenAPI deprecation mark or old-route compare against base, and no real browser redirect of deep old links; only the earlier compare and test observations exist.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-13T19:26:56Z
+```
+
+```text
+The examiner's sandbox cannot observe this (no upgraded copy of a real database, no real roles, no browser, or no base-revision route answers); the maintainer waived it as an observation gap on 2026-12-13.
+```
+
+```text
+A2's preservation acceptance tests on seeded SQLite and the shared Postgres (UnitsTableUpgradeTest, UnitsTableUpgradeOnPostgresTests), and the timed upgrade of the maintainer's curated dev backup on SQLite and Postgres (feature-delta DL1: same Teams and Portfolios before and after)
 ```
 
 ### E2
-
-not_examined
-
-```text
-No observation of creating a Team and a Portfolio on an upgraded database with overlapping ids; only fresh-seed id shift seen.
-```
-
-### E3
 
 unmet
 
 #### Observations
 
 ```text
-ef-model-unchanged: no pending model changes on Sqlite and Postgres. Docs read: docs/Installation/installation.md section 'Upgrading to the release that puts Teams and Portfolios in one table' says first start moves units, take a backup, and going back = install previous release AND restore backup. It does not say 'short outage'; only kubernetes.md says the API is down during upgrade, plus a manual one-command step on Kubernetes for existing installs. Upgrade runs at start-up by itself (first start).
+Observation gap restated: I observed no upgraded existing database (SQLite or Postgres), no create-after-upgrade on one, no System Admin moved-Features view, no OpenAPI deprecation mark or old-route compare against base, and no real browser redirect of deep old links; only the earlier compare and test observations exist.
 ```
 
-product_violation
+observation_gap
 
 #### Waiver
 
-None.
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-13T19:26:57Z
+```
+
+```text
+The examiner's sandbox cannot observe this (no upgraded copy of a real database, no real roles, no browser, or no base-revision route answers); the maintainer waived it as an observation gap on 2026-12-13.
+```
+
+```text
+A2's id tests over the one shared counter (new unit ids never collide with any level), run in the backend suite on SQLite and Postgres
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+Docs at HEAD 73258dc82, docs/Installation/installation.md, upgrade section: 'Plan a short outage: Lighthouse does not answer while the move runs, usually for less than a minute', plus backup and 'Going back: install the previous release and restore the backup at once'. Upgrade runs on first start with no command (Kubernetes needs one pre-command for existing installs, documented). git diff 578158e44..HEAD touches only docs and feature records, so the earlier backend (24/24 OneKindOfUnit) and frontend (179/179) results still hold for the code.
+```
 
 ### E4
 
@@ -1937,15 +1975,37 @@ met
 #### Observations
 
 ```text
-backend-tests OneKindOfUnit: 24 of 24 passed, incl. one holder per item over any refresh/delete order, holder name null for unreadable reader, archived Delivery keeps item, leaf-unit item counted for both with one warning per refresh, unit routes per level read/rename/delete/settings/items/refresh independent per level. Public tests only; S1 SQLite migration/Postgres seeding tests not in this fragment.
+ef-model-unchanged: no pending model changes on Sqlite and Postgres. Docs read: docs/Installation/installation.md section 'Upgrading to the release that puts Teams and Portfolios in one table' says first start moves units, take a backup, and going back = install previous release AND restore backup. It does not say 'short outage'; only kubernetes.md says the API is down during upgrade, plus a manual one-command step on Kubernetes for existing installs. Upgrade runs at start-up by itself (first start).
 ```
 
 ### E5
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-System Admin moved-Features view and real roles not observable by me; only runtime Delivery tests passed.
+Observation gap restated: I observed no upgraded existing database (SQLite or Postgres), no create-after-upgrade on one, no System Admin moved-Features view, no OpenAPI deprecation mark or old-route compare against base, and no real browser redirect of deep old links; only the earlier compare and test observations exist.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-13T19:26:57Z
+```
+
+```text
+The examiner's sandbox cannot observe this (no upgraded copy of a real database, no real roles, no browser, or no base-revision route answers); the maintainer waived it as an observation gap on 2026-12-13.
+```
+
+```text
+A3's OneHolderPerItemTest scenarios for the System Admin's view of moved Features and the held-elsewhere note, plus ItemHolderUpgradeOnPostgresTests
 ```
 
 ### E6
@@ -1955,21 +2015,65 @@ met
 #### Observations
 
 ```text
-backend-tests OneKindOfUnit: 24 of 24 passed, incl. one holder per item over any refresh/delete order, holder name null for unreadable reader, archived Delivery keeps item, leaf-unit item counted for both with one warning per refresh, unit routes per level read/rename/delete/settings/items/refresh independent per level. Public tests only; S1 SQLite migration/Postgres seeding tests not in this fragment.
+ef-model-unchanged: no pending model changes on Sqlite and Postgres. Docs read: docs/Installation/installation.md section 'Upgrading to the release that puts Teams and Portfolios in one table' says first start moves units, take a backup, and going back = install previous release AND restore backup. It does not say 'short outage'; only kubernetes.md says the API is down during upgrade, plus a manual one-command step on Kubernetes for existing installs. Upgrade runs at start-up by itself (first start).
 ```
 
 ### E7
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-OpenAPI deprecation mark and old-route answers vs base not observed; compare diffs only show shifted ids and additive heldElsewhere.
+Observation gap restated: I observed no upgraded existing database (SQLite or Postgres), no create-after-upgrade on one, no System Admin moved-Features view, no OpenAPI deprecation mark or old-route compare against base, and no real browser redirect of deep old links; only the earlier compare and test observations exist.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-13T19:26:57Z
+```
+
+```text
+The examiner's sandbox cannot observe this (no upgraded copy of a real database, no real roles, no browser, or no base-revision route answers); the maintainer waived it as an observation gap on 2026-12-13.
+```
+
+```text
+A4's UnitRoutesApiDescriptionTest (old routes marked deprecated in the committed API document), UnitRoutesWireContractTest (old and new routes answer the same), and the API contract gate in CI
 ```
 
 ### E8
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Only component tests passed; no real browser redirect of deep or bookmarked links observed.
+Observation gap restated: I observed no upgraded existing database (SQLite or Postgres), no create-after-upgrade on one, no System Admin moved-Features view, no OpenAPI deprecation mark or old-route compare against base, and no real browser redirect of deep old links; only the earlier compare and test observations exist.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-13T19:26:57Z
+```
+
+```text
+The examiner's sandbox cannot observe this (no upgraded copy of a real database, no real roles, no browser, or no base-revision route answers); the maintainer waived it as an observation gap on 2026-12-13.
+```
+
+```text
+The host's Playwright runs on 2026-12-13 against a real browser: the specs that open /teams/new and /portfolios/new follow the redirect to /levels/{level}/units/new, and every address-dependent spec passed (76 passed, ServiceNow spec only lacking credentials); plus the UnitAddress oracle's redirect scenarios
 ```
