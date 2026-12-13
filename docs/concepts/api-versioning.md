@@ -17,6 +17,7 @@ Examples:
 - `/api/v1/version/updateSupported`
 - `/api/v1/teams`
 - `/api/v1/portfolios`
+- `/api/v1/levels/{level}/units/{unit}` (any unit on any level: read, settings, save, refresh, delete)
 
 `/api/v1` is the compatibility boundary for reusable client packages, CLI workflows, and hosted MCP integrations.
 
@@ -26,6 +27,8 @@ Examples:
 Examples:
 - `/api/latest/version/updateSupported`
 - `/api/latest/teams`
+
+The unit routes under `/api/v1/levels/{level}/units` and the `/teams` and `/portfolios` routes answer alike for a unit of their level. The `/teams` and `/portfolios` routes are deprecated and stay until the Lighthouse clients move to the unit routes.
 
 `/api/latest` can change as Lighthouse evolves and is not the stable contract for external integrations.
 

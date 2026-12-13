@@ -120,7 +120,7 @@ Every event carries these, attached by **your** server rather than by your brows
 
 ### What the page address never contains
 
-Lighthouse pages have addresses like `/teams/42/metrics`, where `42` identifies one of *your* Teams.
+Lighthouse pages have addresses like `/levels/1/units/42/metrics`, where `1` is the level and `42` identifies one of *your* units. The label your browser records for such a page is the one from the list below, such as `/teams/:id/metrics`, whatever the level.
 That number never leaves your browser. What the browser records is not a shortened address — it is a
 fixed label chosen from a closed list, so there is no address present to shorten and nothing to
 accidentally get wrong.
