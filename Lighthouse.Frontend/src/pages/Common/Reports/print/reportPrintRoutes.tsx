@@ -1,8 +1,13 @@
 import { Box, CircularProgress } from "@mui/material";
 import type React from "react";
 import { lazy, Suspense, useContext, useMemo } from "react";
-import { Route } from "react-router";
+import { Navigate, Route, useParams } from "react-router";
+import {
+	PORTFOLIO_LEVEL,
+	TEAM_LEVEL,
+} from "../../../../models/Mapping/UnitLevel";
 import type { IReportOwner } from "../../../../models/Reports/Report";
+import { levelOfAddress } from "../../../../models/Units/unitAddress";
 import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
 import { useTerminology } from "../../../../services/TerminologyContext";
 import { browserPrintEffects } from "./browserPrintEffects";
@@ -93,6 +98,22 @@ const PrintRoute: React.FC<PrintRouteProps> = ({ kind, standIns }) => {
 	);
 };
 
+/** The print page of a report at the level in its address; a level that holds no units has none. */
+const PrintRouteOfLevel: React.FC<{ readonly standIns: PrintPageStandIns }> = ({
+	standIns,
+}) => {
+	const { level } = useParams<{ level: string }>();
+
+	switch (levelOfAddress(level)) {
+		case TEAM_LEVEL:
+			return <PrintRoute kind="team" standIns={standIns} />;
+		case PORTFOLIO_LEVEL:
+			return <PrintRoute kind="portfolio" standIns={standIns} />;
+		default:
+			return <Navigate to="/" replace />;
+	}
+};
+
 const PrintBundleRoute: React.FC<{ readonly standIns: PrintPageStandIns }> = ({
 	standIns,
 }) => {
@@ -107,8 +128,8 @@ const PrintBundleRoute: React.FC<{ readonly standIns: PrintPageStandIns }> = ({
 };
 
 /**
- * The print pages of a Team's and a Portfolio's reports, `/print/teams/:id/reports/:reportId` and its Portfolio
- * twin, and of several reports as one PDF, `/print/reports?reports=team-3-12,portfolio-5-7`. The app mounts them
+ * The print page of a unit's report, `/print/levels/:level/units/:id/reports/:reportId`, and the older
+ * `/print/teams/:id/reports/:reportId` and its Portfolio twin, which stay for links already pasted, and of several reports as one PDF, `/print/reports?reports=team-3-12,portfolio-5-7`. The app mounts them
  * beside its shell rather than inside it, so a printed report carries none of the navigation, footer or prompts
  * around every other page.
  */
@@ -116,6 +137,10 @@ export const reportPrintRoutes = (
 	standIns: PrintPageStandIns = {},
 ): React.ReactElement => (
 	<>
+		<Route
+			path="/print/levels/:level/units/:id/reports/:reportId"
+			element={<PrintRouteOfLevel standIns={standIns} />}
+		/>
 		<Route
 			path="/print/teams/:id/reports/:reportId"
 			element={<PrintRoute kind="team" standIns={standIns} />}

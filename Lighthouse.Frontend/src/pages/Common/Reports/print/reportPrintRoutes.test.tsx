@@ -63,3 +63,36 @@ describe("what the print routes hand the print page", () => {
 		).toEqual(["error", "getTerm", "isLoading", "refetch"]);
 	});
 });
+
+describe("the print address of a report at its level and number", () => {
+	const renderAt = (address: string) =>
+		renderWithQueryClient(
+			<MemoryRouter initialEntries={[address]}>
+				<ApiServiceContext.Provider value={createMockApiServiceContext({})}>
+					<TerminologyProvider>
+						<Suspense fallback={null}>
+							<Routes>{reportPrintRoutes()}</Routes>
+						</Suspense>
+					</TerminologyProvider>
+				</ApiServiceContext.Provider>
+			</MemoryRouter>,
+		);
+
+	it.each([
+		["/print/levels/1/units/7/reports/3", "team"],
+		["/print/levels/2/units/7/reports/3", "portfolio"],
+	])("opens %s as the report of a %s", async (address, kind) => {
+		handed.length = 0;
+		renderAt(address);
+
+		await screen.findByText("the print page");
+		expect(handed.at(-1)).toMatchObject({ kind });
+	});
+
+	it("opens no print page for a level that holds no units", () => {
+		handed.length = 0;
+		renderAt("/print/levels/3/units/7/reports/3");
+
+		expect(screen.queryByText("the print page")).not.toBeInTheDocument();
+	});
+});
