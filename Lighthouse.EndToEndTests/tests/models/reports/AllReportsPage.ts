@@ -138,7 +138,7 @@ export class AllReportsPage {
 		await this.rowOf(reportName, owner)
 			.getByRole("link", { name: reportName, exact: true })
 			.click();
-		await this.page.waitForURL(/\/(teams|portfolios)\/\d+\/reports\/\d+$/);
+		await this.page.waitForURL(/\/levels\/[12]\/units\/\d+\/reports\/\d+$/);
 		return new ReportPage(this.page).waitUntilReady();
 	}
 

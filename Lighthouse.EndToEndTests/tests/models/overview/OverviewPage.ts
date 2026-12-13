@@ -327,7 +327,7 @@ export class OverviewPage {
 		const portfolioEditIcon = this.page.getByLabel("Edit");
 		await portfolioEditIcon.click();
 
-		await this.page.waitForURL(/\/portfolios\/\d+\/settings/);
+		await this.page.waitForURL(/\/levels\/2\/units\/\d+\/settings/);
 
 		return new PortfolioEditPage(this.page);
 	}
@@ -388,7 +388,7 @@ export class OverviewPage {
 		const cell = this.teamReportsCell(teamName);
 		await cell.waitFor();
 		await cell.getByRole("link", { name: reportName, exact: true }).click();
-		await this.page.waitForURL(/\/teams\/\d+\/reports\/\d+$/);
+		await this.page.waitForURL(/\/levels\/1\/units\/\d+\/reports\/\d+$/);
 		return new ReportPage(this.page).waitUntilReady();
 	}
 
@@ -398,7 +398,7 @@ export class OverviewPage {
 		const teamEditIcon = this.page.getByLabel("Edit");
 		await teamEditIcon.click();
 
-		await this.page.waitForURL(/\/teams\/\d+\/settings/);
+		await this.page.waitForURL(/\/levels\/1\/units\/\d+\/settings/);
 
 		return new TeamEditPage(this.page);
 	}

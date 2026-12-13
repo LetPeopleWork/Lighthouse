@@ -206,7 +206,7 @@ export class TeamDetailPage {
 
 	async goToRefinement(): Promise<TeamRefinementPage> {
 		await this.refinementTab.click();
-		await this.page.waitForURL(/\/teams\/\d+\/refinement$/);
+		await this.page.waitForURL(/\/levels\/1\/units\/\d+\/refinement$/);
 		return new TeamRefinementPage(this.page);
 	}
 
@@ -216,7 +216,7 @@ export class TeamDetailPage {
 
 	async goToReports(): Promise<ReportsListPage> {
 		await this.reportsTab.click();
-		await this.page.waitForURL(/\/teams\/\d+\/reports$/);
+		await this.page.waitForURL(/\/levels\/1\/units\/\d+\/reports$/);
 		return new ReportsListPage(this.page).waitUntilReady();
 	}
 

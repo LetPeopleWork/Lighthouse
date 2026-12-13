@@ -41,7 +41,7 @@ export class ReportPage {
 			.getByRole("navigation", { name: "breadcrumb" })
 			.getByRole("link", { name: "Reports", exact: true })
 			.click();
-		await this.page.waitForURL(/\/(teams|portfolios)\/\d+\/reports$/);
+		await this.page.waitForURL(/\/levels\/[12]\/units\/\d+\/reports$/);
 		return new ReportsListPage(this.page).waitUntilReady();
 	}
 

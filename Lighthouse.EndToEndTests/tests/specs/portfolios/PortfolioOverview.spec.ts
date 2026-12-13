@@ -33,6 +33,6 @@ testWithPortfolio(
 		);
 		await expect
 			.poll(() => portfolioDetailPage.page.url())
-			.toContain(`/portfolios/${portfolio.id}`);
+			.toContain(`/levels/2/units/${portfolio.id}`);
 	},
 );

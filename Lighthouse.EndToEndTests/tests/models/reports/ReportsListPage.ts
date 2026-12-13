@@ -96,7 +96,7 @@ export class ReportsListPage {
 		await this.wizard
 			.getByRole("button", { name: "Create", exact: true })
 			.click();
-		await this.page.waitForURL(/\/(teams|portfolios)\/\d+\/reports\/\d+$/);
+		await this.page.waitForURL(/\/levels\/[12]\/units\/\d+\/reports\/\d+$/);
 		return new ReportPage(this.page).waitUntilReady();
 	}
 

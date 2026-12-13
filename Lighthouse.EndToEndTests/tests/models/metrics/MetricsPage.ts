@@ -884,7 +884,7 @@ export class BlockedRuleConfigEditor {
 				const request = response.request();
 				if (
 					request.method() !== "PUT" ||
-					!/\/teams\/\d+$/.test(response.url())
+					!/\/levels\/1\/units\/\d+$/.test(response.url())
 				) {
 					return false;
 				}

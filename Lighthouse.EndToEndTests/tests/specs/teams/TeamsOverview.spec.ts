@@ -65,7 +65,7 @@ testWithTeams(
 			const teamDetailPage = await teamsPage.goToTeam(team1.name);
 			await expect
 				.poll(() => teamDetailPage.page.url())
-				.toContain(`/teams/${team1.id}`);
+				.toContain(`/levels/1/units/${team1.id}`);
 		});
 
 		await test.step("The Edit icon opens the team settings page", async () => {
@@ -73,14 +73,16 @@ testWithTeams(
 			const teamEditPage = await teamsPage.editTeam(team1.name);
 			await expect
 				.poll(() => teamEditPage.page.url())
-				.toContain(`/teams/${team1.id}/settings`);
+				.toContain(`/levels/1/units/${team1.id}/settings`);
 		});
 
 		await test.step("The Clone icon opens a pre-filled new-team page", async () => {
 			const teamsPage = await overviewPage.lightHousePage.goToOverview();
 			const teamEditPage = await teamsPage.cloneTeam(team1.name);
 
-			await expect.poll(() => teamEditPage.page.url()).toContain("/teams/new");
+			await expect
+				.poll(() => teamEditPage.page.url())
+				.toContain("/levels/1/units/new");
 			await expect
 				.poll(() => teamEditPage.page.url())
 				.toContain(`cloneFrom=${team1.id}`);
