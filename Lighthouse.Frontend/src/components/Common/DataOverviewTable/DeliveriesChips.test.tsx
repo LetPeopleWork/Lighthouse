@@ -147,7 +147,7 @@ describe("DeliveriesChips", () => {
 		});
 
 		const chipLink = screen.getByRole("link");
-		expect(chipLink).toHaveAttribute("href", "/portfolios/100/deliveries");
+		expect(chipLink).toHaveAttribute("href", "/levels/2/units/100/deliveries");
 	});
 
 	it("colours each chip by how likely its Delivery is", async () => {

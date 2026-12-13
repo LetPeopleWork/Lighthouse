@@ -144,7 +144,7 @@ describe("FeatureProgressIndicator", () => {
 			);
 
 			const link = screen.getByRole("link", { name: "Team Alpha" });
-			expect(link).toHaveAttribute("href", "/teams/1");
+			expect(link).toHaveAttribute("href", "/levels/1/units/1");
 		});
 	});
 

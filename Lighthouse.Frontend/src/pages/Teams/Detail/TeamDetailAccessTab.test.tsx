@@ -45,7 +45,7 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 
 vi.mock("react-router", async () => ({
 	...(await vi.importActual("react-router")),
-	useParams: () => ({ id: "1", tab: "access" }),
+	useParams: () => ({ unit: "1", tab: "access" }),
 	useNavigate: () => vi.fn(),
 }));
 

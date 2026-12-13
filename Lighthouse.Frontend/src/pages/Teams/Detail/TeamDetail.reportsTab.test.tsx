@@ -85,8 +85,8 @@ vi.mock("../../Common/Reports/ReportView", () => ({
 	),
 }));
 
-let mockParams: { id: string; tab?: string; reportId?: string } = {
-	id: "1",
+let mockParams: { unit: string; tab?: string; reportId?: string } = {
+	unit: "1",
 	tab: "forecasts",
 };
 const mockNavigate = vi.fn();
@@ -160,7 +160,7 @@ const theReportsTab = () => screen.findByRole("tab", { name: "Reports" });
 
 describe("The Reports tab on a Team page", () => {
 	beforeEach(() => {
-		mockParams = { id: "1", tab: "forecasts" };
+		mockParams = { unit: "1", tab: "forecasts" };
 		mockNavigate.mockClear();
 		terms.current = { ...defaultTerms };
 	});
@@ -197,13 +197,13 @@ describe("The Reports tab on a Team page", () => {
 		expect(await screen.findByTestId("reports-tab")).toHaveTextContent(
 			"team 1 named Team Lightspeed",
 		);
-		expect(mockNavigate).toHaveBeenCalledWith("/teams/1/reports", {
+		expect(mockNavigate).toHaveBeenCalledWith("/levels/1/units/1/reports", {
 			replace: true,
 		});
 	});
 
 	it("opens straight onto the Team's reports from an address that names the tab", async () => {
-		mockParams = { id: "1", tab: "reports" };
+		mockParams = { unit: "1", tab: "reports" };
 		renderTheTeamPage("reader");
 
 		expect(await screen.findByTestId("reports-tab")).toBeVisible();
@@ -211,7 +211,7 @@ describe("The Reports tab on a Team page", () => {
 	});
 
 	it("opens one report under the Reports tab from an address that names it", async () => {
-		mockParams = { id: "1", tab: "reports", reportId: "42" };
+		mockParams = { unit: "1", tab: "reports", reportId: "42" };
 		renderTheTeamPage("reader");
 
 		expect(await screen.findByTestId("report-view")).toHaveTextContent(

@@ -662,7 +662,7 @@ describe("Deliveries on the Overview", () => {
 
 		await userEvent.click(within(cell).getByRole("link", { name: "+2 more" }));
 		expect(screen.getByTestId("landed-on")).toHaveTextContent(
-			/^\/portfolios\/3\/deliveries$/,
+			/^\/levels\/2\/units\/3\/deliveries$/,
 		);
 	});
 

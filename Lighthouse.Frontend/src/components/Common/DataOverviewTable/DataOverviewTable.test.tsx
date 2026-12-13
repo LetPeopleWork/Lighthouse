@@ -440,7 +440,9 @@ describe("DataOverviewTable", () => {
 			const cloneButton = screen.getByLabelText("Clone");
 			fireEvent.click(cloneButton);
 
-			expect(mockNavigate).toHaveBeenCalledWith("/teams/new?cloneFrom=1");
+			expect(mockNavigate).toHaveBeenCalledWith(
+				"/levels/1/units/new?cloneFrom=1",
+			);
 		});
 
 		it("shows Clone action for portfolios", () => {
@@ -472,7 +474,9 @@ describe("DataOverviewTable", () => {
 			const cloneButtons = screen.getAllByLabelText("Clone");
 			fireEvent.click(cloneButtons[0]);
 
-			expect(mockNavigate).toHaveBeenCalledWith("/portfolios/new?cloneFrom=1");
+			expect(mockNavigate).toHaveBeenCalledWith(
+				"/levels/2/units/new?cloneFrom=1",
+			);
 		});
 
 		it("filters items by partial tag match", () => {
@@ -538,11 +542,11 @@ describe("DataOverviewTable", () => {
 
 			const editLinks = screen
 				.getAllByRole("link")
-				.filter((a) => a.getAttribute("href")?.startsWith("/teams/edit/"));
+				.filter((a) => a.getAttribute("href")?.endsWith("/settings"));
 			const editHrefs = editLinks.map((a) => a.getAttribute("href"));
-			expect(editHrefs).not.toContain("/teams/edit/1");
-			expect(editHrefs).toContain("/teams/edit/2");
-			expect(editHrefs).toContain("/teams/edit/3");
+			expect(editHrefs).not.toContain("/levels/1/units/1/settings");
+			expect(editHrefs).toContain("/levels/1/units/2/settings");
+			expect(editHrefs).toContain("/levels/1/units/3/settings");
 		});
 
 		it("hides Clone icon on rows where canCloneRow returns false but keeps it where true", () => {
@@ -590,7 +594,7 @@ describe("DataOverviewTable", () => {
 
 			const editLinks = screen
 				.getAllByRole("link")
-				.filter((a) => a.getAttribute("href")?.startsWith("/teams/edit/"));
+				.filter((a) => a.getAttribute("href")?.endsWith("/settings"));
 			expect(editLinks).toHaveLength(sampleTeamData.length);
 			expect(screen.getAllByLabelText("Clone")).toHaveLength(
 				sampleTeamData.length,
@@ -618,13 +622,13 @@ describe("DataOverviewTable", () => {
 				.getAllByRole("link")
 				.filter(
 					(a) =>
-						a.getAttribute("href")?.startsWith("/teams/") &&
-						!a.getAttribute("href")?.startsWith("/teams/edit/"),
+						a.getAttribute("href")?.startsWith("/levels/1/units/") &&
+						!a.getAttribute("href")?.endsWith("/settings"),
 				);
 			const detailsHrefs = detailsLinks.map((a) => a.getAttribute("href"));
-			expect(detailsHrefs).toContain("/teams/1");
-			expect(detailsHrefs).toContain("/teams/2");
-			expect(detailsHrefs).toContain("/teams/3");
+			expect(detailsHrefs).toContain("/levels/1/units/1");
+			expect(detailsHrefs).toContain("/levels/1/units/2");
+			expect(detailsHrefs).toContain("/levels/1/units/3");
 		});
 
 		it("renders Features column header with custom terminology", () => {
@@ -1087,10 +1091,10 @@ describe("The Overview table fits its columns and says when some are out of sigh
 		});
 
 		it.each([
-			["Details", "teams", "/teams/1"],
-			["Edit", "teams", "/teams/edit/1"],
-			["Clone", "teams", "/teams/new?cloneFrom=1"],
-			["Clone", "portfolios", "/portfolios/new?cloneFrom=1"],
+			["Details", "teams", "/levels/1/units/1"],
+			["Edit", "teams", "/levels/1/units/1/settings"],
+			["Clone", "teams", "/levels/1/units/new?cloneFrom=1"],
+			["Clone", "portfolios", "/levels/2/units/new?cloneFrom=1"],
 		] as const)(
 			"choosing %s from the menu of a %s row does what its icon did",
 			async (item, api, path) => {
@@ -1193,7 +1197,7 @@ describe("The Overview table fits its columns and says when some are out of sigh
 			).toEqual(["Details", "Edit", "Clone", "Delete"]);
 			await user.keyboard("{ArrowDown}{Enter}");
 
-			thenThePersonIsTakenTo("/teams/edit/1");
+			thenThePersonIsTakenTo("/levels/1/units/1/settings");
 		});
 	});
 
@@ -1380,11 +1384,11 @@ describe("RowActionsCell", () => {
 		const { onClone, onDelete } = renderCell(false);
 		expect(screen.getByRole("link", { name: "Details" })).toHaveAttribute(
 			"href",
-			"/teams/7",
+			"/levels/1/units/7",
 		);
 		expect(screen.getByRole("link", { name: "Edit" })).toHaveAttribute(
 			"href",
-			"/teams/edit/7",
+			"/levels/1/units/7/settings",
 		);
 		fireEvent.click(screen.getByRole("button", { name: "Clone" }));
 		fireEvent.click(screen.getByRole("button", { name: "Delete" }));

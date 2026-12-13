@@ -149,8 +149,14 @@ const renderTheApplicationAt = (path: string, owners: Owners) => {
 				<UsageDataConsentProvider>
 					<Detector />
 					<Routes>
-						<Route path="/portfolios/:id/:tab?" element={<PortfolioDetail />} />
-						<Route path="/teams/:id/:tab?" element={<TeamDetail />} />
+						<Route
+							path="/levels/2/units/:unit/:tab?"
+							element={<PortfolioDetail />}
+						/>
+						<Route
+							path="/levels/1/units/:unit/:tab?"
+							element={<TeamDetail />}
+						/>
 						<Route path="/overview" element={<div>Overview</div>} />
 					</Routes>
 					{children}
@@ -199,9 +205,12 @@ afterEach(() => {
 
 describe("a tab opening carries the band of the Features its page holds", () => {
 	it("takes a Portfolio's band from the Portfolio its detail page loaded", async () => {
-		const usageDataService = renderTheApplicationAt("/portfolios/7/metrics", {
-			getPortfolio: () => Promise.resolve(portfolioHolding(120)),
-		});
+		const usageDataService = renderTheApplicationAt(
+			"/levels/2/units/7/metrics",
+			{
+				getPortfolio: () => Promise.resolve(portfolioHolding(120)),
+			},
+		);
 		await answerAboutThisBrowser(usageDataService);
 
 		await stayFor(DWELL_BEFORE_A_PAGE_COUNTS_MS);
@@ -219,9 +228,12 @@ describe("a tab opening carries the band of the Features its page holds", () => 
 	});
 
 	it("takes a Team's band from the Team its detail page loaded", async () => {
-		const usageDataService = renderTheApplicationAt("/teams/3/features", {
-			getTeam: () => Promise.resolve(teamHolding(3)),
-		});
+		const usageDataService = renderTheApplicationAt(
+			"/levels/1/units/3/features",
+			{
+				getTeam: () => Promise.resolve(teamHolding(3)),
+			},
+		);
 		await answerAboutThisBrowser(usageDataService);
 
 		await stayFor(DWELL_BEFORE_A_PAGE_COUNTS_MS);
@@ -239,9 +251,12 @@ describe("a tab opening carries the band of the Features its page holds", () => 
 	});
 
 	it("sends nothing about the page but its band: never the count, never which Portfolio", async () => {
-		const usageDataService = renderTheApplicationAt("/portfolios/7/features", {
-			getPortfolio: () => Promise.resolve(portfolioHolding(920)),
-		});
+		const usageDataService = renderTheApplicationAt(
+			"/levels/2/units/7/features",
+			{
+				getPortfolio: () => Promise.resolve(portfolioHolding(920)),
+			},
+		);
 		await answerAboutThisBrowser(usageDataService);
 
 		await stayFor(DWELL_BEFORE_A_PAGE_COUNTS_MS);
@@ -257,12 +272,15 @@ describe("a tab opening carries the band of the Features its page holds", () => 
 
 	it("waits for a Portfolio still on its way while the person stays, then goes with its band", async () => {
 		let arrive: (portfolio: Portfolio) => void = () => {};
-		const usageDataService = renderTheApplicationAt("/portfolios/7/features", {
-			getPortfolio: () =>
-				new Promise<Portfolio>((resolve) => {
-					arrive = resolve;
-				}),
-		});
+		const usageDataService = renderTheApplicationAt(
+			"/levels/2/units/7/features",
+			{
+				getPortfolio: () =>
+					new Promise<Portfolio>((resolve) => {
+						arrive = resolve;
+					}),
+			},
+		);
 		await answerAboutThisBrowser(usageDataService);
 
 		await stayFor(DWELL_BEFORE_A_PAGE_COUNTS_MS + FLUSH_INTERVAL_MS);
@@ -285,9 +303,12 @@ describe("a tab opening carries the band of the Features its page holds", () => 
 	});
 
 	it("goes as Unknown when the person leaves before the Team arrives, and is not dropped", async () => {
-		const usageDataService = renderTheApplicationAt("/teams/3/metrics", {
-			getTeam: () => new Promise<Team>(() => {}),
-		});
+		const usageDataService = renderTheApplicationAt(
+			"/levels/1/units/3/metrics",
+			{
+				getTeam: () => new Promise<Team>(() => {}),
+			},
+		);
 		await answerAboutThisBrowser(usageDataService);
 
 		await stayFor(DWELL_BEFORE_A_PAGE_COUNTS_MS);
@@ -306,9 +327,12 @@ describe("a tab opening carries the band of the Features its page holds", () => 
 	});
 
 	it("goes as Unknown when the Portfolio fails to load", async () => {
-		const usageDataService = renderTheApplicationAt("/portfolios/7/settings", {
-			getPortfolio: () => Promise.reject(new Error("the server is down")),
-		});
+		const usageDataService = renderTheApplicationAt(
+			"/levels/2/units/7/settings",
+			{
+				getPortfolio: () => Promise.reject(new Error("the server is down")),
+			},
+		);
 		await answerAboutThisBrowser(usageDataService);
 
 		await stayFor(DWELL_BEFORE_A_PAGE_COUNTS_MS);
@@ -327,18 +351,23 @@ describe("a tab opening carries the band of the Features its page holds", () => 
 
 	it("never hands a Team the band of the Team shown before it, while the new one is on its way", async () => {
 		let arrive: (team: Team) => void = () => {};
-		const usageDataService = renderTheApplicationAt("/teams/3/features", {
-			getTeam: (id) =>
-				id === 3
-					? Promise.resolve(teamHolding(920, 3))
-					: new Promise<Team>((resolve) => {
-							arrive = resolve;
-						}),
-		});
+		const usageDataService = renderTheApplicationAt(
+			"/levels/1/units/3/features",
+			{
+				getTeam: (id) =>
+					id === 3
+						? Promise.resolve(teamHolding(920, 3))
+						: new Promise<Team>((resolve) => {
+								arrive = resolve;
+							}),
+			},
+		);
 		await answerAboutThisBrowser(usageDataService);
-		await waitFor(() => expect(featuresHeldOnPage("/teams/3")).toBe("From400"));
+		await waitFor(() =>
+			expect(featuresHeldOnPage("/levels/1/units/3")).toBe("From400"),
+		);
 
-		act(() => navigateTo("/teams/4/features"));
+		act(() => navigateTo("/levels/1/units/4/features"));
 		await stayFor(DWELL_BEFORE_A_PAGE_COUNTS_MS + FLUSH_INTERVAL_MS);
 		expect(handedIn(usageDataService)).toEqual([]);
 
@@ -360,17 +389,20 @@ describe("a tab opening carries the band of the Features its page holds", () => 
 
 	it("never hands a Portfolio the band of a Portfolio left behind whose answer comes late", async () => {
 		let arriveLate: (portfolio: Portfolio) => void = () => {};
-		const usageDataService = renderTheApplicationAt("/portfolios/7/features", {
-			getPortfolio: (id) =>
-				new Promise<Portfolio>((resolve) => {
-					if (id === 7) {
-						arriveLate = resolve;
-					}
-				}),
-		});
+		const usageDataService = renderTheApplicationAt(
+			"/levels/2/units/7/features",
+			{
+				getPortfolio: (id) =>
+					new Promise<Portfolio>((resolve) => {
+						if (id === 7) {
+							arriveLate = resolve;
+						}
+					}),
+			},
+		);
 		await answerAboutThisBrowser(usageDataService);
 
-		act(() => navigateTo("/portfolios/8/features"));
+		act(() => navigateTo("/levels/2/units/8/features"));
 		await act(async () => {
 			arriveLate(portfolioHolding(920, 7));
 			await Promise.resolve();
@@ -389,9 +421,12 @@ describe("a tab opening carries the band of the Features its page holds", () => 
 	});
 
 	it("goes as Unknown when the tab is hidden while the Team is still on its way", async () => {
-		const usageDataService = renderTheApplicationAt("/teams/3/forecasts", {
-			getTeam: () => new Promise<Team>(() => {}),
-		});
+		const usageDataService = renderTheApplicationAt(
+			"/levels/1/units/3/forecasts",
+			{
+				getTeam: () => new Promise<Team>(() => {}),
+			},
+		);
 		await answerAboutThisBrowser(usageDataService);
 
 		await stayFor(DWELL_BEFORE_A_PAGE_COUNTS_MS);
@@ -408,9 +443,12 @@ describe("a tab opening carries the band of the Features its page holds", () => 
 	});
 
 	it("goes as Unknown at the next hand-in when the Portfolio fails to load, while the person stays", async () => {
-		const usageDataService = renderTheApplicationAt("/portfolios/7/metrics", {
-			getPortfolio: () => Promise.reject(new Error("the server is down")),
-		});
+		const usageDataService = renderTheApplicationAt(
+			"/levels/2/units/7/metrics",
+			{
+				getPortfolio: () => Promise.reject(new Error("the server is down")),
+			},
+		);
 		await answerAboutThisBrowser(usageDataService);
 
 		await stayFor(DWELL_BEFORE_A_PAGE_COUNTS_MS + FLUSH_INTERVAL_MS);
@@ -426,9 +464,12 @@ describe("a tab opening carries the band of the Features its page holds", () => 
 	});
 
 	it("sends nothing that was still waiting for its Team once the person withdraws", async () => {
-		const usageDataService = renderTheApplicationAt("/teams/3/metrics", {
-			getTeam: () => new Promise<Team>(() => {}),
-		});
+		const usageDataService = renderTheApplicationAt(
+			"/levels/1/units/3/metrics",
+			{
+				getTeam: () => new Promise<Team>(() => {}),
+			},
+		);
 		await answerAboutThisBrowser(usageDataService);
 
 		await stayFor(DWELL_BEFORE_A_PAGE_COUNTS_MS);
@@ -449,8 +490,8 @@ describe("a tab opening carries the band of the Features its page holds", () => 
 			}),
 		);
 
-		expect(featuresHeldOnPage("/portfolios/3/metrics")).toBe("From400");
-		expect(featuresHeldOnPage("/teams/3/metrics")).toBeUndefined();
-		expect(featuresHeldOnPage("/portfolios/4/metrics")).toBeUndefined();
+		expect(featuresHeldOnPage("/levels/2/units/3/metrics")).toBe("From400");
+		expect(featuresHeldOnPage("/levels/1/units/3/metrics")).toBeUndefined();
+		expect(featuresHeldOnPage("/levels/2/units/4/metrics")).toBeUndefined();
 	});
 });

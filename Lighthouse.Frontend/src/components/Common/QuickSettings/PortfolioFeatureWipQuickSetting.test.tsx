@@ -255,7 +255,7 @@ describe("PortfolioFeatureWipQuickSetting", () => {
 		const alphaLink = screen.getByRole("link", { name: /Alpha Team/i });
 		const betaLink = screen.getByRole("link", { name: /Beta Team/i });
 
-		expect(alphaLink).toHaveAttribute("href", "/teams/10");
-		expect(betaLink).toHaveAttribute("href", "/teams/20");
+		expect(alphaLink).toHaveAttribute("href", "/levels/1/units/10");
+		expect(betaLink).toHaveAttribute("href", "/levels/1/units/20");
 	});
 });

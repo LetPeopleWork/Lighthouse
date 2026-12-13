@@ -164,9 +164,9 @@ const MockApiServiceProvider = ({
 const renderWithMockApiProvider = () => {
 	render(
 		<MockApiServiceProvider>
-			<MemoryRouter initialEntries={["/portfolios/2"]}>
+			<MemoryRouter initialEntries={["/levels/2/units/2"]}>
 				<Routes>
-					<Route path="/portfolios/:id" element={<PortfolioDetail />} />
+					<Route path="/levels/2/units/:unit" element={<PortfolioDetail />} />
 				</Routes>
 			</MemoryRouter>
 		</MockApiServiceProvider>,
@@ -443,10 +443,10 @@ describe("PortfolioDetail component", () => {
 				<MockApiServiceProvider
 					workTrackingSystemService={workTrackingSystemService}
 				>
-					<MemoryRouter initialEntries={["/portfolios/2/settings"]}>
+					<MemoryRouter initialEntries={["/levels/2/units/2/settings"]}>
 						<Routes>
 							<Route
-								path="/portfolios/:id/:tab"
+								path="/levels/2/units/:unit/:tab"
 								element={<PortfolioDetail />}
 							/>
 						</Routes>
@@ -479,13 +479,16 @@ describe("PortfolioDetail component", () => {
 		const renderOnSettingsTab = () => {
 			render(
 				<MockApiServiceProvider>
-					<MemoryRouter initialEntries={["/portfolios/2/settings"]}>
+					<MemoryRouter initialEntries={["/levels/2/units/2/settings"]}>
 						<Routes>
 							<Route
-								path="/portfolios/:id/:tab"
+								path="/levels/2/units/:unit/:tab"
 								element={<PortfolioDetail />}
 							/>
-							<Route path="/portfolios/:id" element={<PortfolioDetail />} />
+							<Route
+								path="/levels/2/units/:unit"
+								element={<PortfolioDetail />}
+							/>
 						</Routes>
 					</MemoryRouter>
 				</MockApiServiceProvider>,
@@ -588,10 +591,13 @@ describe("PortfolioDetail - RBAC Tab Visibility", () => {
 
 		render(
 			<ApiServiceContext.Provider value={mockContext}>
-				<MemoryRouter initialEntries={["/portfolios/1"]}>
+				<MemoryRouter initialEntries={["/levels/2/units/1"]}>
 					<Routes>
-						<Route path="/portfolios/:id" element={<PortfolioDetail />} />
-						<Route path="/portfolios/:id/:tab" element={<PortfolioDetail />} />
+						<Route path="/levels/2/units/:unit" element={<PortfolioDetail />} />
+						<Route
+							path="/levels/2/units/:unit/:tab"
+							element={<PortfolioDetail />}
+						/>
 					</Routes>
 				</MemoryRouter>
 			</ApiServiceContext.Provider>,
@@ -753,10 +759,13 @@ describe("PortfolioDetail - RBAC Access Tab and Write Controls Visibility", () =
 
 		render(
 			<ApiServiceContext.Provider value={mockContext}>
-				<MemoryRouter initialEntries={["/portfolios/1"]}>
+				<MemoryRouter initialEntries={["/levels/2/units/1"]}>
 					<Routes>
-						<Route path="/portfolios/:id" element={<PortfolioDetail />} />
-						<Route path="/portfolios/:id/:tab" element={<PortfolioDetail />} />
+						<Route path="/levels/2/units/:unit" element={<PortfolioDetail />} />
+						<Route
+							path="/levels/2/units/:unit/:tab"
+							element={<PortfolioDetail />}
+						/>
 					</Routes>
 				</MemoryRouter>
 			</ApiServiceContext.Provider>,
@@ -858,10 +867,13 @@ describe("PortfolioDetail - RBAC Access Tab and Write Controls Visibility", () =
 
 		render(
 			<ApiServiceContext.Provider value={mockContext}>
-				<MemoryRouter initialEntries={["/portfolios/1"]}>
+				<MemoryRouter initialEntries={["/levels/2/units/1"]}>
 					<Routes>
-						<Route path="/portfolios/:id" element={<PortfolioDetail />} />
-						<Route path="/portfolios/:id/:tab" element={<PortfolioDetail />} />
+						<Route path="/levels/2/units/:unit" element={<PortfolioDetail />} />
+						<Route
+							path="/levels/2/units/:unit/:tab"
+							element={<PortfolioDetail />}
+						/>
 					</Routes>
 				</MemoryRouter>
 			</ApiServiceContext.Provider>,
@@ -982,9 +994,12 @@ describe("PortfolioDetail - RBAC Access Tab and Write Controls Visibility", () =
 				render(
 					<QueryClientProvider client={queryClient}>
 						<MockApiServiceProvider>
-							<MemoryRouter initialEntries={["/portfolios/2"]}>
+							<MemoryRouter initialEntries={["/levels/2/units/2"]}>
 								<Routes>
-									<Route path="/portfolios/:id" element={<PortfolioDetail />} />
+									<Route
+										path="/levels/2/units/:unit"
+										element={<PortfolioDetail />}
+									/>
 								</Routes>
 							</MemoryRouter>
 						</MockApiServiceProvider>

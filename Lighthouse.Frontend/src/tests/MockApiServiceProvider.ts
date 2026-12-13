@@ -38,6 +38,52 @@ type MockApiServiceOverrides = Partial<
 	connectionMappingService?: Partial<IConnectionMappingService>;
 };
 
+/**
+ * A unit service that answers from the team and portfolio mocks a test already set up, read when
+ * called, so a test that swaps one of those mocks still steers what the unit page reads.
+ */
+const unitServiceOverTheOldOnes = (
+	overrides: MockApiServiceOverrides,
+): IUnitService => {
+	const atLevel = <T, U>(
+		level: number,
+		leaf: () => T,
+		upper: () => U,
+	): T | U => (level === 1 ? leaf() : upper());
+	return {
+		getUnit: ((level: number, unit: number) =>
+			atLevel(
+				level,
+				() => overrides.teamService?.getTeam(unit),
+				() => overrides.portfolioService?.getPortfolio(unit),
+			)) as IUnitService["getUnit"],
+		getUnitSettings: ((level: number, unit: number) =>
+			atLevel(
+				level,
+				() => overrides.teamService?.getTeamSettings(unit),
+				() => overrides.portfolioService?.getPortfolioSettings(unit),
+			)) as IUnitService["getUnitSettings"],
+		saveUnit: ((level: number, settings: never) =>
+			atLevel(
+				level,
+				() => overrides.teamService?.updateTeam(settings),
+				() => overrides.portfolioService?.updatePortfolio(settings),
+			)) as IUnitService["saveUnit"],
+		refreshUnit: (level: number, unit: number) =>
+			atLevel(
+				level,
+				() => overrides.teamService?.updateTeamData(unit),
+				() => overrides.portfolioService?.refreshFeaturesForPortfolio(unit),
+			) ?? Promise.resolve(),
+		deleteUnit: (level: number, unit: number) =>
+			atLevel(
+				level,
+				() => overrides.teamService?.deleteTeam(unit),
+				() => overrides.portfolioService?.deletePortfolio(unit),
+			) ?? Promise.resolve(),
+	};
+};
+
 export const createMockApiServiceContext = (
 	overrides: MockApiServiceOverrides,
 ): IApiServiceContext => {
@@ -53,7 +99,7 @@ export const createMockApiServiceContext = (
 		portfolioService: null as unknown as IApiServiceContext["portfolioService"],
 		settingsService: null as unknown as IApiServiceContext["settingsService"],
 		teamService: null as unknown as IApiServiceContext["teamService"],
-		unitService: null as unknown as IApiServiceContext["unitService"],
+		unitService: unitServiceOverTheOldOnes(overrides),
 		teamMetricsService:
 			null as unknown as IApiServiceContext["teamMetricsService"],
 		versionService: null as unknown as IApiServiceContext["versionService"],

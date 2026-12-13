@@ -199,7 +199,7 @@ describe("OwningTeams", () => {
 
 		expect(screen.getByRole("link", { name: "Team Alpha" })).toHaveAttribute(
 			"href",
-			"/teams/1",
+			"/levels/1/units/1",
 		);
 		expect(screen.queryByText("Team Beta")).not.toBeInTheDocument();
 		expect(screen.queryByText("Unassigned")).not.toBeInTheDocument();

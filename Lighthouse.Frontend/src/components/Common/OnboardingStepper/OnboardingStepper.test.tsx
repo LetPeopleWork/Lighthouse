@@ -220,7 +220,7 @@ describe("OnboardingStepper", () => {
 				</MemoryRouter>,
 			);
 			await user.click(screen.getByTestId("onboarding-cta"));
-			expect(mockNavigate).toHaveBeenCalledWith("/teams/new");
+			expect(mockNavigate).toHaveBeenCalledWith("/levels/1/units/new");
 		});
 
 		it("navigates to /portfolios/new when Add Portfolio CTA is clicked", async () => {
@@ -235,7 +235,7 @@ describe("OnboardingStepper", () => {
 				</MemoryRouter>,
 			);
 			await user.click(screen.getByTestId("onboarding-cta"));
-			expect(mockNavigate).toHaveBeenCalledWith("/portfolios/new");
+			expect(mockNavigate).toHaveBeenCalledWith("/levels/2/units/new");
 		});
 	});
 

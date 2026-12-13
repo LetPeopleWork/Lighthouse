@@ -95,10 +95,13 @@ const openTheAccessTabAs = (
 				updateSubscriptionService: createMockUpdateSubscriptionService(),
 			})}
 		>
-			<MemoryRouter initialEntries={["/portfolios/1/access"]}>
+			<MemoryRouter initialEntries={["/levels/2/units/1/access"]}>
 				<Routes>
-					<Route path="/portfolios/:id" element={<PortfolioDetail />} />
-					<Route path="/portfolios/:id/:tab" element={<PortfolioDetail />} />
+					<Route path="/levels/2/units/:unit" element={<PortfolioDetail />} />
+					<Route
+						path="/levels/2/units/:unit/:tab"
+						element={<PortfolioDetail />}
+					/>
 				</Routes>
 			</MemoryRouter>
 		</ApiServiceContext.Provider>,

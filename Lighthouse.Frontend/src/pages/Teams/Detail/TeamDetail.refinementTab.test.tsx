@@ -124,7 +124,10 @@ vi.mock("../../../components/Common/Team/ModifyTeamSettings", async () => {
 	return { default: SettingsFormStandIn };
 });
 
-let mockParams: { id: string; tab?: string } = { id: "1", tab: "forecasts" };
+let mockParams: { unit: string; tab?: string } = {
+	unit: "1",
+	tab: "forecasts",
+};
 const mockNavigate = vi.fn();
 
 vi.mock("react-router", async () => {
@@ -265,7 +268,7 @@ const theTooltipOf = (tab: HTMLElement, label: string) => {
 
 describe("The Refinement tab on a Team page", () => {
 	beforeEach(() => {
-		mockParams = { id: "1", tab: "forecasts" };
+		mockParams = { unit: "1", tab: "forecasts" };
 		mockNavigate.mockClear();
 		reportUsage.mockClear();
 		terms.current = { ...defaultTerms };
@@ -349,13 +352,13 @@ describe("The Refinement tab on a Team page", () => {
 		await userEvent.click(await theRefinementTab());
 
 		expect(await screen.findByTestId("team-refinement-view")).toBeVisible();
-		expect(mockNavigate).toHaveBeenCalledWith("/teams/1/refinement", {
+		expect(mockNavigate).toHaveBeenCalledWith("/levels/1/units/1/refinement", {
 			replace: true,
 		});
 	});
 
 	it("opens straight onto the Refinement view from an address that names it", async () => {
-		mockParams = { id: "1", tab: "refinement" };
+		mockParams = { unit: "1", tab: "refinement" };
 		renderTheTeamPage({ viewer: "reader", teamReads: [aTeam(true)] });
 
 		expect(await screen.findByTestId("team-refinement-view")).toBeVisible();
@@ -363,12 +366,12 @@ describe("The Refinement tab on a Team page", () => {
 
 	// The same way an address naming the Features tab of a Team without Features lands on Forecasts.
 	it("lands on Forecasts from an address naming the Refinement tab of a Team without refinement states", async () => {
-		mockParams = { id: "1", tab: "refinement" };
+		mockParams = { unit: "1", tab: "refinement" };
 		renderTheTeamPage({ viewer: "reader", teamReads: [aTeam(false)] });
 
 		expect(await screen.findByTestId("team-forecast-view")).toBeVisible();
 		expect(screen.queryByTestId("team-refinement-view")).toBeNull();
-		expect(mockNavigate).toHaveBeenCalledWith("/teams/1/forecasts", {
+		expect(mockNavigate).toHaveBeenCalledWith("/levels/1/units/1/forecasts", {
 			replace: true,
 		});
 	});
@@ -376,7 +379,7 @@ describe("The Refinement tab on a Team page", () => {
 
 describe("Choosing the first refinement states switches the tab on", () => {
 	beforeEach(() => {
-		mockParams = { id: "1", tab: "settings" };
+		mockParams = { unit: "1", tab: "settings" };
 		mockNavigate.mockClear();
 		reportUsage.mockClear();
 		terms.current = { ...defaultTerms };

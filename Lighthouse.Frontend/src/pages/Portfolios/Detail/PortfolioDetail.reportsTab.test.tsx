@@ -101,9 +101,12 @@ const renderThePortfolioPage = (
 		>
 			<MemoryRouter initialEntries={[address]}>
 				<Routes>
-					<Route path="/portfolios/:id/:tab?" element={<PortfolioDetail />} />
 					<Route
-						path="/portfolios/:id/:tab/:reportId"
+						path="/levels/2/units/:unit/:tab?"
+						element={<PortfolioDetail />}
+					/>
+					<Route
+						path="/levels/2/units/:unit/:tab/:reportId"
 						element={<PortfolioDetail />}
 					/>
 				</Routes>
@@ -120,7 +123,7 @@ describe("The Reports tab on a Portfolio page", () => {
 	});
 
 	it("sits between Metrics and Settings", async () => {
-		renderThePortfolioPage(`/portfolios/${APOLLO_ID}`, "portfolioAdmin");
+		renderThePortfolioPage(`/levels/2/units/${APOLLO_ID}`, "portfolioAdmin");
 
 		await theReportsTab();
 		const tabs = screen
@@ -136,7 +139,7 @@ describe("The Reports tab on a Portfolio page", () => {
 	});
 
 	it("opens the Portfolio's reports for a reader, handing the tab the Portfolio's name \"Project Apollo\"", async () => {
-		renderThePortfolioPage(`/portfolios/${APOLLO_ID}`, "reader");
+		renderThePortfolioPage(`/levels/2/units/${APOLLO_ID}`, "reader");
 
 		await userEvent.click(await theReportsTab());
 
@@ -146,7 +149,7 @@ describe("The Reports tab on a Portfolio page", () => {
 	});
 
 	it("opens one report under the Reports tab from an address that names it", async () => {
-		renderThePortfolioPage(`/portfolios/${APOLLO_ID}/reports/42`, "reader");
+		renderThePortfolioPage(`/levels/2/units/${APOLLO_ID}/reports/42`, "reader");
 
 		expect(await screen.findByTestId("report-view")).toHaveTextContent(
 			`portfolio ${APOLLO_ID} report 42`,
@@ -155,7 +158,7 @@ describe("The Reports tab on a Portfolio page", () => {
 	});
 
 	it("opens the tab the address names, not a report, when that tab is not Reports", async () => {
-		renderThePortfolioPage(`/portfolios/${APOLLO_ID}/metrics/42`, "reader");
+		renderThePortfolioPage(`/levels/2/units/${APOLLO_ID}/metrics/42`, "reader");
 
 		expect(
 			await screen.findByTestId("portfolio-metrics-view"),

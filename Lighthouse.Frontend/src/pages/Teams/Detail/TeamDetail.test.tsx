@@ -98,7 +98,7 @@ const mockTeam = {
 };
 
 // Mock react-router params
-let mockParams: { id: string; tab?: string } = { id: "1", tab: "features" };
+let mockParams: { unit: string; tab?: string } = { unit: "1", tab: "features" };
 const mockNavigate = vi.fn();
 
 vi.mock("react-router", async () => {
@@ -154,7 +154,7 @@ const renderTeamDetail = () => {
 
 describe("TeamDetail component", () => {
 	beforeEach(() => {
-		mockParams = { id: "1", tab: "features" };
+		mockParams = { unit: "1", tab: "features" };
 		mockNavigate.mockClear();
 	});
 
@@ -173,7 +173,7 @@ describe("TeamDetail component", () => {
 	});
 
 	it("should show Features tab as active by default when no tab specified", async () => {
-		mockParams = { id: "1" }; // Reset to default without tab
+		mockParams = { unit: "1" }; // Reset to default without tab
 		renderTeamDetail();
 
 		await waitFor(() => {
@@ -233,13 +233,13 @@ describe("TeamDetail component", () => {
 
 		// Click on Forecasts tab
 		await user.click(screen.getByRole("tab", { name: "Forecasts" }));
-		expect(mockNavigate).toHaveBeenCalledWith("/teams/1/forecasts", {
+		expect(mockNavigate).toHaveBeenCalledWith("/levels/1/units/1/forecasts", {
 			replace: true,
 		});
 
 		// Click on Metrics tab
 		await user.click(screen.getByRole("tab", { name: "Metrics" }));
-		expect(mockNavigate).toHaveBeenCalledWith("/teams/1/metrics", {
+		expect(mockNavigate).toHaveBeenCalledWith("/levels/1/units/1/metrics", {
 			replace: true,
 		});
 	});
@@ -347,7 +347,7 @@ describe("TeamDetail component", () => {
 			updateSubscriptionService: mockUpdateSubscriptionService,
 		});
 
-		mockParams = { id: "1", tab: "features" }; // Try to navigate to features
+		mockParams = { unit: "1", tab: "features" }; // Try to navigate to features
 
 		renderWithQueryClient(
 			<BrowserRouter>
@@ -358,7 +358,7 @@ describe("TeamDetail component", () => {
 		);
 
 		await waitFor(() => {
-			expect(mockNavigate).toHaveBeenCalledWith("/teams/1/forecasts", {
+			expect(mockNavigate).toHaveBeenCalledWith("/levels/1/units/1/forecasts", {
 				replace: true,
 			});
 		});
@@ -388,7 +388,7 @@ describe("TeamDetail component", () => {
 		});
 
 		// Simulate direct URL navigation to features tab
-		mockParams = { id: "1", tab: "features" };
+		mockParams = { unit: "1", tab: "features" };
 
 		renderWithQueryClient(
 			<BrowserRouter>
@@ -400,7 +400,7 @@ describe("TeamDetail component", () => {
 
 		// Should redirect to forecasts
 		await waitFor(() => {
-			expect(mockNavigate).toHaveBeenCalledWith("/teams/1/forecasts", {
+			expect(mockNavigate).toHaveBeenCalledWith("/levels/1/units/1/forecasts", {
 				replace: true,
 			});
 		});
@@ -445,7 +445,7 @@ describe("TeamDetail component", () => {
 	describe("settings tab update deferral", () => {
 		beforeEach(() => {
 			// Start every test in this group on the settings tab
-			mockParams = { id: "1", tab: "settings" };
+			mockParams = { unit: "1", tab: "settings" };
 		});
 
 		const buildSettingsTabContext = () => {
@@ -567,7 +567,7 @@ describe("TeamDetail component", () => {
 
 	describe("settings tab connection read", () => {
 		beforeEach(() => {
-			mockParams = { id: "1", tab: "settings" };
+			mockParams = { unit: "1", tab: "settings" };
 		});
 
 		it("the settings tab loads its connections from the summary, not the full list", async () => {
@@ -605,7 +605,7 @@ describe("TeamDetail component", () => {
 
 	describe("Forecast refresh subscription contract (bug 5022)", () => {
 		beforeEach(() => {
-			mockParams = { id: "1", tab: "features" };
+			mockParams = { unit: "1", tab: "features" };
 		});
 
 		const buildTeamPageContext = () => {
@@ -870,7 +870,7 @@ describe("TeamDetail - RBAC Settings Tab Visibility", () => {
 	});
 
 	it("loads and renders team membership manager on access tab", async () => {
-		mockParams = { id: "1", tab: "access" };
+		mockParams = { unit: "1", tab: "access" };
 		const getTeamMembers = vi.fn().mockResolvedValue([
 			{
 				userProfileId: 17,
@@ -900,7 +900,7 @@ describe("TeamDetail - RBAC Settings Tab Visibility", () => {
 	});
 
 	it("creates team-scoped group mappings on access tab", async () => {
-		mockParams = { id: "1", tab: "access" };
+		mockParams = { unit: "1", tab: "access" };
 		const user = userEvent.setup();
 		const getTeamGroupMappings = vi.fn().mockResolvedValue([
 			{
@@ -994,7 +994,7 @@ describe("TeamDetail - RBAC Access Tab and Write Controls Visibility", () => {
 	};
 
 	beforeEach(() => {
-		mockParams = { id: "1", tab: "forecasts" };
+		mockParams = { unit: "1", tab: "forecasts" };
 		mockNavigate.mockClear();
 	});
 

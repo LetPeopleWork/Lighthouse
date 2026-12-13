@@ -245,16 +245,22 @@ class OwnChangeScenario {
 							<ListsReader />
 							<Routes>
 								<Route path="/" element={<OverviewDashboard />} />
-								<Route path="/teams/new" element={<EditTeam />} />
-								<Route path="/teams/edit/:id" element={<EditTeam />} />
-								<Route path="/teams/:id/:tab" element={<TeamDetail />} />
-								<Route path="/portfolios/new" element={<EditPortfolio />} />
+								<Route path="/levels/1/units/new" element={<EditTeam />} />
 								<Route
-									path="/portfolios/edit/:id"
+									path="/levels/1/units/:unit/settings"
+									element={<EditTeam />}
+								/>
+								<Route
+									path="/levels/1/units/:unit/:tab"
+									element={<TeamDetail />}
+								/>
+								<Route path="/levels/2/units/new" element={<EditPortfolio />} />
+								<Route
+									path="/levels/2/units/:unit/settings"
 									element={<EditPortfolio />}
 								/>
 								<Route
-									path="/portfolios/:id/:tab"
+									path="/levels/2/units/:unit/:tab"
 									element={<PortfolioDetail />}
 								/>
 							</Routes>
@@ -370,52 +376,52 @@ describe("The Teams and Portfolios lists after the user's own change on each pag
 	it.each([
 		{
 			change: "creates a Team in the creation wizard",
-			page: "/teams/new",
+			page: "/levels/1/units/new",
 			after: { teams: ["Alpha", "Beta", "Gamma"], portfolios: ["Orbit"] },
 			save: (scenario: OwnChangeScenario) => scenario.theUserSavesTheTeamForm(),
 		},
 		{
 			change: "creates a Team as a copy of another Team",
-			page: "/teams/new?cloneFrom=1",
+			page: "/levels/1/units/new?cloneFrom=1",
 			after: { teams: ["Alpha", "Beta", "Gamma"], portfolios: ["Orbit"] },
 			save: (scenario: OwnChangeScenario) => scenario.theUserSavesTheTeamForm(),
 		},
 		{
 			change: "saves an edited Team on the edit page",
-			page: "/teams/edit/1",
+			page: "/levels/1/units/1/settings",
 			after: { teams: ["Bravo", "Beta"], portfolios: ["Orbit"] },
 			save: (scenario: OwnChangeScenario) => scenario.theUserSavesTheTeamForm(),
 		},
 		{
 			change: "renames a Team in the Settings tab of its page",
-			page: "/teams/1/settings",
+			page: "/levels/1/units/1/settings",
 			after: { teams: ["Bravo", "Beta"], portfolios: ["Orbit"] },
 			save: (scenario: OwnChangeScenario) => scenario.theUserSavesTheTeamForm(),
 		},
 		{
 			change: "creates a Portfolio in the creation wizard",
-			page: "/portfolios/new",
+			page: "/levels/2/units/new",
 			after: { teams: ["Alpha", "Beta"], portfolios: ["Orbit", "Comet"] },
 			save: (scenario: OwnChangeScenario) =>
 				scenario.theUserSavesThePortfolioForm(),
 		},
 		{
 			change: "creates a Portfolio as a copy of another Portfolio",
-			page: "/portfolios/new?cloneFrom=1",
+			page: "/levels/2/units/new?cloneFrom=1",
 			after: { teams: ["Alpha", "Beta"], portfolios: ["Orbit", "Comet"] },
 			save: (scenario: OwnChangeScenario) =>
 				scenario.theUserSavesThePortfolioForm(),
 		},
 		{
 			change: "saves an edited Portfolio on the edit page",
-			page: "/portfolios/edit/1",
+			page: "/levels/2/units/1/settings",
 			after: { teams: ["Alpha", "Beta"], portfolios: ["Comet"] },
 			save: (scenario: OwnChangeScenario) =>
 				scenario.theUserSavesThePortfolioForm(),
 		},
 		{
 			change: "renames a Portfolio in the Settings tab of its page",
-			page: "/portfolios/1/settings",
+			page: "/levels/2/units/1/settings",
 			after: { teams: ["Alpha", "Beta"], portfolios: ["Comet"] },
 			save: (scenario: OwnChangeScenario) =>
 				scenario.theUserSavesThePortfolioForm(),
