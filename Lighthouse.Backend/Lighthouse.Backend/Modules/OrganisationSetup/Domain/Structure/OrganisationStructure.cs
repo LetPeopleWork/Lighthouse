@@ -32,9 +32,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
         public LevelId? RightAboveTheLeaf => HasALevelAbove ? levels[1].Id : null;
 
         /// <summary>The level on the highest place, the only one a removal takes away.</summary>
-        public LevelId Top => levels[^1].Id;
+        public LevelId Top => TopLevel.Id;
 
         private Level Leaf => levels[0];
+
+        private Level TopLevel => levels[^1];
 
         private bool HasALevelAbove => levels.Count > 1;
 
@@ -84,7 +86,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
                 return new LevelRemovalOutcome.NoLevelAbove();
             }
 
-            var top = levels[^1];
+            var top = TopLevel;
             if (unitsOnIt > 0)
             {
                 return new LevelRemovalOutcome.StillHoldsUnits(unitsOnIt, top.UnitName);
