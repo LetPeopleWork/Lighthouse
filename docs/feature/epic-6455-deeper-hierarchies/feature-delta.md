@@ -1197,6 +1197,7 @@ Feature B: S1 (#6851), S2 (#6841) and S3 (#6852) are pushed. S1 and S2 are Close
 `6bc1094ce..16438b185` (CI run 49335131483 watched at the stop). Tomorrow: S4 (B4 #6842) and S5 (B5 #6844), rigor
 standard (DL8: sonnet crafts, haiku reviews), then the feature's final gates and the finalize checklist.
 
+0. **First thing: fix R3** (below), as a bugfix with its own test that fails first, renaming what it touches (DL14). Then R1 and R2, which need a sketch.
 1. **Start of S4: sketches with the maintainer first.** S4 shows dates and progress for items above the Teams, so it
    needs the visualization skill and a UI sketch the maintainer approves before the acceptance designer runs. Also
    decide where the new reason "a Feature has no Work Items" shows: today it is exposed only at the Delivery read
