@@ -674,7 +674,7 @@
 "C": 1,
 "D": 7,
 "E": 9,
-"F": 689,
+"F": 698,
 "K": 7,
 "L": 6,
 "N": 54,
@@ -3002,7 +3002,8 @@
 }
 ],
 "decisions": [
-"F640"
+"F640",
+"F693"
 ],
 "impact": [
 {
@@ -3064,6 +3065,24 @@
 "kind": "domain service",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs:7",
 "reason": "F688"
+},
+{
+"decision": "Changed",
+"kind": "architecture rule",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModuleRules.cs:15",
+"reason": "F696"
+},
+{
+"decision": "Changed",
+"kind": "architecture test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesLayoutArchUnitTest.cs:18",
+"reason": "F697"
+},
+{
+"decision": "Changed",
+"kind": "architecture test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesModuleBoundariesArchUnitTest.cs:36",
+"reason": "F698"
 }
 ],
 "reuse": [
@@ -3126,6 +3145,24 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs:7",
 "reason": "F686",
 "symbol": "DeliveryMetrics"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModuleRules.cs:15",
+"reason": "F694",
+"symbol": "ModuleRules"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesLayoutArchUnitTest.cs:18",
+"reason": "F695",
+"symbol": "PromisesLayoutArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesModuleBoundariesArchUnitTest.cs:36",
+"reason": "F692",
+"symbol": "PromisesModuleBoundariesArchUnitTest"
 }
 ]
 },
@@ -3176,10 +3213,26 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs",
 "reason": "F684"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModuleRules.cs",
+"reason": "F690"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesLayoutArchUnitTest.cs",
+"reason": "F691"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesModuleBoundariesArchUnitTest.cs",
+"reason": "F692"
 }
 ],
 "verification": [
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DeliveryDateFromCompletionOutlookTest|FullyQualifiedName~CompletionOutlookLawsTest\""
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DeliveryDateFromCompletionOutlookTest|FullyQualifiedName~CompletionOutlookLawsTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~PromisesLayoutArchUnitTest|FullyQualifiedName~PromisesModuleBoundariesArchUnitTest|FullyQualifiedName~ForecastingModuleBoundariesArchUnitTest|FullyQualifiedName~ContextContractsMembershipArchUnitTest\""
 ]
 },
 "S4": {
@@ -4220,6 +4273,15 @@
 "F688": "Date and likelihoods unchanged where every part has a forecast; no date with named reasons otherwise; a done Feature without children counts as nothing left",
 "F689": "UnitLevel and its schema were typed to TEAM_LEVEL | PORTFOLIO_LEVEL; widened to any held level id (S2 made the schema accept any level from 1 and added UpperUnitLevel)",
 "F69": "ILicenseService",
+"F690": "Owns DomainReachesOnlyTheKernelAndTheBaseLibrary and its kernel parameter, which FlowMetricsModuleLayoutArchUnitTest already widens with a Contracts pattern",
+"F691": "ThePromisesDomain_ReachesOnlyTheSharedKernelAndTheBaseLibrary passes kernel: KernelRules.TheModels plus ForecastingsPublishedOutlook",
+"F692": "Its same-named Domain test passes the same widened kernel",
+"F693": "Promises Domain may read Forecasting's published outlook (option a, narrowed). DeliveryMetrics and DeliveryCompletionForecast stay in Promises.Domain and keep the date calculation pure: they are handed outlooks and answer. ADR-270 makes Forecasting to Promises a customer/supplier edge, and CompletionOutlook is Forecasting's published language: an immutable value holding no service, so reading it keeps the Domain testable by handing it values, which is the reason the rule exists. The rule widens through its existing kernel parameter, as FlowMetricsModuleLayoutArchUnitTest already does with a Contracts pattern, but only by the named pattern ModuleRules.ForecastingsPublishedOutlook (CompletionOutlook, its nested cases and ForecastRow), never all of Forecasting.Contracts, whose ports (IItemForecastReader, IForecastService) stay out of reach of any Domain; a fixture row proves that. Both Promises Domain tests use it: PromisesLayoutArchUnitTest and PromisesModuleBoundariesArchUnitTest. Rejected: (b) moving the outlook into Promises.Application, because the date rule would leave the Domain for a service; whole-Contracts widening, because it would let a Domain type hold a port. S4 adds the upper-item blend inside Forecasting, so it needs no further rule change; if an S4 reader in another module's Domain reads the outlook, it uses the same named pattern.",
+"F694": "Owns DomainReachesOnlyTheKernelAndTheBaseLibrary and its kernel parameter, which FlowMetricsModuleLayoutArchUnitTest already widens with a Contracts pattern; it gains one named pattern, ForecastingsPublishedOutlook, matching exactly Lighthouse.Backend.Modules.Forecasting.Contracts.CompletionOutlook (with its nested cases) and ForecastRow",
+"F695": "ThePromisesDomain_ReachesOnlyTheSharedKernelAndTheBaseLibrary passes kernel: KernelRules.TheModels plus ForecastingsPublishedOutlook; a made-up Promises Domain type reaching another Forecasting Contracts type (IItemForecastReader) still fails, as a new fixture row",
+"F696": "New named pattern; the rule and every other caller unchanged",
+"F697": "Promises Domain may read the outlook and nothing else from Forecasting",
+"F698": "Same rule as the layout test",
 "F7": "A Delivery's date comes from one completion outlook: a part without a forecast means no date and the reason is named; a Feature with no Work Items and no default size now stops the date; a finished item without children counts as done; other dates stay as they are",
 "F70": "IFeatureWorkReader",
 "F71": "IItemForecastReader",

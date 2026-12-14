@@ -4175,12 +4175,37 @@ Extend
 Computes the Delivery's date and likelihoods; it blends the items' outlooks so a part without a forecast means no date
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ModuleRules\.cs
+
+Extend
+
+```text
+Owns DomainReachesOnlyTheKernelAndTheBaseLibrary and its kernel parameter, which FlowMetricsModuleLayoutArchUnitTest already widens with a Contracts pattern
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PromisesLayoutArchUnitTest\.cs
+
+Extend
+
+```text
+ThePromisesDomain_ReachesOnlyTheSharedKernelAndTheBaseLibrary passes kernel: KernelRules.TheModels plus ForecastingsPublishedOutlook
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PromisesModuleBoundariesArchUnitTest\.cs
+
+Extend
+
+```text
+Its same-named Domain test passes the same widened kernel
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/DeliveryDateFromCompletionOutlookTest\.cs
 
 #### Verification
 
 ```text
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~DeliveryDateFromCompletionOutlookTest|FullyQualifiedName~CompletionOutlookLawsTest"
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~PromisesLayoutArchUnitTest|FullyQualifiedName~PromisesModuleBoundariesArchUnitTest|FullyQualifiedName~ForecastingModuleBoundariesArchUnitTest|FullyQualifiedName~ContextContractsMembershipArchUnitTest"
 ```
 
 #### Supports
@@ -4234,6 +4259,10 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 ```text
 Where the completion outlook lives (context map, ADR-270): Forecasting owns it, because Forecasting answers "when" at every level and composes upward; Promises compares a Delivery's target with it and is a customer (the Forecasting to Promises edge). It is published language: Modules/Forecasting/Contracts/CompletionOutlook.cs, a pure immutable value with no service, registered in ContextContractsMembership.PublishedInPlace as Seed with Closure entries for the types its signature names. ForecastingModuleBoundariesArchUnitTest's Application rule already exempts published types, so no list grows: OutsideTypesReachingTheDomain keeps only LighthouseAppContext and OtherOutsideTypesReachingTheApplication is unchanged. Rejected: an exception on the shrink-only Domain list (it would grow a list that only shrinks); placing it in Promises (S4 blends upper items with no Delivery, and Forecasting would then read Promises, the reverse of the map).
+```
+
+```text
+Promises Domain may read Forecasting's published outlook (option a, narrowed). DeliveryMetrics and DeliveryCompletionForecast stay in Promises.Domain and keep the date calculation pure: they are handed outlooks and answer. ADR-270 makes Forecasting to Promises a customer/supplier edge, and CompletionOutlook is Forecasting's published language: an immutable value holding no service, so reading it keeps the Domain testable by handing it values, which is the reason the rule exists. The rule widens through its existing kernel parameter, as FlowMetricsModuleLayoutArchUnitTest already does with a Contracts pattern, but only by the named pattern ModuleRules.ForecastingsPublishedOutlook (CompletionOutlook, its nested cases and ForecastRow), never all of Forecasting.Contracts, whose ports (IItemForecastReader, IForecastService) stay out of reach of any Domain; a fixture row proves that. Both Promises Domain tests use it: PromisesLayoutArchUnitTest and PromisesModuleBoundariesArchUnitTest. Rejected: (b) moving the outlook into Promises.Application, because the date rule would leave the Domain for a service; whole-Contracts widening, because it would let a Domain type hold a port. S4 adds the upper-item blend inside Forecasting, so it needs no further rule change; if an S4 reader in another module's Domain reads the outlook, it uses the same named pattern.
 ```
 
 ##### Constraints
@@ -4342,6 +4371,36 @@ Extend
 Existing owner of a Delivery's date and likelihood from its items' forecasts; it reads CompletionOutlook (Blend, then Combine for display)
 ```
 
+ModuleRules
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ModuleRules\.cs\:15
+
+Extend
+
+```text
+Owns DomainReachesOnlyTheKernelAndTheBaseLibrary and its kernel parameter, which FlowMetricsModuleLayoutArchUnitTest already widens with a Contracts pattern; it gains one named pattern, ForecastingsPublishedOutlook, matching exactly Lighthouse.Backend.Modules.Forecasting.Contracts.CompletionOutlook (with its nested cases) and ForecastRow
+```
+
+PromisesLayoutArchUnitTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PromisesLayoutArchUnitTest\.cs\:18
+
+Extend
+
+```text
+ThePromisesDomain_ReachesOnlyTheSharedKernelAndTheBaseLibrary passes kernel: KernelRules.TheModels plus ForecastingsPublishedOutlook; a made-up Promises Domain type reaching another Forecasting Contracts type (IItemForecastReader) still fails, as a new fixture row
+```
+
+PromisesModuleBoundariesArchUnitTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PromisesModuleBoundariesArchUnitTest\.cs\:36
+
+Extend
+
+```text
+Its same-named Domain test passes the same widened kernel
+```
+
 ##### Impact
 
 published value type
@@ -4442,6 +4501,36 @@ Changed
 
 ```text
 Date and likelihoods unchanged where every part has a forecast; no date with named reasons otherwise; a done Feature without children counts as nothing left
+```
+
+architecture rule
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ModuleRules\.cs\:15
+
+Changed
+
+```text
+New named pattern; the rule and every other caller unchanged
+```
+
+architecture test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PromisesLayoutArchUnitTest\.cs\:18
+
+Changed
+
+```text
+Promises Domain may read the outlook and nothing else from Forecasting
+```
+
+architecture test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PromisesModuleBoundariesArchUnitTest\.cs\:36
+
+Changed
+
+```text
+Same rule as the layout test
 ```
 
 ##### Agreement
