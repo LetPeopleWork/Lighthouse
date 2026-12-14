@@ -1,10 +1,6 @@
 import type { IBaseSettings } from "../../models/Common/BaseSettings";
 import { parseBlockedStalenessThreshold } from "../../models/Common/BaseSettings";
-import {
-	PORTFOLIO_LEVEL,
-	TEAM_LEVEL,
-	type UnitLevel,
-} from "../../models/Mapping/UnitLevel";
+import { TEAM_LEVEL } from "../../models/Mapping/UnitLevel";
 import type { Portfolio } from "../../models/Portfolio/Portfolio";
 import type { IPortfolioSettings } from "../../models/Portfolio/PortfolioSettings";
 import type { Team } from "../../models/Team/Team";
@@ -12,46 +8,48 @@ import type { ITeamSettings } from "../../models/Team/TeamSettings";
 import { ApiError } from "./ApiError";
 import { BaseApiService } from "./BaseApiService";
 
-/** What each level holds: a leaf unit on the Teams level, an upper unit above it. */
-interface UnitsByLevel {
-	[TEAM_LEVEL]: Team;
-	[PORTFOLIO_LEVEL]: Portfolio;
-}
+/** The number of any level, as its address names it; the Teams level is 1 and every level above it holds upper units. */
+type LevelNumber = number;
 
-/** The settings of what each level holds. */
-interface SettingsByLevel {
-	[TEAM_LEVEL]: ITeamSettings;
-	[PORTFOLIO_LEVEL]: IPortfolioSettings;
-}
+/** What a level holds: a leaf unit on the Teams level, an upper unit on any level above it, either when the level is not known. */
+type HeldOn<L extends LevelNumber, Leaf, Upper> = number extends L
+	? Leaf | Upper
+	: L extends typeof TEAM_LEVEL
+		? Leaf
+		: Upper;
 
-export type UnitOfLevel<L extends UnitLevel> = UnitsByLevel[L];
-export type UnitSettingsOfLevel<L extends UnitLevel> = SettingsByLevel[L];
+export type UnitOfLevel<L extends LevelNumber> = HeldOn<L, Team, Portfolio>;
+export type UnitSettingsOfLevel<L extends LevelNumber> = HeldOn<
+	L,
+	ITeamSettings,
+	IPortfolioSettings
+>;
 
 export interface IUnitService {
 	/** Every unit of a level the caller may read. */
-	listUnits<L extends UnitLevel>(level: L): Promise<UnitsByLevel[L][]>;
-	createUnit<L extends UnitLevel>(
-		level: L,
-		settings: SettingsByLevel[L],
-	): Promise<SettingsByLevel[L]>;
-	/** The unit, or nothing when it is not there or the caller may not read it. */
-	getUnit<L extends UnitLevel>(
-		level: L,
-		unit: number,
-	): Promise<UnitOfLevel<L> | null>;
-	getUnitSettings<L extends UnitLevel>(
-		level: L,
-		unit: number,
-	): Promise<UnitSettingsOfLevel<L>>;
-	saveUnit<L extends UnitLevel>(
+	listUnits<L extends LevelNumber>(level: L): Promise<UnitOfLevel<L>[]>;
+	createUnit<L extends LevelNumber>(
 		level: L,
 		settings: UnitSettingsOfLevel<L>,
 	): Promise<UnitSettingsOfLevel<L>>;
-	refreshUnit(level: UnitLevel, unit: number): Promise<void>;
-	deleteUnit(level: UnitLevel, unit: number): Promise<void>;
+	/** The unit, or nothing when it is not there or the caller may not read it. */
+	getUnit<L extends LevelNumber>(
+		level: L,
+		unit: number,
+	): Promise<UnitOfLevel<L> | null>;
+	getUnitSettings<L extends LevelNumber>(
+		level: L,
+		unit: number,
+	): Promise<UnitSettingsOfLevel<L>>;
+	saveUnit<L extends LevelNumber>(
+		level: L,
+		settings: UnitSettingsOfLevel<L>,
+	): Promise<UnitSettingsOfLevel<L>>;
+	refreshUnit(level: LevelNumber, unit: number): Promise<void>;
+	deleteUnit(level: LevelNumber, unit: number): Promise<void>;
 }
 
-const addressOf = (level: UnitLevel, unit: number): string =>
+const addressOf = (level: LevelNumber, unit: number): string =>
 	`/levels/${level}/units/${unit}`;
 
 const dayOrNull = (value: Date | string | null | undefined): Date | null =>
@@ -71,61 +69,72 @@ const withBaseValues = <S extends IBaseSettings>(settings: S): S => {
 	return settings;
 };
 
-/** How each level's answers become its models; the pairing of level and type is the compiler's to check. */
-type PerLevel = {
-	[L in UnitLevel]: (answer: SettingsByLevel[L]) => SettingsByLevel[L];
+/** A leaf unit's settings also carry the dates of its throughput history. */
+const leafSettings = (answer: ITeamSettings): ITeamSettings => {
+	const settings = withBaseValues(answer);
+	settings.throughputHistoryStartDate = new Date(
+		settings.throughputHistoryStartDate,
+	);
+	settings.throughputHistoryEndDate = new Date(
+		settings.throughputHistoryEndDate,
+	);
+	return settings;
 };
 
-const settingsOfLevel: PerLevel = {
-	[TEAM_LEVEL]: (answer) => {
-		const settings = withBaseValues(answer);
-		settings.throughputHistoryStartDate = new Date(
-			settings.throughputHistoryStartDate,
-		);
-		settings.throughputHistoryEndDate = new Date(
-			settings.throughputHistoryEndDate,
-		);
-		return settings;
-	},
-	[PORTFOLIO_LEVEL]: (answer) => withBaseValues(answer),
-};
+/** How a level's answer becomes its settings: the leaf unit's on the Teams level, an upper unit's on any level above. */
+const settingsOfLevel = <L extends LevelNumber>(
+	level: L,
+	answer: UnitSettingsOfLevel<L>,
+): UnitSettingsOfLevel<L> =>
+	(level === TEAM_LEVEL
+		? leafSettings(answer as ITeamSettings)
+		: withBaseValues(answer as IPortfolioSettings)) as UnitSettingsOfLevel<L>;
 
 /** Reads and changes any unit through the one set of routes every level answers. */
 export class UnitService extends BaseApiService implements IUnitService {
-	private static readonly unitOfLevel: {
-		[L in UnitLevel]: (answer: unknown) => UnitsByLevel[L] | null;
-	} = {
-		[TEAM_LEVEL]: (answer) => BaseApiService.deserializeTeam(answer),
-		[PORTFOLIO_LEVEL]: (answer) => BaseApiService.deserializePortfolio(answer),
-	};
+	private static unitOfLevel<L extends LevelNumber>(
+		level: L,
+		answer: unknown,
+	): UnitOfLevel<L> | null {
+		return (
+			level === TEAM_LEVEL
+				? BaseApiService.deserializeTeam(answer)
+				: BaseApiService.deserializePortfolio(answer)
+		) as UnitOfLevel<L> | null;
+	}
 
-	private static readonly listOfLevel: {
-		[L in UnitLevel]: (answer: unknown[]) => UnitsByLevel[L][];
-	} = {
-		[TEAM_LEVEL]: (answer) =>
-			answer
+	private static listOfLevel<L extends LevelNumber>(
+		level: L,
+		answer: unknown[],
+	): UnitOfLevel<L>[] {
+		if (level === TEAM_LEVEL) {
+			return answer
 				.map((element) => BaseApiService.deserializeTeam(element))
-				.filter((team): team is Team => team !== null),
-		[PORTFOLIO_LEVEL]: (answer) =>
-			answer.map((element) => BaseApiService.deserializePortfolio(element)),
-	};
+				.filter((team): team is Team => team !== null) as UnitOfLevel<L>[];
+		}
 
-	listUnits<L extends UnitLevel>(level: L): Promise<UnitsByLevel[L][]> {
+		return answer.map((element) =>
+			BaseApiService.deserializePortfolio(element),
+		) as UnitOfLevel<L>[];
+	}
+
+	listUnits<L extends LevelNumber>(level: L): Promise<UnitOfLevel<L>[]> {
 		return this.withErrorHandling(async () => {
 			const endpoint = `/levels/${level}/units`;
 			const response = await this.apiService.get<unknown[]>(endpoint);
-			return UnitService.listOfLevel[level](
+			return UnitService.listOfLevel(
+				level,
 				BaseApiService.asArray(response.data, endpoint),
 			);
 		});
 	}
 
-	createUnit<L extends UnitLevel>(
+	createUnit<L extends LevelNumber>(
 		level: L,
-		settings: SettingsByLevel[L],
-	): Promise<SettingsByLevel[L]> {
+		settings: UnitSettingsOfLevel<L>,
+	): Promise<UnitSettingsOfLevel<L>> {
 		return this.withErrorHandling(async () => {
-			const response = await this.apiService.post<SettingsByLevel[L]>(
+			const response = await this.apiService.post<UnitSettingsOfLevel<L>>(
 				`/levels/${level}/units`,
 				settings,
 			);
@@ -133,16 +142,16 @@ export class UnitService extends BaseApiService implements IUnitService {
 		});
 	}
 
-	async getUnit<L extends UnitLevel>(
+	async getUnit<L extends LevelNumber>(
 		level: L,
 		unit: number,
-	): Promise<UnitsByLevel[L] | null> {
+	): Promise<UnitOfLevel<L> | null> {
 		try {
 			return await this.withErrorHandling(async () => {
 				const response = await this.apiService.get<unknown>(
 					addressOf(level, unit),
 				);
-				return UnitService.unitOfLevel[level](response.data);
+				return UnitService.unitOfLevel(level, response.data);
 			});
 		} catch (error) {
 			if (error instanceof ApiError && error.code === 404) {
@@ -153,24 +162,24 @@ export class UnitService extends BaseApiService implements IUnitService {
 		}
 	}
 
-	getUnitSettings<L extends UnitLevel>(
+	getUnitSettings<L extends LevelNumber>(
 		level: L,
 		unit: number,
-	): Promise<SettingsByLevel[L]> {
+	): Promise<UnitSettingsOfLevel<L>> {
 		return this.withErrorHandling(async () => {
-			const response = await this.apiService.get<SettingsByLevel[L]>(
+			const response = await this.apiService.get<UnitSettingsOfLevel<L>>(
 				`${addressOf(level, unit)}/settings`,
 			);
-			return settingsOfLevel[level](response.data);
+			return settingsOfLevel(level, response.data);
 		});
 	}
 
-	saveUnit<L extends UnitLevel>(
+	saveUnit<L extends LevelNumber>(
 		level: L,
-		settings: SettingsByLevel[L],
-	): Promise<SettingsByLevel[L]> {
+		settings: UnitSettingsOfLevel<L>,
+	): Promise<UnitSettingsOfLevel<L>> {
 		return this.withErrorHandling(async () => {
-			const response = await this.apiService.put<SettingsByLevel[L]>(
+			const response = await this.apiService.put<UnitSettingsOfLevel<L>>(
 				addressOf(level, settings.id),
 				settings,
 			);
@@ -178,13 +187,13 @@ export class UnitService extends BaseApiService implements IUnitService {
 		});
 	}
 
-	async refreshUnit(level: UnitLevel, unit: number): Promise<void> {
+	async refreshUnit(level: LevelNumber, unit: number): Promise<void> {
 		await this.withErrorHandling(async () => {
 			await this.apiService.post<void>(`${addressOf(level, unit)}/refresh`);
 		});
 	}
 
-	deleteUnit(level: UnitLevel, unit: number): Promise<void> {
+	deleteUnit(level: LevelNumber, unit: number): Promise<void> {
 		return this.withErrorHandling(async () => {
 			await this.apiService.delete<void>(addressOf(level, unit));
 		});

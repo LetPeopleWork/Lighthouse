@@ -18,6 +18,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
         /// <summary>The unit's level is removed, so no unit can be created on it; nothing was saved.</summary>
         public sealed record LevelRemoved : UnitSaveOutcome;
 
+        /// <summary>No level with this number holds the unit, so nothing was saved.</summary>
+        public sealed record LevelNotFound(LevelId Level) : UnitSaveOutcome;
+
         /// <summary>The structure kept changing while the unit was created, so nothing was saved.</summary>
         public sealed record ChangedMeanwhile : UnitSaveOutcome;
     }

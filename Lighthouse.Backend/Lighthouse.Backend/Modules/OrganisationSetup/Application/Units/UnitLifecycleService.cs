@@ -61,6 +61,16 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
             return outcome is UnitSaveOutcome.UnitSaved saved ? await Announced(saved.Unit, cancellationToken) : outcome;
         }
 
+        public Task<UnitSaveOutcome> CreateUpperUnit(LevelId level, Unit unit, CancellationToken cancellationToken)
+        {
+            if (level == LevelId.Portfolio && unit is Portfolio upperUnit)
+            {
+                return CreatePortfolio(upperUnit, cancellationToken);
+            }
+
+            return Task.FromResult<UnitSaveOutcome>(new UnitSaveOutcome.LevelNotFound(level));
+        }
+
         public Task<DeletionOutcome> Delete(UnitId unit, CancellationToken cancellationToken)
         {
             if (unit.IsTeam)

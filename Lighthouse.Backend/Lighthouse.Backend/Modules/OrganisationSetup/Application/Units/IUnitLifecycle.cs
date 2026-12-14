@@ -10,6 +10,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 
         Task<UnitSaveOutcome> CreatePortfolio(Portfolio portfolio, CancellationToken cancellationToken);
 
+        /// <summary>Creates an upper unit on the given level; a level that holds no such unit answers that it is not found.</summary>
+        Task<UnitSaveOutcome> CreateUpperUnit(LevelId level, Unit unit, CancellationToken cancellationToken);
+
         Task<DeletionOutcome> Delete(UnitId unit, CancellationToken cancellationToken);
     }
 }
