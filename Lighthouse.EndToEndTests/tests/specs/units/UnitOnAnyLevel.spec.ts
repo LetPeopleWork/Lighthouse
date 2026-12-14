@@ -7,6 +7,7 @@ const testWithDependencies = testWithDemoData(DEPENDENCIES_SCENARIO_ID);
 
 const UPPER_UNIT_NAME = "Project Ocean Explorer";
 const PROGRAM_NAME = "Digital Ocean Program";
+const PROGRAM_ITEM_TYPE = "Change";
 
 const addTheProgramsOnTop = async (
 	request: APIRequestContext,
@@ -24,7 +25,26 @@ const addTheProgramsOnTop = async (
 	return (await response.json()).level;
 };
 
-/** Creates a Program that reads what the given upper unit reads, so it is set up as the create page would set it up. */
+/** Ticks a type for the new level on a connection, as the connection's mapping editor does; a new level starts with none. */
+const tickATypeForTheLevel = async (
+	request: APIRequestContext,
+	connectionId: number,
+	level: number,
+): Promise<void> => {
+	const mapping = await (
+		await request.get(`/api/latest/connection-mappings/${connectionId}`)
+	).json();
+	const response = await request.post(
+		`/api/latest/connection-mappings/${connectionId}/levels/${level}/types`,
+		{ data: { type: PROGRAM_ITEM_TYPE, version: mapping.version } },
+	);
+	expect(
+		response.ok(),
+		`ticking ${PROGRAM_ITEM_TYPE} for level ${level} answered ${response.status()}`,
+	).toBe(true);
+};
+
+/** Creates a Program on the connection and query of the given upper unit, reading the type its level ticks, as the create page would set it up. */
 const createAProgramLike = async (
 	request: APIRequestContext,
 	level: number,
@@ -33,8 +53,18 @@ const createAProgramLike = async (
 	const settings = await (
 		await request.get(`/api/latest/levels/2/units/${upperUnitId}/settings`)
 	).json();
+	await tickATypeForTheLevel(
+		request,
+		settings.workTrackingSystemConnectionId,
+		level,
+	);
 	const response = await request.post(`/api/latest/levels/${level}/units`, {
-		data: { ...settings, id: 0, name: PROGRAM_NAME },
+		data: {
+			...settings,
+			id: 0,
+			name: PROGRAM_NAME,
+			workItemTypes: [PROGRAM_ITEM_TYPE],
+		},
 	});
 	expect(
 		response.ok(),
