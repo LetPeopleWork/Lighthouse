@@ -16,8 +16,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
             Place = place;
         }
 
-        public static LevelPosition Leaf { get; } = new(LeafPlace);
-
         /// <summary>The place as stored and as the levels read answers it; compare positions with this type, never with the number.</summary>
         public int Place { get; }
 
@@ -33,8 +31,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
                     nameof(place),
                     place,
                     $"A level sits on place {LeafPlace} or higher, counted from the leaf units, but place {place} was given. Read the place from the stored levels.");
-
-        public LevelPosition OneHigher() => new(Place + 1);
 
         public bool IsAbove(LevelPosition other)
         {
