@@ -527,6 +527,146 @@
 "stimulus": "F563",
 "user_result": "F565"
 }
+],
+"S3": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F649",
+"test": "A_Delivery_whose_Features_all_have_Work_Items_and_forecasts_keeps_its_date_and_likelihood",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/DeliveryDateFromCompletionOutlookTest.cs"
+},
+"expected": "F647",
+"stimulus": "F646",
+"user_result": "F648"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F653",
+"test": "A_Delivery_holding_an_open_Feature_without_Work_Items_has_no_date_and_names_that_Feature",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/DeliveryDateFromCompletionOutlookTest.cs"
+},
+"expected": "F651",
+"stimulus": "F650",
+"user_result": "F652"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F657",
+"test": "A_Delivery_holding_only_an_open_Feature_without_Work_Items_is_not_read_as_done_today",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/DeliveryDateFromCompletionOutlookTest.cs"
+},
+"expected": "F655",
+"stimulus": "F654",
+"user_result": "F656"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F661",
+"test": "A_finished_Feature_without_Work_Items_counts_as_nothing_left_and_the_Delivery_keeps_its_date",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/DeliveryDateFromCompletionOutlookTest.cs"
+},
+"expected": "F659",
+"stimulus": "F658",
+"user_result": "F660"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F665",
+"test": "A_Delivery_where_a_Team_beneath_has_no_forecast_has_no_date_and_names_that_Team",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/DeliveryDateFromCompletionOutlookTest.cs"
+},
+"expected": "F663",
+"stimulus": "F662",
+"user_result": "F664"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F669",
+"test": "The_order_in_which_two_outlooks_are_blended_does_not_matter",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/CompletionOutlookLawsTest.cs"
+},
+"expected": "F667",
+"stimulus": "F666",
+"user_result": "F668"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F673",
+"test": "A_Delivery_is_stopped_named_forecast_or_done_as_its_Features_say",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/CompletionOutlookLawsTest.cs"
+},
+"expected": "F671",
+"stimulus": "F670",
+"user_result": "F672"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F677",
+"test": "A_Delivery_that_takes_on_one_more_Feature_is_never_done_sooner",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/CompletionOutlookLawsTest.cs"
+},
+"expected": "F675",
+"stimulus": "F674",
+"user_result": "F676"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F681",
+"test": "TheCompletionOutlook_IsDecidedFromForecastingsContractsDomainAndPlainValuesAlone",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CompletionOutlookUsesOnlyForecastingDomainArchUnitTest.cs"
+},
+"expected": "F679",
+"stimulus": "F678",
+"user_result": "F680"
+}
 ]
 },
 "counters": {
@@ -534,7 +674,7 @@
 "C": 1,
 "D": 7,
 "E": 9,
-"F": 645,
+"F": 681,
 "K": 7,
 "L": 6,
 "N": 54,
@@ -3999,10 +4139,46 @@
 "F643": "New published type of Forecasting; registered in ContextContractsMembership.PublishedInPlace",
 "F644": "PublishedInPlace gains InPlace(\"CompletionOutlook\", \"Forecasting\", Seed) and a Closure entry for each type its public signature names (its row and reason types)",
 "F645": "CompletionOutlook and every type its signature names depend on nothing outside Forecasting's Contracts and Domain, the Models value types they name and the base library, transitively: no Application, Adapters, Entity Framework or other module",
+"F646": "Read a Delivery due in 25 days whose two Features both have Work Items and Team forecasts",
+"F647": "70 percent likely by its date, done on day 25 in half of the runs and day 30 in 85 percent, no reason named",
+"F648": "The Delivery shows the same date and likelihood as before",
+"F649": "a different join of the Teams that happens to give the same two percentiles and likelihood for these two histograms",
 "F65": "Edits the source per level",
+"F650": "Read a Delivery holding the two forecast Features and an open Feature with no Work Items and no default size",
+"F651": "No likelihood, no date, and exactly one reason: that Feature has no Work Items",
+"F652": "The Delivery has no date and says which Feature has no Work Items",
+"F653": "a Feature with a default size is also stopped; default size on is not exercised here",
+"F654": "Read a Delivery holding only an open Feature with no Work Items and no default size",
+"F655": "No likelihood, no date, and the Feature named as having no Work Items, instead of done today",
+"F656": "A Delivery of only empty Features is not shown as finished",
+"F657": "the reason is named twice when the Feature is reached twice",
+"F658": "Read a Delivery holding the two forecast Features and a finished Feature with no Work Items",
+"F659": "Same 70 percent and days 25 and 30 as the first Delivery, no reason named",
 "F66": "Stored rows migrated: today's Team and Portfolio values fill levels 1 and 2",
+"F660": "A finished Feature without Work Items counts as done and does not move the date",
+"F661": "a finished Feature with Work Items still left is also read as nothing left",
+"F662": "Read a Delivery holding a forecast Feature and a Feature whose Team still has 4 Work Items but no forecast",
+"F663": "No likelihood, no date, and exactly one reason: that Team has no forecast",
+"F664": "The Delivery has no date and names the Team without a forecast",
+"F665": "a Team with a forecast of zero runs is treated as forecast",
+"F666": "Blend every pair and triple of outlooks drawn from all three states over three rows and three reasons",
+"F667": "Order and grouping do not matter, blending twice and blending with nothing left change nothing, every reason is kept, any reason means no forecast, and each Team gets all its rows once only when shown",
+"F668": "Blended dates never depend on how parts are grouped and never lose why there is no date",
+"F669": "the caller's per-Team and across-Team maths given to the display step is wrong",
 "F67": "ILevelAdministration, IUnitLifecycle, the unit refresh port, the unit and item read services, the Delivery read, ConnectionMappingAdministrationService; HTTP controllers and the React pages adapt to them",
+"F670": "300 generated Deliveries of 1 to 3 Features, each finished without Work Items, open without Work Items, or with work of 1 to 3 Teams with or without a forecast",
+"F671": "Reasons exactly as the Features say; any reason means no date; remaining forecast work means a date after today; otherwise certain and done today",
+"F672": "A Delivery is never done today while work remains and always says why it has no date",
+"F673": "an item above the Features without children is mishandled; only Features are generated in this slice",
+"F674": "300 generated forecastable Deliveries, each read before and after taking on one more generated Feature",
+"F675": "No percentile date of the larger Delivery is earlier than before",
+"F676": "Adding work never makes a Delivery look done sooner",
+"F677": "the date moves later by a wrong amount",
+"F678": "Check the dependencies of the completion outlook and every type its signature names across the built backend",
+"F679": "They reach only Forecasting's Contracts and Domain, the plain Models values they name and the base library, transitively",
 "F68": "IOrganisationStructureStore",
+"F680": "The date rule can be checked on plain values and stays the same for items on every level",
+"F681": "a reader of the outlook outside Forecasting reaches Application code itself",
 "F69": "ILicenseService",
 "F7": "A Delivery's date comes from one completion outlook: a part without a forecast means no date and the reason is named; a Feature with no Work Items and no default size now stops the date; a finished item without children counts as done; other dates stay as they are",
 "F70": "IFeatureWorkReader",

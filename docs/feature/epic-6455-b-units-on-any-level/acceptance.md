@@ -1085,6 +1085,292 @@ the Program's page shows no items, since the new level ticks no types on the dem
 
 None.
 
+### S3
+
+##### Covers
+
+P5
+
+```text
+Read a Delivery due in 25 days whose two Features both have Work Items and Team forecasts
+```
+
+```text
+70 percent likely by its date, done on day 25 in half of the runs and day 30 in 85 percent, no reason named
+```
+
+```text
+The Delivery shows the same date and likelihood as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/DeliveryDateFromCompletionOutlookTest\.cs
+
+A\_Delivery\_whose\_Features\_all\_have\_Work\_Items\_and\_forecasts\_keeps\_its\_date\_and\_likelihood
+
+```text
+a different join of the Teams that happens to give the same two percentiles and likelihood for these two histograms
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Read a Delivery holding the two forecast Features and an open Feature with no Work Items and no default size
+```
+
+```text
+No likelihood, no date, and exactly one reason: that Feature has no Work Items
+```
+
+```text
+The Delivery has no date and says which Feature has no Work Items
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/DeliveryDateFromCompletionOutlookTest\.cs
+
+A\_Delivery\_holding\_an\_open\_Feature\_without\_Work\_Items\_has\_no\_date\_and\_names\_that\_Feature
+
+```text
+a Feature with a default size is also stopped; default size on is not exercised here
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Read a Delivery holding only an open Feature with no Work Items and no default size
+```
+
+```text
+No likelihood, no date, and the Feature named as having no Work Items, instead of done today
+```
+
+```text
+A Delivery of only empty Features is not shown as finished
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/DeliveryDateFromCompletionOutlookTest\.cs
+
+A\_Delivery\_holding\_only\_an\_open\_Feature\_without\_Work\_Items\_is\_not\_read\_as\_done\_today
+
+```text
+the reason is named twice when the Feature is reached twice
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Read a Delivery holding the two forecast Features and a finished Feature with no Work Items
+```
+
+```text
+Same 70 percent and days 25 and 30 as the first Delivery, no reason named
+```
+
+```text
+A finished Feature without Work Items counts as done and does not move the date
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/DeliveryDateFromCompletionOutlookTest\.cs
+
+A\_finished\_Feature\_without\_Work\_Items\_counts\_as\_nothing\_left\_and\_the\_Delivery\_keeps\_its\_date
+
+```text
+a finished Feature with Work Items still left is also read as nothing left
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Read a Delivery holding a forecast Feature and a Feature whose Team still has 4 Work Items but no forecast
+```
+
+```text
+No likelihood, no date, and exactly one reason: that Team has no forecast
+```
+
+```text
+The Delivery has no date and names the Team without a forecast
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/DeliveryDateFromCompletionOutlookTest\.cs
+
+A\_Delivery\_where\_a\_Team\_beneath\_has\_no\_forecast\_has\_no\_date\_and\_names\_that\_Team
+
+```text
+a Team with a forecast of zero runs is treated as forecast
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Blend every pair and triple of outlooks drawn from all three states over three rows and three reasons
+```
+
+```text
+Order and grouping do not matter, blending twice and blending with nothing left change nothing, every reason is kept, any reason means no forecast, and each Team gets all its rows once only when shown
+```
+
+```text
+Blended dates never depend on how parts are grouped and never lose why there is no date
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Domain\/CompletionOutlookLawsTest\.cs
+
+The\_order\_in\_which\_two\_outlooks\_are\_blended\_does\_not\_matter
+
+```text
+the caller's per-Team and across-Team maths given to the display step is wrong
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+300 generated Deliveries of 1 to 3 Features, each finished without Work Items, open without Work Items, or with work of 1 to 3 Teams with or without a forecast
+```
+
+```text
+Reasons exactly as the Features say; any reason means no date; remaining forecast work means a date after today; otherwise certain and done today
+```
+
+```text
+A Delivery is never done today while work remains and always says why it has no date
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Domain\/CompletionOutlookLawsTest\.cs
+
+A\_Delivery\_is\_stopped\_named\_forecast\_or\_done\_as\_its\_Features\_say
+
+```text
+an item above the Features without children is mishandled; only Features are generated in this slice
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+300 generated forecastable Deliveries, each read before and after taking on one more generated Feature
+```
+
+```text
+No percentile date of the larger Delivery is earlier than before
+```
+
+```text
+Adding work never makes a Delivery look done sooner
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Domain\/CompletionOutlookLawsTest\.cs
+
+A\_Delivery\_that\_takes\_on\_one\_more\_Feature\_is\_never\_done\_sooner
+
+```text
+the date moves later by a wrong amount
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+Check the dependencies of the completion outlook and every type its signature names across the built backend
+```
+
+```text
+They reach only Forecasting's Contracts and Domain, the plain Models values they name and the base library, transitively
+```
+
+```text
+The date rule can be checked on plain values and stays the same for items on every level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/CompletionOutlookUsesOnlyForecastingDomainArchUnitTest\.cs
+
+TheCompletionOutlook\_IsDecidedFromForecastingsContractsDomainAndPlainValuesAlone
+
+```text
+a reader of the outlook outside Forecasting reaches Application code itself
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
