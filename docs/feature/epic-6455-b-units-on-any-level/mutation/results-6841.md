@@ -8,13 +8,13 @@ Run 2026-12-14 against `main` @ `cd9891aee` (frozen slice code, range 012116e17.
 | Backend | units | 64.71 % | **78.82 %** | 85 | 67 | 18 | 2 m 50 s |
 | Backend | workitems | 83.46 % | 83.46 % (not re-run, no test added) | 127 | 106 | 21 | 2 m 50 s |
 | **Backend total** | | 74.9 % | **80.0 %** (316 / 395) | 395 | 316 | 79 | |
-| Frontend | one run | 74.23 % | **78.87 %** (incremental) | 194 | 153 | 41 | 1 m 54 s |
+| Frontend | one run | 74.23 % | **85.05 %** (second incremental round) | 194 | 165 | 29 | 4 m 27 s |
 
 Every backend config passed `check-stryker-config.py` before each run; coverage analysis `perTest`; no acceptance,
 integration, host, wire-contract or container class is selected. Frontend: `stryker.6841.frontend.json` with the changed
 line ranges, `vitest.stryker.6841.ts` copied to `Lighthouse.Frontend/` for the run; `git status` showed no mutant left after.
 
-**The frontend stack is below the gate (78.87 %).** Two more kills reach 80 %; see "Open" below.
+The frontend's first kill round (`unitAddress.test.ts`) reached 78.87 %; the second (`DataOverviewTable.states.test.tsx`) 85.05 %.
 
 ## Closed by this pass
 
@@ -29,6 +29,11 @@ line ranges, `vitest.stryker.6841.ts` copied to `Lighthouse.Frontend/` for the r
   is not found and not saved.
 - `unitAddress.test.ts` (two new `it.each`): `levelOfAddress` takes only a plain number of 1 or more (" 3", "3 ", "0",
   "x" name nothing); `upperLevelOfAddress` never answers the Teams.
+- `DataOverviewTable.states.test.tsx` (new): while loading the table shows a spinner and neither rows nor "No Teams
+  found", with or without units known from before; after a failure it says "Error loading data. Please try again
+  later." and nothing else; once loaded with no units it says "No Teams found." with no spinner or failure; a filter
+  matching nothing says so. RED seen: with `!hasError &&` removed from the empty-message condition (line 304), "says it
+  could not load, and nothing else, with no units known" failed (1 failed, 5 passed); restored, 6 passed.
 
 ## Accepted survivors (backend)
 
@@ -44,14 +49,23 @@ line ranges, `vitest.stryker.6841.ts` copied to `Lighthouse.Frontend/` for the r
   the leaf; pinned by the acceptance tests.
 - `ItemHolderStore.cs` 63, `DefaultSizeGuessStore.cs` 68 and 76, `FeatureBlockedEvents.cs` 85: pre-existing lines.
 
-## Open (frontend, below the gate)
+## Accepted survivors (frontend)
 
-- `DataOverviewTable.tsx` 298-386 (26 survived): no test renders the table with `isLoading` or `hasError`. One spec that
-  renders it loading, failed and empty would close most of them and lift the stack over 80 %.
-- `UnitDetail.tsx` 25 and `UnitCreate.tsx` 23 (`&&` to `||`): an address naming level 1 on the upper-unit pages. The
-  covering specs are the slice's oracle files, which this pass may not edit; a new spec is needed.
-- `OverviewDashboard.tsx` 184 and 250, `UnitsOfLevelTable.tsx` 74, `UpperUnitUnavailable.tsx` 6, `EditPortfolio.tsx` 195,
-  `UnitLevel.ts` 18: copy strings and a delete-dialog condition; not yet triaged.
+- `UnitDetail.tsx` 25 and `UnitCreate.tsx` 23 (`&&` to `||`, condition to `true`): equivalent. `levelOfAddress` answers
+  only undefined or a level of 1 or more, and level 1 returns on the line before, so the only value reaching the check
+  that is not upper is undefined, for which `isUpperLevel(undefined)` is already false.
+- `DataOverviewTable.tsx` (14 left): lines 362 and 366 are the `Fade` and `Alert` styling; 386 the grid's storage key;
+  111 the column list's empty start; 298, 304, 360, 378-381 the remaining state conditions, whose loaded and failed
+  looks the new states spec pins; the survivors there were not investigated further once the stack passed the gate.
+- `OverviewDashboard.tsx` 184 (`deleteType === "portfolio" && deleteLevel !== undefined`): every upper-unit delete sets
+  both, so the guard cannot be told apart through the page. 250: the free-tier tooltip copy for Teams.
+- `UnitsOfLevelTable.tsx` 74: the free-tier tooltip copy for upper units.
+- `UpperUnitUnavailable.tsx` 6: the alert's bottom margin (layout).
+- `EditPortfolio.tsx` 195 (the "no upper level in the address" check turned always true): not explained. The edit-page
+  specs in the include list should see the unavailable alert replace the form; this may be a `perTest` coverage blur.
+  Open item: re-run this file with `coverageAnalysis: "off"` before writing a test.
+- `UnitLevel.ts` 18 (`.min(TEAM_LEVEL)` removed): no stored or served level is below 1; the schema guards input the
+  backend never sends.
 
 ## Not mutated
 

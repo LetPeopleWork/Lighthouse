@@ -13,6 +13,7 @@ export default defineConfig({
 		include: [
 			"src/components/Common/DataOverviewTable/DataOverviewTable.reportsAndDeliveries.test.tsx",
 			"src/components/Common/DataOverviewTable/DataOverviewTable.test.tsx",
+			"src/components/Common/DataOverviewTable/DataOverviewTable.states.test.tsx",
 			"src/hooks/usePageFreshQuery.test.tsx",
 			"src/hooks/unitListsOwnChanges.test.tsx",
 			"src/hooks/useUnitLists.rerender.test.tsx",
