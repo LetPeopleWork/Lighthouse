@@ -1,5 +1,6 @@
 import type {
 	UsageDataFeaturesHeld,
+	UsageDataLevelPlace,
 	UsageDataOptionalFeature,
 	UsageDataRefinementVerdict,
 	UsageDataReportTemplate,
@@ -29,6 +30,7 @@ export interface NoticedEvent {
 	reportTemplate?: UsageDataReportTemplate;
 	updates?: UsageDataUpdates;
 	featuresHeld?: UsageDataFeaturesHeld;
+	levelPlace?: UsageDataLevelPlace;
 	noticedAt: number;
 }
 

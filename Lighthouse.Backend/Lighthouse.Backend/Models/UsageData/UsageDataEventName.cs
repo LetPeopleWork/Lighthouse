@@ -149,5 +149,11 @@ namespace Lighthouse.Backend.Models.UsageData
         /// nothing: not which level, not how it was called.
         /// </summary>
         LevelRemoved = 35,
+
+        /// <summary>
+        /// A System Admin added a level under Organization, Structure &amp; terms. It carries only the level's place,
+        /// counted from the Teams: not which level, not how it is called.
+        /// </summary>
+        LevelAdded = 36,
     }
 }

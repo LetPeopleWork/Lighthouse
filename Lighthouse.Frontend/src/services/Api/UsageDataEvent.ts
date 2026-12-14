@@ -1,5 +1,6 @@
 import type {
 	UsageDataFeaturesHeld,
+	UsageDataLevelPlace,
 	UsageDataOptionalFeature,
 	UsageDataRefinementVerdict,
 	UsageDataReportTemplate,
@@ -37,6 +38,7 @@ export interface IUsageDataEvent {
 	updates?: UsageDataUpdates;
 	/** Only on the two tab openings: how many Features the page holds, as a band and never the number. */
 	featuresHeld?: UsageDataFeaturesHeld;
+	levelPlace?: UsageDataLevelPlace;
 	/** How long before this batch was handed in the thing happened, so a reader can order them. */
 	offsetMs: number;
 	sequence: number;

@@ -404,6 +404,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Owned("UsageData.UsageDataDecision", "Platform", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.InfraReached),
             CatalogueRow.Owned("UsageData.UsageDataEventName", "Platform", Wire, KernelBlocker.Wire),
             CatalogueRow.Owned("UsageData.UsageDataFeaturesHeld", "Platform", Wire, KernelBlocker.Wire),
+            CatalogueRow.Owned("UsageData.UsageDataLevelPlace", "Platform", Wire, KernelBlocker.Wire),
             CatalogueRow.Owned("UsageData.UsageDataOptionalFeature", "Platform", Wire, KernelBlocker.Wire),
             CatalogueRow.Owned("UsageData.UsageDataRefinementVerdict", "Platform", Wire, KernelBlocker.Wire),
             CatalogueRow.Owned("UsageData.UsageDataReportTemplate", "Platform", Wire, KernelBlocker.Wire),

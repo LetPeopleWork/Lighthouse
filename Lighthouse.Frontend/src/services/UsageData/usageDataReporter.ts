@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { useUsageDataConsentIfKnown } from "../../hooks/useUsageDataConsent";
 import type { ReportTemplateKey } from "../../models/Reports/Report";
 import type {
+	UsageDataLevelPlace,
 	UsageDataOptionalFeature,
 	UsageDataRefinementVerdict,
 	UsageDataReportTemplate,
@@ -29,6 +30,7 @@ export interface UsageDataCapabilityUse {
 	refinementVerdict?: UsageDataRefinementVerdict;
 	reportTemplate?: UsageDataReportTemplate;
 	updates?: UsageDataUpdates;
+	levelPlace?: UsageDataLevelPlace;
 }
 
 /**

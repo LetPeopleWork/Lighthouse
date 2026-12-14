@@ -36,6 +36,8 @@ namespace Lighthouse.Backend.API
 
         internal const string LeafLevelCannotBeRemovedCode = "leaf-level-cannot-be-removed";
 
+        internal const string LevelNeedsPremiumCode = "level-needs-premium";
+
         private readonly IOrganisationStructureQuery structureQuery = structureQuery ?? throw new ArgumentNullException(nameof(structureQuery));
 
         private readonly ILevelAdministration levelAdministration = levelAdministration ?? throw new ArgumentNullException(nameof(levelAdministration));
@@ -114,6 +116,11 @@ namespace Lighthouse.Backend.API
                     LevelExistsCode,
                     "The level was not added.",
                     $"The level above {leaf.UnitPlural} exists already."),
+                LevelWriteOutcome.NeedsPremium => this.RefusedWithCode(
+                    StatusCodes.Status403Forbidden,
+                    LevelNeedsPremiumCode,
+                    "The level was not added.",
+                    "More than two levels need a Premium license. Add a Premium license under Settings, then add the level again."),
                 LevelWriteOutcome.ChangedMeanwhile => LevelsChangedMeanwhile(),
                 _ => throw new InvalidOperationException($"Adding a level answered {outcome}, which an add never answers."),
             };

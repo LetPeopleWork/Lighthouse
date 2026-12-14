@@ -24,8 +24,11 @@ export interface ILevelService extends IUpgradeNotesService {
 	renameLevel(level: UnitLevel, names: ILevelNames): Promise<void>;
 	/** Removes the level above the one where the work is done; it must hold no unit. */
 	removeLevelAbove(): Promise<void>;
-	/** Adds the level above the one where the work is done back, in its seeded words. */
-	addLevelAbove(): Promise<void>;
+	/**
+	 * Adds a level. Without arguments, the level above the one where the work is done comes back in its
+	 * seeded words; with them, a level named `names` goes directly above the level `below`.
+	 */
+	addLevelAbove(below?: number, names?: ILevelNames): Promise<void>;
 }
 
 export class LevelService extends BaseApiService implements ILevelService {

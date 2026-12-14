@@ -77,6 +77,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 
         public Task<LevelWriteOutcome> AddLevelAbove() => levelAddBack.AddLevelAbove();
 
+        public Task<LevelWriteOutcome> AddLevelAbove(LevelId below, LevelNames names) => levelAddBack.AddLevelAbove();
+
         // The rows are only changed here; the compare-and-set save commits them with the level in one transaction,
         // so a lost save leaves them as they were.
         private Task<LevelWriteOutcome> SaveTheRename(StructureForChange read, LevelId level)

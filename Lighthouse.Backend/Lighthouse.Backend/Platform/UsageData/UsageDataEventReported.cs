@@ -32,5 +32,6 @@ namespace Lighthouse.Backend.Platform.UsageData
         UsageDataRefinementVerdict? RefinementVerdict = null,
         UsageDataReportTemplate? ReportTemplate = null,
         UsageDataUpdates? Updates = null,
-        UsageDataFeaturesHeld? FeaturesHeld = null);
+        UsageDataFeaturesHeld? FeaturesHeld = null,
+        UsageDataLevelPlace? LevelPlace = null);
 }

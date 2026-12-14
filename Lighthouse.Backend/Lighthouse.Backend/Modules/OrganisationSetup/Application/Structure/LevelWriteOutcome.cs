@@ -22,5 +22,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 
         /// <summary>The level above exists already; Lighthouse holds two levels at most for now.</summary>
         public sealed record AlreadyThere : LevelWriteOutcome;
+
+        /// <summary>The add would leave more than two levels, which needs a Premium license.</summary>
+        public sealed record NeedsPremium : LevelWriteOutcome;
     }
 }

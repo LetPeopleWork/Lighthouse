@@ -42,6 +42,7 @@ export const UsageDataEventName = {
 	FeatureListSearched: "FeatureListSearched",
 	LevelRenamed: "LevelRenamed",
 	LevelRemoved: "LevelRemoved",
+	LevelAdded: "LevelAdded",
 } as const;
 
 export type UsageDataEventName =

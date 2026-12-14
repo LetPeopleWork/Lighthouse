@@ -184,6 +184,20 @@ export const UsageDataFeaturesHeld = {
 export type UsageDataFeaturesHeld =
 	(typeof UsageDataFeaturesHeld)[keyof typeof UsageDataFeaturesHeld];
 
+/**
+ * Where a level sits, counted from the Teams: the level right above them is the second. Only the place
+ * travels, never the level's name, its id or how many levels there are.
+ */
+export const UsageDataLevelPlace = {
+	Second: "Second",
+	Third: "Third",
+	Fourth: "Fourth",
+	FifthOrHigher: "FifthOrHigher",
+} as const;
+
+export type UsageDataLevelPlace =
+	(typeof UsageDataLevelPlace)[keyof typeof UsageDataLevelPlace];
+
 export const USAGE_DATA_DOCS_URL =
 	"https://docs.lighthouse.letpeople.work/settings/usagedata.html";
 

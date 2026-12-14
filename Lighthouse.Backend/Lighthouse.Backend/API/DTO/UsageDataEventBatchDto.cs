@@ -34,5 +34,6 @@ namespace Lighthouse.Backend.API.DTO
         UsageDataRefinementVerdict? RefinementVerdict = null,
         UsageDataReportTemplate? ReportTemplate = null,
         UsageDataUpdates? Updates = null,
-        [property: JsonConverter(typeof(UsageDataFeaturesHeldByNameOnly))] UsageDataFeaturesHeld? FeaturesHeld = null);
+        [property: JsonConverter(typeof(UsageDataFeaturesHeldByNameOnly))] UsageDataFeaturesHeld? FeaturesHeld = null,
+        UsageDataLevelPlace? LevelPlace = null);
 }
