@@ -58,9 +58,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 
         private async Task<UnitSaveOutcome> CreateOn(LevelId level, Portfolio upperUnit, CancellationToken cancellationToken)
         {
+            // An upper level can be removed and added back, so a missing one is told as a removal, whichever level it is.
             if (await TheLevelIsMissing(level, cancellationToken))
             {
-                return LevelMissing(level);
+                return new UnitSaveOutcome.LevelRemoved();
             }
 
             if (await unitItemTypes.NarrowToItsLevel(upperUnit, cancellationToken) is { } refused)
@@ -95,11 +96,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
                 && await structureStore.Load(cancellationToken) is { } structure
                 && !structure.Holds(level);
 
-        // The level above the leaf units can be removed and added back, so its absence is told as a removal; any other
-        // level the organization does not hold is not found.
-        private static UnitSaveOutcome LevelMissing(LevelId level)
-            => level == LevelId.Portfolio ? new UnitSaveOutcome.LevelRemoved() : new UnitSaveOutcome.LevelNotFound(level);
-
         // The unit is committed together with the structure's compare-and-set, so its level cannot be removed between
         // the check that it is there and the insert.
         private async Task<UnitSaveOutcome> SavedOnItsLevel(LevelId level, Portfolio upperUnit, CancellationToken cancellationToken)
@@ -119,7 +115,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 
                 if (!read.Structure.Holds(level))
                 {
-                    return LevelMissing(level);
+                    return new UnitSaveOutcome.LevelRemoved();
                 }
 
                 if (await structureStore.SaveIfUnchanged(read, cancellationToken))

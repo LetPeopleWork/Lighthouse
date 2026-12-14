@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Events;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
@@ -200,6 +201,30 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
             {
                 Assert.That(queueTokenSeen, Is.EqualTo(aborted.Token), "The queued delete must stop when the caller goes away.");
                 domainEventDispatcherMock.Verify(x => x.PublishAsync(It.Is<UnitDeleted>(e => e.Unit == UnitId.ForPortfolio(portfolioId)), aborted.Token), Times.Once);
+            }
+        }
+
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(10)]
+        public async Task CreateUpperUnit_OnALevelTheStructureDoesNotHold_IsRefusedAsARemovedLevel_AndStoresNothing(int level)
+        {
+            var onlyTheSquads = OrganisationStructure.Seed(
+                new TermPair("Squad", "Squads"), new TermPair("Ticket", "Tickets"), new TermPair("Programme", "Programmes"), new TermPair("Outcome", "Outcomes"));
+            onlyTheSquads.RemoveLevelAbove(unitsOnIt: 0);
+            var structureStore = new Mock<IOrganisationStructureStore>();
+            structureStore.Setup(store => store.Load(It.IsAny<CancellationToken>())).ReturnsAsync(onlyTheSquads);
+            var subject = new UnitLifecycleService(unitReaderMock.Object, unitStoreMock.Object, featureWorkMock.Object, updateQueueServiceMock.Object,
+                domainEventDispatcherMock.Object, Mock.Of<IUnitItemTypes>(), structureStore.Object);
+
+            var outcome = await subject.CreateUpperUnit(new LevelId(level), new Portfolio { Name = "Checkout Revamp" }, CancellationToken.None);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(outcome, Is.EqualTo(new UnitSaveOutcome.LevelRemoved()),
+                    $"WHAT: creating an upper unit on level {level}, which the structure does not hold, answered {outcome}. WHY: every upper level is told the same, so the "
+                    + "person hears the same refusal whichever level is gone. HOW: answer LevelRemoved for every missing upper level.");
+                unitStoreMock.Verify(x => x.Add(It.IsAny<Portfolio>()), Times.Never);
             }
         }
 
