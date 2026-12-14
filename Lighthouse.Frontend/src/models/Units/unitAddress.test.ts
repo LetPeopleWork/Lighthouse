@@ -5,6 +5,7 @@ import {
 	levelOfCollection,
 	newUnitAddress,
 	unitAddress,
+	upperLevelOfAddress,
 } from "./unitAddress";
 
 describe("unitAddress", () => {
@@ -48,4 +49,32 @@ describe("unitAddress", () => {
 		expect(levelOfCollection("teams")).toBe(1);
 		expect(levelOfCollection("portfolios")).toBe(2);
 	});
+
+	it.each([
+		["1", 1],
+		["12", 12],
+		["0", undefined],
+		[" 3", undefined],
+		["3 ", undefined],
+		["x", undefined],
+		[undefined, undefined],
+	])(
+		"reads the level %j from an address as %j, and only a plain number names one",
+		(address, level) => {
+			expect(levelOfAddress(address)).toBe(level);
+		},
+	);
+
+	it.each([
+		["1", undefined],
+		["2", 2],
+		["5", 5],
+		["x", undefined],
+		[undefined, undefined],
+	])(
+		"reads the upper level %j from an address as %j, never the Teams",
+		(address, level) => {
+			expect(upperLevelOfAddress(address)).toBe(level);
+		},
+	);
 });
