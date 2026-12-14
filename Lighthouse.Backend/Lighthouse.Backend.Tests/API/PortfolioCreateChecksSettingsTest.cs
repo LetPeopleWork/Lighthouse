@@ -68,8 +68,8 @@ namespace Lighthouse.Backend.Tests.API
             connectionReaderMock.Setup(x => x.Find(StoredConnectionId)).Returns(connection);
             unitLifecycleMock = new Mock<IUnitLifecycle>();
             unitLifecycleMock
-                .Setup(x => x.CreatePortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((Portfolio portfolio, CancellationToken _) => new UnitSaveOutcome.UnitSaved(UnitId.ForPortfolio(portfolio.Id)));
+                .Setup(x => x.CreateUpperUnit(LevelId.Portfolio, It.IsAny<Unit>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((LevelId _, Unit upperUnit, CancellationToken _) => new UnitSaveOutcome.UnitSaved(UnitId.ForPortfolio(upperUnit.Id)));
             blockedItemServiceMock = new Mock<IBlockedItemService>();
             blockedItemServiceMock
                 .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<Unit>(), It.IsAny<WorkTrackingSystemConnection>()))
@@ -309,7 +309,7 @@ namespace Lighthouse.Backend.Tests.API
             };
 
         private void ThenNoPortfolioWasCreated()
-            => unitLifecycleMock.Verify(x => x.CreatePortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()), Times.Never,
+            => unitLifecycleMock.Verify(x => x.CreateUpperUnit(LevelId.Portfolio, It.IsAny<Unit>(), It.IsAny<CancellationToken>()), Times.Never,
                 "WHAT: a refused Portfolio was stored. WHY: a refusal stores nothing. HOW: refuse before the lifecycle creates the Portfolio.");
 
         private void ThenThePortfolioWasCreated(ActionResult<PortfolioSettingDto> created)
@@ -318,7 +318,7 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Assert.That(created.Result, Is.InstanceOf<OkObjectResult>(),
                     "WHAT: create refused or failed on settings the edit accepts. WHY: a valid Portfolio is created as before. HOW: refuse only what the edit refuses.");
-                unitLifecycleMock.Verify(x => x.CreatePortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()), Times.Once);
+                unitLifecycleMock.Verify(x => x.CreateUpperUnit(LevelId.Portfolio, It.IsAny<Unit>(), It.IsAny<CancellationToken>()), Times.Once);
             }
         }
     }

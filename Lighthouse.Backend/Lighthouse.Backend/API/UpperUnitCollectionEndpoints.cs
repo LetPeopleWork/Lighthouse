@@ -133,9 +133,7 @@ namespace Lighthouse.Backend.API
 
             await defaultSizeGuessStore.StageForNewPortfolio(newUpperUnit, sizeGuess, cancellationToken);
 
-            var outcome = level == LevelId.Portfolio
-                ? await unitLifecycle.CreatePortfolio(newUpperUnit, cancellationToken)
-                : await unitLifecycle.CreateUpperUnit(level, newUpperUnit, cancellationToken);
+            var outcome = await unitLifecycle.CreateUpperUnit(level, newUpperUnit, cancellationToken);
             if (outcome is UnitSaveOutcome.ItemTypeNotMapped refused)
             {
                 return this.ItemTypeNotOnLevel(UnitRefusals.PortfolioItemTypeNotOnLevel, refused);

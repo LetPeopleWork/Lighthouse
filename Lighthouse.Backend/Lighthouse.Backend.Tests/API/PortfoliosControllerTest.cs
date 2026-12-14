@@ -76,8 +76,8 @@ namespace Lighthouse.Backend.Tests.API
             rbacAdministrationServiceMock = new Mock<IRbacAdministrationService>();
             unitLifecycleMock = new Mock<IUnitLifecycle>();
             unitLifecycleMock
-                .Setup(x => x.CreatePortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((Portfolio portfolio, CancellationToken _) => new UnitSaveOutcome.UnitSaved(UnitId.ForPortfolio(portfolio.Id)));
+                .Setup(x => x.CreateUpperUnit(LevelId.Portfolio, It.IsAny<Unit>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((LevelId _, Unit upperUnit, CancellationToken _) => new UnitSaveOutcome.UnitSaved(UnitId.ForPortfolio(upperUnit.Id)));
             rbacAdministrationServiceMock
                 .Setup(x => x.GetReadablePortfolioIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => ids.Distinct().ToArray());
@@ -153,7 +153,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var result = await subject.CreatePortfolio(newPortfolioSetting);
 
-            unitLifecycleMock.Verify(x => x.CreatePortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()), Times.Once);
+            unitLifecycleMock.Verify(x => x.CreateUpperUnit(LevelId.Portfolio, It.IsAny<Unit>(), It.IsAny<CancellationToken>()), Times.Once);
 
             using (Assert.EnterMultipleScope())
             {
@@ -202,9 +202,9 @@ namespace Lighthouse.Backend.Tests.API
             };
             Portfolio? created = null;
             unitLifecycleMock
-                .Setup(x => x.CreatePortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()))
-                .Callback((Portfolio portfolio, CancellationToken _) => created = portfolio)
-                .ReturnsAsync((Portfolio portfolio, CancellationToken _) => new UnitSaveOutcome.UnitSaved(UnitId.ForPortfolio(portfolio.Id)));
+                .Setup(x => x.CreateUpperUnit(LevelId.Portfolio, It.IsAny<Unit>(), It.IsAny<CancellationToken>()))
+                .Callback((LevelId _, Unit upperUnit, CancellationToken _) => created = (Portfolio)upperUnit)
+                .ReturnsAsync((LevelId _, Unit upperUnit, CancellationToken _) => new UnitSaveOutcome.UnitSaved(UnitId.ForPortfolio(upperUnit.Id)));
 
             await CreateSubject().CreatePortfolio(request);
 
@@ -529,7 +529,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(result.Result.TheProblem()?.Extensions["code"], Is.EqualTo("portfolio-field-not-on-connection"));
             }
 
-            unitLifecycleMock.Verify(x => x.CreatePortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()), Times.Never);
+            unitLifecycleMock.Verify(x => x.CreateUpperUnit(LevelId.Portfolio, It.IsAny<Unit>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Test]
@@ -540,7 +540,7 @@ namespace Lighthouse.Backend.Tests.API
             var result = await CreateSubject().AnsweringWithProblemDetails().CreatePortfolio(dto);
 
             Assert.That(result.Result.TheProblem()?.Extensions["code"], Is.EqualTo("portfolio-setting-source-unknown"));
-            unitLifecycleMock.Verify(x => x.CreatePortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()), Times.Never);
+            unitLifecycleMock.Verify(x => x.CreateUpperUnit(LevelId.Portfolio, It.IsAny<Unit>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Test]
