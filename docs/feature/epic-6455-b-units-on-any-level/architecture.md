@@ -2741,6 +2741,166 @@ Extend
 they build and read addresses of any level
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/UnitLevelColumn\.cs
+
+Extend
+
+```text
+gains the upper-unit form whose check is "<> 1" beside today's "= level" form
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/LighthouseAppContext\.cs
+
+Extend
+
+```text
+FeaturePortfolio.PortfoliosLevelId, Features.HolderLevelId, ForecastFingerprints, FeatureBlockedTransitions and Deliveries use the upper-unit form
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Adapters\/Persistence\/DefaultSizeGuessConfiguration\.cs
+
+Extend
+
+```text
+uses the upper-unit form because place 2 can hold any level id after an insert
+```
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\/LighthouseAppContextModelSnapshot\.cs
+
+Extend
+
+```text
+carries the relaxed checks
+```
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations\/LighthouseAppContextModelSnapshot\.cs
+
+Extend
+
+```text
+carries the relaxed checks
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/UpperUnitCollectionEndpoints\.cs
+
+Extend
+
+```text
+it stages one only for a unit on place 2, asked through LevelPosition (DD9: no default size above place 2)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Portfolio\.cs
+
+Extend
+
+```text
+IsPortfolio becomes IsUpper / UnitId.Role for any upper level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Unit\.cs
+
+Extend
+
+```text
+IsPortfolio becomes IsUpper / UnitId.Role for any upper level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/UnitDeletedMembershipCleanupHandler\.cs
+
+Extend
+
+```text
+IsPortfolio becomes IsUpper / UnitId.Role for any upper level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/Policies\/UnitDeletedSnapshotCleanupHandler\.cs
+
+Extend
+
+```text
+IsPortfolio becomes IsUpper / UnitId.Role for any upper level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/Policies\/TeamDeletedForecastRetriggerHandler\.cs
+
+Extend
+
+```text
+IsPortfolio becomes IsUpper / UnitId.Role for any upper level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/Policies\/UnitRefreshRequestedForecastInputsInvalidationHandler\.cs
+
+Extend
+
+```text
+IsPortfolio becomes IsUpper / UnitId.Role for any upper level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/UnitReader\.cs
+
+Extend
+
+```text
+IsPortfolio becomes IsUpper / UnitId.Role for any upper level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/UnitStore\.cs
+
+Extend
+
+```text
+IsPortfolio becomes IsUpper / UnitId.Role for any upper level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/ConnectionMappingAdministrationService\.cs
+
+Extend
+
+```text
+IsPortfolio becomes IsUpper / UnitId.Role for any upper level (this line only; S5 keeps its target)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Units\/UnitSettingsService\.cs
+
+Extend
+
+```text
+IsPortfolio becomes IsUpper / UnitId.Role for any upper level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Policies\/PortfolioDeletedOrphanedFeatureCleanupHandler\.cs
+
+Extend
+
+```text
+IsPortfolio becomes IsUpper / UnitId.Role for any upper level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Policies\/TeamDeletedRefreshLogCleanupHandler\.cs
+
+Extend
+
+```text
+IsPortfolio becomes IsUpper / UnitId.Role for any upper level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/RefreshLogService\.cs
+
+Extend
+
+```text
+IsPortfolio becomes IsUpper / UnitId.Role for any upper level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/PortfolioRepository\.cs
+
+Extend
+
+```text
+IsPortfolio becomes IsUpper / UnitId.Role for any upper level
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UnitOnALevelAboveTest\.cs
 
 #### Verification
@@ -2853,6 +3013,14 @@ The oracle's Azure DevOps scenario ticks the Feature type on level 3, because th
 
 ```text
 LicenseGuardAttribute needs no change in S2: on POST /levels/{levelId}/units it counts only levels 1 and 2, and a level 3 exists only under Premium (S1), so no free-tier limit applies there. The free tier on many levels stays in feature C.
+```
+
+```text
+Level check constraints for a unit on any level (design section 2, "never a Team ... checked not to be 1"). Become "<> 1": FeaturePortfolio.PortfoliosLevelId and Features.HolderLevelId (a level-3 unit holds its items), FeatureBlockedTransitions (its refresh records blocked items), ForecastFingerprints and DefaultSizeGuesses (both belong to place 2, and after an insert above the Teams place 2 holds a level id other than 2; the place-2 rule is owned in the domain by LevelPosition, not by a database check on an id), and Deliveries (no Delivery is created above place 2 before feature C, but the check is relaxed in the same migration so C3 needs no second one). Stay as they are: every leaf-unit check ("= 1") and Reports.PortfolioLevelId ("= 2"), which C2 decides. UnitLevelColumn gains an upper-unit form so the six declarations say what they mean.
+```
+
+```text
+Migration: one migration made with Lighthouse.Backend/Create-Migration.ps1 (never dotnet ef directly), named RelaxUpperUnitLevelChecks; it writes <timestamp>_RelaxUpperUnitLevelChecks.cs and .Designer.cs into Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations and Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations and regenerates both model snapshots (declared targets). The four migration files have script-chosen timestamps, so they are declared by folder here and the crafter commits exactly those. Relaxing a check constraint is expand-only: every row valid before stays valid, and an older binary never writes a level it does not know. SQLite rebuilds the table to change a check; the generated migration does that. No HistoricalSchemaPatch entry is needed: no column is added.
 ```
 
 ##### Constraints
@@ -3051,6 +3219,206 @@ Extend
 unitAddress, newUnitAddress and levelOfAddress take UnitLevel; they build and read addresses of any level
 ```
 
+UnitLevelColumn
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/UnitLevelColumn\.cs\:12
+
+Extend
+
+```text
+Owns the level column and its check constraint for every unit foreign key; gains the upper-unit form whose check is "<> 1" beside today's "= level" form
+```
+
+LighthouseAppContext
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/LighthouseAppContext\.cs\:29
+
+Extend
+
+```text
+Declares the unit foreign keys; FeaturePortfolio.PortfoliosLevelId, Features.HolderLevelId, ForecastFingerprints, FeatureBlockedTransitions and Deliveries use the upper-unit form
+```
+
+DefaultSizeGuessConfiguration
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Adapters\/Persistence\/DefaultSizeGuessConfiguration\.cs\:13
+
+Extend
+
+```text
+Declares DefaultSizeGuesses' unit key; uses the upper-unit form because place 2 can hold any level id after an insert
+```
+
+LighthouseAppContextModelSnapshot
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\/LighthouseAppContextModelSnapshot\.cs\:1
+
+Extend
+
+```text
+Generated by Create-Migration.ps1 for SQLite; carries the relaxed checks
+```
+
+LighthouseAppContextModelSnapshot
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations\/LighthouseAppContextModelSnapshot\.cs\:1
+
+Extend
+
+```text
+Generated by Create-Migration.ps1 for Postgres; carries the relaxed checks
+```
+
+UpperUnitCollectionEndpoints
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/UpperUnitCollectionEndpoints\.cs\:23
+
+Extend
+
+```text
+Create stages a default-size guess (StageForNewPortfolio); it stages one only for a unit on place 2, asked through LevelPosition (DD9: no default size above place 2)
+```
+
+Portfolio
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Portfolio\.cs\:5
+
+Extend
+
+```text
+Existing owner; its test of a unit's level moves from IsPortfolio (level id 2) to IsUpper / UnitId.Role, so it treats a unit on any upper level as it treats a Portfolio today
+```
+
+Unit
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Unit\.cs\:5
+
+Extend
+
+```text
+Existing owner; its test of a unit's level moves from IsPortfolio (level id 2) to IsUpper / UnitId.Role, so it treats a unit on any upper level as it treats a Portfolio today
+```
+
+UnitDeletedMembershipCleanupHandler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/UnitDeletedMembershipCleanupHandler\.cs\:9
+
+Extend
+
+```text
+Existing owner; its test of a unit's level moves from IsPortfolio (level id 2) to IsUpper / UnitId.Role, so it treats a unit on any upper level as it treats a Portfolio today
+```
+
+UnitDeletedSnapshotCleanupHandler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/Policies\/UnitDeletedSnapshotCleanupHandler\.cs\:11
+
+Extend
+
+```text
+Existing owner; its test of a unit's level moves from IsPortfolio (level id 2) to IsUpper / UnitId.Role, so it treats a unit on any upper level as it treats a Portfolio today
+```
+
+TeamDeletedForecastRetriggerHandler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/Policies\/TeamDeletedForecastRetriggerHandler\.cs\:7
+
+Extend
+
+```text
+Existing owner; its test of a unit's level moves from IsPortfolio (level id 2) to IsUpper / UnitId.Role, so it treats a unit on any upper level as it treats a Portfolio today
+```
+
+UnitRefreshRequestedForecastInputsInvalidationHandler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/Policies\/UnitRefreshRequestedForecastInputsInvalidationHandler\.cs\:13
+
+Extend
+
+```text
+Existing owner; its test of a unit's level moves from IsPortfolio (level id 2) to IsUpper / UnitId.Role, so it treats a unit on any upper level as it treats a Portfolio today
+```
+
+UnitReader
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/UnitReader\.cs\:7
+
+Extend
+
+```text
+Existing owner; its test of a unit's level moves from IsPortfolio (level id 2) to IsUpper / UnitId.Role, so it treats a unit on any upper level as it treats a Portfolio today
+```
+
+UnitStore
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/UnitStore\.cs\:7
+
+Extend
+
+```text
+Existing owner; its test of a unit's level moves from IsPortfolio (level id 2) to IsUpper / UnitId.Role, so it treats a unit on any upper level as it treats a Portfolio today
+```
+
+ConnectionMappingAdministrationService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/ConnectionMappingAdministrationService\.cs\:16
+
+Extend
+
+```text
+Existing owner of mapping writes; only its IsPortfolio check becomes IsUpper so a unit on any upper level is accepted. The parent source per level stays S5's change to this same file
+```
+
+UnitSettingsService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Units\/UnitSettingsService\.cs\:11
+
+Extend
+
+```text
+Existing owner; its test of a unit's level moves from IsPortfolio (level id 2) to IsUpper / UnitId.Role, so it treats a unit on any upper level as it treats a Portfolio today
+```
+
+PortfolioDeletedOrphanedFeatureCleanupHandler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Policies\/PortfolioDeletedOrphanedFeatureCleanupHandler\.cs\:7
+
+Extend
+
+```text
+Existing owner; its test of a unit's level moves from IsPortfolio (level id 2) to IsUpper / UnitId.Role, so it treats a unit on any upper level as it treats a Portfolio today
+```
+
+TeamDeletedRefreshLogCleanupHandler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Policies\/TeamDeletedRefreshLogCleanupHandler\.cs\:8
+
+Extend
+
+```text
+Existing owner; its test of a unit's level moves from IsPortfolio (level id 2) to IsUpper / UnitId.Role, so it treats a unit on any upper level as it treats a Portfolio today
+```
+
+RefreshLogService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/RefreshLogService\.cs\:9
+
+Extend
+
+```text
+Existing owner; its test of a unit's level moves from IsPortfolio (level id 2) to IsUpper / UnitId.Role, so it treats a unit on any upper level as it treats a Portfolio today
+```
+
+PortfolioRepository
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/PortfolioRepository\.cs\:9
+
+Extend
+
+```text
+Existing owner; its test of a unit's level moves from IsPortfolio (level id 2) to IsUpper / UnitId.Role, so it treats a unit on any upper level as it treats a Portfolio today
+```
+
 ##### Impact
 
 http adapter
@@ -3241,6 +3609,206 @@ Changed
 
 ```text
 Addresses of level 3+ built and read; old-link redirects unchanged
+```
+
+persistence mapping
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/UnitLevelColumn\.cs\:12
+
+Changed
+
+```text
+Six upper-unit tables get a "<> 1" check; leaf-unit and Reports checks unchanged
+```
+
+persistence mapping
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/LighthouseAppContext\.cs\:29
+
+Changed
+
+```text
+Model changes only in those check constraints
+```
+
+persistence mapping
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Adapters\/Persistence\/DefaultSizeGuessConfiguration\.cs\:13
+
+Changed
+
+```text
+Check constraint relaxed to "<> 1"
+```
+
+migration snapshot
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\/LighthouseAppContextModelSnapshot\.cs\:1
+
+Migrated
+
+```text
+Regenerated, never hand-edited
+```
+
+migration snapshot
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations\/LighthouseAppContextModelSnapshot\.cs\:1
+
+Migrated
+
+```text
+Regenerated, never hand-edited
+```
+
+http adapter
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/UpperUnitCollectionEndpoints\.cs\:23
+
+Changed
+
+```text
+A unit created on place 3 or higher gets no size guess; place-2 creation unchanged
+```
+
+domain entity
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Portfolio\.cs\:5
+
+Changed
+
+```text
+Units above level 2 handled as upper units; levels 1 and 2 behave as today
+```
+
+domain entity
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Unit\.cs\:5
+
+Changed
+
+```text
+Units above level 2 handled as upper units; levels 1 and 2 behave as today
+```
+
+domain event handler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/UnitDeletedMembershipCleanupHandler\.cs\:9
+
+Changed
+
+```text
+Units above level 2 handled as upper units; levels 1 and 2 behave as today
+```
+
+domain event handler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/Policies\/UnitDeletedSnapshotCleanupHandler\.cs\:11
+
+Changed
+
+```text
+Units above level 2 handled as upper units; levels 1 and 2 behave as today
+```
+
+domain event handler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/Policies\/TeamDeletedForecastRetriggerHandler\.cs\:7
+
+Changed
+
+```text
+Units above level 2 handled as upper units; levels 1 and 2 behave as today
+```
+
+domain event handler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/Policies\/UnitRefreshRequestedForecastInputsInvalidationHandler\.cs\:13
+
+Changed
+
+```text
+Units above level 2 handled as upper units; levels 1 and 2 behave as today
+```
+
+persistence adapter
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/UnitReader\.cs\:7
+
+Changed
+
+```text
+Units above level 2 handled as upper units; levels 1 and 2 behave as today
+```
+
+persistence adapter
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/UnitStore\.cs\:7
+
+Changed
+
+```text
+Units above level 2 handled as upper units; levels 1 and 2 behave as today
+```
+
+application service
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/ConnectionMappingAdministrationService\.cs\:16
+
+Changed
+
+```text
+S2 changes only the IsUpper line; S5 keeps its own target and impact row for the parent source per level
+```
+
+application service
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Units\/UnitSettingsService\.cs\:11
+
+Changed
+
+```text
+Units above level 2 handled as upper units; levels 1 and 2 behave as today
+```
+
+domain event handler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Policies\/PortfolioDeletedOrphanedFeatureCleanupHandler\.cs\:7
+
+Changed
+
+```text
+Units above level 2 handled as upper units; levels 1 and 2 behave as today
+```
+
+domain event handler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Policies\/TeamDeletedRefreshLogCleanupHandler\.cs\:8
+
+Changed
+
+```text
+Units above level 2 handled as upper units; levels 1 and 2 behave as today
+```
+
+application service
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/RefreshLogService\.cs\:9
+
+Changed
+
+```text
+Units above level 2 handled as upper units; levels 1 and 2 behave as today
+```
+
+persistence repository
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/PortfolioRepository\.cs\:9
+
+Changed
+
+```text
+Units above level 2 handled as upper units; levels 1 and 2 behave as today
 ```
 
 ##### Agreement

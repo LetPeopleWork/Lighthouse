@@ -534,7 +534,7 @@
 "C": 1,
 "D": 7,
 "E": 9,
-"F": 583,
+"F": 607,
 "K": 7,
 "L": 6,
 "N": 45,
@@ -2004,7 +2004,9 @@
 "F365",
 "F514",
 "F572",
-"F573"
+"F573",
+"F589",
+"F590"
 ],
 "impact": [
 {
@@ -2120,6 +2122,126 @@
 "kind": "frontend address helpers",
 "locator": "Lighthouse.Frontend/src/models/Units/unitAddress.ts:10",
 "reason": "F583"
+},
+{
+"decision": "Changed",
+"kind": "persistence mapping",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/UnitLevelColumn.cs:12",
+"reason": "F597"
+},
+{
+"decision": "Changed",
+"kind": "persistence mapping",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:29",
+"reason": "F598"
+},
+{
+"decision": "Changed",
+"kind": "persistence mapping",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessConfiguration.cs:13",
+"reason": "F599"
+},
+{
+"decision": "Migrated",
+"kind": "migration snapshot",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F600"
+},
+{
+"decision": "Migrated",
+"kind": "migration snapshot",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F600"
+},
+{
+"decision": "Changed",
+"kind": "http adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitCollectionEndpoints.cs:23",
+"reason": "F601"
+},
+{
+"decision": "Changed",
+"kind": "domain entity",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:5",
+"reason": "F606"
+},
+{
+"decision": "Changed",
+"kind": "domain entity",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Unit.cs:5",
+"reason": "F606"
+},
+{
+"decision": "Changed",
+"kind": "domain event handler",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs:9",
+"reason": "F606"
+},
+{
+"decision": "Changed",
+"kind": "domain event handler",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs:11",
+"reason": "F606"
+},
+{
+"decision": "Changed",
+"kind": "domain event handler",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandler.cs:7",
+"reason": "F606"
+},
+{
+"decision": "Changed",
+"kind": "domain event handler",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandler.cs:13",
+"reason": "F606"
+},
+{
+"decision": "Changed",
+"kind": "persistence adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:7",
+"reason": "F606"
+},
+{
+"decision": "Changed",
+"kind": "persistence adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs:7",
+"reason": "F606"
+},
+{
+"decision": "Changed",
+"kind": "application service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:16",
+"reason": "F607"
+},
+{
+"decision": "Changed",
+"kind": "application service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs:11",
+"reason": "F606"
+},
+{
+"decision": "Changed",
+"kind": "domain event handler",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/PortfolioDeletedOrphanedFeatureCleanupHandler.cs:7",
+"reason": "F606"
+},
+{
+"decision": "Changed",
+"kind": "domain event handler",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/TeamDeletedRefreshLogCleanupHandler.cs:8",
+"reason": "F606"
+},
+{
+"decision": "Changed",
+"kind": "application service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshLogService.cs:9",
+"reason": "F606"
+},
+{
+"decision": "Changed",
+"kind": "persistence repository",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:9",
+"reason": "F606"
 }
 ],
 "reuse": [
@@ -2236,6 +2358,126 @@
 "locator": "Lighthouse.Frontend/src/models/Units/unitAddress.ts:10",
 "reason": "F578",
 "symbol": "unitAddress"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/UnitLevelColumn.cs:12",
+"reason": "F591",
+"symbol": "UnitLevelColumn"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:29",
+"reason": "F592",
+"symbol": "LighthouseAppContext"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessConfiguration.cs:13",
+"reason": "F593",
+"symbol": "DefaultSizeGuessConfiguration"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F594",
+"symbol": "LighthouseAppContextModelSnapshot"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F595",
+"symbol": "LighthouseAppContextModelSnapshot"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitCollectionEndpoints.cs:23",
+"reason": "F596",
+"symbol": "UpperUnitCollectionEndpoints"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:5",
+"reason": "F604",
+"symbol": "Portfolio"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Unit.cs:5",
+"reason": "F604",
+"symbol": "Unit"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs:9",
+"reason": "F604",
+"symbol": "UnitDeletedMembershipCleanupHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs:11",
+"reason": "F604",
+"symbol": "UnitDeletedSnapshotCleanupHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandler.cs:7",
+"reason": "F604",
+"symbol": "TeamDeletedForecastRetriggerHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandler.cs:13",
+"reason": "F604",
+"symbol": "UnitRefreshRequestedForecastInputsInvalidationHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:7",
+"reason": "F604",
+"symbol": "UnitReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs:7",
+"reason": "F604",
+"symbol": "UnitStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:16",
+"reason": "F605",
+"symbol": "ConnectionMappingAdministrationService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs:11",
+"reason": "F604",
+"symbol": "UnitSettingsService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/PortfolioDeletedOrphanedFeatureCleanupHandler.cs:7",
+"reason": "F604",
+"symbol": "PortfolioDeletedOrphanedFeatureCleanupHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/TeamDeletedRefreshLogCleanupHandler.cs:8",
+"reason": "F604",
+"symbol": "TeamDeletedRefreshLogCleanupHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshLogService.cs:9",
+"reason": "F604",
+"symbol": "RefreshLogService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:9",
+"reason": "F604",
+"symbol": "PortfolioRepository"
 }
 ]
 },
@@ -2345,6 +2587,106 @@
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/models/Units/unitAddress.ts",
 "reason": "F571"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Data/UnitLevelColumn.cs",
+"reason": "F584"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs",
+"reason": "F585"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessConfiguration.cs",
+"reason": "F586"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs",
+"reason": "F587"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs",
+"reason": "F587"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/UpperUnitCollectionEndpoints.cs",
+"reason": "F588"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs",
+"reason": "F602"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Unit.cs",
+"reason": "F602"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs",
+"reason": "F602"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs",
+"reason": "F602"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandler.cs",
+"reason": "F602"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandler.cs",
+"reason": "F602"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs",
+"reason": "F602"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs",
+"reason": "F602"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs",
+"reason": "F603"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs",
+"reason": "F602"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/PortfolioDeletedOrphanedFeatureCleanupHandler.cs",
+"reason": "F602"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/TeamDeletedRefreshLogCleanupHandler.cs",
+"reason": "F602"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshLogService.cs",
+"reason": "F602"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs",
+"reason": "F602"
 }
 ],
 "verification": [
@@ -3433,8 +3775,32 @@
 "F581": "No throw above level 2; levels 1 and 2 answer as today",
 "F582": "Type and schema accept level 3+; importers keep compiling",
 "F583": "Addresses of level 3+ built and read; old-link redirects unchanged",
+"F584": "gains the upper-unit form whose check is \"<> 1\" beside today's \"= level\" form",
+"F585": "FeaturePortfolio.PortfoliosLevelId, Features.HolderLevelId, ForecastFingerprints, FeatureBlockedTransitions and Deliveries use the upper-unit form",
+"F586": "uses the upper-unit form because place 2 can hold any level id after an insert",
+"F587": "carries the relaxed checks",
+"F588": "it stages one only for a unit on place 2, asked through LevelPosition (DD9: no default size above place 2)",
+"F589": "Level check constraints for a unit on any level (design section 2, \"never a Team ... checked not to be 1\"). Become \"<> 1\": FeaturePortfolio.PortfoliosLevelId and Features.HolderLevelId (a level-3 unit holds its items), FeatureBlockedTransitions (its refresh records blocked items), ForecastFingerprints and DefaultSizeGuesses (both belong to place 2, and after an insert above the Teams place 2 holds a level id other than 2; the place-2 rule is owned in the domain by LevelPosition, not by a database check on an id), and Deliveries (no Delivery is created above place 2 before feature C, but the check is relaxed in the same migration so C3 needs no second one). Stay as they are: every leaf-unit check (\"= 1\") and Reports.PortfolioLevelId (\"= 2\"), which C2 decides. UnitLevelColumn gains an upper-unit form so the six declarations say what they mean.",
+"F590": "Migration: one migration made with Lighthouse.Backend/Create-Migration.ps1 (never dotnet ef directly), named RelaxUpperUnitLevelChecks; it writes <timestamp>_RelaxUpperUnitLevelChecks.cs and .Designer.cs into Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations and Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations and regenerates both model snapshots (declared targets). The four migration files have script-chosen timestamps, so they are declared by folder here and the crafter commits exactly those. Relaxing a check constraint is expand-only: every row valid before stays valid, and an older binary never writes a level it does not know. SQLite rebuilds the table to change a check; the generated migration does that. No HistoricalSchemaPatch entry is needed: no column is added.",
+"F591": "Owns the level column and its check constraint for every unit foreign key; gains the upper-unit form whose check is \"<> 1\" beside today's \"= level\" form",
+"F592": "Declares the unit foreign keys; FeaturePortfolio.PortfoliosLevelId, Features.HolderLevelId, ForecastFingerprints, FeatureBlockedTransitions and Deliveries use the upper-unit form",
+"F593": "Declares DefaultSizeGuesses' unit key; uses the upper-unit form because place 2 can hold any level id after an insert",
+"F594": "Generated by Create-Migration.ps1 for SQLite; carries the relaxed checks",
+"F595": "Generated by Create-Migration.ps1 for Postgres; carries the relaxed checks",
+"F596": "Create stages a default-size guess (StageForNewPortfolio); it stages one only for a unit on place 2, asked through LevelPosition (DD9: no default size above place 2)",
+"F597": "Six upper-unit tables get a \"<> 1\" check; leaf-unit and Reports checks unchanged",
+"F598": "Model changes only in those check constraints",
+"F599": "Check constraint relaxed to \"<> 1\"",
 "F6": "The Overview shows one table per level, highest first, each with its own Add button; a unit created on any level, also level 3, refreshes from Jira or Azure DevOps, lists its items on its page, and is opened with the rights of an upper unit",
 "F60": "Answers every held upper level",
+"F600": "Regenerated, never hand-edited",
+"F601": "A unit created on place 3 or higher gets no size guess; place-2 creation unchanged",
+"F602": "IsPortfolio becomes IsUpper / UnitId.Role for any upper level",
+"F603": "IsPortfolio becomes IsUpper / UnitId.Role for any upper level (this line only; S5 keeps its target)",
+"F604": "Existing owner; its test of a unit's level moves from IsPortfolio (level id 2) to IsUpper / UnitId.Role, so it treats a unit on any upper level as it treats a Portfolio today",
+"F605": "Existing owner of mapping writes; only its IsPortfolio check becomes IsUpper so a unit on any upper level is accepted. The parent source per level stays S5's change to this same file",
+"F606": "Units above level 2 handled as upper units; levels 1 and 2 behave as today",
+"F607": "S2 changes only the IsUpper line; S5 keeps its own target and impact row for the parent source per level",
 "F61": "Asks any level number",
 "F62": "Additive fields; per-Team dictionaries kept, so CLI and MCP clients stay compatible",
 "F63": "Reads the progress pair and reason",
