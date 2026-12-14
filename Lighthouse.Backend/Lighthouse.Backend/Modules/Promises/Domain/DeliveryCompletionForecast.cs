@@ -6,7 +6,7 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
 {
     // Composes a delivery's completion distribution from the existing combinators, reimplementing no
     // maths. Separate from DeliveryMetrics so the grain rule is machine-checkable and the mutation gate has a
-    // target needing no EF graph; DeliveryMetrics keeps the guards.
+    // target needing no EF graph. Whether there is a date at all is the completion outlook's answer.
     internal static class DeliveryCompletionForecast
     {
         // Enumerated FROM FeatureWork.Where(RemainingWorkItems > 0), then LEFT JOINed to Forecasts -
@@ -74,7 +74,6 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
         // buckets, so a delivery whose teams work more than one feature keeps its filter indicator.
         private static WhenForecast CarrierFor(List<WhenForecast> contributors)
         {
-
             var summaries = contributors
                 .Where(forecast => !string.IsNullOrWhiteSpace(forecast.ExcludedSummary))
                 .Select(forecast => forecast.ExcludedSummary!)

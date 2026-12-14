@@ -32,8 +32,6 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
                 return new DeliveryMetricsProjection(0.0, [], featureBreakdown, hasSufficientData);
             }
 
-            // A part that cannot be forecast makes the whole delivery un-forecastable: reporting a number
-            // for the rest would quietly ignore work that must still happen.
             var outlook = Outlook;
 
             if (outlook is CompletionOutlook.NothingLeftOutlook)
@@ -43,6 +41,8 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
 
             var deliveryForecast = DeliveryCompletionForecast.Build(outlook, forecasts);
 
+            // A part that cannot be forecast makes the whole delivery un-forecastable: reporting a number
+            // for the rest would quietly ignore work that must still happen.
             if (deliveryForecast == null)
             {
                 return new DeliveryMetricsProjection(null, [], featureBreakdown, hasSufficientData);
