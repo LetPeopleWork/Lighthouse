@@ -1,0 +1,6 @@
+language js
+
+`type $name = $ty` where {
+    $ty <: r"^(?:number|string|boolean|bigint|symbol|any|unknown|never|undefined|null|object)$",
+    register_diagnostic(span=$name, message="Sonar S6564: this type alias only renames a primitive, so it adds a name without adding a rule. Remove it and write the primitive at every use; carry the meaning in the name of the parameter or property (level: number). If the type must refuse values, brand it (number & { readonly isX: true }) instead.", severity="error")
+}

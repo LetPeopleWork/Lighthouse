@@ -13,7 +13,8 @@
 		"./biome-plugins/no-bare-tooltip-role.grit",
 		"./biome-plugins/no-icon-test-id.grit",
 		"./biome-plugins/no-row-filter-has-text.grit",
-		"./biome-plugins/no-url-snapshot.grit"
+		"./biome-plugins/no-url-snapshot.grit",
+		"./biome-plugins/no-redundant-type-alias.grit"
 	],
 	"linter": {
 		"rules": {
