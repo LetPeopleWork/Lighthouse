@@ -232,7 +232,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void ThePromisesDomain_ReachesOnlyTheSharedKernelAndTheBaseLibrary()
         {
-            var verdict = ModuleRules.DomainReachesOnlyTheKernelAndTheBaseLibrary(ProductionModule.Value, PromisesDomain);
+            var verdict = ModuleRules.DomainReachesOnlyTheKernelAndTheBaseLibrary(ProductionModule.Value, PromisesDomain, KernelRules.TheModels, ModuleRules.ForecastingsPublishedOutlook);
 
             ThenTheRuleHolds(verdict.Check, "Promises' Domain");
         }

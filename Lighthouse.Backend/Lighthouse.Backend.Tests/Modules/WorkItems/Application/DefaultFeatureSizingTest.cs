@@ -143,7 +143,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         }
 
         [Test]
-        public async Task The_Delivery_forecast_counts_a_Feature_without_child_Work_Items_as_zero_while_default_sizing_is_off()
+        public async Task A_Delivery_holding_a_Feature_without_child_Work_Items_has_no_date_while_default_sizing_is_off()
         {
             var ocean = Ocean.WithDefaultFeatureSize(OceanDefaultFeatureSize).WithTwoTeams().DefaultSizing(Sizing.SwitchedOff);
             ocean.HasAFeatureWithoutChildWorkItems();
@@ -151,7 +151,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             await ocean.IsRefreshed();
             await ocean.IsForecast();
 
-            ocean.ADeliveryHoldingTheFeatureIsExpectedToCompleteToday();
+            ocean.ADeliveryHoldingTheFeatureHasNoDateAndNamesIt();
         }
 
         [Test]
@@ -265,21 +265,24 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     "Feature F should be forecast to need no days, because it counts as 0 remaining Work Items and the forecast takes that as it comes. Give it no invented work, so the forecast has nothing to wait for.");
             }
 
-            public void ADeliveryHoldingTheFeatureIsExpectedToCompleteToday()
+            public void ADeliveryHoldingTheFeatureHasNoDateAndNamesIt()
             {
                 var delivery = new Delivery("Ocean release", Today.ToDateTime(TimeOnly.MinValue), portfolio.Id);
                 var feature = TheRefreshedFeature();
                 feature.Id = 1;
                 delivery.Hold([feature]);
 
-                var metrics = ContentsOfADelivery.Of(delivery).Metrics(Today, [], 85);
+                var contents = ContentsOfADelivery.Of(delivery);
+                var metrics = contents.Metrics(Today, [], 85);
 
                 using (Assert.EnterMultipleScope())
                 {
-                    Assert.That(metrics.LikelihoodPercentage, Is.EqualTo(100.0),
-                        "A Delivery holding only Feature F should be certain to complete on time, because F counts as 0 remaining and the forecast adds no special handling for it. Leave F without invented work.");
-                    Assert.That(metrics.WhenDistribution.Single().ExpectedDate.Date, Is.EqualTo(Today.ToDateTime(TimeOnly.MinValue)),
-                        "A Delivery holding only Feature F should be expected to complete today, because F counts as 0 remaining. Leave F without invented work so the Delivery has nothing left to wait for.");
+                    Assert.That(metrics.LikelihoodPercentage, Is.Null,
+                        "A Delivery holding only Feature F should have no likelihood, because F is open without Work Items and no default size stands in for them. Its date waits for F's Work Items.");
+                    Assert.That(metrics.WhenDistribution, Is.Empty,
+                        "A Delivery holding only Feature F should show no date rather than today, because F is open without Work Items and no default size stands in for them.");
+                    Assert.That(contents.ReasonsWithoutForecast(), Is.EqualTo(new[] { new NoForecastReason.ItemHasNoWorkItems(feature.Id) }),
+                        "A Delivery holding only Feature F should name F as having no Work Items, so the reader knows what to fix.");
                 }
             }
 

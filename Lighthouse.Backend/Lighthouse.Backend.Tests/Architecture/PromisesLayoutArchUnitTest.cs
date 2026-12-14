@@ -1,6 +1,8 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.PromisesFixtures.DomainLayout.Clean;
 using Lighthouse.Backend.Modules.PromisesFixtures.DomainLayout.ReachingRepositories;
+using Lighthouse.Backend.Modules.PromisesFixtures.DomainLayout.ReachingTheForecastReader;
+using Lighthouse.Backend.Modules.PromisesFixtures.DomainLayout.ReadingTheOutlook;
 using Mono.Cecil;
 
 namespace Lighthouse.Backend.Tests.Architecture
@@ -140,7 +142,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void ThePromisesDomain_ReachesOnlyTheSharedKernelAndTheBaseLibrary()
         {
-            ModuleRules.DomainReachesOnlyTheKernelAndTheBaseLibrary(ProductionModule.Value, PromisesDomain).Check();
+            ModuleRules.DomainReachesOnlyTheKernelAndTheBaseLibrary(ProductionModule.Value, PromisesDomain, KernelRules.TheModels, ModuleRules.ForecastingsPublishedOutlook).Check();
         }
 
         [Test]
@@ -267,6 +269,38 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "These listed names match no type in the compiled assembly. Why it matters: a name that matches nothing makes its layout check look at nothing. " +
                 "How to fix: correct the name in the list, or restore the type it names.");
         }
+        [Test]
+        public void APromisesDomainTypeThatReachesTheForecastReader_IsReported_WhileItsTwinReadingOnlyTheOutlookIsNot()
+        {
+            var offender = typeof(ADomainTypeReachingTheForecastReader).FullName!;
+            var forbiddenTarget = typeof(global::Lighthouse.Backend.Modules.Forecasting.Contracts.IItemForecastReader).FullName!;
+            var compliantTwin = typeof(ADomainTypeReadingOnlyTheOutlook).FullName!;
+
+            var verdict = ModuleRules.DomainReachesOnlyTheKernelAndTheBaseLibrary(
+                TestModule.Value,
+                $"{FixtureDomains}(ReachingTheForecastReader|ReadingTheOutlook)$",
+                KernelRules.TheModels,
+                ModuleRules.ForecastingsPublishedOutlook);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(
+                    verdict.Examined,
+                    Does.Contain(compliantTwin).And.Contain(offender),
+                    "The rule did not look at both made-up Domain types, so a twin passing proves nothing. How to fix: examine every type in the Domain namespace given.");
+
+                Assert.That(
+                    verdict.Offenders.Select(dependent => dependent.TypeName),
+                    Is.EqualTo(new[] { offender }),
+                    $"Expected exactly {offender} to be reported. Why it matters: admitting the published outlook must not admit the rest of Forecasting's " +
+                    "Contracts, such as the port that reads stored forecasts, while a Domain that reads only the outlook passes. How to fix: admit the outlook, its rows and its reasons by name, not their namespace.");
+            }
+
+            var failure = Assert.Throws<AssertionException>(verdict.Check, $"The Domain rule passed with {offender} in it.");
+
+            Assert.That(failure!.Message, Does.Contain(offender).And.Contain(forbiddenTarget), "The failure must name the offending Domain type and the forecast reader it reached.");
+        }
+
     }
 }
 
@@ -332,5 +366,22 @@ namespace Lighthouse.Backend.Modules.PromisesFixtures.DomainLayout.Clean
     internal static class ASiblingInTheSameDomain
     {
         public const int Nothing = 0;
+    }
+}
+
+namespace Lighthouse.Backend.Modules.PromisesFixtures.DomainLayout.ReachingTheForecastReader
+{
+    internal static class ADomainTypeReachingTheForecastReader
+    {
+        public static bool Reads(global::Lighthouse.Backend.Modules.Forecasting.Contracts.IItemForecastReader reader) => reader is not null;
+    }
+}
+
+namespace Lighthouse.Backend.Modules.PromisesFixtures.DomainLayout.ReadingTheOutlook
+{
+    internal static class ADomainTypeReadingOnlyTheOutlook
+    {
+        public static bool HasADate(global::Lighthouse.Backend.Modules.Forecasting.Contracts.CompletionOutlook outlook)
+            => outlook is global::Lighthouse.Backend.Modules.Forecasting.Contracts.CompletionOutlook.ForecastOutlook forecast && forecast.Rows.All(row => row.TeamId > 0);
     }
 }

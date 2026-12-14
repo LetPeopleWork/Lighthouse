@@ -67,12 +67,12 @@ namespace Lighthouse.Backend.Tests.API.DTO
         }
 
         [Test]
-        public void Should_Return_Hundred_Likelihood_When_No_Features_Have_Forecasts()
+        public void Should_Return_Hundred_Likelihood_When_Its_Only_Feature_Is_Finished_Without_Work_Items()
         {
             // Arrange
             var deliveryDate = TestToday.FrozenNow.UtcDateTime.AddDays(30);
 
-            var feature = new Feature { Id = 1 };
+            var feature = new Feature { Id = 1, StateCategory = StateCategories.Done };
 
             var delivery = new Delivery
             {

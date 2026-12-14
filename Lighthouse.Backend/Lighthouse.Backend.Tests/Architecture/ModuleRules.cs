@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Mono.Cecil;
 
 namespace Lighthouse.Backend.Tests.Architecture
@@ -320,15 +321,23 @@ namespace Lighthouse.Backend.Tests.Architecture
         /// No type in the Domain reaches anything but its own Domain, the shared kernel and the base library. A
         /// Domain that holds no type at all fails too, so a rule pointed at the wrong namespace cannot pass unseen.
         /// </summary>
-        public static KernelRuleVerdict DomainReachesOnlyTheKernelAndTheBaseLibrary(ModuleDefinition module, string domain = FlowMetricsDomain, string kernel = KernelRules.TheModels)
+        /// <summary>
+        /// The completion outlook Forecasting publishes, and the rows and reasons it is made of: pure values another context's
+        /// Domain may read, named one by one so that nothing else of Forecasting's Contracts comes with them.
+        /// </summary>
+        public static string ForecastingsPublishedOutlook
+            => $"^(?:{string.Join('|', new[] { typeof(CompletionOutlook), typeof(ForecastRow), typeof(NoForecastReason) }.Select(type => Regex.Escape(type.FullName!)))})$";
+
+        public static KernelRuleVerdict DomainReachesOnlyTheKernelAndTheBaseLibrary(ModuleDefinition module, string domain = FlowMetricsDomain, string kernel = KernelRules.TheModels, string? publishedTypes = null)
         {
             var examined = IlDependencies.TypesIn(module, domain);
+            var andThePublishedTypes = publishedTypes is null ? "" : $", the published types matching \"{publishedTypes}\"";
 
             return new KernelRuleVerdict(
                 examined,
-                IlDependencies.DependentsIn(module, domain, type => !MayBeReachedFromTheDomain(type, domain, kernel)),
+                IlDependencies.DependentsIn(module, domain, type => !MayBeReachedFromTheDomain(type, domain, kernel, publishedTypes)),
                 $"Types in namespaces matching \"{domain}\" should depend only on types in namespaces matching \"{domain}\", " +
-                $"\"{kernel}\" or \"{TheBaseLibrary}\", because the Domain is the module's pure calculations: handed values, " +
+                $"\"{kernel}\" or \"{TheBaseLibrary}\"{andThePublishedTypes}, because the Domain is the module's pure calculations: handed values, " +
                 "it gives an answer, and nothing else can change that answer. A Domain type that reaches the module's " +
                 "Application or Adapters, Services, the data layer, EF Core or Microsoft.Extensions could read a database, a " +
                 "setting or a logger while it calculates, and could no longer be tested by handing it values. What it needs " +
@@ -338,8 +347,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             };
         }
 
-        private static bool MayBeReachedFromTheDomain(TypeReference type, string domain, string kernel)
+        private static bool MayBeReachedFromTheDomain(TypeReference type, string domain, string kernel, string? publishedTypes)
             => IsCompilerMade(type)
+                || (publishedTypes is not null && Regex.IsMatch(IlDependencies.NamespaceOf(type) + "." + OutermostOf(type).Name, publishedTypes, RegexOptions.None, TimeSpan.FromSeconds(1)))
                 || IlDependencies.ResidesInNamespaceMatching(type, domain)
                 || IlDependencies.ResidesInNamespaceMatching(type, kernel)
                 || IlDependencies.ResidesInNamespaceMatching(type, TheBaseLibrary);

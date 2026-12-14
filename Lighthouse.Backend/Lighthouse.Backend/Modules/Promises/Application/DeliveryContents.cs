@@ -33,9 +33,8 @@ namespace Lighthouse.Backend.Modules.Promises.Application
 
         public IReadOnlyList<int> LeafUnitsWithoutForecast() => metrics.LeafUnitsWithoutForecast();
 
-        /// <summary>Why the Delivery has no date: one reason per Team that must still finish but has no forecast.</summary>
-        public IReadOnlyList<NoForecastReason> ReasonsWithoutForecast()
-            => [.. LeafUnitsWithoutForecast().Select(teamId => new NoForecastReason.TeamHasNoForecast(teamId))];
+        /// <summary>Why the Delivery has no date: each Team that must still finish without a forecast, and each open Feature without Work Items.</summary>
+        public IReadOnlyList<NoForecastReason> ReasonsWithoutForecast() => metrics.ReasonsWithoutForecast();
 
         /// <summary>When every Team is done with the Delivery, or nothing when that cannot be forecast.</summary>
         public WhenForecast? Completion() => DeliveryCompletionForecast.Build(features, forecasts);

@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 
 namespace Lighthouse.Backend.Modules.Promises.Domain
 {
@@ -16,27 +17,49 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
             return features.SelectMany(feature => RowsFor(feature, ItemForecast.Of(forecasts, feature.Id))).ToList();
         }
 
-        // Null when any contributing pair has no forecast row: the delivery reports
-        // "cannot forecast" rather than quietly assuming that team's work is already done.
-        public static AggregatedWhenForecast? Build(List<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts)
+        /// <summary>The outlook of every Feature blended into one: any Feature that cannot be forecast stops it.</summary>
+        public static CompletionOutlook OutlookOf(IEnumerable<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts)
+            => features
+                .Select(feature => OutlookOf(feature, ItemForecast.Of(forecasts, feature.Id)))
+                .Aggregate(CompletionOutlook.NothingLeft, (blended, feature) => blended.Blend(feature));
+
+        /// <summary>
+        /// When one Feature is likely done, read from its work and never from its rows alone: a Team with remaining Work
+        /// Items adds its row or, without an honest distribution, its name, and a Team with nothing left adds nothing. An
+        /// open Feature without a single Work Item and no default size cannot be forecast. The day-0 row a finished
+        /// Feature carries is never read.
+        /// </summary>
+        public static CompletionOutlook OutlookOf(Feature feature, ItemForecast forecast)
         {
-            var rows = ContributingRows(features, forecasts);
+            var outlook = feature.FeatureWork
+                .Where(work => work.RemainingWorkItems > 0)
+                .Select(work => OutlookOfTeam(feature.Id, work.TeamId, forecast))
+                .Aggregate(CompletionOutlook.NothingLeft, (blended, team) => blended.Blend(team));
 
-            // A row with no trials is the same gap as no row: Min drops it, which would turn that team
-            // into a certainty. The teams without a forecast catch it first only when they can NAME the
-            // team, and that depends on the caller's EF includes - so re-derive it here from the rows.
-            if (rows.Exists(row => row.Forecast is null || row.Forecast.TotalTrials == 0))
-            {
-                return null;
-            }
-
-            var teamForecasts = rows
-                .GroupBy(row => row.TeamId)
-                .Select(CarrierFor)
-                .ToList();
-
-            return new AggregatedWhenForecast(teamForecasts);
+            return outlook is CompletionOutlook.NothingLeftOutlook && feature.HasNoChildWorkItemsYet
+                ? CompletionOutlook.NoForecast([new NoForecastReason.ItemHasNoWorkItems(feature.Id)])
+                : outlook;
         }
+
+        private static CompletionOutlook OutlookOfTeam(int featureId, int teamId, ItemForecast forecast)
+            => forecast.CompletionForecastFor(teamId) is { } row
+                ? CompletionOutlook.Forecast([new ForecastRow(featureId, teamId, WhenForecast.EveryRunOf(row))])
+                : CompletionOutlook.NoForecast([new NoForecastReason.TeamHasNoForecast(teamId)]);
+
+        // Null when a part cannot be forecast: the delivery reports "cannot forecast" rather than quietly
+        // assuming that part is already done.
+        public static AggregatedWhenForecast? Build(List<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts)
+            => Build(OutlookOf(features, forecasts), forecasts);
+
+        // Each Team's rows are folded into one carrier, and the Teams joined, only here where the date is shown.
+        public static AggregatedWhenForecast? Build(CompletionOutlook outlook, IReadOnlyDictionary<int, ItemForecast> forecasts) => outlook switch
+        {
+            CompletionOutlook.ForecastOutlook forecast => (AggregatedWhenForecast)forecast.Combine<WhenForecast>(
+                rowsOfOneTeam => CarrierFor([.. rowsOfOneTeam.Select(row => ItemForecast.Of(forecasts, row.ItemId).CompletionRowOf(row.TeamId)!)]),
+                teams => new AggregatedWhenForecast(teams)),
+            CompletionOutlook.NothingLeftOutlook => new AggregatedWhenForecast([]),
+            _ => null,
+        };
 
         // The whole-feature day-0 sentinel names no team, so it matches no pair and a null-keyed bucket is
         // unrepresentable.
@@ -49,9 +72,8 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
 
         // Within a bucket the metadata composes exactly as AggregatedWhenForecast composes it across
         // buckets, so a delivery whose teams work more than one feature keeps its filter indicator.
-        private static WhenForecast CarrierFor(IGrouping<int, DeliveryForecastRow> bucket)
+        private static WhenForecast CarrierFor(List<WhenForecast> contributors)
         {
-            var contributors = bucket.Select(row => row.Forecast!).ToList();
 
             var summaries = contributors
                 .Where(forecast => !string.IsNullOrWhiteSpace(forecast.ExcludedSummary))

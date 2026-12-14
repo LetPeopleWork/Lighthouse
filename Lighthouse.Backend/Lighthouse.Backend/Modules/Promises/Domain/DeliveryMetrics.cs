@@ -1,17 +1,26 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 
 namespace Lighthouse.Backend.Modules.Promises.Domain
 {
     /// <summary>The numbers of a Delivery, worked out from its Features, their work and their forecasts.</summary>
     internal sealed class DeliveryMetrics(Delivery delivery, List<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts)
     {
+        private CompletionOutlook Outlook => DeliveryCompletionForecast.OutlookOf(features, forecasts);
+
+        /// <summary>Why the Delivery has no date: each Team and each item that stops it, named once.</summary>
+        public IReadOnlyList<NoForecastReason> ReasonsWithoutForecast()
+            => Outlook is CompletionOutlook.NoForecastOutlook noForecast ? [.. noForecast.Reasons] : [];
+
         // Ids, not names: a Delivery holds no unit's name, so each reader turns these into the one
         // sentence it shows, and a live and an archived Delivery name the same units.
         public IReadOnlyList<int> LeafUnitsWithoutForecast()
-            => [.. features
-                .SelectMany(feature => ItemForecast.Of(forecasts, feature.Id).LeafUnitsWithoutForecast(feature.FeatureWork))
-                .Distinct()];
+        {
+            var teamsWithoutForecast = ReasonsWithoutForecast().OfType<NoForecastReason.TeamHasNoForecast>().Select(reason => reason.TeamId).ToHashSet();
+
+            return [.. features.SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).Distinct().Where(teamsWithoutForecast.Contains)];
+        }
 
         public DeliveryMetricsProjection Calculate(DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods, params int[] percentiles)
         {
@@ -23,27 +32,16 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
                 return new DeliveryMetricsProjection(0.0, [], featureBreakdown, hasSufficientData);
             }
 
-            // One un-forecastable feature makes the whole delivery un-forecastable - reporting a number
+            // A part that cannot be forecast makes the whole delivery un-forecastable: reporting a number
             // for the rest would quietly ignore work that must still happen.
-            //
-            // Stryker disable once all: since the row-set guard below also rejects a missing or
-            // zero-trial row, the two detect the same condition and mutating this one is unobservable.
-            // It stays because it asks the question one Feature at a time, which is how the rule is
-            // stated, and because it runs first.
-            if (features.Exists(feature => !ItemForecast.Of(forecasts, feature.Id).CanBeForecast(feature.FeatureWork)))
-            {
-                return new DeliveryMetricsProjection(null, [], featureBreakdown, hasSufficientData);
-            }
+            var outlook = Outlook;
 
-            if (!HasRemainingWork())
+            if (outlook is CompletionOutlook.NothingLeftOutlook)
             {
                 return new DeliveryMetricsProjection(100.0, PercentilesOf(DayZeroMarker, today, blackoutPeriods, percentiles), featureBreakdown, hasSufficientData);
             }
 
-            // The check above answers the same question a feature at a time, but this is the one place
-            // that asks it of the rows the arithmetic actually consumes. Keeping both means the two
-            // cannot come to disagree about what can be forecast without something failing loudly.
-            var deliveryForecast = DeliveryCompletionForecast.Build(features, forecasts);
+            var deliveryForecast = DeliveryCompletionForecast.Build(outlook, forecasts);
 
             if (deliveryForecast == null)
             {
@@ -57,14 +55,8 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
                 hasSufficientData);
         }
 
-        // ForecastService emits this shape for a feature with nothing left to do, so a delivery whose
-        // work is all done reports today rather than a stale future date.
+        // A delivery whose work is all done reports today rather than a stale future date.
         private static WhenForecast DayZeroMarker => new(new Dictionary<int, int> { { 0, 0 } });
-
-        private bool HasRemainingWork()
-        {
-            return features.Exists(StillHasWork);
-        }
 
         // Features with nothing left to do are left out on purpose. A finished feature carries the
         // day-0 marker ForecastService emits, which names no team, and the flag never gets set on it -
