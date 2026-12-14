@@ -77,7 +77,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task Adding_a_level_before_the_levels_are_built_says_they_are_not_built_yet_and_nothing_is_tried()
         {
-            var response = await NotBuiltYet().AddLevel(CancellationToken.None);
+            var response = await NotBuiltYet().AddLevel(request: null, CancellationToken.None);
 
             using var _ = Assert.EnterMultipleScope();
             ThenTheProblemIs(response.Result.TheProblem(), "The levels are not built yet.",
@@ -90,7 +90,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             levelAdministration.Setup(administration => administration.AddLevelAbove()).ReturnsAsync(new LevelWriteOutcome.NotFound());
 
-            var response = await Holding(Squads).AddLevel(CancellationToken.None);
+            var response = await Holding(Squads).AddLevel(request: null, CancellationToken.None);
 
             ThenTheProblemIs(response.Result.TheProblem(), "There is no level Squads to add a level above.",
                 "Read the levels with GET api/latest/levels; a level is added above the level where the work is done.");
@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             levelAdministration.Setup(administration => administration.AddLevelAbove()).ReturnsAsync(new LevelWriteOutcome.AlreadyThere());
 
-            var response = await Holding(Squads, Initiatives).AddLevel(CancellationToken.None);
+            var response = await Holding(Squads, Initiatives).AddLevel(request: null, CancellationToken.None);
 
             ThenTheProblemIs(response.Result.TheProblem(), "The level was not added.", "The level above Squads exists already.");
         }

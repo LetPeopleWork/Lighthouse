@@ -102,10 +102,6 @@ namespace Lighthouse.Backend.API
             };
         }
 
-        /// <summary>Today's add-back of the level above the leaf level, in its seeded words; the route is the action below without a body.</summary>
-        [NonAction]
-        public Task<ActionResult<LevelDto>> AddLevel(CancellationToken cancellationToken) => AddLevel(request: null, cancellationToken);
-
         // Without a body this is the add-back a separately released client relies on, which stays free; with one it
         // names a level and the level it goes directly above, and the service refuses a third level without Premium.
         [HttpPost]
