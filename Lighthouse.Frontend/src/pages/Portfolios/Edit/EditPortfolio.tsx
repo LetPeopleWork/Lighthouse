@@ -15,16 +15,15 @@ import {
 } from "../../../hooks/useUnitLists";
 import { PORTFOLIO_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { IPortfolioSettings } from "../../../models/Portfolio/PortfolioSettings";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import {
 	unitAddress,
 	upperLevelOfAddress,
 } from "../../../models/Units/unitAddress";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
-import { useTerminology } from "../../../services/TerminologyContext";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import { reportFailedNavigation } from "../../../utils/navigation";
+import { useLevelWords } from "../../Settings/Organization/useLevelWords";
 
 const EditPortfolio: React.FC = () => {
 	const { id, level } = useParams<{ id?: string; level?: string }>();
@@ -46,13 +45,12 @@ const EditPortfolio: React.FC = () => {
 	const navigate = useNavigate();
 	const { portfolioService, unitService, workTrackingSystemService } =
 		useContext(ApiServiceContext);
-	const { getTerm } = useTerminology();
 	const { status, canCreatePortfolio } = useLicenseRestrictions();
-	const portfolioTerm = getTerm(TERMINOLOGY_KEYS.PORTFOLIO);
+	const { unitSingular } = useLevelWords()(unitLevel);
 
 	const pageTitle = isNewPortfolio
-		? `Create ${portfolioTerm}`
-		: `Update ${portfolioTerm}`;
+		? `Create ${unitSingular}`
+		: `Update ${unitSingular}`;
 
 	const getPortfolioSettings = async (): Promise<IPortfolioSettings> => {
 		if (id !== undefined) {

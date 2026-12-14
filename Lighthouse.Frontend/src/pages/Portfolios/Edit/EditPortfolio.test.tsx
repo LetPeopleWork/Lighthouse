@@ -2,6 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import { BrowserRouter } from "react-router";
 import type { MockedFunction } from "vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ILevel } from "../../../models/Levels/Level";
 import type { IPortfolioSettings } from "../../../models/Portfolio/PortfolioSettings";
 import {
 	ApiServiceContext,
@@ -12,7 +13,7 @@ import EditPortfolio from "./EditPortfolio";
 
 // Mock the router navigation
 const mockNavigate = vi.fn();
-let mockParams: { id?: string } = { id: undefined };
+let mockParams: { id?: string; level?: string } = { id: undefined };
 vi.mock("react-router", async () => {
 	const actual = await vi.importActual("react-router");
 	return {
@@ -40,6 +41,8 @@ vi.mock(
 	}),
 );
 
+const lastFormTitle = vi.hoisted(() => ({ value: "" }));
+
 const renderedForm = vi.hoisted(() => ({
 	getProjectSettings: undefined as
 		| undefined
@@ -50,9 +53,11 @@ vi.mock(
 	"../../../components/Common/ProjectSettings/ModifyProjectSettings",
 	() => ({
 		default: (props: {
+			title: string;
 			getProjectSettings: () => Promise<IPortfolioSettings>;
 		}) => {
 			renderedForm.getProjectSettings = props.getProjectSettings;
+			lastFormTitle.value = props.title;
 			return (
 				<div data-testid="modify-project-settings">ModifyProjectSettings</div>
 			);
@@ -137,6 +142,7 @@ describe("EditPortfolio", () => {
 			settingsService: mockSettingsService,
 			workTrackingSystemService: mockWorkTrackingSystemService,
 			teamService: mockTeamService,
+			levelService: { getLevels: () => Promise.resolve(levels) },
 		} as unknown as IApiServiceContext;
 
 		return renderWithQueryClient(
@@ -147,6 +153,33 @@ describe("EditPortfolio", () => {
 			</BrowserRouter>,
 		);
 	};
+
+	const levels: ILevel[] = [
+		{
+			level: 1,
+			ordinal: 1,
+			unitSingular: "Squad",
+			unitPlural: "Squads",
+			itemSingular: "Story",
+			itemPlural: "Stories",
+		},
+		{
+			level: 2,
+			ordinal: 2,
+			unitSingular: "Initiative",
+			unitPlural: "Initiatives",
+			itemSingular: "Epic",
+			itemPlural: "Epics",
+		},
+		{
+			level: 3,
+			ordinal: 3,
+			unitSingular: "Program",
+			unitPlural: "Programs",
+			itemSingular: "Change",
+			itemPlural: "Changes",
+		},
+	];
 
 	beforeEach(() => {
 		vi.clearAllMocks();
@@ -228,6 +261,19 @@ describe("EditPortfolio", () => {
 		expect(
 			screen.queryByTestId("modify-project-settings"),
 		).not.toBeInTheDocument();
+	});
+
+	it("titles a new unit and an edited unit with the word of the level in the address", async () => {
+		mockParams = { level: "3" };
+		const { unmount } = renderEditPortfolioWithContext();
+		expect(await screen.findByText("Create Program")).toBeInTheDocument();
+		unmount();
+
+		mockParams = { level: "3", id: "42" };
+		renderEditPortfolioWithContext();
+		await waitFor(() => {
+			expect(lastFormTitle.value).toBe("Update Program");
+		});
 	});
 
 	it("renders ModifyProjectSettings for edit mode", async () => {
