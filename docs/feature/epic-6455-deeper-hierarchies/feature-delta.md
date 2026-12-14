@@ -1188,6 +1188,7 @@ S4 = B4 #6842, S5 = B5 #6844.
 | DL10 | **Rights on a third level: option (a).** B2 maps every level above 1 to the upper-unit rights; C2 replaces it with rules keyed by level and unit. |
 | DL11 | **Lesson from A5.** A slice that moves an address or a service declares the existing tests it will migrate as supports before the craft, so the slice review does not count them as test changes outside the oracle. A slice that renames an earlier slice's oracle file makes that slice's oracle approval stale, so a rename waits for the wrap-up list or is agreed before the craft. |
 | DL12 | **A new level is named while it is added** (maintainer, 2026-12-13): "+" on a row opens today's rename fields (unit and item, singular and plural), empty, and Add saves the level with those words. No placeholder is ever shown; `RenameLevelDialog` is reused. |
+| DL13 | **Leaf units and upper units, nothing in between** (maintainer, 2026-12-14): there are only leaf units (the Teams) and upper units (every other level). No code, screen or test branches on a level number or id (2, 3 or 99); a level-2 unit and a level-10 unit look and behave the same. The one exception is a rule the design ties to the place right above the Teams (default size, DD9; write-back, DD27), asked through `LevelPosition`, never a level id, and mostly on settings. How data cascades up and down every level is feature C. |
 
 ### Resume here (2026-12-13, end of day)
 
