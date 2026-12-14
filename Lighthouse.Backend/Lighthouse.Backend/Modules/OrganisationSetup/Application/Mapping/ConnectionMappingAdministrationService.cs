@@ -298,7 +298,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 
         // Before the upgrade has built the levels, the two levels of today are the ones a mapping lists.
         private static IReadOnlyList<LevelId> LevelsHeldBy(OrganisationStructure? structure)
-            => structure is null ? [LevelId.Team, LevelId.Portfolio] : [.. structure.Levels.OrderBy(level => level.Ordinal).Select(level => level.Id)];
+            => structure is null ? [LevelId.Team, LevelId.Portfolio] : [.. structure.Levels.Select(level => level.Id)];
 
         private List<MappedLevel> MappedLevelsOf(ConnectionMapping mapping, OrganisationStructure? structure)
         {

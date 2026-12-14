@@ -19,7 +19,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             }
 
             var levels = new List<LevelView>();
-            foreach (var level in structure.Levels.OrderBy(level => level.Ordinal))
+            foreach (var level in structure.Levels)
             {
                 var units = await unitCount.UnitsOn(level.Id, cancellationToken);
                 levels.Add(new LevelView(level.Id, level.Ordinal, level.UnitName.Singular, level.UnitName.Plural, level.ItemName.Singular, level.ItemName.Plural)

@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Models.Events;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.Platform.DomainEvents;
@@ -66,7 +67,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
                 return new LevelWriteOutcome.NotFound();
             }
 
-            var unitsOnIt = await unitCount.UnitsOn(LevelId.Portfolio, CancellationToken.None);
+            var unitsOnIt = await unitCount.UnitsOn(read.Structure.Top, CancellationToken.None);
             return read.Structure.RemoveLevelAbove(unitsOnIt) switch
             {
                 LevelRemovalOutcome.Removed removed => await SaveTheRemoval(read, removed.Level),
@@ -77,7 +78,31 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 
         public Task<LevelWriteOutcome> AddLevelAbove() => levelAddBack.AddLevelAbove();
 
-        public Task<LevelWriteOutcome> AddLevelAbove(LevelId below, LevelNames names) => levelAddBack.AddLevelAbove();
+        public async Task<LevelWriteOutcome> AddLevelAbove(LevelId below, LevelNames names)
+        {
+            ArgumentNullException.ThrowIfNull(names);
+            var read = await structureStore.LoadForChange(CancellationToken.None);
+            if (read is null)
+            {
+                return new LevelWriteOutcome.NotFound();
+            }
+
+            return read.Structure.AddLevelAbove(below, names.UnitName, names.ItemName, levelAddBack.AllowanceForANewLevel(), DataFreshness.NewInstallDefault) switch
+            {
+                LevelAddOutcome.Added added => await SaveTheAdd(read, added.Level),
+                LevelAddOutcome.NameMissing missing => new LevelWriteOutcome.NameMissing(missing.Fields),
+                LevelAddOutcome.NeedsPremium => new LevelWriteOutcome.NeedsPremium(),
+                _ => new LevelWriteOutcome.NotFound(),
+            };
+        }
+
+        private Task<LevelWriteOutcome> SaveTheAdd(StructureForChange read, LevelId level)
+        {
+            terminologyRows.Follow(read.Structure, level);
+            var rightAboveTheLeaf = read.Structure.RightAboveTheLeaf
+                ?? throw new InvalidOperationException($"Level {level} was added, but the structure holds no level right above the leaf level.");
+            return SavedAndAnnounced(read, new LevelIntroduced(level, rightAboveTheLeaf));
+        }
 
         // The rows are only changed here; the compare-and-set save commits them with the level in one transaction,
         // so a lost save leaves them as they were.

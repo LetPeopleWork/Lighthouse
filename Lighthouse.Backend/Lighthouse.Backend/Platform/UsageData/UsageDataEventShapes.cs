@@ -9,7 +9,7 @@ namespace Lighthouse.Backend.Platform.UsageData
     /// was switched and which way; the sizing events say when they happened relative to the
     /// Team's Refinement; one says which verdict a Refinement day showed; three say which type of
     /// report was created, opened or exported as a PDF; one says whether a connection's updates run
-    /// now or later after its fields were changed; the rest are about something somebody did, which
+    /// now or later after its fields were changed; adding and removing a level say where the level sits; the rest are about something somebody did, which
     /// happens on no particular page, and they carry nothing but their name.
     ///
     /// This is a declaration rather than a rule applied at each call site, because the promise it
@@ -92,6 +92,14 @@ namespace Lighthouse.Backend.Platform.UsageData
         private static readonly FrozenSet<UsageDataEventName> EventsThatSayHowManyFeaturesTheirPageHolds =
             FrozenSet.ToFrozenSet([UsageDataEventName.TeamTabOpened, UsageDataEventName.PortfolioTabOpened]);
 
+        /// <summary>
+        /// Adding and removing a level, which say where the level sits counted from the Teams and nothing
+        /// else about it. The place is the whole reason they are counted, so one arriving without it is
+        /// refused rather than counted on no place, and no other event has a level to place.
+        /// </summary>
+        private static readonly FrozenSet<UsageDataEventName> EventsThatSayWhereALevelSits =
+            FrozenSet.ToFrozenSet([UsageDataEventName.LevelAdded, UsageDataEventName.LevelRemoved]);
+
         public static bool Fits(UsageDataEventReported reported)
         {
             var name = reported.Name;
@@ -104,6 +112,7 @@ namespace Lighthouse.Backend.Platform.UsageData
                 && IsCarriedExactlyWhenDeclared(EventsThatSayWhichVerdictARefinementDayShowed, name, reported.RefinementVerdict)
                 && IsCarriedExactlyWhenDeclared(EventsThatSayWhichTypeOfReport, name, reported.ReportTemplate)
                 && IsCarriedExactlyWhenDeclared(EventsThatSayWhenTheUpdatesRun, name, reported.Updates)
+                && IsCarriedExactlyWhenDeclared(EventsThatSayWhereALevelSits, name, reported.LevelPlace)
                 && IsCarriedOnlyWhenDeclared(EventsThatSayHowManyFeaturesTheirPageHolds, name, reported.FeaturesHeld);
         }
 

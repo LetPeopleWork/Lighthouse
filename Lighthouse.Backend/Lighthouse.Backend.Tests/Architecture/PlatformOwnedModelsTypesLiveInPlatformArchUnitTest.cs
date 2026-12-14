@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static IEnumerable<TestCaseData> ThePublicMembersOfThePlatformTypes()
         {
             yield return new TestCaseData("UsageDataEmitPermit", (string[])["AnalyticsId"]).SetArgDisplayNames("UsageDataEmitPermit");
-            yield return new TestCaseData("UsageDataEventReported", (string[])["Deconstruct", "Enabled", "Equals", "FeaturesHeld", "GetHashCode", "Name", "OffsetMs", "OptionalFeature", "RefinementVerdict", "ReportTemplate", "Route", "Sequence", "SizingMoment", "ToString", "Updates", "WorkTrackingSystem"]).SetArgDisplayNames("UsageDataEventReported");
+            yield return new TestCaseData("UsageDataEventReported", (string[])["Deconstruct", "Enabled", "Equals", "FeaturesHeld", "GetHashCode", "LevelPlace", "Name", "OffsetMs", "OptionalFeature", "RefinementVerdict", "ReportTemplate", "Route", "Sequence", "SizingMoment", "ToString", "Updates", "WorkTrackingSystem"]).SetArgDisplayNames("UsageDataEventReported");
             yield return new TestCaseData("UsageDataEventShapes", (string[])["Fits"]).SetArgDisplayNames("UsageDataEventShapes");
             yield return new TestCaseData("UsageDataSuppressionReason", (string[])["BudgetExhausted", "DisabledByAdministrator", "EvaluationFailed", "NoLiveConsent", "RateLimited", "SendFailed"]).SetArgDisplayNames("UsageDataSuppressionReason");
         }

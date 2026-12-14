@@ -28,6 +28,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 
         public static bool NamesALevel(string key) => TheEightKeys.Contains(key, StringComparer.Ordinal);
 
+        /// <summary>Only the leaf level and level 2 have Terminology rows; a level added later is named by the structure alone.</summary>
+        public static bool HasRowsFor(LevelId level) => level == LevelId.Team || level == LevelId.Portfolio;
+
         /// <summary>The four keys whose Terminology rows name the given level, its unit and its item.</summary>
         public static IReadOnlyList<string> KeysOf(LevelId level)
         {

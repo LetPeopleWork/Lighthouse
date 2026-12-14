@@ -79,6 +79,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             [
                 $"{TheModulesRoot}.Forecasting.Application.Policies.FeatureOrderingPolicyChangedForecastTriggerHandler",
                 $"{TheModulesRoot}.Forecasting.Application.Policies.FeatureRankChangedForecastTriggerHandler",
+                $"{TheModulesRoot}.Forecasting.Application.Policies.LevelIntroducedUpperItemForecastCleanupHandler",
                 $"{TheModulesRoot}.Forecasting.Application.Policies.TeamDataRefreshedForecastTriggerHandler",
                 $"{TheModulesRoot}.Forecasting.Application.Policies.TeamDeletedForecastRetriggerHandler",
                 $"{TheModulesRoot}.Forecasting.Application.Policies.UnitRefreshRequestedForecastInputsInvalidationHandler",

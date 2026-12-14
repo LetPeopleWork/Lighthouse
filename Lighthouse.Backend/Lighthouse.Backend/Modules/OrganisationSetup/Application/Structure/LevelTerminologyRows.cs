@@ -12,6 +12,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
         /// <summary>Writes the four rows of the level as the structure names it; the next structure save commits them.</summary>
         public void Follow(OrganisationStructure structure, LevelId level)
         {
+            if (!TerminologyWords.HasRowsFor(level))
+            {
+                return;
+            }
+
             var words = TerminologyWords.Of(structure);
             foreach (var key in TerminologyWords.KeysOf(level))
             {

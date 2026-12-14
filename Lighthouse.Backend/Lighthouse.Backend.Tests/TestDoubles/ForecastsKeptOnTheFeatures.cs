@@ -26,6 +26,16 @@ namespace Lighthouse.Backend.Tests.TestDoubles
             return Task.FromResult(answer);
         }
 
+        public Task DropCompletionRowsOf(IReadOnlyCollection<int> itemIds, CancellationToken cancellationToken)
+        {
+            foreach (var feature in features.FeaturesWithIds(itemIds) ?? [])
+            {
+                ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Clear();
+            }
+
+            return features.Save();
+        }
+
         public Task SaveReplaced(CancellationToken cancellationToken) => features.Save();
     }
 }

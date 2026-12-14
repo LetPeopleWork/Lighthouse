@@ -199,6 +199,9 @@ namespace Lighthouse.Backend.Models
             return -1;
         }
 
+        /// <summary>Removes the work of every leaf unit, for an item whose unit is no longer right above the leaf units.</summary>
+        public void DropWorkOfEveryLeafUnit() => FeatureWork.Clear();
+
         public void ClearFeatureWork()
         {
             foreach (var featureWork in FeatureWork)

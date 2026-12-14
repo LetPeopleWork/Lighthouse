@@ -51,6 +51,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "enabled",
             "event",
             "features_held",
+            "level_place",
             "licence_tier",
             "optional_feature",
             "properties",

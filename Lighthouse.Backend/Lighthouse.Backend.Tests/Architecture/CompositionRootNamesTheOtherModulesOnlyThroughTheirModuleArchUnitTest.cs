@@ -70,6 +70,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 $"{TheModulesRoot}.WorkItems.Application.Policies.FeatureBlockedTransitionCloseHandler",
                 $"{TheModulesRoot}.WorkItems.Application.Policies.ForecastRoundFinishedRefreshLogHandler",
                 $"{TheModulesRoot}.WorkItems.Application.Policies.LevelFreshnessChangedWakeUpHandler",
+                $"{TheModulesRoot}.WorkItems.Application.Policies.LevelIntroducedUpperItemWorkCleanupHandler",
                 $"{TheModulesRoot}.WorkItems.Application.Policies.PortfolioDeletedOrphanedFeatureCleanupHandler",
                 $"{TheModulesRoot}.WorkItems.Application.Policies.TeamDeletedRefreshLogCleanupHandler",
                 $"{TheModulesRoot}.WorkItems.Application.Policies.WorkItemBlockedTransitionCaptureHandler",

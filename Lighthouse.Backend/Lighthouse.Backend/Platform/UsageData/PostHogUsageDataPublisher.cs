@@ -206,6 +206,7 @@ namespace Lighthouse.Backend.Platform.UsageData
                     reported.ReportTemplate?.ToString(),
                     reported.Updates?.ToString(),
                     reported.FeaturesHeld?.ToString(),
+                    reported.LevelPlace?.ToString(),
                     facts.Version,
                     facts.DeploymentMode.ToString(),
                     facts.LicenceTier,
@@ -239,13 +240,14 @@ namespace Lighthouse.Backend.Platform.UsageData
         /// switched and which way it went; when a sizing vote was cast relative to the Team's
         /// Refinement; which verdict a Refinement day showed; which type of report was created or
         /// opened; whether a connection's updates run now or later after its fields were changed;
-        /// roughly how many Features the opened page holds, as a band rather than a count; the
+        /// roughly how many Features the opened page holds, as a band rather than a count; where a level
+        /// that was added or removed sits, counted from the Teams; the
         /// four facts about the instance, none of which the browser is ever asked for; which surface
         /// the batch came from, written on every message so a count can always be split by it; and the
         /// two instructions that keep the caller's own address out of what the collector stores.
         ///
         /// The address, the kind of system, the setting, its direction, the sizing moment, the
-        /// verdict, the report type, when the updates run and the band are each left out entirely on an
+        /// verdict, the report type, when the updates run, the band and the level place are each left out entirely on an
         /// event they do not belong to, rather than written as an empty value or as off - an
         /// "enabled: false" on an event that switched nothing would read as a switch nobody made. The
         /// two instructions below are also empty-looking and are written anyway, on purpose: an absent
@@ -280,6 +282,9 @@ namespace Lighthouse.Backend.Platform.UsageData
             [property: JsonPropertyName("features_held")]
             [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
             string? FeaturesHeld,
+            [property: JsonPropertyName("level_place")]
+            [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+            string? LevelPlace,
             [property: JsonPropertyName("version")] string Version,
             [property: JsonPropertyName("deployment_mode")] string DeploymentMode,
             [property: JsonPropertyName("licence_tier")] string LicenceTier,

@@ -17,6 +17,9 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         /// </summary>
         Task<IReadOnlyDictionary<int, ItemForecast>> ForecastsToReplace(IReadOnlyCollection<int> itemIds, CancellationToken cancellationToken);
 
+        /// <summary>Deletes the completion rows of the items, with their histograms; an item without any is left as it is.</summary>
+        Task DropCompletionRowsOf(IReadOnlyCollection<int> itemIds, CancellationToken cancellationToken);
+
         /// <summary>Writes every forecast handed out for replacing, rows dropped and rows added, in one save.</summary>
         Task SaveReplaced(CancellationToken cancellationToken);
     }

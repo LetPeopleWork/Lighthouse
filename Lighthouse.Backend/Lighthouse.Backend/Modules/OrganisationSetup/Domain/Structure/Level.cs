@@ -13,8 +13,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
             Freshness = freshness;
         }
 
+        /// <summary>Given once and never changed; a level that moves up a place keeps it.</summary>
         public LevelId Id { get; }
 
+        /// <summary>The level's place counted from the leaf level, which is 1; outside the structure, compare places through LevelPosition.</summary>
         public int Ordinal { get; }
 
         public TermPair UnitName { get; }
@@ -27,5 +29,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
         internal Level Named(TermPair unitName, TermPair itemName) => new(Id, Ordinal, unitName, itemName, Freshness);
 
         internal Level KeptFresh(DataFreshness freshness) => new(Id, Ordinal, UnitName, ItemName, freshness);
+
+        internal Level MovedUpOnePlace() => new(Id, Ordinal + 1, UnitName, ItemName, Freshness);
     }
 }

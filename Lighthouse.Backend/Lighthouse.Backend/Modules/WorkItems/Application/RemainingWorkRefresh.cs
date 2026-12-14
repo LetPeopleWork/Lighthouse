@@ -12,7 +12,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         IFeatureRepository featureRepository,
         IWorkItemRepository workItemRepository,
         IUnitReader unitReader,
-        DefaultFeatureSize defaultFeatureSize)
+        DefaultFeatureSize defaultFeatureSize,
+        IOrganisationStructureQuery? structureQuery = null)
     {
         public Task UpdateRemainingWorkOfUpperUnit(Portfolio upperUnit, Lazy<PortfolioOnItsConnection?> upperUnitOnItsConnection)
             => UpdateRemainingWork(upperUnit, upperUnitOnItsConnection, () => featureRepository.EveryFeatureOfPortfolio(upperUnit.Id));
@@ -21,8 +22,39 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         public Task UpdateRemainingWorkOfUpperUnit(Portfolio upperUnit, Lazy<PortfolioOnItsConnection?> upperUnitOnItsConnection, IReadOnlyList<Feature> held)
             => UpdateRemainingWork(upperUnit, upperUnitOnItsConnection, () => held);
 
+        // Only the items right above the leaf units hold the work of each leaf unit, so the items of an upper unit on
+        // another place are left with none, which also clears work a refresh wrote while a level was being added.
+        private async Task LeaveNoWorkOfLeafUnits(IReadOnlyList<Feature> held)
+        {
+            foreach (var item in held)
+            {
+                item.DropWorkOfEveryLeafUnit();
+            }
+
+            await featureRepository.Save();
+        }
+
+        // Built without the structure, or before the levels are built, every upper unit sits right above the leaf
+        // units, as it did while there were two levels at most.
+        private async Task<bool> IsRightAboveTheLeafUnits(Portfolio upperUnit)
+        {
+            if (structureQuery is null || await structureQuery.Structure(CancellationToken.None) is not StructureRead.Migrated migrated)
+            {
+                return true;
+            }
+
+            var level = LevelId.Of(upperUnit);
+            return migrated.Structure.Levels.FirstOrDefault(held => held.Level == level) is not { } placed || placed.Position.IsRightAboveTheLeaf;
+        }
+
         private async Task UpdateRemainingWork(Portfolio upperUnit, Lazy<PortfolioOnItsConnection?> upperUnitOnItsConnection, Func<IReadOnlyList<Feature>> heldFeatures)
         {
+            if (!await IsRightAboveTheLeafUnits(upperUnit))
+            {
+                await LeaveNoWorkOfLeafUnits(heldFeatures());
+                return;
+            }
+
             // Stryker disable once all: entry trace of the remaining-work pass; the pass itself is the statements below, which Stryker mutates on their own.
             logger.LogDebug("Updating Remaining Work for Portfolio {PortfolioName}", upperUnit.Name);
             await defaultFeatureSize.Load(upperUnit);

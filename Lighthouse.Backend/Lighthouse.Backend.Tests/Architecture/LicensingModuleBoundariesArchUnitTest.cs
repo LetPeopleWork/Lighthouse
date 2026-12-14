@@ -115,6 +115,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Platform.UsageData.UsageDataInstanceProperties",
             "Lighthouse.Backend.Modules.Forecasting.Application.WriteBack.WriteBackTriggerService",
             "Lighthouse.Backend.Modules.WorkItems.Application.Refresh.UnitRefreshEligibility",
+            "Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure.LevelAddBack",
         ];
 
         // The outside types, besides the API, that reach Licensing's Http adapters. The list only shrinks.

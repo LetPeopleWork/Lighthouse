@@ -199,6 +199,7 @@ namespace Lighthouse.Backend.API
                 || (reported.ReportTemplate is { } template && !Enum.IsDefined(template))
                 || (reported.Updates is { } updates && !Enum.IsDefined(updates))
                 || (reported.FeaturesHeld is { } band && !Enum.IsDefined(band))
+                || (reported.LevelPlace is { } place && !Enum.IsDefined(place))
                 || reported.OffsetMs is not { } offset || offset < 0
                 || reported.Sequence is not { } sequence || sequence < 0)
             {
@@ -217,7 +218,8 @@ namespace Lighthouse.Backend.API
                 reported.RefinementVerdict,
                 reported.ReportTemplate,
                 reported.Updates,
-                reported.FeaturesHeld);
+                reported.FeaturesHeld,
+                reported.LevelPlace);
 
             return UsageDataEventShapes.Fits(taken) ? taken : null;
         }

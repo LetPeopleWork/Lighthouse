@@ -7,6 +7,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.API
@@ -60,7 +61,7 @@ namespace Lighthouse.Backend.API
                 return NotBuilt();
             }
 
-            var leaf = levels.MinBy(held => held.Ordinal)!;
+            var leaf = levels.Single(held => held.Position.IsLeaf);
             var key = LevelId.FromNumber(level);
             if (key == leaf.Level)
             {
@@ -74,6 +75,16 @@ namespace Lighthouse.Backend.API
             if (!levels.Any(held => held != leaf && held.Level == key))
             {
                 return NoLevelAboveToRemove(leaf);
+            }
+
+            // A removal takes the top level away, so a level with another level above it is not removed by its id.
+            if (levels.MaxBy(held => held.Position)!.Level != key)
+            {
+                return this.RefusedWithCode(
+                    StatusCodes.Status404NotFound,
+                    LevelNotFoundCode,
+                    "The level was not removed.",
+                    $"Level {level} has a level above it. Only the top level can be removed, once it holds no unit.");
             }
 
             var outcome = await levelAdministration.RemoveLevelAbove();
@@ -91,9 +102,15 @@ namespace Lighthouse.Backend.API
             };
         }
 
+        /// <summary>Today's add-back of the level above the leaf level, in its seeded words; the route is the action below without a body.</summary>
+        [NonAction]
+        public Task<ActionResult<LevelDto>> AddLevel(CancellationToken cancellationToken) => AddLevel(request: null, cancellationToken);
+
+        // Without a body this is the add-back a separately released client relies on, which stays free; with one it
+        // names a level and the level it goes directly above, and the service refuses a third level without Premium.
         [HttpPost]
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
-        public async Task<ActionResult<LevelDto>> AddLevel(CancellationToken cancellationToken)
+        public async Task<ActionResult<LevelDto>> AddLevel([FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] LevelAddRequest? request, CancellationToken cancellationToken)
         {
             var levels = await LevelsHeld(cancellationToken);
             if (levels is null)
@@ -101,16 +118,28 @@ namespace Lighthouse.Backend.API
                 return NotBuilt();
             }
 
-            var leaf = levels.MinBy(held => held.Ordinal)!;
-            var outcome = await levelAdministration.AddLevelAbove();
+            var leaf = levels.Single(held => held.Position.IsLeaf);
+            var outcome = request is null
+                ? await levelAdministration.AddLevelAbove()
+                : await levelAdministration.AddLevelAbove(LevelId.FromNumber(request.Below), request.ToNames());
             return outcome switch
             {
-                LevelWriteOutcome.Done => await TheAddedLevel(leaf, cancellationToken),
+                LevelWriteOutcome.Done => await TheAddedLevel(levels, cancellationToken),
+                LevelWriteOutcome.NotFound when request is not null => this.RefusedWithCode(
+                    StatusCodes.Status404NotFound,
+                    LevelNotFoundCode,
+                    $"There is no level {request.Below} to add a level above.",
+                    "Read the levels with GET api/latest/levels and add the level above one of the levels it answers, by the number in its level field."),
                 LevelWriteOutcome.NotFound => this.RefusedWithCode(
                     StatusCodes.Status404NotFound,
                     LevelNotFoundCode,
                     $"There is no level {leaf.UnitPlural} to add a level above.",
                     "Read the levels with GET api/latest/levels; a level is added above the level where the work is done."),
+                LevelWriteOutcome.NameMissing missing => this.RefusedWithCode(
+                    StatusCodes.Status400BadRequest,
+                    LevelNameMissingCode,
+                    $"The new level needs all four names; {string.Join(", ", missing.Fields)} {(missing.Fields.Count == 1 ? "is" : "are")} empty.",
+                    $"Give {string.Join(", ", missing.Fields)} a name that is not blank and add the level again."),
                 LevelWriteOutcome.AlreadyThere => this.RefusedWithCode(
                     StatusCodes.Status409Conflict,
                     LevelExistsCode,
@@ -157,10 +186,10 @@ namespace Lighthouse.Backend.API
         private async Task<IReadOnlyList<LevelView>?> LevelsHeld(CancellationToken cancellationToken)
             => await structureQuery.Structure(cancellationToken) is StructureRead.Migrated migrated ? migrated.Structure.Levels : null;
 
-        private async Task<ActionResult<LevelDto>> TheAddedLevel(LevelView leaf, CancellationToken cancellationToken)
+        private async Task<ActionResult<LevelDto>> TheAddedLevel(IReadOnlyList<LevelView> before, CancellationToken cancellationToken)
         {
-            var added = (await LevelsHeld(cancellationToken))?.FirstOrDefault(held => held.Ordinal > leaf.Ordinal)
-                ?? throw new InvalidOperationException("Adding a level answered Done, but the levels read holds no level above the one where the work is done.");
+            var added = (await LevelsHeld(cancellationToken))?.FirstOrDefault(held => before.All(earlier => earlier.Level != held.Level))
+                ?? throw new InvalidOperationException("Adding a level answered Done, but the levels read holds no level that was not there before.");
             return CreatedAtAction(nameof(GetLevels), LevelDto.From(added));
         }
 

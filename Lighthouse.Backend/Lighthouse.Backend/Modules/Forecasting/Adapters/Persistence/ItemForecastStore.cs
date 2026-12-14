@@ -37,6 +37,17 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence
                 .ExecuteUpdateAsync(setters => setters.SetProperty(forecast => forecast.CreationTime, confirmedAt), cancellationToken);
         }
 
+        // The histograms go with their rows through the database's cascade.
+        public async Task DropCompletionRowsOf(IReadOnlyCollection<int> itemIds, CancellationToken cancellationToken)
+        {
+            if (itemIds.Count == 0)
+            {
+                return;
+            }
+
+            await context.Set<WhenForecast>().Where(row => itemIds.Contains(row.FeatureId)).ExecuteDeleteAsync(cancellationToken);
+        }
+
         // Loaded without their histograms, as the round always loaded them: a dropped row takes its
         // histogram with it through the database's cascade.
         public async Task<IReadOnlyDictionary<int, ItemForecast>> ForecastsToReplace(IReadOnlyCollection<int> itemIds, CancellationToken cancellationToken)

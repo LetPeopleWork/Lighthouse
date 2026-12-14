@@ -20,7 +20,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
         /// <param name="UnitPlural">The level's unit word in the plural, such as Portfolios.</param>
         public sealed record StillHoldsUnits(int Count, string UnitPlural) : LevelWriteOutcome;
 
-        /// <summary>The level above exists already; Lighthouse holds two levels at most for now.</summary>
+        /// <summary>The level above the leaf level exists already, so it cannot be added back.</summary>
         public sealed record AlreadyThere : LevelWriteOutcome;
 
         /// <summary>The add would leave more than two levels, which needs a Premium license.</summary>

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.Models;
@@ -9,8 +10,15 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
     /// Portfolios without it. Its four Terminology rows are reset in the same save. Nobody reacts to a level added
     /// back, so nothing is published.
     /// </summary>
-    public sealed class LevelAddBack(IOrganisationStructureStore structureStore, LevelTerminologyRows terminologyRows)
+    public sealed class LevelAddBack(IOrganisationStructureStore structureStore, LevelTerminologyRows terminologyRows, ILicenseService? licenseService = null)
     {
+        /// <summary>
+        /// How many levels a named add may leave: any number with Premium, two without. Built without a licence it
+        /// allows what the free tier allows; the product always hands it one. The add-back itself stays free.
+        /// </summary>
+        public LevelAllowance AllowanceForANewLevel()
+            => licenseService?.CanUsePremiumFeatures() == true ? LevelAllowance.AnyNumber : LevelAllowance.TwoLevels;
+
         public async Task<LevelWriteOutcome> AddLevelAbove()
         {
             var read = await structureStore.LoadForChange(CancellationToken.None);
