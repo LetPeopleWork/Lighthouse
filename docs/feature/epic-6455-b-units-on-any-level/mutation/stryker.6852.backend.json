@@ -1,0 +1,32 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/Forecasting/Contracts/CompletionOutlook.cs",
+      "**/Modules/Forecasting/Contracts/ForecastRow.cs",
+      "**/Modules/Forecasting/Contracts/NoForecastReason.cs",
+      "**/Modules/Promises/Application/DeliveryContents.cs",
+      "**/Modules/Promises/Domain/DeliveryCompletionForecast.cs",
+      "**/Modules/Promises/Domain/DeliveryMetrics.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.CompletionOutlookLawsTest|FullyQualifiedName~.CompletionOutlookTest|FullyQualifiedName~.ForecastRowTest|FullyQualifiedName~.DeliveryMetricsTest|FullyQualifiedName~.DeliveryCompletionForecastTest|FullyQualifiedName~.ComonotonicCompletionDistributionTest|FullyQualifiedName~.AggregatedBeyondTheHorizonTest|FullyQualifiedName~.DeliveryJointForecastTest|FullyQualifiedName~.FeatureMissingForecastRowTest|FullyQualifiedName~.DefaultFeatureSizingTest|FullyQualifiedName~.DefaultFeatureSizingOverrideStatesTest|FullyQualifiedName~.DeliveryWithLikelihoodDtoTest|FullyQualifiedName~.DeliveryJointRollupDtoTest|FullyQualifiedName~.DeliverySufficiencyDtoTest|FullyQualifiedName~.DeliveryUnknownForecastDtoTest|FullyQualifiedName~.MultiTeamJointForecastDeliveryDtoTest|FullyQualifiedName~.BlackoutForecastShiftDeliveryDtoTest|FullyQualifiedName~.ForecastLikelihoodCapDtoStabilityTest|FullyQualifiedName~.ItemForecastTest|FullyQualifiedName~.DeliveryFeatureSizeTest|FullyQualifiedName~.FeatureForecastWindowTest|FullyQualifiedName~.DeliveryMetricValuesProjectorTest|FullyQualifiedName~.DeliveryForecastPublishingServiceTest|FullyQualifiedName~.DeliveriesControllerTest|FullyQualifiedName~.DeliveryDateFromCompletionOutlookTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
