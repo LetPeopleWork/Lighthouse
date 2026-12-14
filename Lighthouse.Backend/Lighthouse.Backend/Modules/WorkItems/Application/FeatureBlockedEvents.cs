@@ -32,7 +32,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             if (!syncedFeature.WasBlockedBeforeSync && isBlockedNow)
             {
-                events.Add(new FeatureBlocked(feature.Id, portfolio.Id, feature.State));
+                events.Add(new FeatureBlocked(feature.Id, portfolio.Id, feature.State, LevelId.Of(portfolio)));
             }
             else if (syncedFeature.WasBlockedBeforeSync && !isBlockedNow)
             {

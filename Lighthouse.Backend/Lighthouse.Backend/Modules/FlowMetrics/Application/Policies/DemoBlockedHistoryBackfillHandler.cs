@@ -76,7 +76,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                 .Select(item => (item.Id, item.StartedDate))
                 .ToList();
 
-            await BackfillAsync(team.Id, OwnerType.Team, blockedItems);
+            await BackfillAsync(UnitId.Of(team), OwnerType.Team, blockedItems);
         }
 
         public async Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
@@ -93,7 +93,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                 .Select(feature => (feature.Id, feature.StartedDate))
                 .ToList();
 
-            await BackfillAsync(portfolio.Id, OwnerType.Portfolio, blockedFeatures);
+            await BackfillAsync(UnitId.Of(portfolio), OwnerType.Portfolio, blockedFeatures);
         }
 
         private bool IsDemoOwner(Unit owner)
@@ -106,8 +106,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                     && bool.TryParse(option.Value, out var synthesize) && synthesize);
         }
 
-        private async Task BackfillAsync(int ownerId, OwnerType ownerType, List<(int WorkItemId, DateTime? StartedDate)> blockedItems)
+        private async Task BackfillAsync(UnitId owner, OwnerType ownerType, List<(int WorkItemId, DateTime? StartedDate)> blockedItems)
         {
+            var ownerId = owner.Number;
             if (blockedItems.Count == 0)
             {
                 return;
@@ -126,7 +127,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             // refresh adds no spell.
             if (ownerType == OwnerType.Portfolio)
             {
-                await backdatedBlockedSpells.RecordForPortfolio(ownerId, entered.Select(e => (FeatureId: e.WorkItemId, e.EnteredAt)).ToList());
+                await backdatedBlockedSpells.RecordForPortfolio(owner, entered.Select(e => (FeatureId: e.WorkItemId, e.EnteredAt)).ToList());
             }
 
             // Idempotency: a backdated snapshot means this demo owner's snapshot history was already

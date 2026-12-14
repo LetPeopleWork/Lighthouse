@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Models;
+
 namespace Lighthouse.Backend.Modules.WorkItems.Contracts
 {
     /// <summary>
@@ -15,6 +17,6 @@ namespace Lighthouse.Backend.Modules.WorkItems.Contracts
         /// For each Feature of the Portfolio moves the start of its open spell to the given time, or opens a spell that starts then,
         /// and saves once.
         /// </summary>
-        Task RecordForPortfolio(int portfolioId, IReadOnlyList<(int FeatureId, DateTime EnteredAt)> spells);
+        Task RecordForPortfolio(UnitId portfolio, IReadOnlyList<(int FeatureId, DateTime EnteredAt)> spells);
     }
 }

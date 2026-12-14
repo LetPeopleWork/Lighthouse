@@ -31,14 +31,14 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
         }
 
         [Test]
-        public async Task CaptureHandler_NoOpenSpell_OpensOneSpellForFeatureAndPortfolio()
+        public async Task CaptureHandler_NoOpenSpell_OpensOneSpellForFeatureAndItsUpperUnitOnItsLevel()
         {
             var handler = new FeatureBlockedTransitionCaptureHandler(
                 transitionRepositoryMock.Object,
                 time,
                 captureLoggerMock.Object);
 
-            var blockedEvent = new FeatureBlocked(42, 7, "Blocked");
+            var blockedEvent = new FeatureBlocked(42, 7, "Blocked", LevelId.FromNumber(3));
 
             transitionRepositoryMock
                 .Setup(r => r.GetOpenSpell(blockedEvent.PortfolioId, blockedEvent.FeatureId))
@@ -50,6 +50,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
                 r => r.Add(It.Is<FeatureBlockedTransition>(t =>
                     t.FeatureId == blockedEvent.FeatureId &&
                     t.PortfolioId == blockedEvent.PortfolioId &&
+                    t.PortfolioLevelId == 3 &&
                     t.LeftAt == null &&
                     t.EnteredAt == TheInstantTheClockReads.UtcDateTime)),
                 Times.Once);
@@ -64,7 +65,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
                 time,
                 captureLoggerMock.Object);
 
-            var blockedEvent = new FeatureBlocked(42, 7, "Blocked");
+            var blockedEvent = new FeatureBlocked(42, 7, "Blocked", LevelId.Portfolio);
             var existingOpenSpell = new FeatureBlockedTransition
             {
                 FeatureId = 42,
@@ -147,7 +148,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
                 time,
                 closeLoggerMock.Object);
 
-            var blockedEvent = new FeatureBlocked(42, 7, "Blocked");
+            var blockedEvent = new FeatureBlocked(42, 7, "Blocked", LevelId.Portfolio);
             var unblockedEvent = new FeatureUnblocked(42, 7);
 
             // First block: no open spell yet.

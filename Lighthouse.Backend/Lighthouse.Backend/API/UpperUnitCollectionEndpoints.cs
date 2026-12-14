@@ -126,10 +126,12 @@ namespace Lighthouse.Backend.API
 
             newUpperUnitOnItsConnection.SyncWithPortfolioSettings(upperUnitSetting, unitReader, built!);
             var sizeGuess = upperUnitSetting.ToDefaultSizeGuess() with { InfersDefaultFeatureSize = upperUnitSetting.InfersDefaultFeatureSize ?? startsGuessingTheSize };
-            if (await IsRightAboveTheLeafUnits(level, cancellationToken))
+            if (level != LevelId.Team)
             {
-                await defaultSizeGuessStore.StageForNewPortfolio(newUpperUnit, sizeGuess, cancellationToken);
+                newUpperUnit.PlaceOnUpperLevel(level);
             }
+
+            await defaultSizeGuessStore.StageForNewPortfolio(newUpperUnit, sizeGuess, cancellationToken);
 
             var outcome = level == LevelId.Portfolio
                 ? await unitLifecycle.CreatePortfolio(newUpperUnit, cancellationToken)
@@ -192,13 +194,6 @@ namespace Lighthouse.Backend.API
 
             return Ok(validationResult);
         }
-
-        // Built without the structure, or before the levels are built, every upper unit sits right above the leaf units,
-        // as it did with two levels.
-        private async Task<bool> IsRightAboveTheLeafUnits(LevelId level, CancellationToken cancellationToken)
-            => structureQuery is null
-                || await structureQuery.Structure(cancellationToken) is not StructureRead.Migrated migrated
-                || (migrated.Structure.Levels.FirstOrDefault(held => held.Level == level) is { } placed && placed.Position.IsRightAboveTheLeaf);
 
         // Built without the structure, or before the levels are built, only the level above the leaf units exists.
         private async Task<bool> HoldsTheLevel(LevelId level, CancellationToken cancellationToken)

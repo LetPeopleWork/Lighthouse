@@ -58,7 +58,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             await Refresh();
 
-            dispatcher.Verify(d => d.PublishAsync(new FeatureBlocked(1, 7, BlockedState), It.IsAny<CancellationToken>()), Times.Once);
+            dispatcher.Verify(d => d.PublishAsync(new FeatureBlocked(1, 7, BlockedState, LevelId.Portfolio), It.IsAny<CancellationToken>()), Times.Once);
             features.Verify(repository => repository.Save(), Times.Exactly(2),
                 "Once so the Features have ids for their transitions, once for what the second pass wrote.");
             transitions.Verify(repository => repository.Save(), Times.Once);

@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
 {
     /// <summary>Keeps the default-size guess of every Portfolio in a table of its own, keyed by the Portfolio's id.</summary>
-    public sealed class DefaultSizeGuessStore(LighthouseAppContext context) : IDefaultSizeGuessStore
+    public sealed class DefaultSizeGuessStore(LighthouseAppContext context, IOrganisationStructureQuery? structureQuery = null) : IDefaultSizeGuessStore
     {
         /// <remarks>A Portfolio stored without a record answers the guess its own columns hold.</remarks>
         public async Task<DefaultSizeGuessValues> For(UnitId portfolio, CancellationToken cancellationToken)
@@ -53,8 +53,13 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
             var stored = await context.Portfolios.AsNoTracking().SingleOrDefaultAsync(candidate => candidate.Id == portfolio.Number, cancellationToken)
                 ?? throw NoPortfolio(portfolio, "staged");
 
-            var created = DefaultSizeGuess.FromValues(portfolio.Number, SettingsOf(values with { InfersDefaultFeatureSize = Guessed(guessed, stored.InfersDefaultFeatureSize) }));
-            context.Set<DefaultSizeGuess>().Add(created);
+            // The caller may name the unit by its number alone, so the guess takes the level of the unit as stored.
+            var created = DefaultSizeGuess.FromValues(UnitId.Of(stored), SettingsOf(values with { InfersDefaultFeatureSize = Guessed(guessed, stored.InfersDefaultFeatureSize) }));
+            if (await IsRightAboveTheLeafUnits(stored, cancellationToken))
+            {
+                context.Set<DefaultSizeGuess>().Add(created);
+            }
+
             return ValuesOf(created);
         }
 
@@ -71,11 +76,19 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
                 _ => throw new InvalidOperationException($"A save of the default size asked for {guessed}, which is neither keeping nor setting whether the size is guessed. Handle the new update here."),
             };
 
-        public Task StageForNewPortfolio(Portfolio portfolio, DefaultSizeGuessValues values, CancellationToken cancellationToken)
+        public async Task StageForNewPortfolio(Portfolio portfolio, DefaultSizeGuessValues values, CancellationToken cancellationToken)
         {
-            context.Set<DefaultSizeGuess>().Add(DefaultSizeGuess.ForNewPortfolio(portfolio, SettingsOf(values)));
-            return Task.CompletedTask;
+            if (await IsRightAboveTheLeafUnits(portfolio, cancellationToken))
+            {
+                context.Set<DefaultSizeGuess>().Add(DefaultSizeGuess.ForNewPortfolio(portfolio, SettingsOf(values)));
+            }
         }
+
+        // Only the upper units right above the leaf units guess the size of their items. Built without the structure,
+        // only the level above the leaf units exists.
+        private async Task<bool> IsRightAboveTheLeafUnits(Portfolio upperUnit, CancellationToken cancellationToken)
+            => structureQuery is null
+                || (await structureQuery.Structure(cancellationToken)).LevelRightAboveTheLeafUnits == LevelId.Of(upperUnit);
 
         public Task StageForNewPortfolioFromItsColumns(Portfolio portfolio, CancellationToken cancellationToken)
         {

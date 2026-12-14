@@ -16,7 +16,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
     {
         private const string BlockedState = "Blocked";
 
-        private readonly Portfolio portfolio = new() { Id = 7, Name = "Release 1" };
+        private static readonly LevelId Programs = LevelId.FromNumber(3);
+
+        private readonly Portfolio portfolio = AnUpperUnitOn(Programs);
         private Mock<IFeatureBlockedTransitionRepository> spells = null!;
         private Mock<IDomainEventDispatcher> dispatcher = null!;
         private FeatureBlockedEvents subject = null!;
@@ -41,11 +43,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         }
 
         [Test]
-        public void A_Feature_that_became_blocked_raises_FeatureBlocked_with_its_state()
+        public void A_Feature_that_became_blocked_raises_FeatureBlocked_with_its_state_and_the_level_of_its_upper_unit()
         {
             var events = subject.CollectFeatureBlockedEvents(portfolio, new FeatureBlockedEvents.SyncedFeature(AFeature(1, BlockedState), true, false));
 
-            Assert.That(events, Is.EqualTo(new[] { new FeatureBlocked(1, 7, BlockedState) }));
+            Assert.That(events, Is.EqualTo(new[] { new FeatureBlocked(1, 7, BlockedState, Programs) }));
         }
 
         [Test]
@@ -93,12 +95,19 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         [Test]
         public async Task Both_kinds_of_event_are_published()
         {
-            await subject.PublishDomainEvents([new FeatureBlocked(1, 7, BlockedState), new FeatureUnblocked(2, 7)]);
+            await subject.PublishDomainEvents([new FeatureBlocked(1, 7, BlockedState, Programs), new FeatureUnblocked(2, 7)]);
 
-            dispatcher.Verify(d => d.PublishAsync(new FeatureBlocked(1, 7, BlockedState), It.IsAny<CancellationToken>()), Times.Once);
+            dispatcher.Verify(d => d.PublishAsync(new FeatureBlocked(1, 7, BlockedState, Programs), It.IsAny<CancellationToken>()), Times.Once);
             dispatcher.Verify(d => d.PublishAsync(new FeatureUnblocked(2, 7), It.IsAny<CancellationToken>()), Times.Once);
         }
 
         private static Feature AFeature(int id, string state) => new() { Id = id, ReferenceId = $"F-{id}", State = state };
+    
+        private static Portfolio AnUpperUnitOn(LevelId level)
+        {
+            var upperUnit = new Portfolio { Id = 7, Name = "Release 1" };
+            upperUnit.PlaceOnUpperLevel(level);
+            return upperUnit;
+        }
     }
 }

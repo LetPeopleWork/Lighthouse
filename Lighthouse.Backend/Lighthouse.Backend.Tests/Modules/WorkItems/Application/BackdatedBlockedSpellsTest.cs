@@ -27,9 +27,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         }
 
         [Test]
-        public async Task AFeatureWithNoOpenSpell_GetsOneForThatPortfolio()
+        public async Task AFeatureWithNoOpenSpell_GetsOneForThatUpperUnitOnItsLevel()
         {
-            await Record(spells => spells.RecordForPortfolio(7, [(101, Earlier)]));
+            await Record(spells => spells.RecordForPortfolio(new UnitId(LevelId.FromNumber(3), 7), [(101, Earlier)]));
 
             using var context = CreateContext();
             var stored = context.FeatureBlockedTransitions.Single();
@@ -37,6 +37,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(stored.PortfolioId, Is.EqualTo(7));
+                Assert.That(stored.PortfolioLevelId, Is.EqualTo(3));
                 Assert.That(stored.FeatureId, Is.EqualTo(101));
                 Assert.That(stored.EnteredAt, Is.EqualTo(Earlier));
                 Assert.That(stored.LeftAt, Is.Null);
@@ -46,9 +47,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         [Test]
         public async Task AFeatureWithAnOpenSpell_HasThatSpellMoved()
         {
-            await Record(spells => spells.RecordForPortfolio(7, [(101, Later)]));
+            await Record(spells => spells.RecordForPortfolio(UnitId.ForPortfolio(7), [(101, Later)]));
 
-            await Record(spells => spells.RecordForPortfolio(7, [(101, Earlier)]));
+            await Record(spells => spells.RecordForPortfolio(UnitId.ForPortfolio(7), [(101, Earlier)]));
 
             using var context = CreateContext();
             Assert.That(context.FeatureBlockedTransitions.Select(spell => spell.EnteredAt).ToList(), Is.EqualTo(new[] { Earlier }));

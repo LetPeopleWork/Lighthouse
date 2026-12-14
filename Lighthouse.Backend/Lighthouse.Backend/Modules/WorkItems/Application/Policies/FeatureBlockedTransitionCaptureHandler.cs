@@ -28,6 +28,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Policies
             {
                 FeatureId = domainEvent.FeatureId,
                 PortfolioId = domainEvent.PortfolioId,
+                PortfolioLevelId = domainEvent.PortfolioLevel.Id,
                 EnteredAt = timeProvider.GetUtcNow().UtcDateTime,
                 LeftAt = null,
             };

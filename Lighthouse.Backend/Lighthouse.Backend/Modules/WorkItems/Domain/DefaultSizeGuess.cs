@@ -11,6 +11,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain
 
         public int PortfolioId { get; private set; }
 
+        /// <summary>The level of the upper unit the guess belongs to; units of every level share one table keyed by level and number.</summary>
+        public int PortfolioLevelId { get; private set; }
+
         public Portfolio? Portfolio { get; private set; }
 
         public int DefaultAmountOfWorkItemsPerFeature { get; private set; }
@@ -25,9 +28,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain
 
         public bool InfersDefaultFeatureSize { get; private set; }
 
-        public static DefaultSizeGuess FromValues(int portfolioId, DefaultSizeGuessSettings settings)
+        public static DefaultSizeGuess FromValues(UnitId portfolio, DefaultSizeGuessSettings settings)
         {
-            var guess = new DefaultSizeGuess { PortfolioId = portfolioId };
+            var guess = new DefaultSizeGuess { PortfolioId = portfolio.Number, PortfolioLevelId = portfolio.Level.Id };
             guess.Take(settings);
             return guess;
         }

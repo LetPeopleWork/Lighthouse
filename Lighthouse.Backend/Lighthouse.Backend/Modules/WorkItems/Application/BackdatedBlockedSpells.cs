@@ -40,11 +40,11 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             await transitionRepository.Save();
         }
 
-        public async Task RecordForPortfolio(int portfolioId, IReadOnlyList<(int FeatureId, DateTime EnteredAt)> spells)
+        public async Task RecordForPortfolio(UnitId portfolio, IReadOnlyList<(int FeatureId, DateTime EnteredAt)> spells)
         {
             foreach (var (featureId, enteredAt) in spells)
             {
-                var existingOpen = featureTransitionRepository.GetOpenSpell(portfolioId, featureId);
+                var existingOpen = featureTransitionRepository.GetOpenSpell(portfolio.Number, featureId);
 
                 if (existingOpen != null)
                 {
@@ -55,7 +55,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 featureTransitionRepository.Add(new FeatureBlockedTransition
                 {
                     FeatureId = featureId,
-                    PortfolioId = portfolioId,
+                    PortfolioId = portfolio.Number,
+                    PortfolioLevelId = portfolio.Level.Id,
                     EnteredAt = enteredAt,
                     LeftAt = null,
                 });
