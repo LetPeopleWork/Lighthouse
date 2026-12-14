@@ -37,13 +37,15 @@ describe("the unit pages", () => {
 		["/levels/2/units/5", "upper unit page"],
 		["/levels/1/units/new", "create leaf unit"],
 		["/levels/2/units/new", "create upper unit"],
+		["/levels/3/units/5", "upper unit page"],
+		["/levels/3/units/new", "create upper unit"],
 	])("shows the page for the level in %s", async (path, text) => {
 		at(path);
 		expect(await screen.findByText(text)).toBeInTheDocument();
 	});
 
-	it.each(["/levels/3/units/5", "/levels/3/units/new"])(
-		"sends %s, a level with no units, to the overview",
+	it.each(["/levels/zero/units/5", "/levels/zero/units/new"])(
+		"sends %s, an address that names no level, to the overview",
 		async (path) => {
 			at(path);
 			expect(await screen.findByText("overview")).toBeInTheDocument();

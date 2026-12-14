@@ -304,6 +304,28 @@ export class OverviewPage {
 			.fill(searchTerm);
 	}
 
+	/** The titles of the Overview's tables, one per level, in the order shown, once a unit link has appeared. */
+	async levelTableTitles(): Promise<string[]> {
+		await this.page.getByTestId("datagrid-container").first().waitFor();
+		return this.page.getByRole("heading", { level: 5 }).allInnerTexts();
+	}
+
+	/** The Add button in the title row of the table of one level. */
+	addButtonOfLevel(levelTitle: string): Locator {
+		return this.page
+			.getByRole("heading", { level: 5, name: levelTitle, exact: true })
+			.locator("..")
+			.getByRole("button", { name: /^Add / });
+	}
+
+	/** Opens the page of a unit on any level from its link in the Overview. */
+	async openUnitOfLevel(unitName: string): Promise<Page> {
+		await this.search(unitName);
+		await this.page.getByRole("link", { name: unitName, exact: true }).click();
+		await this.page.waitForURL(/\/levels\/\d+\/units\/\d+/);
+		return this.page;
+	}
+
 	async getPortfolioLink(portfolio: string): Promise<Locator> {
 		const portfolioLink = this.page.getByRole("link", { name: portfolio });
 		return portfolioLink;

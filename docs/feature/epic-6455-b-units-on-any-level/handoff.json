@@ -354,6 +354,179 @@
 "stimulus": "F506",
 "user_result": "F508"
 }
+],
+"S2": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F522",
+"test": "A_unit_created_on_the_third_level_takes_the_next_number_of_all_levels_and_is_listed_on_that_level_only",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UnitOnALevelAboveTest.cs"
+},
+"expected": "F520",
+"stimulus": "F519",
+"user_result": "F521"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"still_passes_if": "F526",
+"test": "A_Program_on_Jira_lists_the_Changes_its_query_returns_after_its_refresh_and_holds_no_work_of_a_Squad",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UnitOnALevelAboveTest.cs"
+},
+"expected": "F524",
+"stimulus": "F523",
+"user_result": "F525"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F530",
+"test": "A_Program_on_Azure_DevOps_lists_the_items_of_its_level_that_its_query_returns_after_its_refresh",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UnitOnALevelAboveTest.cs"
+},
+"expected": "F528",
+"stimulus": "F527",
+"user_result": "F529"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F534",
+"test": "A_unit_on_a_fourth_level_is_listed_on_that_level_and_lists_the_items_of_its_level_after_its_refresh",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UnitOnALevelAboveTest.cs"
+},
+"expected": "F532",
+"stimulus": "F531",
+"user_result": "F533"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F538",
+"test": "A_person_with_the_right_to_read_upper_units_opens_a_unit_on_any_level_above_the_Squads; A_person_without_the_right_to_read_upper_units_finds_no_unit_on_any_level_above_the_Squads",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UnitOnALevelAboveTest.cs"
+},
+"expected": "F536",
+"stimulus": "F535",
+"user_result": "F537"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F542",
+"test": "Adding_a_unit_on_a_level_above_the_Initiatives_takes_the_right_to_create_upper_units",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UnitOnALevelAboveTest.cs"
+},
+"expected": "F540",
+"stimulus": "F539",
+"user_result": "F541"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F546",
+"test": "shows one table per level, highest first, each with its own Add button and its units",
+"test_path": "Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.everyLevel.test.tsx"
+},
+"expected": "F544",
+"stimulus": "F543",
+"user_result": "F545"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F550",
+"test": "opens the page that creates a Program from the Add button of the Programs",
+"test_path": "Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.everyLevel.test.tsx"
+},
+"expected": "F548",
+"stimulus": "F547",
+"user_result": "F549"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F554",
+"test": "shows a spinner, never an empty table, while the Programs are on their way; says the Programs could not be loaded, never an empty table, and still shows the other levels",
+"test_path": "Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.everyLevel.test.tsx"
+},
+"expected": "F552",
+"stimulus": "F551",
+"user_result": "F553"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F558",
+"test": "shows a Program and its items on the page of every upper unit; shows a spinner while the Program is on its way; says the Program could not be loaded, never an empty list",
+"test_path": "Lighthouse.Frontend/src/pages/Units/Detail/UnitDetail.anyLevel.test.tsx"
+},
+"expected": "F556",
+"stimulus": "F555",
+"user_result": "F557"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F562",
+"test": "shows the page for the level in %s",
+"test_path": "Lighthouse.Frontend/src/pages/Units/UnitPages.test.tsx"
+},
+"expected": "F560",
+"stimulus": "F559",
+"user_result": "F561"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F566",
+"test": "a unit created on a third level shows in its own table on the Overview and opens its page",
+"test_path": "Lighthouse.EndToEndTests/tests/specs/units/UnitOnAnyLevel.spec.ts"
+},
+"expected": "F564",
+"stimulus": "F563",
+"user_result": "F565"
+}
 ]
 },
 "counters": {
@@ -361,7 +534,7 @@
 "C": 1,
 "D": 7,
 "E": 9,
-"F": 518,
+"F": 566,
 "K": 7,
 "L": 6,
 "N": 45,
@@ -3101,11 +3274,59 @@
 "F516": "The path is new: the S2 prefactoring creates it by renaming today's TeamDetail page (pages/Teams/Detail/TeamDetail.tsx:91), reused whole with no behavior change",
 "F517": "Renamed from PortfolioDetail; then serves every upper level; the folder pages/Portfolios/Detail stays until the frontend-modularization Epic",
 "F518": "Renamed from TeamDetail; importers move to the new name; folder pages/Teams/Detail stays",
+"F519": "With Teams, Initiatives and a level of Programs on top, a unit called Digital is created on the Programs level",
 "F52": "Bodiless POST stays the add-back; the body selects AddLevelAbove",
+"F520": "The unit is saved on level 3 with a number above every number held by the Squads and Initiatives, the Programs level lists exactly Digital, and the Initiatives list is unchanged",
+"F521": "A Program is created and shows among the Programs only",
+"F522": "the number comes from a counter of its own that happens to start above the lower levels",
+"F523": "A Program on Jira, whose level ticks Change, is refreshed after the Payments Squad refreshed",
+"F524": "The Program holds only PAY-101, the Change its query returns, and no Squad holds work on it",
+"F525": "A Program on Jira lists its Changes",
+"F526": "the refresh reads the Program's types from the level below when they happen to match",
+"F527": "A Program on Azure DevOps, whose level ticks Feature, is refreshed",
+"F528": "The Program holds only 4202, the one item of its level its query returns",
+"F529": "A Program on Azure DevOps lists its items",
 "F53": "addLevelAbove(below, names) sends the body",
+"F530": "only Jira and Azure DevOps refresh units above level 2 while other trackers still refuse",
+"F531": "A fourth level of Value Streams is added, Jira ticks Story for it, and a unit Growth is created on it and refreshed",
+"F532": "The fourth level lists exactly Growth and Growth holds only PAY-103",
+"F533": "A unit on a fourth level works as one on the third",
+"F534": "the number of upper levels is capped above four",
+"F535": "A person asks to open unit 12 on level 2, 3 or 4, once with the right to read upper units and once without",
+"F536": "With the right the request goes through on every level; without it the unit is not found, as on level 2",
+"F537": "A unit on any upper level opens with the rights of an upper unit",
+"F538": "the refused rows pass today because every level above 2 answers not found; only the granted rows tell the mapping apart",
+"F539": "A person adds a unit on level 3 or 4, once with the right to create upper units and once without",
 "F54": "Stands for the separately released client; it sends no body and keeps today's answers",
+"F540": "With the right the request goes through; without it it is forbidden, never not found",
+"F541": "The Add button of a higher level obeys the right to create upper units",
+"F542": "the create right is mapped while the read right is not",
+"F543": "The Overview is opened with Teams, Portfolios and Programs, each level holding one unit",
+"F544": "Three tables titled Programs, Portfolios, Teams in that order, each title row holding its own Add Program, Add Portfolio, Add Team button, and each unit shown",
+"F545": "The Overview shows one table per level, highest first, each with its own Add",
+"F546": "the level titles come from the terminology rather than the level words while they agree",
+"F547": "On that Overview the Add Program button is pressed",
+"F548": "The page that creates a unit on level 3 opens",
+"F549": "A Program is created from the Overview",
 "F55": "Publishes after a saved add only",
+"F550": "the create page itself still refuses level 3",
+"F551": "The Overview is opened while the Programs list never answers, then while it fails",
+"F552": "While loading a spinner and no empty Programs table; on failure the could-not-load message, no empty Programs table, and the Portfolios and Teams still shown",
+"F553": "A slow or failed level list never looks like an empty level",
+"F554": "the whole page shows the spinner while one level loads",
+"F555": "The page of unit 12 on level 3 is opened, with the unit answered on level 3 only; then while it never answers; then when it fails",
+"F556": "The upper unit page shows Digital and its items Portal and Archive; a spinner while loading; the could-not-load message and no item list on failure",
+"F557": "A Program's page shows its items, or that it is loading or could not be loaded",
+"F558": "the page shows items from a level-2 read when both levels answer",
+"F559": "The unit pages are opened at /levels/3/units/5 and /levels/3/units/new",
 "F56": "Deletes FeatureWork off place 2; idempotent",
+"F560": "The upper unit page and the upper unit create page",
+"F561": "Level-3 addresses lead to the upper unit pages",
+"F562": "level 4 addresses still send to the Overview",
+"F563": "On demo data with a Premium licence a Programs level is added above level 2 and a Program copying a demo Portfolio is created, then the Overview is opened and the Program's link followed",
+"F564": "The Overview shows Programs, Portfolios, Teams in that order with Add on the Programs, and the Program's page opens at its level-3 address showing its name",
+"F565": "A Program created on a third level is reachable from the Overview",
+"F566": "the Program's page shows no items, since the new level ticks no types on the demo connection",
 "F57": "Deletes forecast rows off place 2; idempotent",
 "F58": "Sends levelPlace on LevelAdded and LevelRemoved",
 "F6": "The Overview shows one table per level, highest first, each with its own Add button; a unit created on any level, also level 3, refreshes from Jira or Azure DevOps, lists its items on its page, and is opened with the rights of an upper unit",

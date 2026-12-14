@@ -700,6 +700,391 @@ level_place also written on events that carry no place (the shapes row refuses s
 
 None.
 
+### S2
+
+##### Covers
+
+P4
+
+```text
+With Teams, Initiatives and a level of Programs on top, a unit called Digital is created on the Programs level
+```
+
+```text
+The unit is saved on level 3 with a number above every number held by the Squads and Initiatives, the Programs level lists exactly Digital, and the Initiatives list is unchanged
+```
+
+```text
+A Program is created and shows among the Programs only
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UnitOnALevelAboveTest\.cs
+
+A\_unit\_created\_on\_the\_third\_level\_takes\_the\_next\_number\_of\_all\_levels\_and\_is\_listed\_on\_that\_level\_only
+
+```text
+the number comes from a counter of its own that happens to start above the lower levels
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A Program on Jira, whose level ticks Change, is refreshed after the Payments Squad refreshed
+```
+
+```text
+The Program holds only PAY-101, the Change its query returns, and no Squad holds work on it
+```
+
+```text
+A Program on Jira lists its Changes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UnitOnALevelAboveTest\.cs
+
+A\_Program\_on\_Jira\_lists\_the\_Changes\_its\_query\_returns\_after\_its\_refresh\_and\_holds\_no\_work\_of\_a\_Squad
+
+```text
+the refresh reads the Program's types from the level below when they happen to match
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A Program on Azure DevOps, whose level ticks Feature, is refreshed
+```
+
+```text
+The Program holds only 4202, the one item of its level its query returns
+```
+
+```text
+A Program on Azure DevOps lists its items
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UnitOnALevelAboveTest\.cs
+
+A\_Program\_on\_Azure\_DevOps\_lists\_the\_items\_of\_its\_level\_that\_its\_query\_returns\_after\_its\_refresh
+
+```text
+only Jira and Azure DevOps refresh units above level 2 while other trackers still refuse
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A fourth level of Value Streams is added, Jira ticks Story for it, and a unit Growth is created on it and refreshed
+```
+
+```text
+The fourth level lists exactly Growth and Growth holds only PAY-103
+```
+
+```text
+A unit on a fourth level works as one on the third
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UnitOnALevelAboveTest\.cs
+
+A\_unit\_on\_a\_fourth\_level\_is\_listed\_on\_that\_level\_and\_lists\_the\_items\_of\_its\_level\_after\_its\_refresh
+
+```text
+the number of upper levels is capped above four
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A person asks to open unit 12 on level 2, 3 or 4, once with the right to read upper units and once without
+```
+
+```text
+With the right the request goes through on every level; without it the unit is not found, as on level 2
+```
+
+```text
+A unit on any upper level opens with the rights of an upper unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UnitOnALevelAboveTest\.cs
+
+A\_person\_with\_the\_right\_to\_read\_upper\_units\_opens\_a\_unit\_on\_any\_level\_above\_the\_Squads\; A\_person\_without\_the\_right\_to\_read\_upper\_units\_finds\_no\_unit\_on\_any\_level\_above\_the\_Squads
+
+```text
+the refused rows pass today because every level above 2 answers not found; only the granted rows tell the mapping apart
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A person adds a unit on level 3 or 4, once with the right to create upper units and once without
+```
+
+```text
+With the right the request goes through; without it it is forbidden, never not found
+```
+
+```text
+The Add button of a higher level obeys the right to create upper units
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UnitOnALevelAboveTest\.cs
+
+Adding\_a\_unit\_on\_a\_level\_above\_the\_Initiatives\_takes\_the\_right\_to\_create\_upper\_units
+
+```text
+the create right is mapped while the read right is not
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+The Overview is opened with Teams, Portfolios and Programs, each level holding one unit
+```
+
+```text
+Three tables titled Programs, Portfolios, Teams in that order, each title row holding its own Add Program, Add Portfolio, Add Team button, and each unit shown
+```
+
+```text
+The Overview shows one table per level, highest first, each with its own Add
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Overview\/OverviewDashboard\.everyLevel\.test\.tsx
+
+shows one table per level\, highest first\, each with its own Add button and its units
+
+```text
+the level titles come from the terminology rather than the level words while they agree
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+On that Overview the Add Program button is pressed
+```
+
+```text
+The page that creates a unit on level 3 opens
+```
+
+```text
+A Program is created from the Overview
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Overview\/OverviewDashboard\.everyLevel\.test\.tsx
+
+opens the page that creates a Program from the Add button of the Programs
+
+```text
+the create page itself still refuses level 3
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+The Overview is opened while the Programs list never answers, then while it fails
+```
+
+```text
+While loading a spinner and no empty Programs table; on failure the could-not-load message, no empty Programs table, and the Portfolios and Teams still shown
+```
+
+```text
+A slow or failed level list never looks like an empty level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Overview\/OverviewDashboard\.everyLevel\.test\.tsx
+
+shows a spinner\, never an empty table\, while the Programs are on their way\; says the Programs could not be loaded\, never an empty table\, and still shows the other levels
+
+```text
+the whole page shows the spinner while one level loads
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+The page of unit 12 on level 3 is opened, with the unit answered on level 3 only; then while it never answers; then when it fails
+```
+
+```text
+The upper unit page shows Digital and its items Portal and Archive; a spinner while loading; the could-not-load message and no item list on failure
+```
+
+```text
+A Program's page shows its items, or that it is loading or could not be loaded
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitDetail\.anyLevel\.test\.tsx
+
+shows a Program and its items on the page of every upper unit\; shows a spinner while the Program is on its way\; says the Program could not be loaded\, never an empty list
+
+```text
+the page shows items from a level-2 read when both levels answer
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+The unit pages are opened at /levels/3/units/5 and /levels/3/units/new
+```
+
+```text
+The upper unit page and the upper unit create page
+```
+
+```text
+Level-3 addresses lead to the upper unit pages
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/UnitPages\.test\.tsx
+
+shows the page for the level in \%s
+
+```text
+level 4 addresses still send to the Overview
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+On demo data with a Premium licence a Programs level is added above level 2 and a Program copying a demo Portfolio is created, then the Overview is opened and the Program's link followed
+```
+
+```text
+The Overview shows Programs, Portfolios, Teams in that order with Add on the Programs, and the Program's page opens at its level-3 address showing its name
+```
+
+```text
+A Program created on a third level is reachable from the Overview
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.EndToEndTests\/tests\/specs\/units\/UnitOnAnyLevel\.spec\.ts
+
+a unit created on a third level shows in its own table on the Overview and opens its page
+
+```text
+the Program's page shows no items, since the new level ticks no types on the demo connection
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

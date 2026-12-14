@@ -1,0 +1,86 @@
+import type { APIRequestContext } from "@playwright/test";
+import { expect, testWithDemoData } from "../../fixutres/LighthouseFixture";
+
+// Premium scenario: a third level needs a Premium licence, which CI uploads before Playwright runs.
+const DEPENDENCIES_SCENARIO_ID = 12;
+const testWithDependencies = testWithDemoData(DEPENDENCIES_SCENARIO_ID);
+
+const UPPER_UNIT_NAME = "Project Ocean Explorer";
+const PROGRAM_NAME = "Digital Ocean Program";
+
+const addTheProgramsOnTop = async (
+	request: APIRequestContext,
+): Promise<number> => {
+	const response = await request.post("/api/latest/levels", {
+		data: {
+			below: 2,
+			unitSingular: "Program",
+			unitPlural: "Programs",
+			itemSingular: "Change",
+			itemPlural: "Changes",
+		},
+	});
+	expect(response.ok(), "the level of Programs must be added first").toBe(true);
+	return (await response.json()).level;
+};
+
+/** Creates a Program that reads what the given upper unit reads, so it is set up as the create page would set it up. */
+const createAProgramLike = async (
+	request: APIRequestContext,
+	level: number,
+	upperUnitId: number,
+): Promise<number> => {
+	const settings = await (
+		await request.get(`/api/latest/levels/2/units/${upperUnitId}/settings`)
+	).json();
+	const response = await request.post(`/api/latest/levels/${level}/units`, {
+		data: { ...settings, id: 0, name: PROGRAM_NAME },
+	});
+	expect(
+		response.ok(),
+		`creating a unit on level ${level} answered ${response.status()}`,
+	).toBe(true);
+	return (await response.json()).id;
+};
+
+const removeThePrograms = async (
+	request: APIRequestContext,
+	level: number,
+	program: number | undefined,
+): Promise<void> => {
+	if (program !== undefined) {
+		await request.delete(`/api/latest/levels/${level}/units/${program}`);
+	}
+	await request.delete(`/api/latest/levels/${level}`);
+};
+
+testWithDependencies(
+	"a unit created on a third level shows in its own table on the Overview and opens its page",
+	async ({ testData, overviewPage, request }) => {
+		const upperUnit = testData.portfolios.find(
+			(candidate) => candidate.name === UPPER_UNIT_NAME,
+		);
+		if (!upperUnit) {
+			throw new Error(`Demo scenario did not seed ${UPPER_UNIT_NAME}`);
+		}
+
+		const level = await addTheProgramsOnTop(request);
+		let program: number | undefined;
+		try {
+			program = await createAProgramLike(request, level, upperUnit.id);
+
+			await overviewPage.lighthousePage.open();
+			const titles = await overviewPage.levelTableTitles();
+			expect(titles.slice(0, 3)).toEqual(["Programs", "Portfolios", "Teams"]);
+			await expect(overviewPage.addButtonOfLevel("Programs")).toBeVisible();
+
+			const unitPage = await overviewPage.openUnitOfLevel(PROGRAM_NAME);
+			await expect(unitPage).toHaveURL(
+				new RegExp(`/levels/${level}/units/${program}`),
+			);
+			await expect(unitPage.getByText(PROGRAM_NAME).first()).toBeVisible();
+		} finally {
+			await removeThePrograms(request, level, program);
+		}
+	},
+);
