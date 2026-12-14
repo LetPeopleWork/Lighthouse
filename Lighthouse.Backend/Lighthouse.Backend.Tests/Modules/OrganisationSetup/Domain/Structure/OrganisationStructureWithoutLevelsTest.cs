@@ -12,7 +12,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure
             var refusal = Assert.Throws<ArgumentException>(() => _ = new OrganisationStructure([]));
 
             Assert.That(refusal.Message, Does.StartWith(
-                "An organisation holds the level Team, where the work is done, and at most one level above it with another key, but [] were given."));
+                "An organisation holds the level Team, where the work is done, first, and any levels above it, each with a key of its own, but [] were given."));
         }
     }
 }

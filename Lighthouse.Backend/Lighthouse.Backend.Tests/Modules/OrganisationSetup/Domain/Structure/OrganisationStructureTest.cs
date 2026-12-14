@@ -46,19 +46,21 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure
         {
             var refusal = Assert.Throws<ArgumentException>(() => _ = new OrganisationStructure([new Level(LevelId.Portfolio, 2, Programme, Outcome)]));
 
-            Assert.That(refusal!.Message, Does.Contain("at most one level above it").And.Contain("[Portfolio]").And.Contain("Build a structure through OrganisationStructure.Seed"));
+            Assert.That(refusal!.Message, Does.Contain("first, and any levels above it, each with a key of its own").And.Contain("[Portfolio]").And.Contain("Build a structure through OrganisationStructure.Seed"));
         }
 
         [Test]
-        public void Three_levels_are_refused_naming_the_keys_given()
+        public void Three_levels_with_the_leaf_first_are_held_in_the_order_they_sit()
         {
-            var refusal = Assert.Throws<ArgumentException>(() => _ = new OrganisationStructure([
+            var structure = new OrganisationStructure([
+                new Level(LevelId.Portfolio, 3, Programme, Outcome),
                 new Level(LevelId.Team, 1, Squad, Ticket),
-                new Level(LevelId.Portfolio, 2, Programme, Outcome),
-                new Level(new LevelId(3), 3, Programme, Outcome),
-            ]));
+                new Level(new LevelId(3), 2, Programme, Outcome),
+            ]);
 
-            Assert.That(refusal!.Message, Does.Contain("[Team, Portfolio, 3]").And.Contain("at most one level above it"));
+            Assert.That(structure.Levels.Select(level => level.Id), Is.EqualTo(new[] { LevelId.Team, new LevelId(3), LevelId.Portfolio }),
+                "WHAT: a structure of three levels is not held in the order they sit. WHY: an organization holds as many levels above the Teams as it needs, and a "
+                + "level's id never follows its place. HOW: accept any number of levels with the leaf first and order them by place.");
         }
 
         [Test]
