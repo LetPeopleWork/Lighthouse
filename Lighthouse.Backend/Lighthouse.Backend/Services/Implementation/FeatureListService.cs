@@ -18,8 +18,6 @@ namespace Lighthouse.Backend.Services.Implementation
         FeatureListActiveWork activeWork,
         FeatureListOwners owners) : IFeatureListService
     {
-        public bool PortfolioExists(int portfolioId) => owners.PortfolioExists(portfolioId);
-
         public bool TeamExists(int teamId) => owners.TeamExists(teamId);
 
         public async Task<FeatureListRead> ForPortfolioAsync(ClaimsPrincipal user, int portfolioId, CancellationToken cancellationToken)

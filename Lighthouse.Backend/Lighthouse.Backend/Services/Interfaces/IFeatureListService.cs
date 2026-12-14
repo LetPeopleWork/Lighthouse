@@ -5,8 +5,6 @@ namespace Lighthouse.Backend.Services.Interfaces
     /// <summary>The Features list of an owner, read once and complete: its rows, their parents and who works on them today.</summary>
     public interface IFeatureListService
     {
-        bool PortfolioExists(int portfolioId);
-
         bool TeamExists(int teamId);
 
         /// <summary>

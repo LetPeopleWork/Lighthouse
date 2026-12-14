@@ -65,7 +65,7 @@ namespace Lighthouse.Backend.API
                 return Ok(await rows.Of(await featureListService.ForTeamAsync(User, unitId, HttpContext.RequestAborted)));
             }
 
-            if (level == LevelId.Portfolio ? featureListService.PortfolioExists(unitId) : level != LevelId.Team && unitReader.Exists(new UnitId(level, unitId)))
+            if (level.IsUpper && unitReader.Exists(new UnitId(level, unitId)))
             {
                 return Ok(await rows.Of(await featureListService.ForPortfolioAsync(User, unitId, HttpContext.RequestAborted)));
             }

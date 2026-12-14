@@ -1,4 +1,5 @@
 using Lighthouse.Backend.API;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
@@ -14,20 +15,22 @@ namespace Lighthouse.Backend.Tests.API
     public class FeatureListControllerTest
     {
         private Mock<IFeatureListService> serviceMock = null!;
+        private Mock<IUnitReader> unitReaderMock = null!;
         private FeatureListController subject = null!;
 
         [SetUp]
         public void SetUp()
         {
             serviceMock = new Mock<IFeatureListService>();
+            unitReaderMock = new Mock<IUnitReader>();
             var rows = new FeatureListRows(Mock.Of<IBlackoutPeriodService>(), Mock.Of<IBlockedItemService>(), new FakeLighthouseClock(DateTimeOffset.UtcNow), new ForecastsArrangedForTheFeatures(), UnitsOfTheTeams.Of([]));
-            subject = new FeatureListController(new UnitController(null!, null!, null!, null!, serviceMock.Object, rows));
+            subject = new FeatureListController(new UnitController(null!, null!, unitReaderMock.Object, null!, serviceMock.Object, rows));
         }
 
         [Test]
         public async Task A_Portfolio_that_does_not_exist_has_no_list_and_none_is_read()
         {
-            serviceMock.Setup(service => service.PortfolioExists(7)).Returns(false);
+            unitReaderMock.Setup(units => units.Exists(UnitId.ForPortfolio(7))).Returns(false);
 
             var result = await subject.ForPortfolio(7);
 
