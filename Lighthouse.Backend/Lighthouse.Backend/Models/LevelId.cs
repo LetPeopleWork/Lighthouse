@@ -12,6 +12,9 @@ namespace Lighthouse.Backend.Models
 
         public static LevelId Portfolio { get; } = new(2);
 
+        /// <summary>Whether this is a level of upper units, any level above the leaf units.</summary>
+        public bool IsUpper => Id > Team.Id;
+
         public static LevelId Of(Unit unit) => new(unit.LevelId);
 
         public static LevelId FromNumber(int number) => new(number);

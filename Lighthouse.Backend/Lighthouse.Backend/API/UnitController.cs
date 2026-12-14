@@ -114,7 +114,7 @@ namespace Lighthouse.Backend.API
                 return leafAnswer(Leaf);
             }
 
-            return level.ToNumber() > LevelId.Team.ToNumber() ? upperAnswer(Upper) : Task.FromResult<IActionResult>(NotFound());
+            return level.IsUpper ? upperAnswer(Upper) : Task.FromResult<IActionResult>(NotFound());
         }
     }
 #pragma warning restore S6960

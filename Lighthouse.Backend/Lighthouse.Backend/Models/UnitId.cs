@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Models
         };
 
         /// <summary>Whether the unit sits on any level above the leaf units.</summary>
-        public bool IsUpper => Level.ToNumber() > LevelId.Team.ToNumber();
+        public bool IsUpper => Level.IsUpper;
 
         public static UnitId Of(Unit unit) => new(LevelId.Of(unit), unit.Id);
 

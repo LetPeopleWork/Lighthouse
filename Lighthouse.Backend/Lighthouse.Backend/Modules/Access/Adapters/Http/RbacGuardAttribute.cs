@@ -108,7 +108,7 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.Http
                 };
             }
 
-            if (level.ToNumber() < LevelId.Portfolio.ToNumber())
+            if (!level.IsUpper)
             {
                 return null;
             }

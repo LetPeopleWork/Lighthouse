@@ -47,7 +47,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 
         public Task<UnitSaveOutcome> CreateUpperUnit(LevelId level, Unit unit, CancellationToken cancellationToken)
         {
-            if (level == LevelId.Team || unit is not Portfolio upperUnit)
+            if (!level.IsUpper || unit is not Portfolio upperUnit)
             {
                 return Task.FromResult<UnitSaveOutcome>(new UnitSaveOutcome.LevelNotFound(level));
             }

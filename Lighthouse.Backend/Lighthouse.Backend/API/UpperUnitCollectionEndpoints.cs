@@ -126,7 +126,7 @@ namespace Lighthouse.Backend.API
 
             newUpperUnitOnItsConnection.SyncWithPortfolioSettings(upperUnitSetting, unitReader, built!);
             var sizeGuess = upperUnitSetting.ToDefaultSizeGuess() with { InfersDefaultFeatureSize = upperUnitSetting.InfersDefaultFeatureSize ?? startsGuessingTheSize };
-            if (level != LevelId.Team)
+            if (level.IsUpper)
             {
                 newUpperUnit.PlaceOnUpperLevel(level);
             }
