@@ -19,9 +19,7 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
 
         /// <summary>The outlook of every Feature blended into one: any Feature that cannot be forecast stops it.</summary>
         public static CompletionOutlook OutlookOf(IEnumerable<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts)
-            => features
-                .Select(feature => OutlookOf(feature, ItemForecast.Of(forecasts, feature.Id)))
-                .Aggregate(CompletionOutlook.NothingLeft, (blended, feature) => blended.Blend(feature));
+            => Blended(features.Select(feature => OutlookOf(feature, ItemForecast.Of(forecasts, feature.Id))));
 
         /// <summary>
         /// When one Feature is likely done, read from its work and never from its rows alone: a Team with remaining Work
@@ -31,10 +29,9 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
         /// </summary>
         public static CompletionOutlook OutlookOf(Feature feature, ItemForecast forecast)
         {
-            var outlook = feature.FeatureWork
+            var outlook = Blended(feature.FeatureWork
                 .Where(work => work.RemainingWorkItems > 0)
-                .Select(work => OutlookOfTeam(feature.Id, work.TeamId, forecast))
-                .Aggregate(CompletionOutlook.NothingLeft, (blended, team) => blended.Blend(team));
+                .Select(work => OutlookOfTeam(feature.Id, work.TeamId, forecast)));
 
             return outlook is CompletionOutlook.NothingLeftOutlook && feature.HasNoChildWorkItemsYet
                 ? CompletionOutlook.NoForecast([new NoForecastReason.ItemHasNoWorkItems(feature.Id)])
@@ -46,6 +43,9 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
                 ? CompletionOutlook.Forecast([new ForecastRow(featureId, teamId, WhenForecast.EveryRunOf(row))])
                 : CompletionOutlook.NoForecast([new NoForecastReason.TeamHasNoForecast(teamId)]);
 
+        private static CompletionOutlook Blended(IEnumerable<CompletionOutlook> parts)
+            => parts.Aggregate(CompletionOutlook.NothingLeft, (blended, part) => blended.Blend(part));
+
         // Null when a part cannot be forecast: the delivery reports "cannot forecast" rather than quietly
         // assuming that part is already done.
         public static AggregatedWhenForecast? Build(List<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts)
@@ -55,7 +55,7 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
         public static AggregatedWhenForecast? Build(CompletionOutlook outlook, IReadOnlyDictionary<int, ItemForecast> forecasts) => outlook switch
         {
             CompletionOutlook.ForecastOutlook forecast => (AggregatedWhenForecast)forecast.Combine<WhenForecast>(
-                rowsOfOneTeam => CarrierFor([.. rowsOfOneTeam.Select(row => ItemForecast.Of(forecasts, row.ItemId).CompletionRowOf(row.TeamId)!)]),
+                rowsOfOneTeam => CarrierOfOneTeam(rowsOfOneTeam, forecasts),
                 teams => new AggregatedWhenForecast(teams)),
             CompletionOutlook.NothingLeftOutlook => new AggregatedWhenForecast([]),
             _ => null,
@@ -69,6 +69,10 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
                 .Where(work => work.RemainingWorkItems > 0)
                 .Select(work => new DeliveryForecastRow(work.TeamId, forecast.CompletionRowOf(work.TeamId)));
         }
+
+        // A row is only made from a Team's completion row, so each row finds its own again.
+        private static WhenForecast CarrierOfOneTeam(IReadOnlyList<ForecastRow> rows, IReadOnlyDictionary<int, ItemForecast> forecasts)
+            => CarrierFor([.. rows.Select(row => ItemForecast.Of(forecasts, row.ItemId).CompletionRowOf(row.TeamId)!)]);
 
         // Within a bucket the metadata composes exactly as AggregatedWhenForecast composes it across
         // buckets, so a delivery whose teams work more than one feature keeps its filter indicator.
