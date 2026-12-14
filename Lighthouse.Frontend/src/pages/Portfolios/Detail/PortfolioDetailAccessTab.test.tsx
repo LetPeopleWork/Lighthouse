@@ -12,7 +12,7 @@ import {
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
-import PortfolioDetail from "./PortfolioDetail";
+import UpperUnitDetail from "./UpperUnitDetail";
 
 vi.mock("../../../components/Common/LoadingAnimation/LoadingAnimation", () => ({
 	default: ({
@@ -97,10 +97,10 @@ const openTheAccessTabAs = (
 		>
 			<MemoryRouter initialEntries={["/levels/2/units/1/access"]}>
 				<Routes>
-					<Route path="/levels/2/units/:unit" element={<PortfolioDetail />} />
+					<Route path="/levels/2/units/:unit" element={<UpperUnitDetail />} />
 					<Route
 						path="/levels/2/units/:unit/:tab"
-						element={<PortfolioDetail />}
+						element={<UpperUnitDetail />}
 					/>
 				</Routes>
 			</MemoryRouter>

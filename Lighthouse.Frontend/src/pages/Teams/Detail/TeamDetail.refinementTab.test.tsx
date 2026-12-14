@@ -12,7 +12,7 @@ import {
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
-import TeamDetail from "./TeamDetail";
+import LeafUnitDetail from "./LeafUnitDetail";
 
 /**
  * The Refinement tab on a Team page: where it sits, when it is switched on, what it tells somebody who
@@ -247,7 +247,7 @@ const renderTheTeamPage = ({
 	renderWithQueryClient(
 		<BrowserRouter>
 			<ApiServiceContext.Provider value={context}>
-				<TeamDetail />
+				<LeafUnitDetail />
 			</ApiServiceContext.Provider>
 		</BrowserRouter>,
 	);

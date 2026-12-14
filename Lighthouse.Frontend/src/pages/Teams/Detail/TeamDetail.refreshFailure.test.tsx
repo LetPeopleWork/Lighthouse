@@ -12,7 +12,7 @@ import {
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
-import TeamDetail from "./TeamDetail";
+import LeafUnitDetail from "./LeafUnitDetail";
 
 // Mock components
 vi.mock("./TeamFeaturesView", () => ({
@@ -131,7 +131,7 @@ const renderTeamDetailWith = (unitService: IUnitService) => {
 					unitService: unitServiceOverTheTeamMock,
 				})}
 			>
-				<TeamDetail />
+				<LeafUnitDetail />
 			</ApiServiceContext.Provider>
 		</BrowserRouter>,
 	);

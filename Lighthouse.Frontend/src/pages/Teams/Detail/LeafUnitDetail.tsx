@@ -88,7 +88,7 @@ const refinementTabTooltip = (
 		: `A ${teamTerm} admin needs to choose ${refinementTerm.toLowerCase()} states first`;
 };
 
-const TeamDetail: React.FC = () => {
+const LeafUnitDetail: React.FC = () => {
 	const navigate = useNavigate();
 	const { unit, tab, reportId } = useParams<{
 		unit: string;
@@ -613,4 +613,4 @@ const TeamDetail: React.FC = () => {
 	);
 };
 
-export default TeamDetail;
+export default LeafUnitDetail;

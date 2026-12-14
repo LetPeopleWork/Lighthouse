@@ -227,12 +227,12 @@
 				"src/pages/Common/Reports/print/printPageState.test.ts",
 				"src/pages/Overview/OverviewDashboard.tsx",
 				"src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/DeliveryTimelineTab.tsx",
-				"src/pages/Portfolios/Detail/PortfolioDetail.tsx",
+				"src/pages/Portfolios/Detail/UpperUnitDetail.tsx",
 				"src/pages/Settings/DatabaseManagement/DatabaseManagementSettings.tsx",
 				"src/pages/Settings/SystemInfo/RefreshHistorySection.tsx",
 				"src/pages/Teams/Detail/BacktestForecaster.tsx",
 				"src/pages/Teams/Detail/ManualForecaster.tsx",
-				"src/pages/Teams/Detail/TeamDetail.tsx",
+				"src/pages/Teams/Detail/LeafUnitDetail.tsx",
 				"src/pages/Teams/Detail/TeamForecastView.tsx"
 			],
 			"linter": {

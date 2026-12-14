@@ -14,7 +14,7 @@ import {
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
-import PortfolioDetail from "./PortfolioDetail";
+import UpperUnitDetail from "./UpperUnitDetail";
 
 vi.mock("../../../components/Common/LoadingAnimation/LoadingAnimation", () => ({
 	default: ({
@@ -134,7 +134,7 @@ const renderWithUnitService = () => {
 		>
 			<MemoryRouter initialEntries={["/levels/2/units/2"]}>
 				<Routes>
-					<Route path="/levels/2/units/:unit" element={<PortfolioDetail />} />
+					<Route path="/levels/2/units/:unit" element={<UpperUnitDetail />} />
 				</Routes>
 			</MemoryRouter>
 		</ApiServiceContext.Provider>,

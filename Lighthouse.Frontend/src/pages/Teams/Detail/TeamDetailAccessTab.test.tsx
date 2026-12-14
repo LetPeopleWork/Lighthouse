@@ -10,7 +10,7 @@ import {
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
-import TeamDetail from "./TeamDetail";
+import LeafUnitDetail from "./LeafUnitDetail";
 
 vi.mock("./TeamFeaturesView", () => ({ default: () => <div /> }));
 vi.mock("./TeamForecastView", () => ({ default: () => <div /> }));
@@ -109,7 +109,7 @@ const openTheAccessTabAs = (
 					updateSubscriptionService: createMockUpdateSubscriptionService(),
 				})}
 			>
-				<TeamDetail />
+				<LeafUnitDetail />
 			</ApiServiceContext.Provider>
 		</BrowserRouter>,
 	);

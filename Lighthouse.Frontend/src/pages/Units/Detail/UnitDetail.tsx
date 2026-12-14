@@ -4,9 +4,9 @@ import { Navigate, useParams } from "react-router";
 import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import { levelOfAddress } from "../../../models/Units/unitAddress";
 
-const TeamDetail = lazy(() => import("../../Teams/Detail/TeamDetail"));
-const PortfolioDetail = lazy(
-	() => import("../../Portfolios/Detail/PortfolioDetail"),
+const LeafUnitDetail = lazy(() => import("../../Teams/Detail/LeafUnitDetail"));
+const UpperUnitDetail = lazy(
+	() => import("../../Portfolios/Detail/UpperUnitDetail"),
 );
 
 /** The page of one unit: the level in the address says which parts it is made of. */
@@ -15,9 +15,9 @@ const UnitDetail: React.FC = () => {
 
 	switch (levelOfAddress(level)) {
 		case TEAM_LEVEL:
-			return <TeamDetail />;
+			return <LeafUnitDetail />;
 		case PORTFOLIO_LEVEL:
-			return <PortfolioDetail />;
+			return <UpperUnitDetail />;
 		default:
 			return <Navigate to="/" replace />;
 	}

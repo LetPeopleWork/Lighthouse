@@ -11,7 +11,7 @@ import {
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
-import PortfolioDetail from "./PortfolioDetail";
+import UpperUnitDetail from "./UpperUnitDetail";
 
 /**
  * The Reports tab on a Portfolio page, after Metrics, open to anybody who may read the Portfolio, and the
@@ -103,11 +103,11 @@ const renderThePortfolioPage = (
 				<Routes>
 					<Route
 						path="/levels/2/units/:unit/:tab?"
-						element={<PortfolioDetail />}
+						element={<UpperUnitDetail />}
 					/>
 					<Route
 						path="/levels/2/units/:unit/:tab/:reportId"
-						element={<PortfolioDetail />}
+						element={<UpperUnitDetail />}
 					/>
 				</Routes>
 			</MemoryRouter>

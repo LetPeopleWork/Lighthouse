@@ -8,9 +8,9 @@ import { Team } from "../models/Team/Team";
 import type { ITeamSettings } from "../models/Team/TeamSettings";
 import { WorkTrackingSystemConnection } from "../models/WorkTracking/WorkTrackingSystemConnection";
 import OverviewDashboard from "../pages/Overview/OverviewDashboard";
-import PortfolioDetail from "../pages/Portfolios/Detail/PortfolioDetail";
+import UpperUnitDetail from "../pages/Portfolios/Detail/UpperUnitDetail";
 import EditPortfolio from "../pages/Portfolios/Edit/EditPortfolio";
-import TeamDetail from "../pages/Teams/Detail/TeamDetail";
+import LeafUnitDetail from "../pages/Teams/Detail/LeafUnitDetail";
 import EditTeam from "../pages/Teams/Edit/EditTeam";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../services/TerminologyContext";
@@ -241,7 +241,7 @@ class OwnChangeScenario {
 								/>
 								<Route
 									path="/levels/1/units/:unit/:tab"
-									element={<TeamDetail />}
+									element={<LeafUnitDetail />}
 								/>
 								<Route path="/levels/2/units/new" element={<EditPortfolio />} />
 								<Route
@@ -250,7 +250,7 @@ class OwnChangeScenario {
 								/>
 								<Route
 									path="/levels/2/units/:unit/:tab"
-									element={<PortfolioDetail />}
+									element={<UpperUnitDetail />}
 								/>
 							</Routes>
 						</TerminologyProvider>

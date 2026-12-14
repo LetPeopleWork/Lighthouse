@@ -240,8 +240,8 @@ describe("UnitAddress", () => {
 	// The pages load on first use; reading their modules once keeps that one-time cost out of every test.
 	beforeAll(async () => {
 		await Promise.all([
-			import("../../Teams/Detail/TeamDetail"),
-			import("../../Portfolios/Detail/PortfolioDetail"),
+			import("../../Teams/Detail/LeafUnitDetail"),
+			import("../../Portfolios/Detail/UpperUnitDetail"),
 		]);
 	}, 30000);
 

@@ -15,7 +15,7 @@ import {
 	createMockWorkTrackingSystemService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
-import TeamDetail from "./TeamDetail";
+import LeafUnitDetail from "./LeafUnitDetail";
 
 // Mock components
 vi.mock("./TeamFeaturesView", () => ({
@@ -144,7 +144,7 @@ const renderTeamDetail = () => {
 	return renderWithQueryClient(
 		<BrowserRouter>
 			<ApiServiceContext.Provider value={mockApiContext}>
-				<TeamDetail />
+				<LeafUnitDetail />
 			</ApiServiceContext.Provider>
 		</BrowserRouter>,
 	);
@@ -268,7 +268,7 @@ describe("TeamDetail component", () => {
 		renderWithQueryClient(
 			<BrowserRouter>
 				<ApiServiceContext.Provider value={mockApiContext}>
-					<TeamDetail />
+					<LeafUnitDetail />
 				</ApiServiceContext.Provider>
 			</BrowserRouter>,
 		);
@@ -308,7 +308,7 @@ describe("TeamDetail component", () => {
 		renderWithQueryClient(
 			<BrowserRouter>
 				<ApiServiceContext.Provider value={mockApiContext}>
-					<TeamDetail />
+					<LeafUnitDetail />
 				</ApiServiceContext.Provider>
 			</BrowserRouter>,
 		);
@@ -350,7 +350,7 @@ describe("TeamDetail component", () => {
 		renderWithQueryClient(
 			<BrowserRouter>
 				<ApiServiceContext.Provider value={mockApiContext}>
-					<TeamDetail />
+					<LeafUnitDetail />
 				</ApiServiceContext.Provider>
 			</BrowserRouter>,
 		);
@@ -391,7 +391,7 @@ describe("TeamDetail component", () => {
 		renderWithQueryClient(
 			<BrowserRouter>
 				<ApiServiceContext.Provider value={mockApiContext}>
-					<TeamDetail />
+					<LeafUnitDetail />
 				</ApiServiceContext.Provider>
 			</BrowserRouter>,
 		);
@@ -430,7 +430,7 @@ describe("TeamDetail component", () => {
 		renderWithQueryClient(
 			<BrowserRouter>
 				<ApiServiceContext.Provider value={mockApiContext}>
-					<TeamDetail />
+					<LeafUnitDetail />
 				</ApiServiceContext.Provider>
 			</BrowserRouter>,
 		);
@@ -496,7 +496,7 @@ describe("TeamDetail component", () => {
 			renderWithQueryClient(
 				<BrowserRouter>
 					<ApiServiceContext.Provider value={mockApiContext}>
-						<TeamDetail />
+						<LeafUnitDetail />
 					</ApiServiceContext.Provider>
 				</BrowserRouter>,
 			);
@@ -529,7 +529,7 @@ describe("TeamDetail component", () => {
 			renderWithQueryClient(
 				<BrowserRouter>
 					<ApiServiceContext.Provider value={mockApiContext}>
-						<TeamDetail />
+						<LeafUnitDetail />
 					</ApiServiceContext.Provider>
 				</BrowserRouter>,
 			);
@@ -590,7 +590,7 @@ describe("TeamDetail component", () => {
 							workTrackingSystemService,
 						})}
 					>
-						<TeamDetail />
+						<LeafUnitDetail />
 					</ApiServiceContext.Provider>
 				</BrowserRouter>,
 			);
@@ -677,7 +677,7 @@ describe("TeamDetail component", () => {
 			renderWithQueryClient(
 				<BrowserRouter>
 					<ApiServiceContext.Provider value={mockApiContext}>
-						<TeamDetail />
+						<LeafUnitDetail />
 					</ApiServiceContext.Provider>
 				</BrowserRouter>,
 			);
@@ -738,7 +738,7 @@ describe("TeamDetail component", () => {
 					<QueryClientProvider client={queryClient}>
 						<BrowserRouter>
 							<ApiServiceContext.Provider value={ctx.mockApiContext}>
-								<TeamDetail />
+								<LeafUnitDetail />
 							</ApiServiceContext.Provider>
 						</BrowserRouter>
 					</QueryClientProvider>,
@@ -796,7 +796,7 @@ describe("TeamDetail - RBAC Settings Tab Visibility", () => {
 		renderWithQueryClient(
 			<BrowserRouter>
 				<ApiServiceContext.Provider value={mockApiContext}>
-					<TeamDetail />
+					<LeafUnitDetail />
 				</ApiServiceContext.Provider>
 			</BrowserRouter>,
 		);
@@ -985,7 +985,7 @@ describe("TeamDetail - RBAC Access Tab and Write Controls Visibility", () => {
 		renderWithQueryClient(
 			<BrowserRouter>
 				<ApiServiceContext.Provider value={mockApiContext}>
-					<TeamDetail />
+					<LeafUnitDetail />
 				</ApiServiceContext.Provider>
 			</BrowserRouter>,
 		);
@@ -1090,7 +1090,7 @@ describe("TeamDetail - RBAC Access Tab and Write Controls Visibility", () => {
 		renderWithQueryClient(
 			<BrowserRouter>
 				<ApiServiceContext.Provider value={mockApiContext}>
-					<TeamDetail />
+					<LeafUnitDetail />
 				</ApiServiceContext.Provider>
 			</BrowserRouter>,
 		);
@@ -1219,7 +1219,7 @@ describe("TeamDetail - RBAC Access Tab and Write Controls Visibility", () => {
 						updateSubscriptionService: mockUpdateSubscription,
 					})}
 				>
-					<TeamDetail />
+					<LeafUnitDetail />
 				</ApiServiceContext.Provider>
 			</BrowserRouter>,
 		);

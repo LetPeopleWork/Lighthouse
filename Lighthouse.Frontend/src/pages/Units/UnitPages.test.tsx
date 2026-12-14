@@ -5,10 +5,10 @@ import { describe, expect, it, vi } from "vitest";
 import UnitDetail from "./Detail/UnitDetail";
 import UnitCreate from "./Edit/UnitCreate";
 
-vi.mock("../Teams/Detail/TeamDetail", () => ({
+vi.mock("../Teams/Detail/LeafUnitDetail", () => ({
 	default: () => <div>leaf unit page</div>,
 }));
-vi.mock("../Portfolios/Detail/PortfolioDetail", () => ({
+vi.mock("../Portfolios/Detail/UpperUnitDetail", () => ({
 	default: () => <div>upper unit page</div>,
 }));
 vi.mock("../Teams/Edit/EditTeam", () => ({

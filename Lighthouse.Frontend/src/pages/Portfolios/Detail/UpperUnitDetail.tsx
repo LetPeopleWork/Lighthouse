@@ -62,7 +62,7 @@ type PortfolioViewType = (typeof PORTFOLIO_VIEWS)[number];
 const initialViewFor = (tabParam: string | undefined): PortfolioViewType =>
 	PORTFOLIO_VIEWS.find((view) => view === tabParam) ?? "features";
 
-const PortfolioDetail: React.FC = () => {
+const UpperUnitDetail: React.FC = () => {
 	const navigate = useNavigate();
 	const { unit, tab, reportId } = useParams<{
 		unit: string;
@@ -545,4 +545,4 @@ const PortfolioDetail: React.FC = () => {
 	);
 };
 
-export default PortfolioDetail;
+export default UpperUnitDetail;

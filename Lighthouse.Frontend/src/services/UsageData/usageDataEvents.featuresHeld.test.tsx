@@ -10,8 +10,8 @@ import type { IEntityReference } from "../../models/EntityReference";
 import { Portfolio } from "../../models/Portfolio/Portfolio";
 import { Team } from "../../models/Team/Team";
 import type { IUsageDataState } from "../../models/UsageData/UsageData";
-import PortfolioDetail from "../../pages/Portfolios/Detail/PortfolioDetail";
-import TeamDetail from "../../pages/Teams/Detail/TeamDetail";
+import UpperUnitDetail from "../../pages/Portfolios/Detail/UpperUnitDetail";
+import LeafUnitDetail from "../../pages/Teams/Detail/LeafUnitDetail";
 import {
 	createMockApiServiceContext,
 	createMockPortfolioService,
@@ -151,11 +151,11 @@ const renderTheApplicationAt = (path: string, owners: Owners) => {
 					<Routes>
 						<Route
 							path="/levels/2/units/:unit/:tab?"
-							element={<PortfolioDetail />}
+							element={<UpperUnitDetail />}
 						/>
 						<Route
 							path="/levels/1/units/:unit/:tab?"
-							element={<TeamDetail />}
+							element={<LeafUnitDetail />}
 						/>
 						<Route path="/overview" element={<div>Overview</div>} />
 					</Routes>

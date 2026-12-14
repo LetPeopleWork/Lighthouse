@@ -11,7 +11,7 @@ import {
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
-import TeamDetail from "./TeamDetail";
+import LeafUnitDetail from "./LeafUnitDetail";
 
 /**
  * The Reports tab on a Team page: where it sits, that anybody who may read the Team may open it, and that
@@ -150,7 +150,7 @@ const renderTheTeamPage = (viewer: "teamAdmin" | "reader") => {
 					updateSubscriptionService,
 				})}
 			>
-				<TeamDetail />
+				<LeafUnitDetail />
 			</ApiServiceContext.Provider>
 		</BrowserRouter>,
 	);
