@@ -2,11 +2,11 @@
 "counters": {
 "B": 4,
 "C": 1,
-"D": 6,
-"F": 345,
+"D": 7,
+"F": 383,
 "K": 7,
 "L": 6,
-"N": 15,
+"N": 45,
 "P": 9,
 "S": 5,
 "T": 5,
@@ -176,8 +176,12 @@
 "closure": [
 {
 "axis": "Safety",
-"basis": "F154",
+"basis": "F382",
 "design": "Pass",
+"evidence": [
+"docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh",
+"docs/feature/epic-6455-b-units-on-any-level/models/levels_b1.qnt"
+],
 "runtime": "DesignedNotBuilt",
 "subject": "F153"
 },
@@ -197,8 +201,12 @@
 },
 {
 "axis": "Safety",
-"basis": "F158",
+"basis": "F383",
 "design": "Pass",
+"evidence": [
+"docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh",
+"docs/feature/epic-6455-b-units-on-any-level/models/completion_outlook.qnt"
+],
 "runtime": "DesignedNotBuilt",
 "subject": "F157"
 },
@@ -222,13 +230,6 @@
 "design": "Pass",
 "runtime": "DesignedNotBuilt",
 "subject": "F161"
-},
-{
-"axis": "Liveness",
-"basis": "F164",
-"design": "Pass",
-"runtime": "DesignedNotBuilt",
-"subject": "F163"
 }
 ],
 "constraints": [
@@ -286,7 +287,7 @@
 },
 {
 "id": "D3",
-"text": "F41"
+"text": "F366"
 },
 {
 "id": "D4",
@@ -299,6 +300,10 @@
 {
 "id": "D6",
 "text": "F44"
+},
+{
+"id": "D7",
+"text": "F347"
 }
 ],
 "equality": [
@@ -480,28 +485,46 @@
 "language": "Quint",
 "mutants": [
 {
-"description": "F128",
-"id": "N1"
+"description": "F367",
+"id": "N31",
+"kills": [
+"NoLostAdd"
+]
 },
 {
-"description": "F129",
-"id": "N2"
+"description": "F368",
+"id": "N32",
+"kills": [
+"IdsUnique"
+]
 },
 {
-"description": "F130",
-"id": "N3"
+"description": "F369",
+"id": "N33",
+"kills": [
+"FreeAtMostTwo"
+]
 },
 {
-"description": "F131",
-"id": "N4"
+"description": "F370",
+"id": "N34",
+"kills": [
+"HealedAfterFreshRefresh"
+]
 },
 {
-"description": "F132",
-"id": "N5"
+"description": "F371",
+"id": "N35",
+"kills": [
+"HandlerCleans"
+]
 },
 {
-"description": "F133",
-"id": "N6"
+"description": "F372",
+"id": "N36",
+"kills": [
+"TeamsStayFirst"
+]
 }
 ],
 "path": "docs/feature/epic-6455-b-units-on-any-level/models/levels_b1.qnt",
@@ -565,40 +588,67 @@
 "language": "Quint",
 "mutants": [
 {
-"description": "F144",
-"id": "N7"
+"description": "F373",
+"id": "N37",
+"kills": [
+"OrderDoesNotMatter"
+]
 },
 {
-"description": "F145",
-"id": "N8"
+"description": "F374",
+"id": "N38",
+"kills": [
+"GroupingDoesNotMatter"
+]
 },
 {
-"description": "F146",
-"id": "N9"
+"description": "F375",
+"id": "N39",
+"kills": [
+"BlendingTwiceChangesNothing"
+]
 },
 {
-"description": "F147",
-"id": "N10"
+"description": "F376",
+"id": "N40",
+"kills": [
+"NothingLeftChangesNothing"
+]
 },
 {
-"description": "F148",
-"id": "N11"
+"description": "F377",
+"id": "N41",
+"kills": [
+"ReasonsAreNeverLost"
+]
 },
 {
-"description": "F149",
-"id": "N12"
+"description": "F378",
+"id": "N42",
+"kills": [
+"AnyReasonWins"
+]
 },
 {
-"description": "F150",
-"id": "N13"
+"description": "F379",
+"id": "N43",
+"kills": [
+"OpenWithoutWorkItemsStops"
+]
 },
 {
-"description": "F151",
-"id": "N14"
+"description": "F380",
+"id": "N44",
+"kills": [
+"NeverNothingLeftWhileWorkRemains"
+]
 },
 {
-"description": "F152",
-"id": "N15"
+"description": "F381",
+"id": "N45",
+"kills": [
+"UpperWithoutChildrenHasNoForecast"
+]
 }
 ],
 "path": "docs/feature/epic-6455-b-units-on-any-level/models/completion_outlook.qnt",
@@ -1367,6 +1417,9 @@
 "stimulus": "F24"
 },
 "records": {
+"decisions": [
+"F365"
+],
 "impact": [
 {
 "decision": "Changed",
@@ -1595,7 +1648,8 @@
 ],
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~UnitOnALevelAboveTest\"",
-"pnpm --dir Lighthouse.Frontend test src/pages/Overview/OverviewDashboard.everyLevel.test.tsx src/pages/Units/Detail/UnitDetail.anyLevel.test.tsx"
+"pnpm --dir Lighthouse.Frontend test src/pages/Overview/OverviewDashboard.everyLevel.test.tsx src/pages/Units/Detail/UnitDetail.anyLevel.test.tsx",
+"pnpm --dir Lighthouse.EndToEndTests exec cross-env TZ=Europe/Zurich playwright test tests/specs/units/UnitOnAnyLevel.spec.ts"
 ]
 },
 "S3": {
@@ -2151,13 +2205,7 @@
 "F125": "After a refresh that read the current structure, a unit off place 2 holds no work",
 "F126": "With the event handled and no stale refresh write, a unit off place 2 holds no work",
 "F127": "At most four levels, two admins, one upper unit on level id 2, one refresh at a time",
-"F128": "No version check: second admin overwrites (kills NoLostAdd)",
-"F129": "Id follows position (kills IdsUnique)",
 "F13": "Linear initiatives, CSV items of any level, and CLI and MCP on any level: feature D",
-"F130": "No allowance (kills FreeAtMostTwo)",
-"F131": "Refresh off place 2 keeps rows (kills HealedAfterFreshRefresh)",
-"F132": "Handler does nothing (kills HandlerCleans)",
-"F133": "Insert below the Teams admitted (kills TeamsStayFirst)",
 "F134": "OrderDoesNotMatter",
 "F135": "GroupingDoesNotMatter",
 "F136": "BlendingTwiceChangesNothing",
@@ -2169,29 +2217,16 @@
 "F141": "NeverNothingLeftWhileWorkRemains",
 "F142": "UpperWithoutChildrenHasNoForecast",
 "F143": "Items and Teams drawn from three codes; distributions abstracted to row identity",
-"F144": "Forecast blend keeps the first (kills OrderDoesNotMatter)",
-"F145": "Reasons merged by size (kills GroupingDoesNotMatter)",
-"F146": "Blend adds a row (kills BlendingTwiceChangesNothing)",
-"F147": "NothingLeft absorbs (kills NothingLeftChangesNothing)",
-"F148": "Reasons dropped (kills ReasonsAreNeverLost)",
-"F149": "Forecast beats a reason (kills AnyReasonWins)",
 "F15": "Help for restructuring, and safeguards while a structure is being reconfigured",
-"F150": "Empty Feature ignored (kills OpenWithoutWorkItemsStops)",
-"F151": "No rows read as finished (kills NeverNothingLeftWhileWorkRemains)",
-"F152": "Childless upper item finished (kills UpperWithoutChildrenHasNoForecast)",
 "F153": "Adding a level (S1)",
-"F154": "levels_b1.qnt invariants hold under quint run; each killed by its mutant",
 "F155": "AddLevelAbove(below 2, names) with Premium yields level id 3 directly above place 2",
 "F156": "ILevelAdministration to LevelsController POST levels to LevelService.addLevelAbove to LevelsBox",
 "F157": "CompletionOutlook (S3, S4)",
-"F158": "completion_outlook.qnt invariants hold under quint run; each killed by its mutant",
 "F159": "Level-2 item with Team rows yields Forecast; open empty Feature yields NoForecast",
 "F16": "A System Admin adds a level anywhere above the Teams, and the set-up sentence names every level",
 "F160": "Delivery read and upper-unit item read to FeatureDto to UpperUnitFeatureList",
 "F161": "Units on any level (S2) and parents per level (S5)",
 "F162": "IUnitLifecycle and UnitsController for any held level to OverviewDashboard and UpperUnitDetail; ConnectionMappingsController to ParentSourceSelector to the unit page note",
-"F163": "Feature B",
-"F164": "No liveness claim: every operation is a bounded request and healing is a safety property after the unit's own refresh",
 "F165": "Negates: one admin at a time",
 "F166": "Each saved add",
 "F167": "One concurrent add refused ChangedMeanwhile",
@@ -2390,14 +2425,33 @@
 "F343": "Columns read the new fields",
 "F344": "Upper rows show one bar",
 "F345": "FeatureWork is read only by Work Items, Forecasting and Team metrics; every other reader asks ItemProgress or the outlook (shrinking exception list)",
+"F347": "S3 needs no new level (design section 8: B3 can be built at any time after feature A). Its product dependency on S1 is the product owner's to change; the design adds nothing to S3 that S1 provides.",
 "F35": "A level reads another level's parent source, the override is ignored, an item without a parent is dropped or not counted, or the count shows 0 while it loads",
 "F36": "Through ILevelAdministration.AddLevelAbove(LevelId below, LevelNames names) on the in-process SQLite harness, with ILicenseService standing in as Premium (PortDoubles.PremiumLicence) as a System Admin: add a named level above the Portfolios (below 2), then insert a named one above the Teams (below 1); then, with a licence double answering no Premium, add a level above the highest; two admins add a level at once against one version. In the browser (LevelsBox.addLevel.test.tsx): press + on a row",
+"F365": "The S2 E2E runs against a backend at LIGHTHOUSEURL (default http://localhost:5169/, started with Lighthouse.Backend/Start-DevServer.ps1) with a Premium licence, because a third level needs Premium. The spec seeds its own demo scenario through the testWithDemoData fixture (tests/fixutres/LighthouseFixture.ts, tests/helpers/api/demo.ts), as MultiTeamForecast.spec.ts does.",
+"F366": "Checkers: levels_b1.qnt (Quint) covers the two-admin version check, the Premium allowance, id assignment and the clean-up race; completion_outlook.qnt (Quint) covers the Blend algebra and what an item counts as. models/check_models.sh runs both by seeded simulation (quint run) and by bounded model checking on Apalache (quint verify, levels_b1 to 6 steps, completion_outlook to 1 step, which covers its whole bounded domain; --server-endpoint 127.0.0.1:8822 because Node resolves localhost to IPv6 while Apalache listens on IPv4). No violation was found, and each invariant's mutant is violated under both checks. The claims hold within those bounds, not beyond. Each law also gets a fast projection in the default suite: CompletionOutlookLawsTest (generated inputs with a fixed printed seed) and the S1 domain and service tests. Liveness does not apply: every operation is one bounded request, and healing is stated as a safety property after the unit's own refresh.",
+"F367": "No version check: the second admin overwrites the first. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N1. Simulation argv: quint run m_N1.qnt --main=levels_b1 --invariant=NoLostAdd --max-samples=20000 --max-steps=12 --seed=0x6851 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N1.qnt --main=levels_b1 --invariant=NoLostAdd --max-steps=6 --server-endpoint 127.0.0.1:8822 --verbosity=1, result \"found a counterexample\", [violation] Found an issue",
+"F368": "Level id follows the position. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N2. Simulation argv: quint run m_N2.qnt --main=levels_b1 --invariant=IdsUnique --max-samples=20000 --max-steps=12 --seed=0x6851 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N2.qnt --main=levels_b1 --invariant=IdsUnique --max-steps=6 --server-endpoint 127.0.0.1:8822 --verbosity=1, result \"found a counterexample\", [violation] Found an issue",
+"F369": "No Premium allowance. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N3. Simulation argv: quint run m_N3.qnt --main=levels_b1 --invariant=FreeAtMostTwo --max-samples=20000 --max-steps=12 --seed=0x6851 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N3.qnt --main=levels_b1 --invariant=FreeAtMostTwo --max-steps=6 --server-endpoint 127.0.0.1:8822 --verbosity=1, result \"found a counterexample\", [violation] Found an issue",
 "F37": "Each added level gets the next level id (3, then 4), sits directly above the given level with the given names and no ticked types; positions are renumbered in one save and the Portfolios keep their id 2, settings and history; LevelIntroduced(Level, RightAboveTheLeaf) is published once per saved add; items held by units no longer on place 2 have no FeatureWork (IFeatureWorkReader.FeaturesWithTheirWork) and no forecast rows (IItemForecastReader.ForecastsOf); the set-up sentence lists every level; without Premium the add answers LevelWriteOutcome.NeedsPremium, nothing is published and the levels read back unchanged; of two concurrent adds against one version, one answers ChangedMeanwhile. In the browser, LevelAdded is reported with levelPlace Third, then Second, and LevelRemoved with the place of the removed top level; UsageDataEventShapes fits both only with a place",
+"F370": "A refresh of a unit off place 2 keeps its rows. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N4. Simulation argv: quint run m_N4.qnt --main=levels_b1 --invariant=HealedAfterFreshRefresh --max-samples=20000 --max-steps=12 --seed=0x6851 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N4.qnt --main=levels_b1 --invariant=HealedAfterFreshRefresh --max-steps=6 --server-endpoint 127.0.0.1:8822 --verbosity=1, result \"found a counterexample\", [violation] Found an issue",
+"F371": "The LevelIntroduced handler deletes nothing. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N5. Simulation argv: quint run m_N5.qnt --main=levels_b1 --invariant=HandlerCleans --max-samples=20000 --max-steps=12 --seed=0x6851 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N5.qnt --main=levels_b1 --invariant=HandlerCleans --max-steps=6 --server-endpoint 127.0.0.1:8822 --verbosity=1, result \"found a counterexample\", [violation] Found an issue",
+"F372": "A level may be inserted below the Teams. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N6. Simulation argv: quint run m_N6.qnt --main=levels_b1 --invariant=TeamsStayFirst --max-samples=20000 --max-steps=12 --seed=0x6851 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N6.qnt --main=levels_b1 --invariant=TeamsStayFirst --max-steps=6 --server-endpoint 127.0.0.1:8822 --verbosity=1, result \"found a counterexample\", [violation] Found an issue",
+"F373": "Blending two forecasts keeps the first. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N7. Simulation argv: quint run m_N7.qnt --main=completion_outlook --invariant=OrderDoesNotMatter --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N7.qnt --main=completion_outlook --invariant=OrderDoesNotMatter --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result \"found a counterexample\", [violation] Found an issue",
+"F374": "Reasons merged by set size. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N8. Simulation argv: quint run m_N8.qnt --main=completion_outlook --invariant=GroupingDoesNotMatter --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N8.qnt --main=completion_outlook --invariant=GroupingDoesNotMatter --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result \"found a counterexample\", [violation] Found an issue",
+"F375": "Blend adds a row. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N9. Simulation argv: quint run m_N9.qnt --main=completion_outlook --invariant=BlendingTwiceChangesNothing --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N9.qnt --main=completion_outlook --invariant=BlendingTwiceChangesNothing --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result \"found a counterexample\", [violation] Found an issue",
+"F376": "NothingLeft absorbs the other side. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N10. Simulation argv: quint run m_N10.qnt --main=completion_outlook --invariant=NothingLeftChangesNothing --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N10.qnt --main=completion_outlook --invariant=NothingLeftChangesNothing --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result \"found a counterexample\", [violation] Found an issue",
+"F377": "Blending two reason lists keeps only the first. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N11. Simulation argv: quint run m_N11.qnt --main=completion_outlook --invariant=ReasonsAreNeverLost --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N11.qnt --main=completion_outlook --invariant=ReasonsAreNeverLost --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result \"found a counterexample\", [violation] Found an issue",
+"F378": "A forecast beats a reason. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N12. Simulation argv: quint run m_N12.qnt --main=completion_outlook --invariant=AnyReasonWins --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N12.qnt --main=completion_outlook --invariant=AnyReasonWins --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result \"found a counterexample\", [violation] Found an issue",
+"F379": "An open Feature without Work Items and default size counts as nothing left. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N13. Simulation argv: quint run m_N13.qnt --main=completion_outlook --invariant=OpenWithoutWorkItemsStops --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N13.qnt --main=completion_outlook --invariant=OpenWithoutWorkItemsStops --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result \"found a counterexample\", [violation] Found an issue",
 "F38": "The structure keeps its limit of two, a level id is reused while held or follows the position, an inserted level changes a unit's key or settings, the add succeeds without Premium or publishes on a refusal, an item no longer on place 2 still has per-Team work or forecast rows after the add or its unit's refresh, or a usage event carries a name, id or count, or LevelAdded or LevelRemoved fits without its place",
+"F380": "No Team rows read as finished. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N14. Simulation argv: quint run m_N14.qnt --main=completion_outlook --invariant=NeverNothingLeftWhileWorkRemains --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N14.qnt --main=completion_outlook --invariant=NeverNothingLeftWhileWorkRemains --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result \"found a counterexample\", [violation] Found an issue",
+"F381": "An open upper item without children counts as nothing left. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N15. Simulation argv: quint run m_N15.qnt --main=completion_outlook --invariant=UpperWithoutChildrenHasNoForecast --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N15.qnt --main=completion_outlook --invariant=UpperWithoutChildrenHasNoForecast --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result \"found a counterexample\", [violation] Found an issue",
+"F382": "Bounded model checking to 6 steps: quint verify levels_b1.qnt --invariant=All --max-steps=6 --server-endpoint 127.0.0.1:8822 answered [ok] No violation found; seeded simulation (quint run, 20000 samples, 12 steps, seed 0x6851) found none either; each invariant's mutant is violated under both. Holds for at most four levels, two admins and one refresh, to 6 steps",
+"F383": "Bounded model checking: quint verify completion_outlook.qnt --invariant=All --max-steps=1 --server-endpoint 127.0.0.1:8822 answered [ok] No violation found; one step covers every combination, because each state is drawn whole from the domain (three item and Team codes); seeded simulation (quint run, seed 0x6852) found none; each invariant's mutant is violated under both",
 "F39": "Paradigm object_oriented, ports and adapters (CLAUDE.md, ARCHITECTURE.md). Owners and carriers: OrganisationStructure (OrganisationSetup domain aggregate) owns the level list, ids, order and count; LevelPosition (OrganisationSetup Contracts value object: leaf, place two, higher) is the one comparer of positions; LevelAllowance carries the licence answer into the aggregate; LevelAddOutcome and LevelWriteOutcome are the result types (no exceptions for domain outcomes); LevelIntroduced (OrganisationSetup Contracts) is the event; CompletionOutlook (Forecasting domain, closed choice NothingLeft | Forecast rows | NoForecast reasons) owns the date rule; ItemProgress (Work Items domain, done and total) owns progress; ConnectionMapping (OrganisationSetup domain) owns the parent source per level. No new per-process state.",
 "F4": "Adding a level above the second without Premium is refused, naming Premium, and the structure stays as it was",
 "F40": "Cross-layer algebra. Domain: structure states are ordered level-id lists with the Teams first; operations AddLevelAbove(below, names), RemoveLevelAbove; observations: ids by position, version. Outlook states NothingLeft, Forecast, NoForecast; operations Blend, Combine (display only). Application: add answers Added, NeedsPremium, NotFound, NameMissing, ChangedMeanwhile; nothing is saved or published on a refusal. Adapter: POST levels maps them to 201, 403 level-needs-premium, 404, 400, 409; trackers (Jira, Azure DevOps) are read by the existing refresh; an unreadable tracker keeps today's refresh failure. Infrastructure: one compare-and-set save of the structure; the event is dispatched after the save; the clean-up handlers are idempotent deletes; a refresh of a unit off place 2 deletes the same rows, which heals a refresh that ran during the change.",
-"F41": "Checkers: levels_b1.qnt (Quint) covers the two-admin version check, Premium allowance, id assignment and clean-up race; completion_outlook.qnt (Quint) covers the Blend algebra and what an item counts as. Both run with quint run (simulation, seeded) and each invariant has one mutant that the simulator kills. Exhaustive quint verify (Apalache) did not run: its server never became ready for quint. Every law also has a default-suite projection: CompletionOutlookLawsTest (generated, FsCheck-free seeded NUnit generation or the repository's existing property style) and the S1 domain tests. No liveness claim: every operation is a bounded request; healing is stated as a safety property after the unit's own refresh.",
 "F42": "Rights on a third level (DL10): RbacGuardAttribute.RequirementAt maps every level above 1 to the upper-unit rights; C2 replaces it with rules per level and unit.",
 "F43": "Reuse summary (design section 15): CREATE_NEW only for CompletionOutlook, LevelPosition, ItemProgress (and the B1 carriers LevelAllowance, LevelIntroduced, UsageDataLevelPlace); everything else is Reuse or Extend of the existing owner. Level words follow DL7: leaf unit and upper unit in every touched or new name.",
 "F44": "Contract tests apply only to the levels wire, which a separately released client uses. The usage-data batch, the unit routes, the feature DTOs and the mapping wire are produced and consumed inside one deployable and change in the same commit, so their primary oracles cover them. The connection mapping's stored rows outlive the version and are covered by S5's migration of today's values into levels 1 and 2.",

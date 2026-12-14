@@ -174,7 +174,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>D3</h4>
 
-<pre><code>Checkers: levels_b1.qnt (Quint) covers the two-admin version check, Premium allowance, id assignment and clean-up race; completion_outlook.qnt (Quint) covers the Blend algebra and what an item counts as. Both run with quint run (simulation, seeded) and each invariant has one mutant that the simulator kills. Exhaustive quint verify (Apalache) did not run: its server never became ready for quint. Every law also has a default-suite projection: CompletionOutlookLawsTest (generated, FsCheck-free seeded NUnit generation or the repository&#x27;s existing property style) and the S1 domain tests. No liveness claim: every operation is a bounded request; healing is stated as a safety property after the unit&#x27;s own refresh.
+<pre><code>Checkers: levels_b1.qnt (Quint) covers the two-admin version check, the Premium allowance, id assignment and the clean-up race; completion_outlook.qnt (Quint) covers the Blend algebra and what an item counts as. models/check_models.sh runs both by seeded simulation (quint run) and by bounded model checking on Apalache (quint verify, levels_b1 to 6 steps, completion_outlook to 1 step, which covers its whole bounded domain; --server-endpoint 127.0.0.1:8822 because Node resolves localhost to IPv6 while Apalache listens on IPv4). No violation was found, and each invariant&#x27;s mutant is violated under both checks. The claims hold within those bounds, not beyond. Each law also gets a fast projection in the default suite: CompletionOutlookLawsTest (generated inputs with a fixed printed seed) and the S1 domain and service tests. Liveness does not apply: every operation is one bounded request, and healing is stated as a safety property after the unit&#x27;s own refresh.
 </code></pre>
 
 <h4>D4</h4>
@@ -190,6 +190,11 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h4>D6</h4>
 
 <pre><code>Contract tests apply only to the levels wire, which a separately released client uses. The usage-data batch, the unit routes, the feature DTOs and the mapping wire are produced and consumed inside one deployable and change in the same commit, so their primary oracles cover them. The connection mapping&#x27;s stored rows outlive the version and are covered by S5&#x27;s migration of today&#x27;s values into levels 1 and 2.
+</code></pre>
+
+<h4>D7</h4>
+
+<pre><code>S3 needs no new level (design section 8: B3 can be built at any time after feature A). Its product dependency on S1 is the product owner&#x27;s to change; the design adds nothing to S3 that S1 provides.
 </code></pre>
 
 <h3>Constraints</h3>
@@ -949,59 +954,59 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Mutants</h5>
 
-<h6>N1</h6>
+<h6>N31</h6>
 
-<pre><code>No version check: second admin overwrites (kills NoLostAdd)
+<pre><code>No version check: the second admin overwrites the first. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N1. Simulation argv: quint run m_N1.qnt --main=levels_b1 --invariant=NoLostAdd --max-samples=20000 --max-steps=12 --seed=0x6851 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N1.qnt --main=levels_b1 --invariant=NoLostAdd --max-steps=6 --server-endpoint 127.0.0.1:8822 --verbosity=1, result &quot;found a counterexample&quot;, [violation] Found an issue
 </code></pre>
 
 <h6>Kills</h6>
 
-<p>None.</p>
+<p>NoLostAdd</p>
 
-<h6>N2</h6>
+<h6>N32</h6>
 
-<pre><code>Id follows position (kills IdsUnique)
+<pre><code>Level id follows the position. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N2. Simulation argv: quint run m_N2.qnt --main=levels_b1 --invariant=IdsUnique --max-samples=20000 --max-steps=12 --seed=0x6851 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N2.qnt --main=levels_b1 --invariant=IdsUnique --max-steps=6 --server-endpoint 127.0.0.1:8822 --verbosity=1, result &quot;found a counterexample&quot;, [violation] Found an issue
 </code></pre>
 
 <h6>Kills</h6>
 
-<p>None.</p>
+<p>IdsUnique</p>
 
-<h6>N3</h6>
+<h6>N33</h6>
 
-<pre><code>No allowance (kills FreeAtMostTwo)
+<pre><code>No Premium allowance. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N3. Simulation argv: quint run m_N3.qnt --main=levels_b1 --invariant=FreeAtMostTwo --max-samples=20000 --max-steps=12 --seed=0x6851 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N3.qnt --main=levels_b1 --invariant=FreeAtMostTwo --max-steps=6 --server-endpoint 127.0.0.1:8822 --verbosity=1, result &quot;found a counterexample&quot;, [violation] Found an issue
 </code></pre>
 
 <h6>Kills</h6>
 
-<p>None.</p>
+<p>FreeAtMostTwo</p>
 
-<h6>N4</h6>
+<h6>N34</h6>
 
-<pre><code>Refresh off place 2 keeps rows (kills HealedAfterFreshRefresh)
+<pre><code>A refresh of a unit off place 2 keeps its rows. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N4. Simulation argv: quint run m_N4.qnt --main=levels_b1 --invariant=HealedAfterFreshRefresh --max-samples=20000 --max-steps=12 --seed=0x6851 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N4.qnt --main=levels_b1 --invariant=HealedAfterFreshRefresh --max-steps=6 --server-endpoint 127.0.0.1:8822 --verbosity=1, result &quot;found a counterexample&quot;, [violation] Found an issue
 </code></pre>
 
 <h6>Kills</h6>
 
-<p>None.</p>
+<p>HealedAfterFreshRefresh</p>
 
-<h6>N5</h6>
+<h6>N35</h6>
 
-<pre><code>Handler does nothing (kills HandlerCleans)
+<pre><code>The LevelIntroduced handler deletes nothing. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N5. Simulation argv: quint run m_N5.qnt --main=levels_b1 --invariant=HandlerCleans --max-samples=20000 --max-steps=12 --seed=0x6851 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N5.qnt --main=levels_b1 --invariant=HandlerCleans --max-steps=6 --server-endpoint 127.0.0.1:8822 --verbosity=1, result &quot;found a counterexample&quot;, [violation] Found an issue
 </code></pre>
 
 <h6>Kills</h6>
 
-<p>None.</p>
+<p>HandlerCleans</p>
 
-<h6>N6</h6>
+<h6>N36</h6>
 
-<pre><code>Insert below the Teams admitted (kills TeamsStayFirst)
+<pre><code>A level may be inserted below the Teams. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N6. Simulation argv: quint run m_N6.qnt --main=levels_b1 --invariant=TeamsStayFirst --max-samples=20000 --max-steps=12 --seed=0x6851 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N6.qnt --main=levels_b1 --invariant=TeamsStayFirst --max-steps=6 --server-endpoint 127.0.0.1:8822 --verbosity=1, result &quot;found a counterexample&quot;, [violation] Found an issue
 </code></pre>
 
 <h6>Kills</h6>
 
-<p>None.</p>
+<p>TeamsStayFirst</p>
 
 <p>Quint</p>
 
@@ -1127,86 +1132,86 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Mutants</h5>
 
-<h6>N7</h6>
+<h6>N37</h6>
 
-<pre><code>Forecast blend keeps the first (kills OrderDoesNotMatter)
+<pre><code>Blending two forecasts keeps the first. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N7. Simulation argv: quint run m_N7.qnt --main=completion_outlook --invariant=OrderDoesNotMatter --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N7.qnt --main=completion_outlook --invariant=OrderDoesNotMatter --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result &quot;found a counterexample&quot;, [violation] Found an issue
 </code></pre>
 
 <h6>Kills</h6>
 
-<p>None.</p>
+<p>OrderDoesNotMatter</p>
 
-<h6>N8</h6>
+<h6>N38</h6>
 
-<pre><code>Reasons merged by size (kills GroupingDoesNotMatter)
+<pre><code>Reasons merged by set size. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N8. Simulation argv: quint run m_N8.qnt --main=completion_outlook --invariant=GroupingDoesNotMatter --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N8.qnt --main=completion_outlook --invariant=GroupingDoesNotMatter --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result &quot;found a counterexample&quot;, [violation] Found an issue
 </code></pre>
 
 <h6>Kills</h6>
 
-<p>None.</p>
+<p>GroupingDoesNotMatter</p>
 
-<h6>N9</h6>
+<h6>N39</h6>
 
-<pre><code>Blend adds a row (kills BlendingTwiceChangesNothing)
+<pre><code>Blend adds a row. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N9. Simulation argv: quint run m_N9.qnt --main=completion_outlook --invariant=BlendingTwiceChangesNothing --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N9.qnt --main=completion_outlook --invariant=BlendingTwiceChangesNothing --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result &quot;found a counterexample&quot;, [violation] Found an issue
 </code></pre>
 
 <h6>Kills</h6>
 
-<p>None.</p>
+<p>BlendingTwiceChangesNothing</p>
 
-<h6>N10</h6>
+<h6>N40</h6>
 
-<pre><code>NothingLeft absorbs (kills NothingLeftChangesNothing)
+<pre><code>NothingLeft absorbs the other side. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N10. Simulation argv: quint run m_N10.qnt --main=completion_outlook --invariant=NothingLeftChangesNothing --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N10.qnt --main=completion_outlook --invariant=NothingLeftChangesNothing --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result &quot;found a counterexample&quot;, [violation] Found an issue
 </code></pre>
 
 <h6>Kills</h6>
 
-<p>None.</p>
+<p>NothingLeftChangesNothing</p>
 
-<h6>N11</h6>
+<h6>N41</h6>
 
-<pre><code>Reasons dropped (kills ReasonsAreNeverLost)
+<pre><code>Blending two reason lists keeps only the first. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N11. Simulation argv: quint run m_N11.qnt --main=completion_outlook --invariant=ReasonsAreNeverLost --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N11.qnt --main=completion_outlook --invariant=ReasonsAreNeverLost --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result &quot;found a counterexample&quot;, [violation] Found an issue
 </code></pre>
 
 <h6>Kills</h6>
 
-<p>None.</p>
+<p>ReasonsAreNeverLost</p>
 
-<h6>N12</h6>
+<h6>N42</h6>
 
-<pre><code>Forecast beats a reason (kills AnyReasonWins)
+<pre><code>A forecast beats a reason. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N12. Simulation argv: quint run m_N12.qnt --main=completion_outlook --invariant=AnyReasonWins --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N12.qnt --main=completion_outlook --invariant=AnyReasonWins --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result &quot;found a counterexample&quot;, [violation] Found an issue
 </code></pre>
 
 <h6>Kills</h6>
 
-<p>None.</p>
+<p>AnyReasonWins</p>
 
-<h6>N13</h6>
+<h6>N43</h6>
 
-<pre><code>Empty Feature ignored (kills OpenWithoutWorkItemsStops)
+<pre><code>An open Feature without Work Items and default size counts as nothing left. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N13. Simulation argv: quint run m_N13.qnt --main=completion_outlook --invariant=OpenWithoutWorkItemsStops --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N13.qnt --main=completion_outlook --invariant=OpenWithoutWorkItemsStops --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result &quot;found a counterexample&quot;, [violation] Found an issue
 </code></pre>
 
 <h6>Kills</h6>
 
-<p>None.</p>
+<p>OpenWithoutWorkItemsStops</p>
 
-<h6>N14</h6>
+<h6>N44</h6>
 
-<pre><code>No rows read as finished (kills NeverNothingLeftWhileWorkRemains)
+<pre><code>No Team rows read as finished. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N14. Simulation argv: quint run m_N14.qnt --main=completion_outlook --invariant=NeverNothingLeftWhileWorkRemains --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N14.qnt --main=completion_outlook --invariant=NeverNothingLeftWhileWorkRemains --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result &quot;found a counterexample&quot;, [violation] Found an issue
 </code></pre>
 
 <h6>Kills</h6>
 
-<p>None.</p>
+<p>NeverNothingLeftWhileWorkRemains</p>
 
-<h6>N15</h6>
+<h6>N45</h6>
 
-<pre><code>Childless upper item finished (kills UpperWithoutChildrenHasNoForecast)
+<pre><code>An open upper item without children counts as nothing left. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N15. Simulation argv: quint run m_N15.qnt --main=completion_outlook --invariant=UpperWithoutChildrenHasNoForecast --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N15.qnt --main=completion_outlook --invariant=UpperWithoutChildrenHasNoForecast --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result &quot;found a counterexample&quot;, [violation] Found an issue
 </code></pre>
 
 <h6>Kills</h6>
 
-<p>None.</p>
+<p>UpperWithoutChildrenHasNoForecast</p>
 
 <h3>Closure</h3>
 
@@ -1219,12 +1224,14 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>DesignedNotBuilt</p>
 
-<pre><code>levels_b1.qnt invariants hold under quint run; each killed by its mutant
+<pre><code>Bounded model checking to 6 steps: quint verify levels_b1.qnt --invariant=All --max-steps=6 --server-endpoint 127.0.0.1:8822 answered [ok] No violation found; seeded simulation (quint run, 20000 samples, 12 steps, seed 0x6851) found none either; each invariant&#x27;s mutant is violated under both. Holds for at most four levels, two admins and one refresh, to 6 steps
 </code></pre>
 
 <h5>Evidence</h5>
 
-<p>None.</p>
+<p>docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh</p>
+
+<p>docs/feature/epic-6455-b-units-on-any-level/models/levels_b1.qnt</p>
 
 <pre><code>Adding a level (S1)
 </code></pre>
@@ -1267,12 +1274,14 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>DesignedNotBuilt</p>
 
-<pre><code>completion_outlook.qnt invariants hold under quint run; each killed by its mutant
+<pre><code>Bounded model checking: quint verify completion_outlook.qnt --invariant=All --max-steps=1 --server-endpoint 127.0.0.1:8822 answered [ok] No violation found; one step covers every combination, because each state is drawn whole from the domain (three item and Team codes); seeded simulation (quint run, seed 0x6852) found none; each invariant&#x27;s mutant is violated under both
 </code></pre>
 
 <h5>Evidence</h5>
 
-<p>None.</p>
+<p>docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh</p>
+
+<p>docs/feature/epic-6455-b-units-on-any-level/models/completion_outlook.qnt</p>
 
 <pre><code>CompletionOutlook (S3, S4)
 </code></pre>
@@ -1316,22 +1325,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>DesignedNotBuilt</p>
 
 <pre><code>IUnitLifecycle and UnitsController for any held level to OverviewDashboard and UpperUnitDetail; ConnectionMappingsController to ParentSourceSelector to the unit page note
-</code></pre>
-
-<h5>Evidence</h5>
-
-<p>None.</p>
-
-<pre><code>Feature B
-</code></pre>
-
-<p>Liveness</p>
-
-<p>Pass</p>
-
-<p>DesignedNotBuilt</p>
-
-<pre><code>No liveness claim: every operation is a bounded request and healing is a safety property after the unit&#x27;s own refresh
 </code></pre>
 
 <h5>Evidence</h5>
@@ -2523,6 +2516,7 @@ pnpm --dir Lighthouse.Frontend test src/pages/Settings/Organization/LevelsBox.ad
 
 <pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~UnitOnALevelAboveTest&quot;
 pnpm --dir Lighthouse.Frontend test src/pages/Overview/OverviewDashboard.everyLevel.test.tsx src/pages/Units/Detail/UnitDetail.anyLevel.test.tsx
+pnpm --dir Lighthouse.EndToEndTests exec cross-env TZ=Europe/Zurich playwright test tests/specs/units/UnitOnAnyLevel.spec.ts
 </code></pre>
 
 <h4>Supports</h4>
@@ -2582,7 +2576,8 @@ pnpm --dir Lighthouse.Frontend test src/pages/Overview/OverviewDashboard.levels.
 
 <h5>Decisions</h5>
 
-<p>None.</p>
+<pre><code>The S2 E2E runs against a backend at LIGHTHOUSEURL (default http://localhost:5169/, started with Lighthouse.Backend/Start-DevServer.ps1) with a Premium licence, because a third level needs Premium. The spec seeds its own demo scenario through the testWithDemoData fixture (tests/fixutres/LighthouseFixture.ts, tests/helpers/api/demo.ts), as MultiTeamForecast.spec.ts does.
+</code></pre>
 
 <h5>Constraints</h5>
 
