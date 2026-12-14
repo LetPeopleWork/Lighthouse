@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type UnitLevel, UnitLevelSchema } from "./UnitLevel";
+import { UnitLevelSchema } from "./UnitLevel";
 
 /** A type a level lists; `onBothLevels` is true when the connection maps it onto both levels, which is allowed and warned about. */
 export const MappedTypeSchema = z.object({
@@ -48,6 +48,6 @@ export const itemTypeSpellingKey = (name: string): string => name.toLowerCase();
 
 /** A unit as a removal names the ones the admin confirmed. */
 export interface IUnitKey {
-	level: UnitLevel;
+	level: number;
 	id: number;
 }

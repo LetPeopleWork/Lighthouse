@@ -1,7 +1,6 @@
 import { useCallback, useContext } from "react";
 import type { IConnectionMapping } from "../models/Mapping/ConnectionMapping";
 import { typesOnLevel } from "../models/Mapping/mappedTypes";
-import type { UnitLevel } from "../models/Mapping/UnitLevel";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import type { PageFreshRead } from "./PageFreshRead";
 import {
@@ -34,7 +33,7 @@ export function useConnectionMapping(
  * useConnectionMapping, for a form that needs them when a person changes the connection or loads a board.
  */
 export function useMappedTypesLoader(
-	level: UnitLevel,
+	level: number,
 ): (connectionId: number) => Promise<string[]> {
 	const { connectionMappingService } = useContext(ApiServiceContext);
 	const ask = useCallback(

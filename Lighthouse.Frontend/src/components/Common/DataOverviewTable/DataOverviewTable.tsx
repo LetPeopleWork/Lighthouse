@@ -14,7 +14,6 @@ import type React from "react";
 import { useCallback, useMemo } from "react";
 import { Link, useNavigate } from "react-router";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
-import type { UnitLevel } from "../../../models/Mapping/UnitLevel";
 import type { IPortfolio } from "../../../models/Portfolio/Portfolio";
 import { settingsTabPath } from "../../../models/Settings/settingsAreas";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
@@ -38,7 +37,7 @@ interface DataOverviewTableProps<IFeatureOwner> {
 	data: IFeatureOwner[];
 	api: "teams" | "portfolios";
 	/** The level the units sit on; without it, the level of the list the api names. */
-	level?: UnitLevel;
+	level?: number;
 	title: string;
 	/** The Add button of the level, shown in the title row. */
 	addButton?: React.ReactNode;

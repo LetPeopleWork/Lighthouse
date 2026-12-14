@@ -14,7 +14,6 @@ import type React from "react";
 import { useContext, useId, useState } from "react";
 import { useLevels } from "../../../hooks/useLevels";
 import type { IMappingCopyPreview } from "../../../models/Mapping/MappingCopyPreview";
-import type { UnitLevel } from "../../../models/Mapping/UnitLevel";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -39,12 +38,11 @@ export const ALREADY_THE_SAME = "The mapping is already the same.";
 
 const Preview: React.FC<{
 	preview: IMappingCopyPreview;
-	wordsOf: (level: UnitLevel) => LevelWords;
+	wordsOf: (level: number) => LevelWords;
 	workItem: string;
 }> = ({ preview, wordsOf, workItem }) => {
-	const levelLine = (level: UnitLevel) =>
-		`${wordsOf(level).unitSingular} level`;
-	const removedType = (removed: { level: UnitLevel; type: string }) =>
+	const levelLine = (level: number) => `${wordsOf(level).unitSingular} level`;
+	const removedType = (removed: { level: number; type: string }) =>
 		`${removed.type} (${levelLine(removed.level)})`;
 	const unitSingulars = preview.levels.map(
 		(level) => wordsOf(level.level).unitSingular,

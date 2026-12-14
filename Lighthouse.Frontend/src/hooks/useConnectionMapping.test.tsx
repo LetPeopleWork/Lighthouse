@@ -2,7 +2,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import type { UnitLevel } from "../models/Mapping/UnitLevel";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import { createMockApiServiceContext } from "../tests/MockApiServiceProvider";
 import {
@@ -69,12 +68,12 @@ describe("useMappedTypesLoader", () => {
 	it("answers the names on the level the form asks for now", async () => {
 		const { wrapper } = withTheMapping();
 		const { result, rerender } = renderHook(
-			({ level }: { level: UnitLevel }) => useMappedTypesLoader(level),
-			{ wrapper, initialProps: { level: 1 as UnitLevel } },
+			({ level }: { level: number }) => useMappedTypesLoader(level),
+			{ wrapper, initialProps: { level: 1 as number } },
 		);
 		expect(await result.current(7)).toEqual(["Story"]);
 
-		rerender({ level: 2 as UnitLevel });
+		rerender({ level: 2 as number });
 
 		expect(await result.current(7)).toEqual(["Epic"]);
 	});

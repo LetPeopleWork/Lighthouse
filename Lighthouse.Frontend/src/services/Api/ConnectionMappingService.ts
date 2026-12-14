@@ -10,7 +10,6 @@ import {
 	type IMappingCopyPreview,
 	MappingCopyPreviewSchema,
 } from "../../models/Mapping/MappingCopyPreview";
-import type { UnitLevel } from "../../models/Mapping/UnitLevel";
 import { BaseApiService } from "./BaseApiService";
 
 /** How each connection's item types are mapped onto the levels, and the System Admin's changes to it. */
@@ -19,20 +18,20 @@ export interface IConnectionMappingService {
 	/** The units that tick `type` on the level with the number `level` (1, 2). */
 	getReaders(
 		connectionId: number,
-		level: UnitLevel,
+		level: number,
 		type: string,
 	): Promise<IUnitReading[]>;
 	/** Adds `type` to the level; `version` is the one the mapping read answered. */
 	addType(
 		connectionId: number,
-		level: UnitLevel,
+		level: number,
 		type: string,
 		version: string,
 	): Promise<void>;
 	/** Removes `type` from the level, naming the units the admin was shown as reading it. */
 	removeType(
 		connectionId: number,
-		level: UnitLevel,
+		level: number,
 		type: string,
 		version: string,
 		confirmedUnits: IUnitKey[],
@@ -52,7 +51,7 @@ export interface IConnectionMappingService {
 	): Promise<void>;
 }
 
-const levelPath = (connectionId: number, level: UnitLevel) =>
+const levelPath = (connectionId: number, level: number) =>
 	`/connection-mappings/${connectionId}/levels/${level}`;
 
 export class ConnectionMappingService
@@ -70,7 +69,7 @@ export class ConnectionMappingService
 
 	public getReaders(
 		connectionId: number,
-		level: UnitLevel,
+		level: number,
 		type: string,
 	): Promise<IUnitReading[]> {
 		return this.withErrorHandling(async () => {
@@ -84,7 +83,7 @@ export class ConnectionMappingService
 
 	public addType(
 		connectionId: number,
-		level: UnitLevel,
+		level: number,
 		type: string,
 		version: string,
 	): Promise<void> {
@@ -98,7 +97,7 @@ export class ConnectionMappingService
 
 	public removeType(
 		connectionId: number,
-		level: UnitLevel,
+		level: number,
 		type: string,
 		version: string,
 		confirmedUnits: IUnitKey[],

@@ -3,15 +3,14 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import type React from "react";
 import { useState } from "react";
-import type { UnitLevel } from "../../../models/Mapping/UnitLevel";
 
 const AT_LEAST_ONE_MINUTE = "At least 1 minute";
 
 interface LevelFreshnessRowProps {
-	levelId: UnitLevel;
+	levelId: number;
 	levelName: string;
 	savedMinutes: number;
-	onSave: (levelId: UnitLevel, maxAgeMinutes: number) => Promise<boolean>;
+	onSave: (levelId: number, maxAgeMinutes: number) => Promise<boolean>;
 }
 
 const isValidFreshness = (value: number) =>

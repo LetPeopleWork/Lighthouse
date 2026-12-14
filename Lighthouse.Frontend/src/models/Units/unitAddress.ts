@@ -1,7 +1,6 @@
 import {
 	PORTFOLIO_LEVEL,
 	TEAM_LEVEL,
-	type UnitLevel,
 	type UpperUnitLevel,
 } from "../Mapping/UnitLevel";
 
@@ -9,7 +8,7 @@ const unitsOf = (level: number): string => `/levels/${level}/units`;
 
 /** The page of a unit on any level; a tab and, on the reports tab, one report can be named. */
 export const unitAddress = (
-	level: UnitLevel,
+	level: number,
 	unit: number | string,
 	tab?: string,
 	reportId?: number | string,
@@ -19,7 +18,7 @@ export const unitAddress = (
 		.join("/");
 
 /** The page that creates a unit of a level, and the unit it starts as a copy of when there is one. */
-export const newUnitAddress = (level: UnitLevel, cloneFrom?: number): string =>
+export const newUnitAddress = (level: number, cloneFrom?: number): string =>
 	cloneFrom === undefined
 		? `${unitsOf(level)}/new`
 		: `${unitsOf(level)}/new?cloneFrom=${cloneFrom}`;
@@ -29,7 +28,7 @@ export const newUnitAddress = (level: UnitLevel, cloneFrom?: number): string =>
  * and what was asked for in the query stays.
  */
 export const addressOfOldLink = (
-	level: UnitLevel,
+	level: number,
 	rest: string,
 	search = "",
 ): string => {
@@ -53,7 +52,7 @@ export const addressOfOldLink = (
 /** The level a number in an address names, or nothing when the address names no level. */
 export const levelOfAddress = (
 	level: string | undefined,
-): UnitLevel | undefined => {
+): number | undefined => {
 	if (level === undefined || !/^\d+$/.test(level)) {
 		return undefined;
 	}
@@ -63,7 +62,7 @@ export const levelOfAddress = (
 };
 
 /** Whether units of the level sit above the Teams, and so are shown on the page of every upper unit. */
-export const isUpperLevel = (level: UnitLevel): level is UpperUnitLevel =>
+export const isUpperLevel = (level: number): level is UpperUnitLevel =>
 	level > TEAM_LEVEL;
 
 /** The level above the Teams a number in an address names, or nothing when it names the Teams or no level. */
@@ -75,5 +74,5 @@ export const upperLevelOfAddress = (
 };
 
 /** The level a list of units on the overview belongs to. */
-export const levelOfCollection = (api: "teams" | "portfolios"): UnitLevel =>
+export const levelOfCollection = (api: "teams" | "portfolios"): number =>
 	api === "teams" ? TEAM_LEVEL : PORTFOLIO_LEVEL;

@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { type UnitLevel, UnitLevelSchema } from "../Mapping/UnitLevel";
+import { UnitLevelSchema } from "../Mapping/UnitLevel";
 
 export interface ILevelDataFreshness {
-	levelId: UnitLevel;
+	levelId: number;
 	maxAgeMinutes: number;
 }
 

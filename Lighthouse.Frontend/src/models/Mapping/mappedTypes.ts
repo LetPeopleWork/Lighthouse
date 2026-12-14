@@ -3,7 +3,6 @@ import {
 	type IMappedType,
 	itemTypeSpellingKey,
 } from "./ConnectionMapping";
-import type { UnitLevel } from "./UnitLevel";
 
 /** The board's types split into those the level lists, in the level's spelling, and those it does not. */
 export interface BoardTypesPartition {
@@ -61,7 +60,7 @@ export const keepMappedTypes = (
 /** The types a connection maps to one level; none when the connection holds no row for that level. */
 export const typesOnLevel = (
 	mapping: IConnectionMapping,
-	level: UnitLevel,
+	level: number,
 ): IMappedType[] =>
 	mapping.levels.find((mapped) => mapped.level === level)?.types ?? [];
 

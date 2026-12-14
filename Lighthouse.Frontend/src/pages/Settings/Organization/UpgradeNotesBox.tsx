@@ -14,11 +14,7 @@ import type {
 	INeedsItemTypesNote,
 	ITypeOnBothLevelsNote,
 } from "../../../models/Levels/UpgradeNotes";
-import {
-	PORTFOLIO_LEVEL,
-	TEAM_LEVEL,
-	type UnitLevel,
-} from "../../../models/Mapping/UnitLevel";
+import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IUpgradeNotesService } from "../../../services/Api/LevelService";
@@ -35,7 +31,7 @@ const AFTER_THE_UPGRADE = "After the upgrade";
 const COULD_NOT_LOAD_THE_NOTES = "Could not load the upgrade notes.";
 
 // A unit's settings are where a type is ticked; the number of its level says which kind of page holds them.
-const SETTINGS_PAGE_OF: Readonly<Record<UnitLevel, string>> = {
+const SETTINGS_PAGE_OF: Readonly<Record<number, string>> = {
 	[TEAM_LEVEL]: "teams",
 	[PORTFOLIO_LEVEL]: "portfolios",
 };

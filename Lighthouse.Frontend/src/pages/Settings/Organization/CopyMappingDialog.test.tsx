@@ -3,7 +3,6 @@ import type React from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { IMappedLevel } from "../../../models/Mapping/ConnectionMapping";
 import type { IMappingCopyPreview } from "../../../models/Mapping/MappingCopyPreview";
-import type { UnitLevel } from "../../../models/Mapping/UnitLevel";
 import {
 	type IWorkTrackingSystemConnection,
 	WorkTrackingSystemConnection,
@@ -76,7 +75,7 @@ const theWords = () => [
 ];
 
 const level = (
-	key: UnitLevel,
+	key: number,
 	types: string[],
 	onBothLevels: string[] = [],
 ): IMappedLevel => ({

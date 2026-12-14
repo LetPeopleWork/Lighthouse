@@ -25,11 +25,7 @@ import SplashScreen from "./components/App/SplashScreen/SplashScreen";
 import { UsageDataAsk } from "./components/UsageData/UsageDataAsk";
 import { useAuthGuard } from "./hooks/useAuthGuard";
 import { UsageDataConsentProvider } from "./hooks/useUsageDataConsent";
-import {
-	PORTFOLIO_LEVEL,
-	TEAM_LEVEL,
-	type UnitLevel,
-} from "./models/Mapping/UnitLevel";
+import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "./models/Mapping/UnitLevel";
 import { addressOfOldLink } from "./models/Units/unitAddress";
 import { reportPrintRoutes } from "./pages/Common/Reports/print/reportPrintRoutes";
 import { settingsRoutes } from "./pages/Settings/settingsRoutes";
@@ -83,7 +79,7 @@ const queryClient = new QueryClient({
 });
 
 /** An address of the old kind, under /teams or /portfolios, sends the reader to the same page at its level and number. */
-const OldUnitLink: React.FC<{ readonly level: UnitLevel }> = ({ level }) => {
+const OldUnitLink: React.FC<{ readonly level: number }> = ({ level }) => {
 	const { "*": rest = "" } = useParams();
 	const { search } = useLocation();
 	return <Navigate to={addressOfOldLink(level, rest, search)} replace />;

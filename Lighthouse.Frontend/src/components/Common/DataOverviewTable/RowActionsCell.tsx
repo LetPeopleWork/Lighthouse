@@ -6,7 +6,6 @@ import { Box, IconButton, Tooltip, useTheme } from "@mui/material";
 import type React from "react";
 import { Link, useNavigate } from "react-router";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
-import type { UnitLevel } from "../../../models/Mapping/UnitLevel";
 import {
 	levelOfCollection,
 	unitAddress,
@@ -18,7 +17,7 @@ interface RowActionsCellProps {
 	row: IFeatureOwner;
 	api: "teams" | "portfolios";
 	/** The level the row's unit sits on; without it, the level of the list the api names. */
-	level?: UnitLevel;
+	level?: number;
 	isMobile: boolean;
 	isTablet: boolean;
 	canEdit: boolean;
