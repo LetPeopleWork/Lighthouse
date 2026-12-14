@@ -104,7 +104,10 @@ are reviewed is complete.
       Record each run under the feature's `mutation/` folder named after the slice.
    4. **Push the slice** — only when `push` is `"per-slice"`:
       1. Run the full local gates first (the filtered `dotnet test`, `pnpm test`, `pnpm build`,
-         `dotnet build`); never push red.
+         `dotnet build`); never push red. When the slice changes what an API returns or what a page
+         shows, also run the E2E specs for that page on a throwaway instance with the premium licence.
+         A changed rule can turn demo data that E2E reads into a case the rule now refuses; the unit
+         and acceptance gates cannot see that, and CI then goes red on main.
       2. `git fetch` and check `origin/main`. If it moved and the push would need a rebase or merge,
          that is a stop ("Trunk moved"), unless it is the second of this run's own lanes (see "Hard rules").
       3. Push, move the slice's Story to Resolved (`/ado-sync`), and start watching the CI run in the
