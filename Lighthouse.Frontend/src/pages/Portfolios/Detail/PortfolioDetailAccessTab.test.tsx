@@ -97,9 +97,12 @@ const openTheAccessTabAs = (
 		>
 			<MemoryRouter initialEntries={["/levels/2/units/1/access"]}>
 				<Routes>
-					<Route path="/levels/2/units/:unit" element={<UpperUnitDetail />} />
 					<Route
-						path="/levels/2/units/:unit/:tab"
+						path="/levels/:level/units/:unit"
+						element={<UpperUnitDetail />}
+					/>
+					<Route
+						path="/levels/:level/units/:unit/:tab"
 						element={<UpperUnitDetail />}
 					/>
 				</Routes>

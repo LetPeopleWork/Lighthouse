@@ -134,7 +134,10 @@ const renderWithUnitService = () => {
 		>
 			<MemoryRouter initialEntries={["/levels/2/units/2"]}>
 				<Routes>
-					<Route path="/levels/2/units/:unit" element={<UpperUnitDetail />} />
+					<Route
+						path="/levels/:level/units/:unit"
+						element={<UpperUnitDetail />}
+					/>
 				</Routes>
 			</MemoryRouter>
 		</ApiServiceContext.Provider>,

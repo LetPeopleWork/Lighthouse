@@ -10,7 +10,7 @@ import EditPortfolio from "../../Portfolios/Edit/EditPortfolio";
 import EditTeam from "../../Teams/Edit/EditTeam";
 
 const navigate = vi.fn();
-let params: { id?: string } = {};
+let params: { id?: string; level?: string } = {};
 vi.mock("react-router", async () => ({
 	...(await vi.importActual("react-router")),
 	useNavigate: () => navigate,
@@ -118,7 +118,7 @@ const saveThrough = async (get: () => Save | undefined) => {
 describe("where a leaf unit and an upper unit go after they are saved", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		params = {};
+		params = { level: "2" };
 		rendered.leafWizard = undefined;
 		rendered.leafForm = undefined;
 		rendered.upperWizard = undefined;
@@ -164,7 +164,7 @@ describe("where a leaf unit and an upper unit go after they are saved", () => {
 	});
 
 	it("sends an upper unit that was edited to its page", async () => {
-		params = { id: "8" };
+		params = { id: "8", level: "2" };
 		show(<EditPortfolio />);
 		await saveThrough(() => rendered.upperForm);
 		expect(navigate).toHaveBeenCalledWith("/levels/2/units/8");

@@ -30,7 +30,6 @@ import { inOrdinalOrder } from "../../models/Levels/Level";
 import {
 	PORTFOLIO_LEVEL,
 	TEAM_LEVEL,
-	type UnitLevel,
 	type UpperLevelOfList,
 } from "../../models/Mapping/UnitLevel";
 import type { Portfolio } from "../../models/Portfolio/Portfolio";
@@ -85,7 +84,7 @@ const OverviewDashboard: React.FC = () => {
 	const [deleteType, setDeleteType] = useState<"portfolio" | "team" | null>(
 		null,
 	);
-	const [deleteLevel, setDeleteLevel] = useState<UnitLevel>(PORTFOLIO_LEVEL);
+	const [deleteLevel, setDeleteLevel] = useState<UpperLevelOfList>();
 
 	const location = useLocation();
 	const navigate = useNavigate();
@@ -150,7 +149,7 @@ const OverviewDashboard: React.FC = () => {
 
 	const handlePortfolioDelete = (
 		portfolio: IFeatureOwner,
-		level: UnitLevel = PORTFOLIO_LEVEL,
+		level: UpperLevelOfList,
 	) => {
 		setSelectedItem(portfolio as Portfolio);
 		setDeleteType("portfolio");
@@ -182,7 +181,7 @@ const OverviewDashboard: React.FC = () => {
 		const owner: IReportOwner = { kind: deleteType, id: selectedItem.id };
 		try {
 			setIsDeleting(true);
-			if (deleteType === "portfolio") {
+			if (deleteType === "portfolio" && deleteLevel !== undefined) {
 				await unitService.deleteUnit(deleteLevel, selectedItem.id);
 				reportUsage({ name: UsageDataEventName.PortfolioDeleted });
 			} else if (deleteType === "team") {

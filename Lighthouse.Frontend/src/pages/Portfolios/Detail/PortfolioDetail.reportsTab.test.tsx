@@ -102,11 +102,11 @@ const renderThePortfolioPage = (
 			<MemoryRouter initialEntries={[address]}>
 				<Routes>
 					<Route
-						path="/levels/2/units/:unit/:tab?"
+						path="/levels/:level/units/:unit/:tab?"
 						element={<UpperUnitDetail />}
 					/>
 					<Route
-						path="/levels/2/units/:unit/:tab/:reportId"
+						path="/levels/:level/units/:unit/:tab/:reportId"
 						element={<UpperUnitDetail />}
 					/>
 				</Routes>

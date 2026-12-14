@@ -166,7 +166,10 @@ const renderWithMockApiProvider = () => {
 		<MockApiServiceProvider>
 			<MemoryRouter initialEntries={["/levels/2/units/2"]}>
 				<Routes>
-					<Route path="/levels/2/units/:unit" element={<UpperUnitDetail />} />
+					<Route
+						path="/levels/:level/units/:unit"
+						element={<UpperUnitDetail />}
+					/>
 				</Routes>
 			</MemoryRouter>
 		</MockApiServiceProvider>,
@@ -446,7 +449,7 @@ describe("PortfolioDetail component", () => {
 					<MemoryRouter initialEntries={["/levels/2/units/2/settings"]}>
 						<Routes>
 							<Route
-								path="/levels/2/units/:unit/:tab"
+								path="/levels/:level/units/:unit/:tab"
 								element={<UpperUnitDetail />}
 							/>
 						</Routes>
@@ -482,11 +485,11 @@ describe("PortfolioDetail component", () => {
 					<MemoryRouter initialEntries={["/levels/2/units/2/settings"]}>
 						<Routes>
 							<Route
-								path="/levels/2/units/:unit/:tab"
+								path="/levels/:level/units/:unit/:tab"
 								element={<UpperUnitDetail />}
 							/>
 							<Route
-								path="/levels/2/units/:unit"
+								path="/levels/:level/units/:unit"
 								element={<UpperUnitDetail />}
 							/>
 						</Routes>
@@ -593,9 +596,12 @@ describe("PortfolioDetail - RBAC Tab Visibility", () => {
 			<ApiServiceContext.Provider value={mockContext}>
 				<MemoryRouter initialEntries={["/levels/2/units/1"]}>
 					<Routes>
-						<Route path="/levels/2/units/:unit" element={<UpperUnitDetail />} />
 						<Route
-							path="/levels/2/units/:unit/:tab"
+							path="/levels/:level/units/:unit"
+							element={<UpperUnitDetail />}
+						/>
+						<Route
+							path="/levels/:level/units/:unit/:tab"
 							element={<UpperUnitDetail />}
 						/>
 					</Routes>
@@ -761,9 +767,12 @@ describe("PortfolioDetail - RBAC Access Tab and Write Controls Visibility", () =
 			<ApiServiceContext.Provider value={mockContext}>
 				<MemoryRouter initialEntries={["/levels/2/units/1"]}>
 					<Routes>
-						<Route path="/levels/2/units/:unit" element={<UpperUnitDetail />} />
 						<Route
-							path="/levels/2/units/:unit/:tab"
+							path="/levels/:level/units/:unit"
+							element={<UpperUnitDetail />}
+						/>
+						<Route
+							path="/levels/:level/units/:unit/:tab"
 							element={<UpperUnitDetail />}
 						/>
 					</Routes>
@@ -869,9 +878,12 @@ describe("PortfolioDetail - RBAC Access Tab and Write Controls Visibility", () =
 			<ApiServiceContext.Provider value={mockContext}>
 				<MemoryRouter initialEntries={["/levels/2/units/1"]}>
 					<Routes>
-						<Route path="/levels/2/units/:unit" element={<UpperUnitDetail />} />
 						<Route
-							path="/levels/2/units/:unit/:tab"
+							path="/levels/:level/units/:unit"
+							element={<UpperUnitDetail />}
+						/>
+						<Route
+							path="/levels/:level/units/:unit/:tab"
 							element={<UpperUnitDetail />}
 						/>
 					</Routes>
@@ -997,7 +1009,7 @@ describe("PortfolioDetail - RBAC Access Tab and Write Controls Visibility", () =
 							<MemoryRouter initialEntries={["/levels/2/units/2"]}>
 								<Routes>
 									<Route
-										path="/levels/2/units/:unit"
+										path="/levels/:level/units/:unit"
 										element={<UpperUnitDetail />}
 									/>
 								</Routes>

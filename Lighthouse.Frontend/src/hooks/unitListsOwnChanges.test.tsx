@@ -243,13 +243,16 @@ class OwnChangeScenario {
 									path="/levels/1/units/:unit/:tab"
 									element={<LeafUnitDetail />}
 								/>
-								<Route path="/levels/2/units/new" element={<EditPortfolio />} />
 								<Route
-									path="/levels/2/units/:unit/settings"
+									path="/levels/:level/units/new"
 									element={<EditPortfolio />}
 								/>
 								<Route
-									path="/levels/2/units/:unit/:tab"
+									path="/levels/:level/units/:unit/settings"
+									element={<EditPortfolio />}
+								/>
+								<Route
+									path="/levels/:level/units/:unit/:tab"
 									element={<UpperUnitDetail />}
 								/>
 							</Routes>

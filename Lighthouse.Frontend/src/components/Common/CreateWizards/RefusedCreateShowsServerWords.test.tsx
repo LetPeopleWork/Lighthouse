@@ -550,7 +550,7 @@ describe("A refused create of a Portfolio", () => {
 				? Promise.resolve({ data: true })
 				: Promise.reject(aRefusalWithBody(PORTFOLIO_WORDS)),
 		);
-		aPortfolioPage("/portfolios/new", "/portfolios/new");
+		aPortfolioPage("/levels/2/units/new", "/levels/:level/units/new");
 		await user.click(
 			await screen.findByRole("button", { name: /Summary Jira/ }),
 		);
@@ -573,7 +573,10 @@ describe("A refused create of a Portfolio", () => {
 	it("shows the sentence in the form of a refused clone and keeps the name", async () => {
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 		refusedCreateWith(PORTFOLIO_WORDS);
-		aPortfolioPage("/portfolios/new?cloneFrom=3", "/portfolios/new");
+		aPortfolioPage(
+			"/levels/2/units/new?cloneFrom=3",
+			"/levels/:level/units/new",
+		);
 
 		await nameAndSave("Platform Programme Clone");
 		await waitFor(() => expect(mockedAxios.client.post).toHaveBeenCalled());
@@ -589,7 +592,7 @@ describe("A refused create of a Portfolio", () => {
 		mockedAxios.client.put.mockRejectedValueOnce(
 			aRefusalWithBody(PORTFOLIO_WORDS),
 		);
-		aPortfolioPage("/portfolios/3", "/portfolios/:id");
+		aPortfolioPage("/levels/2/units/3", "/levels/:level/units/:id");
 
 		await nameAndSave("Renamed Programme");
 		await waitFor(() => expect(mockedAxios.client.put).toHaveBeenCalled());

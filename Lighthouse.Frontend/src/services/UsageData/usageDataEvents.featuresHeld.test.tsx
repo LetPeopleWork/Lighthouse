@@ -150,7 +150,7 @@ const renderTheApplicationAt = (path: string, owners: Owners) => {
 					<Detector />
 					<Routes>
 						<Route
-							path="/levels/2/units/:unit/:tab?"
+							path="/levels/:level/units/:unit/:tab?"
 							element={<UpperUnitDetail />}
 						/>
 						<Route

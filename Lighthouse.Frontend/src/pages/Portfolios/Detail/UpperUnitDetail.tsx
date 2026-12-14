@@ -1,4 +1,4 @@
-import { Alert, Container, IconButton, Stack, Tab, Tabs } from "@mui/material";
+import { Container, IconButton, Stack, Tab, Tabs } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import type React from "react";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
@@ -25,7 +25,10 @@ import {
 	useTeamsLoader,
 	useUnitListsChanged,
 } from "../../../hooks/useUnitLists";
-import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
+import {
+	TEAM_LEVEL,
+	type UpperUnitLevel,
+} from "../../../models/Mapping/UnitLevel";
 import type {
 	IPortfolio,
 	Portfolio,
@@ -51,6 +54,7 @@ import ReportView from "../../Common/Reports/ReportView";
 import PortfolioDeliveryView from "./PortfolioDeliveryView";
 import PortfolioForecastView from "./PortfolioForecastView";
 import PortfolioMetricsView from "./PortfolioMetricsView";
+import UpperUnitUnavailable from "./UpperUnitUnavailable";
 
 const PORTFOLIO_VIEWS = [
 	"features",
@@ -70,15 +74,15 @@ const initialViewFor = (tabParam: string | undefined): PortfolioViewType =>
 const isRefusedOrGone = (error: unknown): boolean =>
 	error instanceof ApiError && (error.code === 403 || error.code === 404);
 
-const UpperUnitDetail: React.FC = () => {
+const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
+	unitLevel,
+}) => {
 	const navigate = useNavigate();
-	const { level, unit, tab, reportId } = useParams<{
-		level?: string;
+	const { unit, tab, reportId } = useParams<{
 		unit: string;
 		tab?: string;
 		reportId?: string;
 	}>();
-	const unitLevel = upperLevelOfAddress(level) ?? PORTFOLIO_LEVEL;
 	const upperUnitId = Number(unit);
 	const refreshFeatureList = useRefreshFeatureList({
 		kind: "portfolio",
@@ -362,16 +366,7 @@ const UpperUnitDetail: React.FC = () => {
 		<SnackbarErrorHandler>
 			<LoadingAnimation hasError={false} isLoading={isLoading}>
 				<Container maxWidth={false}>
-					{hasNoAccess && (
-						<Alert
-							severity="info"
-							sx={{ mb: 2 }}
-							data-testid="portfolio-no-access-alert"
-						>
-							This portfolio is unavailable or you no longer have access.
-							Contact a System Admin if you need access restored.
-						</Alert>
-					)}
+					{hasNoAccess && <UpperUnitUnavailable />}
 
 					<LoadingAnimation isLoading={false} hasError={couldNotLoad}>
 						{null}
@@ -560,6 +555,21 @@ const UpperUnitDetail: React.FC = () => {
 			</LoadingAnimation>
 		</SnackbarErrorHandler>
 	);
+};
+
+/** An address that names no level above the Teams finds no upper unit, and is shown as one that is not there. */
+const UpperUnitDetail: React.FC = () => {
+	const { level } = useParams<{ level?: string }>();
+	const unitLevel = upperLevelOfAddress(level);
+	if (unitLevel === undefined) {
+		return (
+			<Container maxWidth={false}>
+				<UpperUnitUnavailable />
+			</Container>
+		);
+	}
+
+	return <UpperUnitOnItsLevel unitLevel={unitLevel} />;
 };
 
 export default UpperUnitDetail;

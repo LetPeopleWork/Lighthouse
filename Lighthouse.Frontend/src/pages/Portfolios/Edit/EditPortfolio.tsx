@@ -13,7 +13,7 @@ import {
 	useTeamsLoader,
 	useUnitListsChanged,
 } from "../../../hooks/useUnitLists";
-import { PORTFOLIO_LEVEL } from "../../../models/Mapping/UnitLevel";
+import type { UpperUnitLevel } from "../../../models/Mapping/UnitLevel";
 import type { IPortfolioSettings } from "../../../models/Portfolio/PortfolioSettings";
 import {
 	unitAddress,
@@ -24,10 +24,12 @@ import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import { reportFailedNavigation } from "../../../utils/navigation";
 import { useLevelWords } from "../../Settings/Organization/useLevelWords";
+import UpperUnitUnavailable from "../Detail/UpperUnitUnavailable";
 
-const EditPortfolio: React.FC = () => {
-	const { id, level } = useParams<{ id?: string; level?: string }>();
-	const unitLevel = upperLevelOfAddress(level) ?? PORTFOLIO_LEVEL;
+const EditUpperUnitOnItsLevel: React.FC<{
+	readonly unitLevel: UpperUnitLevel;
+}> = ({ unitLevel }) => {
+	const { id } = useParams<{ id?: string }>();
 	const isNewPortfolio = id === undefined;
 	const gate = useRbacGate({ kind: "systemAdmin" });
 	const reportUsage = useUsageDataReporter();
@@ -182,6 +184,21 @@ const EditPortfolio: React.FC = () => {
 			/>
 		</SnackbarErrorHandler>
 	);
+};
+
+/** An address that names no level above the Teams finds no upper unit to create or change. */
+const EditPortfolio: React.FC = () => {
+	const { level } = useParams<{ level?: string }>();
+	const unitLevel = upperLevelOfAddress(level);
+	if (unitLevel === undefined) {
+		return (
+			<Container maxWidth={false}>
+				<UpperUnitUnavailable />
+			</Container>
+		);
+	}
+
+	return <EditUpperUnitOnItsLevel unitLevel={unitLevel} />;
 };
 
 export default EditPortfolio;

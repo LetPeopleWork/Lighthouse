@@ -13,7 +13,10 @@ import EditPortfolio from "./EditPortfolio";
 
 // Mock the router navigation
 const mockNavigate = vi.fn();
-let mockParams: { id?: string; level?: string } = { id: undefined };
+let mockParams: { id?: string; level?: string } = {
+	id: undefined,
+	level: "2",
+};
 vi.mock("react-router", async () => {
 	const actual = await vi.importActual("react-router");
 	return {
@@ -184,7 +187,7 @@ describe("EditPortfolio", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		mockGet.mockReturnValue(null);
-		mockParams = { id: undefined };
+		mockParams = { id: undefined, level: "2" };
 		mockRbacGate = { allowed: true, isLoading: false };
 		renderedForm.getProjectSettings = undefined;
 		// Reset window.location.search
@@ -277,7 +280,7 @@ describe("EditPortfolio", () => {
 	});
 
 	it("renders ModifyProjectSettings for edit mode", async () => {
-		mockParams = { id: "42" };
+		mockParams = { id: "42", level: "2" };
 		renderEditPortfolioWithContext();
 		await waitFor(() => {
 			expect(screen.getByTestId("modify-project-settings")).toBeInTheDocument();
@@ -327,7 +330,7 @@ describe("EditPortfolio", () => {
 		};
 
 		it("loads the stored settings of the Portfolio being edited unchanged", async () => {
-			mockParams = { id: "7" };
+			mockParams = { id: "7", level: "2" };
 			mockUnitService.getUnitSettings.mockResolvedValue(sourceSettings);
 
 			renderEditPortfolioWithContext();

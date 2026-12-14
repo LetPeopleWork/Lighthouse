@@ -26,7 +26,7 @@ const { theCheck, theRoute, theForm } = vi.hoisted(() => ({
 			canUpdatePortfolioData: true,
 		},
 	},
-	theRoute: { id: undefined as string | undefined },
+	theRoute: { id: undefined as string | undefined, level: "2" },
 	/** Whether the page lets its settings form save, as the form is told. */
 	theForm: { saves: undefined as boolean | undefined },
 }));
