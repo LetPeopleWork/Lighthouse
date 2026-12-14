@@ -254,6 +254,72 @@ namespace Lighthouse.Backend.Tests.API
                 Is.EqualTo(UsageDataFeaturesHeld.From101To399));
         }
 
+        /// <summary>
+        /// Adding or removing a level is counted by the level's place, counted from the Teams, and that place waits with it.
+        /// </summary>
+        [TestCase(UsageDataEventName.LevelAdded, UsageDataLevelPlace.Third)]
+        [TestCase(UsageDataEventName.LevelRemoved, UsageDataLevelPlace.Second)]
+        public async Task ALevelAddedOrRemoved_WaitsWithItsPlace(UsageDataEventName name, UsageDataLevelPlace place)
+        {
+            var queue = new UsageDataEventQueue(Mock.Of<ILogger<UsageDataEventQueue>>());
+            var controller = AController(queue, ABrowserThatAgreed());
+
+            var answer = await controller.HandInEvents(
+                ABatchOf(ALevelChange(name, place)), APresentedToken, TestContext.CurrentContext.CancellationToken);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(answer, Is.InstanceOf<NoContentResult>(), $"{name} carrying its place was refused");
+                Assert.That(queue.TryTakeNext(out var waiting), Is.True, $"{name} was accepted and then not kept");
+                Assert.That(waiting?.Events[0].LevelPlace, Is.EqualTo(place),
+                    $"{name} waits without the place it was sent with, so the level change is counted on no place");
+            }
+        }
+
+        /// <summary>
+        /// A level change from a browser still on the bundle before places existed carries none; its batch is refused and
+        /// nothing of it is counted, rather than counted on no place.
+        /// </summary>
+        [TestCase(UsageDataEventName.LevelAdded)]
+        [TestCase(UsageDataEventName.LevelRemoved)]
+        public async Task ALevelAddedOrRemovedWithoutAPlace_IsRefusedAndNothingWaits(UsageDataEventName name)
+        {
+            var queue = new UsageDataEventQueue(Mock.Of<ILogger<UsageDataEventQueue>>());
+            var controller = AController(queue, ABrowserThatAgreed());
+
+            var answer = await controller.HandInEvents(
+                ABatchOf(ALevelChange(name, place: null)), APresentedToken, TestContext.CurrentContext.CancellationToken);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(answer, Is.InstanceOf<BadRequestResult>(), $"{name} without a place was taken in");
+                Assert.That(queue.TryTakeNext(out _), Is.False, $"{name} without a place was refused and kept anyway");
+            }
+        }
+
+        [Test]
+        public void APlaceWrittenByItsName_IsReadAsThatPlace()
+        {
+            var read = JsonSerializer.Deserialize<UsageDataEventDto>(
+                "{\"name\":\"LevelAdded\",\"levelPlace\":\"Third\",\"offsetMs\":0,\"sequence\":0}", AsTheApplicationReadsIt)!;
+
+            Assert.That(read.LevelPlace, Is.EqualTo(UsageDataLevelPlace.Third));
+        }
+
+        private static UsageDataEventDto ALevelChange(UsageDataEventName name, UsageDataLevelPlace? place)
+        {
+            return new UsageDataEventDto(
+                name,
+                Route: null,
+                WorkTrackingSystem: null,
+                OptionalFeature: null,
+                Enabled: null,
+                SizingMoment: null,
+                OffsetMs: 0,
+                Sequence: 0,
+                LevelPlace: place);
+        }
+
         private static UsageDataEventDto ReadAsTheApplicationReadsIt(string band)
         {
             return JsonSerializer.Deserialize<UsageDataEventDto>(

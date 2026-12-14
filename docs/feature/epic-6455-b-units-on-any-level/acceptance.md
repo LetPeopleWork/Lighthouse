@@ -507,32 +507,6 @@ an event published from the right module but consumed through a direct call else
 
 ##### Covers
 
-P3
-
-```text
-A browser posts a usage batch with LevelAdded carrying levelPlace Third
-```
-
-```text
-The server keeps the place from the batch DTO into the reported event and sends it on to the usage-data collector
-```
-
-```text
-The place is actually counted, as docs/settings/usagedata.md promises
-```
-
-##### Disposition
-
-NotTested
-
-```text
-No declared support observes the server's batch intake or the collector publisher (UsageDataController.AsTakenIn, UsageDataPublishedMessageTests); the design states the backend oracle does not check carriage. A support locator such as UsageDataPublishedMessageTests.cs must be declared to pin it
-```
-
-design
-
-##### Covers
-
 P1
 
 P2
@@ -661,6 +635,70 @@ a position comparison written through a helper the rule does not recognize; the 
 
 ###### Obligations
 
+
+##### Covers
+
+P3
+
+```text
+A browser hands in a batch with LevelAdded carrying place Third, or LevelRemoved carrying place Second; or either one without a place; the wire carries the place as its name Third
+```
+
+```text
+The batch is taken in and the event waits in the queue with that place; without a place the whole batch answers BadRequest and nothing waits; the name Third reads as the place Third
+```
+
+```text
+The server counts a level change by its place and never counts one on no place
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/UsageDataControllerTests\.cs
+
+ALevelAddedOrRemoved\_WaitsWithItsPlace\; ALevelAddedOrRemovedWithoutAPlace\_IsRefusedAndNothingWaits\; APlaceWrittenByItsName\_IsReadAsThatPlace
+
+```text
+a place sent as a bare number on the wire, which still names one of four places and no level or count
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+The server sends a batch holding LevelAdded on place Third to the usage-data collector
+```
+
+```text
+The message's properties carry level_place with the place's name Third
+```
+
+```text
+The collector counts where levels are added, by place only
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/UsageData\/UsageDataPublishedMessageTests\.cs
+
+ALevelAddedWithItsPlace\_TravelsWithThePlacesName
+
+```text
+level_place also written on events that carry no place (the shapes row refuses such events before they are sent)
+```
+
+###### Obligations
+
+None.
 
 ## Expectations
 

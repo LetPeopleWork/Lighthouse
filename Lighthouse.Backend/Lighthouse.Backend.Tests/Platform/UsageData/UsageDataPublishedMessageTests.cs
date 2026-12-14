@@ -123,6 +123,26 @@ namespace Lighthouse.Backend.Tests.Platform.UsageData
         }
 
         /// <summary>
+        /// A level added travels with its place by the place's name, beside the other properties, so the collector
+        /// counts where the level sits and never which level it is.
+        /// </summary>
+        [Test]
+        public async Task ALevelAddedWithItsPlace_TravelsWithThePlacesName()
+        {
+            var posted = new WhatWasPosted();
+            var wayOut = AWayOutToldToSendTo(AnAddressAnythingCanPostTo, posted);
+
+            await wayOut.PublishAsync(APermit(), ALevelAddedOn(UsageDataLevelPlace.Third), CancellationToken.None);
+
+            var carried = TheOneMessageIn(posted).GetProperty("properties");
+
+            Assert.That(
+                carried.TryGetProperty("level_place", out var written) ? written.GetString() : null,
+                Is.EqualTo("Third"),
+                "the level's place did not leave as its name, so the collector cannot count where levels are added");
+        }
+
+        /// <summary>
         /// An opening without a band leaves without one, rather than with an empty value the collector
         /// would count as a band of its own.
         /// </summary>
@@ -304,6 +324,23 @@ namespace Lighthouse.Backend.Tests.Platform.UsageData
                     Sequence: 0,
                     FeaturesHeld: featuresHeld)],
                 source);
+        }
+
+        private static AcceptedUsageDataBatch ALevelAddedOn(UsageDataLevelPlace place)
+        {
+            return new AcceptedUsageDataBatch(
+                "a-token-a-browser-presented",
+                [new UsageDataEventReported(
+                    UsageDataEventName.LevelAdded,
+                    Route: null,
+                    WorkTrackingSystem: null,
+                    OptionalFeature: null,
+                    Enabled: null,
+                    SizingMoment: null,
+                    OffsetMs: 0,
+                    Sequence: 0,
+                    LevelPlace: place)],
+                UsageDataSource.Browser);
         }
 
         /// <summary>

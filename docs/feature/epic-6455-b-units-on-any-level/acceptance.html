@@ -597,28 +597,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Covers</h5>
 
-<p>P3</p>
-
-<pre><code>A browser posts a usage batch with LevelAdded carrying levelPlace Third
-</code></pre>
-
-<pre><code>The server keeps the place from the batch DTO into the reported event and sends it on to the usage-data collector
-</code></pre>
-
-<pre><code>The place is actually counted, as docs/settings/usagedata.md promises
-</code></pre>
-
-<h5>Disposition</h5>
-
-<p>NotTested</p>
-
-<pre><code>No declared support observes the server&#x27;s batch intake or the collector publisher (UsageDataController.AsTakenIn, UsageDataPublishedMessageTests); the design states the backend oracle does not check carriage. A support locator such as UsageDataPublishedMessageTests.cs must be declared to pin it
-</code></pre>
-
-<p>design</p>
-
-<h5>Covers</h5>
-
 <p>P1</p>
 
 <p>P2</p>
@@ -731,6 +709,62 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h6>Obligations</h6>
 
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A browser hands in a batch with LevelAdded carrying place Third, or LevelRemoved carrying place Second; or either one without a place; the wire carries the place as its name Third
+</code></pre>
+
+<pre><code>The batch is taken in and the event waits in the queue with that place; without a place the whole batch answers BadRequest and nothing waits; the name Third reads as the place Third
+</code></pre>
+
+<pre><code>The server counts a level change by its place and never counts one on no place
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/UsageDataControllerTests.cs</p>
+
+<p>ALevelAddedOrRemoved_WaitsWithItsPlace; ALevelAddedOrRemovedWithoutAPlace_IsRefusedAndNothingWaits; APlaceWrittenByItsName_IsReadAsThatPlace</p>
+
+<pre><code>a place sent as a bare number on the wire, which still names one of four places and no level or count
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The server sends a batch holding LevelAdded on place Third to the usage-data collector
+</code></pre>
+
+<pre><code>The message&#x27;s properties carry level_place with the place&#x27;s name Third
+</code></pre>
+
+<pre><code>The collector counts where levels are added, by place only
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/UsageData/UsageDataPublishedMessageTests.cs</p>
+
+<p>ALevelAddedWithItsPlace_TravelsWithThePlacesName</p>
+
+<pre><code>level_place also written on events that carry no place (the shapes row refuses such events before they are sent)
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h2>Expectations</h2>
 

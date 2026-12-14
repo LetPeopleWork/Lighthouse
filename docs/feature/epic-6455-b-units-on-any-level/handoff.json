@@ -260,19 +260,6 @@
 },
 {
 "covers": [
-"P3"
-],
-"disposition": {
-"kind": "NotTested",
-"owner": "design",
-"reason": "F451"
-},
-"expected": "F449",
-"stimulus": "F448",
-"user_result": "F450"
-},
-{
-"covers": [
 "P1",
 "P2"
 ],
@@ -338,6 +325,34 @@
 "expected": "F465",
 "stimulus": "F464",
 "user_result": "F466"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F505",
+"test": "ALevelAddedOrRemoved_WaitsWithItsPlace; ALevelAddedOrRemovedWithoutAPlace_IsRefusedAndNothingWaits; APlaceWrittenByItsName_IsReadAsThatPlace",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/UsageDataControllerTests.cs"
+},
+"expected": "F503",
+"stimulus": "F502",
+"user_result": "F504"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F509",
+"test": "ALevelAddedWithItsPlace_TravelsWithThePlacesName",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/UsageData/UsageDataPublishedMessageTests.cs"
+},
+"expected": "F507",
+"stimulus": "F506",
+"user_result": "F508"
 }
 ]
 },
@@ -346,7 +361,7 @@
 "C": 1,
 "D": 7,
 "E": 9,
-"F": 501,
+"F": 509,
 "K": 7,
 "L": 6,
 "N": 45,
@@ -2983,11 +2998,7 @@
 "F445": "LevelIntroduced lives with its publisher in OrganisationSetup Contracts (already green)",
 "F446": "Modules react to a new level only through the published event",
 "F447": "an event published from the right module but consumed through a direct call elsewhere",
-"F448": "A browser posts a usage batch with LevelAdded carrying levelPlace Third",
-"F449": "The server keeps the place from the batch DTO into the reported event and sends it on to the usage-data collector",
 "F45": "Level names: unit and item, singular and plural, non-blank (NameMissing); no length bound beyond today's rename rules.",
-"F450": "The place is actually counted, as docs/settings/usagedata.md promises",
-"F451": "No declared support observes the server's batch intake or the collector publisher (UsageDataController.AsTakenIn, UsageDataPublishedMessageTests); the design states the backend oracle does not check carriage. A support locator such as UsageDataPublishedMessageTests.cs must be declared to pin it",
 "F452": "Without Premium, with only the Teams left, the admin adds a level named Program above the Teams",
 "F453": "The add is done; the levels read Squads 1 and Program with id 2 on place 2; LevelIntroduced(2, 2) is published",
 "F454": "A second level stays free and is named as typed",
@@ -3044,6 +3055,14 @@
 "F50": "No new test starts a web host or container; oracles drive the application-service ports on the in-process SQLite harness, plus Vitest and one E2E on demo data for S2.",
 "F500": "AsTakenIn carries LevelPlace; no other change: a batch holding an event that does not fit its shape still answers 400 and is not counted",
 "F501": "Message carries levelPlace on LevelAdded and LevelRemoved only; other events unchanged",
+"F502": "A browser hands in a batch with LevelAdded carrying place Third, or LevelRemoved carrying place Second; or either one without a place; the wire carries the place as its name Third",
+"F503": "The batch is taken in and the event waits in the queue with that place; without a place the whole batch answers BadRequest and nothing waits; the name Third reads as the place Third",
+"F504": "The server counts a level change by its place and never counts one on no place",
+"F505": "a place sent as a bare number on the wire, which still names one of four places and no level or count",
+"F506": "The server sends a batch holding LevelAdded on place Third to the usage-data collector",
+"F507": "The message's properties carry level_place with the place's name Third",
+"F508": "The collector counts where levels are added, by place only",
+"F509": "level_place also written on events that carry no place (the shapes row refuses such events before they are sent)",
 "F51": "Default size only on place 2; no forecast for an open item on place 3 or higher without children (DD9).",
 "F52": "Bodiless POST stays the add-back; the body selects AddLevelAbove",
 "F53": "addLevelAbove(below, names) sends the body",
