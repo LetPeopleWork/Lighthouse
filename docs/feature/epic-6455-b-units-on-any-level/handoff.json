@@ -346,7 +346,7 @@
 "C": 1,
 "D": 7,
 "E": 9,
-"F": 485,
+"F": 501,
 "K": 7,
 "L": 6,
 "N": 45,
@@ -413,7 +413,7 @@
 "decision": "Migrated",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/UsageDataEventBatchDto.cs:10",
 "party": "Consumer",
-"reason": "F59"
+"reason": "F486"
 },
 {
 "contract": "Unit routes /levels/{level}/units for any level",
@@ -463,6 +463,20 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingRecord.cs:3",
 "party": "Consumer",
 "reason": "F66"
+},
+{
+"contract": "Usage-data batch levelPlace",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UsageDataController.cs:29",
+"party": "Consumer",
+"reason": "F487"
+},
+{
+"contract": "PostHog message levelPlace property",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/PostHogUsageDataPublisher.cs:21",
+"party": "Producer",
+"reason": "F488"
 }
 ],
 "boundaries": {
@@ -1106,13 +1120,13 @@
 "source": "F175"
 },
 {
-"allowed": "F181",
-"forbidden": "F182",
+"allowed": "F490",
+"forbidden": "F491",
 "id": "Y4",
 "kind": "Stressor",
-"owner": "UsageDataEventShapes",
-"preserved": "F180",
-"residue": "F183",
+"owner": "UsageDataController",
+"preserved": "F489",
+"residue": "F492",
 "source": "F179"
 },
 {
@@ -1169,7 +1183,7 @@
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs",
 "prefactoring": {
 "existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs",
-"move": "F262",
+"move": "F495",
 "preserved": "F263",
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RemoveLevelAboveTest|FullyQualifiedName~LevelRemovedWireContractTest|FullyQualifiedName~UsageDataEventShapesTests|FullyQualifiedName~LevelAdministrationServiceTest\""
@@ -1214,7 +1228,8 @@
 ],
 "decisions": [
 "F264",
-"F265"
+"F265",
+"F496"
 ],
 "impact": [
 {
@@ -1323,7 +1338,7 @@
 "decision": "Changed",
 "kind": "usage-data policy",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataEventShapes.cs:24",
-"reason": "F312"
+"reason": "F499"
 },
 {
 "decision": "Changed",
@@ -1402,6 +1417,18 @@
 "kind": "frontend service",
 "locator": "Lighthouse.Frontend/src/services/UsageData/usageDataReporter.ts:1",
 "reason": "F322"
+},
+{
+"decision": "Changed",
+"kind": "http adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UsageDataController.cs:29",
+"reason": "F500"
+},
+{
+"decision": "Changed",
+"kind": "usage-data publisher",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/PostHogUsageDataPublisher.cs:21",
+"reason": "F501"
 }
 ],
 "reuse": [
@@ -1590,6 +1617,18 @@
 "locator": "Lighthouse.Frontend/src/services/UsageData/usageDataReporter.ts:23",
 "reason": "F295",
 "symbol": "UsageDataCapabilityUse"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UsageDataController.cs:29",
+"reason": "F497",
+"symbol": "UsageDataController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/PostHogUsageDataPublisher.cs:21",
+"reason": "F498",
+"symbol": "PostHogUsageDataPublisher"
 }
 ]
 },
@@ -1607,7 +1646,9 @@
 "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelRemovedWireContractTest.cs",
 "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx",
 "Lighthouse.Frontend/src/services/Api/LevelService.test.ts",
-"Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts"
+"Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/UsageDataControllerTests.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/UsageData/UsageDataPublishedMessageTests.cs"
 ],
 "targets": [
 {
@@ -1733,6 +1774,16 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/services/UsageData/usageDataReporter.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/UsageDataController.cs",
+"reason": "F493"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/PostHogUsageDataPublisher.cs",
+"reason": "F494"
 }
 ],
 "verification": [
@@ -2663,10 +2714,6 @@
 "F178": "A date while a Team has no forecast",
 "F179": "Negates: a browser runs the new bundle",
 "F18": "A Delivery's date comes from one completion outlook, and a Feature without Work Items now stops it",
-"F180": "Other usage events",
-"F181": "LevelRemoved without a place dropped",
-"F182": "A place guessed",
-"F183": "One lost measurement",
 "F184": "Raw FeatureWork reads outside the owners",
 "F185": "Outlook-based dates",
 "F186": "Listed exceptions while they shrink",
@@ -2751,7 +2798,6 @@
 "F26": "A unit on level 3 cannot be created, refreshed or listed, the level-3 route answers not found or ignores rights, a unit on level 3 is read as a Portfolio, or a failed level list shows as empty",
 "F260": "Rows added",
 "F261": "Additive member; existing members and callers unchanged",
-"F262": "Stub the B1 signatures so the oracle compiles and goes RED, not BROKEN: ILevelAdministration.AddLevelAbove(LevelId below, LevelNames names) answering levelAddBack.AddLevelAbove(); LevelWriteOutcome.NeedsPremium (returned by nobody, mapped to 403 level-needs-premium); Contracts/LevelIntroduced(LevelId Level, LevelId RightAboveTheLeaf) (published by nobody); UsageDataEventName.LevelAdded = 36, Models/UsageData/UsageDataLevelPlace {Second, Third, Fourth, FifthOrHigher}, LevelPlace as last optional parameter of UsageDataEventReported and on UsageDataEventBatchDto (UsageDataEventShapes unchanged); frontend UsageDataEventName.LevelAdded, UsageDataLevelPlace, LevelService.addLevelAbove(below?, names?) and the MockApiServiceProvider member. One refactor(levels) commit before the oracle's RED. See design.md section 4, B1 at the port.",
 "F263": "Every existing level behaviour: add-back, removal, rename, the wire contract of POST and DELETE levels, and every usage event's shape",
 "F264": "B1 port: AddLevelAbove(LevelId below, LevelNames names) places the new level directly above below; its id is the highest held id plus one; the service reads ILicenseService and the structure refuses with NeedsPremium when more than two levels would result (service owns the rule; POST levels keeps no LicenseGuard because add-back stays free); LevelIntroduced(Level, RightAboveTheLeaf) drives the FeatureWork and WhenForecast clean-up, read back through IFeatureWorkReader and IItemForecastReader; LevelAdded and LevelRemoved carry levelPlace (closed enum), checked in the browser tests and UsageDataEventShapesTests. Reason and detail: design.md section 4, B1 at the port.",
 "F265": "New level's words (maintainer, 2026-12-13, DL12): + opens today's RenameLevelDialog fields (unit and item, singular and plural), empty; Add saves the level with those words through AddLevelAbove(LevelId below, LevelNames names); no placeholder is ever shown; a blank name answers NameMissing.",
@@ -2807,7 +2853,6 @@
 "F31": "CH-1 shows 3 of 4 Epics and the date today; CH-2 shows - and No forecast: has no Epics; CH-3 shows 0 of 3 Epics and No forecast: 1 Team has no Throughput; a Change's date equals the date of blending all Features beneath it directly; no default size appears above level 2; level-2 progress still counts Work Items; on the unit page the dates and progress arrive with the rows",
 "F310": "Count per level; free-tier numbers unchanged for two levels",
 "F311": "Additive value",
-"F312": "LevelRemoved without a place is dropped",
 "F313": "Row actions change; Remove stays on the empty top level only",
 "F314": "Button per row",
 "F315": "New call path; removal path reports place",
@@ -2980,9 +3025,25 @@
 "F483": "Existing connections' migrated values and override precedence may go unobserved.",
 "F484": "Each unit page shows a count of its items with no parent on the next level up, and never hides them.",
 "F485": "Items hidden by other filters or lists could still go uncounted unnoticed.",
+"F486": "Optional field; a batch holding LevelAdded or LevelRemoved without it does not fit UsageDataEventShapes, so the whole batch answers 400 and is not counted",
+"F487": "AsTakenIn carries levelPlace into UsageDataEventReported; batch rule unchanged",
+"F488": "Sends levelPlace on LevelAdded and LevelRemoved; collector accepts any property, so nothing else changes",
+"F489": "Batches from browsers on the new bundle",
 "F49": "No safeguards while a structure is reconfigured (DD8); wrong numbers for a short time are accepted.",
+"F490": "A batch holding LevelAdded or LevelRemoved without a place answers 400 and none of its events is counted",
+"F491": "A place guessed, or the event counted without its place",
+"F492": "The events of that one batch are lost",
+"F493": "AsTakenIn must carry reported.LevelPlace into UsageDataEventReported",
+"F494": "The publisher must send LevelPlace as the levelPlace property",
+"F495": "Stub the B1 signatures so the oracle compiles and goes RED, not BROKEN: ILevelAdministration.AddLevelAbove(LevelId below, LevelNames names) answering levelAddBack.AddLevelAbove(); LevelWriteOutcome.NeedsPremium (returned by nobody, mapped to 403 level-needs-premium); Contracts/LevelIntroduced(LevelId Level, LevelId RightAboveTheLeaf) (published by nobody); UsageDataEventName.LevelAdded = 36, Models/UsageData/UsageDataLevelPlace {Second, Third, Fourth, FifthOrHigher}, LevelPlace as last optional parameter of UsageDataEventReported and on UsageDataEventBatchDto (UsageDataEventShapes unchanged); frontend UsageDataEventName.LevelAdded, UsageDataLevelPlace, LevelService.addLevelAbove(below?, names?) and the MockApiServiceProvider member. One refactor(levels) commit before the oracle's RED. See design.md section 4, B1 at the port. Per file: every touched backend file holds one type, except PostHogUsageDataPublisher.cs, which also holds the static UsageDataPublishing registration: not-applicable, because keeping the registration beside the collector address is a deliberate choice (one file names where this data goes). Frontend files: one component, hook or service each, with its own props and constants: not-applicable. New files need no move.",
+"F496": "Usage data on the server (host ruling): UsageDataController keeps today's batch rule. An event that does not fit its shape, now including LevelAdded or LevelRemoved without a place from a browser on the old bundle, makes the whole batch answer 400, and none of its events is counted; the controller has no change for that case. The only controller change is that AsTakenIn carries reported.LevelPlace into UsageDataEventReported, and PostHogUsageDataPublisher sends it as the levelPlace property. Observed in UsageDataControllerTests and UsageDataPublishedMessageTests.",
+"F497": "Owns taking in browser usage-data batches; AsTakenIn already maps each reported field, so it maps LevelPlace too. The batch rule stays as it is",
+"F498": "The one place that builds the collector message (WhatEachMessageCarries); it sends levelPlace beside workTrackingSystem",
+"F499": "LevelAdded and LevelRemoved fit only with a place; one without it makes its batch answer 400",
 "F5": "Adding and removing a level is counted in usage data as LevelAdded and LevelRemoved, carrying only the level's place counted from the Teams, never its name or id",
 "F50": "No new test starts a web host or container; oracles drive the application-service ports on the in-process SQLite harness, plus Vitest and one E2E on demo data for S2.",
+"F500": "AsTakenIn carries LevelPlace; no other change: a batch holding an event that does not fit its shape still answers 400 and is not counted",
+"F501": "Message carries levelPlace on LevelAdded and LevelRemoved only; other events unchanged",
 "F51": "Default size only on place 2; no forecast for an open item on place 3 or higher without children (DD9).",
 "F52": "Bodiless POST stays the add-back; the body selects AddLevelAbove",
 "F53": "addLevelAbove(below, names) sends the body",
@@ -2991,7 +3052,6 @@
 "F56": "Deletes FeatureWork off place 2; idempotent",
 "F57": "Deletes forecast rows off place 2; idempotent",
 "F58": "Sends levelPlace on LevelAdded and LevelRemoved",
-"F59": "Optional field; an old-bundle LevelRemoved without it is dropped by UsageDataEventShapes",
 "F6": "The Overview shows one table per level, highest first, each with its own Add button; a unit created on any level, also level 3, refreshes from Jira or Azure DevOps, lists its items on its page, and is opened with the rights of an upper unit",
 "F60": "Answers every held upper level",
 "F61": "Asks any level number",

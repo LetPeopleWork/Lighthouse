@@ -329,7 +329,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Migrated</p>
 
-<pre><code>Optional field; an old-bundle LevelRemoved without it is dropped by UsageDataEventShapes
+<pre><code>Optional field; a batch holding LevelAdded or LevelRemoved without it does not fit UsageDataEventShapes, so the whole batch answers 400 and is not counted
 </code></pre>
 
 <p>Unit routes /levels/{level}/units for any level</p>
@@ -407,6 +407,28 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Migrated</p>
 
 <pre><code>Stored rows migrated: today&#x27;s Team and Portfolio values fill levels 1 and 2
+</code></pre>
+
+<p>Usage-data batch levelPlace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UsageDataController.cs:29</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>AsTakenIn carries levelPlace into UsageDataEventReported; batch rule unchanged
+</code></pre>
+
+<p>PostHog message levelPlace property</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/PostHogUsageDataPublisher.cs:21</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Sends levelPlace on LevelAdded and LevelRemoved; collector accepts any property, so nothing else changes
 </code></pre>
 
 <h3>Not applicable</h3>
@@ -1403,19 +1425,19 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Negates: a browser runs the new bundle
 </code></pre>
 
-<pre><code>Other usage events
+<pre><code>Batches from browsers on the new bundle
 </code></pre>
 
-<pre><code>LevelRemoved without a place dropped
+<pre><code>A batch holding LevelAdded or LevelRemoved without a place answers 400 and none of its events is counted
 </code></pre>
 
-<pre><code>A place guessed
+<pre><code>A place guessed, or the event counted without its place
 </code></pre>
 
-<pre><code>One lost measurement
+<pre><code>The events of that one batch are lost
 </code></pre>
 
-<p>UsageDataEventShapes</p>
+<p>UsageDataController</p>
 
 <h4>Y5</h4>
 
@@ -1680,6 +1702,20 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UsageDataController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>AsTakenIn must carry reported.LevelPlace into UsageDataEventReported
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/PostHogUsageDataPublisher.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The publisher must send LevelPlace as the levelPlace property
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs</p>
 
 <h4>Verification</h4>
@@ -1718,6 +1754,10 @@ pnpm --dir Lighthouse.Frontend test src/pages/Settings/Organization/LevelsBox.ad
 
 <p>Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts</p>
 
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/UsageDataControllerTests.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/UsageData/UsageDataPublishedMessageTests.cs</p>
+
 <p>None.</p>
 
 <p>None.</p>
@@ -1743,7 +1783,7 @@ pnpm --dir Lighthouse.Frontend test src/pages/Settings/Organization/LevelsBox.ad
 
 <h4>Prefactoring</h4>
 
-<pre><code>Stub the B1 signatures so the oracle compiles and goes RED, not BROKEN: ILevelAdministration.AddLevelAbove(LevelId below, LevelNames names) answering levelAddBack.AddLevelAbove(); LevelWriteOutcome.NeedsPremium (returned by nobody, mapped to 403 level-needs-premium); Contracts/LevelIntroduced(LevelId Level, LevelId RightAboveTheLeaf) (published by nobody); UsageDataEventName.LevelAdded = 36, Models/UsageData/UsageDataLevelPlace {Second, Third, Fourth, FifthOrHigher}, LevelPlace as last optional parameter of UsageDataEventReported and on UsageDataEventBatchDto (UsageDataEventShapes unchanged); frontend UsageDataEventName.LevelAdded, UsageDataLevelPlace, LevelService.addLevelAbove(below?, names?) and the MockApiServiceProvider member. One refactor(levels) commit before the oracle&#x27;s RED. See design.md section 4, B1 at the port.
+<pre><code>Stub the B1 signatures so the oracle compiles and goes RED, not BROKEN: ILevelAdministration.AddLevelAbove(LevelId below, LevelNames names) answering levelAddBack.AddLevelAbove(); LevelWriteOutcome.NeedsPremium (returned by nobody, mapped to 403 level-needs-premium); Contracts/LevelIntroduced(LevelId Level, LevelId RightAboveTheLeaf) (published by nobody); UsageDataEventName.LevelAdded = 36, Models/UsageData/UsageDataLevelPlace {Second, Third, Fourth, FifthOrHigher}, LevelPlace as last optional parameter of UsageDataEventReported and on UsageDataEventBatchDto (UsageDataEventShapes unchanged); frontend UsageDataEventName.LevelAdded, UsageDataLevelPlace, LevelService.addLevelAbove(below?, names?) and the MockApiServiceProvider member. One refactor(levels) commit before the oracle&#x27;s RED. See design.md section 4, B1 at the port. Per file: every touched backend file holds one type, except PostHogUsageDataPublisher.cs, which also holds the static UsageDataPublishing registration: not-applicable, because keeping the registration beside the collector address is a deliberate choice (one file names where this data goes). Frontend files: one component, hook or service each, with its own props and constants: not-applicable. New files need no move.
 </code></pre>
 
 <pre><code>Every existing level behaviour: add-back, removal, rename, the wire contract of POST and DELETE levels, and every usage event&#x27;s shape
@@ -1764,6 +1804,9 @@ pnpm --dir Lighthouse.Frontend test src/pages/Settings/Organization/LevelsBox.ad
 </code></pre>
 
 <pre><code>New level&#x27;s words (maintainer, 2026-12-13, DL12): + opens today&#x27;s RenameLevelDialog fields (unit and item, singular and plural), empty; Add saves the level with those words through AddLevelAbove(LevelId below, LevelNames names); no placeholder is ever shown; a blank name answers NameMissing.
+</code></pre>
+
+<pre><code>Usage data on the server (host ruling): UsageDataController keeps today&#x27;s batch rule. An event that does not fit its shape, now including LevelAdded or LevelRemoved without a place from a browser on the old bundle, makes the whole batch answer 400, and none of its events is counted; the controller has no change for that case. The only controller change is that AsTakenIn carries reported.LevelPlace into UsageDataEventReported, and PostHogUsageDataPublisher sends it as the levelPlace property. Observed in UsageDataControllerTests and UsageDataPublishedMessageTests.
 </code></pre>
 
 <h5>Constraints</h5>
@@ -2051,6 +2094,24 @@ pnpm --dir Lighthouse.Frontend test src/pages/Settings/Organization/LevelsBox.ad
 <pre><code>Existing reporter and its event shape; the event carries levelPlace
 </code></pre>
 
+<p>UsageDataController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UsageDataController.cs:29</p>
+
+<p>Extend</p>
+
+<pre><code>Owns taking in browser usage-data batches; AsTakenIn already maps each reported field, so it maps LevelPlace too. The batch rule stays as it is
+</code></pre>
+
+<p>PostHogUsageDataPublisher</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/PostHogUsageDataPublisher.cs:21</p>
+
+<p>Extend</p>
+
+<pre><code>The one place that builds the collector message (WhatEachMessageCarries); it sends levelPlace beside workTrackingSystem
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>domain value object</p>
@@ -2212,7 +2273,7 @@ pnpm --dir Lighthouse.Frontend test src/pages/Settings/Organization/LevelsBox.ad
 
 <p>Changed</p>
 
-<pre><code>LevelRemoved without a place is dropped
+<pre><code>LevelAdded and LevelRemoved fit only with a place; one without it makes its batch answer 400
 </code></pre>
 
 <p>react component</p>
@@ -2330,6 +2391,24 @@ pnpm --dir Lighthouse.Frontend test src/pages/Settings/Organization/LevelsBox.ad
 <p>Changed</p>
 
 <pre><code>Additive
+</code></pre>
+
+<p>http adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UsageDataController.cs:29</p>
+
+<p>Changed</p>
+
+<pre><code>AsTakenIn carries LevelPlace; no other change: a batch holding an event that does not fit its shape still answers 400 and is not counted
+</code></pre>
+
+<p>usage-data publisher</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/PostHogUsageDataPublisher.cs:21</p>
+
+<p>Changed</p>
+
+<pre><code>Message carries levelPlace on LevelAdded and LevelRemoved only; other events unchanged
 </code></pre>
 
 <h5>Agreement</h5>
