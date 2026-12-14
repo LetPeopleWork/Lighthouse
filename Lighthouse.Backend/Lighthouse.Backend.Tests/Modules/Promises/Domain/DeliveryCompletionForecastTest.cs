@@ -37,31 +37,6 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
         private const string BetaExcludedSummary = "2 items excluded for Beta";
 
         [Test]
-        public void ContributingRows_TeamWorksOnlyOneOfTwoFeatures_ProducesThreeRowsNotFour()
-        {
-            // AC-01.6 / D10. AddOrUpdateWorkForTeam and RemoveTeamFromFeature make the pair set
-            // genuinely sparse; a cartesian product of the delivery's teams x features would inject a
-            // degenerate empty CDF for Alpha on Reporting.
-            var alpha = TeamNamed(1, "Alpha");
-            var beta = TeamNamed(2, "Beta");
-
-            var checkout = FeatureFor([new Row(alpha, 3, AlphaOnCheckout), new Row(beta, 3, BetaOnCheckout)]);
-            var reporting = FeatureFor([new Row(beta, 4, BetaOnReporting)]);
-
-            var rows = DeliveryCompletionForecast.ContributingRows([checkout, reporting], ForecastsArrangedForTheFeatures.OfEach([checkout, reporting]));
-
-            Assert.That(rows, Has.Count.EqualTo(3));
-        }
-
-        [Test]
-        public void ContributingRows_NoFeatures_IsEmpty()
-        {
-            var rows = DeliveryCompletionForecast.ContributingRows([], ForecastsArrangedForTheFeatures.OfEach([]));
-
-            Assert.That(rows, Is.Empty);
-        }
-
-        [Test]
         public void Build_ThreeWayFixture_IsTheProductOfPerTeamMinimaNotOfFeatureDistributions()
         {
             // AC-01.1 / AC-01.2 / AC-01.3. bucket(Alpha) = min(.90) = .90; bucket(Beta) =
@@ -174,41 +149,16 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
         }
 
         [Test]
-        public void ContributingRows_PairWhoseWorkFinishedSinceTheLastForecastRun_IsNotEnumerated()
+        public void Build_PairWhoseWorkIsFinishedAndWhoseRowIsAbsent_IsNotACannotForecast()
         {
-            // AC-01.7, the COMMON stale shape: Forecasts is EF-persisted and lags FeatureWork, so a pair
-            // whose work finished after the last run keeps its full 10 000 trials. It is dropped on the
-            // remaining-work predicate, not on the emptiness of its forecast.
-            var alpha = TeamNamed(1, "Alpha");
-            var beta = TeamNamed(2, "Beta");
-
-            var checkout = FeatureFor([new Row(alpha, 0, AlphaOnCheckout), new Row(beta, 3, BetaOnCheckout)]);
-
-            var rows = DeliveryCompletionForecast.ContributingRows([checkout], ForecastsArrangedForTheFeatures.OfEach([checkout]));
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(rows, Has.Count.EqualTo(1));
-                Assert.That(rows[0].TeamId, Is.EqualTo(beta.Id));
-            }
-        }
-
-        [Test]
-        public void ContributingRows_PairWhoseWorkIsFinishedAndWhoseRowIsAbsent_IsNotEnumeratedAndIsNotACannotForecast()
-        {
-            // AC-01.7, the normal shape: InitializeSimulationResults filters RemainingWorkItems > 0, so
-            // a finished pair has no row at all. That is NOT the C1 shape - the exemption keys off
-            // remaining work, so it must resolve to certainty rather than to "cannot forecast".
+            // The simulation writes no row for a Team with nothing left, so a missing row is normal there. Only
+            // a Team that still has work and no row stops the date; this one must read as done.
             var alpha = TeamNamed(1, "Alpha");
             var beta = TeamNamed(2, "Beta");
 
             var checkout = FeatureFor([new Row(alpha, 0, null), new Row(beta, 3, BetaOnCheckout)]);
 
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(DeliveryCompletionForecast.ContributingRows([checkout], ForecastsArrangedForTheFeatures.OfEach([checkout])), Has.Count.EqualTo(1));
-                Assert.That(DeliveryCompletionForecast.Build([checkout], ForecastsArrangedForTheFeatures.OfEach([checkout])), Is.Not.Null);
-            }
+            Assert.That(DeliveryCompletionForecast.Build([checkout], ForecastsArrangedForTheFeatures.OfEach([checkout])), Is.Not.Null);
         }
 
         [Test]
@@ -230,29 +180,6 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
                 Assert.That(forecast, Is.Not.Null);
                 Assert.That(forecast!.GetLikelihood(TargetDay), Is.EqualTo(80).Within(0.001));
                 Assert.That(HistogramOf(forecast), Is.EqualTo(BetaOnCheckout));
-            }
-        }
-
-        [Test]
-        public void ContributingRows_WholeFeatureDayZeroSentinel_IsNeverEnumeratedAsARow()
-        {
-            // AC-01.8, second half. ForecastService's no-rows sentinel is built with the parameterless
-            // SimulationResult ctor, so Team AND TeamId are null. Enumerating FROM FeatureWork makes a
-            // null-keyed bucket structurally unrepresentable: the sentinel matches no pair.
-            var beta = TeamNamed(2, "Beta");
-
-            var checkout = new Feature([(beta, 3, 6)]);
-            ForecastsArrangedForTheFeatures.Of(checkout).ReplaceCompletion([
-                new WhenForecast(BetaOnCheckout) { TeamId = beta.Id, HasSufficientData = true },
-                new WhenForecast(new Dictionary<int, int> { { 0, 0 } }),
-            ]);
-
-            var rows = DeliveryCompletionForecast.ContributingRows([checkout], ForecastsArrangedForTheFeatures.OfEach([checkout]));
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(rows, Has.Count.EqualTo(1));
-                Assert.That(rows[0].TeamId, Is.EqualTo(beta.Id));
             }
         }
 

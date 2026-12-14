@@ -37,7 +37,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "DeliveryCompletionForecast",
             "DeliveryForecastBlock",
             "DeliveryForecastBlockPercentile",
-            "DeliveryForecastRow",
             "DeliveryMetrics",
         ];
     }

@@ -53,7 +53,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "DeliveryMetrics",
             "DeliveryCompletionForecast",
-            "DeliveryForecastRow",
             "ComonotonicCompletionDistribution",
         ];
 

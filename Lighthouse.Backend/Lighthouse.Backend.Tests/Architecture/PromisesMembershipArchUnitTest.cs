@@ -98,7 +98,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         [TestCase("DeliveryArchivedException", ReachedByTheKernel)]
         [TestCase("DeliveryCompletionForecast", Admitted)]
         [TestCase("DeliveryFeatureMetric", ReachedByTheKernel)]
-        [TestCase("DeliveryForecastRow", Admitted)]
         [TestCase("DeliveryMetricsProjection", UsedByCodeThatStays)]
         [TestCase("DeliverySourceBoundException", ReachedByTheKernel)]
         [TestCase("DeliveryWhenPercentile", ReachedByTheKernel)]

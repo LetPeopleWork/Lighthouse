@@ -9,14 +9,6 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
     // target needing no EF graph. Whether there is a date at all is the completion outlook's answer.
     internal static class DeliveryCompletionForecast
     {
-        // Enumerated FROM FeatureWork.Where(RemainingWorkItems > 0), then LEFT JOINed to Forecasts -
-        // never the reverse and never a cartesian product of teams x features.
-        // FeatureWork is the authoritative pair set; Forecasts is a derived, lagging projection of it.
-        public static List<DeliveryForecastRow> ContributingRows(List<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts)
-        {
-            return features.SelectMany(feature => RowsFor(feature, ItemForecast.Of(forecasts, feature.Id))).ToList();
-        }
-
         /// <summary>The outlook of every Feature blended into one: any Feature that cannot be forecast stops it.</summary>
         public static CompletionOutlook OutlookOf(IEnumerable<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts)
             => Blended(features.Select(feature => OutlookOf(feature, ItemForecast.Of(forecasts, feature.Id))));
@@ -60,15 +52,6 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
             CompletionOutlook.NothingLeftOutlook => new AggregatedWhenForecast([]),
             _ => null,
         };
-
-        // The whole-feature day-0 sentinel names no team, so it matches no pair and a null-keyed bucket is
-        // unrepresentable.
-        private static IEnumerable<DeliveryForecastRow> RowsFor(Feature feature, ItemForecast forecast)
-        {
-            return feature.FeatureWork
-                .Where(work => work.RemainingWorkItems > 0)
-                .Select(work => new DeliveryForecastRow(work.TeamId, forecast.CompletionRowOf(work.TeamId)));
-        }
 
         // A row is only made from a Team's completion row, so each row finds its own again.
         private static WhenForecast CarrierOfOneTeam(IReadOnlyList<ForecastRow> rows, IReadOnlyDictionary<int, ItemForecast> forecasts)
