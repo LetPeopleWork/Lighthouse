@@ -534,7 +534,7 @@
 "C": 1,
 "D": 7,
 "E": 9,
-"F": 566,
+"F": 583,
 "K": 7,
 "L": 6,
 "N": 45,
@@ -2002,7 +2002,9 @@
 "records": {
 "decisions": [
 "F365",
-"F514"
+"F514",
+"F572",
+"F573"
 ],
 "impact": [
 {
@@ -2088,6 +2090,36 @@
 "kind": "react page",
 "locator": "Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitDetail.tsx:91",
 "reason": "F518"
+},
+{
+"decision": "Changed",
+"kind": "http adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs:25",
+"reason": "F579"
+},
+{
+"decision": "Changed",
+"kind": "react page",
+"locator": "Lighthouse.Frontend/src/pages/Units/Edit/UnitCreate.tsx:11",
+"reason": "F580"
+},
+{
+"decision": "Changed",
+"kind": "domain value object",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/UnitId.cs:10",
+"reason": "F581"
+},
+{
+"decision": "Changed",
+"kind": "frontend type",
+"locator": "Lighthouse.Frontend/src/models/Mapping/UnitLevel.ts:10",
+"reason": "F582"
+},
+{
+"decision": "Changed",
+"kind": "frontend address helpers",
+"locator": "Lighthouse.Frontend/src/models/Units/unitAddress.ts:10",
+"reason": "F583"
 }
 ],
 "reuse": [
@@ -2174,6 +2206,36 @@
 "locator": "Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitDetail.tsx:1",
 "reason": "F516",
 "symbol": "LeafUnitDetail"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs:25",
+"reason": "F574",
+"symbol": "UnitController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Units/Edit/UnitCreate.tsx:11",
+"reason": "F575",
+"symbol": "UnitCreate"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/UnitId.cs:10",
+"reason": "F576",
+"symbol": "Role"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/models/Mapping/UnitLevel.ts:10",
+"reason": "F577",
+"symbol": "UnitLevel"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/models/Units/unitAddress.ts:10",
+"reason": "F578",
+"symbol": "unitAddress"
 }
 ]
 },
@@ -2258,6 +2320,31 @@
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitDetail.tsx",
 "reason": "F511"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs",
+"reason": "F567"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Units/Edit/UnitCreate.tsx",
+"reason": "F568"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/UnitId.cs",
+"reason": "F569"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/Mapping/UnitLevel.ts",
+"reason": "F570"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/Units/unitAddress.ts",
+"reason": "F571"
 }
 ],
 "verification": [
@@ -3327,8 +3414,25 @@
 "F564": "The Overview shows Programs, Portfolios, Teams in that order with Add on the Programs, and the Program's page opens at its level-3 address showing its name",
 "F565": "A Program created on a third level is reachable from the Overview",
 "F566": "the Program's page shows no items, since the new level ticks no types on the demo connection",
+"F567": "AtLevel and Items answer not found above level 2 today and must answer for every held upper level",
+"F568": "it opens the create form on every held upper level",
+"F569": "the refresh queue reads it. It answers through LevelPosition (S1) instead, so a level-3 unit has a role",
 "F57": "Deletes forecast rows off place 2; idempotent",
+"F570": "widened to any held level id",
+"F571": "they build and read addresses of any level",
+"F572": "The oracle's Azure DevOps scenario ticks the Feature type on level 3, because the upgrade fixture holds no Change record on Azure DevOps; the Jira scenario ticks Change. Either shows a level-3 unit listing the items its query returns.",
+"F573": "LicenseGuardAttribute needs no change in S2: on POST /levels/{levelId}/units it counts only levels 1 and 2, and a level 3 exists only under Premium (S1), so no free-tier limit applies there. The free tier on many levels stays in feature C.",
+"F574": "Owns the single-unit routes under /levels/{levelId}/units/{unitId}; AtLevel and Items answer not found above level 2 today and must answer for every held upper level",
+"F575": "Owns /levels/{level}/units/new; today it sends any level other than 1 and 2 to the Overview; it opens the create form on every held upper level",
+"F576": "UnitId.Role answers Leaf or FeatureLevel and throws for any other level; the refresh queue reads it. It answers through LevelPosition (S1) instead, so a level-3 unit has a role",
+"F577": "UnitLevel is typed to TEAM_LEVEL | PORTFOLIO_LEVEL and its schema to those two; widened to any held level id",
+"F578": "unitAddress, newUnitAddress and levelOfAddress take UnitLevel; they build and read addresses of any level",
+"F579": "Level 3+ units read and list their items; levels 1 and 2 unchanged",
 "F58": "Sends levelPlace on LevelAdded and LevelRemoved",
+"F580": "Create form reachable on level 3+",
+"F581": "No throw above level 2; levels 1 and 2 answer as today",
+"F582": "Type and schema accept level 3+; importers keep compiling",
+"F583": "Addresses of level 3+ built and read; old-link redirects unchanged",
 "F6": "The Overview shows one table per level, highest first, each with its own Add button; a unit created on any level, also level 3, refreshes from Jira or Azure DevOps, lists its items on its page, and is opened with the rights of an upper unit",
 "F60": "Answers every held upper level",
 "F61": "Asks any level number",

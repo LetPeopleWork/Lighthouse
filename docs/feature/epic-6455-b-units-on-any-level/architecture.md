@@ -2701,6 +2701,46 @@ Extend
 TeamDetail.tsx renamed by the S2 prefactoring (git mv, component name); no behavior change in S2
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/UnitController\.cs
+
+Extend
+
+```text
+AtLevel and Items answer not found above level 2 today and must answer for every held upper level
+```
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Edit\/UnitCreate\.tsx
+
+Extend
+
+```text
+it opens the create form on every held upper level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/UnitId\.cs
+
+Extend
+
+```text
+the refresh queue reads it. It answers through LevelPosition (S1) instead, so a level-3 unit has a role
+```
+
+Lighthouse\.Frontend\/src\/models\/Mapping\/UnitLevel\.ts
+
+Extend
+
+```text
+widened to any held level id
+```
+
+Lighthouse\.Frontend\/src\/models\/Units\/unitAddress\.ts
+
+Extend
+
+```text
+they build and read addresses of any level
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UnitOnALevelAboveTest\.cs
 
 #### Verification
@@ -2805,6 +2845,14 @@ The S2 E2E runs against a backend at LIGHTHOUSEURL (default http://localhost:516
 
 ```text
 Unit pages follow the level words (maintainer, 2026-12-14): LeafUnitDetail is the level-1 page, UpperUnitDetail the page of every level above 1, so level 2 and level 3 share one component; UnitDetail dispatches leaf or upper by level. Folders pages/Teams/Detail and pages/Portfolios/Detail stay until a later frontend-modularization Epic; renaming the test files that still say TeamDetail or PortfolioDetail goes on the wrap-up list.
+```
+
+```text
+The oracle's Azure DevOps scenario ticks the Feature type on level 3, because the upgrade fixture holds no Change record on Azure DevOps; the Jira scenario ticks Change. Either shows a level-3 unit listing the items its query returns.
+```
+
+```text
+LicenseGuardAttribute needs no change in S2: on POST /levels/{levelId}/units it counts only levels 1 and 2, and a level 3 exists only under Premium (S1), so no free-tier limit applies there. The free tier on many levels stays in feature C.
 ```
 
 ##### Constraints
@@ -2953,6 +3001,56 @@ CreateNew
 The path is new: the S2 prefactoring creates it by renaming today's TeamDetail page (pages/Teams/Detail/TeamDetail.tsx:91), reused whole with no behavior change
 ```
 
+UnitController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/UnitController\.cs\:25
+
+Extend
+
+```text
+Owns the single-unit routes under /levels/{levelId}/units/{unitId}; AtLevel and Items answer not found above level 2 today and must answer for every held upper level
+```
+
+UnitCreate
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Edit\/UnitCreate\.tsx\:11
+
+Extend
+
+```text
+Owns /levels/{level}/units/new; today it sends any level other than 1 and 2 to the Overview; it opens the create form on every held upper level
+```
+
+Role
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/UnitId\.cs\:10
+
+Extend
+
+```text
+UnitId.Role answers Leaf or FeatureLevel and throws for any other level; the refresh queue reads it. It answers through LevelPosition (S1) instead, so a level-3 unit has a role
+```
+
+UnitLevel
+
+Lighthouse\.Frontend\/src\/models\/Mapping\/UnitLevel\.ts\:10
+
+Extend
+
+```text
+UnitLevel is typed to TEAM_LEVEL | PORTFOLIO_LEVEL and its schema to those two; widened to any held level id
+```
+
+unitAddress
+
+Lighthouse\.Frontend\/src\/models\/Units\/unitAddress\.ts\:10
+
+Extend
+
+```text
+unitAddress, newUnitAddress and levelOfAddress take UnitLevel; they build and read addresses of any level
+```
+
 ##### Impact
 
 http adapter
@@ -3093,6 +3191,56 @@ Migrated
 
 ```text
 Renamed from TeamDetail; importers move to the new name; folder pages/Teams/Detail stays
+```
+
+http adapter
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/UnitController\.cs\:25
+
+Changed
+
+```text
+Level 3+ units read and list their items; levels 1 and 2 unchanged
+```
+
+react page
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Edit\/UnitCreate\.tsx\:11
+
+Changed
+
+```text
+Create form reachable on level 3+
+```
+
+domain value object
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/UnitId\.cs\:10
+
+Changed
+
+```text
+No throw above level 2; levels 1 and 2 answer as today
+```
+
+frontend type
+
+Lighthouse\.Frontend\/src\/models\/Mapping\/UnitLevel\.ts\:10
+
+Changed
+
+```text
+Type and schema accept level 3+; importers keep compiling
+```
+
+frontend address helpers
+
+Lighthouse\.Frontend\/src\/models\/Units\/unitAddress\.ts\:10
+
+Changed
+
+```text
+Addresses of level 3+ built and read; old-link redirects unchanged
 ```
 
 ##### Agreement

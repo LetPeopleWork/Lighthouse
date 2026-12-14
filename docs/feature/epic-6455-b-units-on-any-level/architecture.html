@@ -2597,6 +2597,41 @@ pnpm --dir Lighthouse.Frontend test src/pages/Settings/Organization/LevelsBox.ad
 <pre><code>TeamDetail.tsx renamed by the S2 prefactoring (git mv, component name); no behavior change in S2
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>AtLevel and Items answer not found above level 2 today and must answer for every held upper level
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Units/Edit/UnitCreate.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>it opens the create form on every held upper level
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UnitId.cs</p>
+
+<p>Extend</p>
+
+<pre><code>the refresh queue reads it. It answers through LevelPosition (S1) instead, so a level-3 unit has a role
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/Mapping/UnitLevel.ts</p>
+
+<p>Extend</p>
+
+<pre><code>widened to any held level id
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/Units/unitAddress.ts</p>
+
+<p>Extend</p>
+
+<pre><code>they build and read addresses of any level
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UnitOnALevelAboveTest.cs</p>
 
 <h4>Verification</h4>
@@ -2692,6 +2727,12 @@ pnpm --dir Lighthouse.Frontend test src/pages/Teams/Detail src/pages/Portfolios/
 </code></pre>
 
 <pre><code>Unit pages follow the level words (maintainer, 2026-12-14): LeafUnitDetail is the level-1 page, UpperUnitDetail the page of every level above 1, so level 2 and level 3 share one component; UnitDetail dispatches leaf or upper by level. Folders pages/Teams/Detail and pages/Portfolios/Detail stay until a later frontend-modularization Epic; renaming the test files that still say TeamDetail or PortfolioDetail goes on the wrap-up list.
+</code></pre>
+
+<pre><code>The oracle&#x27;s Azure DevOps scenario ticks the Feature type on level 3, because the upgrade fixture holds no Change record on Azure DevOps; the Jira scenario ticks Change. Either shows a level-3 unit listing the items its query returns.
+</code></pre>
+
+<pre><code>LicenseGuardAttribute needs no change in S2: on POST /levels/{levelId}/units it counts only levels 1 and 2, and a level 3 exists only under Premium (S1), so no free-tier limit applies there. The free tier on many levels stays in feature C.
 </code></pre>
 
 <h5>Constraints</h5>
@@ -2826,6 +2867,51 @@ pnpm --dir Lighthouse.Frontend test src/pages/Teams/Detail src/pages/Portfolios/
 <pre><code>The path is new: the S2 prefactoring creates it by renaming today&#x27;s TeamDetail page (pages/Teams/Detail/TeamDetail.tsx:91), reused whole with no behavior change
 </code></pre>
 
+<p>UnitController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs:25</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the single-unit routes under /levels/{levelId}/units/{unitId}; AtLevel and Items answer not found above level 2 today and must answer for every held upper level
+</code></pre>
+
+<p>UnitCreate</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Edit/UnitCreate.tsx:11</p>
+
+<p>Extend</p>
+
+<pre><code>Owns /levels/{level}/units/new; today it sends any level other than 1 and 2 to the Overview; it opens the create form on every held upper level
+</code></pre>
+
+<p>Role</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UnitId.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>UnitId.Role answers Leaf or FeatureLevel and throws for any other level; the refresh queue reads it. It answers through LevelPosition (S1) instead, so a level-3 unit has a role
+</code></pre>
+
+<p>UnitLevel</p>
+
+<p>Lighthouse.Frontend/src/models/Mapping/UnitLevel.ts:10</p>
+
+<p>Extend</p>
+
+<pre><code>UnitLevel is typed to TEAM_LEVEL | PORTFOLIO_LEVEL and its schema to those two; widened to any held level id
+</code></pre>
+
+<p>unitAddress</p>
+
+<p>Lighthouse.Frontend/src/models/Units/unitAddress.ts:10</p>
+
+<p>Extend</p>
+
+<pre><code>unitAddress, newUnitAddress and levelOfAddress take UnitLevel; they build and read addresses of any level
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>http adapter</p>
@@ -2952,6 +3038,51 @@ pnpm --dir Lighthouse.Frontend test src/pages/Teams/Detail src/pages/Portfolios/
 <p>Migrated</p>
 
 <pre><code>Renamed from TeamDetail; importers move to the new name; folder pages/Teams/Detail stays
+</code></pre>
+
+<p>http adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/UnitController.cs:25</p>
+
+<p>Changed</p>
+
+<pre><code>Level 3+ units read and list their items; levels 1 and 2 unchanged
+</code></pre>
+
+<p>react page</p>
+
+<p>Lighthouse.Frontend/src/pages/Units/Edit/UnitCreate.tsx:11</p>
+
+<p>Changed</p>
+
+<pre><code>Create form reachable on level 3+
+</code></pre>
+
+<p>domain value object</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UnitId.cs:10</p>
+
+<p>Changed</p>
+
+<pre><code>No throw above level 2; levels 1 and 2 answer as today
+</code></pre>
+
+<p>frontend type</p>
+
+<p>Lighthouse.Frontend/src/models/Mapping/UnitLevel.ts:10</p>
+
+<p>Changed</p>
+
+<pre><code>Type and schema accept level 3+; importers keep compiling
+</code></pre>
+
+<p>frontend address helpers</p>
+
+<p>Lighthouse.Frontend/src/models/Units/unitAddress.ts:10</p>
+
+<p>Changed</p>
+
+<pre><code>Addresses of level 3+ built and read; old-link redirects unchanged
 </code></pre>
 
 <h5>Agreement</h5>
