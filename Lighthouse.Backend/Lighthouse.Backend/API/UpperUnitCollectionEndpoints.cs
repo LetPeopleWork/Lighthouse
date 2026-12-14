@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.API
         /// <summary>The upper units created on this level, as far as the caller may read them; null when the organization holds no such level.</summary>
         [NonAction]
         public async Task<IEnumerable<PortfolioDto>?> All(LevelId level)
-            => await HoldsTheLevel(level, HttpContext?.RequestAborted ?? default) ? await ListedOn(level) : null;
+            => await structureQuery.HoldsTheUpperLevel(level, HttpContext?.RequestAborted ?? default) ? await ListedOn(level) : null;
 
         private async Task<IEnumerable<PortfolioDto>> ListedOn(LevelId level)
         {
@@ -92,13 +92,18 @@ namespace Lighthouse.Backend.API
             return Ok();
         }
 
+        /// <summary>Creates a Portfolio through the old address, which names no level, so a missing level is told as removed.</summary>
         [NonAction]
         public Task<ActionResult<PortfolioSettingDto>> Create(PortfolioSettingDto upperUnitSetting, CancellationToken cancellationToken = default)
-            => Create(LevelId.Portfolio, upperUnitSetting, cancellationToken);
+            => Created(LevelId.Portfolio, upperUnitSetting, () => ownerSettingRefusals.LevelRemoved(this), cancellationToken);
 
-        /// <summary>Creates an upper unit on the given level; only a unit right above the leaf units guesses a default size.</summary>
+        /// <summary>Creates an upper unit on the level its address names, which is not found when the organization does not hold it.</summary>
         [NonAction]
-        public async Task<ActionResult<PortfolioSettingDto>> Create(LevelId level, PortfolioSettingDto upperUnitSetting, CancellationToken cancellationToken = default)
+        public Task<ActionResult<PortfolioSettingDto>> Create(LevelId level, PortfolioSettingDto upperUnitSetting, CancellationToken cancellationToken = default)
+            => Created(level, upperUnitSetting, () => NotFound(), cancellationToken);
+
+        // Only a unit right above the leaf units guesses a default size.
+        private async Task<ActionResult<PortfolioSettingDto>> Created(LevelId level, PortfolioSettingDto upperUnitSetting, Func<ActionResult> whenTheLevelIsMissing, CancellationToken cancellationToken)
         {
             var baselineValidation = BaselineValidationService.Validate(
                 upperUnitSetting.ProcessBehaviourChartBaselineStartDate,
@@ -139,19 +144,14 @@ namespace Lighthouse.Backend.API
                 return this.ItemTypeNotOnLevel(UnitRefusals.PortfolioItemTypeNotOnLevel, refused);
             }
 
-            if (outcome is UnitSaveOutcome.LevelRemoved)
+            if (outcome is UnitSaveOutcome.LevelNotFound or UnitSaveOutcome.LevelRemoved)
             {
-                return ownerSettingRefusals.LevelRemoved(this);
+                return whenTheLevelIsMissing();
             }
 
             if (outcome is UnitSaveOutcome.ChangedMeanwhile)
             {
                 return this.LevelsChangedMeanwhile();
-            }
-
-            if (outcome is UnitSaveOutcome.LevelNotFound)
-            {
-                return NotFound();
             }
 
             await rbacAdministrationService.EnsureCreatorPortfolioAdminAsync(User, newUpperUnit.Id, cancellationToken);
@@ -192,11 +192,5 @@ namespace Lighthouse.Backend.API
 
             return Ok(validationResult);
         }
-
-        // Built without the structure, or before the levels are built, only the level above the leaf units exists.
-        private async Task<bool> HoldsTheLevel(LevelId level, CancellationToken cancellationToken)
-            => structureQuery is null || await structureQuery.Structure(cancellationToken) is not StructureRead.Migrated migrated
-                ? level == LevelId.Portfolio
-                : migrated.Structure.Levels.Any(held => held.Level == level);
     }
 }

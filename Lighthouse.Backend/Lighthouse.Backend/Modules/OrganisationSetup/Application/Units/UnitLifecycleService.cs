@@ -43,7 +43,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
         }
 
         public Task<UnitSaveOutcome> CreatePortfolio(Portfolio portfolio, CancellationToken cancellationToken)
-            => CreateOn(LevelId.Portfolio, portfolio, cancellationToken);
+            => CreateOn(LevelId.Portfolio, portfolio, new UnitSaveOutcome.LevelRemoved(), cancellationToken);
 
         public Task<UnitSaveOutcome> CreateUpperUnit(LevelId level, Unit unit, CancellationToken cancellationToken)
         {
@@ -53,15 +53,16 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
             }
 
             upperUnit.PlaceOnUpperLevel(level);
-            return CreateOn(level, upperUnit, cancellationToken);
+            return CreateOn(level, upperUnit, new UnitSaveOutcome.LevelNotFound(level), cancellationToken);
         }
 
-        private async Task<UnitSaveOutcome> CreateOn(LevelId level, Portfolio upperUnit, CancellationToken cancellationToken)
+        // A caller that names the level asks for a unit on that level, so a missing one is not found; the old Portfolio
+        // create names no level, so for it a missing level can only have been removed.
+        private async Task<UnitSaveOutcome> CreateOn(LevelId level, Portfolio upperUnit, UnitSaveOutcome whenTheLevelIsMissing, CancellationToken cancellationToken)
         {
-            // An upper level can be removed and added back, so a missing one is told as a removal, whichever level it is.
             if (await TheLevelIsMissing(level, cancellationToken))
             {
-                return new UnitSaveOutcome.LevelRemoved();
+                return whenTheLevelIsMissing;
             }
 
             if (await unitItemTypes.NarrowToItsLevel(upperUnit, cancellationToken) is { } refused)
@@ -71,7 +72,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
             }
 
             unitStore.Add(upperUnit);
-            var outcome = await SavedOnItsLevel(level, upperUnit, cancellationToken);
+            var outcome = await SavedOnItsLevel(level, upperUnit, whenTheLevelIsMissing, cancellationToken);
 
             return outcome is UnitSaveOutcome.UnitSaved saved ? await Announced(saved.Unit, cancellationToken) : outcome;
         }
@@ -98,7 +99,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 
         // The unit is committed together with the structure's compare-and-set, so its level cannot be removed between
         // the check that it is there and the insert.
-        private async Task<UnitSaveOutcome> SavedOnItsLevel(LevelId level, Portfolio upperUnit, CancellationToken cancellationToken)
+        private async Task<UnitSaveOutcome> SavedOnItsLevel(LevelId level, Portfolio upperUnit, UnitSaveOutcome whenTheLevelIsMissing, CancellationToken cancellationToken)
         {
             if (structureStore is null)
             {
@@ -115,7 +116,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 
                 if (!read.Structure.Holds(level))
                 {
-                    return new UnitSaveOutcome.LevelRemoved();
+                    return whenTheLevelIsMissing;
                 }
 
                 if (await structureStore.SaveIfUnchanged(read, cancellationToken))

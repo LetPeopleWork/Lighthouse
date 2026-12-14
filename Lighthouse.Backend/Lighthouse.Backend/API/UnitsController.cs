@@ -51,6 +51,12 @@ namespace Lighthouse.Backend.API
         public async Task<IActionResult> Create(int levelId, [FromBody, ModelBinder(typeof(UnitSettingBinder))] JsonElement setting, CancellationToken cancellationToken)
         {
             var level = LevelId.FromNumber(levelId);
+            if (setting.ValueKind == JsonValueKind.Undefined)
+            {
+                // The binder reads a body only for a level the organization holds.
+                return NotFound();
+            }
+
             if (level == LevelId.Team)
             {
                 return (await Leaf.Create(settingBodies.Read<TeamSettingDto>(setting), cancellationToken)).AsAnswer();

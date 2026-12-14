@@ -1,5 +1,6 @@
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Lighthouse.Backend.API.Helpers
@@ -15,7 +16,7 @@ namespace Lighthouse.Backend.API.Helpers
             var levelNumber = bindingContext.ActionContext.RouteData.Values.TryGetValue("levelId", out var routed) && int.TryParse(routed?.ToString(), out var number) ? number : (int?)null;
             var level = levelNumber is { } known ? LevelId.FromNumber(known) : (LevelId?)null;
             var (settingType, parameterName) = SettingOf(level);
-            if (settingType is null)
+            if (settingType is null || !await TheOrganisationHolds(level!.Value, bindingContext.HttpContext))
             {
                 bindingContext.Result = ModelBindingResult.Failed();
                 return;
@@ -54,6 +55,13 @@ namespace Lighthouse.Backend.API.Helpers
             bindingContext.Result = result;
         }
 
+        // A body for a level the organization does not hold is not read, so the address is answered as not found
+        // rather than the body as invalid.
+        private static Task<bool> TheOrganisationHolds(LevelId level, HttpContext httpContext)
+            => level.IsUpper
+                ? httpContext.RequestServices.GetService<IOrganisationStructureQuery>().HoldsTheUpperLevel(level, httpContext.RequestAborted)
+                : Task.FromResult(true);
+
         private static (Type? SettingType, string ParameterName) SettingOf(LevelId? level)
         {
             if (level == LevelId.Team)
@@ -61,7 +69,7 @@ namespace Lighthouse.Backend.API.Helpers
                 return (typeof(TeamSettingDto), "teamSetting");
             }
 
-            return level == LevelId.Portfolio ? (typeof(PortfolioSettingDto), "portfolioSetting") : (null, string.Empty);
+            return level is { IsUpper: true } ? (typeof(PortfolioSettingDto), "portfolioSetting") : (null, string.Empty);
         }
     }
 }

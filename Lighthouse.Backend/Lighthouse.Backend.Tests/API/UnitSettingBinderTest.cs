@@ -3,12 +3,14 @@ using System.Text.Json;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using Moq;
 
 namespace Lighthouse.Backend.Tests.API
 {
@@ -20,7 +22,14 @@ namespace Lighthouse.Backend.Tests.API
         [SetUp]
         public void Setup()
         {
-            provider = new ServiceCollection().AddLogging().AddControllers().Services.BuildServiceProvider();
+            var structureQuery = new Mock<IOrganisationStructureQuery>();
+            structureQuery.Setup(query => query.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(new StructureRead.Migrated(new OrganisationStructureView([
+                new LevelView(LevelId.Team, 1, "Squad", "Squads", "Task", "Tasks"),
+                new LevelView(LevelId.Portfolio, 2, "Initiative", "Initiatives", "Feature", "Features"),
+                new LevelView(LevelId.FromNumber(3), 3, "Program", "Programs", "Change", "Changes"),
+                new LevelView(LevelId.FromNumber(10), 4, "Goal", "Goals", "Outcome", "Outcomes"),
+            ])));
+            provider = new ServiceCollection().AddLogging().AddSingleton(structureQuery.Object).AddControllers().Services.BuildServiceProvider();
             subject = new UnitSettingBinder(provider.GetRequiredService<IModelMetadataProvider>(), provider.GetRequiredService<IModelBinderFactory>());
         }
 
@@ -43,10 +52,12 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
-        [Test]
-        public async Task AnUpperUnitBodyIsHandedOnAsTheJsonItWasSent()
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(10)]
+        public async Task AnUpperUnitBodyIsHandedOnAsTheJsonItWasSent(int level)
         {
-            var context = ContextAt(LevelId.Portfolio.ToNumber(), JsonSerializer.Serialize(new PortfolioSettingDto { Name = "Upper" }, JsonSerializerOptions.Web));
+            var context = ContextAt(level, JsonSerializer.Serialize(new PortfolioSettingDto { Name = "Upper" }, JsonSerializerOptions.Web));
 
             await subject.BindModelAsync(context);
 
@@ -59,6 +70,7 @@ namespace Lighthouse.Backend.Tests.API
 
         [TestCase(1, "teamSetting")]
         [TestCase(2, "portfolioSetting")]
+        [TestCase(3, "portfolioSetting")]
         public async Task ABodyThatIsNoJsonIsRefusedUnderTheNameTheOldRouteBindsItUnder(int level, string parameterName)
         {
             var context = ContextAt(level, "{ this is not json");
@@ -88,11 +100,24 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
-        [TestCase(3)]
-        [TestCase(0)]
-        public async Task ALevelWithNoSettingsFailsTheBindingAndReadsNoBody(int level)
+        [Test]
+        public async Task ALevelBelowTheTeamsHasNoSettingsAndFailsTheBindingWithoutReadingTheBody()
         {
-            var context = ContextAt(level, """{"name":"Leaf"}""");
+            var context = ContextAt(0, """{"name":"Leaf"}""");
+
+            await subject.BindModelAsync(context);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(context.Result.IsModelSet, Is.False);
+                Assert.That(context.ModelState.IsValid, Is.True);
+            }
+        }
+
+        [Test]
+        public async Task AnUpperLevelTheOrganizationDoesNotHoldFailsTheBindingWithoutReadingTheBody()
+        {
+            var context = ContextAt(4, """{"name":"Upper"}""");
 
             await subject.BindModelAsync(context);
 

@@ -207,25 +207,46 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         [TestCase(2)]
         [TestCase(3)]
         [TestCase(10)]
-        public async Task CreateUpperUnit_OnALevelTheStructureDoesNotHold_IsRefusedAsARemovedLevel_AndStoresNothing(int level)
+        public async Task CreateUpperUnit_OnALevelTheStructureDoesNotHold_IsNotFound_AndStoresNothing(int level)
+        {
+            var subject = ASubjectOnAStructureWithOnlyTheSquads();
+
+            var outcome = await subject.CreateUpperUnit(new LevelId(level), new Portfolio { Name = "Checkout Revamp" }, CancellationToken.None);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(outcome, Is.EqualTo(new UnitSaveOutcome.LevelNotFound(new LevelId(level))),
+                    $"WHAT: creating an upper unit on level {level}, which the structure does not hold, answered {outcome}. WHY: the caller named the level, "
+                    + "and every upper level is told the same. HOW: answer LevelNotFound naming the level.");
+                unitStoreMock.Verify(x => x.Add(It.IsAny<Portfolio>()), Times.Never);
+            }
+        }
+
+        [Test]
+        public async Task CreatePortfolio_WhenTheLevelAboveTheTeamsIsMissing_IsRefusedAsARemovedLevel_AndStoresNothing()
+        {
+            var subject = ASubjectOnAStructureWithOnlyTheSquads();
+
+            var outcome = await subject.CreatePortfolio(new Portfolio { Name = "Checkout Revamp" }, CancellationToken.None);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(outcome, Is.EqualTo(new UnitSaveOutcome.LevelRemoved()),
+                    $"WHAT: creating a Portfolio with its level gone answered {outcome}. WHY: the old create names no level, so the missing level can only have "
+                    + "been removed. HOW: answer LevelRemoved.");
+                unitStoreMock.Verify(x => x.Add(It.IsAny<Portfolio>()), Times.Never);
+            }
+        }
+
+        private UnitLifecycleService ASubjectOnAStructureWithOnlyTheSquads()
         {
             var onlyTheSquads = OrganisationStructure.Seed(
                 new TermPair("Squad", "Squads"), new TermPair("Ticket", "Tickets"), new TermPair("Programme", "Programmes"), new TermPair("Outcome", "Outcomes"));
             onlyTheSquads.RemoveLevelAbove(unitsOnIt: 0);
             var structureStore = new Mock<IOrganisationStructureStore>();
             structureStore.Setup(store => store.Load(It.IsAny<CancellationToken>())).ReturnsAsync(onlyTheSquads);
-            var subject = new UnitLifecycleService(unitReaderMock.Object, unitStoreMock.Object, featureWorkMock.Object, updateQueueServiceMock.Object,
+            return new UnitLifecycleService(unitReaderMock.Object, unitStoreMock.Object, featureWorkMock.Object, updateQueueServiceMock.Object,
                 domainEventDispatcherMock.Object, Mock.Of<IUnitItemTypes>(), structureStore.Object);
-
-            var outcome = await subject.CreateUpperUnit(new LevelId(level), new Portfolio { Name = "Checkout Revamp" }, CancellationToken.None);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(outcome, Is.EqualTo(new UnitSaveOutcome.LevelRemoved()),
-                    $"WHAT: creating an upper unit on level {level}, which the structure does not hold, answered {outcome}. WHY: every upper level is told the same, so the "
-                    + "person hears the same refusal whichever level is gone. HOW: answer LevelRemoved for every missing upper level.");
-                unitStoreMock.Verify(x => x.Add(It.IsAny<Portfolio>()), Times.Never);
-            }
         }
 
         private UnitLifecycleService CreateSubject()
