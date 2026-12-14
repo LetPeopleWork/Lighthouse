@@ -26,7 +26,7 @@ const portfolioListsAskedAgain = (invalidate: {
 		(call) =>
 			JSON.stringify(
 				(call[0] as { queryKey?: unknown } | undefined)?.queryKey,
-			) === JSON.stringify(pageFreshQueryKey(["portfolios"])),
+			) === JSON.stringify(pageFreshQueryKey(["units-of-level"])),
 	).length;
 
 const theChanges = () => {

@@ -14,7 +14,6 @@ import { pageFreshQueryKey } from "./pageFreshQueryKey";
 import { usePageFreshLoader, usePageFreshQuery } from "./usePageFreshQuery";
 
 const TEAMS = ["teams"] as const;
-const PORTFOLIOS = ["portfolios"] as const;
 const UNITS_OF_LEVEL = ["units-of-level"] as const;
 
 interface UnitListOptions {
@@ -41,10 +40,7 @@ export function usePortfoliosQuery(
 	return useUnitsOfLevelQuery(PORTFOLIO_LEVEL, options);
 }
 
-/**
- * The units of one level above the Teams, asked once per page and once per own change. The level right above the
- * Teams keeps the key every older reader of the Portfolios shares, so the list is asked once.
- */
+/** The units of one level above the Teams, asked once per page and once per own change. */
 export function useUnitsOfLevelQuery(
 	level: UpperLevelOfList,
 	options?: UnitListOptions,
@@ -54,9 +50,7 @@ export function useUnitsOfLevelQuery(
 		() => unitService.listUnits(level),
 		[unitService, level],
 	);
-	const key =
-		level === PORTFOLIO_LEVEL ? PORTFOLIOS : [...UNITS_OF_LEVEL, level];
-	return usePageFreshQuery(key, ask, options);
+	return usePageFreshQuery([...UNITS_OF_LEVEL, level], ask, options);
 }
 
 /** The shared Teams for a caller that needs them as a promise, such as a settings editor's callback. */
@@ -72,7 +66,7 @@ export function useUnitListsChanged(): () => Promise<void> {
 	const queryClient = useQueryClient();
 	return useCallback(async () => {
 		await Promise.all(
-			[TEAMS, PORTFOLIOS, UNITS_OF_LEVEL].map((list) =>
+			[TEAMS, UNITS_OF_LEVEL].map((list) =>
 				queryClient.invalidateQueries({
 					queryKey: pageFreshQueryKey(list),
 					refetchType: "all",
