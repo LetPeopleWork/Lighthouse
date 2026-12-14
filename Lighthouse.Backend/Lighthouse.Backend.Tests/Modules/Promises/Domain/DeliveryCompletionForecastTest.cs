@@ -275,6 +275,27 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
         }
 
         [Test]
+        public void Build_OneTeamsRowsFromDifferentRuns_JoinTheirExcludedSummariesInTheOrderOfTheFeatures()
+        {
+            // Rows of one Team written by different forecast runs can name different exclusions; the
+            // carrier keeps both, in Feature order, whatever order the Delivery hands them in.
+            var alpha = TeamNamed(1, "Alpha");
+
+            var checkout = new Feature([(alpha, 3, 6)]) { Id = 1 };
+            var reporting = new Feature([(alpha, 4, 7)]) { Id = 2 };
+            ForecastsArrangedForTheFeatures.Of(checkout).ReplaceCompletion([
+                new WhenForecast(AlphaOnCheckout) { TeamId = alpha.Id, NumberOfItems = 3, ExcludedSummary = AlphaExcludedSummary },
+            ]);
+            ForecastsArrangedForTheFeatures.Of(reporting).ReplaceCompletion([
+                new WhenForecast(BetaOnReporting) { TeamId = alpha.Id, NumberOfItems = 4, ExcludedSummary = BetaExcludedSummary },
+            ]);
+
+            var forecast = DeliveryCompletionForecast.Build([reporting, checkout], ForecastsArrangedForTheFeatures.OfEach([reporting, checkout]))!;
+
+            Assert.That(forecast.ExcludedSummary, Is.EqualTo($"{AlphaExcludedSummary}; {BetaExcludedSummary}"));
+        }
+
+        [Test]
         public void Build_BucketWhoseRowsExcludeNothing_LeavesTheExcludedSummaryUnset()
         {
             // null, not "". The DTO passes ExcludedSummary straight to WhenForecastDto, where an empty
