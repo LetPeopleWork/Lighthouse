@@ -6,6 +6,1508 @@ object_oriented
 
 ## Shared records
 
+### Decisions
+
+#### D1
+
+```text
+Paradigm object_oriented, ports and adapters (CLAUDE.md, ARCHITECTURE.md). Owners and carriers: OrganisationStructure (OrganisationSetup domain aggregate) owns the level list, ids, order and count; LevelPosition (OrganisationSetup Contracts value object: leaf, place two, higher) is the one comparer of positions; LevelAllowance carries the licence answer into the aggregate; LevelAddOutcome and LevelWriteOutcome are the result types (no exceptions for domain outcomes); LevelIntroduced (OrganisationSetup Contracts) is the event; CompletionOutlook (Forecasting domain, closed choice NothingLeft | Forecast rows | NoForecast reasons) owns the date rule; ItemProgress (Work Items domain, done and total) owns progress; ConnectionMapping (OrganisationSetup domain) owns the parent source per level. No new per-process state.
+```
+
+#### D2
+
+```text
+Cross-layer algebra. Domain: structure states are ordered level-id lists with the Teams first; operations AddLevelAbove(below, names), RemoveLevelAbove; observations: ids by position, version. Outlook states NothingLeft, Forecast, NoForecast; operations Blend, Combine (display only). Application: add answers Added, NeedsPremium, NotFound, NameMissing, ChangedMeanwhile; nothing is saved or published on a refusal. Adapter: POST levels maps them to 201, 403 level-needs-premium, 404, 400, 409; trackers (Jira, Azure DevOps) are read by the existing refresh; an unreadable tracker keeps today's refresh failure. Infrastructure: one compare-and-set save of the structure; the event is dispatched after the save; the clean-up handlers are idempotent deletes; a refresh of a unit off place 2 deletes the same rows, which heals a refresh that ran during the change.
+```
+
+#### D3
+
+```text
+Checkers: levels_b1.qnt (Quint) covers the two-admin version check, Premium allowance, id assignment and clean-up race; completion_outlook.qnt (Quint) covers the Blend algebra and what an item counts as. Both run with quint run (simulation, seeded) and each invariant has one mutant that the simulator kills. Exhaustive quint verify (Apalache) did not run: its server never became ready for quint. Every law also has a default-suite projection: CompletionOutlookLawsTest (generated, FsCheck-free seeded NUnit generation or the repository's existing property style) and the S1 domain tests. No liveness claim: every operation is a bounded request; healing is stated as a safety property after the unit's own refresh.
+```
+
+#### D4
+
+```text
+Rights on a third level (DL10): RbacGuardAttribute.RequirementAt maps every level above 1 to the upper-unit rights; C2 replaces it with rules per level and unit.
+```
+
+#### D5
+
+```text
+Reuse summary (design section 15): CREATE_NEW only for CompletionOutlook, LevelPosition, ItemProgress (and the B1 carriers LevelAllowance, LevelIntroduced, UsageDataLevelPlace); everything else is Reuse or Extend of the existing owner. Level words follow DL7: leaf unit and upper unit in every touched or new name.
+```
+
+#### D6
+
+```text
+Contract tests apply only to the levels wire, which a separately released client uses. The usage-data batch, the unit routes, the feature DTOs and the mapping wire are produced and consumed inside one deployable and change in the same commit, so their primary oracles cover them. The connection mapping's stored rows outlive the version and are covered by S5's migration of today's values into levels 1 and 2.
+```
+
+### Constraints
+
+#### K1
+
+```text
+Level names: unit and item, singular and plural, non-blank (NameMissing); no length bound beyond today's rename rules.
+```
+
+#### K2
+
+```text
+Number of levels: no upper bound with Premium (the authority states none); at most two without Premium. The formal model bounds the list at four levels; that bound is the checker's, not the product's.
+```
+
+#### K3
+
+```text
+Level id: highest held id plus one; never the position; a held id is never given again.
+```
+
+#### K4
+
+```text
+Usage data: levelPlace is a closed enum of four values (Second, Third, Fourth, FifthOrHigher); never a name, id or count.
+```
+
+#### K5
+
+```text
+No safeguards while a structure is reconfigured (DD8); wrong numbers for a short time are accepted.
+```
+
+#### K6
+
+```text
+No new test starts a web host or container; oracles drive the application-service ports on the in-process SQLite harness, plus Vitest and one E2E on demo data for S2.
+```
+
+#### K7
+
+```text
+Default size only on place 2; no forecast for an open item on place 3 or higher without children (DD9).
+```
+
+### Reuse
+
+None.
+
+### Impact
+
+None.
+
+### Agreement
+
+POST api\/latest\/levels optional body
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/LevelsController\.cs\:19
+
+Producer
+
+Migrated
+
+```text
+Bodiless POST stays the add-back; the body selects AddLevelAbove
+```
+
+POST api\/latest\/levels optional body
+
+Lighthouse\.Frontend\/src\/services\/Api\/LevelService\.ts\:31
+
+Consumer
+
+Migrated
+
+```text
+addLevelAbove(below, names) sends the body
+```
+
+POST api\/latest\/levels optional body
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/LevelRemovedWireContractTest\.cs\:1
+
+Consumer
+
+UnchangedCompatible
+
+```text
+Stands for the separately released client; it sends no body and keeps today's answers
+```
+
+LevelIntroduced domain event
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/LevelAdministrationService\.cs\:10
+
+Producer
+
+Migrated
+
+```text
+Publishes after a saved add only
+```
+
+LevelIntroduced domain event
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Policies\/LevelIntroducedUpperItemWorkCleanupHandler\.cs\:1
+
+Consumer
+
+Migrated
+
+```text
+Deletes FeatureWork off place 2; idempotent
+```
+
+LevelIntroduced domain event
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/Policies\/LevelIntroducedUpperItemForecastCleanupHandler\.cs\:1
+
+Consumer
+
+Migrated
+
+```text
+Deletes forecast rows off place 2; idempotent
+```
+
+Usage\-data batch levelPlace
+
+Lighthouse\.Frontend\/src\/services\/UsageData\/usageDataReporter\.ts\:1
+
+Producer
+
+Migrated
+
+```text
+Sends levelPlace on LevelAdded and LevelRemoved
+```
+
+Usage\-data batch levelPlace
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/UsageDataEventBatchDto\.cs\:10
+
+Consumer
+
+Migrated
+
+```text
+Optional field; an old-bundle LevelRemoved without it is dropped by UsageDataEventShapes
+```
+
+Unit routes \/levels\/\{level\}\/units for any level
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/UnitsController\.cs\:19
+
+Producer
+
+Migrated
+
+```text
+Answers every held upper level
+```
+
+Unit routes \/levels\/\{level\}\/units for any level
+
+Lighthouse\.Frontend\/src\/services\/Api\/UnitService\.ts\:94
+
+Consumer
+
+Migrated
+
+```text
+Asks any level number
+```
+
+Feature DTO progress and outlook reason
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureListRowDto\.cs\:13
+
+Producer
+
+Migrated
+
+```text
+Additive fields; per-Team dictionaries kept, so CLI and MCP clients stay compatible
+```
+
+Feature DTO progress and outlook reason
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.tsx\:31
+
+Consumer
+
+Migrated
+
+```text
+Reads the progress pair and reason
+```
+
+Connection mapping parent source per level
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/ConnectionMappingsController\.cs\:17
+
+Producer
+
+Migrated
+
+```text
+Additive per-level parent source
+```
+
+Connection mapping parent source per level
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionMappingTab\.tsx\:166
+
+Consumer
+
+Migrated
+
+```text
+Edits the source per level
+```
+
+Connection mapping parent source per level
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/ConnectionMappingRecord\.cs\:3
+
+Consumer
+
+Migrated
+
+```text
+Stored rows migrated: today's Team and Portfolio values fill levels 1 and 2
+```
+
+### Not applicable
+
+None.
+
+### Boundaries
+
+```text
+ILevelAdministration, IUnitLifecycle, the unit refresh port, the unit and item read services, the Delivery read, ConnectionMappingAdministrationService; HTTP controllers and the React pages adapt to them
+```
+
+#### Driven ports
+
+```text
+IOrganisationStructureStore
+```
+
+```text
+ILicenseService
+```
+
+```text
+IFeatureWorkReader
+```
+
+```text
+IItemForecastReader
+```
+
+```text
+tracker connectors (Jira, Azure DevOps)
+```
+
+```text
+domain event dispatcher
+```
+
+```text
+API and React adapters to application services to domain; modules meet only through Contracts and domain events
+```
+
+#### Failures
+
+##### B1
+
+```text
+Add above the second level without Premium
+```
+
+Refusal
+
+```text
+403 level-needs-premium naming Premium; levels unchanged
+```
+
+##### B2
+
+```text
+Two admins add against one version
+```
+
+Refusal
+
+```text
+409 level-changed-meanwhile for one of them
+```
+
+##### B3
+
+```text
+below is not a held level
+```
+
+Refusal
+
+```text
+404 level-not-found
+```
+
+##### B4
+
+```text
+A list of one level fails to load on the Overview
+```
+
+Indeterminate
+
+```text
+That table says it could not load; never an empty list
+```
+
+### Observations
+
+```text
+Levels read back: ids by position with their words
+```
+
+IReadOnlyList\<Level\>
+
+```text
+Which admin saved first when both read one version
+```
+
+```text
+A Delivery or item date: likely-by dates, or the named reasons there is none
+```
+
+CompletionOutlook
+
+```text
+The order items were blended in
+```
+
+### Equality
+
+CompletionOutlook
+
+```text
+Equal when both are NothingLeft, or both Forecast with the same set of (item, Team, distribution) rows, or both NoForecast with the same set of reasons
+```
+
+### Constructors
+
+CompletionOutlook\.Forecast
+
+Forecast\(NonEmpty\<ForecastRow\> rows\)\: CompletionOutlook
+
+CompletionOutlook\.NoForecast
+
+NoForecast\(NonEmpty\<NoForecastReason\> reasons\)\: CompletionOutlook
+
+OrganisationStructure\.AddLevelAbove
+
+AddLevelAbove\(LevelId below\, LevelNames names\, LevelAllowance allowance\)\: LevelAddOutcome
+
+### Laws
+
+#### L1
+
+```text
+Blend is commutative, associative and idempotent, and NothingLeft is its identity
+```
+
+Algebraic
+
+Domain
+
+CompletionOutlook
+
+##### Treatment
+
+Broad
+
+###### Generator
+
+```text
+outlooks of all three states over 1 to 3 items and Teams
+```
+
+up to 6 outlooks
+
+fixed seed printed on failure
+
+###### Must include
+
+None.
+
+3
+
+```text
+seeded generation with shrinking of the outlook list
+```
+
+```text
+order and grouping of a list of outlooks
+```
+
+```text
+A blend that keeps the first forecast or merges reasons by size
+```
+
+##### Evidence
+
+docs\/feature\/epic\-6455\-b\-units\-on\-any\-level\/models\/completion\_outlook\.qnt
+
+#### L2
+
+```text
+Blend never loses a reason and any reason wins
+```
+
+Invariant
+
+Domain
+
+CompletionOutlook
+
+##### Treatment
+
+Broad
+
+###### Generator
+
+```text
+pairs of outlooks with reasons
+```
+
+up to 6 outlooks
+
+fixed seed printed on failure
+
+###### Must include
+
+None.
+
+3
+
+```text
+seeded generation with shrinking of the outlook list
+```
+
+```text
+reasons of the inputs against reasons of the result
+```
+
+```text
+A blend where a forecast beats a reason
+```
+
+##### Evidence
+
+docs\/feature\/epic\-6455\-b\-units\-on\-any\-level\/models\/completion\_outlook\.qnt
+
+#### L3
+
+```text
+Never nothing left while a Work Item beneath remains; an open level-2 item without Work Items and without default size has no forecast; an open upper item without children has no forecast
+```
+
+Invariant
+
+Domain
+
+CompletionOutlook
+
+##### Treatment
+
+Broad
+
+###### Generator
+
+```text
+items of each row of the counts-as table
+```
+
+up to 4 Teams per item
+
+fixed seed printed on failure
+
+###### Must include
+
+None.
+
+3
+
+```text
+seeded generation with shrinking of the outlook list
+```
+
+```text
+kind of the outlook against the item's remaining Work Items
+```
+
+```text
+Empty forecast rows read as finished, or an empty Feature ignored
+```
+
+##### Evidence
+
+docs\/feature\/epic\-6455\-b\-units\-on\-any\-level\/models\/completion\_outlook\.qnt
+
+#### L4
+
+```text
+More items never give an earlier date
+```
+
+Invariant
+
+Domain
+
+CompletionOutlook
+
+##### Treatment
+
+Broad
+
+###### Generator
+
+```text
+a Delivery and the same Delivery plus one item
+```
+
+up to 6 items
+
+fixed seed printed on failure
+
+###### Must include
+
+None.
+
+3
+
+```text
+seeded generation with shrinking of the outlook list
+```
+
+```text
+likely-by date at 85 percent
+```
+
+```text
+A blend that averages rows
+```
+
+##### Evidence
+
+docs\/feature\/epic\-6455\-b\-units\-on\-any\-level\/models\/completion\_outlook\.qnt
+
+#### L5
+
+```text
+Of two adds against one version, exactly one is saved and the other answers ChangedMeanwhile; level ids stay unique, Teams stay first, ids never follow the position, and without Premium there are at most two levels
+```
+
+Invariant
+
+Application
+
+OrganisationStructure
+
+##### Treatment
+
+Finite
+
+###### Cases
+
+```text
+two admins add at once
+```
+
+```text
+add above the Portfolios then above the Teams
+```
+
+```text
+no Premium
+```
+
+```text
+A finite set of interleavings: two admins, one refresh; the formal model explores them and the S1 oracle replays each case
+```
+
+##### Evidence
+
+docs\/feature\/epic\-6455\-b\-units\-on\-any\-level\/models\/levels\_b1\.qnt
+
+#### L6
+
+```text
+After its unit's refresh, an item not on place 2 has no FeatureWork and no forecast row; with no stale refresh, the LevelIntroduced handlers leave none either
+```
+
+Invariant
+
+Infrastructure
+
+UpperUnitRefresh
+
+##### Treatment
+
+Finite
+
+###### Cases
+
+```text
+insert above the Teams with no refresh running
+```
+
+```text
+insert while a refresh of the moved unit is running, then refresh again
+```
+
+```text
+A finite set of interleavings: two admins, one refresh; the formal model explores them and the S1 oracle replays each case
+```
+
+##### Evidence
+
+docs\/feature\/epic\-6455\-b\-units\-on\-any\-level\/models\/levels\_b1\.qnt
+
+### Refuted
+
+None.
+
+### Claims
+
+#### C1
+
+```text
+No code reads an item without rows as finished
+```
+
+```text
+A Delivery shows done today while work remains
+```
+
+CompletionOutlook
+
+```text
+Work per Team, item state, children
+```
+
+CompletionOutlook\.Forecast \/ NoForecast \/ NothingLeft
+
+Delivery\, DeliveryCompletionForecast\, upper item read
+
+```text
+Likely-by date or named reason
+```
+
+```text
+Direct readers of FeatureWork outside Work Items, Forecasting and Team metrics; closed by OnlyOwnersReadFeatureWorkArchUnitTest with its shrinking exception list
+```
+
+### States
+
+Admitted
+
+```text
+Any number of levels with Premium, Teams first, unique ids
+```
+
+OrganisationStructure
+
+Excluded
+
+```text
+More than two levels without Premium; a level below the Teams; a reused held id
+```
+
+OrganisationStructure
+
+Unknown
+
+```text
+Reading all outlooks beneath a large unit fast enough (design 16); measured in S4
+```
+
+nw\-solution\-architect
+
+### Models
+
+Quint
+
+docs\/feature\/epic\-6455\-b\-units\-on\-any\-level\/models\/levels\_b1\.qnt
+
+##### Properties
+
+IdsUnique
+
+Invariant
+
+```text
+Level ids are unique
+```
+
+OrganisationStructure
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Structure\/OrganisationStructure\.cs
+
+TeamsStayFirst
+
+Invariant
+
+```text
+The Teams stay at position 1
+```
+
+OrganisationStructure
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Structure\/OrganisationStructure\.cs
+
+NoLostAdd
+
+Invariant
+
+```text
+Every saved add is in the list
+```
+
+OrganisationStructureStore
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/OrganisationStructureStore\.cs
+
+FreeAtMostTwo
+
+Invariant
+
+```text
+Without Premium at most two levels
+```
+
+LevelAllowance
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Structure\/LevelAllowance\.cs
+
+HealedAfterFreshRefresh
+
+Invariant
+
+```text
+After a refresh that read the current structure, a unit off place 2 holds no work
+```
+
+UpperUnitRefresh
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/UpperUnitRefresh\.cs
+
+HandlerCleans
+
+Invariant
+
+```text
+With the event handled and no stale refresh write, a unit off place 2 holds no work
+```
+
+LevelIntroducedUpperItemWorkCleanupHandler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Policies\/LevelIntroducedUpperItemWorkCleanupHandler\.cs
+
+##### Atoms
+
+State
+
+levels
+
+Level\.Position
+
+OrganisationStructure\.cs
+
+None.
+
+State
+
+version
+
+structure version
+
+OrganisationStructureStore\.cs
+
+None.
+
+State
+
+work
+
+FeatureWork rows
+
+UpperUnitRefresh\.cs
+
+None.
+
+Action
+
+commitAdd
+
+LevelAdministrationService\.AddLevelAbove
+
+LevelAdministrationService\.cs
+
+None.
+
+Action
+
+handleLevelIntroduced
+
+LevelIntroducedUpperItemWorkCleanupHandler\.Handle
+
+LevelIntroducedUpperItemWorkCleanupHandler\.cs
+
+None.
+
+Action
+
+refreshWrite
+
+UpperUnitRefresh
+
+UpperUnitRefresh\.cs
+
+None.
+
+##### Assumptions
+
+```text
+At most four levels, two admins, one upper unit on level id 2, one refresh at a time
+```
+
+##### Mutants
+
+###### N1
+
+```text
+No version check: second admin overwrites (kills NoLostAdd)
+```
+
+###### Kills
+
+None.
+
+###### N2
+
+```text
+Id follows position (kills IdsUnique)
+```
+
+###### Kills
+
+None.
+
+###### N3
+
+```text
+No allowance (kills FreeAtMostTwo)
+```
+
+###### Kills
+
+None.
+
+###### N4
+
+```text
+Refresh off place 2 keeps rows (kills HealedAfterFreshRefresh)
+```
+
+###### Kills
+
+None.
+
+###### N5
+
+```text
+Handler does nothing (kills HandlerCleans)
+```
+
+###### Kills
+
+None.
+
+###### N6
+
+```text
+Insert below the Teams admitted (kills TeamsStayFirst)
+```
+
+###### Kills
+
+None.
+
+Quint
+
+docs\/feature\/epic\-6455\-b\-units\-on\-any\-level\/models\/completion\_outlook\.qnt
+
+##### Properties
+
+OrderDoesNotMatter
+
+Invariant
+
+```text
+OrderDoesNotMatter
+```
+
+CompletionOutlook
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs
+
+GroupingDoesNotMatter
+
+Invariant
+
+```text
+GroupingDoesNotMatter
+```
+
+CompletionOutlook
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs
+
+BlendingTwiceChangesNothing
+
+Invariant
+
+```text
+BlendingTwiceChangesNothing
+```
+
+CompletionOutlook
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs
+
+NothingLeftChangesNothing
+
+Invariant
+
+```text
+NothingLeftChangesNothing
+```
+
+CompletionOutlook
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs
+
+ReasonsAreNeverLost
+
+Invariant
+
+```text
+ReasonsAreNeverLost
+```
+
+CompletionOutlook
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs
+
+AnyReasonWins
+
+Invariant
+
+```text
+AnyReasonWins
+```
+
+CompletionOutlook
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs
+
+OpenWithoutWorkItemsStops
+
+Invariant
+
+```text
+OpenWithoutWorkItemsStops
+```
+
+CompletionOutlook
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs
+
+NeverNothingLeftWhileWorkRemains
+
+Invariant
+
+```text
+NeverNothingLeftWhileWorkRemains
+```
+
+CompletionOutlook
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs
+
+UpperWithoutChildrenHasNoForecast
+
+Invariant
+
+```text
+UpperWithoutChildrenHasNoForecast
+```
+
+CompletionOutlook
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs
+
+##### Atoms
+
+Action
+
+blend
+
+CompletionOutlook\.Blend
+
+CompletionOutlook\.cs
+
+None.
+
+##### Assumptions
+
+```text
+Items and Teams drawn from three codes; distributions abstracted to row identity
+```
+
+##### Mutants
+
+###### N7
+
+```text
+Forecast blend keeps the first (kills OrderDoesNotMatter)
+```
+
+###### Kills
+
+None.
+
+###### N8
+
+```text
+Reasons merged by size (kills GroupingDoesNotMatter)
+```
+
+###### Kills
+
+None.
+
+###### N9
+
+```text
+Blend adds a row (kills BlendingTwiceChangesNothing)
+```
+
+###### Kills
+
+None.
+
+###### N10
+
+```text
+NothingLeft absorbs (kills NothingLeftChangesNothing)
+```
+
+###### Kills
+
+None.
+
+###### N11
+
+```text
+Reasons dropped (kills ReasonsAreNeverLost)
+```
+
+###### Kills
+
+None.
+
+###### N12
+
+```text
+Forecast beats a reason (kills AnyReasonWins)
+```
+
+###### Kills
+
+None.
+
+###### N13
+
+```text
+Empty Feature ignored (kills OpenWithoutWorkItemsStops)
+```
+
+###### Kills
+
+None.
+
+###### N14
+
+```text
+No rows read as finished (kills NeverNothingLeftWhileWorkRemains)
+```
+
+###### Kills
+
+None.
+
+###### N15
+
+```text
+Childless upper item finished (kills UpperWithoutChildrenHasNoForecast)
+```
+
+###### Kills
+
+None.
+
+### Closure
+
+```text
+Adding a level (S1)
+```
+
+Safety
+
+Pass
+
+DesignedNotBuilt
+
+```text
+levels_b1.qnt invariants hold under quint run; each killed by its mutant
+```
+
+##### Evidence
+
+None.
+
+```text
+Adding a level (S1)
+```
+
+Inhabitation
+
+Pass
+
+DesignedNotBuilt
+
+```text
+AddLevelAbove(below 2, names) with Premium yields level id 3 directly above place 2
+```
+
+##### Evidence
+
+None.
+
+```text
+Adding a level (S1)
+```
+
+PublicReachability
+
+Pass
+
+DesignedNotBuilt
+
+```text
+ILevelAdministration to LevelsController POST levels to LevelService.addLevelAbove to LevelsBox
+```
+
+##### Evidence
+
+None.
+
+```text
+CompletionOutlook (S3, S4)
+```
+
+Safety
+
+Pass
+
+DesignedNotBuilt
+
+```text
+completion_outlook.qnt invariants hold under quint run; each killed by its mutant
+```
+
+##### Evidence
+
+None.
+
+```text
+CompletionOutlook (S3, S4)
+```
+
+Inhabitation
+
+Pass
+
+DesignedNotBuilt
+
+```text
+Level-2 item with Team rows yields Forecast; open empty Feature yields NoForecast
+```
+
+##### Evidence
+
+None.
+
+```text
+CompletionOutlook (S3, S4)
+```
+
+PublicReachability
+
+Pass
+
+DesignedNotBuilt
+
+```text
+Delivery read and upper-unit item read to FeatureDto to UpperUnitFeatureList
+```
+
+##### Evidence
+
+None.
+
+```text
+Units on any level (S2) and parents per level (S5)
+```
+
+PublicReachability
+
+Pass
+
+DesignedNotBuilt
+
+```text
+IUnitLifecycle and UnitsController for any held level to OverviewDashboard and UpperUnitDetail; ConnectionMappingsController to ParentSourceSelector to the unit page note
+```
+
+##### Evidence
+
+None.
+
+```text
+Feature B
+```
+
+Liveness
+
+Pass
+
+DesignedNotBuilt
+
+```text
+No liveness claim: every operation is a bounded request and healing is a safety property after the unit's own refresh
+```
+
+##### Evidence
+
+None.
+
+### Risks
+
+#### Y1
+
+Stressor
+
+```text
+Negates: one admin at a time
+```
+
+```text
+Each saved add
+```
+
+```text
+One concurrent add refused ChangedMeanwhile
+```
+
+```text
+A lost or duplicated level
+```
+
+```text
+None
+```
+
+OrganisationStructureStore
+
+#### Y2
+
+Stressor
+
+```text
+Negates: no refresh runs during an insert
+```
+
+```text
+Rows removed by the handler
+```
+
+```text
+Stale rows until the unit's next refresh (DD8)
+```
+
+```text
+Stale rows after that refresh
+```
+
+```text
+Short stale window
+```
+
+UpperUnitRefresh
+
+#### Y3
+
+Stressor
+
+```text
+Negates: every Team beneath has a forecast
+```
+
+```text
+The named reason
+```
+
+```text
+No date
+```
+
+```text
+A date while a Team has no forecast
+```
+
+```text
+None
+```
+
+CompletionOutlook
+
+#### Y4
+
+Stressor
+
+```text
+Negates: a browser runs the new bundle
+```
+
+```text
+Other usage events
+```
+
+```text
+LevelRemoved without a place dropped
+```
+
+```text
+A place guessed
+```
+
+```text
+One lost measurement
+```
+
+UsageDataEventShapes
+
+#### Y5
+
+Bypass
+
+```text
+Raw FeatureWork reads outside the owners
+```
+
+```text
+Outlook-based dates
+```
+
+```text
+Listed exceptions while they shrink
+```
+
+```text
+A new reader
+```
+
+```text
+Exception list
+```
+
+OnlyOwnersReadFeatureWorkArchUnitTest
+
+#### Y6
+
+SinglePointOfFailure
+
+```text
+The structure row and its version
+```
+
+```text
+Level reads
+```
+
+```text
+Refusal on a stale write
+```
+
+```text
+Silent overwrite
+```
+
+```text
+None
+```
+
+OrganisationStructureStore
+
+#### Y7
+
+Stressor
+
+```text
+Second set, walkthrough only: negates a level is added empty; an inserted level above the Teams takes dates from the units above until filled (DD6)
+```
+
+```text
+Named reason per item
+```
+
+```text
+No date until filled
+```
+
+```text
+A date from the old Work Items
+```
+
+```text
+Visible gap, accepted (DD6, DD22)
+```
+
+CompletionOutlook
+
+### Architectural tests
+
+None.
+
+### Contract tests
+
 None.
 
 ## Slices
@@ -267,11 +1769,763 @@ P3
 
 #### Prefactoring
 
-None.
+```text
+Stub the B1 signatures so the oracle compiles and goes RED, not BROKEN: ILevelAdministration.AddLevelAbove(LevelId below, LevelNames names) answering levelAddBack.AddLevelAbove(); LevelWriteOutcome.NeedsPremium (returned by nobody, mapped to 403 level-needs-premium); Contracts/LevelIntroduced(LevelId Level, LevelId RightAboveTheLeaf) (published by nobody); UsageDataEventName.LevelAdded = 36, Models/UsageData/UsageDataLevelPlace {Second, Third, Fourth, FifthOrHigher}, LevelPlace as last optional parameter of UsageDataEventReported and on UsageDataEventBatchDto (UsageDataEventShapes unchanged); frontend UsageDataEventName.LevelAdded, UsageDataLevelPlace, LevelService.addLevelAbove(below?, names?) and the MockApiServiceProvider member. One refactor(levels) commit before the oracle's RED. See design.md section 4, B1 at the port.
+```
+
+```text
+Every existing level behaviour: add-back, removal, rename, the wire contract of POST and DELETE levels, and every usage event's shape
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RemoveLevelAboveTest\.cs
+
+##### Verification
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~RemoveLevelAboveTest|FullyQualifiedName~LevelRemovedWireContractTest|FullyQualifiedName~UsageDataEventShapesTests|FullyQualifiedName~LevelAdministrationServiceTest"
+```
 
 #### Records
 
+##### Decisions
+
+```text
+B1 port: AddLevelAbove(LevelId below, LevelNames names) places the new level directly above below; its id is the highest held id plus one; the service reads ILicenseService and the structure refuses with NeedsPremium when more than two levels would result (service owns the rule; POST levels keeps no LicenseGuard because add-back stays free); LevelIntroduced(Level, RightAboveTheLeaf) drives the FeatureWork and WhenForecast clean-up, read back through IFeatureWorkReader and IItemForecastReader; LevelAdded and LevelRemoved carry levelPlace (closed enum), checked in the browser tests and UsageDataEventShapesTests. Reason and detail: design.md section 4, B1 at the port.
+```
+
+```text
+New level's words (maintainer, 2026-12-13, DL12): + opens today's RenameLevelDialog fields (unit and item, singular and plural), empty; Add saves the level with those words through AddLevelAbove(LevelId below, LevelNames names); no placeholder is ever shown; a blank name answers NameMissing.
+```
+
+##### Constraints
+
 None.
+
+##### Reuse
+
+LevelPosition
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Contracts\/LevelPosition\.cs\:1
+
+CreateNew
+
+```text
+No owner: LevelRole (Models/LevelRole.cs:4) has two values (Team, Portfolio) and cannot say place 2 versus higher; LevelPosition (leaf, place two, higher) becomes the one comparer of positions
+```
+
+LevelIntroduced
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Contracts\/LevelIntroduced\.cs\:1
+
+CreateNew
+
+```text
+No owner: LevelRemoved and LevelRenamed (Contracts) carry one level; the add needs (Level, RightAboveTheLeaf) for the clean-up; same record pattern as theirs
+```
+
+LevelIntroducedUpperItemWorkCleanupHandler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Policies\/LevelIntroducedUpperItemWorkCleanupHandler\.cs\:1
+
+CreateNew
+
+```text
+Follows PortfolioDeletedOrphanedFeatureCleanupHandler in the same Policies folder; no handler deletes FeatureWork of items that left place 2
+```
+
+LevelIntroducedUpperItemForecastCleanupHandler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/Policies\/LevelIntroducedUpperItemForecastCleanupHandler\.cs\:1
+
+CreateNew
+
+```text
+Follows the Forecasting Policies handlers (TeamDeletedForecastRetriggerHandler); no handler deletes WhenForecast rows of items off place 2
+```
+
+OnlyLevelPositionComparesPositionsArchUnitTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OnlyLevelPositionComparesPositionsArchUnitTest\.cs\:1
+
+CreateNew
+
+```text
+Follows the existing ArchUnit tests in Tests/Architecture; no rule guards position comparisons today
+```
+
+LevelAllowance
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Structure\/LevelAllowance\.cs\:1
+
+CreateNew
+
+```text
+FreeTierLimits owns unit counts, not level counts; the licence answer is turned into an allowance (two levels or any) the structure consumes, so the structure never reads Licensing
+```
+
+UsageDataLevelPlace
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/UsageData\/UsageDataLevelPlace\.cs\:1
+
+CreateNew
+
+```text
+No closed place enum exists; UsageDataEventName holds names only
+```
+
+OrganisationStructure
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Structure\/OrganisationStructure\.cs\:10
+
+Extend
+
+```text
+Owns the level list, its version and AddLevelAbove/RemoveLevelAbove; extended with insert above a held level, next id = highest held + 1 and the allowance
+```
+
+Level
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Structure\/Level\.cs\:5
+
+Extend
+
+```text
+Level holds id, position and words; extended so position can move while id stays
+```
+
+LevelAddOutcome
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Structure\/LevelAddOutcome\.cs\:5
+
+Extend
+
+```text
+Existing result type of the structure add; gains NeedsPremium and NotFound for an unknown below
+```
+
+ILevelAdministration
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/ILevelAdministration\.cs\:5
+
+Extend
+
+```text
+Existing port of level writes; gains AddLevelAbove(LevelId below, LevelNames names) beside the parameterless add-back
+```
+
+LevelAdministrationService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/LevelAdministrationService\.cs\:10
+
+Extend
+
+```text
+Owns level writes and event publication; reads ILicenseService, builds LevelAllowance, publishes LevelIntroduced after the save
+```
+
+LevelsController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/LevelsController\.cs\:19
+
+Extend
+
+```text
+Existing controller of POST/DELETE levels; optional body selects the new overload; maps NeedsPremium 403, NotFound 404
+```
+
+UpperUnitRefresh
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/UpperUnitRefresh\.cs\:6
+
+Extend
+
+```text
+Owns the refresh of an upper unit; extended per slice: S1 deletes FeatureWork and forecast rows when its unit is not on place 2; S2 refreshes units of any upper level; S5 reads the parent source of the unit level
+```
+
+DependencyFacts
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Domain\/Dependencies\/DependencyFacts\.cs\:11
+
+Extend
+
+```text
+Owns dependency ordering; guarded to level-2 items through LevelPosition (order of work is level 2, DD10)
+```
+
+FreeTierLimits
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Licensing\/Domain\/FreeTierLimits\.cs\:7
+
+Extend
+
+```text
+Owns free-tier counts; asked per level through LevelPosition so the free upper unit is the one on place 2
+```
+
+UsageDataEventName
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/UsageData\/UsageDataEventName\.cs\:8
+
+Extend
+
+```text
+Existing catalog; append LevelAdded = 36, never renumber
+```
+
+UsageDataEventShapes
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Platform\/UsageData\/UsageDataEventShapes\.cs\:24
+
+Extend
+
+```text
+Owns which properties each event may carry; LevelAdded and LevelRemoved fit only with levelPlace
+```
+
+LevelsBox
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.tsx\:186
+
+Extend
+
+```text
+Existing levels table (sketch B1): + on every row, reuses RenameLevelDialog fields for the new words (DL12)
+```
+
+AddLevelAboveButton
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/AddLevelAboveButton\.tsx\:9
+
+Extend
+
+```text
+Existing add button; extended to take the row it sits on as below
+```
+
+useLevelAboveChanges
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/useLevelAboveChanges\.ts\:24
+
+Extend
+
+```text
+Existing hook for level writes; calls addLevelAbove(below, names) and reports LevelAdded with its place
+```
+
+LevelService
+
+Lighthouse\.Frontend\/src\/services\/Api\/LevelService\.ts\:31
+
+Extend
+
+```text
+Existing client of /levels; addLevelAbove(below, names) sends the optional body
+```
+
+OnboardingStepper
+
+Lighthouse\.Frontend\/src\/components\/Common\/OnboardingStepper\/OnboardingStepper\.tsx\:70
+
+Extend
+
+```text
+Existing set-up sentence; names every level, not two
+```
+
+What is sent
+
+docs\/settings\/usagedata\.md\:33
+
+Extend
+
+```text
+Existing usage-data catalog page; lists the new events and properties
+```
+
+LevelWriteOutcome
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/LevelWriteOutcome\.cs\:3
+
+Extend
+
+```text
+Existing write outcome; gains NeedsPremium
+```
+
+OrganisationStructureStore
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/OrganisationStructureStore\.cs\:10
+
+Extend
+
+```text
+Existing compare-and-set store; saves renumbered positions and the new level in one save
+```
+
+UsageDataEventReported
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Platform\/UsageData\/UsageDataEventReported\.cs\:23
+
+Extend
+
+```text
+Existing record; LevelPlace as last optional parameter
+```
+
+UsageDataEventBatchDto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/UsageDataEventBatchDto\.cs\:10
+
+Extend
+
+```text
+Existing batch DTO; optional levelPlace
+```
+
+UsageDataEventName
+
+Lighthouse\.Frontend\/src\/services\/Api\/UsageDataEventName\.ts\:8
+
+Extend
+
+```text
+Mirror of the backend catalog; append LevelAdded
+```
+
+UsageDataWorkTrackingSystem
+
+Lighthouse\.Frontend\/src\/models\/UsageData\/UsageData\.ts\:86
+
+Extend
+
+```text
+Existing usage-data model with closed property enums; UsageDataLevelPlace follows UsageDataWorkTrackingSystem
+```
+
+UsageDataCapabilityUse
+
+Lighthouse\.Frontend\/src\/services\/UsageData\/usageDataReporter\.ts\:23
+
+Extend
+
+```text
+Existing reporter and its event shape; the event carries levelPlace
+```
+
+##### Impact
+
+domain value object
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Contracts\/LevelPosition\.cs\:1
+
+Changed
+
+```text
+New contract type; every position rule (WIP, default size, free tier, tracker reach, /portfolios) asks it
+```
+
+domain event contract
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Contracts\/LevelIntroduced\.cs\:1
+
+Changed
+
+```text
+New event in OrganisationSetup Contracts, published after the save like LevelRemoved
+```
+
+domain event handler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Policies\/LevelIntroducedUpperItemWorkCleanupHandler\.cs\:1
+
+Changed
+
+```text
+New subscriber; deletes FeatureWork of items held by units not on levels 1 and RightAboveTheLeaf
+```
+
+domain event handler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/Policies\/LevelIntroducedUpperItemForecastCleanupHandler\.cs\:1
+
+Changed
+
+```text
+New subscriber; deletes forecast rows of items off place 2
+```
+
+architecture test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OnlyLevelPositionComparesPositionsArchUnitTest\.cs\:1
+
+Changed
+
+```text
+New rule over all modules
+```
+
+domain value object
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Structure\/LevelAllowance\.cs\:1
+
+Changed
+
+```text
+New value handed to OrganisationStructure.AddLevelAbove
+```
+
+usage\-data enum
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/UsageData\/UsageDataLevelPlace\.cs\:1
+
+Changed
+
+```text
+New closed enum Second..FifthOrHigher
+```
+
+domain aggregate
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Structure\/OrganisationStructure\.cs\:10
+
+Changed
+
+```text
+Limit of two removed; positions renumbered in one save; existing add-back and removal unchanged
+```
+
+domain entity
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Structure\/Level\.cs\:5
+
+Changed
+
+```text
+Position no longer fixed by id
+```
+
+domain result type
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Structure\/LevelAddOutcome\.cs\:5
+
+Changed
+
+```text
+New cases; existing cases unchanged
+```
+
+application driving port
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/ILevelAdministration\.cs\:5
+
+Changed
+
+```text
+Additive overload; old callers unchanged
+```
+
+application service
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/LevelAdministrationService\.cs\:10
+
+Changed
+
+```text
+New overload; add-back, rename, removal unchanged
+```
+
+http adapter
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/LevelsController\.cs\:19
+
+Changed
+
+```text
+Bodiless POST unchanged (wire contract test stays green)
+```
+
+application service
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/UpperUnitRefresh\.cs\:6
+
+Changed
+
+```text
+Refresh path of every upper unit; level-2 behaviour unchanged
+```
+
+domain service
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Domain\/Dependencies\/DependencyFacts\.cs\:11
+
+Changed
+
+```text
+Upper items above place 2 no longer move the order
+```
+
+domain policy
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Licensing\/Domain\/FreeTierLimits\.cs\:7
+
+Changed
+
+```text
+Count per level; free-tier numbers unchanged for two levels
+```
+
+usage\-data enum
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/UsageData\/UsageDataEventName\.cs\:8
+
+Changed
+
+```text
+Additive value
+```
+
+usage\-data policy
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Platform\/UsageData\/UsageDataEventShapes\.cs\:24
+
+Changed
+
+```text
+LevelRemoved without a place is dropped
+```
+
+react component
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.tsx\:186
+
+Changed
+
+```text
+Row actions change; Remove stays on the empty top level only
+```
+
+react component
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/AddLevelAboveButton\.tsx\:9
+
+Changed
+
+```text
+Button per row
+```
+
+react hook
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/useLevelAboveChanges\.ts\:24
+
+Changed
+
+```text
+New call path; removal path reports place
+```
+
+frontend api client
+
+Lighthouse\.Frontend\/src\/services\/Api\/LevelService\.ts\:31
+
+Changed
+
+```text
+Additive method
+```
+
+react component
+
+Lighthouse\.Frontend\/src\/components\/Common\/OnboardingStepper\/OnboardingStepper\.tsx\:70
+
+Changed
+
+```text
+Sentence built from the level list
+```
+
+user doc
+
+docs\/settings\/usagedata\.md\:1
+
+Changed
+
+```text
+Rows added
+```
+
+application result type
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/LevelWriteOutcome\.cs\:3
+
+Changed
+
+```text
+Additive case
+```
+
+persistence adapter
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/OrganisationStructureStore\.cs\:10
+
+Changed
+
+```text
+More than two level rows stored; version check unchanged
+```
+
+usage\-data event
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Platform\/UsageData\/UsageDataEventReported\.cs\:23
+
+Changed
+
+```text
+Additive optional field
+```
+
+wire dto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/UsageDataEventBatchDto\.cs\:10
+
+Changed
+
+```text
+Additive optional wire field
+```
+
+frontend enum
+
+Lighthouse\.Frontend\/src\/services\/Api\/UsageDataEventName\.ts\:8
+
+Changed
+
+```text
+Additive
+```
+
+frontend model
+
+Lighthouse\.Frontend\/src\/models\/UsageData\/UsageData\.ts\:1
+
+Changed
+
+```text
+Additive
+```
+
+frontend service
+
+Lighthouse\.Frontend\/src\/services\/UsageData\/usageDataReporter\.ts\:1
+
+Changed
+
+```text
+Additive
+```
+
+##### Agreement
+
+None.
+
+##### Not applicable
+
+None.
+
+##### Boundaries
+
+None.
+
+##### Observations
+
+None.
+
+##### Equality
+
+None.
+
+##### Constructors
+
+None.
+
+##### Laws
+
+None.
+
+##### Refuted
+
+None.
+
+##### Claims
+
+None.
+
+##### States
+
+None.
+
+##### Models
+
+None.
+
+##### Closure
+
+None.
+
+##### Risks
+
+None.
+
+##### Architectural tests
+
+###### T2
+
+```text
+Only LevelPosition compares level positions, in every module, including types added later
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OnlyLevelPositionComparesPositionsArchUnitTest\.cs
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~OnlyLevelPositionComparesPositionsArchUnitTest"
+```
+
+###### T3
+
+```text
+LevelIntroduced lives with its publisher in OrganisationSetup Contracts
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DomainEventsLiveWithTheirPublisherArchUnitTest\.cs
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~DomainEventsLiveWithTheirPublisherArchUnitTest"
+```
+
+##### Contract tests
+
+###### T4
+
+```text
+A bodiless POST and the DELETE of api/latest/levels keep the shape a separately released client relies on
+```
+
+POST\/DELETE api\/latest\/levels wire
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/LevelsController\.cs\:19
+
+Lighthouse\-Clients level client \(separate repository and release\)
+
+```text
+Status codes and body of add-back and removal unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/LevelRemovedWireContractTest\.cs
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~LevelRemovedWireContractTest"
+```
 
 ### S2
 
@@ -349,6 +2603,14 @@ Extend
 
 None.
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Units\/IUnitLifecycle\.cs
+
+Extend
+
+```text
+The S2 oracle creates a level-3 unit through IUnitLifecycle, which today has only CreateTeam and CreatePortfolio
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UnitOnALevelAboveTest\.cs
 
 #### Verification
@@ -400,9 +2662,354 @@ P4
 
 #### Prefactoring
 
-None.
+```text
+L1 stubs, one refactor(units) commit before the oracle RED: IUnitLifecycle gains CreateUpperUnit(LevelId level, Unit unit, CancellationToken) that answers CreatePortfolio for level 2 and today's level-not-found refusal for any other level; UnitService.ts accepts any level number in its signatures. Follow-up it eases: S2 lets the stub create on every held upper level. Per file: UnitDetail.tsx not-applicable (one component, two lazy imports); OverviewDashboard.tsx and DataOverviewTable.tsx not-applicable (one component with its own props and constants); UnitService.ts not-applicable in this slice (its types are the wire shapes of IUnitService's own methods and moving them touches every importer outside S2, so it goes on the wrap-up list); every touched backend file not-applicable (one type each); UpperUnitDetail.tsx new
+```
+
+```text
+Team and Portfolio creation, refusals, rights and the /levels/{level}/units wire for levels 1 and 2
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Application\/Units\/UnitLifecycleServiceTest\.cs
+
+##### Verification
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~UnitLifecycleServiceTest|FullyQualifiedName~RbacGuardAttributeTest"
+pnpm --dir Lighthouse.Frontend test src/pages/Overview/OverviewDashboard.levels.test.tsx src/pages/Units/Detail/UnitAddress.test.tsx
+```
 
 #### Records
+
+##### Decisions
+
+None.
+
+##### Constraints
+
+None.
+
+##### Reuse
+
+UpperUnitDetail
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitDetail\.tsx\:1
+
+CreateNew
+
+```text
+No upper-unit page outside the Portfolio one; UnitDetail lazily picks TeamDetail or PortfolioDetail by level, so the page of any level above 1 is a new component built from the Portfolio page parts
+```
+
+RbacGuardAttribute
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Adapters\/Http\/RbacGuardAttribute\.cs\:12
+
+Extend
+
+```text
+Owns route-to-right mapping (RequirementAt maps Team and Portfolio only); every level above 1 maps to the upper-unit rights (DL10)
+```
+
+UnitLifecycleService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Units\/UnitLifecycleService\.cs\:18
+
+Extend
+
+```text
+Owns unit creation and the compare-and-set with the structure; creates units on any held upper level
+```
+
+UnitDirectory
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Units\/UnitDirectory\.cs\:10
+
+Extend
+
+```text
+Owns reading units by level; lists units of any held level
+```
+
+UpperUnitRefresh
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/UpperUnitRefresh\.cs\:6
+
+Extend
+
+```text
+Owns the refresh of an upper unit; extended per slice: S1 deletes FeatureWork and forecast rows when its unit is not on place 2; S2 refreshes units of any upper level; S5 reads the parent source of the unit level
+```
+
+UnitsController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/UnitsController\.cs\:19
+
+Extend
+
+```text
+Owns /levels/{levelId}/units; POST accepts any held upper level
+```
+
+UpperUnitEndpoints
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/UpperUnitEndpoints\.cs\:29
+
+Extend
+
+```text
+Owns the upper-unit routes; serve every upper level
+```
+
+OverviewDashboard
+
+Lighthouse\.Frontend\/src\/pages\/Overview\/OverviewDashboard\.tsx\:53
+
+Extend
+
+```text
+Existing Overview; one table per level, highest first (sketch B2)
+```
+
+DataOverviewTable
+
+Lighthouse\.Frontend\/src\/components\/Common\/DataOverviewTable\/DataOverviewTable\.tsx\:49
+
+Extend
+
+```text
+Existing table; title row carries its own Add button
+```
+
+UnitDetail
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitDetail\.tsx\:13
+
+Extend
+
+```text
+Existing dispatcher by level; levels above 1 go to UpperUnitDetail
+```
+
+UnitService
+
+Lighthouse\.Frontend\/src\/services\/Api\/UnitService\.ts\:94
+
+Extend
+
+```text
+Existing client of /levels/{level}/units; works for any level
+```
+
+What is sent
+
+docs\/settings\/usagedata\.md\:33
+
+Extend
+
+```text
+Existing usage-data catalog page; lists the event S2 emits, if DEVOPS names one
+```
+
+IUnitLifecycle
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Units\/IUnitLifecycle\.cs\:7
+
+Extend
+
+```text
+Existing driving port of unit creation; gains a create for a unit on any held upper level beside CreateTeam and CreatePortfolio
+```
+
+##### Impact
+
+react page
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitDetail\.tsx\:1
+
+Changed
+
+```text
+New page for levels 2 and higher
+```
+
+http adapter
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Adapters\/Http\/RbacGuardAttribute\.cs\:12
+
+Changed
+
+```text
+Level 3+ addresses checked like level 2 instead of not found
+```
+
+application service
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Units\/UnitLifecycleService\.cs\:18
+
+Changed
+
+```text
+New create path; Team and Portfolio creation unchanged
+```
+
+application service
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Units\/UnitDirectory\.cs\:10
+
+Changed
+
+```text
+Upper levels beyond 2 readable
+```
+
+application service
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/UpperUnitRefresh\.cs\:6
+
+Changed
+
+```text
+Refresh path of every upper unit; level-2 behaviour unchanged
+```
+
+http adapter
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/UnitsController\.cs\:19
+
+Changed
+
+```text
+Level 3+ no longer refused
+```
+
+http adapter
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/UpperUnitEndpoints\.cs\:29
+
+Changed
+
+```text
+Level 3+ answered
+```
+
+react page
+
+Lighthouse\.Frontend\/src\/pages\/Overview\/OverviewDashboard\.tsx\:53
+
+Changed
+
+```text
+Tables per level instead of two
+```
+
+react component
+
+Lighthouse\.Frontend\/src\/components\/Common\/DataOverviewTable\/DataOverviewTable\.tsx\:49
+
+Changed
+
+```text
+Add button per table
+```
+
+react page
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitDetail\.tsx\:13
+
+Changed
+
+```text
+Dispatch changes for level 2+
+```
+
+frontend api client
+
+Lighthouse\.Frontend\/src\/services\/Api\/UnitService\.ts\:94
+
+Changed
+
+```text
+Any level number accepted
+```
+
+user doc
+
+docs\/settings\/usagedata\.md\:1
+
+Changed
+
+```text
+Rows added
+```
+
+application driving port
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Units\/IUnitLifecycle\.cs\:7
+
+Changed
+
+```text
+Additive member; existing members and callers unchanged
+```
+
+##### Agreement
+
+None.
+
+##### Not applicable
+
+None.
+
+##### Boundaries
+
+None.
+
+##### Observations
+
+None.
+
+##### Equality
+
+None.
+
+##### Constructors
+
+None.
+
+##### Laws
+
+None.
+
+##### Refuted
+
+None.
+
+##### Claims
+
+None.
+
+##### States
+
+None.
+
+##### Models
+
+None.
+
+##### Closure
+
+None.
+
+##### Risks
+
+None.
+
+##### Architectural tests
+
+None.
+
+##### Contract tests
 
 None.
 
@@ -488,9 +3095,243 @@ P5
 
 #### Prefactoring
 
-None.
+```text
+L1 stubs, one refactor(forecasting) commit before the oracle RED: Forecasting/Domain/CompletionOutlook.cs with its public shape (NothingLeft, Forecast rows, NoForecast reasons, Blend, Combine) read by nobody, and the reason the Delivery read exposes, answering from today's LeafUnitsWithoutForecast. Follow-up it eases: S3 switches the readers of design section 5 to the outlook. Per file: Delivery.cs, DeliveryCompletionForecast.cs, ItemForecast.cs, AggregatedWhenForecast.cs, DeliveryMetricValuesProjector.cs not-applicable (one type each); CompletionOutlook.cs and the architecture test new
+```
+
+```text
+Every Delivery date, likelihood and Team-without-forecast list as today
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Domain\/DeliveryCompletionForecastTest\.cs
+
+##### Verification
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~DeliveryCompletionForecastTest|FullyQualifiedName~ItemForecastTest|FullyQualifiedName~DeliveryTest|FullyQualifiedName~DeliveryMetricValuesProjectorTest"
+```
 
 #### Records
+
+##### Decisions
+
+None.
+
+##### Constraints
+
+None.
+
+##### Reuse
+
+CompletionOutlook
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs\:1
+
+CreateNew
+
+```text
+No owner: the date rule lives in DeliveryCompletionForecast, ItemForecast.LeafUnitsWithoutForecast, AggregatedWhenForecast and Delivery; none can own it for items of every level (design 15)
+```
+
+CompletionOutlookUsesOnlyForecastingDomainArchUnitTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/CompletionOutlookUsesOnlyForecastingDomainArchUnitTest\.cs\:1
+
+CreateNew
+
+```text
+Follows the Tests/Architecture rules; no rule guards the outlook today
+```
+
+Delivery
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Delivery\.cs\:7
+
+Extend
+
+```text
+Owns Delivery state; HasRemainingWork, CalculateMetrics, LeafUnitsWithoutForecast read the outlook
+```
+
+DeliveryCompletionForecast
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Domain\/DeliveryCompletionForecast\.cs\:9
+
+Extend
+
+```text
+Existing date computation; becomes a reader of the outlook
+```
+
+ItemForecast
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/ItemForecast\.cs\:7
+
+Extend
+
+```text
+Existing forecast rows; CanBeForecast, LikelihoodOn, LeafUnitsWithoutForecast route through the outlook
+```
+
+AggregatedWhenForecast
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/AggregatedWhenForecast\.cs\:3
+
+Extend
+
+```text
+Existing aggregated forecast; built by Combine only for display
+```
+
+DeliveryMetricValuesProjector
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Application\/DeliveryMetricValuesProjector\.cs\:13
+
+Extend
+
+```text
+Existing projector; asks the outlook instead of CanBeForecast
+```
+
+##### Impact
+
+domain value object
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs\:1
+
+Changed
+
+```text
+New; S3 creates it, S4 adds the upper-item blend
+```
+
+architecture test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/CompletionOutlookUsesOnlyForecastingDomainArchUnitTest\.cs\:1
+
+Changed
+
+```text
+New transitive rule
+```
+
+domain entity
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Delivery\.cs\:7
+
+Changed
+
+```text
+Date from the outlook; a Feature without Work Items now stops it
+```
+
+domain service
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Domain\/DeliveryCompletionForecast\.cs\:9
+
+Changed
+
+```text
+Same dates except the DD16 change
+```
+
+domain entity
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/ItemForecast\.cs\:7
+
+Changed
+
+```text
+Reasons named; day-0 row no longer read
+```
+
+domain value
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/AggregatedWhenForecast\.cs\:3
+
+Changed
+
+```text
+Combine called on display only
+```
+
+application service
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Application\/DeliveryMetricValuesProjector\.cs\:13
+
+Changed
+
+```text
+Same values except the DD16 change
+```
+
+##### Agreement
+
+None.
+
+##### Not applicable
+
+None.
+
+##### Boundaries
+
+None.
+
+##### Observations
+
+None.
+
+##### Equality
+
+None.
+
+##### Constructors
+
+None.
+
+##### Laws
+
+None.
+
+##### Refuted
+
+None.
+
+##### Claims
+
+None.
+
+##### States
+
+None.
+
+##### Models
+
+None.
+
+##### Closure
+
+None.
+
+##### Risks
+
+None.
+
+##### Architectural tests
+
+###### T1
+
+```text
+CompletionOutlook depends only on Forecasting domain types, transitively
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/CompletionOutlookUsesOnlyForecastingDomainArchUnitTest\.cs
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~CompletionOutlookUsesOnlyForecastingDomainArchUnitTest"
+```
+
+##### Contract tests
 
 None.
 
@@ -589,9 +3430,274 @@ P7
 
 #### Prefactoring
 
-None.
+```text
+L1 stubs, one refactor(work-items) commit before the oracle RED: WorkItems/Domain/ItemProgress.cs (done, total) and one progress pair on FeatureDto and FeatureListRowDto filled from today's FeatureWork sums, and the outlook reason field empty. Follow-up it eases: S4 fills them for upper items from the level below and the blended outlook. Per file: Feature.cs, FeatureDto.cs, FeatureListRowDto.cs not-applicable (one type each); UpperUnitFeatureList.tsx and FeatureProgressIndicator.tsx not-applicable (one component with its own props and constants); CompletionOutlook.cs created by S3; ItemProgress.cs and the architecture test new
+```
+
+```text
+Level-2 progress per Team, the feature list columns and the progress bar as today
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/FeatureDtoTest\.cs
+
+##### Verification
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~FeatureDtoTest"
+pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/UpperUnitFeatureList.test.tsx src/components/Common/FeatureListDataGrid/FeatureProgressIndicator.test.tsx
+```
 
 #### Records
+
+##### Decisions
+
+None.
+
+##### Constraints
+
+None.
+
+##### Reuse
+
+ItemProgress
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Domain\/ItemProgress\.cs\:1
+
+CreateNew
+
+```text
+No owner: progress is read off FeatureWork in about ten places (design 15); ItemProgress (done, total) of the next level down
+```
+
+OnlyOwnersReadFeatureWorkArchUnitTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OnlyOwnersReadFeatureWorkArchUnitTest\.cs\:1
+
+CreateNew
+
+```text
+Follows FeatureWorkHoldsTheLeafUnitIdArchUnitTest; no rule limits FeatureWork readers
+```
+
+ItemForecast
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/ItemForecast\.cs\:7
+
+Extend
+
+```text
+CompletionOutlook is created by S3 from the rule in ItemForecast and DeliveryCompletionForecast; S4 extends it with the upper-item blend
+```
+
+Feature
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs\:6
+
+Extend
+
+```text
+Owns item state; upper items expose ItemProgress and outlook, never FeatureWork
+```
+
+FeatureDto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureDto\.cs\:9
+
+Extend
+
+```text
+Existing DTO; one progress pair and the outlook reason for upper items
+```
+
+FeatureListRowDto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureListRowDto\.cs\:13
+
+Extend
+
+```text
+Existing row DTO; one progress pair without Teams for upper items
+```
+
+UpperUnitFeatureList
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.tsx\:31
+
+Extend
+
+```text
+Existing list of an upper unit; Progress and Likely by columns (sketch B2/B4/B5)
+```
+
+FeatureProgressIndicator
+
+Lighthouse\.Frontend\/src\/components\/Common\/FeatureListDataGrid\/FeatureProgressIndicator\.tsx\:30
+
+Extend
+
+```text
+Existing bar; same bar without Team rows, - when 0 of 0
+```
+
+CompletionOutlook
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs\:1
+
+CreateNew
+
+```text
+New in this feature: S3 creates it because no existing owner (ItemForecast, DeliveryCompletionForecast, AggregatedWhenForecast, Delivery) can hold the date rule for items of every level; S4 adds the upper-item blend to that same new type, it does not create a second one
+```
+
+##### Impact
+
+domain value object
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Domain\/ItemProgress\.cs\:1
+
+Changed
+
+```text
+New; level 2 reads it from FeatureWork
+```
+
+architecture test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OnlyOwnersReadFeatureWorkArchUnitTest\.cs\:1
+
+Changed
+
+```text
+New rule with a shrinking exception list
+```
+
+domain value object
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs\:1
+
+Changed
+
+```text
+New; S3 creates it, S4 adds the upper-item blend
+```
+
+domain entity
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs\:6
+
+Changed
+
+```text
+Level-2 members unchanged
+```
+
+wire dto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureDto\.cs\:9
+
+Changed
+
+```text
+Additive fields; level-2 fields unchanged
+```
+
+wire dto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureListRowDto\.cs\:13
+
+Changed
+
+```text
+Additive; per-Team dictionaries kept for level 2
+```
+
+react component
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.tsx\:31
+
+Changed
+
+```text
+Columns read the new fields
+```
+
+react component
+
+Lighthouse\.Frontend\/src\/components\/Common\/FeatureListDataGrid\/FeatureProgressIndicator\.tsx\:30
+
+Changed
+
+```text
+Upper rows show one bar
+```
+
+##### Agreement
+
+None.
+
+##### Not applicable
+
+None.
+
+##### Boundaries
+
+None.
+
+##### Observations
+
+None.
+
+##### Equality
+
+None.
+
+##### Constructors
+
+None.
+
+##### Laws
+
+None.
+
+##### Refuted
+
+None.
+
+##### Claims
+
+None.
+
+##### States
+
+None.
+
+##### Models
+
+None.
+
+##### Closure
+
+None.
+
+##### Risks
+
+None.
+
+##### Architectural tests
+
+###### T5
+
+```text
+FeatureWork is read only by Work Items, Forecasting and Team metrics; every other reader asks ItemProgress or the outlook (shrinking exception list)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OnlyOwnersReadFeatureWorkArchUnitTest\.cs
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~OnlyOwnersReadFeatureWorkArchUnitTest"
+```
+
+##### Contract tests
 
 None.
 
@@ -702,9 +3808,274 @@ P9
 
 #### Prefactoring
 
-None.
+```text
+L1 stubs, one refactor(mapping) commit before the oracle RED: ConnectionMapping.ParentSourceOn(LevelId) answering today's Team value for level 1 and Portfolio value for level 2, and the items-without-parent count on the unit read declared and unfilled. Follow-up it eases: S5 stores the source per level and counts. Per file: ConnectionMapping.cs, ConnectionMappingRecord.cs, ConnectionMappingAdministrationService.cs, ConnectionMappingsController.cs, ParentSourceSelector.cs, UpperUnitRefresh.cs not-applicable (one type each); ParentSourcesList.tsx and ConnectionMappingTab.tsx not-applicable (private sub-components with their own props serve one exported component); ItemsWithoutParentNote.tsx new
+```
+
+```text
+Parent choice for Teams and Portfolios, unit overrides, and the mapping wire as today
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Domain\/ParentSourceSelectorTest\.cs
+
+##### Verification
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~ParentSourceSelectorTest|FullyQualifiedName~ConnectionMappingTest|FullyQualifiedName~ConnectionMappingAdministrationServiceTest"
+pnpm --dir Lighthouse.Frontend test src/components/Common/ConnectionDefault/ParentSourcesList.test.tsx src/pages/Settings/Organization/ConnectionMappingTab.test.tsx
+```
 
 #### Records
+
+##### Decisions
+
+None.
+
+##### Constraints
+
+None.
+
+##### Reuse
+
+ItemsWithoutParentNote
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/ItemsWithoutParentNote\.tsx\:1
+
+CreateNew
+
+```text
+Follows ItemsHeldElsewhereNote (Portfolios/Detail) as an info note; no note counts items without parent
+```
+
+ConnectionMapping
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/ConnectionMapping\.cs\:10
+
+Extend
+
+```text
+Owns types per connection and level id; extended with the parent source per level
+```
+
+ConnectionMappingRecord
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/ConnectionMappingRecord\.cs\:3
+
+Extend
+
+```text
+Existing stored mapping; stores the parent source per level
+```
+
+ConnectionMappingAdministrationService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/ConnectionMappingAdministrationService\.cs\:16
+
+Extend
+
+```text
+Existing mapping writes; sets the parent source per level
+```
+
+ConnectionMappingsController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/ConnectionMappingsController\.cs\:17
+
+Extend
+
+```text
+Existing mapping routes; read and write the parent source per level
+```
+
+ParentSourceSelector
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Domain\/ParentSourceSelector\.cs\:25
+
+Extend
+
+```text
+Owns parent choice; reads the source of the level the unit sits on, unit override first
+```
+
+UpperUnitRefresh
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/UpperUnitRefresh\.cs\:6
+
+Extend
+
+```text
+Owns the refresh of an upper unit; extended per slice: S1 deletes FeatureWork and forecast rows when its unit is not on place 2; S2 refreshes units of any upper level; S5 reads the parent source of the unit level
+```
+
+ParentSourcesList
+
+Lighthouse\.Frontend\/src\/components\/Common\/ConnectionDefault\/ParentSourcesList\.tsx\:222
+
+Extend
+
+```text
+Existing parent-source editor; one list per level
+```
+
+ConnectionMappingTab
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionMappingTab\.tsx\:166
+
+Extend
+
+```text
+Existing mapping tab; hosts the parent sources per level
+```
+
+##### Impact
+
+react component
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/ItemsWithoutParentNote\.tsx\:1
+
+Changed
+
+```text
+New note; nothing while loading, one line with Retry on failure
+```
+
+domain aggregate
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/ConnectionMapping\.cs\:10
+
+Changed
+
+```text
+Levels 1 and 2 filled from today's Team and Portfolio values
+```
+
+persistence record
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/ConnectionMappingRecord\.cs\:3
+
+Changed
+
+```text
+Stored data migrated: today's values fill levels 1 and 2
+```
+
+application service
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/ConnectionMappingAdministrationService\.cs\:16
+
+Changed
+
+```text
+Additive write
+```
+
+http adapter
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/ConnectionMappingsController\.cs\:17
+
+Changed
+
+```text
+Additive wire fields
+```
+
+domain policy
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Domain\/ParentSourceSelector\.cs\:25
+
+Changed
+
+```text
+Levels 1 and 2 choose as today
+```
+
+application service
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/UpperUnitRefresh\.cs\:6
+
+Changed
+
+```text
+Refresh path of every upper unit; level-2 behaviour unchanged
+```
+
+react component
+
+Lighthouse\.Frontend\/src\/components\/Common\/ConnectionDefault\/ParentSourcesList\.tsx\:222
+
+Changed
+
+```text
+Rows per level
+```
+
+react page
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionMappingTab\.tsx\:166
+
+Changed
+
+```text
+Section added
+```
+
+##### Agreement
+
+None.
+
+##### Not applicable
+
+None.
+
+##### Boundaries
+
+None.
+
+##### Observations
+
+None.
+
+##### Equality
+
+None.
+
+##### Constructors
+
+None.
+
+##### Laws
+
+None.
+
+##### Refuted
+
+None.
+
+##### Claims
+
+None.
+
+##### States
+
+None.
+
+##### Models
+
+None.
+
+##### Closure
+
+None.
+
+##### Risks
+
+None.
+
+##### Architectural tests
+
+None.
+
+##### Contract tests
 
 None.
 
