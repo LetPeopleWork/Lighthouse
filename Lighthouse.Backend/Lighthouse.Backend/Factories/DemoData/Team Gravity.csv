@@ -103,3 +103,9 @@ OE-011-001,Site survey for tidal array,Done,User Story,OE-011,{w-28},{w-22},,{w-
 OE-011-002,Install seabed anchor points,Done,User Story,OE-011,{w-24},{w-16},,{w-16}
 OE-011-003,Fix turbine blade cavitation,Done,Bug,OE-011,{w-18},{w-11},,{w-11}
 OE-011-004,Commission grid connection,Done,User Story,OE-011,{w-12},{w-4},,{w-4}
+OE-012-001,Map floating debris hotspots,Backlog,User Story,OE-012,,,,
+OE-012-002,Build skimmer vessel prototype,Backlog,User Story,OE-012,,,,
+OE-012-003,Plan collected plastic recycling,Backlog,User Story,OE-012,,,,
+OE-013-001,Select acoustic modem hardware,Backlog,User Story,OE-013,,,,
+OE-013-002,Lay relay buoy chain,Backlog,User Story,OE-013,,,,
+OE-013-003,Test long-range signal loss,Backlog,User Story,OE-013,,,,
