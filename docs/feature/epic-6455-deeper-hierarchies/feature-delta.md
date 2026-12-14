@@ -1190,6 +1190,31 @@ S4 = B4 #6842, S5 = B5 #6844.
 | DL12 | **A new level is named while it is added** (maintainer, 2026-12-13): "+" on a row opens today's rename fields (unit and item, singular and plural), empty, and Add saves the level with those words. No placeholder is ever shown; `RenameLevelDialog` is reused. |
 | DL13 | **Leaf units and upper units, nothing in between** (maintainer, 2026-12-14): there are only leaf units (the Teams) and upper units (every other level). No code, screen or test branches on a level number or id (2, 3 or 99); a level-2 unit and a level-10 unit look and behave the same. The one exception is a rule the design ties to the place right above the Teams (default size, DD9; write-back, DD27), asked through `LevelPosition`, never a level id, and mostly on settings. How data cascades up and down every level is feature C. |
 
+### Resume here (2026-12-14, end of day)
+
+Feature B: S1 (#6851), S2 (#6841) and S3 (#6852) are pushed. S1 and S2 are Closed with CI green; S3 was pushed as
+`6bc1094ce..16438b185` (CI run 49335131483 watched at the stop). Tomorrow: S4 (B4 #6842) and S5 (B5 #6844), rigor
+standard (DL8: sonnet crafts, haiku reviews), then the feature's final gates and the finalize checklist.
+
+1. **Start of S4: sketches with the maintainer first.** S4 shows dates and progress for items above the Teams, so it
+   needs the visualization skill and a UI sketch the maintainer approves before the acceptance designer runs. Also
+   decide where the new reason "a Feature has no Work Items" shows: today it is exposed only at the Delivery read
+   port (`DeliveryContents.ReasonsWithoutForecast`); `DeliveryWithLikelihoodDto` still names Teams only.
+2. **S4 design gap to settle before the oracle:** the per-Feature outlook builder lives in
+   `Promises.Domain.DeliveryCompletionForecast.OutlookOf` (the shared kernel may not reach Modules), while
+   `ItemForecast.LeafUnitsWithoutForecast`/`CanBeForecast` still answer the same question for `FeatureDto`,
+   `FeatureListRowDto` and `DeliveryWithLikelihoodDto`. S4 blends upper items inside Forecasting, which may not read
+   Promises: one item-level outlook builder, decided by the architect.
+3. **Prompts:** root contexts are in `~/.cache/nwdes/6455b/` (`ctx-common.md` carries DL13). Write `ctx-*4.md` from
+   the S3 ones; every dispatch passes `model` explicitly.
+4. **Wrap-up list for feature B** is in the AFK marker (`wrapup_feature_b`): renames left from S2, the three-level demo
+   data and tracker boards (ask before touching them), the E2E lint warnings to compare, and the S2/S3 review advice.
+
+**Frontend modularization notes (for the future Epic):** the unit pages are now `LeafUnitDetail` (leaf units) and
+`UpperUnitDetail` (every level above 1), one component per kind of unit, never per level (DL13). The Overview builds
+one `UnitsOfLevelTable` per upper level. When the frontend is split into modules, these belong to the module of the
+unit kind, not to a Teams or Portfolios module.
+
 ### Resume here (2026-12-13, end of day)
 
 Feature A is shipped (CI green, run 49154995255). Feature B is recorded in nwdes; B1 #6851 is Active. Its first
