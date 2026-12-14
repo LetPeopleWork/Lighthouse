@@ -42,7 +42,7 @@ namespace Lighthouse.Backend.API
         [HttpGet]
         [RbacGuard(RbacGuardRequirement.TeamRead, LevelRouteKey = "levelId", ScopeIdRouteKey = "unitId")]
         public Task<IActionResult> Get(int levelId, int unitId)
-            => AboveTheLevelAboveTheLeafUnitsWhereTheUnitIs(levelId, unitId, () => AtLevel(levelId,
+            => UpperUnitWhereTheUnitIs(levelId, unitId, () => AtLevel(levelId,
                 async leafUnits => (await leafUnits.Get(unitId)).AsAnswer(),
                 async upperUnits => (await upperUnits.Get(unitId)).AsAnswer()));
 
@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.API
         [HttpGet("settings")]
         [RbacGuard(RbacGuardRequirement.TeamRead, LevelRouteKey = "levelId", ScopeIdRouteKey = "unitId")]
         public Task<IActionResult> Settings(int levelId, int unitId)
-            => AboveTheLevelAboveTheLeafUnitsWhereTheUnitIs(levelId, unitId, () => AtLevel(levelId,
+            => UpperUnitWhereTheUnitIs(levelId, unitId, () => AtLevel(levelId,
                 async leafUnits => (await leafUnits.Settings(unitId)).AsAnswer(),
                 async upperUnits => (await upperUnits.Settings(unitId)).AsAnswer()));
 
@@ -87,7 +87,7 @@ namespace Lighthouse.Backend.API
         [LicenseGuard(LevelRouteKey = "levelId")]
         [RbacGuard(RbacGuardRequirement.TeamWrite, LevelRouteKey = "levelId", ScopeIdRouteKey = "unitId")]
         public Task<IActionResult> Save(int levelId, int unitId, [FromBody, ModelBinder(typeof(UnitSettingBinder))] JsonElement setting)
-            => AboveTheLevelAboveTheLeafUnitsWhereTheUnitIs(levelId, unitId, () => AtLevel(levelId,
+            => UpperUnitWhereTheUnitIs(levelId, unitId, () => AtLevel(levelId,
                 async leafUnits => (await leafUnits.Save(unitId, settingBodies.Read<TeamSettingDto>(setting))).AsAnswer(),
                 async upperUnits => (await upperUnits.Save(unitId, settingBodies.Read<PortfolioSettingDto>(setting))).AsAnswer()));
 
@@ -101,10 +101,10 @@ namespace Lighthouse.Backend.API
         private async Task<IActionResult> WhereTheUnitIs(int levelId, int unitId, Func<Task<IActionResult>> answer)
             => unitReader.Exists(new UnitId(LevelId.FromNumber(levelId), unitId)) ? await answer() : NotFound();
 
-        // The first two levels answer a missing unit as they always did; a unit above them is read by its number alone, so
-        // its level is checked first, and a number held on another level is not found here.
-        private Task<IActionResult> AboveTheLevelAboveTheLeafUnitsWhereTheUnitIs(int levelId, int unitId, Func<Task<IActionResult>> answer)
-            => levelId > LevelId.Portfolio.ToNumber() ? WhereTheUnitIs(levelId, unitId, answer) : answer();
+        // The leaf units answer a missing unit as they always did; an upper unit is read by its number alone, so its level
+        // is checked first, and a number held on another level is not found here.
+        private Task<IActionResult> UpperUnitWhereTheUnitIs(int levelId, int unitId, Func<Task<IActionResult>> answer)
+            => LevelId.FromNumber(levelId).IsUpper ? WhereTheUnitIs(levelId, unitId, answer) : answer();
 
         private Task<IActionResult> AtLevel(int levelId, Func<LeafUnitEndpoints, Task<IActionResult>> leafAnswer, Func<UpperUnitEndpoints, Task<IActionResult>> upperAnswer)
         {
