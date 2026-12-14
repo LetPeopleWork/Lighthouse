@@ -2901,6 +2901,70 @@ Extend
 IsPortfolio becomes IsUpper / UnitId.Role for any upper level
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/BackdatedBlockedSpells\.cs
+
+Extend
+
+```text
+it writes the holding unit's own level instead of letting the column default to 2
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Policies\/FeatureBlockedTransitionCaptureHandler\.cs
+
+Extend
+
+```text
+it writes the unit's own level from the event
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Contracts\/FeatureBlocked\.cs
+
+Extend
+
+```text
+it carries the unit (level and number) so the capture handler can write the level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/FeatureBlockedEvents\.cs
+
+Extend
+
+```text
+fills the unit's level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/FeatureBlockedTransition\.cs
+
+Extend
+
+```text
+gains the level so writers set it
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Adapters\/Persistence\/ForecastInputFingerprintStore\.cs
+
+Extend
+
+```text
+it writes the fingerprint of the unit on place 2 with that unit's own level, asked through LevelPosition
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Adapters\/Persistence\/DefaultSizeGuessStore\.cs
+
+Extend
+
+```text
+they stage only for a unit on place 2 (LevelPosition, DD9) and write its own level
+```
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Edit\/EditPortfolio\.tsx
+
+Extend
+
+```text
+it uses the unitSingular word of the level in the address (DL13)
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UnitOnALevelAboveTest\.cs
 
 #### Verification
@@ -3021,6 +3085,14 @@ Level check constraints for a unit on any level (design section 2, "never a Team
 
 ```text
 Migration: one migration made with Lighthouse.Backend/Create-Migration.ps1 (never dotnet ef directly), named RelaxUpperUnitLevelChecks; it writes <timestamp>_RelaxUpperUnitLevelChecks.cs and .Designer.cs into Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations and Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations and regenerates both model snapshots (declared targets). The four migration files have script-chosen timestamps, so they are declared by folder here and the crafter commits exactly those. Relaxing a check constraint is expand-only: every row valid before stays valid, and an older binary never writes a level it does not know. SQLite rebuilds the table to change a check; the generated migration does that. No HistoricalSchemaPatch entry is needed: no column is added.
+```
+
+```text
+A level-3 unit works like a level-2 one (DL13): every writer of an upper-unit level column writes the unit's own level, never the default 2. Checked writers: FeaturePortfolio join rows (declared in LighthouseAppContext), Features.HolderLevelId (ItemHolderStore already writes the unit's LevelId), FeatureBlockedTransitions (BackdatedBlockedSpells, FeatureBlockedTransitionCaptureHandler through FeatureBlocked), ForecastFingerprints (ForecastInputFingerprintStore) and DefaultSizeGuesses (DefaultSizeGuessStore). Deliveries (DeliveriesController) and the demo data (DemoDataService) still create only level-2 rows; Deliveries on upper units are feature C, so they stay out of S2.
+```
+
+```text
+Upper unit page read failure: a 403 or 404 shows the no-access alert; any other failure shows the could-not-load look, never an empty page. Both are pinned by existing approved tests, UnitAddress.test.tsx and UnitDetail.anyLevel.test.tsx.
 ```
 
 ##### Constraints
@@ -3419,6 +3491,86 @@ Extend
 Existing owner; its test of a unit's level moves from IsPortfolio (level id 2) to IsUpper / UnitId.Role, so it treats a unit on any upper level as it treats a Portfolio today
 ```
 
+BackdatedBlockedSpells
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/BackdatedBlockedSpells\.cs\:7
+
+Extend
+
+```text
+Writes FeatureBlockedTransition rows for backdated spells; it writes the holding unit's own level instead of letting the column default to 2
+```
+
+FeatureBlockedTransitionCaptureHandler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Policies\/FeatureBlockedTransitionCaptureHandler\.cs\:8
+
+Extend
+
+```text
+Writes the open blocked spell on FeatureBlocked; it writes the unit's own level from the event
+```
+
+FeatureBlocked
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Contracts\/FeatureBlocked\.cs\:8
+
+Extend
+
+```text
+The event names the holding unit by number only; it carries the unit (level and number) so the capture handler can write the level
+```
+
+FeatureBlockedEvents
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/FeatureBlockedEvents\.cs\:9
+
+Extend
+
+```text
+Publishes FeatureBlocked; fills the unit's level
+```
+
+FeatureBlockedTransition
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/FeatureBlockedTransition\.cs\:3
+
+Extend
+
+```text
+Holds PortfolioId with the level as a shadow column defaulting to 2; gains the level so writers set it
+```
+
+ForecastInputFingerprintStore
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Adapters\/Persistence\/ForecastInputFingerprintStore\.cs\:11
+
+Extend
+
+```text
+Its insert SQL selects units WHERE LevelId = 2 and lets the level column default; it writes the fingerprint of the unit on place 2 with that unit's own level, asked through LevelPosition
+```
+
+DefaultSizeGuessStore
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Adapters\/Persistence\/DefaultSizeGuessStore\.cs\:11
+
+Extend
+
+```text
+Stage and StageForNewPortfolio write a guess for any upper unit with the level defaulting to 2; they stage only for a unit on place 2 (LevelPosition, DD9) and write its own level
+```
+
+EditPortfolio
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Edit\/EditPortfolio\.tsx\:29
+
+Extend
+
+```text
+Its title reads "Create <Portfolio term>" on every upper level; it uses the unitSingular word of the level in the address (DL13)
+```
+
 ##### Impact
 
 http adapter
@@ -3809,6 +3961,86 @@ Changed
 
 ```text
 Units above level 2 handled as upper units; levels 1 and 2 behave as today
+```
+
+application service
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/BackdatedBlockedSpells\.cs\:7
+
+Changed
+
+```text
+Spells of level-3 items are stored under their unit
+```
+
+domain event handler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Policies\/FeatureBlockedTransitionCaptureHandler\.cs\:8
+
+Changed
+
+```text
+Level-3 spells stored with level 3
+```
+
+domain event contract
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Contracts\/FeatureBlocked\.cs\:8
+
+Changed
+
+```text
+Additive field; subscribers that read the number unchanged
+```
+
+application service
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/FeatureBlockedEvents\.cs\:9
+
+Changed
+
+```text
+Publisher fills the new field
+```
+
+persistence entity
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/FeatureBlockedTransition\.cs\:3
+
+Changed
+
+```text
+Writers set the level; reads unchanged
+```
+
+persistence adapter
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Adapters\/Persistence\/ForecastInputFingerprintStore\.cs\:11
+
+Changed
+
+```text
+Fingerprints follow place 2, whatever its level id
+```
+
+persistence adapter
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Adapters\/Persistence\/DefaultSizeGuessStore\.cs\:11
+
+Changed
+
+```text
+No size guess above place 2; place-2 behavior unchanged
+```
+
+react page
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Edit\/EditPortfolio\.tsx\:29
+
+Changed
+
+```text
+Create and edit titles name the level's own unit word
 ```
 
 ##### Agreement

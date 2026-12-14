@@ -534,7 +534,7 @@
 "C": 1,
 "D": 7,
 "E": 9,
-"F": 607,
+"F": 633,
 "K": 7,
 "L": 6,
 "N": 45,
@@ -2006,7 +2006,9 @@
 "F572",
 "F573",
 "F589",
-"F590"
+"F590",
+"F616",
+"F617"
 ],
 "impact": [
 {
@@ -2242,6 +2244,54 @@
 "kind": "persistence repository",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:9",
 "reason": "F606"
+},
+{
+"decision": "Changed",
+"kind": "application service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/BackdatedBlockedSpells.cs:7",
+"reason": "F626"
+},
+{
+"decision": "Changed",
+"kind": "domain event handler",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/FeatureBlockedTransitionCaptureHandler.cs:8",
+"reason": "F627"
+},
+{
+"decision": "Changed",
+"kind": "domain event contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/FeatureBlocked.cs:8",
+"reason": "F628"
+},
+{
+"decision": "Changed",
+"kind": "application service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureBlockedEvents.cs:9",
+"reason": "F629"
+},
+{
+"decision": "Changed",
+"kind": "persistence entity",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/FeatureBlockedTransition.cs:3",
+"reason": "F630"
+},
+{
+"decision": "Changed",
+"kind": "persistence adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs:11",
+"reason": "F631"
+},
+{
+"decision": "Changed",
+"kind": "persistence adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStore.cs:11",
+"reason": "F632"
+},
+{
+"decision": "Changed",
+"kind": "react page",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.tsx:29",
+"reason": "F633"
 }
 ],
 "reuse": [
@@ -2478,6 +2528,54 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:9",
 "reason": "F604",
 "symbol": "PortfolioRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/BackdatedBlockedSpells.cs:7",
+"reason": "F618",
+"symbol": "BackdatedBlockedSpells"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/FeatureBlockedTransitionCaptureHandler.cs:8",
+"reason": "F619",
+"symbol": "FeatureBlockedTransitionCaptureHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/FeatureBlocked.cs:8",
+"reason": "F620",
+"symbol": "FeatureBlocked"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureBlockedEvents.cs:9",
+"reason": "F621",
+"symbol": "FeatureBlockedEvents"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/FeatureBlockedTransition.cs:3",
+"reason": "F622",
+"symbol": "FeatureBlockedTransition"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs:11",
+"reason": "F623",
+"symbol": "ForecastInputFingerprintStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStore.cs:11",
+"reason": "F624",
+"symbol": "DefaultSizeGuessStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.tsx:29",
+"reason": "F625",
+"symbol": "EditPortfolio"
 }
 ]
 },
@@ -2687,6 +2785,46 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs",
 "reason": "F602"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/BackdatedBlockedSpells.cs",
+"reason": "F608"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/FeatureBlockedTransitionCaptureHandler.cs",
+"reason": "F609"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/FeatureBlocked.cs",
+"reason": "F610"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureBlockedEvents.cs",
+"reason": "F611"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/FeatureBlockedTransition.cs",
+"reason": "F612"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs",
+"reason": "F613"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStore.cs",
+"reason": "F614"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditPortfolio.tsx",
+"reason": "F615"
 }
 ],
 "verification": [
@@ -3801,9 +3939,35 @@
 "F605": "Existing owner of mapping writes; only its IsPortfolio check becomes IsUpper so a unit on any upper level is accepted. The parent source per level stays S5's change to this same file",
 "F606": "Units above level 2 handled as upper units; levels 1 and 2 behave as today",
 "F607": "S2 changes only the IsUpper line; S5 keeps its own target and impact row for the parent source per level",
+"F608": "it writes the holding unit's own level instead of letting the column default to 2",
+"F609": "it writes the unit's own level from the event",
 "F61": "Asks any level number",
+"F610": "it carries the unit (level and number) so the capture handler can write the level",
+"F611": "fills the unit's level",
+"F612": "gains the level so writers set it",
+"F613": "it writes the fingerprint of the unit on place 2 with that unit's own level, asked through LevelPosition",
+"F614": "they stage only for a unit on place 2 (LevelPosition, DD9) and write its own level",
+"F615": "it uses the unitSingular word of the level in the address (DL13)",
+"F616": "A level-3 unit works like a level-2 one (DL13): every writer of an upper-unit level column writes the unit's own level, never the default 2. Checked writers: FeaturePortfolio join rows (declared in LighthouseAppContext), Features.HolderLevelId (ItemHolderStore already writes the unit's LevelId), FeatureBlockedTransitions (BackdatedBlockedSpells, FeatureBlockedTransitionCaptureHandler through FeatureBlocked), ForecastFingerprints (ForecastInputFingerprintStore) and DefaultSizeGuesses (DefaultSizeGuessStore). Deliveries (DeliveriesController) and the demo data (DemoDataService) still create only level-2 rows; Deliveries on upper units are feature C, so they stay out of S2.",
+"F617": "Upper unit page read failure: a 403 or 404 shows the no-access alert; any other failure shows the could-not-load look, never an empty page. Both are pinned by existing approved tests, UnitAddress.test.tsx and UnitDetail.anyLevel.test.tsx.",
+"F618": "Writes FeatureBlockedTransition rows for backdated spells; it writes the holding unit's own level instead of letting the column default to 2",
+"F619": "Writes the open blocked spell on FeatureBlocked; it writes the unit's own level from the event",
 "F62": "Additive fields; per-Team dictionaries kept, so CLI and MCP clients stay compatible",
+"F620": "The event names the holding unit by number only; it carries the unit (level and number) so the capture handler can write the level",
+"F621": "Publishes FeatureBlocked; fills the unit's level",
+"F622": "Holds PortfolioId with the level as a shadow column defaulting to 2; gains the level so writers set it",
+"F623": "Its insert SQL selects units WHERE LevelId = 2 and lets the level column default; it writes the fingerprint of the unit on place 2 with that unit's own level, asked through LevelPosition",
+"F624": "Stage and StageForNewPortfolio write a guess for any upper unit with the level defaulting to 2; they stage only for a unit on place 2 (LevelPosition, DD9) and write its own level",
+"F625": "Its title reads \"Create <Portfolio term>\" on every upper level; it uses the unitSingular word of the level in the address (DL13)",
+"F626": "Spells of level-3 items are stored under their unit",
+"F627": "Level-3 spells stored with level 3",
+"F628": "Additive field; subscribers that read the number unchanged",
+"F629": "Publisher fills the new field",
 "F63": "Reads the progress pair and reason",
+"F630": "Writers set the level; reads unchanged",
+"F631": "Fingerprints follow place 2, whatever its level id",
+"F632": "No size guess above place 2; place-2 behavior unchanged",
+"F633": "Create and edit titles name the level's own unit word",
 "F64": "Additive per-level parent source",
 "F65": "Edits the source per level",
 "F66": "Stored rows migrated: today's Team and Portfolio values fill levels 1 and 2",
