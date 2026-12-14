@@ -1215,6 +1215,37 @@
         "tags": [
           "Levels"
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/LevelAddRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/LevelAddRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/LevelAddRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -15055,6 +15086,35 @@
         ],
         "type": "string"
       },
+      "LevelAddRequest": {
+        "required": [
+          "below"
+        ],
+        "type": "object",
+        "properties": {
+          "below": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "itemPlural": {
+            "type": "string",
+            "nullable": true
+          },
+          "itemSingular": {
+            "type": "string",
+            "nullable": true
+          },
+          "unitPlural": {
+            "type": "string",
+            "nullable": true
+          },
+          "unitSingular": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "LevelDto": {
         "required": [
           "itemPlural",
@@ -20341,6 +20401,14 @@
             ],
             "nullable": true
           },
+          "levelPlace": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UsageDataLevelPlace"
+              }
+            ],
+            "nullable": true
+          },
           "name": {
             "allOf": [
               {
@@ -20455,7 +20523,8 @@
           "WithinSleHorizonSwitched",
           "FeatureListSearched",
           "LevelRenamed",
-          "LevelRemoved"
+          "LevelRemoved",
+          "LevelAdded"
         ],
         "type": "string"
       },
@@ -20467,6 +20536,15 @@
           "From101To399",
           "From400",
           "Unknown"
+        ],
+        "type": "string"
+      },
+      "UsageDataLevelPlace": {
+        "enum": [
+          "Second",
+          "Third",
+          "Fourth",
+          "FifthOrHigher"
         ],
         "type": "string"
       },
