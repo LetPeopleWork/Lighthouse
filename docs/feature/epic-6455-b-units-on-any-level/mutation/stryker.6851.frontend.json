@@ -1,0 +1,84 @@
+{
+	"$schema": "../../../../Lighthouse.Frontend/node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6851.ts",
+		"related": false
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"incremental": true,
+	"incrementalFile": "reports/mutation/stryker-incremental-6851.json",
+	"concurrency": 4,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"mutate": [
+		"src/pages/Settings/Organization/LevelNamesDialog.tsx",
+		"src/pages/Settings/Organization/LevelsBox.tsx:18-18",
+		"src/pages/Settings/Organization/LevelsBox.tsx:20-20",
+		"src/pages/Settings/Organization/LevelsBox.tsx:27-28",
+		"src/pages/Settings/Organization/LevelsBox.tsx:40-41",
+		"src/pages/Settings/Organization/LevelsBox.tsx:44-57",
+		"src/pages/Settings/Organization/LevelsBox.tsx:90-102",
+		"src/pages/Settings/Organization/LevelsBox.tsx:105-105",
+		"src/pages/Settings/Organization/LevelsBox.tsx:108-109",
+		"src/pages/Settings/Organization/LevelsBox.tsx:116-118",
+		"src/pages/Settings/Organization/LevelsBox.tsx:120-120",
+		"src/pages/Settings/Organization/LevelsBox.tsx:132-133",
+		"src/pages/Settings/Organization/LevelsBox.tsx:144-144",
+		"src/pages/Settings/Organization/LevelsBox.tsx:148-148",
+		"src/pages/Settings/Organization/LevelsBox.tsx:151-151",
+		"src/pages/Settings/Organization/LevelsBox.tsx:231-241",
+		"src/pages/Settings/Organization/LevelsBox.tsx:258-258",
+		"src/pages/Settings/Organization/LevelsBox.tsx:265-265",
+		"src/pages/Settings/Organization/LevelsBox.tsx:283-292",
+		"src/pages/Settings/Organization/RenameLevelDialog.tsx:4-4",
+		"src/pages/Settings/Organization/RenameLevelDialog.tsx:17-30",
+		"src/pages/Settings/Organization/useLevelAboveChanges.ts:4-5",
+		"src/pages/Settings/Organization/useLevelAboveChanges.ts:15-16",
+		"src/pages/Settings/Organization/useLevelAboveChanges.ts:24-25",
+		"src/pages/Settings/Organization/useLevelAboveChanges.ts:40-42",
+		"src/pages/Settings/Organization/useLevelAboveChanges.ts:53-54",
+		"src/pages/Settings/Organization/useLevelAboveChanges.ts:56-56",
+		"src/pages/Settings/Organization/useLevelAboveChanges.ts:58-60",
+		"src/pages/Settings/Organization/useLevelAboveChanges.ts:73-76",
+		"src/pages/Settings/Organization/useLevelAboveChanges.ts:94-110",
+		"src/pages/Settings/Organization/useLevelAboveChanges.ts:113-116",
+		"src/components/Common/OnboardingStepper/levelsSentence.ts:3-3",
+		"src/components/Common/OnboardingStepper/levelsSentence.ts:5-5",
+		"src/components/Common/OnboardingStepper/levelsSentence.ts:7-11",
+		"src/models/UsageData/UsageData.ts:187-218",
+		"src/services/Api/LevelService.ts:8-8",
+		"src/services/Api/LevelService.ts:20-28",
+		"src/services/Api/LevelService.ts:39-39",
+		"src/services/Api/LevelService.ts:45-45",
+		"src/services/Api/LevelService.ts:47-47",
+		"src/services/Api/LevelService.ts:51-51",
+		"src/services/Api/LevelService.ts:53-57"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6851-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6851",
+	"disableTypeChecks": false
+}
