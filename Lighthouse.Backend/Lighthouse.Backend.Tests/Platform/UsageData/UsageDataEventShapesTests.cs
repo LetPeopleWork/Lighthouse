@@ -4,8 +4,9 @@ using Lighthouse.Backend.Platform.UsageData;
 namespace Lighthouse.Backend.Tests.Platform.UsageData
 {
     /// <summary>
-    /// When a vote was cast is the one thing a sizing event says, and which verdict a Refinement day
-    /// showed is the one thing the verdict event says; nothing else may say either. Checked
+    /// When a vote was cast is the one thing a sizing event says, which verdict a Refinement day
+    /// showed is the one thing the verdict event says, and where a level sits is the one thing adding or
+    /// removing a level says; nothing else may say any of them. Checked
     /// over every name on the list, each otherwise in the shape it is sent in, so a name appended later
     /// is covered without anybody remembering to add it here. The other parts are judged alongside it,
     /// so an event short of any one of them must still not fit.
@@ -43,6 +44,21 @@ namespace Lighthouse.Backend.Tests.Platform.UsageData
                     $"{name} carrying a verdict");
                 Assert.That(UsageDataEventShapes.Fits(inItsOwnShape with { RefinementVerdict = null }), Is.EqualTo(!isTheVerdictEvent),
                     $"{name} without a verdict");
+            }
+        }
+
+        [TestCaseSource(nameof(EveryName))]
+        public void A_level_place_is_carried_exactly_by_a_level_being_added_or_removed(UsageDataEventName name)
+        {
+            var isALevelEvent = name is UsageDataEventName.LevelAdded or UsageDataEventName.LevelRemoved;
+            var inItsOwnShape = InItsOwnShape(name, SizingMomentOf(name));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(UsageDataEventShapes.Fits(inItsOwnShape with { LevelPlace = UsageDataLevelPlace.Third }), Is.EqualTo(isALevelEvent),
+                    $"{name} carrying a level place: only adding or removing a level says where the level sits, and nothing else may carry it");
+                Assert.That(UsageDataEventShapes.Fits(inItsOwnShape with { LevelPlace = null }), Is.EqualTo(!isALevelEvent),
+                    $"{name} without a level place: a level added or removed is counted by its place, so one without it is dropped rather than counted as no place");
             }
         }
 
@@ -94,6 +110,7 @@ namespace Lighthouse.Backend.Tests.Platform.UsageData
                 UsageDataEventName.TeamRefinementDayVerdictShown => nameOnly with { RefinementVerdict = UsageDataRefinementVerdict.None },
                 UsageDataEventName.ReportCreated or UsageDataEventName.ReportOpened or UsageDataEventName.ReportPdfExportStarted => nameOnly with { ReportTemplate = UsageDataReportTemplate.ThenAndNow },
                 UsageDataEventName.WorkTrackingSystemFieldsChanged => nameOnly with { Updates = UsageDataUpdates.Now },
+                UsageDataEventName.LevelAdded or UsageDataEventName.LevelRemoved => nameOnly with { LevelPlace = UsageDataLevelPlace.Second },
                 _ => nameOnly,
             };
         }

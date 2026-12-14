@@ -1,9 +1,351 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F387",
+"test": "A_Premium_admin_adds_a_level_on_top_of_the_Initiatives_and_it_gets_id_three_with_no_types_ticked",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs"
+},
+"expected": "F385",
+"stimulus": "F384",
+"user_result": "F386"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F391",
+"test": "A_level_inserted_above_the_Teams_gets_the_next_id_and_the_Initiatives_keep_their_id_and_settings_one_place_higher",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs"
+},
+"expected": "F389",
+"stimulus": "F388",
+"user_result": "F390"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F111"
+],
+"still_passes_if": "F395",
+"test": "Adding_a_level_on_top_keeps_the_per_Team_work_and_forecast_of_the_Initiatives_items",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs"
+},
+"expected": "F393",
+"stimulus": "F392",
+"user_result": "F394"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F111"
+],
+"still_passes_if": "F399",
+"test": "The_items_of_Initiatives_that_are_no_longer_right_above_the_Teams_lose_their_per_Team_work_and_forecast",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs"
+},
+"expected": "F397",
+"stimulus": "F396",
+"user_result": "F398"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F112"
+],
+"still_passes_if": "F403",
+"test": "A_refresh_of_an_Initiative_that_left_the_second_place_writes_no_per_Team_work_for_its_items",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs"
+},
+"expected": "F401",
+"stimulus": "F400",
+"user_result": "F402"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F407",
+"test": "A_level_added_after_the_top_level_was_removed_gets_a_new_id_never_one_still_held",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs"
+},
+"expected": "F405",
+"stimulus": "F404",
+"user_result": "F406"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F411",
+"test": "Without_Premium_a_third_level_is_refused_naming_Premium_and_nothing_changes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs"
+},
+"expected": "F409",
+"stimulus": "F408",
+"user_result": "F410"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F415",
+"test": "Adding_above_a_level_the_organization_does_not_have_is_refused_as_not_found_and_nothing_changes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs"
+},
+"expected": "F413",
+"stimulus": "F412",
+"user_result": "F414"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F419",
+"test": "A_level_with_a_blank_name_is_refused_naming_the_blank_field_and_nothing_changes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs"
+},
+"expected": "F417",
+"stimulus": "F416",
+"user_result": "F418"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F423",
+"test": "Of_two_admins_adding_a_level_at_once_one_is_saved_and_the_other_is_told_the_levels_changed_meanwhile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs"
+},
+"expected": "F421",
+"stimulus": "F420",
+"user_result": "F422"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F427",
+"test": "opens the four names empty with no placeholder and keeps Add disabled until all four are typed; shows the refusal's text, reads the levels again and reports nothing when the add is refused; keeps Add busy while the add is on its way; offers a viewer no way to add a level",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.addLevel.test.tsx"
+},
+"expected": "F425",
+"stimulus": "F424",
+"user_result": "F426"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F431",
+"test": "names every level, from the Squads up, in the sentence of an organization with four levels",
+"test_path": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx"
+},
+"expected": "F429",
+"stimulus": "F428",
+"user_result": "F430"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F435",
+"test": "removes the empty level once confirmed, reports it, and then shows one level; reports the removal of the empty top level of three on the third place (and OnboardingStepper.levels.test.tsx: removes the level above, reports it ...)",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx"
+},
+"expected": "F433",
+"stimulus": "F432",
+"user_result": "F434"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F439",
+"test": "A_level_place_is_carried_exactly_by_a_level_being_added_or_removed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/UsageData/UsageDataEventShapesTests.cs"
+},
+"expected": "F437",
+"stimulus": "F436",
+"user_result": "F438"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F443",
+"test": "adds a named level directly above the given level by posting the level and the four names",
+"test_path": "Lighthouse.Frontend/src/services/Api/LevelService.test.ts"
+},
+"expected": "F441",
+"stimulus": "F440",
+"user_result": "F442"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F447",
+"test": "DomainEventsLiveWithTheirPublisherArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventsLiveWithTheirPublisherArchUnitTest.cs"
+},
+"expected": "F445",
+"stimulus": "F444",
+"user_result": "F446"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "design",
+"reason": "F451"
+},
+"expected": "F449",
+"stimulus": "F448",
+"user_result": "F450"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F455",
+"test": "Without_Premium_a_second_level_is_still_added_with_its_words_and_takes_id_two_again",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs"
+},
+"expected": "F453",
+"stimulus": "F452",
+"user_result": "F454"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F459",
+"test": "adds a level named as typed above %s and reports it on its place, %s below it, %s",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.addLevel.test.tsx"
+},
+"expected": "F457",
+"stimulus": "F456",
+"user_result": "F458"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F463",
+"test": "A_System_Admin_on_the_free_tier_adds_a_named_second_level_above_the_Teams_and_gets_it_with_its_words; Adding_a_named_third_level_on_the_free_tier_is_refused_with_level_needs_premium_naming_Premium; Adding_a_named_level_above_a_level_nobody_created_is_refused_with_level_not_found; Adding_a_named_level_with_a_blank_name_is_refused_with_level_name_missing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelRemovedWireContractTest.cs"
+},
+"expected": "F461",
+"stimulus": "F460",
+"user_result": "F462"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F467",
+"test": "OnlyLevelPositionComparesPositionsArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OnlyLevelPositionComparesPositionsArchUnitTest.cs"
+},
+"expected": "F465",
+"stimulus": "F464",
+"user_result": "F466"
+}
+]
+},
 "counters": {
 "B": 4,
 "C": 1,
 "D": 7,
-"F": 383,
+"F": 467,
 "K": 7,
 "L": 6,
 "N": 45,
@@ -2449,14 +2791,98 @@
 "F381": "An open upper item without children counts as nothing left. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N15. Simulation argv: quint run m_N15.qnt --main=completion_outlook --invariant=UpperWithoutChildrenHasNoForecast --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N15.qnt --main=completion_outlook --invariant=UpperWithoutChildrenHasNoForecast --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result \"found a counterexample\", [violation] Found an issue",
 "F382": "Bounded model checking to 6 steps: quint verify levels_b1.qnt --invariant=All --max-steps=6 --server-endpoint 127.0.0.1:8822 answered [ok] No violation found; seeded simulation (quint run, 20000 samples, 12 steps, seed 0x6851) found none either; each invariant's mutant is violated under both. Holds for at most four levels, two admins and one refresh, to 6 steps",
 "F383": "Bounded model checking: quint verify completion_outlook.qnt --invariant=All --max-steps=1 --server-endpoint 127.0.0.1:8822 answered [ok] No violation found; one step covers every combination, because each state is drawn whole from the domain (three item and Team codes); seeded simulation (quint run, seed 0x6852) found none; each invariant's mutant is violated under both",
+"F384": "A Premium System Admin adds a level named Program above the Initiatives, with Jira ticking Epic and Initiative for the Initiatives",
+"F385": "The add is done; the levels read Squads on place 1, Initiatives on place 2, Program on place 3 with level id 3; LevelIntroduced(3, 2) is published once; Jira ticks no type for the new level and keeps the Initiatives' types",
+"F386": "The admin sees the new level on top, with the words typed and no types ticked",
+"F387": "a mapping row for the new level holding an empty list, which still means no type ticked",
+"F388": "After Program was added on top, the admin inserts a level named Value Stream above the Teams",
+"F389": "The add is done; the levels read Squads 1, Value Stream (id 4) 2, Initiatives (id 2) 3, Program (id 3) 4; LevelIntroduced(4, 4) is published after LevelIntroduced(3, 2); Checkout keeps its key, query, types, states and connection",
 "F39": "Paradigm object_oriented, ports and adapters (CLAUDE.md, ARCHITECTURE.md). Owners and carriers: OrganisationStructure (OrganisationSetup domain aggregate) owns the level list, ids, order and count; LevelPosition (OrganisationSetup Contracts value object: leaf, place two, higher) is the one comparer of positions; LevelAllowance carries the licence answer into the aggregate; LevelAddOutcome and LevelWriteOutcome are the result types (no exceptions for domain outcomes); LevelIntroduced (OrganisationSetup Contracts) is the event; CompletionOutlook (Forecasting domain, closed choice NothingLeft | Forecast rows | NoForecast reasons) owns the date rule; ItemProgress (Work Items domain, done and total) owns progress; ConnectionMapping (OrganisationSetup domain) owns the parent source per level. No new per-process state.",
+"F390": "The new level sits between the Teams and the Initiatives, and the Initiatives keep their settings one place higher",
+"F391": "a unit setting outside key, query, types, states and connection (such as its default size) changed by the insert",
+"F392": "Checkout's items hold Payments' work and forecast rows; the admin adds a level on top of the Initiatives",
+"F393": "The add is done and every Checkout item keeps the same Teams working on it and the same Teams with a forecast row",
+"F394": "Adding a level on top changes no date or progress of the Initiatives' items",
+"F395": "the clean-up deleting and immediately rewriting identical rows",
+"F396": "Checkout's items hold Payments' work and forecast rows; the admin inserts a level above the Teams",
+"F397": "The add is done; every Checkout item has no per-Team work (FeaturesWithTheirWork) and no forecast row (ForecastsOf); Checkout holds the same items",
+"F398": "Items that left the level right above the Teams no longer count as per-Team work, and their unit keeps them",
+"F399": "start rows of the items left behind while completion rows are gone (only completion rows are read per Team)",
 "F4": "Adding a level above the second without Premium is refused, naming Premium, and the structure stays as it was",
 "F40": "Cross-layer algebra. Domain: structure states are ordered level-id lists with the Teams first; operations AddLevelAbove(below, names), RemoveLevelAbove; observations: ids by position, version. Outlook states NothingLeft, Forecast, NoForecast; operations Blend, Combine (display only). Application: add answers Added, NeedsPremium, NotFound, NameMissing, ChangedMeanwhile; nothing is saved or published on a refusal. Adapter: POST levels maps them to 201, 403 level-needs-premium, 404, 400, 409; trackers (Jira, Azure DevOps) are read by the existing refresh; an unreadable tracker keeps today's refresh failure. Infrastructure: one compare-and-set save of the structure; the event is dispatched after the save; the clean-up handlers are idempotent deletes; a refresh of a unit off place 2 deletes the same rows, which heals a refresh that ran during the change.",
+"F400": "After the insert above the Teams, Checkout is refreshed again",
+"F401": "After its refresh, Checkout's items have no per-Team work and no forecast row, and Checkout holds the same items",
+"F402": "A refresh that ran during the change cannot leave per-Team work behind on a unit off the second place",
+"F403": "a refresh that is skipped altogether for units off the second place, leaving the handler's clean result untouched",
+"F404": "Program added on top, Value Stream inserted above the Teams, the empty top level removed, then Solution added above the Initiatives",
+"F405": "The levels read Squads 1, Value Stream (id 4) 2, Initiatives (id 2) 3, Solution (id 5) 4: the id is the highest held plus one, never a held one",
+"F406": "Every level keeps a distinct id, so addresses and settings of existing levels never collide",
+"F407": "an id counter that never gives back a removed id (5 either way here)",
+"F408": "Without Premium, the admin adds a level above the Initiatives of a two-level organization",
+"F409": "The add answers NeedsPremium; the levels read back unchanged; nothing is announced",
+"F410": "A third level without Premium is refused, naming Premium, and the structure stays as it was",
+"F411": "a refusal that reads the licence after loading and saving nothing (allowed)",
+"F412": "The admin adds a level above level 7, which the organization does not have",
+"F413": "The add answers NotFound; levels unchanged; nothing announced",
+"F414": "A level is only ever added above a level that exists",
+"F415": "NotFound answered for the right reason after a write that was rolled back",
+"F416": "The admin adds a level whose item plural is blank",
+"F417": "The add answers NameMissing naming ItemPlural; levels unchanged; nothing announced",
+"F418": "A level is named while it is added and never shows a placeholder",
+"F419": "trimmed words stored with surrounding spaces kept on accepted names",
 "F42": "Rights on a third level (DL10): RbacGuardAttribute.RequirementAt maps every level above 1 to the upper-unit rights; C2 replaces it with rules per level and unit.",
+"F420": "Two admins add a level above the Initiatives against one version; the other admin's add (Value Stream) is saved first",
+"F421": "The later add answers ChangedMeanwhile; the levels read Squads, Initiatives, Value Stream (id 3); LevelIntroduced is published once",
+"F422": "Of two admins adding at once, one is saved and the other must look at the new levels first",
+"F423": "a retry of the lost add that is then refused for another reason",
+"F424": "The admin presses + on a row and looks at the four names; then adds while the server refuses with level-needs-premium; then adds while the server has not answered",
+"F425": "The four fields are empty without placeholders and Add is disabled; a refusal shows the refusal's text in the dialog, reads the levels again and reports nothing; Add is busy while the add is on its way; a viewer sees no +",
+"F426": "The admin types the new level's words, sees why an add was refused, and cannot add twice",
+"F427": "a refusal text shown outside the dialog as well",
+"F428": "The first-run set-up of an organization with four levels (Squads, Value Streams, Portfolios, Programs) arriving out of order",
+"F429": "The set-up sentence names the unit and item plurals of every level, the levels in order from the Squads up",
 "F43": "Reuse summary (design section 15): CREATE_NEW only for CompletionOutlook, LevelPosition, ItemProgress (and the B1 carriers LevelAllowance, LevelIntroduced, UsageDataLevelPlace); everything else is Reuse or Extend of the existing owner. Level words follow DL7: leaf unit and upper unit in every touched or new name.",
+"F430": "The set-up sentence names every level",
+"F431": "any grammar around the plurals, which no authority fixes",
+"F432": "A System Admin removes the empty top level from the Levels box (two levels, then three) or chooses Teams only in the set-up",
+"F433": "LevelRemoved is reported with levelPlace Second for the second level and Third for the top of three",
+"F434": "Removing a level is counted by its place only",
+"F435": "the place computed from the level id instead of the ordinal where both agree (only the three-level case separates them, ordinal 3 id 3)",
+"F436": "Every usage event name, in its own shape, with and without a level place",
+"F437": "Only LevelAdded and LevelRemoved fit with a place, and neither fits without one",
+"F438": "Usage data carries a level's place only on adding and removing a level, never on any other event",
+"F439": "a place value outside the closed enum, which the enum type already prevents",
 "F44": "Contract tests apply only to the levels wire, which a separately released client uses. The usage-data batch, the unit routes, the feature DTOs and the mapping wire are produced and consumed inside one deployable and change in the same commit, so their primary oracles cover them. The connection mapping's stored rows outlive the version and are covered by S5's migration of today's values into levels 1 and 2.",
+"F440": "The browser's level client adds a level named Program above level 2",
+"F441": "It posts to /levels the body below 2 plus unitSingular, unitPlural, itemSingular, itemPlural",
+"F442": "The words typed reach the server",
+"F443": "extra body fields beside the five",
+"F444": "The architecture rule over the event contracts",
+"F445": "LevelIntroduced lives with its publisher in OrganisationSetup Contracts (already green)",
+"F446": "Modules react to a new level only through the published event",
+"F447": "an event published from the right module but consumed through a direct call elsewhere",
+"F448": "A browser posts a usage batch with LevelAdded carrying levelPlace Third",
+"F449": "The server keeps the place from the batch DTO into the reported event and sends it on to the usage-data collector",
 "F45": "Level names: unit and item, singular and plural, non-blank (NameMissing); no length bound beyond today's rename rules.",
+"F450": "The place is actually counted, as docs/settings/usagedata.md promises",
+"F451": "No declared support observes the server's batch intake or the collector publisher (UsageDataController.AsTakenIn, UsageDataPublishedMessageTests); the design states the backend oracle does not check carriage. A support locator such as UsageDataPublishedMessageTests.cs must be declared to pin it",
+"F452": "Without Premium, with only the Teams left, the admin adds a level named Program above the Teams",
+"F453": "The add is done; the levels read Squads 1 and Program with id 2 on place 2; LevelIntroduced(2, 2) is published",
+"F454": "A second level stays free and is named as typed",
+"F455": "an allowance that counts only levels above the Teams with a different limit that still allows one",
+"F456": "In the Levels box of four levels, a Premium System Admin presses + on a row, types four names and presses Add",
+"F457": "addLevelAbove is called with the row's level id and the names; LevelAdded is reported once with levelPlace Second, Third, Fourth or FifthOrHigher for + on place 1 to 4; the levels are read again and the dialog closes",
+"F458": "The admin adds a level above any row, and usage data counts only its place",
+"F459": "extra properties beside name and levelPlace on the report (toHaveBeenCalledWith matches the whole object, so none pass)",
 "F46": "Number of levels: no upper bound with Premium (the authority states none); at most two without Premium. The formal model bounds the list at four levels; that bound is the checker's, not the product's.",
+"F460": "POST api/latest/levels with a body naming below and the four words: a second level on the free tier, a third level on the free tier, below 7, a blank item plural",
+"F461": "201 with the level in its words; 403 level-needs-premium naming Premium with levels unchanged; 404 level-not-found; 400 level-name-missing; the bodiless add-back and removal rows stay as they are",
+"F462": "A separately released client and the browser get the add's outcome by status and code",
+"F463": "409 level-changed-meanwhile on the body path, which the port scenario covers",
+"F464": "The architecture rule over every type of the product assembly, including types added later",
+"F465": "The rule fails on any comparison of level positions outside LevelPosition, shown failing on a deliberate violation",
+"F466": "Every rule that depends on where a level sits asks one owner, so a new level cannot be misplaced by a stray comparison",
+"F467": "a position comparison written through a helper the rule does not recognize; the locator is a Create target of the crafter, who authors it and must show it red on a deliberate violation",
 "F47": "Level id: highest held id plus one; never the position; a held id is never given again.",
 "F48": "Usage data: levelPlace is a closed enum of four values (Second, Third, Fourth, FifthOrHigher); never a name, id or count.",
 "F49": "No safeguards while a structure is reconfigured (DD8); wrong numbers for a short time are accepted.",

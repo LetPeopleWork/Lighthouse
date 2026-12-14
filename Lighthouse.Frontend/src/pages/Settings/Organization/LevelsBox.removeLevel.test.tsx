@@ -126,7 +126,7 @@ beforeEach(() => {
 /**
  * A System Admin on any licence removes the empty level above the Teams from its row, after a confirmation, and adds
  * it back from the box once Lighthouse holds the Teams only. A level that still holds units says how many to delete
- * first. Removing is reported as usage; adding back is not.
+ * first. Removing is reported as usage with the removed level's place; adding back is not.
  */
 describe("LevelsBox removing and adding back the level above the Teams", () => {
 	it("disables Remove on a level holding Portfolios and says how many to delete first, on the free tier too", async () => {
@@ -192,8 +192,48 @@ describe("LevelsBox removing and adding back the level above the Teams", () => {
 			await screen.findByText("Your organization has one level."),
 		).toBeInTheDocument();
 		expect(levelService.removeLevelAbove).toHaveBeenCalledTimes(1);
-		expect(reportUsage).toHaveBeenCalledWith({ name: "LevelRemoved" });
+		expect(reportUsage).toHaveBeenCalledWith({
+			name: "LevelRemoved",
+			levelPlace: "Second",
+		});
 		expect(screen.queryByText("Portfolio · Portfolios")).toBeNull();
+	});
+
+	it("reports the removal of the empty top level of three on the third place", async () => {
+		const programs: ILevel = {
+			level: 3 as ILevel["level"],
+			ordinal: 3,
+			unitSingular: "Program",
+			unitPlural: "Programs",
+			itemSingular: "Change",
+			itemPlural: "Changes",
+			unitCount: 0,
+		};
+		const levelService = aLevelServiceAnswering(() =>
+			Promise.resolve([levelOne, levelTwoHolding(2), programs]),
+		);
+		openTheLevelsBox(levelService);
+
+		await userEvent.click(
+			await within(
+				(await screen.findByText("Program · Programs")).closest(
+					"tr",
+				) as HTMLElement,
+			).findByRole("button", { name: "Remove" }),
+		);
+		await userEvent.click(
+			within(await screen.findByRole("dialog")).getByRole("button", {
+				name: "Remove",
+			}),
+		);
+
+		await waitFor(() =>
+			expect(reportUsage).toHaveBeenCalledWith({
+				name: "LevelRemoved",
+				levelPlace: "Third",
+			}),
+		);
+		expect(levelService.removeLevelAbove).toHaveBeenCalledTimes(1);
 	});
 
 	it("keeps the confirmation open with Could not save. Try again. when the removal fails", async () => {

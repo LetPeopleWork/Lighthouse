@@ -708,6 +708,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.Done>(), $"the other admin's removal of level 2 must be saved; it answered {outcome}");
             });
 
+        public void WillAddALevelAbove(LevelId below, LevelNames names)
+            => Queue(async services =>
+            {
+                var outcome = await services.GetRequiredService<ILevelAdministration>().AddLevelAbove(below, names);
+                Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.Done>(), $"the other admin's level above {below} must be saved; it answered {outcome}");
+            });
+
         public async Task TakeATurn(IServiceScopeFactory scopes)
         {
             if (writing.Value)

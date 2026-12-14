@@ -262,6 +262,7 @@ describe("The first-run set-up", () => {
 		expect(levelService.removeLevelAbove).toHaveBeenCalledTimes(1);
 		expect(usageReported.report).toHaveBeenCalledWith({
 			name: UsageDataEventName.LevelRemoved,
+			levelPlace: "Second",
 		});
 		expect(screen.queryByText(QUESTION)).toBeNull();
 		expect(screen.queryByText("Add Portfolio")).toBeNull();
@@ -309,6 +310,65 @@ describe("The first-run set-up", () => {
 		expect(await screen.findByText(ONE_LEVEL_SENTENCE)).toBeInTheDocument();
 		expect(screen.queryByText(QUESTION)).toBeNull();
 		expect(screen.queryByText("Add Portfolio")).toBeNull();
+	});
+
+	it("names every level, from the Squads up, in the sentence of an organization with four levels", async () => {
+		const valueStreams: ILevel = {
+			level: 4 as ILevel["level"],
+			ordinal: 2,
+			unitSingular: "Value Stream",
+			unitPlural: "Value Streams",
+			itemSingular: "Capability",
+			itemPlural: "Capabilities",
+			unitCount: 0,
+		};
+		const programs: ILevel = {
+			level: 3 as ILevel["level"],
+			ordinal: 4,
+			unitSingular: "Program",
+			unitPlural: "Programs",
+			itemSingular: "Change",
+			itemPlural: "Changes",
+			unitCount: 0,
+		};
+		openTheSetUp({
+			who: "premium admin",
+			levels: () =>
+				Promise.resolve([
+					programs,
+					squads,
+					{ ...portfolios, ordinal: 3 },
+					valueStreams,
+				]),
+			...noPortfolio,
+		});
+
+		const sentence = (await screen.findByText(/work on/)).textContent ?? "";
+		const named = [
+			"Squads",
+			"Tasks",
+			"Value Streams",
+			"Capabilities",
+			"Portfolios",
+			"Features",
+			"Programs",
+			"Changes",
+		];
+		expect(
+			named.filter((word) => !sentence.includes(word)),
+			`The set-up sentence reads "${sentence}"; it must name the units and items of every level, not only two.`,
+		).toEqual([]);
+		expect(
+			named
+				.filter((_, index) => index % 2 === 0)
+				.map((word) => sentence.indexOf(word)),
+			`The set-up sentence reads "${sentence}"; it names the levels from the Squads up, in the order they sit.`,
+		).toEqual(
+			named
+				.filter((_, index) => index % 2 === 0)
+				.map((word) => sentence.indexOf(word))
+				.sort((a, b) => a - b),
+		);
 	});
 
 	it("shows the steps without sentence and choice when the levels cannot be loaded", async () => {

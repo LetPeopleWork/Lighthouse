@@ -91,6 +91,23 @@ describe("LevelService", () => {
 
 		expect(mockedAxios.post).toHaveBeenCalledWith("/levels");
 	});
+
+	it("adds a named level directly above the given level by posting the level and the four names", async () => {
+		mockedAxios.post.mockResolvedValueOnce({ data: undefined });
+		const names = {
+			unitSingular: "Program",
+			unitPlural: "Programs",
+			itemSingular: "Change",
+			itemPlural: "Changes",
+		};
+
+		await levelService.addLevelAbove(2, names);
+
+		expect(mockedAxios.post).toHaveBeenCalledWith("/levels", {
+			below: 2,
+			...names,
+		});
+	});
 });
 
 const roadmapCrewReadsNoTypes = {

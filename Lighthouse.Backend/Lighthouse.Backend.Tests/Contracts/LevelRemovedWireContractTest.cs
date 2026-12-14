@@ -199,6 +199,76 @@ namespace Lighthouse.Backend.Tests.Contracts
         }
 
         [Test]
+        public async Task A_System_Admin_on_the_free_tier_adds_a_named_second_level_above_the_Teams_and_gets_it_with_its_words()
+        {
+            await LevelTwoIsRemoved();
+
+            using var response = await Client.AsSystemAdmin().PostAsJsonAsync(LevelsRoute, ANamedLevelAbove(1, "Program", "Programs", "Change", "Changes"));
+            var body = await response.Content.ReadAsStringAsync();
+
+            using var _ = Assert.EnterMultipleScope();
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created),
+                $"WHAT: POST {LevelsRoute} with a body naming a level above level 1 answered {(int)response.StatusCode} {body}. WHY: a second level is free, and a body "
+                + "adds the level it names directly above the level below. HOW: read the optional body and call the add above that level with those words; answer 201.");
+            var added = JsonNode.Parse(string.IsNullOrWhiteSpace(body) ? "{}" : body);
+            Assert.That(
+                $"{added?["level"]} {added?["ordinal"]} {added?["unitSingular"]} · {added?["unitPlural"]} / {added?["itemSingular"]} · {added?["itemPlural"]}",
+                Is.EqualTo("2 2 Program · Programs / Change · Changes"),
+                $"WHAT: the added level came as {body}. WHY: the level is saved with the words it was added with, never seeded ones. HOW: answer the new level as the levels read answers it.");
+        }
+
+        [Test]
+        public async Task Adding_a_named_third_level_on_the_free_tier_is_refused_with_level_needs_premium_naming_Premium()
+        {
+            using var response = await Client.AsSystemAdmin().PostAsJsonAsync(LevelsRoute, ANamedLevelAbove(2, "Program", "Programs", "Change", "Changes"));
+            var body = await response.Content.ReadAsStringAsync();
+
+            using var _ = Assert.EnterMultipleScope();
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden),
+                $"WHAT: POST {LevelsRoute} naming a third level on the free tier answered {(int)response.StatusCode} {body}. WHY: more than two levels need Premium. HOW: answer 403.");
+            Assert.That(CodeOf(body), Is.EqualTo("level-needs-premium"),
+                $"WHAT: the refusal carries code {CodeOf(body) ?? "none"}. WHY: a client tells this refusal from others by its code. HOW: set code level-needs-premium.");
+            Assert.That(DetailOf(body), Does.Contain("Premium"),
+                $"WHAT: the refusal reads {body}. WHY: the admin must learn that Premium is what is missing. HOW: name Premium in the detail.");
+            Assert.That(await LevelKeys(), Is.EqualTo(BothLevels),
+                "WHAT: the levels changed after a refused add. WHY: a refusal saves nothing. HOW: decide before writing.");
+        }
+
+        [Test]
+        public async Task Adding_a_named_level_above_a_level_nobody_created_is_refused_with_level_not_found()
+        {
+            await LevelTwoIsRemoved();
+
+            using var response = await Client.AsSystemAdmin().PostAsJsonAsync(LevelsRoute, ANamedLevelAbove(7, "Program", "Programs", "Change", "Changes"));
+            var body = await response.Content.ReadAsStringAsync();
+
+            using var _ = Assert.EnterMultipleScope();
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound),
+                $"WHAT: POST {LevelsRoute} naming level 7 as below answered {(int)response.StatusCode} {body}. WHY: a level goes above a level the organization has. HOW: answer 404.");
+            Assert.That(CodeOf(body), Is.EqualTo("level-not-found"),
+                $"WHAT: the refusal carries code {CodeOf(body) ?? "none"}. WHY: a client tells this refusal from others by its code. HOW: set code level-not-found.");
+            Assert.That(await LevelKeys(), Is.EqualTo(TeamsOnly),
+                "WHAT: the levels changed after a refused add. WHY: a refusal saves nothing. HOW: decide before writing.");
+        }
+
+        [Test]
+        public async Task Adding_a_named_level_with_a_blank_name_is_refused_with_level_name_missing()
+        {
+            await LevelTwoIsRemoved();
+
+            using var response = await Client.AsSystemAdmin().PostAsJsonAsync(LevelsRoute, ANamedLevelAbove(1, "Program", "Programs", "Change", " "));
+            var body = await response.Content.ReadAsStringAsync();
+
+            using var _ = Assert.EnterMultipleScope();
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest),
+                $"WHAT: POST {LevelsRoute} with a blank item plural answered {(int)response.StatusCode} {body}. WHY: a level is named while it is added. HOW: answer 400.");
+            Assert.That(CodeOf(body), Is.EqualTo("level-name-missing"),
+                $"WHAT: the refusal carries code {CodeOf(body) ?? "none"}. WHY: a client tells this refusal from others by its code. HOW: set code level-name-missing.");
+            Assert.That(await LevelKeys(), Is.EqualTo(TeamsOnly),
+                "WHAT: the levels changed after a refused add. WHY: a refusal saves nothing. HOW: decide before writing.");
+        }
+
+        [Test]
         public async Task A_removal_another_admin_overtook_is_refused_with_level_changed_meanwhile()
         {
             someoneElse.WillRenameLevelOne(times: 1);
@@ -308,6 +378,15 @@ namespace Lighthouse.Backend.Tests.Contracts
             using var scope = NewScope();
             return scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Portfolios.Count();
         }
+
+        private static Dictionary<string, object> ANamedLevelAbove(int below, string unitSingular, string unitPlural, string itemSingular, string itemPlural) => new()
+        {
+            ["below"] = below,
+            ["unitSingular"] = unitSingular,
+            ["unitPlural"] = unitPlural,
+            ["itemSingular"] = itemSingular,
+            ["itemPlural"] = itemPlural,
+        };
 
         private static string? DetailOf(string body)
             => string.IsNullOrWhiteSpace(body) || !body.TrimStart().StartsWith('{') ? null : JsonNode.Parse(body)?["detail"]?.GetValue<string>();
