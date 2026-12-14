@@ -345,7 +345,8 @@
 "B": 4,
 "C": 1,
 "D": 7,
-"F": 467,
+"E": 9,
+"F": 485,
 "K": 7,
 "L": 6,
 "N": 45,
@@ -2514,6 +2515,82 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F469",
+"promises": [
+"P1"
+],
+"text": "F468"
+},
+{
+"id": "E2",
+"lacuna": "F471",
+"promises": [
+"P2"
+],
+"text": "F470"
+},
+{
+"id": "E3",
+"lacuna": "F473",
+"promises": [
+"P3"
+],
+"text": "F472"
+},
+{
+"id": "E4",
+"lacuna": "F475",
+"promises": [
+"P4"
+],
+"text": "F474"
+},
+{
+"id": "E5",
+"lacuna": "F477",
+"promises": [
+"P5"
+],
+"text": "F476"
+},
+{
+"id": "E6",
+"lacuna": "F479",
+"promises": [
+"P6"
+],
+"text": "F478"
+},
+{
+"id": "E7",
+"lacuna": "F481",
+"promises": [
+"P7"
+],
+"text": "F480"
+},
+{
+"id": "E8",
+"lacuna": "F483",
+"promises": [
+"P8"
+],
+"text": "F482"
+},
+{
+"id": "E9",
+"lacuna": "F485",
+"promises": [
+"P9"
+],
+"text": "F484"
+}
+]
+},
 "facts": {
 "F1": "Epic 6455, feature B (as many levels as needed), Stories 6851, 6841, 6852, 6842 and 6844: a System Admin adds a level anywhere above the Teams; a unit is created on any level from the Overview and lists its items from Jira or Azure DevOps; a Delivery's date comes from one completion outlook that names why there is none; items on levels above the Teams show a date blended from the level below, or why there is none, and their progress; each connection sets how items find their parent per level, and each unit counts its items without a parent on the next level.",
 "F10": "Each connection sets how items find their parent per level, today's Team and Portfolio values filling levels 1 and 2, and units can still override it",
@@ -2883,8 +2960,26 @@
 "F465": "The rule fails on any comparison of level positions outside LevelPosition, shown failing on a deliberate violation",
 "F466": "Every rule that depends on where a level sits asks one owner, so a new level cannot be misplaced by a stray comparison",
 "F467": "a position comparison written through a helper the rule does not recognize; the locator is a Create target of the crafter, who authors it and must show it red on a deliberate violation",
+"F468": "A Premium System Admin can add a level on top or between two levels above the Teams; it appears with the next level id and no types ticked, units above it keep their settings and history, and the set-up sentence names every level.",
+"F469": "Oracle may check the new level only, not that existing units' settings and history survive an insertion, nor the sentence wording for every level.",
 "F47": "Level id: highest held id plus one; never the position; a held id is never given again.",
+"F470": "Without Premium, adding a level above the second is refused with a message naming Premium, and the level structure is unchanged afterwards.",
+"F471": "A refusal message can be seen without confirming the structure is truly unchanged on reload.",
+"F472": "Adding or removing a level is counted in usage data as LevelAdded or LevelRemoved, carrying only the level's place counted from the Teams, never its name or id.",
+"F473": "A user cannot see sent payloads; absence of name or id in the event is hard to observe publicly.",
+"F474": "The Overview shows one table per level, highest first, each with its own Add button; a unit created on level 3 or any level refreshes from Jira or Azure DevOps, lists its items on its page, and opens with the rights of an upper unit.",
+"F475": "Oracle may cover creation but not a real refresh, item listing or rights inheritance for a level above 2.",
+"F476": "A Delivery's date comes from one completion outlook: a part without a forecast gives no date and names the reason; a Feature with no Work Items and no default size stops the date; a finished childless item counts as done; other dates are unchanged.",
+"F477": "Unchanged dates for other cases are a negative claim that needs comparison with prior values, easily missed.",
+"F478": "An item above the Teams shows a likely-by date blended level by level from the Teams' forecasts beneath it, or the named reason there is none; an open childless item on level 3 or higher has no forecast, and no default size applies above level 2.",
+"F479": "The blended date's correctness across several levels is hard to judge without independent arithmetic.",
 "F48": "Usage data: levelPlace is a closed enum of four values (Second, Third, Fourth, FifthOrHigher); never a name, id or count.",
+"F480": "An item above the Teams shows progress as done and total items of the level directly below (Work Items on level 2), and shows - when it has none.",
+"F481": "Counting only the directly lower level versus all descendants may be confused in an oracle with shallow data.",
+"F482": "Each connection lets the user set how items find their parent per level, with today's Team and Portfolio values filling levels 1 and 2, and units can still override it.",
+"F483": "Existing connections' migrated values and override precedence may go unobserved.",
+"F484": "Each unit page shows a count of its items with no parent on the next level up, and never hides them.",
+"F485": "Items hidden by other filters or lists could still go uncounted unnoticed.",
 "F49": "No safeguards while a structure is reconfigured (DD8); wrong numbers for a short time are accepted.",
 "F5": "Adding and removing a level is counted in usage data as LevelAdded and LevelRemoved, carrying only the level's place counted from the Teams, never its name or id",
 "F50": "No new test starts a web host or container; oracles drive the application-service ports on the in-process SQLite harness, plus Vitest and one E2E on demo data for S2.",

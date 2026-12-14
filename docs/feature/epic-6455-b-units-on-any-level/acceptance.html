@@ -734,6 +734,172 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A Premium System Admin can add a level on top or between two levels above the Teams; it appears with the next level id and no types ticked, units above it keep their settings and history, and the set-up sentence names every level.
+</code></pre>
+
+<pre><code>Oracle may check the new level only, not that existing units&#x27; settings and history survive an insertion, nor the sentence wording for every level.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Without Premium, adding a level above the second is refused with a message naming Premium, and the level structure is unchanged afterwards.
+</code></pre>
+
+<pre><code>A refusal message can be seen without confirming the structure is truly unchanged on reload.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>Adding or removing a level is counted in usage data as LevelAdded or LevelRemoved, carrying only the level&#x27;s place counted from the Teams, never its name or id.
+</code></pre>
+
+<pre><code>A user cannot see sent payloads; absence of name or id in the event is hard to observe publicly.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>The Overview shows one table per level, highest first, each with its own Add button; a unit created on level 3 or any level refreshes from Jira or Azure DevOps, lists its items on its page, and opens with the rights of an upper unit.
+</code></pre>
+
+<pre><code>Oracle may cover creation but not a real refresh, item listing or rights inheritance for a level above 2.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>A Delivery&#x27;s date comes from one completion outlook: a part without a forecast gives no date and names the reason; a Feature with no Work Items and no default size stops the date; a finished childless item counts as done; other dates are unchanged.
+</code></pre>
+
+<pre><code>Unchanged dates for other cases are a negative claim that needs comparison with prior values, easily missed.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>An item above the Teams shows a likely-by date blended level by level from the Teams&#x27; forecasts beneath it, or the named reason there is none; an open childless item on level 3 or higher has no forecast, and no default size applies above level 2.
+</code></pre>
+
+<pre><code>The blended date&#x27;s correctness across several levels is hard to judge without independent arithmetic.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>An item above the Teams shows progress as done and total items of the level directly below (Work Items on level 2), and shows - when it has none.
+</code></pre>
+
+<pre><code>Counting only the directly lower level versus all descendants may be confused in an oracle with shallow data.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>Each connection lets the user set how items find their parent per level, with today&#x27;s Team and Portfolio values filling levels 1 and 2, and units can still override it.
+</code></pre>
+
+<pre><code>Existing connections&#x27; migrated values and override precedence may go unobserved.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E9</h4>
+
+<h5>Promises</h5>
+
+<p>P9</p>
+
+<pre><code>Each unit page shows a count of its items with no parent on the next level up, and never hides them.
+</code></pre>
+
+<pre><code>Items hidden by other filters or lists could still go uncounted unnoticed.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>

@@ -664,6 +664,190 @@ a position comparison written through a helper the rule does not recognize; the 
 
 ## Expectations
 
+### Rows
+
+#### E1
+
+##### Promises
+
+P1
+
+```text
+A Premium System Admin can add a level on top or between two levels above the Teams; it appears with the next level id and no types ticked, units above it keep their settings and history, and the set-up sentence names every level.
+```
+
+```text
+Oracle may check the new level only, not that existing units' settings and history survive an insertion, nor the sentence wording for every level.
+```
+
+None.
+
+None.
+
+None.
+
+#### E2
+
+##### Promises
+
+P2
+
+```text
+Without Premium, adding a level above the second is refused with a message naming Premium, and the level structure is unchanged afterwards.
+```
+
+```text
+A refusal message can be seen without confirming the structure is truly unchanged on reload.
+```
+
+None.
+
+None.
+
+None.
+
+#### E3
+
+##### Promises
+
+P3
+
+```text
+Adding or removing a level is counted in usage data as LevelAdded or LevelRemoved, carrying only the level's place counted from the Teams, never its name or id.
+```
+
+```text
+A user cannot see sent payloads; absence of name or id in the event is hard to observe publicly.
+```
+
+None.
+
+None.
+
+None.
+
+#### E4
+
+##### Promises
+
+P4
+
+```text
+The Overview shows one table per level, highest first, each with its own Add button; a unit created on level 3 or any level refreshes from Jira or Azure DevOps, lists its items on its page, and opens with the rights of an upper unit.
+```
+
+```text
+Oracle may cover creation but not a real refresh, item listing or rights inheritance for a level above 2.
+```
+
+None.
+
+None.
+
+None.
+
+#### E5
+
+##### Promises
+
+P5
+
+```text
+A Delivery's date comes from one completion outlook: a part without a forecast gives no date and names the reason; a Feature with no Work Items and no default size stops the date; a finished childless item counts as done; other dates are unchanged.
+```
+
+```text
+Unchanged dates for other cases are a negative claim that needs comparison with prior values, easily missed.
+```
+
+None.
+
+None.
+
+None.
+
+#### E6
+
+##### Promises
+
+P6
+
+```text
+An item above the Teams shows a likely-by date blended level by level from the Teams' forecasts beneath it, or the named reason there is none; an open childless item on level 3 or higher has no forecast, and no default size applies above level 2.
+```
+
+```text
+The blended date's correctness across several levels is hard to judge without independent arithmetic.
+```
+
+None.
+
+None.
+
+None.
+
+#### E7
+
+##### Promises
+
+P7
+
+```text
+An item above the Teams shows progress as done and total items of the level directly below (Work Items on level 2), and shows - when it has none.
+```
+
+```text
+Counting only the directly lower level versus all descendants may be confused in an oracle with shallow data.
+```
+
+None.
+
+None.
+
+None.
+
+#### E8
+
+##### Promises
+
+P8
+
+```text
+Each connection lets the user set how items find their parent per level, with today's Team and Portfolio values filling levels 1 and 2, and units can still override it.
+```
+
+```text
+Existing connections' migrated values and override precedence may go unobserved.
+```
+
+None.
+
+None.
+
+None.
+
+#### E9
+
+##### Promises
+
+P9
+
+```text
+Each unit page shows a count of its items with no parent on the next level up, and never hides them.
+```
+
+```text
+Items hidden by other filters or lists could still go uncounted unnoticed.
+```
+
+None.
+
+None.
+
+None.
+
+### Waivers
+
 None.
 
 ## Charter
