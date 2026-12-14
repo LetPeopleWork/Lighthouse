@@ -37,6 +37,7 @@ import {
 	unitAddress,
 	upperLevelOfAddress,
 } from "../../../models/Units/unitAddress";
+import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
@@ -64,6 +65,10 @@ type PortfolioViewType = (typeof PORTFOLIO_VIEWS)[number];
 
 const initialViewFor = (tabParam: string | undefined): PortfolioViewType =>
 	PORTFOLIO_VIEWS.find((view) => view === tabParam) ?? "features";
+
+/** A refused right or a unit that is gone reads as unavailable; any other failed read as could not be loaded. */
+const isRefusedOrGone = (error: unknown): boolean =>
+	error instanceof ApiError && (error.code === 403 || error.code === 404);
 
 const UpperUnitDetail: React.FC = () => {
 	const navigate = useNavigate();
@@ -167,13 +172,14 @@ const UpperUnitDetail: React.FC = () => {
 				setInvolvedTeams([]);
 				setHasNoAccess(true);
 			}
-		} catch {
-			// A failed read may be a lost right or a broken connection, so it says both that the unit is unavailable and
-			// that it could not be loaded, never an empty page.
+		} catch (error) {
 			setPortfolio(undefined);
 			setInvolvedTeams([]);
-			setHasNoAccess(true);
-			setCouldNotLoad(true);
+			if (isRefusedOrGone(error)) {
+				setHasNoAccess(true);
+			} else {
+				setCouldNotLoad(true);
+			}
 		}
 
 		setIsLoading(false);
