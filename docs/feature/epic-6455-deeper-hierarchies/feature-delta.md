@@ -1210,6 +1210,32 @@ standard (DL8: sonnet crafts, haiku reviews), then the feature's final gates and
 4. **Wrap-up list for feature B** is in the AFK marker (`wrapup_feature_b`): renames left from S2, the three-level demo
    data and tracker boards (ask before touching them), the E2E lint warnings to compare, and the S2/S3 review advice.
 
+**Maintainer review of S2/S3 (2026-12-14, first look on the dev instance). To do before S4's oracle:**
+
+- **R1 - the "After the upgrade" box** (Settings, Structure & terms). After the upgrade it listed three portfolios (Link
+  Demo Portfolio, Lighthouse Epics, Jira Portfolio) as reading no Work Item types, and the maintainer had to tick Epic
+  again on each. Nothing had changed on the portfolio level, so the upgrade should have been smooth. Investigate it as
+  a probable bug: how did the upgrade leave those types unticked? The box itself behaves well: it disappears once the
+  issues are fixed. Rename its heading to something like "Configuration issues"; "After the upgrade" does not say
+  what it lists.
+- **R2 - the Levels table** (Settings, Structure & terms).
+  - Remove the "+" on each row; it was unclear which one to click.
+  - Add one "Add level" button that always adds the new level on top, the same way Remove only removes the top level.
+  - Do not offer levels in between. To insert a level, add one on top and re-map the types; this is a one-time setup,
+    and it keeps the UI simple.
+  - Reverse the order: the Teams level (level 1) at the bottom and the top level at the top, like a hierarchy.
+  - Needs a sketch the maintainer approves before building.
+- **R3 - bug, blocks trying S2: the create form reads the Portfolio level's types on every level.**
+  - Steps: map the ADO type "Initiatives" on the Strategy level (level 3) in Connection mapping. Then open Create
+    Strategy (`/levels/3/units/new`) and pick the board "Lighthouse - Initiatives".
+  - Result: the Work Item Types box says "From the Portfolio level on this connection" and offers only Epic. It shows
+    "Pick at least one type" and "Initiatives is not mapped on this connection".
+  - Expected: the box offers the Strategy level's types (Initiatives), as on any level above the Teams (DL13).
+  - Why the tests missed it: the S2 E2E spec ticked the level-3 type through the API and never used this form on
+    level 3.
+  - Fix: a test that fills this form in on level 3. Then check every place the create form, the edit form, the board
+    wizard and the type validation read a level.
+
 **Frontend modularization notes (for the future Epic):** the unit pages are now `LeafUnitDetail` (leaf units) and
 `UpperUnitDetail` (every level above 1), one component per kind of unit, never per level (DL13). The Overview builds
 one `UnitsOfLevelTable` per upper level. When the frontend is split into modules, these belong to the module of the
