@@ -3102,13 +3102,13 @@ pnpm --dir Lighthouse.Frontend test src/pages/Teams/Detail src/pages/Portfolios/
 <pre><code>UnitId.Role answers Leaf or FeatureLevel and throws for any other level; the refresh queue reads it. It answers through LevelPosition (S1) instead, so a level-3 unit has a role
 </code></pre>
 
-<p>UnitLevel</p>
+<p>UnitLevelSchema</p>
 
-<p>Lighthouse.Frontend/src/models/Mapping/UnitLevel.ts:10</p>
+<p>Lighthouse.Frontend/src/models/Mapping/UnitLevel.ts:15</p>
 
 <p>Extend</p>
 
-<pre><code>UnitLevel is typed to TEAM_LEVEL | PORTFOLIO_LEVEL and its schema to those two; widened to any held level id
+<pre><code>UnitLevel and its schema were typed to TEAM_LEVEL | PORTFOLIO_LEVEL; widened to any held level id (S2 made the schema accept any level from 1 and added UpperUnitLevel)
 </code></pre>
 
 <p>unitAddress</p>
@@ -3908,7 +3908,21 @@ pnpm --dir Lighthouse.Frontend test src/pages/Teams/Detail src/pages/Portfolios/
 
 <p>Extend</p>
 
-<pre><code>Registers CompletionOutlook and the row and reason types its signature names as published by Forecasting
+<pre><code>The crafter adds CompletionOutlook (Seed) and ForecastRow (Closure) to PublishedInPlace once S3&#x27;s first reader outside Forecasting (DeliveryContents, DeliveryMetrics) exists, together with any other type the outlook&#x27;s public signature names
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryContents.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Produces the Delivery&#x27;s date and the named reasons the oracle reads; it builds them from CompletionOutlook
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Computes the Delivery&#x27;s date and likelihoods; it blends the items&#x27; outlooks so a part without a forecast means no date
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/DeliveryDateFromCompletionOutlookTest.cs</p>
@@ -4042,6 +4056,24 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>The one list of what each context publishes; ForecastingModuleBoundariesArchUnitTest exempts its published types from the Application rule, so registering the outlook here is how other contexts may read it
 </code></pre>
 
+<p>DeliveryContents</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryContents.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of what a Delivery holds and the reasons its forecast is missing (touched by the S3 prefactoring); it reads the outlook instead of LeafUnitsWithoutForecast
+</code></pre>
+
+<p>DeliveryMetrics</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of a Delivery&#x27;s date and likelihood from its items&#x27; forecasts; it reads CompletionOutlook (Blend, then Combine for display)
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>published value type</p>
@@ -4114,6 +4146,24 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <p>Changed</p>
 
 <pre><code>PublishedInPlace gains InPlace(&quot;CompletionOutlook&quot;, &quot;Forecasting&quot;, Seed) and a Closure entry for each type its public signature names (its row and reason types)
+</code></pre>
+
+<p>application service</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryContents.cs:9</p>
+
+<p>Changed</p>
+
+<pre><code>Reasons come from the outlook: a Feature without Work Items and a Team without a forecast are both named; other Deliveries unchanged
+</code></pre>
+
+<p>domain service</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs:7</p>
+
+<p>Changed</p>
+
+<pre><code>Date and likelihoods unchanged where every part has a forecast; no date with named reasons otherwise; a done Feature without children counts as nothing left
 </code></pre>
 
 <h5>Agreement</h5>

@@ -3271,14 +3271,14 @@ Extend
 UnitId.Role answers Leaf or FeatureLevel and throws for any other level; the refresh queue reads it. It answers through LevelPosition (S1) instead, so a level-3 unit has a role
 ```
 
-UnitLevel
+UnitLevelSchema
 
-Lighthouse\.Frontend\/src\/models\/Mapping\/UnitLevel\.ts\:10
+Lighthouse\.Frontend\/src\/models\/Mapping\/UnitLevel\.ts\:15
 
 Extend
 
 ```text
-UnitLevel is typed to TEAM_LEVEL | PORTFOLIO_LEVEL and its schema to those two; widened to any held level id
+UnitLevel and its schema were typed to TEAM_LEVEL | PORTFOLIO_LEVEL; widened to any held level id (S2 made the schema accept any level from 1 and added UpperUnitLevel)
 ```
 
 unitAddress
@@ -4156,7 +4156,23 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsM
 Extend
 
 ```text
-Registers CompletionOutlook and the row and reason types its signature names as published by Forecasting
+The crafter adds CompletionOutlook (Seed) and ForecastRow (Closure) to PublishedInPlace once S3's first reader outside Forecasting (DeliveryContents, DeliveryMetrics) exists, together with any other type the outlook's public signature names
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Application\/DeliveryContents\.cs
+
+Extend
+
+```text
+Produces the Delivery's date and the named reasons the oracle reads; it builds them from CompletionOutlook
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Domain\/DeliveryMetrics\.cs
+
+Extend
+
+```text
+Computes the Delivery's date and likelihoods; it blends the items' outlooks so a part without a forecast means no date
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/DeliveryDateFromCompletionOutlookTest\.cs
@@ -4306,6 +4322,26 @@ Extend
 The one list of what each context publishes; ForecastingModuleBoundariesArchUnitTest exempts its published types from the Application rule, so registering the outlook here is how other contexts may read it
 ```
 
+DeliveryContents
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Application\/DeliveryContents\.cs\:9
+
+Extend
+
+```text
+Existing owner of what a Delivery holds and the reasons its forecast is missing (touched by the S3 prefactoring); it reads the outlook instead of LeafUnitsWithoutForecast
+```
+
+DeliveryMetrics
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Domain\/DeliveryMetrics\.cs\:7
+
+Extend
+
+```text
+Existing owner of a Delivery's date and likelihood from its items' forecasts; it reads CompletionOutlook (Blend, then Combine for display)
+```
+
 ##### Impact
 
 published value type
@@ -4386,6 +4422,26 @@ Changed
 
 ```text
 PublishedInPlace gains InPlace("CompletionOutlook", "Forecasting", Seed) and a Closure entry for each type its public signature names (its row and reason types)
+```
+
+application service
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Application\/DeliveryContents\.cs\:9
+
+Changed
+
+```text
+Reasons come from the outlook: a Feature without Work Items and a Team without a forecast are both named; other Deliveries unchanged
+```
+
+domain service
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Domain\/DeliveryMetrics\.cs\:7
+
+Changed
+
+```text
+Date and likelihoods unchanged where every part has a forecast; no date with named reasons otherwise; a done Feature without children counts as nothing left
 ```
 
 ##### Agreement

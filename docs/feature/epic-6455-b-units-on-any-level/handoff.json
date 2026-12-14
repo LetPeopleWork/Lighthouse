@@ -674,7 +674,7 @@
 "C": 1,
 "D": 7,
 "E": 9,
-"F": 681,
+"F": 689,
 "K": 7,
 "L": 6,
 "N": 54,
@@ -2539,9 +2539,9 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/models/Mapping/UnitLevel.ts:10",
-"reason": "F577",
-"symbol": "UnitLevel"
+"locator": "Lighthouse.Frontend/src/models/Mapping/UnitLevel.ts:15",
+"reason": "F689",
+"symbol": "UnitLevelSchema"
 },
 {
 "decision": "Extend",
@@ -3052,6 +3052,18 @@
 "kind": "architecture rule data",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:20",
 "reason": "F644"
+},
+{
+"decision": "Changed",
+"kind": "application service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryContents.cs:9",
+"reason": "F687"
+},
+{
+"decision": "Changed",
+"kind": "domain service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs:7",
+"reason": "F688"
 }
 ],
 "reuse": [
@@ -3102,6 +3114,18 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:20",
 "reason": "F642",
 "symbol": "ContextContractsMembership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryContents.cs:9",
+"reason": "F685",
+"symbol": "DeliveryContents"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs:7",
+"reason": "F686",
+"symbol": "DeliveryMetrics"
 }
 ]
 },
@@ -3141,7 +3165,17 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs",
-"reason": "F637"
+"reason": "F682"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryContents.cs",
+"reason": "F683"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs",
+"reason": "F684"
 }
 ],
 "verification": [
@@ -4063,7 +4097,6 @@
 "F574": "Owns the single-unit routes under /levels/{levelId}/units/{unitId}; AtLevel and Items answer not found above level 2 today and must answer for every held upper level",
 "F575": "Owns /levels/{level}/units/new; today it sends any level other than 1 and 2 to the Overview; it opens the create form on every held upper level",
 "F576": "UnitId.Role answers Leaf or FeatureLevel and throws for any other level; the refresh queue reads it. It answers through LevelPosition (S1) instead, so a level-3 unit has a role",
-"F577": "UnitLevel is typed to TEAM_LEVEL | PORTFOLIO_LEVEL and its schema to those two; widened to any held level id",
 "F578": "unitAddress, newUnitAddress and levelOfAddress take UnitLevel; they build and read addresses of any level",
 "F579": "Level 3+ units read and list their items; levels 1 and 2 unchanged",
 "F58": "Sends levelPlace on LevelAdded and LevelRemoved",
@@ -4129,7 +4162,6 @@
 "F634": "Paradigm object_oriented, ports and adapters (CLAUDE.md, ARCHITECTURE.md). Owners and carriers: OrganisationStructure (OrganisationSetup domain aggregate) owns the level list, ids, order and count; LevelPosition (OrganisationSetup Contracts value object: leaf, place two, higher) is the one comparer of positions; LevelAllowance carries the licence answer into the aggregate; LevelAddOutcome and LevelWriteOutcome are the result types (no exceptions for domain outcomes); LevelIntroduced (OrganisationSetup Contracts) is the event; CompletionOutlook (Forecasting Contracts, published language, closed choice NothingLeft | Forecast rows | NoForecast reasons) owns the date rule; ItemProgress (Work Items domain, done and total) owns progress; ConnectionMapping (OrganisationSetup domain) owns the parent source per level. No new per-process state.",
 "F635": "Adds the upper-item blend to the type S3 creates",
 "F636": "Forecasting owns the completion outlook and publishes it in its Contracts as published language for Promises and the Models kernel",
-"F637": "Registers CompletionOutlook and the row and reason types its signature names as published by Forecasting",
 "F638": "L1 stubs, one refactor(forecasting) commit before the oracle RED: Forecasting/Contracts/CompletionOutlook.cs, registered as published in ContextContractsMembership.PublishedInPlace (Seed, plus Closure entries for its row and reason types), with its public shape (NothingLeft, Forecast rows, NoForecast reasons, Blend, Combine) read by nobody, and the reason the Delivery read exposes, answering from today's LeafUnitsWithoutForecast. Follow-up it eases: S3 switches the readers of design section 5 to the outlook. Per file: Delivery.cs, DeliveryCompletionForecast.cs, ItemForecast.cs, AggregatedWhenForecast.cs, DeliveryMetricValuesProjector.cs not-applicable (one type each); CompletionOutlook.cs and the architecture test new; ContextContractsMembership.cs not-applicable (its ContractAdmission enum is the vocabulary of the membership table it sits beside, read by every context-contract rule; S3 adds entries only)",
 "F639": "Every Delivery date, likelihood and Team-without-forecast list as today; every architecture rule stays green with ForecastingModuleBoundariesArchUnitTest's lists unchanged",
 "F64": "Additive per-level parent source",
@@ -4179,6 +4211,14 @@
 "F68": "IOrganisationStructureStore",
 "F680": "The date rule can be checked on plain values and stays the same for items on every level",
 "F681": "a reader of the outlook outside Forecasting reaches Application code itself",
+"F682": "The crafter adds CompletionOutlook (Seed) and ForecastRow (Closure) to PublishedInPlace once S3's first reader outside Forecasting (DeliveryContents, DeliveryMetrics) exists, together with any other type the outlook's public signature names",
+"F683": "Produces the Delivery's date and the named reasons the oracle reads; it builds them from CompletionOutlook",
+"F684": "Computes the Delivery's date and likelihoods; it blends the items' outlooks so a part without a forecast means no date",
+"F685": "Existing owner of what a Delivery holds and the reasons its forecast is missing (touched by the S3 prefactoring); it reads the outlook instead of LeafUnitsWithoutForecast",
+"F686": "Existing owner of a Delivery's date and likelihood from its items' forecasts; it reads CompletionOutlook (Blend, then Combine for display)",
+"F687": "Reasons come from the outlook: a Feature without Work Items and a Team without a forecast are both named; other Deliveries unchanged",
+"F688": "Date and likelihoods unchanged where every part has a forecast; no date with named reasons otherwise; a done Feature without children counts as nothing left",
+"F689": "UnitLevel and its schema were typed to TEAM_LEVEL | PORTFOLIO_LEVEL; widened to any held level id (S2 made the schema accept any level from 1 and added UpperUnitLevel)",
 "F69": "ILicenseService",
 "F7": "A Delivery's date comes from one completion outlook: a part without a forecast means no date and the reason is named; a Feature with no Work Items and no default size now stops the date; a finished item without children counts as done; other dates stay as they are",
 "F70": "IFeatureWorkReader",
