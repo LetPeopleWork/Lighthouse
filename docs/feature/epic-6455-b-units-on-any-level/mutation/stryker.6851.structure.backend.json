@@ -1,0 +1,35 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs",
+      "**/Modules/OrganisationSetup/Domain/Structure/LevelAllowance.cs",
+      "**/Modules/OrganisationSetup/Domain/Structure/Level.cs",
+      "**/Modules/OrganisationSetup/Contracts/LevelPosition.cs",
+      "**/Modules/OrganisationSetup/Contracts/LevelView.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/LevelAddBack.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/LevelTerminologyRows.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/TerminologyWords.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.OrganisationStructureTest|FullyQualifiedName~.OrganisationStructureWithoutLevelsTest|FullyQualifiedName~.LevelAdministrationServiceTest|FullyQualifiedName~.LevelAboveBeforeTheUpgradeTest|FullyQualifiedName~.TerminologyWordsTest|FullyQualifiedName~.OrganisationStructureQueryTest|FullyQualifiedName~.OrganisationStructureMigrationPlanTest|FullyQualifiedName~.LevelFreshnessServiceTest|FullyQualifiedName~.TerminologyServiceWithLevelsTest|FullyQualifiedName~.ConnectionMappingAdministrationServiceTest|FullyQualifiedName~.UnitItemTypesTest|FullyQualifiedName~.LevelsControllerTest|FullyQualifiedName~.LevelsControllerLevelAboveTest|FullyQualifiedName~.RemainingWorkRefreshTest|FullyQualifiedName~.OrganisationStructureAddAnywhereTest|FullyQualifiedName~.LevelPositionTest|FullyQualifiedName~.LevelAddAnywhereServiceTest|FullyQualifiedName~.LevelsControllerAddAnywhereTest|FullyQualifiedName~.RemainingWorkRefreshOffTheSecondPlaceTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers&FullyQualifiedName!~Acceptance",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

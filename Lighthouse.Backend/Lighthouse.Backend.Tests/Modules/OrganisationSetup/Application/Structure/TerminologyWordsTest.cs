@@ -89,5 +89,39 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
 
             Assert.That(refusal!.Message, Does.Contain("Only the levels Team and Portfolio have Terminology rows.").And.Contain("Actual value was 3."));
         }
+
+        [Test]
+        public void A_structure_with_only_the_leaf_level_has_no_words_for_the_level_above()
+        {
+            var words = TerminologyWords.Of(new OrganisationStructure([new Level(LevelId.Team, 1, new TermPair("Squad", "Squads"), new TermPair("Ticket", "Tickets"))]));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(words.Team, Is.EqualTo(new TermPair("Squad", "Squads")));
+                Assert.That(words.Portfolio, Is.Null);
+                Assert.That(words.Feature, Is.Null);
+            }
+        }
+
+        [TestCase(1, true)]
+        [TestCase(2, true)]
+        [TestCase(3, false)]
+        public void Only_the_leaf_level_and_level_2_have_Terminology_rows(int level, bool hasRows)
+        {
+            Assert.That(TerminologyWords.HasRowsFor(LevelId.FromNumber(level)), Is.EqualTo(hasRows));
+        }
+
+        [Test]
+        public void The_level_above_is_added_back_in_the_default_words_of_its_rows_whatever_they_were_set_to()
+        {
+            var names = TerminologyWords.SeededLevelAbove([
+                Entry("portfolio", "Programme", "Portfolio"),
+                Entry("portfolios", "Programmes", "Portfolios"),
+                Entry("feature", "Outcome", "Feature"),
+                Entry("features", "Outcomes", "Features"),
+            ]);
+
+            Assert.That(names, Is.EqualTo(new LevelNames("Portfolio", "Portfolios", "Feature", "Features")));
+        }
     }
 }

@@ -1,0 +1,31 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/LevelsController.cs",
+      "**/API/DTO/LevelAddRequest.cs",
+      "**/API/UsageDataController.cs",
+      "**/Platform/UsageData/UsageDataEventShapes.cs",
+      "**/Platform/UsageData/PostHogUsageDataPublisher.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.LevelsControllerTest|FullyQualifiedName~.LevelsControllerLevelAboveTest|FullyQualifiedName~.RbacGuardAtALevelTest|FullyQualifiedName~.UsageDataControllerTests|FullyQualifiedName~.UsageDataEventShapesTests|FullyQualifiedName~.OutlierListOpenedEventNameTests|FullyQualifiedName~.WithinSleListOpenedEventNameTests|FullyQualifiedName~.UsageDataMistypedCollectorAddressTests|FullyQualifiedName~.UsageDataPublishedMessageTests|FullyQualifiedName~.LevelsControllerAddAnywhereTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers&FullyQualifiedName!~Acceptance",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

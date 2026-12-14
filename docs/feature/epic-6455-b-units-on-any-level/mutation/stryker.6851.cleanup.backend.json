@@ -1,0 +1,30 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/Forecasting/Application/Policies/LevelIntroducedUpperItemForecastCleanupHandler.cs",
+      "**/Modules/WorkItems/Application/Policies/LevelIntroducedUpperItemWorkCleanupHandler.cs",
+      "**/Modules/WorkItems/Application/RemainingWorkRefresh.cs",
+      "**/Modules/Forecasting/Adapters/Persistence/ItemForecastStore.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.RemainingWorkRefreshTest|FullyQualifiedName~.PortfoliosFedByTeamTest|FullyQualifiedName~.DefaultFeatureSizingTest|FullyQualifiedName~.DefaultFeatureSizingOverrideStatesTest|FullyQualifiedName~.DefaultSizedWorkReadsThePortfolioOnceTest|FullyQualifiedName~.ZeroDefaultFeatureSizeTest|FullyQualifiedName~.FeatureMissingForecastRowTest|FullyQualifiedName~.DeliveryCompletionForecastTest|FullyQualifiedName~.ForecastRoundWritesThroughTheStoreRelationalTest|FullyQualifiedName~.ForecastConfirmationRepositoryRelationalTest|FullyQualifiedName~.LevelIntroducedUpperItemWorkCleanupHandlerTest|FullyQualifiedName~.LevelIntroducedUpperItemForecastCleanupHandlerTest|FullyQualifiedName~.RemainingWorkRefreshOffTheSecondPlaceTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers&FullyQualifiedName!~Acceptance",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

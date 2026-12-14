@@ -281,6 +281,42 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         }
 
         [Test]
+        public async Task Dropping_the_completion_rows_of_a_Feature_deletes_them_and_leaves_every_other_row()
+        {
+            var (cardVault, refunds) = await TwoForecastFeatures();
+            var before = TheForecastsOf(cardVault, refunds);
+
+            using (var context = AContext())
+            {
+                await new ItemForecastStore(context).DropCompletionRowsOf([cardVault], CancellationToken.None);
+            }
+
+            var after = TheForecastsOf(cardVault, refunds);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(after.Where(row => row.FeatureId == cardVault).Select(row => row.Kind), Has.None.EqualTo("completion"),
+                    "The completion row of the named Feature is still stored.");
+                Assert.That(after.Where(row => row.FeatureId == refunds), Is.EqualTo(before.Where(row => row.FeatureId == refunds)),
+                    "A Feature that was not named lost a row.");
+            }
+        }
+
+        [Test]
+        public async Task Dropping_the_completion_rows_of_no_Feature_deletes_nothing()
+        {
+            var (cardVault, refunds) = await TwoForecastFeatures();
+            var before = TheForecastsOf(cardVault, refunds);
+
+            using (var context = AContext())
+            {
+                await new ItemForecastStore(context).DropCompletionRowsOf([], CancellationToken.None);
+            }
+
+            Assert.That(TheForecastsOf(cardVault, refunds), Is.EqualTo(before));
+        }
+
+        [Test]
         [Category("slice-01")]
         [Category("contract-shape:bounded-change")]
         public async Task Marking_a_run_replaces_what_it_read_with_a_mark_that_only_the_run_can_replace()
