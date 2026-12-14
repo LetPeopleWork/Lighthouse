@@ -318,16 +318,17 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         /// <summary>
-        /// No type in the Domain reaches anything but its own Domain, the shared kernel and the base library. A
-        /// Domain that holds no type at all fails too, so a rule pointed at the wrong namespace cannot pass unseen.
-        /// </summary>
-        /// <summary>
         /// The completion outlook Forecasting publishes, and the rows and reasons it is made of: pure values another context's
         /// Domain may read, named one by one so that nothing else of Forecasting's Contracts comes with them.
         /// </summary>
         public static string ForecastingsPublishedOutlook
             => $"^(?:{string.Join('|', new[] { typeof(CompletionOutlook), typeof(ForecastRow), typeof(NoForecastReason) }.Select(type => Regex.Escape(type.FullName!)))})$";
 
+        /// <summary>
+        /// No type in the Domain reaches anything but its own Domain, the shared kernel, the base library and, when they
+        /// are named, another context's published types. A Domain that holds no type at all fails too, so a rule pointed
+        /// at the wrong namespace cannot pass unseen.
+        /// </summary>
         public static KernelRuleVerdict DomainReachesOnlyTheKernelAndTheBaseLibrary(ModuleDefinition module, string domain = FlowMetricsDomain, string kernel = KernelRules.TheModels, string? publishedTypes = null)
         {
             var examined = IlDependencies.TypesIn(module, domain);
