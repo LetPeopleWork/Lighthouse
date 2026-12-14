@@ -1235,6 +1235,26 @@ standard (DL8: sonnet crafts, haiku reviews), then the feature's final gates and
     level 3.
   - Fix: a test that fills this form in on level 3. Then check every place the create form, the edit form, the board
     wizard and the type validation read a level.
+  - **Analysis (2026-12-14).** The backend is fine: S2's API creates a level-3 unit with level-3 types, and the E2E
+    spec does that. The fault is in the frontend. The page knows its level: `EditPortfolio.tsx` reads `unitLevel` from
+    the address and uses it to save and refresh. But it does not hand the level to the form components, and each of
+    them pins level 2:
+    - `WorkItemTypesComponent.tsx:196` offers `typesOnLevel(mapping, isForTeam ? TEAM_LEVEL : PORTFOLIO_LEVEL)`, and
+      line 167 takes the term from `isForTeam` too ("From the Portfolio level"). The "is a team" flag stands in for a
+      level.
+    - `CreatePortfolioWizard.tsx:27` uses `useMappedTypesLoader(PORTFOLIO_LEVEL)`, so the board wizard reports
+      "Initiatives is not mapped" and unticks it.
+    - `ModifyProjectSettings.tsx:100` and `:104`: refresh on save and the mapped-types loader, both at level 2.
+    - `GeneralSettingsComponent.tsx:61`: `settingsContext === "portfolio" ? PORTFOLIO_LEVEL : TEAM_LEVEL`.
+    - Same pattern, not on the create path, also to check: `PortfolioMetricsView.tsx:22`
+      (`getUnitSettings(PORTFOLIO_LEVEL, ...)`), `TeamFeatureList.tsx:89`, `DeliveriesChips.tsx:29` and
+      `LevelService.ts:47` (`level ?? PORTFOLIO_LEVEL`).
+  - **Fix direction.** Pass the unit's level down instead of `isForTeam` / `settingsContext`. Each component then asks
+    for its level (`typesOnLevel(mapping, level)`, `useMappedTypesLoader(level)`) and names it with `useLevelWords`. A
+    frontend architecture rule should refuse `PORTFOLIO_LEVEL` outside the few places tied to the level right above the
+    Teams (DL13), as the backend already does with `LevelPosition`. The oracle fills the create form in on level 3
+    with a type mapped only on level 3. A component test is enough for most of it; one E2E step through the form covers
+    the wire.
 
 **Frontend modularization notes (for the future Epic):** the unit pages are now `LeafUnitDetail` (leaf units) and
 `UpperUnitDetail` (every level above 1), one component per kind of unit, never per level (DL13). The Overview builds
