@@ -84,6 +84,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Contracts
             LevelPosition alsoNone = null!;
             var leaf = LevelPosition.At(1);
 
+#pragma warning disable NUnit2043 // These rows test the comparison operators themselves; a constraint would compare through CompareTo instead.
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(none < leaf, Is.True);
@@ -93,6 +94,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Contracts
                 Assert.That(none >= alsoNone, Is.True);
                 Assert.That(none > alsoNone, Is.False);
             }
+#pragma warning restore NUnit2043
         }
 
         [Test]
