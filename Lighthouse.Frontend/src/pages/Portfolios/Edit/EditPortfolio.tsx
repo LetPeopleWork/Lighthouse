@@ -16,7 +16,10 @@ import {
 import { PORTFOLIO_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { IPortfolioSettings } from "../../../models/Portfolio/PortfolioSettings";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { unitAddress } from "../../../models/Units/unitAddress";
+import {
+	unitAddress,
+	upperLevelOfAddress,
+} from "../../../models/Units/unitAddress";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
@@ -24,7 +27,8 @@ import { useUsageDataReporter } from "../../../services/UsageData/usageDataRepor
 import { reportFailedNavigation } from "../../../utils/navigation";
 
 const EditPortfolio: React.FC = () => {
-	const { id } = useParams<{ id?: string }>();
+	const { id, level } = useParams<{ id?: string; level?: string }>();
+	const unitLevel = upperLevelOfAddress(level) ?? PORTFOLIO_LEVEL;
 	const isNewPortfolio = id === undefined;
 	const gate = useRbacGate({ kind: "systemAdmin" });
 	const reportUsage = useUsageDataReporter();
@@ -53,13 +57,13 @@ const EditPortfolio: React.FC = () => {
 	const getPortfolioSettings = async (): Promise<IPortfolioSettings> => {
 		if (id !== undefined) {
 			return await unitService.getUnitSettings(
-				PORTFOLIO_LEVEL,
+				unitLevel,
 				Number.parseInt(id, 10),
 			);
 		}
 
 		const sourceSettings = await unitService.getUnitSettings(
-			PORTFOLIO_LEVEL,
+			unitLevel,
 			cloneFromId,
 		);
 		return {
@@ -84,25 +88,19 @@ const EditPortfolio: React.FC = () => {
 	const saveProjectSettings = async (updatedSettings: IPortfolioSettings) => {
 		let savedSettings: IPortfolioSettings;
 		if (isNewPortfolio) {
-			savedSettings = await unitService.createUnit(
-				PORTFOLIO_LEVEL,
-				updatedSettings,
-			);
+			savedSettings = await unitService.createUnit(unitLevel, updatedSettings);
 			reportUsage({ name: UsageDataEventName.PortfolioCreated });
 			await refreshPermissions();
 			await unitListsChanged();
-			await unitService.refreshUnit(PORTFOLIO_LEVEL, savedSettings.id);
+			await unitService.refreshUnit(unitLevel, savedSettings.id);
 			reportFailedNavigation(
-				navigate(unitAddress(PORTFOLIO_LEVEL, savedSettings.id, "settings")),
+				navigate(unitAddress(unitLevel, savedSettings.id, "settings")),
 			);
 		} else {
-			savedSettings = await unitService.saveUnit(
-				PORTFOLIO_LEVEL,
-				updatedSettings,
-			);
+			savedSettings = await unitService.saveUnit(unitLevel, updatedSettings);
 			await unitListsChanged();
 			reportFailedNavigation(
-				navigate(unitAddress(PORTFOLIO_LEVEL, savedSettings.id)),
+				navigate(unitAddress(unitLevel, savedSettings.id)),
 			);
 		}
 		return savedSettings;
@@ -116,15 +114,15 @@ const EditPortfolio: React.FC = () => {
 		updatedSettings: IPortfolioSettings,
 	) => {
 		const savedSettings = await unitService.createUnit(
-			PORTFOLIO_LEVEL,
+			unitLevel,
 			updatedSettings,
 		);
 		reportUsage({ name: UsageDataEventName.PortfolioCreated });
 		await refreshPermissions();
 		await unitListsChanged();
-		await unitService.refreshUnit(PORTFOLIO_LEVEL, savedSettings.id);
+		await unitService.refreshUnit(unitLevel, savedSettings.id);
 		reportFailedNavigation(
-			navigate(unitAddress(PORTFOLIO_LEVEL, savedSettings.id, "metrics")),
+			navigate(unitAddress(unitLevel, savedSettings.id, "metrics")),
 		);
 	};
 

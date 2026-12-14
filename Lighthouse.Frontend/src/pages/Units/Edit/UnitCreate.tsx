@@ -1,8 +1,11 @@
 import type React from "react";
 import { lazy } from "react";
 import { Navigate, useParams } from "react-router";
-import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
-import { levelOfAddress } from "../../../models/Units/unitAddress";
+import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
+import {
+	isUpperLevel,
+	levelOfAddress,
+} from "../../../models/Units/unitAddress";
 
 const EditTeam = lazy(() => import("../../Teams/Edit/EditTeam"));
 const EditPortfolio = lazy(() => import("../../Portfolios/Edit/EditPortfolio"));
@@ -11,14 +14,17 @@ const EditPortfolio = lazy(() => import("../../Portfolios/Edit/EditPortfolio"));
 const UnitCreate: React.FC = () => {
 	const { level } = useParams<{ level: string }>();
 
-	switch (levelOfAddress(level)) {
-		case TEAM_LEVEL:
-			return <EditTeam />;
-		case PORTFOLIO_LEVEL:
-			return <EditPortfolio />;
-		default:
-			return <Navigate to="/" replace />;
+	const levelInAddress = levelOfAddress(level);
+
+	if (levelInAddress === TEAM_LEVEL) {
+		return <EditTeam />;
 	}
+
+	if (levelInAddress !== undefined && isUpperLevel(levelInAddress)) {
+		return <EditPortfolio />;
+	}
+
+	return <Navigate to="/" replace />;
 };
 
 export default UnitCreate;

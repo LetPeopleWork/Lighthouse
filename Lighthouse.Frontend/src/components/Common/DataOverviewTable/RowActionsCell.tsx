@@ -6,6 +6,7 @@ import { Box, IconButton, Tooltip, useTheme } from "@mui/material";
 import type React from "react";
 import { Link, useNavigate } from "react-router";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
+import type { UnitLevel } from "../../../models/Mapping/UnitLevel";
 import {
 	levelOfCollection,
 	unitAddress,
@@ -16,6 +17,8 @@ import RowActionsMenu from "./RowActionsMenu";
 interface RowActionsCellProps {
 	row: IFeatureOwner;
 	api: "teams" | "portfolios";
+	/** The level the row's unit sits on; without it, the level of the list the api names. */
+	level?: UnitLevel;
 	isMobile: boolean;
 	isTablet: boolean;
 	canEdit: boolean;
@@ -65,6 +68,7 @@ const ActionIconButton: React.FC<ActionIconButtonProps> = ({
 const RowActionsCell: React.FC<RowActionsCellProps> = ({
 	row,
 	api,
+	level: unitLevel,
 	isMobile,
 	isTablet,
 	canEdit,
@@ -75,7 +79,7 @@ const RowActionsCell: React.FC<RowActionsCellProps> = ({
 }) => {
 	const navigate = useNavigate();
 	const iconSize = isTablet ? "small" : "medium";
-	const level = levelOfCollection(api);
+	const level = unitLevel ?? levelOfCollection(api);
 
 	if (isMobile) {
 		return (

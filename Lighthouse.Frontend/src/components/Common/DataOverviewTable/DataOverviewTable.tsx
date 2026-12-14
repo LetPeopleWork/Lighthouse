@@ -14,6 +14,7 @@ import type React from "react";
 import { useCallback, useMemo } from "react";
 import { Link, useNavigate } from "react-router";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
+import type { UnitLevel } from "../../../models/Mapping/UnitLevel";
 import type { IPortfolio } from "../../../models/Portfolio/Portfolio";
 import { settingsTabPath } from "../../../models/Settings/settingsAreas";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
@@ -27,6 +28,7 @@ import { reportFailedNavigation } from "../../../utils/navigation";
 import { NAME_MIN_WIDTH } from "../DataGrid/columnFit";
 import DataGridBase from "../DataGrid/DataGridBase";
 import type { DataGridColumn } from "../DataGrid/types";
+import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import LocalDateTimeDisplay from "../LocalDateTimeDisplay/LocalDateTimeDisplay";
 import { DeliveriesChips } from "./DeliveriesChips";
 import { ReportsChips } from "./ReportsChips";
@@ -35,7 +37,14 @@ import RowActionsCell from "./RowActionsCell";
 interface DataOverviewTableProps<IFeatureOwner> {
 	data: IFeatureOwner[];
 	api: "teams" | "portfolios";
+	/** The level the units sit on; without it, the level of the list the api names. */
+	level?: UnitLevel;
 	title: string;
+	/** The Add button of the level, shown in the title row. */
+	addButton?: React.ReactNode;
+	/** While the units are on their way, or when they could not be loaded, the table shows that instead of the rows. */
+	isLoading?: boolean;
+	hasError?: boolean;
 	onDelete: (item: IFeatureOwner) => void;
 	filterText: string;
 	canEditRow?: (row: IFeatureOwner) => boolean;
@@ -49,7 +58,11 @@ const DESKTOP_ACTIONS_WIDTH = 200;
 const DataOverviewTable: React.FC<DataOverviewTableProps<IFeatureOwner>> = ({
 	data,
 	api,
+	level: unitLevel,
 	title,
+	addButton,
+	isLoading = false,
+	hasError = false,
 	onDelete,
 	filterText,
 	canEditRow = () => true,
@@ -63,6 +76,7 @@ const DataOverviewTable: React.FC<DataOverviewTableProps<IFeatureOwner>> = ({
 	const { getTerm } = useTerminology();
 	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
 	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
+	const level = unitLevel ?? levelOfCollection(api);
 
 	const filteredData = data
 		.filter((item) => isMatchingFilterText(item))
@@ -92,11 +106,9 @@ const DataOverviewTable: React.FC<DataOverviewTableProps<IFeatureOwner>> = ({
 
 	const handleClone = useCallback(
 		(item: IFeatureOwner) => {
-			reportFailedNavigation(
-				navigate(newUnitAddress(levelOfCollection(api), item.id)),
-			);
+			reportFailedNavigation(navigate(newUnitAddress(level, item.id)));
 		},
-		[navigate, api],
+		[navigate, level],
 	);
 
 	const canCloneHere = useCallback(
@@ -116,7 +128,7 @@ const DataOverviewTable: React.FC<DataOverviewTableProps<IFeatureOwner>> = ({
 					fit: { kind: "text", minWidth: NAME_MIN_WIDTH },
 					renderCell: ({ row }) => (
 						<Link
-							to={unitAddress(levelOfCollection(api), row.id)}
+							to={unitAddress(level, row.id)}
 							style={{
 								textDecoration: "none",
 								color: theme.palette.primary.main,
@@ -226,6 +238,7 @@ const DataOverviewTable: React.FC<DataOverviewTableProps<IFeatureOwner>> = ({
 						<RowActionsCell
 							row={row}
 							api={api}
+							level={level}
 							isMobile={isMobile}
 							isTablet={isTablet}
 							canEdit={canEditRow(row)}
@@ -241,6 +254,7 @@ const DataOverviewTable: React.FC<DataOverviewTableProps<IFeatureOwner>> = ({
 			return baseColumns;
 		}, [
 			api,
+			level,
 			theme,
 			isMobile,
 			isTablet,
@@ -278,9 +292,16 @@ const DataOverviewTable: React.FC<DataOverviewTableProps<IFeatureOwner>> = ({
 				>
 					{title}
 				</Typography>
+				{addButton}
 			</Box>
 
-			{data.length === 0 && (
+			{(isLoading || hasError) && (
+				<LoadingAnimation isLoading={isLoading} hasError={hasError}>
+					{null}
+				</LoadingAnimation>
+			)}
+
+			{!isLoading && !hasError && data.length === 0 && (
 				<Fade in={true} timeout={800}>
 					<Alert
 						severity="info"
@@ -334,32 +355,38 @@ const DataOverviewTable: React.FC<DataOverviewTableProps<IFeatureOwner>> = ({
 				</Fade>
 			)}
 
-			{data.length > 0 && filteredData.length === 0 && (
-				<Fade in={true} timeout={500}>
-					<Alert
-						severity="warning"
-						variant="outlined"
-						sx={{
-							mb: 3,
-							borderRadius: 2,
-							boxShadow: theme.shadows[1],
-						}}
-						data-testid="no-items-message"
-					>
-						No {title} found matching the filter <strong>{filterText}</strong>
-					</Alert>
-				</Fade>
-			)}
+			{!isLoading &&
+				!hasError &&
+				data.length > 0 &&
+				filteredData.length === 0 && (
+					<Fade in={true} timeout={500}>
+						<Alert
+							severity="warning"
+							variant="outlined"
+							sx={{
+								mb: 3,
+								borderRadius: 2,
+								boxShadow: theme.shadows[1],
+							}}
+							data-testid="no-items-message"
+						>
+							No {title} found matching the filter <strong>{filterText}</strong>
+						</Alert>
+					</Fade>
+				)}
 
-			{data.length > 0 && filteredData.length > 0 && (
-				<Box data-testid="datagrid-container">
-					<DataGridBase
-						rows={filteredData as (IFeatureOwner & GridValidRowModel)[]}
-						columns={columns}
-						storageKey={`data-overview-${api}`}
-					/>
-				</Box>
-			)}
+			{!isLoading &&
+				!hasError &&
+				data.length > 0 &&
+				filteredData.length > 0 && (
+					<Box data-testid="datagrid-container">
+						<DataGridBase
+							rows={filteredData as (IFeatureOwner & GridValidRowModel)[]}
+							columns={columns}
+							storageKey={`data-overview-${api}`}
+						/>
+					</Box>
+				)}
 		</Container>
 	);
 };

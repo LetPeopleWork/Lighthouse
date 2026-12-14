@@ -26,12 +26,18 @@ import {
 	useUnitListsChanged,
 } from "../../hooks/useUnitLists";
 import type { IFeatureOwner } from "../../models/IFeatureOwner";
-import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../models/Mapping/UnitLevel";
+import { inOrdinalOrder } from "../../models/Levels/Level";
+import {
+	PORTFOLIO_LEVEL,
+	TEAM_LEVEL,
+	type UnitLevel,
+	type UpperLevelOfList,
+} from "../../models/Mapping/UnitLevel";
 import type { Portfolio } from "../../models/Portfolio/Portfolio";
 import type { IReportOwner } from "../../models/Reports/Report";
 import type { Team } from "../../models/Team/Team";
 import { TERMINOLOGY_KEYS } from "../../models/TerminologyKeys";
-import { newUnitAddress } from "../../models/Units/unitAddress";
+import { isUpperLevel, newUnitAddress } from "../../models/Units/unitAddress";
 import type { IWorkTrackingSystemConnection } from "../../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiError } from "../../services/Api/ApiError";
 import { ApiServiceContext } from "../../services/Api/ApiServiceContext";
@@ -46,6 +52,7 @@ import {
 import { useLevelAboveChanges } from "../Settings/Organization/useLevelAboveChanges";
 import ConnectFirstHint from "./ConnectFirstHint";
 import OwnerDeleteDialog from "./OwnerDeleteDialog";
+import UnitsOfLevelTable from "./UnitsOfLevelTable";
 
 const NO_TEAMS: Team[] = [];
 const NO_PORTFOLIOS: Portfolio[] = [];
@@ -67,15 +74,10 @@ const OverviewDashboard: React.FC = () => {
 	const [connectionsLoading, setConnectionsLoading] = useState(true);
 	const [isDeleting, setIsDeleting] = useState(false);
 	const [ownError, setOwnError] = useState(false);
-	const isLoading =
-		connectionsLoading ||
-		isDeleting ||
-		teamsRead.isLoading ||
-		portfoliosRead.isLoading;
-	const hasError =
-		ownError ||
-		listCouldNotBeLoaded(teamsRead) ||
-		listCouldNotBeLoaded(portfoliosRead);
+	// Each level above the Teams shows its own loading and failure looks in its table, so only the page's own reads
+	// and the Teams hold up the whole page.
+	const isLoading = connectionsLoading || isDeleting || teamsRead.isLoading;
+	const hasError = ownError || listCouldNotBeLoaded(teamsRead);
 	const [deleteDialogOpen, setDeleteDialogOpen] = useState<boolean>(false);
 	const [selectedItem, setSelectedItem] = useState<Portfolio | Team | null>(
 		null,
@@ -83,6 +85,7 @@ const OverviewDashboard: React.FC = () => {
 	const [deleteType, setDeleteType] = useState<"portfolio" | "team" | null>(
 		null,
 	);
+	const [deleteLevel, setDeleteLevel] = useState<UnitLevel>(PORTFOLIO_LEVEL);
 
 	const location = useLocation();
 	const navigate = useNavigate();
@@ -104,7 +107,6 @@ const OverviewDashboard: React.FC = () => {
 		status: licenseCheckStatus,
 		canCreatePortfolio,
 		canCreateTeam,
-		maxPortfoliosWithoutPremium,
 		maxTeamsWithoutPremium,
 		licenseStatus,
 	} = useLicenseRestrictions();
@@ -146,9 +148,13 @@ const OverviewDashboard: React.FC = () => {
 		});
 	}, [fetchConnections]);
 
-	const handlePortfolioDelete = (portfolio: IFeatureOwner) => {
+	const handlePortfolioDelete = (
+		portfolio: IFeatureOwner,
+		level: UnitLevel = PORTFOLIO_LEVEL,
+	) => {
 		setSelectedItem(portfolio as Portfolio);
 		setDeleteType("portfolio");
+		setDeleteLevel(level);
 		setDeleteDialogOpen(true);
 	};
 
@@ -177,7 +183,7 @@ const OverviewDashboard: React.FC = () => {
 		try {
 			setIsDeleting(true);
 			if (deleteType === "portfolio") {
-				await unitService.deleteUnit(PORTFOLIO_LEVEL, selectedItem.id);
+				await unitService.deleteUnit(deleteLevel, selectedItem.id);
 				reportUsage({ name: UsageDataEventName.PortfolioDeleted });
 			} else if (deleteType === "team") {
 				await unitService.deleteUnit(TEAM_LEVEL, selectedItem.id);
@@ -215,11 +221,6 @@ const OverviewDashboard: React.FC = () => {
 		);
 	};
 
-	const handleAddPortfolio = () => {
-		reportFailedNavigation(navigate(newUnitAddress(PORTFOLIO_LEVEL)));
-		return Promise.resolve();
-	};
-
 	const handleAddTeam = () => {
 		reportFailedNavigation(navigate(newUnitAddress(TEAM_LEVEL)));
 		return Promise.resolve();
@@ -233,6 +234,75 @@ const OverviewDashboard: React.FC = () => {
 		rbac.summary.systemAdminDisplayNames.length > 0
 			? `You currently do not have access to any teams or portfolios. Contact ${rbac.summary.systemAdminDisplayNames.join(", ")} to request access.`
 			: "You currently do not have access to any teams or portfolios. Contact a System Admin to request access.";
+
+	const addTeamButton = rbac.canCreateTeam && (
+		<Tooltip
+			title={
+				rbac.isSystemAdmin && !hasConnections
+					? `Create a ${connectionTerm} before adding a ${teamTerm}`
+					: ""
+			}
+		>
+			<span>
+				<LicenseTooltip
+					canUseFeature={canCreateTeam}
+					checkStatus={licenseCheckStatus}
+					defaultTooltip=""
+					premiumExtraInfo={`Free users can only create up to ${maxTeamsWithoutPremium} teams`}
+				>
+					<span>
+						<ActionButton
+							buttonText={`Add ${teamTerm}`}
+							startIcon={<AddIcon />}
+							onClickHandler={handleAddTeam}
+							buttonVariant="contained"
+							disabled={
+								!canCreateTeam || (rbac.isSystemAdmin && !hasConnections)
+							}
+						/>
+					</span>
+				</LicenseTooltip>
+			</span>
+		</Tooltip>
+	);
+
+	const upperLevelTable = (
+		upperLevel: UpperLevelOfList,
+		unitSingular: string,
+		unitPlural: string,
+	) => (
+		<UnitsOfLevelTable
+			key={upperLevel}
+			upperLevel={upperLevel}
+			unitSingular={unitSingular}
+			unitPlural={unitPlural}
+			filterText={filterText}
+			canAdd={rbac.canCreatePortfolio}
+			canEditRow={(row) => rbac.isPortfolioAdmin(row.id)}
+			canDeleteRow={() => rbac.isSystemAdmin}
+			canCloneRow={() => rbac.isSystemAdmin}
+			onDelete={handlePortfolioDelete}
+		/>
+	);
+
+	const teamsTable = (
+		<DataOverviewTable
+			data={teams}
+			title={`${teamTerm}s`}
+			api="teams"
+			addButton={addTeamButton}
+			onDelete={handleTeamDelete}
+			filterText={filterText}
+			canEditRow={(row) => rbac.isTeamAdmin(row.id)}
+			canDeleteRow={() => rbac.isSystemAdmin}
+			canCloneRow={() => rbac.isSystemAdmin}
+		/>
+	);
+
+	// Highest level first; while the levels are unknown, the Portfolios and the Teams show as they always did.
+	const levelsHighestFirst = levels.answer
+		? inOrdinalOrder(levels.answer).reverse()
+		: undefined;
 
 	return (
 		<LoadingAnimation isLoading={isLoading} hasError={hasError}>
@@ -320,57 +390,6 @@ const OverviewDashboard: React.FC = () => {
 							gap: 1,
 						}}
 					>
-						<Box sx={{ display: "flex", gap: 2 }}>
-							{rbac.canCreateTeam && (
-								<Tooltip
-									title={
-										rbac.isSystemAdmin && !hasConnections
-											? `Create a ${connectionTerm} before adding a ${teamTerm}`
-											: ""
-									}
-								>
-									<span>
-										<LicenseTooltip
-											canUseFeature={canCreateTeam}
-											checkStatus={licenseCheckStatus}
-											defaultTooltip=""
-											premiumExtraInfo={`Free users can only create up to ${maxTeamsWithoutPremium} teams`}
-										>
-											<span>
-												<ActionButton
-													buttonText={`Add ${teamTerm}`}
-													startIcon={<AddIcon />}
-													onClickHandler={handleAddTeam}
-													buttonVariant="contained"
-													disabled={
-														!canCreateTeam ||
-														(rbac.isSystemAdmin && !hasConnections)
-													}
-												/>
-											</span>
-										</LicenseTooltip>
-									</span>
-								</Tooltip>
-							)}
-							{hasLevelAbove && rbac.canCreatePortfolio && (
-								<LicenseTooltip
-									canUseFeature={canCreatePortfolio}
-									checkStatus={licenseCheckStatus}
-									defaultTooltip=""
-									premiumExtraInfo={`Free users can only create up to ${maxPortfoliosWithoutPremium} portfolio`}
-								>
-									<span>
-										<ActionButton
-											buttonText={`Add ${portfolioTerm}`}
-											startIcon={<AddIcon />}
-											onClickHandler={handleAddPortfolio}
-											buttonVariant="contained"
-											disabled={!canCreatePortfolio}
-										/>
-									</span>
-								</LicenseTooltip>
-							)}
-						</Box>
 						<ConnectFirstHint
 							hasConnections={hasConnections}
 							connectionsRefused={connectionsRefused}
@@ -386,28 +405,30 @@ const OverviewDashboard: React.FC = () => {
 						gap: 4,
 					}}
 				>
-					{hasLevelAbove && (
-						<DataOverviewTable
-							data={portfolios}
-							title={`${portfolioTerm}s`}
-							api="portfolios"
-							onDelete={handlePortfolioDelete}
-							filterText={filterText}
-							canEditRow={(row) => rbac.isPortfolioAdmin(row.id)}
-							canDeleteRow={() => rbac.isSystemAdmin}
-							canCloneRow={() => rbac.isSystemAdmin}
-						/>
+					{levelsHighestFirst ? (
+						levelsHighestFirst.map((level) => {
+							if (level.level === TEAM_LEVEL) {
+								return <Box key={level.level}>{teamsTable}</Box>;
+							}
+							return isUpperLevel(level.level)
+								? upperLevelTable(
+										level.level,
+										level.unitSingular,
+										level.unitPlural,
+									)
+								: null;
+						})
+					) : (
+						<>
+							{hasLevelAbove &&
+								upperLevelTable(
+									PORTFOLIO_LEVEL,
+									portfolioTerm,
+									`${portfolioTerm}s`,
+								)}
+							{teamsTable}
+						</>
 					)}
-					<DataOverviewTable
-						data={teams}
-						title={`${teamTerm}s`}
-						api="teams"
-						onDelete={handleTeamDelete}
-						filterText={filterText}
-						canEditRow={(row) => rbac.isTeamAdmin(row.id)}
-						canDeleteRow={() => rbac.isSystemAdmin}
-						canCloneRow={() => rbac.isSystemAdmin}
-					/>
 				</Box>
 
 				{selectedItem && deleteType && (

@@ -33,7 +33,10 @@ import type {
 import type { IPortfolioSettings } from "../../../models/Portfolio/PortfolioSettings";
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { unitAddress } from "../../../models/Units/unitAddress";
+import {
+	unitAddress,
+	upperLevelOfAddress,
+} from "../../../models/Units/unitAddress";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
@@ -64,11 +67,13 @@ const initialViewFor = (tabParam: string | undefined): PortfolioViewType =>
 
 const UpperUnitDetail: React.FC = () => {
 	const navigate = useNavigate();
-	const { unit, tab, reportId } = useParams<{
+	const { level, unit, tab, reportId } = useParams<{
+		level?: string;
 		unit: string;
 		tab?: string;
 		reportId?: string;
 	}>();
+	const unitLevel = upperLevelOfAddress(level) ?? PORTFOLIO_LEVEL;
 	const upperUnitId = Number(unit);
 	const refreshFeatureList = useRefreshFeatureList({
 		kind: "portfolio",
@@ -77,6 +82,7 @@ const UpperUnitDetail: React.FC = () => {
 
 	const [portfolio, setPortfolio] = useState<Portfolio>();
 	const [hasNoAccess, setHasNoAccess] = useState(false);
+	const [couldNotLoad, setCouldNotLoad] = useState(false);
 
 	const [isLoading, setIsLoading] = useState<boolean>(true);
 	const [isPortfolioUpdating, setIsPortfolioUpdating] =
@@ -141,15 +147,13 @@ const UpperUnitDetail: React.FC = () => {
 			);
 
 		setHasNoAccess(false);
+		setCouldNotLoad(false);
 
 		try {
-			const upperUnitData = await unitService.getUnit(
-				PORTFOLIO_LEVEL,
-				upperUnitId,
-			);
+			const upperUnitData = await unitService.getUnit(unitLevel, upperUnitId);
 			if (upperUnitData) {
 				const settings = await unitService.getUnitSettings(
-					PORTFOLIO_LEVEL,
+					unitLevel,
 					upperUnitId,
 				);
 				const involvedTeamData = await fetchInvolvedTeams(upperUnitData);
@@ -164,28 +168,31 @@ const UpperUnitDetail: React.FC = () => {
 				setHasNoAccess(true);
 			}
 		} catch {
+			// A failed read may be a lost right or a broken connection, so it says both that the unit is unavailable and
+			// that it could not be loaded, never an empty page.
 			setPortfolio(undefined);
 			setInvolvedTeams([]);
 			setHasNoAccess(true);
+			setCouldNotLoad(true);
 		}
 
 		setIsLoading(false);
-	}, [unitService, upperUnitId]);
+	}, [unitService, unitLevel, upperUnitId]);
 
 	const updatePortfolioSettings = useCallback(
 		async (updateFn: (settings: IPortfolioSettings) => void) => {
 			if (!portfolio) return;
 
 			const settings = await unitService.getUnitSettings(
-				PORTFOLIO_LEVEL,
+				unitLevel,
 				portfolio.id,
 			);
 			updateFn(settings);
-			await unitService.saveUnit(PORTFOLIO_LEVEL, settings);
+			await unitService.saveUnit(unitLevel, settings);
 			await unitListsChanged();
 			await fetchPortfolio();
 		},
-		[portfolio, unitService, fetchPortfolio, unitListsChanged],
+		[portfolio, unitService, unitLevel, fetchPortfolio, unitListsChanged],
 	);
 
 	const updateTeamSettingsFromPortfolio = useCallback(
@@ -222,7 +229,7 @@ const UpperUnitDetail: React.FC = () => {
 
 		setIsPortfolioUpdating(true);
 		reportUsage({ name: UsageDataEventName.PortfolioRefreshTriggered });
-		await unitService.refreshUnit(PORTFOLIO_LEVEL, portfolio.id);
+		await unitService.refreshUnit(unitLevel, portfolio.id);
 	};
 
 	const handleViewChange = (
@@ -231,7 +238,7 @@ const UpperUnitDetail: React.FC = () => {
 	) => {
 		setActiveView(newView);
 		reportFailedNavigation(
-			navigate(unitAddress(PORTFOLIO_LEVEL, upperUnitId, newView), {
+			navigate(unitAddress(unitLevel, upperUnitId, newView), {
 				replace: true,
 			}),
 		);
@@ -359,6 +366,10 @@ const UpperUnitDetail: React.FC = () => {
 							Contact a System Admin if you need access restored.
 						</Alert>
 					)}
+
+					<LoadingAnimation isLoading={false} hasError={couldNotLoad}>
+						{null}
+					</LoadingAnimation>
 
 					{portfolio && (
 						<Grid container spacing={3}>
@@ -492,12 +503,12 @@ const UpperUnitDetail: React.FC = () => {
 											workTrackingSystemService.getConnectionSummaries()
 										}
 										getProjectSettings={() =>
-											unitService.getUnitSettings(PORTFOLIO_LEVEL, portfolio.id)
+											unitService.getUnitSettings(unitLevel, portfolio.id)
 										}
 										getAllTeams={getAllTeams}
 										saveProjectSettings={async (settings) => {
 											const saved = await unitService.saveUnit(
-												PORTFOLIO_LEVEL,
+												unitLevel,
 												settings,
 											);
 											await unitListsChanged();

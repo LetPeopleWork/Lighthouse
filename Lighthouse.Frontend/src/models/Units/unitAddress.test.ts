@@ -41,7 +41,9 @@ describe("unitAddress", () => {
 	it("knows the levels an address can name, and the level of a list", () => {
 		expect(levelOfAddress("1")).toBe(1);
 		expect(levelOfAddress("2")).toBe(2);
-		expect(levelOfAddress("3")).toBeUndefined();
+		expect(levelOfAddress("3")).toBe(3);
+		expect(levelOfAddress("0")).toBeUndefined();
+		expect(levelOfAddress("zero")).toBeUndefined();
 		expect(levelOfAddress(undefined)).toBeUndefined();
 		expect(levelOfCollection("teams")).toBe(1);
 		expect(levelOfCollection("portfolios")).toBe(2);

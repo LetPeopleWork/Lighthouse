@@ -2,6 +2,7 @@ import {
 	PORTFOLIO_LEVEL,
 	TEAM_LEVEL,
 	type UnitLevel,
+	type UpperUnitLevel,
 } from "../Mapping/UnitLevel";
 
 const unitsOf = (level: number): string => `/levels/${level}/units`;
@@ -49,18 +50,28 @@ export const addressOfOldLink = (
 	return `${unitAddress(level, first, second, third)}${search}`;
 };
 
-/** The level a number in an address names, or nothing when no unit lives on that level. */
+/** The level a number in an address names, or nothing when the address names no level. */
 export const levelOfAddress = (
 	level: string | undefined,
 ): UnitLevel | undefined => {
-	switch (level) {
-		case String(TEAM_LEVEL):
-			return TEAM_LEVEL;
-		case String(PORTFOLIO_LEVEL):
-			return PORTFOLIO_LEVEL;
-		default:
-			return undefined;
+	if (level === undefined || !/^\d+$/.test(level)) {
+		return undefined;
 	}
+
+	const number = Number(level);
+	return number >= TEAM_LEVEL ? number : undefined;
+};
+
+/** Whether units of the level sit above the Teams, and so are shown on the page of every upper unit. */
+export const isUpperLevel = (level: UnitLevel): level is UpperUnitLevel =>
+	level > TEAM_LEVEL;
+
+/** The level above the Teams a number in an address names, or nothing when it names the Teams or no level. */
+export const upperLevelOfAddress = (
+	level: string | undefined,
+): UpperUnitLevel | undefined => {
+	const named = levelOfAddress(level);
+	return named !== undefined && isUpperLevel(named) ? named : undefined;
 };
 
 /** The level a list of units on the overview belongs to. */
