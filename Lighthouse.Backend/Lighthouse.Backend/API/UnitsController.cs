@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.API
                 return Ok(await Leaf.All());
             }
 
-            return level == LevelId.Portfolio ? Ok(await Upper.All()) : NotFound();
+            return await Upper.All(level) is { } units ? Ok(units) : NotFound();
         }
 
         [ProducesResponseType<TeamSettingDto>(StatusCodes.Status200OK)]
@@ -56,9 +56,7 @@ namespace Lighthouse.Backend.API
                 return (await Leaf.Create(settingBodies.Read<TeamSettingDto>(setting), cancellationToken)).AsAnswer();
             }
 
-            return level == LevelId.Portfolio
-                ? (await Upper.Create(settingBodies.Read<PortfolioSettingDto>(setting), cancellationToken)).AsAnswer()
-                : NotFound();
+            return (await Upper.Create(level, settingBodies.Read<PortfolioSettingDto>(setting), cancellationToken)).AsAnswer();
         }
     }
 }

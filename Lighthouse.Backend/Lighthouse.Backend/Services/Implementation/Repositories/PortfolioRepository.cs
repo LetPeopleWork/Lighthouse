@@ -67,6 +67,9 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 .OrderBy(portfolio => portfolio.Id)
                 .Select(portfolio => new UnitNameAndCutoff(UnitId.ForPortfolio(portfolio.Id), portfolio.Name, portfolio.DoneItemsCutoffDays))];
 
+        /// <summary>Whether an upper unit with this number sits on this level.</summary>
+        public virtual bool ExistsOn(LevelId level, int number) => Exists(upperUnit => upperUnit.LevelId == level.Id && upperUnit.Id == number);
+
         public int Count() => GetAllByPredicate(_ => true).Count();
 
         public virtual IReadOnlyList<Portfolio> AllWithoutIncludes() => [.. GetAllByPredicate(_ => true)];

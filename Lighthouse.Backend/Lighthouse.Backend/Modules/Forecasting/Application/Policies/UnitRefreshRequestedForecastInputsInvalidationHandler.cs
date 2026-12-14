@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.Policies
                 return fingerprintStore.Invalidate([.. featureWork.GetPortfolioIdsForTeam(unit.Number).Select(UnitId.ForPortfolio)], cancellationToken);
             }
 
-            return unit.IsPortfolio ? fingerprintStore.Invalidate([unit], cancellationToken) : Task.CompletedTask;
+            return unit.IsUpper ? fingerprintStore.Invalidate([unit], cancellationToken) : Task.CompletedTask;
         }
     }
 }

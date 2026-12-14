@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             var allLogs = store.GetAll();
             var units = unitReader.AllUnitNamesAndCutoffs();
             var existingTeamIds = new HashSet<int>(units.Where(unit => unit.Unit.IsTeam).Select(unit => unit.Unit.Number));
-            var existingPortfolioIds = new HashSet<int>(units.Where(unit => unit.Unit.IsPortfolio).Select(unit => unit.Unit.Number));
+            var existingPortfolioIds = new HashSet<int>(units.Where(unit => unit.Unit.IsUpper).Select(unit => unit.Unit.Number));
 
             var orphans = allLogs.Where(log => log.Type switch
             {

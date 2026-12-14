@@ -17,7 +17,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261213084857_GiveEachItemOneHolder";
+    public override string LastMigrationId => "20261214111043_RelaxUpperUnitLevelChecks";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -47,7 +47,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.ToTable("FeaturePortfolio", t =>
                     {
-                        t.HasCheckConstraint("CK_FeaturePortfolio_PortfoliosLevelId", "\"PortfoliosLevelId\" = 2");
+                        t.HasCheckConstraint("CK_FeaturePortfolio_PortfoliosLevelId", "\"PortfoliosLevelId\" <> 1");
                     });
             });
 
@@ -532,7 +532,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.ToTable("Deliveries", t =>
                     {
-                        t.HasCheckConstraint("CK_Deliveries_PortfolioLevelId", "\"PortfolioLevelId\" = 2");
+                        t.HasCheckConstraint("CK_Deliveries_PortfolioLevelId", "\"PortfolioLevelId\" <> 1");
                     });
             });
 
@@ -783,7 +783,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.ToTable("Features", t =>
                     {
-                        t.HasCheckConstraint("CK_Features_HolderLevelId", "\"HolderLevelId\" IS NULL OR \"HolderLevelId\" = 2");
+                        t.HasCheckConstraint("CK_Features_HolderLevelId", "\"HolderLevelId\" IS NULL OR \"HolderLevelId\" <> 1");
                     });
             });
 
@@ -822,7 +822,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.ToTable("FeatureBlockedTransitions", t =>
                     {
-                        t.HasCheckConstraint("CK_FeatureBlockedTransitions_PortfolioLevelId", "\"PortfolioLevelId\" = 2");
+                        t.HasCheckConstraint("CK_FeatureBlockedTransitions_PortfolioLevelId", "\"PortfolioLevelId\" <> 1");
                     });
             });
 
@@ -1989,7 +1989,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.ToTable("ForecastFingerprints", t =>
                     {
-                        t.HasCheckConstraint("CK_ForecastFingerprints_PortfolioLevelId", "\"PortfolioLevelId\" = 2");
+                        t.HasCheckConstraint("CK_ForecastFingerprints_PortfolioLevelId", "\"PortfolioLevelId\" <> 1");
                     });
             });
 
@@ -2308,7 +2308,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
 
                 b.ToTable("DefaultSizeGuesses", t =>
                     {
-                        t.HasCheckConstraint("CK_DefaultSizeGuesses_PortfolioLevelId", "\"PortfolioLevelId\" = 2");
+                        t.HasCheckConstraint("CK_DefaultSizeGuesses_PortfolioLevelId", "\"PortfolioLevelId\" <> 1");
                     });
             });
 

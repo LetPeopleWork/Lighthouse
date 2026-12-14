@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
         public IReadOnlyList<Portfolio> AllPortfolios() => [.. portfolios.GetAll()];
 
         public bool Exists(UnitId unit)
-            => unit.IsTeam ? teams.Exists(unit.Number) : unit.IsPortfolio && portfolios.Exists(unit.Number);
+            => unit.IsTeam ? teams.Exists(unit.Number) : unit.IsUpper && portfolios.ExistsOn(unit.Level, unit.Number);
 
         public IReadOnlyList<Team> TeamsStoredOnConnection(int connectionId) => teams.StoredOnConnection(connectionId);
 

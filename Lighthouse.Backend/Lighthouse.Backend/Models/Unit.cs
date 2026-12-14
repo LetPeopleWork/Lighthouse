@@ -12,6 +12,9 @@ namespace Lighthouse.Backend.Models
         /// <summary>The level the unit sits on. Its kind decides it when the unit is built, and nothing changes it later.</summary>
         public int LevelId { get; private set; }
 
+        /// <summary>Puts the unit on the level it is created on; only its creation calls this, so a stored unit keeps its level.</summary>
+        protected void PlaceOn(Models.LevelId level) => LevelId = level.Id;
+
         public int Id { get; set; }
 
         public Guid ConcurrencyToken { get; set; }

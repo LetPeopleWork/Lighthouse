@@ -63,9 +63,13 @@ namespace Lighthouse.Backend.API
         }
 
         [NonAction]
-        public async Task<ActionResult> Refresh(int unitId, CancellationToken cancellationToken)
+        public Task<ActionResult> Refresh(int unitId, CancellationToken cancellationToken)
+            => Refresh(UnitId.ForPortfolio(unitId), cancellationToken);
+
+        [NonAction]
+        public async Task<ActionResult> Refresh(UnitId unit, CancellationToken cancellationToken)
         {
-            var refresh = await unitSettings.RequestRefresh(UnitId.ForPortfolio(unitId), cancellationToken);
+            var refresh = await unitSettings.RequestRefresh(unit, cancellationToken);
 
             if (refresh is RefreshRequest.UnitNeedsItemTypes)
             {
@@ -76,11 +80,14 @@ namespace Lighthouse.Backend.API
         }
 
         [NonAction]
-        public async Task<IActionResult> Delete(int unitId)
+        public Task<IActionResult> Delete(int unitId) => Delete(UnitId.ForPortfolio(unitId));
+
+        [NonAction]
+        public async Task<IActionResult> Delete(UnitId unit)
         {
             var cancellationToken = HttpContext?.RequestAborted ?? default;
 
-            var outcome = await unitLifecycle.Delete(UnitId.ForPortfolio(unitId), cancellationToken);
+            var outcome = await unitLifecycle.Delete(unit, cancellationToken);
             if (outcome is DeletionOutcome.UnitNotFound)
             {
                 return NotFound();

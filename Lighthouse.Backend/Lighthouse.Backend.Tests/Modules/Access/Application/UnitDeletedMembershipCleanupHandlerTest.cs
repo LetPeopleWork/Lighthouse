@@ -27,6 +27,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
 
         [TestCase(1, PermissionScopeType.Team)]
         [TestCase(2, PermissionScopeType.Portfolio)]
+        [TestCase(3, PermissionScopeType.Portfolio)]
         public async Task ADeletedUnit_RemovesTheAssignmentsOnTheScopeOfItsLevel_AndNoOther(int level, PermissionScopeType scope)
         {
             await CreateSubject().HandleAsync(new UnitDeleted(new UnitId(new LevelId(level), 3), []), CancellationToken.None);
@@ -38,7 +39,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         [Test]
         public async Task AUnitOnAnotherLevel_RemovesNothing()
         {
-            await CreateSubject().HandleAsync(new UnitDeleted(new UnitId(new LevelId(3), 3), []), CancellationToken.None);
+            await CreateSubject().HandleAsync(new UnitDeleted(new UnitId(new LevelId(0), 3), []), CancellationToken.None);
 
             rbacAdministrationService.VerifyNoOtherCalls();
         }

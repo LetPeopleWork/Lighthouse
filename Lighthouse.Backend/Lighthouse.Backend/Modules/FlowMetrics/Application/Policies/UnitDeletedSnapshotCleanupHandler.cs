@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
                 await RemoveSnapshotsOf(OwnerType.Team, unit.Number);
             }
 
-            if (unit.IsPortfolio)
+            if (unit.IsUpper)
             {
                 await RemoveSnapshotsOf(OwnerType.Portfolio, unit.Number);
             }

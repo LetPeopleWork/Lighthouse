@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         }
 
         public async Task<FetchShape> ForPortfolio(PortfolioOnItsConnection portfolioOnItsConnection)
-            => FetchShape.Of(portfolioOnItsConnection, await unitFetchStates.LastFetched(UnitId.ForPortfolio(portfolioOnItsConnection.Portfolio.Id), CancellationToken.None));
+            => FetchShape.Of(portfolioOnItsConnection, await unitFetchStates.LastFetched(UnitId.Of(portfolioOnItsConnection.Portfolio), CancellationToken.None));
 
         public async Task<FetchShape> ForTeam(TeamOnItsConnection teamOnItsConnection)
             => FetchShape.Of(teamOnItsConnection, await unitFetchStates.LastFetched(UnitId.ForTeam(teamOnItsConnection.Team.Id), CancellationToken.None));
@@ -44,7 +44,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             portfolio.RefreshUpdateTime(clock.Now.UtcDateTime);
 
             // Recorded beside UpdateTime, and only once the fetch it describes actually completed.
-            await unitFetchStates.Record(UnitId.ForPortfolio(portfolio.Id), fetchShape.Fingerprint, CancellationToken.None);
+            await unitFetchStates.Record(UnitId.Of(portfolio), fetchShape.Fingerprint, CancellationToken.None);
         }
 
         public Task RecordTeamFetch(Team team, FetchShape fetchShape)

@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         {
             GivenSnapshotsOf((OwnerType.Team, 3), (OwnerType.Portfolio, 3));
 
-            await WhenDeleted(new UnitId(new LevelId(3), 3));
+            await WhenDeleted(new UnitId(new LevelId(0), 3));
 
             Assert.That(SnapshotsKept(), Is.EqualTo(EveryTableOf((OwnerType.Team, 3), (OwnerType.Portfolio, 3))));
         }

@@ -42,18 +42,18 @@ namespace Lighthouse.Backend.API
         [HttpGet]
         [RbacGuard(RbacGuardRequirement.TeamRead, LevelRouteKey = "levelId", ScopeIdRouteKey = "unitId")]
         public Task<IActionResult> Get(int levelId, int unitId)
-            => AtLevel(levelId,
+            => AboveTheLevelAboveTheLeafUnitsWhereTheUnitIs(levelId, unitId, () => AtLevel(levelId,
                 async leafUnits => (await leafUnits.Get(unitId)).AsAnswer(),
-                async upperUnits => (await upperUnits.Get(unitId)).AsAnswer());
+                async upperUnits => (await upperUnits.Get(unitId)).AsAnswer()));
 
         [ProducesResponseType<TeamSettingDto>(StatusCodes.Status200OK)]
         [ProducesResponseType<PortfolioSettingDto>(StatusCodes.Status200OK)]
         [HttpGet("settings")]
         [RbacGuard(RbacGuardRequirement.TeamRead, LevelRouteKey = "levelId", ScopeIdRouteKey = "unitId")]
         public Task<IActionResult> Settings(int levelId, int unitId)
-            => AtLevel(levelId,
+            => AboveTheLevelAboveTheLeafUnitsWhereTheUnitIs(levelId, unitId, () => AtLevel(levelId,
                 async leafUnits => (await leafUnits.Settings(unitId)).AsAnswer(),
-                async upperUnits => (await upperUnits.Settings(unitId)).AsAnswer());
+                async upperUnits => (await upperUnits.Settings(unitId)).AsAnswer()));
 
         [HttpGet("items")]
         [RbacGuard(RbacGuardRequirement.TeamRead, LevelRouteKey = "levelId", ScopeIdRouteKey = "unitId")]
@@ -65,7 +65,7 @@ namespace Lighthouse.Backend.API
                 return Ok(await rows.Of(await featureListService.ForTeamAsync(User, unitId, HttpContext.RequestAborted)));
             }
 
-            if (level == LevelId.Portfolio && featureListService.PortfolioExists(unitId))
+            if (level == LevelId.Portfolio ? featureListService.PortfolioExists(unitId) : level != LevelId.Team && unitReader.Exists(new UnitId(level, unitId)))
             {
                 return Ok(await rows.Of(await featureListService.ForPortfolioAsync(User, unitId, HttpContext.RequestAborted)));
             }
@@ -79,7 +79,7 @@ namespace Lighthouse.Backend.API
         public Task<IActionResult> Refresh(int levelId, int unitId, CancellationToken cancellationToken)
             => WhereTheUnitIs(levelId, unitId, () => AtLevel(levelId,
                 async leafUnits => await leafUnits.Refresh(unitId, cancellationToken),
-                async upperUnits => await upperUnits.Refresh(unitId, cancellationToken)));
+                async upperUnits => await upperUnits.Refresh(new UnitId(LevelId.FromNumber(levelId), unitId), cancellationToken)));
 
         [ProducesResponseType<TeamSettingDto>(StatusCodes.Status200OK)]
         [ProducesResponseType<PortfolioSettingDto>(StatusCodes.Status200OK)]
@@ -87,19 +87,24 @@ namespace Lighthouse.Backend.API
         [LicenseGuard(LevelRouteKey = "levelId")]
         [RbacGuard(RbacGuardRequirement.TeamWrite, LevelRouteKey = "levelId", ScopeIdRouteKey = "unitId")]
         public Task<IActionResult> Save(int levelId, int unitId, [FromBody, ModelBinder(typeof(UnitSettingBinder))] JsonElement setting)
-            => AtLevel(levelId,
+            => AboveTheLevelAboveTheLeafUnitsWhereTheUnitIs(levelId, unitId, () => AtLevel(levelId,
                 async leafUnits => (await leafUnits.Save(unitId, settingBodies.Read<TeamSettingDto>(setting))).AsAnswer(),
-                async upperUnits => (await upperUnits.Save(unitId, settingBodies.Read<PortfolioSettingDto>(setting))).AsAnswer());
+                async upperUnits => (await upperUnits.Save(unitId, settingBodies.Read<PortfolioSettingDto>(setting))).AsAnswer()));
 
         [HttpDelete]
         [RbacGuard(RbacGuardRequirement.CanDeleteUnit)]
         public Task<IActionResult> Delete(int levelId, int unitId, CancellationToken cancellationToken)
             => WhereTheUnitIs(levelId, unitId, () => AtLevel(levelId,
                 async leafUnits => await leafUnits.Delete(unitId, cancellationToken),
-                async upperUnits => await upperUnits.Delete(unitId)));
+                async upperUnits => await upperUnits.Delete(new UnitId(LevelId.FromNumber(levelId), unitId))));
 
         private async Task<IActionResult> WhereTheUnitIs(int levelId, int unitId, Func<Task<IActionResult>> answer)
             => unitReader.Exists(new UnitId(LevelId.FromNumber(levelId), unitId)) ? await answer() : NotFound();
+
+        // The first two levels answer a missing unit as they always did; a unit above them is read by its number alone, so
+        // its level is checked first, and a number held on another level is not found here.
+        private Task<IActionResult> AboveTheLevelAboveTheLeafUnitsWhereTheUnitIs(int levelId, int unitId, Func<Task<IActionResult>> answer)
+            => levelId > LevelId.Portfolio.ToNumber() ? WhereTheUnitIs(levelId, unitId, answer) : answer();
 
         private Task<IActionResult> AtLevel(int levelId, Func<LeafUnitEndpoints, Task<IActionResult>> leafAnswer, Func<UpperUnitEndpoints, Task<IActionResult>> upperAnswer)
         {
@@ -109,7 +114,7 @@ namespace Lighthouse.Backend.API
                 return leafAnswer(Leaf);
             }
 
-            return level == LevelId.Portfolio ? upperAnswer(Upper) : Task.FromResult<IActionResult>(NotFound());
+            return level.ToNumber() > LevelId.Team.ToNumber() ? upperAnswer(Upper) : Task.FromResult<IActionResult>(NotFound());
         }
     }
 #pragma warning restore S6960

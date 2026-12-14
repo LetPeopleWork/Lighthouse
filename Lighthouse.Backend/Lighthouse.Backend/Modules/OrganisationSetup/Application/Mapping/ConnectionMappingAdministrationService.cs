@@ -196,7 +196,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
                 await domainEventDispatcher.PublishAsync(new ConnectionFetchShapeChanged(
                     connectionId,
                     [.. rewritten.Where(each => each.Id.IsTeam).Select(each => each.Id.Number)],
-                    [.. rewritten.Where(each => each.Id.IsPortfolio).Select(each => each.Id.Number)]));
+                    [.. rewritten.Where(each => each.Id.IsUpper).Select(each => each.Id.Number)]));
             }
         }
 

@@ -10,9 +10,14 @@ namespace Lighthouse.Backend.Models
         public LevelRole Role => this switch
         {
             { IsTeam: true } => LevelRole.Leaf,
-            { IsPortfolio: true } => LevelRole.FeatureLevel,
-            _ => throw new InvalidOperationException($"The unit {Number} names the level '{Level}', which is neither '{LevelId.Team}' nor '{LevelId.Portfolio}'. Name the unit with UnitId.ForTeam or UnitId.ForPortfolio."),
+            { IsUpper: true } => LevelRole.FeatureLevel,
+            _ => throw new InvalidOperationException($"The unit {Number} names the level '{Level}', but levels are numbered from {LevelId.Team.ToNumber()}. Name the unit by a level the organization holds."),
         };
+
+        /// <summary>Whether the unit sits on any level above the leaf units.</summary>
+        public bool IsUpper => Level.ToNumber() > LevelId.Team.ToNumber();
+
+        public static UnitId Of(Unit unit) => new(LevelId.Of(unit), unit.Id);
 
         public static UnitId ForTeam(int number) => new(LevelId.Team, number);
 

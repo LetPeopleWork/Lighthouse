@@ -91,8 +91,9 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.Http
 
         public bool RequiresScope() => RequiresScope(Requirement);
 
-        // The right as written names the leaf unit form. A right with no form on the level of the address is not offered
-        // there: the unit is not found, and a right added later is refused on both levels until it is mapped here.
+        // The right as written names the leaf unit form, and every level above the leaf units takes the upper unit form until
+        // rights per level exist. A right with no form on the level of the address is not offered there: the unit is not
+        // found, and a right added later is refused on every level until it is mapped here.
         private static RbacGuardRequirement? RequirementAt(LevelId level, RbacGuardRequirement leafUnitRequirement)
         {
             if (level == LevelId.Team)
@@ -107,7 +108,7 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.Http
                 };
             }
 
-            if (level != LevelId.Portfolio)
+            if (level.ToNumber() < LevelId.Portfolio.ToNumber())
             {
                 return null;
             }

@@ -29,7 +29,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
                 return RefreshTeam(unit, cancellationToken);
             }
 
-            if (unit.IsPortfolio)
+            if (unit.IsUpper)
             {
                 return RefreshPortfolio(unit, cancellationToken);
             }

@@ -325,7 +325,7 @@ namespace Lighthouse.Backend.Data
                     join =>
                     {
                         join.ToTable("FeaturePortfolio");
-                        UnitLevelColumn.For(join, "PortfoliosId", LevelId.Portfolio);
+                        UnitLevelColumn.ForUpperUnit(join, "PortfoliosId");
                         join.HasKey("FeaturesId", "PortfoliosLevelId", "PortfoliosId");
                         join.HasIndex("PortfoliosLevelId", "PortfoliosId");
                     });
@@ -336,7 +336,7 @@ namespace Lighthouse.Backend.Data
                 feature.Property(item => item.HolderUnitId);
                 feature.HasOne<Portfolio>()
                     .WithMany()
-                    .HasForeignKey(UnitLevelColumn.For(feature, nameof(Feature.HolderUnitId), LevelId.Portfolio, "HolderLevelId", nullable: true))
+                    .HasForeignKey(UnitLevelColumn.ForUpperUnit(feature, nameof(Feature.HolderUnitId), "HolderLevelId", nullable: true))
                     .OnDelete(DeleteBehavior.SetNull);
                 feature.HasIndex("HolderLevelId", nameof(Feature.HolderUnitId));
             });
@@ -377,7 +377,7 @@ namespace Lighthouse.Backend.Data
             {
                 fingerprint.HasKey(f => f.PortfolioId);
                 fingerprint.Property(f => f.PortfolioId).ValueGeneratedNever();
-                fingerprint.HasOne<Portfolio>().WithOne().HasForeignKey<ForecastFingerprint>(UnitLevelColumn.For(fingerprint, nameof(ForecastFingerprint.PortfolioId), LevelId.Portfolio)).OnDelete(DeleteBehavior.Cascade);
+                fingerprint.HasOne<Portfolio>().WithOne().HasForeignKey<ForecastFingerprint>(UnitLevelColumn.ForUpperUnit(fingerprint, nameof(ForecastFingerprint.PortfolioId))).OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.Entity<Unit>()
@@ -512,7 +512,7 @@ namespace Lighthouse.Backend.Data
             modelBuilder.Entity<FeatureBlockedTransition>(transition => transition
                 .HasOne<Portfolio>()
                 .WithMany()
-                .HasForeignKey(UnitLevelColumn.For(transition, nameof(FeatureBlockedTransition.PortfolioId), LevelId.Portfolio))
+                .HasForeignKey(UnitLevelColumn.ForUpperUnit(transition, nameof(FeatureBlockedTransition.PortfolioId)))
                 .OnDelete(DeleteBehavior.Cascade));
 
             modelBuilder.Entity<FeatureBlockedTransition>()
@@ -615,7 +615,7 @@ namespace Lighthouse.Backend.Data
             modelBuilder.Entity<Delivery>(delivery => delivery
                 .HasOne<Portfolio>()
                 .WithMany()
-                .HasForeignKey(UnitLevelColumn.For(delivery, nameof(Delivery.PortfolioId), LevelId.Portfolio))
+                .HasForeignKey(UnitLevelColumn.ForUpperUnit(delivery, nameof(Delivery.PortfolioId)))
                 .OnDelete(DeleteBehavior.Cascade));
 
             modelBuilder.Entity<Delivery>().Ignore(d => d.FeatureIds);

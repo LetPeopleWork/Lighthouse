@@ -17,7 +17,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Policies
                 return refreshLogService.RemoveRefreshLogsForEntity(RefreshType.Team, unit.Number);
             }
 
-            if (unit.IsPortfolio)
+            if (unit.IsUpper)
             {
                 return refreshLogService.RemoveRefreshLogsForEntity(RefreshType.Portfolio, unit.Number);
             }

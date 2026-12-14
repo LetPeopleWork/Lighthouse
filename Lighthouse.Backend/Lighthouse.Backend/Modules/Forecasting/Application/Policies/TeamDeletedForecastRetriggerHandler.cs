@@ -10,7 +10,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.Policies
         {
             ArgumentNullException.ThrowIfNull(domainEvent);
 
-            foreach (var portfolio in domainEvent.UnitsThatReferencedIt.Where(unit => unit.IsPortfolio))
+            foreach (var portfolio in domainEvent.UnitsThatReferencedIt.Where(unit => unit.IsUpper))
             {
                 unitRefresh.TriggerUpdate(portfolio);
             }

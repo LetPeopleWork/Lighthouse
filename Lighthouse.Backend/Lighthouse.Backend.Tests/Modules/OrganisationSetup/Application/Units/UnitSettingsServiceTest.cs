@@ -137,7 +137,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         [Test]
         public async Task RequestRefresh_UnitOnNoKnownLevel_IsNotFoundAndNothingIsPublishedOrTriggered()
         {
-            var unit = new UnitId(new LevelId(3), 3);
+            var unit = new UnitId(new LevelId(0), 3);
 
             var refresh = await CreateSubject().RequestRefresh(unit, CancellationToken.None);
 

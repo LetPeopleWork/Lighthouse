@@ -11,6 +11,17 @@ namespace Lighthouse.Backend.Models
 
         public const int DefaultPercentileHistoryInDays = 90;
 
+        /// <summary>Puts this upper unit, not stored yet, on the upper level it is created on.</summary>
+        public void PlaceOnUpperLevel(Models.LevelId level)
+        {
+            if (level.ToNumber() <= Models.LevelId.Team.ToNumber())
+            {
+                throw new ArgumentOutOfRangeException(nameof(level), level, $"An upper unit sits above the leaf units, on level {Models.LevelId.Portfolio.ToNumber()} or higher, but level {level.ToNumber()} was given.");
+            }
+
+            PlaceOn(level);
+        }
+
         public override List<string> WorkItemTypes { get; set; } = ["Epic"];
 
         public int DefaultAmountOfWorkItemsPerFeature { get; set; } = 25;

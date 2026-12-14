@@ -23,13 +23,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
             {
                 teams.Remove(unit.Number);
             }
-            else if (unit.IsPortfolio)
+            else if (unit.IsUpper)
             {
                 portfolios.Remove(unit.Number);
             }
             else
             {
-                throw new InvalidOperationException($"Nothing was removed: the unit {unit.Number} names the level '{unit.Level}', which is neither '{LevelId.Team}' nor '{LevelId.Portfolio}'. Name the unit with UnitId.ForTeam or UnitId.ForPortfolio.");
+                throw new InvalidOperationException($"Nothing was removed: the unit {unit.Number} names the level '{unit.Level}', but levels are numbered from {LevelId.Team.ToNumber()}. Name the unit by a level the organization holds.");
             }
         }
 

@@ -10,15 +10,23 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
     /// </summary>
     public class ItemHolderStore(LighthouseAppContext context) : IItemHolders
     {
+        // An upper unit can sit on any level above the leaf units, so the holder is named by the level its unit sits on.
+        private const string HolderLevel = "HolderLevelId";
+
         public async Task<bool> TakeIfUnheld(int itemId, int upperUnitId, CancellationToken cancellationToken)
         {
             var taken = await context.Features
                 .Where(item => item.Id == itemId && item.HolderUnitId == null)
-                .ExecuteUpdateAsync(item => item.SetProperty(each => each.HolderUnitId, upperUnitId), cancellationToken);
+                .ExecuteUpdateAsync(
+                    item => item
+                        .SetProperty(each => each.HolderUnitId, upperUnitId)
+                        .SetProperty(each => EF.Property<int?>(each, HolderLevel), each => context.Portfolios.Where(unit => unit.Id == upperUnitId).Select(unit => (int?)unit.LevelId).FirstOrDefault()),
+                    cancellationToken);
 
             if (taken == 1)
             {
                 MirrorOnTheLoadedItem(itemId, upperUnitId);
+                await MirrorTheHolderLevelOnTheLoadedItem(itemId, cancellationToken);
                 return true;
             }
 
@@ -48,6 +56,19 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
                 property.CurrentValue = holder;
                 property.OriginalValue = holder;
             }
+        }
+
+        private async Task MirrorTheHolderLevelOnTheLoadedItem(int itemId, CancellationToken cancellationToken)
+        {
+            if (context.Features.Local.FirstOrDefault(item => item.Id == itemId) is not { } loaded)
+            {
+                return;
+            }
+
+            var level = await context.Features.Where(item => item.Id == itemId).Select(item => EF.Property<int?>(item, HolderLevel)).SingleAsync(cancellationToken);
+            var property = context.Entry(loaded).Property<int?>(HolderLevel);
+            property.CurrentValue = level;
+            property.OriginalValue = level;
         }
     }
 }

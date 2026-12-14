@@ -20,7 +20,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 await RemoveAssignmentsOn(PermissionScopeType.Team, unit.Number, cancellationToken);
             }
 
-            if (unit.IsPortfolio)
+            if (unit.IsUpper)
             {
                 await RemoveAssignmentsOn(PermissionScopeType.Portfolio, unit.Number, cancellationToken);
             }

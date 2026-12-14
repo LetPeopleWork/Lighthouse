@@ -39,7 +39,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             {
                 if (await itemHolders.Release(left, upperUnit.Id, CancellationToken.None))
                 {
-                    events.Add(new ItemLeftUpperUnit(left, UnitId.ForPortfolio(upperUnit.Id)));
+                    events.Add(new ItemLeftUpperUnit(left, UnitId.Of(upperUnit)));
                 }
             }
         }

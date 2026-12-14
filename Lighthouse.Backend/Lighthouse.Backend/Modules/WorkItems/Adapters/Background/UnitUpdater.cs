@@ -98,7 +98,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Background
             var units = services.GetRequiredService<IUnitReader>();
 
             return units.AllTeams().Select(team => (UnitId.ForTeam(team.Id), team.UpdateTime))
-                .Concat(units.AllPortfolios().Select(portfolio => (UnitId.ForPortfolio(portfolio.Id), portfolio.UpdateTime)))
+                .Concat(units.AllPortfolios().Select(portfolio => (UnitId.Of(portfolio), portfolio.UpdateTime)))
                 .ToList();
         }
     }

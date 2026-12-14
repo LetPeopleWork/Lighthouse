@@ -32,7 +32,7 @@ namespace Lighthouse.Backend.Tests.API
         [TestCase(2, RbacGuardRequirement.TeamContribute)]
         [TestCase(2, RbacGuardRequirement.PortfolioRead)]
         [TestCase(1, RbacGuardRequirement.PortfolioWrite)]
-        [TestCase(3, RbacGuardRequirement.TeamRead)]
+        [TestCase(0, RbacGuardRequirement.TeamRead)]
         public async Task A_right_with_no_form_on_the_level_is_refused_as_not_found_and_never_asked(int level, RbacGuardRequirement written)
         {
             var (context, rbac) = ContextAt(level);

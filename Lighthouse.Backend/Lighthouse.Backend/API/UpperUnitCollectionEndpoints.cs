@@ -35,16 +35,24 @@ namespace Lighthouse.Backend.API
         IBlockedItemService blockedItemService,
         IForecastInputFingerprintStore fingerprintStore,
         IDefaultSizeGuessStore defaultSizeGuessStore,
-        IFeatureListReader featureListReader)
+        IFeatureListReader featureListReader,
+        IOrganisationStructureQuery? structureQuery = null)
         : ControllerBase
 #pragma warning restore S107
     {
         [NonAction]
-        public async Task<IEnumerable<PortfolioDto>> All()
+        public async Task<IEnumerable<PortfolioDto>> All() => await ListedOn(LevelId.Portfolio);
+
+        /// <summary>The upper units created on this level, as far as the caller may read them; null when the organization holds no such level.</summary>
+        [NonAction]
+        public async Task<IEnumerable<PortfolioDto>?> All(LevelId level)
+            => await HoldsTheLevel(level, HttpContext?.RequestAborted ?? default) ? await ListedOn(level) : null;
+
+        private async Task<IEnumerable<PortfolioDto>> ListedOn(LevelId level)
         {
             var upperUnitDtos = new List<PortfolioDto>();
 
-            var allUpperUnits = upperUnitRepository.AllWithoutForecasts();
+            var allUpperUnits = upperUnitRepository.AllWithoutForecasts().Where(upperUnit => LevelId.Of(upperUnit) == level).ToList();
             var upperUnitIds = allUpperUnits.Select(p => p.Id).ToArray();
             var readableUpperUnitIds = await rbacAdministrationService
                 .GetReadablePortfolioIdsAsync(User, upperUnitIds, HttpContext?.RequestAborted ?? default)
@@ -85,7 +93,12 @@ namespace Lighthouse.Backend.API
         }
 
         [NonAction]
-        public async Task<ActionResult<PortfolioSettingDto>> Create(PortfolioSettingDto upperUnitSetting, CancellationToken cancellationToken = default)
+        public Task<ActionResult<PortfolioSettingDto>> Create(PortfolioSettingDto upperUnitSetting, CancellationToken cancellationToken = default)
+            => Create(LevelId.Portfolio, upperUnitSetting, cancellationToken);
+
+        /// <summary>Creates an upper unit on the given level; only a unit right above the leaf units guesses a default size.</summary>
+        [NonAction]
+        public async Task<ActionResult<PortfolioSettingDto>> Create(LevelId level, PortfolioSettingDto upperUnitSetting, CancellationToken cancellationToken = default)
         {
             var baselineValidation = BaselineValidationService.Validate(
                 upperUnitSetting.ProcessBehaviourChartBaselineStartDate,
@@ -113,9 +126,14 @@ namespace Lighthouse.Backend.API
 
             newUpperUnitOnItsConnection.SyncWithPortfolioSettings(upperUnitSetting, unitReader, built!);
             var sizeGuess = upperUnitSetting.ToDefaultSizeGuess() with { InfersDefaultFeatureSize = upperUnitSetting.InfersDefaultFeatureSize ?? startsGuessingTheSize };
-            await defaultSizeGuessStore.StageForNewPortfolio(newUpperUnit, sizeGuess, cancellationToken);
+            if (await IsRightAboveTheLeafUnits(level, cancellationToken))
+            {
+                await defaultSizeGuessStore.StageForNewPortfolio(newUpperUnit, sizeGuess, cancellationToken);
+            }
 
-            var outcome = await unitLifecycle.CreatePortfolio(newUpperUnit, cancellationToken);
+            var outcome = level == LevelId.Portfolio
+                ? await unitLifecycle.CreatePortfolio(newUpperUnit, cancellationToken)
+                : await unitLifecycle.CreateUpperUnit(level, newUpperUnit, cancellationToken);
             if (outcome is UnitSaveOutcome.ItemTypeNotMapped refused)
             {
                 return this.ItemTypeNotOnLevel(UnitRefusals.PortfolioItemTypeNotOnLevel, refused);
@@ -129,6 +147,11 @@ namespace Lighthouse.Backend.API
             if (outcome is UnitSaveOutcome.ChangedMeanwhile)
             {
                 return this.LevelsChangedMeanwhile();
+            }
+
+            if (outcome is UnitSaveOutcome.LevelNotFound)
+            {
+                return NotFound();
             }
 
             await rbacAdministrationService.EnsureCreatorPortfolioAdminAsync(User, newUpperUnit.Id, cancellationToken);
@@ -169,5 +192,18 @@ namespace Lighthouse.Backend.API
 
             return Ok(validationResult);
         }
+
+        // Built without the structure, or before the levels are built, every upper unit sits right above the leaf units,
+        // as it did with two levels.
+        private async Task<bool> IsRightAboveTheLeafUnits(LevelId level, CancellationToken cancellationToken)
+            => structureQuery is null
+                || await structureQuery.Structure(cancellationToken) is not StructureRead.Migrated migrated
+                || (migrated.Structure.Levels.FirstOrDefault(held => held.Level == level) is { } placed && placed.Position.IsRightAboveTheLeaf);
+
+        // Built without the structure, or before the levels are built, only the level above the leaf units exists.
+        private async Task<bool> HoldsTheLevel(LevelId level, CancellationToken cancellationToken)
+            => structureQuery is null || await structureQuery.Structure(cancellationToken) is not StructureRead.Migrated migrated
+                ? level == LevelId.Portfolio
+                : migrated.Structure.Levels.Any(held => held.Level == level);
     }
 }

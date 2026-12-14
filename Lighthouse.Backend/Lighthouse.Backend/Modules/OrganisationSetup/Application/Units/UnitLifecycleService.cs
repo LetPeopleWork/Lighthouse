@@ -8,7 +8,7 @@ using Lighthouse.Backend.Platform.UpdateQueue;
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 {
     /// <summary>
-    /// Creates and deletes the units of both levels and is the only place that announces it. Each announcement goes
+    /// Creates and deletes the units of every level and is the only place that announces it. Each announcement goes
     /// out once the change is saved, so a reaction that reads the store sees what was stored.
     /// </summary>
     /// <remarks>
@@ -25,8 +25,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
         IOrganisationStructureStore? structureStore = null) : IUnitLifecycle
     {
         // The first attempt and two more: a create loses its compare-and-set to any unrelated rename or create, and
-        // the person creating the Portfolio decided nothing about the structure, so it is tried again a few times.
-        private const int AttemptsAtAPortfolioCreate = 3;
+        // the person creating the upper unit decided nothing about the structure, so it is tried again a few times.
+        private const int AttemptsAtAnUpperUnitCreate = 3;
 
         public async Task<UnitSaveOutcome> CreateTeam(Team team, CancellationToken cancellationToken)
         {
@@ -42,33 +42,37 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
             return await Announced(UnitId.ForTeam(team.Id), cancellationToken);
         }
 
-        public async Task<UnitSaveOutcome> CreatePortfolio(Portfolio portfolio, CancellationToken cancellationToken)
+        public Task<UnitSaveOutcome> CreatePortfolio(Portfolio portfolio, CancellationToken cancellationToken)
+            => CreateOn(LevelId.Portfolio, portfolio, cancellationToken);
+
+        public Task<UnitSaveOutcome> CreateUpperUnit(LevelId level, Unit unit, CancellationToken cancellationToken)
         {
-            if (await TheLevelAboveIsRemoved(cancellationToken))
+            if (level == LevelId.Team || unit is not Portfolio upperUnit)
             {
-                return new UnitSaveOutcome.LevelRemoved();
+                return Task.FromResult<UnitSaveOutcome>(new UnitSaveOutcome.LevelNotFound(level));
             }
 
-            if (await unitItemTypes.NarrowToItsLevel(portfolio, cancellationToken) is { } refused)
+            upperUnit.PlaceOnUpperLevel(level);
+            return CreateOn(level, upperUnit, cancellationToken);
+        }
+
+        private async Task<UnitSaveOutcome> CreateOn(LevelId level, Portfolio upperUnit, CancellationToken cancellationToken)
+        {
+            if (await TheLevelIsMissing(level, cancellationToken))
+            {
+                return LevelMissing(level);
+            }
+
+            if (await unitItemTypes.NarrowToItsLevel(upperUnit, cancellationToken) is { } refused)
             {
                 await KeepTheListTheRefusalWasJudgedAgainst();
                 return refused;
             }
 
-            unitStore.Add(portfolio);
-            var outcome = await SavedOnTheLevelAbove(portfolio, cancellationToken);
+            unitStore.Add(upperUnit);
+            var outcome = await SavedOnItsLevel(level, upperUnit, cancellationToken);
 
             return outcome is UnitSaveOutcome.UnitSaved saved ? await Announced(saved.Unit, cancellationToken) : outcome;
-        }
-
-        public Task<UnitSaveOutcome> CreateUpperUnit(LevelId level, Unit unit, CancellationToken cancellationToken)
-        {
-            if (level == LevelId.Portfolio && unit is Portfolio upperUnit)
-            {
-                return CreatePortfolio(upperUnit, cancellationToken);
-            }
-
-            return Task.FromResult<UnitSaveOutcome>(new UnitSaveOutcome.LevelNotFound(level));
         }
 
         public Task<DeletionOutcome> Delete(UnitId unit, CancellationToken cancellationToken)
@@ -78,7 +82,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
                 return DeleteTeam(unit, cancellationToken);
             }
 
-            if (unit.IsPortfolio)
+            if (unit.IsUpper)
             {
                 return DeletePortfolio(unit, cancellationToken);
             }
@@ -86,47 +90,58 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
             return Task.FromResult<DeletionOutcome>(new DeletionOutcome.UnitNotFound(unit));
         }
 
-        private async Task<bool> TheLevelAboveIsRemoved(CancellationToken cancellationToken)
+        private async Task<bool> TheLevelIsMissing(LevelId level, CancellationToken cancellationToken)
             => structureStore is not null
                 && await structureStore.Load(cancellationToken) is { } structure
-                && !structure.Holds(LevelId.Portfolio);
+                && !structure.Holds(level);
 
-        // The Portfolio is committed together with the structure's compare-and-set, so the level above cannot be
-        // removed between the check that it is there and the insert.
-        private async Task<UnitSaveOutcome> SavedOnTheLevelAbove(Portfolio portfolio, CancellationToken cancellationToken)
+        // The level above the leaf units can be removed and added back, so its absence is told as a removal; any other
+        // level the organization does not hold is not found.
+        private static UnitSaveOutcome LevelMissing(LevelId level)
+            => level == LevelId.Portfolio ? new UnitSaveOutcome.LevelRemoved() : new UnitSaveOutcome.LevelNotFound(level);
+
+        // The unit is committed together with the structure's compare-and-set, so its level cannot be removed between
+        // the check that it is there and the insert.
+        private async Task<UnitSaveOutcome> SavedOnItsLevel(LevelId level, Portfolio upperUnit, CancellationToken cancellationToken)
         {
             if (structureStore is null)
             {
-                return await SavedWithoutTheLevels(portfolio);
+                return await SavedWithoutTheLevels(level, upperUnit);
             }
 
-            for (var attempt = 0; attempt < AttemptsAtAPortfolioCreate; attempt++)
+            for (var attempt = 0; attempt < AttemptsAtAnUpperUnitCreate; attempt++)
             {
                 var read = await structureStore.LoadForChange(cancellationToken);
                 if (read is null)
                 {
-                    return await SavedWithoutTheLevels(portfolio);
+                    return await SavedWithoutTheLevels(level, upperUnit);
                 }
 
-                if (!read.Structure.Holds(LevelId.Portfolio))
+                if (!read.Structure.Holds(level))
                 {
-                    return new UnitSaveOutcome.LevelRemoved();
+                    return LevelMissing(level);
                 }
 
                 if (await structureStore.SaveIfUnchanged(read, cancellationToken))
                 {
-                    return new UnitSaveOutcome.UnitSaved(UnitId.ForPortfolio(portfolio.Id));
+                    return new UnitSaveOutcome.UnitSaved(UnitId.Of(upperUnit));
                 }
             }
 
             return new UnitSaveOutcome.ChangedMeanwhile();
         }
 
-        // Before the upgrade has built the levels there is no structure to check the Portfolio against.
-        private async Task<UnitSaveOutcome> SavedWithoutTheLevels(Portfolio portfolio)
+        // Before the upgrade has built the levels there is no structure to check against, and only the level above the
+        // leaf units exists.
+        private async Task<UnitSaveOutcome> SavedWithoutTheLevels(LevelId level, Portfolio upperUnit)
         {
+            if (level != LevelId.Portfolio)
+            {
+                return new UnitSaveOutcome.LevelNotFound(level);
+            }
+
             await unitStore.SaveChanges();
-            return new UnitSaveOutcome.UnitSaved(UnitId.ForPortfolio(portfolio.Id));
+            return new UnitSaveOutcome.UnitSaved(UnitId.Of(upperUnit));
         }
 
         // Nothing of the refused unit is staged, so this saves only the connection's list that a first need created
