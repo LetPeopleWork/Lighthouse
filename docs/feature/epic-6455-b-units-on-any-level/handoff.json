@@ -361,7 +361,7 @@
 "C": 1,
 "D": 7,
 "E": 9,
-"F": 509,
+"F": 518,
 "K": 7,
 "L": 6,
 "N": 45,
@@ -1810,11 +1810,12 @@
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UnitOnALevelAboveTest.cs",
 "prefactoring": {
 "existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Units/UnitLifecycleServiceTest.cs",
-"move": "F236",
-"preserved": "F237",
+"move": "F512",
+"preserved": "F513",
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~UnitLifecycleServiceTest|FullyQualifiedName~RbacGuardAttributeTest\"",
-"pnpm --dir Lighthouse.Frontend test src/pages/Overview/OverviewDashboard.levels.test.tsx src/pages/Units/Detail/UnitAddress.test.tsx"
+"pnpm --dir Lighthouse.Frontend test src/pages/Overview/OverviewDashboard.levels.test.tsx src/pages/Units/Detail/UnitAddress.test.tsx",
+"pnpm --dir Lighthouse.Frontend test src/pages/Teams/Detail src/pages/Portfolios/Detail/PortfolioDetail src/hooks/unitListsOwnChanges.test.tsx src/services/UsageData/usageDataEvents.featuresHeld.test.tsx src/pages/Units/UnitPages.test.tsx"
 ]
 },
 "public_oracle": {
@@ -1827,15 +1828,10 @@
 },
 "records": {
 "decisions": [
-"F365"
+"F365",
+"F514"
 ],
 "impact": [
-{
-"decision": "Changed",
-"kind": "react page",
-"locator": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitDetail.tsx:1",
-"reason": "F250"
-},
 {
 "decision": "Changed",
 "kind": "http adapter",
@@ -1907,15 +1903,21 @@
 "kind": "application driving port",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitLifecycle.cs:7",
 "reason": "F261"
+},
+{
+"decision": "Changed",
+"kind": "react page",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx:65",
+"reason": "F517"
+},
+{
+"decision": "Migrated",
+"kind": "react page",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitDetail.tsx:91",
+"reason": "F518"
 }
 ],
 "reuse": [
-{
-"decision": "CreateNew",
-"locator": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitDetail.tsx:1",
-"reason": "F238",
-"symbol": "UpperUnitDetail"
-},
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Http/RbacGuardAttribute.cs:12",
@@ -1987,6 +1989,18 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitLifecycle.cs:7",
 "reason": "F249",
 "symbol": "IUnitLifecycle"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx:1",
+"reason": "F515",
+"symbol": "UpperUnitDetail"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitDetail.tsx:1",
+"reason": "F516",
+"symbol": "LeafUnitDetail"
 }
 ]
 },
@@ -1998,13 +2012,21 @@
 "Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.levels.test.tsx",
 "Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.addUnit.test.tsx",
 "Lighthouse.Frontend/src/pages/Units/UnitPages.test.tsx",
-"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Adapters/Http/RbacGuardAttributeTest.cs"
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Adapters/Http/RbacGuardAttributeTest.cs",
+"Lighthouse.Frontend/src/hooks/unitListsOwnChanges.test.tsx",
+"Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetail.reportsTab.test.tsx",
+"Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetail.test.tsx",
+"Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetailAccessTab.test.tsx",
+"Lighthouse.Frontend/src/pages/Portfolios/Detail/PortfolioDetail.involvedTeams.test.tsx",
+"Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetail.refinementTab.test.tsx",
+"Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetail.reportsTab.test.tsx",
+"Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetail.test.tsx",
+"Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetailAccessTab.test.tsx",
+"Lighthouse.Frontend/src/pages/Teams/Detail/TeamDetail.refreshFailure.test.tsx",
+"Lighthouse.Frontend/src/pages/Units/Detail/UnitAddress.test.tsx",
+"Lighthouse.Frontend/src/services/UsageData/usageDataEvents.featuresHeld.test.tsx"
 ],
 "targets": [
-{
-"change": "Create",
-"path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitDetail.tsx"
-},
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Http/RbacGuardAttribute.cs"
@@ -2053,6 +2075,16 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitLifecycle.cs",
 "reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx",
+"reason": "F510"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitDetail.tsx",
+"reason": "F511"
 }
 ],
 "verification": [
@@ -2784,9 +2816,6 @@
 "F233": "Rows per level",
 "F234": "Section added",
 "F235": "The S2 oracle creates a level-3 unit through IUnitLifecycle, which today has only CreateTeam and CreatePortfolio",
-"F236": "L1 stubs, one refactor(units) commit before the oracle RED: IUnitLifecycle gains CreateUpperUnit(LevelId level, Unit unit, CancellationToken) that answers CreatePortfolio for level 2 and today's level-not-found refusal for any other level; UnitService.ts accepts any level number in its signatures. Follow-up it eases: S2 lets the stub create on every held upper level. Per file: UnitDetail.tsx not-applicable (one component, two lazy imports); OverviewDashboard.tsx and DataOverviewTable.tsx not-applicable (one component with its own props and constants); UnitService.ts not-applicable in this slice (its types are the wire shapes of IUnitService's own methods and moving them touches every importer outside S2, so it goes on the wrap-up list); every touched backend file not-applicable (one type each); UpperUnitDetail.tsx new",
-"F237": "Team and Portfolio creation, refusals, rights and the /levels/{level}/units wire for levels 1 and 2",
-"F238": "No upper-unit page outside the Portfolio one; UnitDetail lazily picks TeamDetail or PortfolioDetail by level, so the page of any level above 1 is a new component built from the Portfolio page parts",
 "F239": "Owns route-to-right mapping (RequirementAt maps Team and Portfolio only); every level above 1 maps to the upper-unit rights (DL10)",
 "F24": "On the in-process SQLite harness with three levels (Teams, Epics on level 2, Changes on level 3) and a Jira and an Azure DevOps connection whose mapping ticks the Change type on level 3: create a unit on level 3 through IUnitLifecycle, refresh it through the refresh port, read it and its items through the unit services, and ask the rights check for /levels/3/units/{unit} as a user with upper-unit rights and as one without",
 "F240": "Owns unit creation and the compare-and-set with the structure; creates units on any held upper level",
@@ -2800,7 +2829,6 @@
 "F248": "Existing usage-data catalog page; lists the event S2 emits, if DEVOPS names one",
 "F249": "Existing driving port of unit creation; gains a create for a unit on any held upper level beside CreateTeam and CreatePortfolio",
 "F25": "The level-3 unit gets a number from the one counter, refreshes, and lists the Changes its query returns; the same works on a fourth level; the user with upper-unit rights opens it and the other one is refused, as for a level-2 unit; the Overview shows one table per level, highest first, each with its own Add button, and the unit page shows its items; while loading a spinner, on failure the message of the level whose list failed, never an empty list",
-"F250": "New page for levels 2 and higher",
 "F251": "Level 3+ addresses checked like level 2 instead of not found",
 "F252": "New create path; Team and Portfolio creation unchanged",
 "F253": "Upper levels beyond 2 readable",
@@ -3064,6 +3092,15 @@
 "F508": "The collector counts where levels are added, by place only",
 "F509": "level_place also written on events that carry no place (the shapes row refuses such events before they are sent)",
 "F51": "Default size only on place 2; no forecast for an open item on place 3 or higher without children (DD9).",
+"F510": "PortfolioDetail.tsx renamed by the S2 prefactoring (git mv, component name); the craft then makes it the page of every level above 1",
+"F511": "TeamDetail.tsx renamed by the S2 prefactoring (git mv, component name); no behavior change in S2",
+"F512": "L1 rename, its own refactor(units) commit, behavior-free, before the stubs: git mv pages/Teams/Detail/TeamDetail.tsx to pages/Teams/Detail/LeafUnitDetail.tsx and pages/Portfolios/Detail/PortfolioDetail.tsx to pages/Portfolios/Detail/UpperUnitDetail.tsx; rename the components TeamDetail to LeafUnitDetail and PortfolioDetail to UpperUnitDetail; update the lazy imports in UnitDetail.tsx (leaf for level 1, upper for every other level) and the imports and vi.mock paths in the tests that name them (listed as S2 supports). Test file names stay; only their imports change. Folders stay until the frontend-modularization Epic. Then: L1 stubs, one refactor(units) commit before the oracle RED: IUnitLifecycle gains CreateUpperUnit(LevelId level, Unit unit, CancellationToken) that answers CreatePortfolio for level 2 and today's level-not-found refusal for any other level; UnitService.ts accepts any level number in its signatures. Follow-up it eases: S2 lets the stub create on every held upper level. Per file: UnitDetail.tsx not-applicable (one component, two lazy imports); TeamDetail.tsx and PortfolioDetail.tsx renamed, not split (each holds one page component with its own constants); OverviewDashboard.tsx and DataOverviewTable.tsx not-applicable (one component with its own props and constants); UnitService.ts not-applicable in this slice (its types are the wire shapes of IUnitService's own methods and moving them touches every importer outside S2, so it goes on the wrap-up list); every touched backend file not-applicable (one type each)",
+"F513": "Team and Portfolio creation, refusals, rights and the /levels/{level}/units wire for levels 1 and 2; every Team and Portfolio page tab, title and address as today",
+"F514": "Unit pages follow the level words (maintainer, 2026-12-14): LeafUnitDetail is the level-1 page, UpperUnitDetail the page of every level above 1, so level 2 and level 3 share one component; UnitDetail dispatches leaf or upper by level. Folders pages/Teams/Detail and pages/Portfolios/Detail stay until a later frontend-modularization Epic; renaming the test files that still say TeamDetail or PortfolioDetail goes on the wrap-up list.",
+"F515": "The path is new: the S2 prefactoring creates it by renaming today's PortfolioDetail page (pages/Portfolios/Detail/PortfolioDetail.tsx:65), which is reused whole; the craft then extends it to serve every level above 1, so no second upper page exists",
+"F516": "The path is new: the S2 prefactoring creates it by renaming today's TeamDetail page (pages/Teams/Detail/TeamDetail.tsx:91), reused whole with no behavior change",
+"F517": "Renamed from PortfolioDetail; then serves every upper level; the folder pages/Portfolios/Detail stays until the frontend-modularization Epic",
+"F518": "Renamed from TeamDetail; importers move to the new name; folder pages/Teams/Detail stays",
 "F52": "Bodiless POST stays the add-back; the body selects AddLevelAbove",
 "F53": "addLevelAbove(below, names) sends the body",
 "F54": "Stands for the separately released client; it sends no body and keeps today's answers",

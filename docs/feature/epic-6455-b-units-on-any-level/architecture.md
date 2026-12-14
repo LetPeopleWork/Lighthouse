@@ -2611,12 +2611,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 #### Targets
 
-Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitDetail\.tsx
-
-Create
-
-None.
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Adapters\/Http\/RbacGuardAttribute\.cs
 
 Extend
@@ -2691,6 +2685,22 @@ Extend
 The S2 oracle creates a level-3 unit through IUnitLifecycle, which today has only CreateTeam and CreatePortfolio
 ```
 
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitDetail\.tsx
+
+Extend
+
+```text
+PortfolioDetail.tsx renamed by the S2 prefactoring (git mv, component name); the craft then makes it the page of every level above 1
+```
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/LeafUnitDetail\.tsx
+
+Extend
+
+```text
+TeamDetail.tsx renamed by the S2 prefactoring (git mv, component name); no behavior change in S2
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UnitOnALevelAboveTest\.cs
 
 #### Verification
@@ -2719,6 +2729,30 @@ Lighthouse\.Frontend\/src\/pages\/Units\/UnitPages\.test\.tsx
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Adapters\/Http\/RbacGuardAttributeTest\.cs
 
+Lighthouse\.Frontend\/src\/hooks\/unitListsOwnChanges\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/PortfolioDetail\.reportsTab\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/PortfolioDetail\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/PortfolioDetailAccessTab\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/PortfolioDetail\.involvedTeams\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamDetail\.refinementTab\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamDetail\.reportsTab\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamDetail\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamDetailAccessTab\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamDetail\.refreshFailure\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UnitAddress\.test\.tsx
+
+Lighthouse\.Frontend\/src\/services\/UsageData\/usageDataEvents\.featuresHeld\.test\.tsx
+
 None.
 
 None.
@@ -2744,11 +2778,11 @@ P4
 #### Prefactoring
 
 ```text
-L1 stubs, one refactor(units) commit before the oracle RED: IUnitLifecycle gains CreateUpperUnit(LevelId level, Unit unit, CancellationToken) that answers CreatePortfolio for level 2 and today's level-not-found refusal for any other level; UnitService.ts accepts any level number in its signatures. Follow-up it eases: S2 lets the stub create on every held upper level. Per file: UnitDetail.tsx not-applicable (one component, two lazy imports); OverviewDashboard.tsx and DataOverviewTable.tsx not-applicable (one component with its own props and constants); UnitService.ts not-applicable in this slice (its types are the wire shapes of IUnitService's own methods and moving them touches every importer outside S2, so it goes on the wrap-up list); every touched backend file not-applicable (one type each); UpperUnitDetail.tsx new
+L1 rename, its own refactor(units) commit, behavior-free, before the stubs: git mv pages/Teams/Detail/TeamDetail.tsx to pages/Teams/Detail/LeafUnitDetail.tsx and pages/Portfolios/Detail/PortfolioDetail.tsx to pages/Portfolios/Detail/UpperUnitDetail.tsx; rename the components TeamDetail to LeafUnitDetail and PortfolioDetail to UpperUnitDetail; update the lazy imports in UnitDetail.tsx (leaf for level 1, upper for every other level) and the imports and vi.mock paths in the tests that name them (listed as S2 supports). Test file names stay; only their imports change. Folders stay until the frontend-modularization Epic. Then: L1 stubs, one refactor(units) commit before the oracle RED: IUnitLifecycle gains CreateUpperUnit(LevelId level, Unit unit, CancellationToken) that answers CreatePortfolio for level 2 and today's level-not-found refusal for any other level; UnitService.ts accepts any level number in its signatures. Follow-up it eases: S2 lets the stub create on every held upper level. Per file: UnitDetail.tsx not-applicable (one component, two lazy imports); TeamDetail.tsx and PortfolioDetail.tsx renamed, not split (each holds one page component with its own constants); OverviewDashboard.tsx and DataOverviewTable.tsx not-applicable (one component with its own props and constants); UnitService.ts not-applicable in this slice (its types are the wire shapes of IUnitService's own methods and moving them touches every importer outside S2, so it goes on the wrap-up list); every touched backend file not-applicable (one type each)
 ```
 
 ```text
-Team and Portfolio creation, refusals, rights and the /levels/{level}/units wire for levels 1 and 2
+Team and Portfolio creation, refusals, rights and the /levels/{level}/units wire for levels 1 and 2; every Team and Portfolio page tab, title and address as today
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Application\/Units\/UnitLifecycleServiceTest\.cs
@@ -2758,6 +2792,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/App
 ```text
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~UnitLifecycleServiceTest|FullyQualifiedName~RbacGuardAttributeTest"
 pnpm --dir Lighthouse.Frontend test src/pages/Overview/OverviewDashboard.levels.test.tsx src/pages/Units/Detail/UnitAddress.test.tsx
+pnpm --dir Lighthouse.Frontend test src/pages/Teams/Detail src/pages/Portfolios/Detail/PortfolioDetail src/hooks/unitListsOwnChanges.test.tsx src/services/UsageData/usageDataEvents.featuresHeld.test.tsx src/pages/Units/UnitPages.test.tsx
 ```
 
 #### Records
@@ -2768,21 +2803,15 @@ pnpm --dir Lighthouse.Frontend test src/pages/Overview/OverviewDashboard.levels.
 The S2 E2E runs against a backend at LIGHTHOUSEURL (default http://localhost:5169/, started with Lighthouse.Backend/Start-DevServer.ps1) with a Premium licence, because a third level needs Premium. The spec seeds its own demo scenario through the testWithDemoData fixture (tests/fixutres/LighthouseFixture.ts, tests/helpers/api/demo.ts), as MultiTeamForecast.spec.ts does.
 ```
 
+```text
+Unit pages follow the level words (maintainer, 2026-12-14): LeafUnitDetail is the level-1 page, UpperUnitDetail the page of every level above 1, so level 2 and level 3 share one component; UnitDetail dispatches leaf or upper by level. Folders pages/Teams/Detail and pages/Portfolios/Detail stay until a later frontend-modularization Epic; renaming the test files that still say TeamDetail or PortfolioDetail goes on the wrap-up list.
+```
+
 ##### Constraints
 
 None.
 
 ##### Reuse
-
-UpperUnitDetail
-
-Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitDetail\.tsx\:1
-
-CreateNew
-
-```text
-No upper-unit page outside the Portfolio one; UnitDetail lazily picks TeamDetail or PortfolioDetail by level, so the page of any level above 1 is a new component built from the Portfolio page parts
-```
 
 RbacGuardAttribute
 
@@ -2904,17 +2933,27 @@ Extend
 Existing driving port of unit creation; gains a create for a unit on any held upper level beside CreateTeam and CreatePortfolio
 ```
 
-##### Impact
+UpperUnitDetail
 
-react page
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitDetail\.tsx\:1
 
-Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitDetail\.tsx\:1
-
-Changed
+CreateNew
 
 ```text
-New page for levels 2 and higher
+The path is new: the S2 prefactoring creates it by renaming today's PortfolioDetail page (pages/Portfolios/Detail/PortfolioDetail.tsx:65), which is reused whole; the craft then extends it to serve every level above 1, so no second upper page exists
 ```
+
+LeafUnitDetail
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/LeafUnitDetail\.tsx\:1
+
+CreateNew
+
+```text
+The path is new: the S2 prefactoring creates it by renaming today's TeamDetail page (pages/Teams/Detail/TeamDetail.tsx:91), reused whole with no behavior change
+```
+
+##### Impact
 
 http adapter
 
@@ -3034,6 +3073,26 @@ Changed
 
 ```text
 Additive member; existing members and callers unchanged
+```
+
+react page
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitDetail\.tsx\:65
+
+Changed
+
+```text
+Renamed from PortfolioDetail; then serves every upper level; the folder pages/Portfolios/Detail stays until the frontend-modularization Epic
+```
+
+react page
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/LeafUnitDetail\.tsx\:91
+
+Migrated
+
+```text
+Renamed from TeamDetail; importers move to the new name; folder pages/Teams/Detail stays
 ```
 
 ##### Agreement
