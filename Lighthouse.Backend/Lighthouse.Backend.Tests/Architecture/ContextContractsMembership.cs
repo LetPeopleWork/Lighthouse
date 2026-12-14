@@ -133,6 +133,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             InPlace("LeafCapacityValues", "Forecasting", ContractAdmission.Closure),
             InPlace("CapacityStaging", "Forecasting", ContractAdmission.Closure),
             InPlace("IForecastThroughput", "Forecasting", ContractAdmission.Seed),
+            InPlace("NoForecastReason", "Forecasting", ContractAdmission.Seed),
         ];
 
         /// <summary>Types another context reaches that hold behaviour, so they are not published; each such edge is listed by the contracts rule with its owner.</summary>
