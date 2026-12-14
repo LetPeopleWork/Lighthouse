@@ -98,7 +98,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             var numbersHeld = await NumbersHeldOnTheLowerLevels();
             var initiativesBefore = await UnitsOn(Initiatives);
 
-            var outcome = await WhenAUnitIsCreatedOn(Programs, Digital, Jira, TrackerRecords.CheckoutQuery);
+            var outcome = await WhenAUnitIsCreatedOn(Programs, Digital, Jira, TrackerRecords.CheckoutQuery, "Change");
 
             using var _ = Assert.EnterMultipleScope();
             var created = ThenTheUnitIsSavedOn(Programs, outcome);
@@ -115,7 +115,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         {
             await GivenTheInstallationHasProgramsOnTop();
             await GivenPaymentsHasRefreshed();
-            await GivenAUnitWasCreatedOn(Programs, Digital, Jira, TrackerRecords.CheckoutQuery);
+            await GivenAUnitWasCreatedOn(Programs, Digital, Jira, TrackerRecords.CheckoutQuery, "Change");
 
             await WhenTheUnitIsRefreshed(Digital);
 
@@ -128,7 +128,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         public async Task A_Program_on_Azure_DevOps_lists_the_items_of_its_level_that_its_query_returns_after_its_refresh()
         {
             await GivenTheInstallationHasProgramsOnTop();
-            await GivenAUnitWasCreatedOn(Programs, Platform, AzureDevOps, TrackerRecords.RoadmapQuery);
+            await GivenAUnitWasCreatedOn(Programs, Platform, AzureDevOps, TrackerRecords.RoadmapQuery, "Feature");
 
             await WhenTheUnitIsRefreshed(Platform);
 
@@ -141,7 +141,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             await GivenTheInstallationHasProgramsOnTop();
             await GivenALevelWasAddedAbove(Programs, ValueStreamNames);
             await GivenJiraTicks(ValueStreams, "Story");
-            var created = await GivenAUnitWasCreatedOn(ValueStreams, Growth, Jira, TrackerRecords.CheckoutQuery);
+            var created = await GivenAUnitWasCreatedOn(ValueStreams, Growth, Jira, TrackerRecords.CheckoutQuery, "Story");
 
             await WhenTheUnitIsRefreshed(Growth);
 
@@ -256,19 +256,19 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             await scope.ServiceProvider.GetRequiredService<ITeamDataService>().UpdateTeamData(team.OnItsConnection());
         }
 
-        private async Task<UnitId> GivenAUnitWasCreatedOn(LevelId level, string name, string connection, string query)
-            => ThenTheUnitIsSavedOn(level, await WhenAUnitIsCreatedOn(level, name, connection, query));
+        private async Task<UnitId> GivenAUnitWasCreatedOn(LevelId level, string name, string connection, string query, string type)
+            => ThenTheUnitIsSavedOn(level, await WhenAUnitIsCreatedOn(level, name, connection, query, type));
 
         // --- When ---
 
-        private async Task<UnitSaveOutcome> WhenAUnitIsCreatedOn(LevelId level, string name, string connection, string query)
+        private async Task<UnitSaveOutcome> WhenAUnitIsCreatedOn(LevelId level, string name, string connection, string query, string type)
         {
             var unit = new Portfolio
             {
                 Name = name,
                 WorkTrackingSystemConnectionId = ConnectionNamed(connection),
                 DataRetrievalValue = query,
-                WorkItemTypes = ["Change", "Feature", "Story"],
+                WorkItemTypes = [type],
                 ToDoStates = ["To Do"],
                 DoingStates = ["In Progress"],
                 DoneStates = ["Done"],
@@ -317,8 +317,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         private static void ThenTheItemsAre(string unit, IReadOnlyList<string> items, params string[] expected)
             => Assert.That(items, Is.EqualTo(expected),
                 $"WHAT: {unit} holds [{string.Join(", ", items)}] after its refresh, expected [{string.Join(", ", expected)}]. WHY: a unit on any level above the "
-                + "Squads refreshes from its tracker and holds the items of its level that its query returns. HOW: refresh the units of every upper level, "
-                + "narrowed to the types its connection ticks for that level.");
+                + "Squads refreshes from its tracker and holds the items of its level that its query returns. HOW: refresh the units of every upper level "
+                + "by the query and the types they were created with.");
 
         private static void ThenNoSquadWorksOnTheItemsOf(string unit, IReadOnlyList<string> work)
             => Assert.That(work, Is.Empty,
