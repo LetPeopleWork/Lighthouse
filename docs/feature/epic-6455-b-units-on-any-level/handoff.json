@@ -534,10 +534,10 @@
 "C": 1,
 "D": 7,
 "E": 9,
-"F": 633,
+"F": 645,
 "K": 7,
 "L": 6,
-"N": 45,
+"N": 54,
 "P": 9,
 "S": 5,
 "T": 5,
@@ -824,7 +824,7 @@
 "decisions": [
 {
 "id": "D1",
-"text": "F39"
+"text": "F634"
 },
 {
 "id": "D2",
@@ -1134,63 +1134,63 @@
 "mutants": [
 {
 "description": "F373",
-"id": "N37",
+"id": "N46",
 "kills": [
 "OrderDoesNotMatter"
 ]
 },
 {
 "description": "F374",
-"id": "N38",
+"id": "N47",
 "kills": [
 "GroupingDoesNotMatter"
 ]
 },
 {
 "description": "F375",
-"id": "N39",
+"id": "N48",
 "kills": [
 "BlendingTwiceChangesNothing"
 ]
 },
 {
 "description": "F376",
-"id": "N40",
+"id": "N49",
 "kills": [
 "NothingLeftChangesNothing"
 ]
 },
 {
 "description": "F377",
-"id": "N41",
+"id": "N50",
 "kills": [
 "ReasonsAreNeverLost"
 ]
 },
 {
 "description": "F378",
-"id": "N42",
+"id": "N51",
 "kills": [
 "AnyReasonWins"
 ]
 },
 {
 "description": "F379",
-"id": "N43",
+"id": "N52",
 "kills": [
 "OpenWithoutWorkItemsStops"
 ]
 },
 {
 "description": "F380",
-"id": "N44",
+"id": "N53",
 "kills": [
 "NeverNothingLeftWhileWorkRemains"
 ]
 },
 {
 "description": "F381",
-"id": "N45",
+"id": "N54",
 "kills": [
 "UpperWithoutChildrenHasNoForecast"
 ]
@@ -1201,63 +1201,63 @@
 {
 "kind": "Invariant",
 "name": "OrderDoesNotMatter",
-"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/CompletionOutlook.cs",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CompletionOutlook.cs",
 "statement": "F134",
 "symbol": "CompletionOutlook"
 },
 {
 "kind": "Invariant",
 "name": "GroupingDoesNotMatter",
-"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/CompletionOutlook.cs",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CompletionOutlook.cs",
 "statement": "F135",
 "symbol": "CompletionOutlook"
 },
 {
 "kind": "Invariant",
 "name": "BlendingTwiceChangesNothing",
-"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/CompletionOutlook.cs",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CompletionOutlook.cs",
 "statement": "F136",
 "symbol": "CompletionOutlook"
 },
 {
 "kind": "Invariant",
 "name": "NothingLeftChangesNothing",
-"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/CompletionOutlook.cs",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CompletionOutlook.cs",
 "statement": "F137",
 "symbol": "CompletionOutlook"
 },
 {
 "kind": "Invariant",
 "name": "ReasonsAreNeverLost",
-"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/CompletionOutlook.cs",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CompletionOutlook.cs",
 "statement": "F138",
 "symbol": "CompletionOutlook"
 },
 {
 "kind": "Invariant",
 "name": "AnyReasonWins",
-"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/CompletionOutlook.cs",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CompletionOutlook.cs",
 "statement": "F139",
 "symbol": "CompletionOutlook"
 },
 {
 "kind": "Invariant",
 "name": "OpenWithoutWorkItemsStops",
-"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/CompletionOutlook.cs",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CompletionOutlook.cs",
 "statement": "F140",
 "symbol": "CompletionOutlook"
 },
 {
 "kind": "Invariant",
 "name": "NeverNothingLeftWhileWorkRemains",
-"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/CompletionOutlook.cs",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CompletionOutlook.cs",
 "statement": "F141",
 "symbol": "CompletionOutlook"
 },
 {
 "kind": "Invariant",
 "name": "UpperWithoutChildrenHasNoForecast",
-"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/CompletionOutlook.cs",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CompletionOutlook.cs",
 "statement": "F142",
 "symbol": "CompletionOutlook"
 }
@@ -2837,10 +2837,11 @@
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/DeliveryDateFromCompletionOutlookTest.cs",
 "prefactoring": {
 "existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Domain/DeliveryCompletionForecastTest.cs",
-"move": "F198",
-"preserved": "F199",
+"move": "F638",
+"preserved": "F639",
 "verification": [
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DeliveryCompletionForecastTest|FullyQualifiedName~ItemForecastTest|FullyQualifiedName~DeliveryTest|FullyQualifiedName~DeliveryMetricValuesProjectorTest\""
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DeliveryCompletionForecastTest|FullyQualifiedName~ItemForecastTest|FullyQualifiedName~DeliveryTest|FullyQualifiedName~DeliveryMetricValuesProjectorTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ForecastingModuleBoundariesArchUnitTest|FullyQualifiedName~ContextContractsMembershipArchUnitTest|FullyQualifiedName~ContextContractsArchUnitTest|FullyQualifiedName~CompletionOutlookUsesOnlyForecastingDomainArchUnitTest\""
 ]
 },
 "public_oracle": {
@@ -2856,16 +2857,19 @@
 {
 "command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~CompletionOutlookUsesOnlyForecastingDomainArchUnitTest\"",
 "id": "T1",
-"obligation": "F214",
+"obligation": "F645",
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CompletionOutlookUsesOnlyForecastingDomainArchUnitTest.cs"
 }
+],
+"decisions": [
+"F640"
 ],
 "impact": [
 {
 "decision": "Changed",
-"kind": "domain value object",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/CompletionOutlook.cs:1",
-"reason": "F207"
+"kind": "published value type",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CompletionOutlook.cs:1",
+"reason": "F643"
 },
 {
 "decision": "Changed",
@@ -2902,13 +2906,19 @@
 "kind": "application service",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs:13",
 "reason": "F213"
+},
+{
+"decision": "Changed",
+"kind": "architecture rule data",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:20",
+"reason": "F644"
 }
 ],
 "reuse": [
 {
 "decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/CompletionOutlook.cs:1",
-"reason": "F200",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CompletionOutlook.cs:1",
+"reason": "F641",
 "symbol": "CompletionOutlook"
 },
 {
@@ -2946,6 +2956,12 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs:13",
 "reason": "F206",
 "symbol": "DeliveryMetricValuesProjector"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:20",
+"reason": "F642",
+"symbol": "ContextContractsMembership"
 }
 ]
 },
@@ -2955,7 +2971,8 @@
 "targets": [
 {
 "change": "Create",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/CompletionOutlook.cs"
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CompletionOutlook.cs",
+"reason": "F636"
 },
 {
 "change": "Create",
@@ -2980,6 +2997,11 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs",
+"reason": "F637"
 }
 ],
 "verification": [
@@ -3031,7 +3053,7 @@
 {
 "decision": "Changed",
 "kind": "domain value object",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/CompletionOutlook.cs:1",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CompletionOutlook.cs:1",
 "reason": "F207"
 },
 {
@@ -3116,7 +3138,7 @@
 },
 {
 "decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/CompletionOutlook.cs:1",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CompletionOutlook.cs:1",
 "reason": "F337",
 "symbol": "CompletionOutlook"
 }
@@ -3138,7 +3160,8 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/CompletionOutlook.cs"
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CompletionOutlook.cs",
+"reason": "F635"
 },
 {
 "change": "Extend",
@@ -3516,11 +3539,8 @@
 "F195": "No date until filled",
 "F196": "A date from the old Work Items",
 "F197": "Visible gap, accepted (DD6, DD22)",
-"F198": "L1 stubs, one refactor(forecasting) commit before the oracle RED: Forecasting/Domain/CompletionOutlook.cs with its public shape (NothingLeft, Forecast rows, NoForecast reasons, Blend, Combine) read by nobody, and the reason the Delivery read exposes, answering from today's LeafUnitsWithoutForecast. Follow-up it eases: S3 switches the readers of design section 5 to the outlook. Per file: Delivery.cs, DeliveryCompletionForecast.cs, ItemForecast.cs, AggregatedWhenForecast.cs, DeliveryMetricValuesProjector.cs not-applicable (one type each); CompletionOutlook.cs and the architecture test new",
-"F199": "Every Delivery date, likelihood and Team-without-forecast list as today",
 "F2": "An organization has as many levels above the Teams as it needs, and each level's units list their items with dates, progress and parents",
 "F20": "Each connection sets the parent source per level, and each unit counts its items without a parent",
-"F200": "No owner: the date rule lives in DeliveryCompletionForecast, ItemForecast.LeafUnitsWithoutForecast, AggregatedWhenForecast and Delivery; none can own it for items of every level (design 15)",
 "F201": "Follows the Tests/Architecture rules; no rule guards the outlook today",
 "F202": "Owns Delivery state; HasRemainingWork, CalculateMetrics, LeafUnitsWithoutForecast read the outlook",
 "F203": "Existing date computation; becomes a reader of the outlook",
@@ -3534,7 +3554,6 @@
 "F211": "Reasons named; day-0 row no longer read",
 "F212": "Combine called on display only",
 "F213": "Same values except the DD16 change",
-"F214": "CompletionOutlook depends only on Forecasting domain types, transitively",
 "F215": "L1 stubs, one refactor(mapping) commit before the oracle RED: ConnectionMapping.ParentSourceOn(LevelId) answering today's Team value for level 1 and Portfolio value for level 2, and the items-without-parent count on the unit read declared and unfilled. Follow-up it eases: S5 stores the source per level and counts. Per file: ConnectionMapping.cs, ConnectionMappingRecord.cs, ConnectionMappingAdministrationService.cs, ConnectionMappingsController.cs, ParentSourceSelector.cs, UpperUnitRefresh.cs not-applicable (one type each); ParentSourcesList.tsx and ConnectionMappingTab.tsx not-applicable (private sub-components with their own props serve one exported component); ItemsWithoutParentNote.tsx new",
 "F216": "Parent choice for Teams and Portfolios, unit overrides, and the mapping wire as today",
 "F217": "Follows ItemsHeldElsewhereNote (Portfolios/Detail) as an info note; no note counts items without parent",
@@ -3702,7 +3721,6 @@
 "F387": "a mapping row for the new level holding an empty list, which still means no type ticked",
 "F388": "After Program was added on top, the admin inserts a level named Value Stream above the Teams",
 "F389": "The add is done; the levels read Squads 1, Value Stream (id 4) 2, Initiatives (id 2) 3, Program (id 3) 4; LevelIntroduced(4, 4) is published after LevelIntroduced(3, 2); Checkout keeps its key, query, types, states and connection",
-"F39": "Paradigm object_oriented, ports and adapters (CLAUDE.md, ARCHITECTURE.md). Owners and carriers: OrganisationStructure (OrganisationSetup domain aggregate) owns the level list, ids, order and count; LevelPosition (OrganisationSetup Contracts value object: leaf, place two, higher) is the one comparer of positions; LevelAllowance carries the licence answer into the aggregate; LevelAddOutcome and LevelWriteOutcome are the result types (no exceptions for domain outcomes); LevelIntroduced (OrganisationSetup Contracts) is the event; CompletionOutlook (Forecasting domain, closed choice NothingLeft | Forecast rows | NoForecast reasons) owns the date rule; ItemProgress (Work Items domain, done and total) owns progress; ConnectionMapping (OrganisationSetup domain) owns the parent source per level. No new per-process state.",
 "F390": "The new level sits between the Teams and the Initiatives, and the Initiatives keep their settings one place higher",
 "F391": "a unit setting outside key, query, types, states and connection (such as its default size) changed by the insert",
 "F392": "Checkout's items hold Payments' work and forecast rows; the admin adds a level on top of the Initiatives",
@@ -3968,7 +3986,19 @@
 "F631": "Fingerprints follow place 2, whatever its level id",
 "F632": "No size guess above place 2; place-2 behavior unchanged",
 "F633": "Create and edit titles name the level's own unit word",
+"F634": "Paradigm object_oriented, ports and adapters (CLAUDE.md, ARCHITECTURE.md). Owners and carriers: OrganisationStructure (OrganisationSetup domain aggregate) owns the level list, ids, order and count; LevelPosition (OrganisationSetup Contracts value object: leaf, place two, higher) is the one comparer of positions; LevelAllowance carries the licence answer into the aggregate; LevelAddOutcome and LevelWriteOutcome are the result types (no exceptions for domain outcomes); LevelIntroduced (OrganisationSetup Contracts) is the event; CompletionOutlook (Forecasting Contracts, published language, closed choice NothingLeft | Forecast rows | NoForecast reasons) owns the date rule; ItemProgress (Work Items domain, done and total) owns progress; ConnectionMapping (OrganisationSetup domain) owns the parent source per level. No new per-process state.",
+"F635": "Adds the upper-item blend to the type S3 creates",
+"F636": "Forecasting owns the completion outlook and publishes it in its Contracts as published language for Promises and the Models kernel",
+"F637": "Registers CompletionOutlook and the row and reason types its signature names as published by Forecasting",
+"F638": "L1 stubs, one refactor(forecasting) commit before the oracle RED: Forecasting/Contracts/CompletionOutlook.cs, registered as published in ContextContractsMembership.PublishedInPlace (Seed, plus Closure entries for its row and reason types), with its public shape (NothingLeft, Forecast rows, NoForecast reasons, Blend, Combine) read by nobody, and the reason the Delivery read exposes, answering from today's LeafUnitsWithoutForecast. Follow-up it eases: S3 switches the readers of design section 5 to the outlook. Per file: Delivery.cs, DeliveryCompletionForecast.cs, ItemForecast.cs, AggregatedWhenForecast.cs, DeliveryMetricValuesProjector.cs not-applicable (one type each); CompletionOutlook.cs and the architecture test new; ContextContractsMembership.cs not-applicable (its ContractAdmission enum is the vocabulary of the membership table it sits beside, read by every context-contract rule; S3 adds entries only)",
+"F639": "Every Delivery date, likelihood and Team-without-forecast list as today; every architecture rule stays green with ForecastingModuleBoundariesArchUnitTest's lists unchanged",
 "F64": "Additive per-level parent source",
+"F640": "Where the completion outlook lives (context map, ADR-270): Forecasting owns it, because Forecasting answers \"when\" at every level and composes upward; Promises compares a Delivery's target with it and is a customer (the Forecasting to Promises edge). It is published language: Modules/Forecasting/Contracts/CompletionOutlook.cs, a pure immutable value with no service, registered in ContextContractsMembership.PublishedInPlace as Seed with Closure entries for the types its signature names. ForecastingModuleBoundariesArchUnitTest's Application rule already exempts published types, so no list grows: OutsideTypesReachingTheDomain keeps only LighthouseAppContext and OtherOutsideTypesReachingTheApplication is unchanged. Rejected: an exception on the shrink-only Domain list (it would grow a list that only shrinks); placing it in Promises (S4 blends upper items with no Delivery, and Forecasting would then read Promises, the reverse of the map).",
+"F641": "No owner: the date rule lives in DeliveryCompletionForecast, ItemForecast.LeafUnitsWithoutForecast, AggregatedWhenForecast and Delivery; none can own it for items of every level (design 15). Placed in Forecasting Contracts because its readers (Promises, Models.Delivery, Models.Forecast.ItemForecast) sit outside Forecasting",
+"F642": "The one list of what each context publishes; ForecastingModuleBoundariesArchUnitTest exempts its published types from the Application rule, so registering the outlook here is how other contexts may read it",
+"F643": "New published type of Forecasting; registered in ContextContractsMembership.PublishedInPlace",
+"F644": "PublishedInPlace gains InPlace(\"CompletionOutlook\", \"Forecasting\", Seed) and a Closure entry for each type its public signature names (its row and reason types)",
+"F645": "CompletionOutlook and every type its signature names depend on nothing outside Forecasting's Contracts and Domain, the Models value types they name and the base library, transitively: no Application, Adapters, Entity Framework or other module",
 "F65": "Edits the source per level",
 "F66": "Stored rows migrated: today's Team and Portfolio values fill levels 1 and 2",
 "F67": "ILevelAdministration, IUnitLifecycle, the unit refresh port, the unit and item read services, the Delivery read, ConnectionMappingAdministrationService; HTTP controllers and the React pages adapt to them",

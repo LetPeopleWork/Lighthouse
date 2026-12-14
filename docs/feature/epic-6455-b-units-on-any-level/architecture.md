@@ -11,7 +11,7 @@ object_oriented
 #### D1
 
 ```text
-Paradigm object_oriented, ports and adapters (CLAUDE.md, ARCHITECTURE.md). Owners and carriers: OrganisationStructure (OrganisationSetup domain aggregate) owns the level list, ids, order and count; LevelPosition (OrganisationSetup Contracts value object: leaf, place two, higher) is the one comparer of positions; LevelAllowance carries the licence answer into the aggregate; LevelAddOutcome and LevelWriteOutcome are the result types (no exceptions for domain outcomes); LevelIntroduced (OrganisationSetup Contracts) is the event; CompletionOutlook (Forecasting domain, closed choice NothingLeft | Forecast rows | NoForecast reasons) owns the date rule; ItemProgress (Work Items domain, done and total) owns progress; ConnectionMapping (OrganisationSetup domain) owns the parent source per level. No new per-process state.
+Paradigm object_oriented, ports and adapters (CLAUDE.md, ARCHITECTURE.md). Owners and carriers: OrganisationStructure (OrganisationSetup domain aggregate) owns the level list, ids, order and count; LevelPosition (OrganisationSetup Contracts value object: leaf, place two, higher) is the one comparer of positions; LevelAllowance carries the licence answer into the aggregate; LevelAddOutcome and LevelWriteOutcome are the result types (no exceptions for domain outcomes); LevelIntroduced (OrganisationSetup Contracts) is the event; CompletionOutlook (Forecasting Contracts, published language, closed choice NothingLeft | Forecast rows | NoForecast reasons) owns the date rule; ItemProgress (Work Items domain, done and total) owns progress; ConnectionMapping (OrganisationSetup domain) owns the parent source per level. No new per-process state.
 ```
 
 #### D2
@@ -994,7 +994,7 @@ OrderDoesNotMatter
 
 CompletionOutlook
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/CompletionOutlook\.cs
 
 GroupingDoesNotMatter
 
@@ -1006,7 +1006,7 @@ GroupingDoesNotMatter
 
 CompletionOutlook
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/CompletionOutlook\.cs
 
 BlendingTwiceChangesNothing
 
@@ -1018,7 +1018,7 @@ BlendingTwiceChangesNothing
 
 CompletionOutlook
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/CompletionOutlook\.cs
 
 NothingLeftChangesNothing
 
@@ -1030,7 +1030,7 @@ NothingLeftChangesNothing
 
 CompletionOutlook
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/CompletionOutlook\.cs
 
 ReasonsAreNeverLost
 
@@ -1042,7 +1042,7 @@ ReasonsAreNeverLost
 
 CompletionOutlook
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/CompletionOutlook\.cs
 
 AnyReasonWins
 
@@ -1054,7 +1054,7 @@ AnyReasonWins
 
 CompletionOutlook
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/CompletionOutlook\.cs
 
 OpenWithoutWorkItemsStops
 
@@ -1066,7 +1066,7 @@ OpenWithoutWorkItemsStops
 
 CompletionOutlook
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/CompletionOutlook\.cs
 
 NeverNothingLeftWhileWorkRemains
 
@@ -1078,7 +1078,7 @@ NeverNothingLeftWhileWorkRemains
 
 CompletionOutlook
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/CompletionOutlook\.cs
 
 UpperWithoutChildrenHasNoForecast
 
@@ -1090,7 +1090,7 @@ UpperWithoutChildrenHasNoForecast
 
 CompletionOutlook
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/CompletionOutlook\.cs
 
 ##### Atoms
 
@@ -1112,7 +1112,7 @@ Items and Teams drawn from three codes; distributions abstracted to row identity
 
 ##### Mutants
 
-###### N37
+###### N46
 
 ```text
 Blending two forecasts keeps the first. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N7. Simulation argv: quint run m_N7.qnt --main=completion_outlook --invariant=OrderDoesNotMatter --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N7.qnt --main=completion_outlook --invariant=OrderDoesNotMatter --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result "found a counterexample", [violation] Found an issue
@@ -1122,7 +1122,7 @@ Blending two forecasts keeps the first. Harness docs/feature/epic-6455-b-units-o
 
 OrderDoesNotMatter
 
-###### N38
+###### N47
 
 ```text
 Reasons merged by set size. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N8. Simulation argv: quint run m_N8.qnt --main=completion_outlook --invariant=GroupingDoesNotMatter --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N8.qnt --main=completion_outlook --invariant=GroupingDoesNotMatter --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result "found a counterexample", [violation] Found an issue
@@ -1132,7 +1132,7 @@ Reasons merged by set size. Harness docs/feature/epic-6455-b-units-on-any-level/
 
 GroupingDoesNotMatter
 
-###### N39
+###### N48
 
 ```text
 Blend adds a row. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N9. Simulation argv: quint run m_N9.qnt --main=completion_outlook --invariant=BlendingTwiceChangesNothing --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N9.qnt --main=completion_outlook --invariant=BlendingTwiceChangesNothing --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result "found a counterexample", [violation] Found an issue
@@ -1142,7 +1142,7 @@ Blend adds a row. Harness docs/feature/epic-6455-b-units-on-any-level/models/che
 
 BlendingTwiceChangesNothing
 
-###### N40
+###### N49
 
 ```text
 NothingLeft absorbs the other side. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N10. Simulation argv: quint run m_N10.qnt --main=completion_outlook --invariant=NothingLeftChangesNothing --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N10.qnt --main=completion_outlook --invariant=NothingLeftChangesNothing --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result "found a counterexample", [violation] Found an issue
@@ -1152,7 +1152,7 @@ NothingLeft absorbs the other side. Harness docs/feature/epic-6455-b-units-on-an
 
 NothingLeftChangesNothing
 
-###### N41
+###### N50
 
 ```text
 Blending two reason lists keeps only the first. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N11. Simulation argv: quint run m_N11.qnt --main=completion_outlook --invariant=ReasonsAreNeverLost --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N11.qnt --main=completion_outlook --invariant=ReasonsAreNeverLost --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result "found a counterexample", [violation] Found an issue
@@ -1162,7 +1162,7 @@ Blending two reason lists keeps only the first. Harness docs/feature/epic-6455-b
 
 ReasonsAreNeverLost
 
-###### N42
+###### N51
 
 ```text
 A forecast beats a reason. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N12. Simulation argv: quint run m_N12.qnt --main=completion_outlook --invariant=AnyReasonWins --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N12.qnt --main=completion_outlook --invariant=AnyReasonWins --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result "found a counterexample", [violation] Found an issue
@@ -1172,7 +1172,7 @@ A forecast beats a reason. Harness docs/feature/epic-6455-b-units-on-any-level/m
 
 AnyReasonWins
 
-###### N43
+###### N52
 
 ```text
 An open Feature without Work Items and default size counts as nothing left. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N13. Simulation argv: quint run m_N13.qnt --main=completion_outlook --invariant=OpenWithoutWorkItemsStops --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N13.qnt --main=completion_outlook --invariant=OpenWithoutWorkItemsStops --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result "found a counterexample", [violation] Found an issue
@@ -1182,7 +1182,7 @@ An open Feature without Work Items and default size counts as nothing left. Harn
 
 OpenWithoutWorkItemsStops
 
-###### N44
+###### N53
 
 ```text
 No Team rows read as finished. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N14. Simulation argv: quint run m_N14.qnt --main=completion_outlook --invariant=NeverNothingLeftWhileWorkRemains --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N14.qnt --main=completion_outlook --invariant=NeverNothingLeftWhileWorkRemains --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result "found a counterexample", [violation] Found an issue
@@ -1192,7 +1192,7 @@ No Team rows read as finished. Harness docs/feature/epic-6455-b-units-on-any-lev
 
 NeverNothingLeftWhileWorkRemains
 
-###### N45
+###### N54
 
 ```text
 An open upper item without children counts as nothing left. Harness docs/feature/epic-6455-b-units-on-any-level/models/check_models.sh mutant N15. Simulation argv: quint run m_N15.qnt --main=completion_outlook --invariant=UpperWithoutChildrenHasNoForecast --max-samples=20000 --max-steps=3 --seed=0x6852 --verbosity=1, result [violation] Found an issue. Bounded check argv: quint verify m_N15.qnt --main=completion_outlook --invariant=UpperWithoutChildrenHasNoForecast --max-steps=1 --server-endpoint 127.0.0.1:8822 --verbosity=1, result "found a counterexample", [violation] Found an issue
@@ -4107,11 +4107,13 @@ None.
 
 #### Targets
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/CompletionOutlook\.cs
 
 Create
 
-None.
+```text
+Forecasting owns the completion outlook and publishes it in its Contracts as published language for Promises and the Models kernel
+```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/CompletionOutlookUsesOnlyForecastingDomainArchUnitTest\.cs
 
@@ -4148,6 +4150,14 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Application\/Delive
 Extend
 
 None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsMembership\.cs
+
+Extend
+
+```text
+Registers CompletionOutlook and the row and reason types its signature names as published by Forecasting
+```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/DeliveryDateFromCompletionOutlookTest\.cs
 
@@ -4186,11 +4196,11 @@ P5
 #### Prefactoring
 
 ```text
-L1 stubs, one refactor(forecasting) commit before the oracle RED: Forecasting/Domain/CompletionOutlook.cs with its public shape (NothingLeft, Forecast rows, NoForecast reasons, Blend, Combine) read by nobody, and the reason the Delivery read exposes, answering from today's LeafUnitsWithoutForecast. Follow-up it eases: S3 switches the readers of design section 5 to the outlook. Per file: Delivery.cs, DeliveryCompletionForecast.cs, ItemForecast.cs, AggregatedWhenForecast.cs, DeliveryMetricValuesProjector.cs not-applicable (one type each); CompletionOutlook.cs and the architecture test new
+L1 stubs, one refactor(forecasting) commit before the oracle RED: Forecasting/Contracts/CompletionOutlook.cs, registered as published in ContextContractsMembership.PublishedInPlace (Seed, plus Closure entries for its row and reason types), with its public shape (NothingLeft, Forecast rows, NoForecast reasons, Blend, Combine) read by nobody, and the reason the Delivery read exposes, answering from today's LeafUnitsWithoutForecast. Follow-up it eases: S3 switches the readers of design section 5 to the outlook. Per file: Delivery.cs, DeliveryCompletionForecast.cs, ItemForecast.cs, AggregatedWhenForecast.cs, DeliveryMetricValuesProjector.cs not-applicable (one type each); CompletionOutlook.cs and the architecture test new; ContextContractsMembership.cs not-applicable (its ContractAdmission enum is the vocabulary of the membership table it sits beside, read by every context-contract rule; S3 adds entries only)
 ```
 
 ```text
-Every Delivery date, likelihood and Team-without-forecast list as today
+Every Delivery date, likelihood and Team-without-forecast list as today; every architecture rule stays green with ForecastingModuleBoundariesArchUnitTest's lists unchanged
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Domain\/DeliveryCompletionForecastTest\.cs
@@ -4199,13 +4209,16 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Domain\/Deli
 
 ```text
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~DeliveryCompletionForecastTest|FullyQualifiedName~ItemForecastTest|FullyQualifiedName~DeliveryTest|FullyQualifiedName~DeliveryMetricValuesProjectorTest"
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~ForecastingModuleBoundariesArchUnitTest|FullyQualifiedName~ContextContractsMembershipArchUnitTest|FullyQualifiedName~ContextContractsArchUnitTest|FullyQualifiedName~CompletionOutlookUsesOnlyForecastingDomainArchUnitTest"
 ```
 
 #### Records
 
 ##### Decisions
 
-None.
+```text
+Where the completion outlook lives (context map, ADR-270): Forecasting owns it, because Forecasting answers "when" at every level and composes upward; Promises compares a Delivery's target with it and is a customer (the Forecasting to Promises edge). It is published language: Modules/Forecasting/Contracts/CompletionOutlook.cs, a pure immutable value with no service, registered in ContextContractsMembership.PublishedInPlace as Seed with Closure entries for the types its signature names. ForecastingModuleBoundariesArchUnitTest's Application rule already exempts published types, so no list grows: OutsideTypesReachingTheDomain keeps only LighthouseAppContext and OtherOutsideTypesReachingTheApplication is unchanged. Rejected: an exception on the shrink-only Domain list (it would grow a list that only shrinks); placing it in Promises (S4 blends upper items with no Delivery, and Forecasting would then read Promises, the reverse of the map).
+```
 
 ##### Constraints
 
@@ -4215,12 +4228,12 @@ None.
 
 CompletionOutlook
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/CompletionOutlook\.cs\:1
 
 CreateNew
 
 ```text
-No owner: the date rule lives in DeliveryCompletionForecast, ItemForecast.LeafUnitsWithoutForecast, AggregatedWhenForecast and Delivery; none can own it for items of every level (design 15)
+No owner: the date rule lives in DeliveryCompletionForecast, ItemForecast.LeafUnitsWithoutForecast, AggregatedWhenForecast and Delivery; none can own it for items of every level (design 15). Placed in Forecasting Contracts because its readers (Promises, Models.Delivery, Models.Forecast.ItemForecast) sit outside Forecasting
 ```
 
 CompletionOutlookUsesOnlyForecastingDomainArchUnitTest
@@ -4283,16 +4296,26 @@ Extend
 Existing projector; asks the outlook instead of CanBeForecast
 ```
 
+ContextContractsMembership
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsMembership\.cs\:20
+
+Extend
+
+```text
+The one list of what each context publishes; ForecastingModuleBoundariesArchUnitTest exempts its published types from the Application rule, so registering the outlook here is how other contexts may read it
+```
+
 ##### Impact
 
-domain value object
+published value type
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/CompletionOutlook\.cs\:1
 
 Changed
 
 ```text
-New; S3 creates it, S4 adds the upper-item blend
+New published type of Forecasting; registered in ContextContractsMembership.PublishedInPlace
 ```
 
 architecture test
@@ -4355,6 +4378,16 @@ Changed
 Same values except the DD16 change
 ```
 
+architecture rule data
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsMembership\.cs\:20
+
+Changed
+
+```text
+PublishedInPlace gains InPlace("CompletionOutlook", "Forecasting", Seed) and a Closure entry for each type its public signature names (its row and reason types)
+```
+
 ##### Agreement
 
 None.
@@ -4412,7 +4445,7 @@ None.
 ###### T1
 
 ```text
-CompletionOutlook depends only on Forecasting domain types, transitively
+CompletionOutlook and every type its signature names depend on nothing outside Forecasting's Contracts and Domain, the Models value types they name and the base library, transitively: no Application, Adapters, Entity Framework or other module
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/CompletionOutlookUsesOnlyForecastingDomainArchUnitTest\.cs
@@ -4441,11 +4474,13 @@ Create
 
 None.
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/CompletionOutlook\.cs
 
 Extend
 
-None.
+```text
+Adds the upper-item blend to the type S3 creates
+```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs
 
@@ -4631,7 +4666,7 @@ Existing bar; same bar without Team rows, - when 0 of 0
 
 CompletionOutlook
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/CompletionOutlook\.cs\:1
 
 CreateNew
 
@@ -4663,7 +4698,7 @@ New rule with a shrinking exception list
 
 domain value object
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/CompletionOutlook\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/CompletionOutlook\.cs\:1
 
 Changed
 
