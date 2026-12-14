@@ -1,0 +1,35 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/OrganisationSetup/Application/Units/UnitLifecycleService.cs",
+      "**/Modules/OrganisationSetup/Application/Units/UnitDirectory.cs",
+      "**/Modules/OrganisationSetup/Application/Units/UnitSaveOutcome.cs",
+      "**/Modules/OrganisationSetup/Contracts/StructureRead.cs",
+      "**/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs",
+      "**/Models/UnitId.cs",
+      "**/Models/LevelId.cs",
+      "**/Models/Portfolio.cs",
+      "**/Services/Implementation/Repositories/PortfolioRepository.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.UnitLifecycleServiceTest|FullyQualifiedName~.PortfolioCreateBeforeTheUpgradeTest|FullyQualifiedName~.UnitDirectoryTest|FullyQualifiedName~.UnitReaderTest|FullyQualifiedName~.UnitIdTest|FullyQualifiedName~.LevelIdTest|FullyQualifiedName~.UnitStoreTest|FullyQualifiedName~.StoredUnitKindTest|FullyQualifiedName~.PortfolioRepositoryTest|FullyQualifiedName~.UnitSettingsServiceTest|FullyQualifiedName~.OrganisationStructureQueryTest|FullyQualifiedName~.DefaultSizeGuessStoreOnAnyLevelTest|FullyQualifiedName~.FeatureBlockedEventsTest|FullyQualifiedName~.ForecastInputFingerprintStoreOnAnyLevelTest|FullyQualifiedName~.UnitSettingBinderTest|FullyQualifiedName~.PortfoliosControllerTest|FullyQualifiedName~.UnitOnAnUpperLevelTest|FullyQualifiedName~.UpperUnitCreateOnTheStructureTest|FullyQualifiedName~.UnitControllerAnyLevelTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers&FullyQualifiedName!~Acceptance",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
