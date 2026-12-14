@@ -1189,6 +1189,7 @@ S4 = B4 #6842, S5 = B5 #6844.
 | DL11 | **Lesson from A5.** A slice that moves an address or a service declares the existing tests it will migrate as supports before the craft, so the slice review does not count them as test changes outside the oracle. A slice that renames an earlier slice's oracle file makes that slice's oracle approval stale, so a rename waits for the wrap-up list or is agreed before the craft. |
 | DL12 | **A new level is named while it is added** (maintainer, 2026-12-13): "+" on a row opens today's rename fields (unit and item, singular and plural), empty, and Add saves the level with those words. No placeholder is ever shown; `RenameLevelDialog` is reused. |
 | DL13 | **Leaf units and upper units, nothing in between** (maintainer, 2026-12-14): there are only leaf units (the Teams) and upper units (every other level). No code, screen or test branches on a level number or id (2, 3 or 99); a level-2 unit and a level-10 unit look and behave the same. The one exception is a rule the design ties to the place right above the Teams (default size, DD9; write-back, DD27), asked through `LevelPosition`, never a level id, and mostly on settings. How data cascades up and down every level is feature C. |
+| DL14 | **Portfolio and Team are old names; code we touch says unit** (maintainer, 2026-12-14, said several times before): in the code, the words for the two kinds of unit are leaf unit (the Teams level) and upper unit (every other level). A type, file, component, prop, hook, route or test named Portfolio or Team is old code, from before units, and is suspect: it probably assumes two levels. Whenever a slice or fix touches one, rename it in the same change, in its own `refactor` commit (for example `EditPortfolio` becomes `EditUpperUnit`, and the `isForTeam` flag becomes the unit's level), and check it for a level-2 or two-level assumption (DL13). The user-facing words stay whatever Terminology says. Literal tracker values (a Jira or ADO type named "Portfolio") and the legacy `/portfolios` and `/teams` routes kept for old links are exempt. |
 
 ### Resume here (2026-12-14, end of day)
 
@@ -1249,6 +1250,9 @@ standard (DL8: sonnet crafts, haiku reviews), then the feature's final gates and
     - Same pattern, not on the create path, also to check: `PortfolioMetricsView.tsx:22`
       (`getUnitSettings(PORTFOLIO_LEVEL, ...)`), `TeamFeatureList.tsx:89`, `DeliveriesChips.tsx:29` and
       `LevelService.ts:47` (`level ?? PORTFOLIO_LEVEL`).
+  - **Names (DL14).** The fix renames what it touches: `EditPortfolio` becomes `EditUpperUnit`, `CreatePortfolioWizard`
+    becomes `CreateUpperUnitWizard`, `ModifyProjectSettings` becomes `ModifyUpperUnitSettings`, and `isForTeam` /
+    `settingsContext` become the level.
   - **Fix direction.** Pass the unit's level down instead of `isForTeam` / `settingsContext`. Each component then asks
     for its level (`typesOnLevel(mapping, level)`, `useMappedTypesLoader(level)`) and names it with `useLevelWords`. A
     frontend architecture rule should refuse `PORTFOLIO_LEVEL` outside the few places tied to the level right above the
