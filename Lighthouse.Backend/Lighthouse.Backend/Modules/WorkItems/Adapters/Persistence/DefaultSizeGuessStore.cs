@@ -90,10 +90,12 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
             => structureQuery is null
                 || (await structureQuery.Structure(cancellationToken)).LevelRightAboveTheLeafUnits == LevelId.Of(upperUnit);
 
-        public Task StageForNewPortfolioFromItsColumns(Portfolio portfolio, CancellationToken cancellationToken)
+        public async Task StageForNewPortfolioFromItsColumns(Portfolio portfolio, CancellationToken cancellationToken)
         {
-            context.Set<DefaultSizeGuess>().Add(DefaultSizeGuess.CopiedForNewPortfolio(portfolio));
-            return Task.CompletedTask;
+            if (await IsRightAboveTheLeafUnits(portfolio, cancellationToken))
+            {
+                context.Set<DefaultSizeGuess>().Add(DefaultSizeGuess.CopiedForNewPortfolio(portfolio));
+            }
         }
 
         private static DefaultSizeGuessValues ValuesOf(DefaultSizeGuess guess)
