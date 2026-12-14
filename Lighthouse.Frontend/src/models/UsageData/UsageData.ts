@@ -198,6 +198,24 @@ export const UsageDataLevelPlace = {
 export type UsageDataLevelPlace =
 	(typeof UsageDataLevelPlace)[keyof typeof UsageDataLevelPlace];
 
+const PLACES_ABOVE_THE_TEAMS: readonly UsageDataLevelPlace[] = [
+	UsageDataLevelPlace.Second,
+	UsageDataLevelPlace.Third,
+	UsageDataLevelPlace.Fourth,
+];
+
+/** The place of a level above the Teams, from its ordinal; the Teams' own level is never added or removed. */
+export const usageDataLevelPlaceOf = (ordinal: number): UsageDataLevelPlace => {
+	if (!Number.isInteger(ordinal) || ordinal < 2) {
+		throw new RangeError(
+			`Only a level above the Teams has a place to report, but ordinal ${ordinal} was given. Report the place of the level that was added or removed.`,
+		);
+	}
+	return (
+		PLACES_ABOVE_THE_TEAMS[ordinal - 2] ?? UsageDataLevelPlace.FifthOrHigher
+	);
+};
+
 export const USAGE_DATA_DOCS_URL =
 	"https://docs.lighthouse.letpeople.work/settings/usagedata.html";
 

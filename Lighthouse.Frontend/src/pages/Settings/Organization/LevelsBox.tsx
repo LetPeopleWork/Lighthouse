@@ -15,14 +15,17 @@ import { TERMINOLOGY_PREMIUM_EXPLANATION } from "../../../components/Terminology
 import { useLevels } from "../../../hooks/useLevels";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { useRbac } from "../../../hooks/useRbac";
-import type { ILevel } from "../../../models/Levels/Level";
+import { type ILevel, inOrdinalOrder } from "../../../models/Levels/Level";
 import type { ILevelNames } from "../../../models/Levels/LevelNames";
+import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import { WidgetBody } from "../../Common/MetricsView/WidgetShell";
 import AddLevelAboveButton from "./AddLevelAboveButton";
+import { COULD_NOT_SAVE } from "./couldNotSave";
+import LevelNamesDialog from "./LevelNamesDialog";
 import RemoveLevelButton from "./RemoveLevelButton";
 import RemoveLevelDialog from "./RemoveLevelDialog";
 import RenameLevelDialog from "./RenameLevelDialog";
@@ -34,7 +37,23 @@ import {
 const HOW_MANY_LEVELS: Readonly<Record<number, string>> = {
 	1: "Your organization has one level.",
 	2: "Your organization has two levels.",
+	3: "Your organization has three levels.",
+	4: "Your organization has four levels.",
 };
+
+const howManyLevels = (count: number): string =>
+	HOW_MANY_LEVELS[count] ?? `Your organization has ${count} levels.`;
+
+const EMPTY_NAMES: ILevelNames = {
+	unitSingular: "",
+	unitPlural: "",
+	itemSingular: "",
+	itemPlural: "",
+};
+
+// A refusal carries its own text, such as the one naming Premium; anything else is the general could-not-save line.
+const textOfTheRefusal = (error: unknown): string =>
+	error instanceof ApiError && error.message ? error.message : COULD_NOT_SAVE;
 
 const COULD_NOT_LOAD_THE_LEVELS = "Could not load the levels.";
 
@@ -68,19 +87,37 @@ const EditLevel: React.FC<{
 	</LicenseTooltip>
 );
 
+const AddLevelAboveRow: React.FC<{
+	level: ILevel;
+	onAddAbove: (level: ILevel) => void;
+}> = ({ level, onAddAbove }) => (
+	<Button
+		size="small"
+		aria-label={`+ New level above ${level.unitPlural}`}
+		onClick={() => onAddAbove(level)}
+	>
+		+
+	</Button>
+);
+
 const LevelRow: React.FC<{
 	level: ILevel;
+	isTop: boolean;
 	renaming?: LevelRenaming;
 	removal?: LevelRemoval;
-}> = ({ level, renaming, removal }) => (
+	onAddAbove?: (level: ILevel) => void;
+}> = ({ level, isTop, renaming, removal, onAddAbove }) => (
 	<TableRow>
 		<TableCell>{level.ordinal}</TableCell>
 		<TableCell>{`${level.unitSingular} · ${level.unitPlural}`}</TableCell>
 		<TableCell>{`${level.itemSingular} · ${level.itemPlural}`}</TableCell>
 		{renaming && (
 			<TableCell align="right">
+				{onAddAbove && (
+					<AddLevelAboveRow level={level} onAddAbove={onAddAbove} />
+				)}
 				<EditLevel level={level} renaming={renaming} />
-				{removal && !isWhereTheWorkIsDone(level) && (
+				{removal && isTop && !isWhereTheWorkIsDone(level) && (
 					<RemoveLevelButton level={level} removal={removal} />
 				)}
 			</TableCell>
@@ -92,7 +129,8 @@ const LevelTable: React.FC<{
 	levels: readonly ILevel[];
 	renaming?: LevelRenaming;
 	removal?: LevelRemoval;
-}> = ({ levels, renaming, removal }) => (
+	onAddAbove?: (level: ILevel) => void;
+}> = ({ levels, renaming, removal, onAddAbove }) => (
 	<Table size="small" aria-label="Levels">
 		<TableHead>
 			<TableRow>
@@ -103,12 +141,14 @@ const LevelTable: React.FC<{
 			</TableRow>
 		</TableHead>
 		<TableBody>
-			{levels.map((level) => (
+			{inOrdinalOrder(levels).map((level, index, ordered) => (
 				<LevelRow
 					key={level.level}
 					level={level}
+					isTop={index === ordered.length - 1}
 					renaming={renaming}
 					removal={removal}
+					onAddAbove={onAddAbove}
 				/>
 			))}
 		</TableBody>
@@ -188,8 +228,17 @@ const LevelsBox: React.FC = () => {
 	const isSystemAdmin = useIsSystemAdmin();
 	const { renaming, levelBeingRenamed, saveTheRename, stopRenaming } =
 		useLevelRenaming(isSystemAdmin, levels.askAgain);
-	const { removal, levelBeingRemoved, removeTheLevel, stopRemoving, adding } =
-		useLevelAboveChanges(isSystemAdmin, levels.askAgain);
+	const {
+		removal,
+		levelBeingRemoved,
+		removeTheLevel,
+		stopRemoving,
+		adding,
+		levelBeingAddedAbove,
+		addANamedLevel,
+		startAddingAbove,
+		stopAdding,
+	} = useLevelAboveChanges(isSystemAdmin, levels.askAgain);
 	const leaf = levels.answer?.find(isWhereTheWorkIsDone);
 
 	if (levels.isFailed) {
@@ -206,13 +255,14 @@ const LevelsBox: React.FC = () => {
 			<WidgetBody widgetKey="levels" status={status} hasContentToDim={true}>
 				{levels.answer !== undefined && (
 					<Typography variant="body1" sx={{ mb: 1 }}>
-						{HOW_MANY_LEVELS[levels.answer.length]}
+						{howManyLevels(levels.answer.length)}
 					</Typography>
 				)}
 				<LevelTable
 					levels={levels.answer ?? []}
 					renaming={renaming}
 					removal={removal}
+					onAddAbove={startAddingAbove}
 				/>
 				{adding && leaf && !levels.hasLevelAbove && (
 					<AddLevelAboveButton
@@ -228,6 +278,16 @@ const LevelsBox: React.FC = () => {
 					level={levelBeingRenamed}
 					onSave={(names) => saveTheRename(levelBeingRenamed, names)}
 					onClose={stopRenaming}
+				/>
+			)}
+			{levelBeingAddedAbove && (
+				<LevelNamesDialog
+					title={`New level above ${levelBeingAddedAbove.unitPlural}`}
+					initialNames={EMPTY_NAMES}
+					actionLabel="Add"
+					onSave={(names) => addANamedLevel(levelBeingAddedAbove, names)}
+					onClose={stopAdding}
+					describeFailure={textOfTheRefusal}
 				/>
 			)}
 			{levelBeingRemoved && leaf && (

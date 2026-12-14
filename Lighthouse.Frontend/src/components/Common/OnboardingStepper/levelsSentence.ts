@@ -1,10 +1,12 @@
 import { type ILevel, inOrdinalOrder } from "../../../models/Levels/Level";
 
-/** Names the levels in the words the organization gave them, whatever order they arrive in. */
+/** Names every level in the words the organization gave them, from the level where the work is done up, whatever order they arrive in. */
 export const levelsSentence = (levels: readonly ILevel[]): string => {
-	const [where, above] = inOrdinalOrder(levels);
+	const [where, ...above] = inOrdinalOrder(levels);
 	const work = `${where.unitPlural} work on ${where.itemPlural}`;
-	return above === undefined
-		? `${work}.`
-		: `${work}, which roll up into ${above.itemPlural} of ${above.unitPlural}.`;
+	const rollUps = above.map(
+		(level) =>
+			`, which roll up into ${level.itemPlural} of ${level.unitPlural}`,
+	);
+	return `${work}${rollUps.join("")}.`;
 };
