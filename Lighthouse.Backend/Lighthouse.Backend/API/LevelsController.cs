@@ -135,11 +135,7 @@ namespace Lighthouse.Backend.API
                     LevelNotFoundCode,
                     $"There is no level {leaf.UnitPlural} to add a level above.",
                     "Read the levels with GET api/latest/levels; a level is added above the level where the work is done."),
-                LevelWriteOutcome.NameMissing missing => this.RefusedWithCode(
-                    StatusCodes.Status400BadRequest,
-                    LevelNameMissingCode,
-                    $"The new level needs all four names; {string.Join(", ", missing.Fields)} {(missing.Fields.Count == 1 ? "is" : "are")} empty.",
-                    $"Give {string.Join(", ", missing.Fields)} a name that is not blank and add the level again."),
+                LevelWriteOutcome.NameMissing missing => NamesMissing("The new level", missing.Fields, "add the level"),
                 LevelWriteOutcome.AlreadyThere => this.RefusedWithCode(
                     StatusCodes.Status409Conflict,
                     LevelExistsCode,
@@ -164,11 +160,7 @@ namespace Lighthouse.Backend.API
             return outcome switch
             {
                 LevelWriteOutcome.Done => NoContent(),
-                LevelWriteOutcome.NameMissing missing => this.RefusedWithCode(
-                    StatusCodes.Status400BadRequest,
-                    LevelNameMissingCode,
-                    $"Level {level} needs all four names; {string.Join(", ", missing.Fields)} {(missing.Fields.Count == 1 ? "is" : "are")} empty.",
-                    $"Give {string.Join(", ", missing.Fields)} a name that is not blank and save the rename again."),
+                LevelWriteOutcome.NameMissing missing => NamesMissing($"Level {level}", missing.Fields, "save the rename"),
                 LevelWriteOutcome.NotFound => this.RefusedWithCode(
                     StatusCodes.Status404NotFound,
                     LevelNotFoundCode,
@@ -206,6 +198,16 @@ namespace Lighthouse.Backend.API
                 LevelNotFoundCode,
                 "The level was not removed.",
                 $"There is no level above {leaf.UnitPlural} to remove.");
+
+        private ObjectResult NamesMissing(string levelNamed, IReadOnlyList<string> fields, string tryAgain)
+        {
+            var missing = string.Join(", ", fields);
+            return this.RefusedWithCode(
+                StatusCodes.Status400BadRequest,
+                LevelNameMissingCode,
+                $"{levelNamed} needs all four names; {missing} {(fields.Count == 1 ? "is" : "are")} empty.",
+                $"Give {missing} a name that is not blank and {tryAgain} again.");
+        }
 
         private ObjectResult LevelsChangedMeanwhile()
             => this.RefusedWithCode(
