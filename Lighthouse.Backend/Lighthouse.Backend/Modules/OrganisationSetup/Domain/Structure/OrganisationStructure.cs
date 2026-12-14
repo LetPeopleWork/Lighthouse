@@ -134,14 +134,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
             }
 
             var added = new Level(NextId(), under.Ordinal + 1, unitName.Trimmed(), itemName.Trimmed(), freshness);
-            for (var index = 0; index < levels.Count; index++)
-            {
-                if (levels[index].Ordinal > under.Ordinal)
-                {
-                    levels[index] = levels[index].MovedUpOnePlace();
-                }
-            }
-
+            MoveUpEveryLevelAbove(under);
             levels.Insert(levels.IndexOf(under) + 1, added);
             return new LevelAddOutcome.Added(added.Id);
         }
@@ -149,6 +142,14 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
         private Level? Held(LevelId level) => levels.Find(held => held.Id == level);
 
         private void Replace(Level changed) => levels[levels.FindIndex(held => held.Id == changed.Id)] = changed;
+
+        private void MoveUpEveryLevelAbove(Level under)
+        {
+            for (var index = 0; index < levels.Count; index++)
+            {
+                levels[index] = levels[index].Ordinal > under.Ordinal ? levels[index].MovedUpOnePlace() : levels[index];
+            }
+        }
 
         private LevelId NextId() => LevelId.FromNumber(levels.Max(level => level.Id.ToNumber()) + 1);
 
