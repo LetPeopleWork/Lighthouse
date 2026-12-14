@@ -17,9 +17,17 @@ namespace Lighthouse.Backend.Modules.Promises.Domain
         // sentence it shows, and a live and an archived Delivery name the same units.
         public IReadOnlyList<int> LeafUnitsWithoutForecast()
         {
-            var teamsWithoutForecast = ReasonsWithoutForecast().OfType<NoForecastReason.TeamHasNoForecast>().Select(reason => reason.TeamId).ToHashSet();
+            var teamsWithoutForecast = ReasonsWithoutForecast()
+                .OfType<NoForecastReason.TeamHasNoForecast>()
+                .Select(reason => reason.TeamId)
+                .ToHashSet();
 
-            return [.. features.SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).Distinct().Where(teamsWithoutForecast.Contains)];
+            // In the order the Teams first appear in the Delivery's work, not in the order the reasons were found.
+            return [.. features
+                .SelectMany(feature => feature.FeatureWork)
+                .Select(work => work.TeamId)
+                .Distinct()
+                .Where(teamsWithoutForecast.Contains)];
         }
 
         public DeliveryMetricsProjection Calculate(DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods, params int[] percentiles)
