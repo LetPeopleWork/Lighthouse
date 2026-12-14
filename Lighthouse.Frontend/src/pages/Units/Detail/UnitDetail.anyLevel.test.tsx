@@ -175,5 +175,8 @@ describe("UnitDetail on a level above the Portfolios", () => {
 		expect(
 			screen.queryByRole("list", { name: "items of the unit" }),
 		).not.toBeInTheDocument();
+		expect(
+			screen.queryByTestId("portfolio-no-access-alert"),
+		).not.toBeInTheDocument();
 	});
 });

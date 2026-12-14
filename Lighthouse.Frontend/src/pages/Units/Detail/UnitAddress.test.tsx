@@ -14,6 +14,7 @@ import { Feature } from "../../../models/Feature";
 import { Portfolio } from "../../../models/Portfolio/Portfolio";
 import type { Team } from "../../../models/Team/Team";
 import { UsageDataRouteKey } from "../../../models/UsageData/UsageData";
+import { ApiError } from "../../../services/Api/ApiError";
 import type { IApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { usageDataRouteKeyFor } from "../../../services/UsageData/usageDataRouteKeys";
 import {
@@ -375,13 +376,16 @@ describe("UnitAddress", () => {
 		"says level %i unit 7 is unavailable when it cannot be read, never an empty page",
 		async (level, alert) => {
 			readUnits({
-				leaf: () => Promise.reject(new Error("not reachable")),
-				upper: () => Promise.reject(new Error("not reachable")),
+				leaf: () => Promise.reject(new ApiError(404, "not found")),
+				upper: () => Promise.reject(new ApiError(404, "not found")),
 			});
 
 			openAppAt(`/levels/${level}/units/7/settings`);
 
 			expect(await screen.findByTestId(alert)).toBeVisible();
+			expect(
+				screen.queryByTestId("loading-animation-error-message"),
+			).not.toBeInTheDocument();
 			expect(
 				screen.queryByText("leaf unit settings form"),
 			).not.toBeInTheDocument();
