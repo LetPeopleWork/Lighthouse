@@ -1,11 +1,9 @@
-import { Chip, Tooltip } from "@mui/material";
+import { Chip } from "@mui/material";
 import type React from "react";
 import type { IFeatureLikelihood } from "../../../models/Delivery";
-import {
-	cannotBeForecast,
-	cannotForecastReason,
-} from "../../../utils/forecast/cannotForecast";
+import { cannotBeForecast } from "../../../utils/forecast/cannotForecast";
 import { featureLikelihoodLabel } from "../../../utils/forecast/featureLikelihoodLabel";
+import { CannotForecastTooltip } from "./CannotForecastTooltip";
 import { ForecastLevel } from "./ForecastLevel";
 
 export interface FeatureLikelihoodChipProps {
@@ -40,8 +38,8 @@ export const FeatureLikelihoodChip: React.FC<FeatureLikelihoodChipProps> = ({
 	}
 
 	return (
-		<Tooltip title={cannotForecastReason(teamsWithoutForecast)}>
+		<CannotForecastTooltip teamsWithoutForecast={teamsWithoutForecast}>
 			<span>{chip}</span>
-		</Tooltip>
+		</CannotForecastTooltip>
 	);
 };

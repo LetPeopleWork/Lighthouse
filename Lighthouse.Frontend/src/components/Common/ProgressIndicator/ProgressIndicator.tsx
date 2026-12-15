@@ -21,6 +21,8 @@ interface ProgressIndicatorProps {
 	height?: number;
 	/** The item is known to hold no work, so 0 of 0 is the answer rather than a work count that is missing. */
 	isKnownToBeEmpty?: boolean;
+	/** Replaces the percentage and count printed on the bar, for items counted in something other than Work Items. */
+	detailsLabel?: string;
 }
 
 const ProgressIndicator: React.FC<ProgressIndicatorProps> = ({
@@ -29,6 +31,7 @@ const ProgressIndicator: React.FC<ProgressIndicatorProps> = ({
 	showDetails = true,
 	height = 20,
 	isKnownToBeEmpty = false,
+	detailsLabel,
 }) => {
 	const theme = useTheme();
 	const [animatedValue, setAnimatedValue] = useState(0);
@@ -134,9 +137,10 @@ const ProgressIndicator: React.FC<ProgressIndicatorProps> = ({
 									: "none",
 						}}
 					>
-						{progressableItem.totalWork > 0
-							? `${shownPercentage}% (${completedItems}/${progressableItem.totalWork})`
-							: noWorkToShow}
+						{detailsLabel ??
+							(progressableItem.totalWork > 0
+								? `${shownPercentage}% (${completedItems}/${progressableItem.totalWork})`
+								: noWorkToShow)}
 					</Typography>
 				)}
 			</Box>

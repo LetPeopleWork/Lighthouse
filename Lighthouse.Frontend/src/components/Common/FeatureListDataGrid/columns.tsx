@@ -21,10 +21,10 @@ import { getWorkItemName } from "../../../utils/featureName";
 import {
 	CANNOT_FORECAST_SHORT,
 	cannotBeForecast,
-	cannotForecastReason,
 } from "../../../utils/forecast/cannotForecast";
 import type { DataGridColumn } from "../DataGrid/types";
 import FeatureName from "../FeatureName/FeatureName";
+import { CannotForecastTooltip } from "../Forecasts/CannotForecastTooltip";
 import ForecastInfoList from "../Forecasts/ForecastInfoList";
 import ParentWorkItemCell, {
 	parentWorkItemText,
@@ -89,12 +89,18 @@ export const createForecastsColumn = (
 	sortable: false,
 	renderCell: ({ row }) => (
 		<Box data-testid="feature-forecast-cell">
-			{cannotBeForecast({ teamsWithoutForecast: row.teamsWithoutForecast }) ? (
-				<Tooltip title={cannotForecastReason(row.teamsWithoutForecast ?? [])}>
+			{cannotBeForecast({
+				teamsWithoutForecast: row.teamsWithoutForecast,
+				outlookReasons: row.outlookReasons,
+			}) ? (
+				<CannotForecastTooltip
+					outlookReasons={row.outlookReasons}
+					teamsWithoutForecast={row.teamsWithoutForecast}
+				>
 					<Typography variant="body2" color="text.secondary">
 						{CANNOT_FORECAST_SHORT}
 					</Typography>
-				</Tooltip>
+				</CannotForecastTooltip>
 			) : (
 				<ForecastInfoList title={""} forecasts={row.forecasts} />
 			)}

@@ -1,4 +1,4 @@
-import { Box } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import type React from "react";
 import type { IEntityReference } from "../../../models/EntityReference";
 import type { IFeature } from "../../../models/Feature";
@@ -18,6 +18,38 @@ interface FeatureProgressIndicatorProps {
 	/** Whether the feature is using the default feature size (shows warning icon). */
 	isUsingDefaultFeatureSize?: boolean;
 }
+
+// An item above the Teams holds no Work Items of its own: it shows how many of the items one level below it are done.
+const holdsItemsBelowOnly = (feature: IFeature): boolean =>
+	Object.keys(feature.totalWork ?? {}).length === 0 &&
+	((feature.progressTotal ?? 0) > 0 || feature.hasNoChildWorkItemsYet !== true);
+
+const ItemsBelowProgress: React.FC<{
+	feature: IFeature;
+	title: string | React.ReactNode;
+}> = ({ feature, title }) => {
+	const itemsBelow = feature.progressTotal ?? 0;
+	const done = feature.progressDone ?? 0;
+
+	return (
+		<Box sx={{ width: "100%" }}>
+			{itemsBelow === 0 ? (
+				<Typography variant="body2" color="text.secondary">
+					-
+				</Typography>
+			) : (
+				<ProgressIndicator
+					title={title}
+					progressableItem={{
+						remainingWork: itemsBelow - done,
+						totalWork: itemsBelow,
+					}}
+					detailsLabel={`${done} of ${itemsBelow}`}
+				/>
+			)}
+		</Box>
+	);
+};
 
 /**
  * Renders progress bars for a feature across one or more teams.
@@ -40,6 +72,10 @@ const FeatureProgressIndicator: React.FC<FeatureProgressIndicatorProps> = ({
 
 	const totalWork = feature.getTotalWorkForFeature();
 	const remainingWork = feature.getRemainingWorkForFeature();
+
+	if (holdsItemsBelowOnly(feature)) {
+		return <ItemsBelowProgress feature={feature} title={overallTitle} />;
+	}
 
 	const isSingleTeamEquivalent =
 		teamsWithWork.length === 1 &&

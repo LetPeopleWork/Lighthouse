@@ -1,7 +1,10 @@
 export const CANNOT_FORECAST_SHORT = "Cannot forecast";
 
+import type { IOutlookReason } from "../../models/OutlookReason";
+
 export type CannotForecastInput = {
 	teamsWithoutForecast?: string[];
+	outlookReasons?: IOutlookReason[];
 };
 
 /**
@@ -11,8 +14,11 @@ export type CannotForecastInput = {
  */
 export function cannotBeForecast({
 	teamsWithoutForecast,
+	outlookReasons,
 }: CannotForecastInput): boolean {
-	return (teamsWithoutForecast?.length ?? 0) > 0;
+	return (
+		(teamsWithoutForecast?.length ?? 0) > 0 || (outlookReasons?.length ?? 0) > 0
+	);
 }
 
 export function cannotForecastReason(teamsWithoutForecast: string[]): string {

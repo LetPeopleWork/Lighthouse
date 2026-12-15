@@ -1,4 +1,4 @@
-import { Chip, Tooltip } from "@mui/material";
+import { Chip } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import type React from "react";
 import { useContext } from "react";
@@ -12,12 +12,12 @@ import { useTerminology } from "../../../services/TerminologyContext";
 import {
 	CANNOT_FORECAST_SHORT,
 	cannotBeForecast,
-	cannotForecastReason,
 } from "../../../utils/forecast/cannotForecast";
 import { formatLikelihood } from "../../../utils/forecast/formatLikelihood";
 import { INSUFFICIENT_FORECAST_DATA_SHORT } from "../../../utils/forecast/insufficientForecastData";
 import { isForecastDataInsufficient } from "../../../utils/forecast/isForecastDataInsufficient";
 import { jointLikelihoodLabel } from "../../../utils/forecast/jointLikelihoodLabel";
+import { CannotForecastTooltip } from "../Forecasts/CannotForecastTooltip";
 import { ForecastLevel } from "../Forecasts/ForecastLevel";
 import { OverviewCellChips, overviewCellStatusOf } from "./OverviewCellChips";
 
@@ -62,7 +62,10 @@ const DeliveryChip: React.FC<{
 }> = ({ delivery, featuresTerm }) => {
 	const forecastLevel = new ForecastLevel(delivery.likelihoodPercentage);
 	const teamsWithoutForecast = delivery.teamsWithoutForecast ?? [];
-	const isUnforecastable = cannotBeForecast({ teamsWithoutForecast });
+	const isUnforecastable = cannotBeForecast({
+		teamsWithoutForecast,
+		outlookReasons: delivery.outlookReasons,
+	});
 	const forecastSummary = forecastSummaryOf(
 		delivery,
 		featuresTerm,
@@ -91,9 +94,12 @@ const DeliveryChip: React.FC<{
 			style={{ textDecoration: "none" }}
 		>
 			{isUnforecastable ? (
-				<Tooltip title={cannotForecastReason(teamsWithoutForecast)}>
+				<CannotForecastTooltip
+					outlookReasons={delivery.outlookReasons}
+					teamsWithoutForecast={teamsWithoutForecast}
+				>
 					<span>{chip}</span>
-				</Tooltip>
+				</CannotForecastTooltip>
 			) : (
 				chip
 			)}
