@@ -3,7 +3,8 @@
 "B": 1,
 "C": 1,
 "D": 6,
-"F": 341,
+"E": 19,
+"F": 379,
 "K": 4,
 "L": 6,
 "P": 7,
@@ -1426,6 +1427,167 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F343",
+"promises": [
+"P1"
+],
+"text": "F342"
+},
+{
+"id": "E2",
+"lacuna": "F345",
+"promises": [
+"P2"
+],
+"text": "F344"
+},
+{
+"id": "E3",
+"lacuna": "F347",
+"promises": [
+"P2"
+],
+"text": "F346"
+},
+{
+"id": "E4",
+"lacuna": "F349",
+"promises": [
+"P3"
+],
+"text": "F348"
+},
+{
+"id": "E5",
+"lacuna": "F351",
+"promises": [
+"P3"
+],
+"text": "F350"
+},
+{
+"id": "E6",
+"lacuna": "F353",
+"promises": [
+"P4"
+],
+"text": "F352"
+},
+{
+"id": "E7",
+"lacuna": "F355",
+"promises": [
+"P4"
+],
+"text": "F354"
+},
+{
+"id": "E8",
+"lacuna": "F357",
+"promises": [
+"P5"
+],
+"text": "F356"
+},
+{
+"id": "E9",
+"lacuna": "F359",
+"promises": [
+"P5"
+],
+"text": "F358"
+},
+{
+"id": "E10",
+"lacuna": "F361",
+"promises": [
+"P5"
+],
+"text": "F360"
+},
+{
+"id": "E11",
+"lacuna": "F363",
+"promises": [
+"P6"
+],
+"text": "F362"
+},
+{
+"id": "E12",
+"lacuna": "F365",
+"promises": [
+"P6"
+],
+"text": "F364"
+},
+{
+"id": "E13",
+"lacuna": "F367",
+"promises": [
+"P7"
+],
+"text": "F366"
+},
+{
+"blocking": "no",
+"id": "E14",
+"lacuna": "F369",
+"promises": [
+"P7"
+],
+"text": "F368"
+},
+{
+"blocking": "no",
+"id": "E15",
+"lacuna": "F371",
+"promises": [
+"P7"
+],
+"text": "F370"
+},
+{
+"blocking": "no",
+"id": "E16",
+"lacuna": "F373",
+"promises": [
+"P7"
+],
+"text": "F372"
+},
+{
+"id": "E17",
+"lacuna": "F375",
+"promises": [
+"P7"
+],
+"text": "F374"
+},
+{
+"blocking": "no",
+"id": "E18",
+"lacuna": "F377",
+"promises": [
+"P7"
+],
+"text": "F376"
+},
+{
+"blocking": "no",
+"id": "E19",
+"lacuna": "F379",
+"promises": [
+"P7"
+],
+"text": "F378"
+}
+]
+},
 "facts": {
 "F1": "ADO #6386 S12a: move the non-HTTP logic out of TeamMetricsController and PortfolioMetricsController into read-side query ports per capability, the ports the C1 unit metrics controller will use. Behaviour-free.",
 "F10": "A reader asks the throughput chart, its process behaviour chart and the forecast predictability score with view=filtered, with view=Filtered, and with no view",
@@ -1682,7 +1844,45 @@
 "F34": "Which of the forecast-related Team routes (throughput view, multiitemforecastpredictabilityscore, forecastInputCandidates) belong to a Forecasting controller under DD28 is decided route by route at DESIGN. This item moves the logic into a port without deciding the route's final controller.",
 "F340": "Any letter case of filtered calls the mode overload with ApplyFilter for all three; no view or another view calls the no-mode overload (team setting) for throughput and process behaviour and the mode overload with SkipFilter for the predictability score",
 "F341": "Make the comparison case-sensitive, route unfiltered predictability to the no-mode overload, or route unfiltered throughput to SkipFilter: a row fails",
+"F342": "A maintainer reading the two metrics controllers finds only HTTP handling there, and the blackout annotation, blocked count reconciliation, blocked and in-progress history reads, over-time series reads and feature list assembly are answered by read-side query ports that the unit metrics controller can call.",
+"F343": "Public probes see responses, not code layout. Controller contents and port existence are architectural and go to candidate review. The term C1 in the promise is not defined in the supplied text.",
+"F344": "On the throughput run chart and the throughput process behaviour chart, both for a leaf unit and for an upper unit, days 23, 24 and 25 of the range (2026-12-24 to 2026-12-26) are marked as blackout days, the same as before this change.",
+"F345": "Covers one blackout period (a Proposal value), two named charts and two unit levels only. The before-change marking is not in the packet, so the as-before comparison cannot be checked from this promise alone. Other charts are not covered.",
+"F346": "A range with no blackout period marks no blackout days, and for the same range the blackout days are shown identically on every chart.",
+"F347": "One no-blackout range. Every chart is limited to the two named charts. Responses are captured, not rendered pixels, so visual marking is not shown.",
+"F348": "For a leaf unit with a throughput filter rule and range 2026-12-01 to 2026-12-14, asking the throughput chart, its process behaviour chart and the predictability score with view=filtered, with view=Filtered, and with no view gives the filtered throughput only for view=filtered in any letter case; any other or missing view gives the unfiltered throughput.",
+"F349": "One filter rule and one range. The unfiltered and filtered baseline values are not supplied, so as-before equality is not checkable. Only the three named view forms are covered.",
+"F350": "With no view parameter, the predictability score is the unfiltered answer even when the leaf unit has a throughput filter rule.",
+"F351": "Baseline score not supplied. The promise does not say whether the predictability score with view=filtered uses the filter; that ambiguity is left open and not judged here.",
+"F352": "For a leaf unit and for an upper unit with recorded snapshots, percentiles, process behaviour and within-SLE over time each refuse an inverted window (end before start), an unsupported process behaviour type, and a horizon other than 30, 60 or 90 with a 400 response carrying the same message as before.",
+"F353": "The prior 400 message wording is not supplied, so only status and presence of an error message are observable, not the wording as before.",
+"F354": "A window with only a start bound or only an end bound is accepted as an open window, and a valid window returns the same recorded days as before.",
+"F355": "Expected recorded days are not supplied, so the day set cannot be compared with the baseline. Only acceptance and non-error status are observable.",
+"F356": "Asking which items were blocked on 2026-12-10, for today or later, returns the same items with the same blocked flags and blocked-since dates as before, for a leaf unit and for an upper unit.",
+"F357": "Baseline items are not supplied. The today-or-later boundary depends on the reader's current date, not a fixed day.",
+"F358": "The in-progress list as of a past day and the daily blocked count history return the same answers as before, for a leaf unit and an upper unit.",
+"F359": "Baseline answers are not supplied, so equality with the before-change answer is not checkable from the packet.",
 "F36": "Context map (ADR-270): touches Flow metrics (home of the ports), Organisation set-up (IUnitReader, IBlackoutPeriodService), Work Items (blocked item service, blocked transitions, items), Forecasting (IItemForecastReader, throughput filter port). New concepts: none in the glossary; no new context and no new edge expected (DESIGN confirms). Domain events: none published or reacted to. UI surface: N/A, because no user-visible screen changes. ADR-270 and ARCHITECTURE.md section 4: no change expected; section 6 gets the convention.",
+"F360": "When the captured blocked count for 2026-12-10 is 3 and the list rebuilt from the blocked spells has 2 items, the rebuilt list for 2026-12-10 is still served.",
+"F361": "The count mismatch is the input scenario, not an observed output. The one-warning log line is a maintainer-side check (see the P7 row on the warning), not visible to the reader.",
+"F362": "For an upper unit with three Features in progress that have forecasts and a blackout period inside the forecast window, the in-progress, cycle time data and size chart Feature lists each show, for every Feature, the same forecast dates, blocked flag, blocked-since date, estimate and unit names as before.",
+"F363": "Baseline values are not supplied. The effect of the blackout period on forecast dates is not separately observable from the row values.",
+"F364": "The Features in progress of a leaf unit show the same forecast dates, blocked flag, blocked-since date, estimate and unit names as before.",
+"F365": "Baseline values are not supplied and no leaf-unit fixture with the blackout period is named, so equality is not checkable from the packet.",
+"F366": "Every metrics route, DTO shape, serialized response and access guard is unchanged, so a reader sees no difference in any endpoint's paths, answers or access decisions.",
+"F367": "Public probes observe responses and status codes, not route tables or guard attributes. Absence of guard change needs a captured baseline or candidate review; no baseline is in the packet.",
+"F368": "The moved logic sits in a read-side query port per capability, and its behaviour cases run without a host, at the port or unit level.",
+"F369": "Implementation constraint: public observations cannot show port existence or the absence of a host. Refer to candidate review and acceptance evidence.",
+"F370": "Each metrics endpoint keeps exactly one HTTP-level test covering routing, authorisation and response shape.",
+"F371": "Test inventory is not public, so an examiner cannot observe it. Owned by acceptance evidence and candidate review.",
+"F372": "The Team and Portfolio copies of the moved logic are removed, leaving one read layer described in the architecture document section 6.",
+"F373": "Global absence of duplicate logic cannot be proven by finite public observations. Refer to candidate review.",
+"F374": "When the reconstructed blocked count disagrees with the captured count, the service logs exactly one warning and the served answer is unchanged.",
+"F375": "The log is not a public surface. A maintainer-side log check is the only observer; public responses cannot show the warning.",
+"F376": "The two controller class names TeamMetricsController and PortfolioMetricsController are unchanged, and every other touched name uses leaf unit or upper unit.",
+"F377": "Names are code-internal and not user-visible. The dated exception is a repository convention; refer to candidate review.",
+"F378": "The mutation score of the touched code is 80 percent or more, and architecture rules are not loosened.",
+"F379": "The mutation run and the architecture-rule diff are not in the public packet; owned by tooling evidence and candidate review.",
 "F4": "Blackout days are marked the same on every chart",
 "F41": "The maintainer opens the Team metrics controller and the Portfolio metrics controller to add the unit metrics controller of C1",
 "F42": "not supplied",

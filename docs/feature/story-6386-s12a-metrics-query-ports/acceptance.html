@@ -160,6 +160,352 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A maintainer reading the two metrics controllers finds only HTTP handling there, and the blackout annotation, blocked count reconciliation, blocked and in-progress history reads, over-time series reads and feature list assembly are answered by read-side query ports that the unit metrics controller can call.
+</code></pre>
+
+<pre><code>Public probes see responses, not code layout. Controller contents and port existence are architectural and go to candidate review. The term C1 in the promise is not defined in the supplied text.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>On the throughput run chart and the throughput process behaviour chart, both for a leaf unit and for an upper unit, days 23, 24 and 25 of the range (2026-12-24 to 2026-12-26) are marked as blackout days, the same as before this change.
+</code></pre>
+
+<pre><code>Covers one blackout period (a Proposal value), two named charts and two unit levels only. The before-change marking is not in the packet, so the as-before comparison cannot be checked from this promise alone. Other charts are not covered.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>A range with no blackout period marks no blackout days, and for the same range the blackout days are shown identically on every chart.
+</code></pre>
+
+<pre><code>One no-blackout range. Every chart is limited to the two named charts. Responses are captured, not rendered pixels, so visual marking is not shown.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>For a leaf unit with a throughput filter rule and range 2026-12-01 to 2026-12-14, asking the throughput chart, its process behaviour chart and the predictability score with view=filtered, with view=Filtered, and with no view gives the filtered throughput only for view=filtered in any letter case; any other or missing view gives the unfiltered throughput.
+</code></pre>
+
+<pre><code>One filter rule and one range. The unfiltered and filtered baseline values are not supplied, so as-before equality is not checkable. Only the three named view forms are covered.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>With no view parameter, the predictability score is the unfiltered answer even when the leaf unit has a throughput filter rule.
+</code></pre>
+
+<pre><code>Baseline score not supplied. The promise does not say whether the predictability score with view=filtered uses the filter; that ambiguity is left open and not judged here.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>For a leaf unit and for an upper unit with recorded snapshots, percentiles, process behaviour and within-SLE over time each refuse an inverted window (end before start), an unsupported process behaviour type, and a horizon other than 30, 60 or 90 with a 400 response carrying the same message as before.
+</code></pre>
+
+<pre><code>The prior 400 message wording is not supplied, so only status and presence of an error message are observable, not the wording as before.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>A window with only a start bound or only an end bound is accepted as an open window, and a valid window returns the same recorded days as before.
+</code></pre>
+
+<pre><code>Expected recorded days are not supplied, so the day set cannot be compared with the baseline. Only acceptance and non-error status are observable.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>Asking which items were blocked on 2026-12-10, for today or later, returns the same items with the same blocked flags and blocked-since dates as before, for a leaf unit and for an upper unit.
+</code></pre>
+
+<pre><code>Baseline items are not supplied. The today-or-later boundary depends on the reader&#x27;s current date, not a fixed day.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E9</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>The in-progress list as of a past day and the daily blocked count history return the same answers as before, for a leaf unit and an upper unit.
+</code></pre>
+
+<pre><code>Baseline answers are not supplied, so equality with the before-change answer is not checkable from the packet.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E10</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>When the captured blocked count for 2026-12-10 is 3 and the list rebuilt from the blocked spells has 2 items, the rebuilt list for 2026-12-10 is still served.
+</code></pre>
+
+<pre><code>The count mismatch is the input scenario, not an observed output. The one-warning log line is a maintainer-side check (see the P7 row on the warning), not visible to the reader.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E11</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>For an upper unit with three Features in progress that have forecasts and a blackout period inside the forecast window, the in-progress, cycle time data and size chart Feature lists each show, for every Feature, the same forecast dates, blocked flag, blocked-since date, estimate and unit names as before.
+</code></pre>
+
+<pre><code>Baseline values are not supplied. The effect of the blackout period on forecast dates is not separately observable from the row values.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E12</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>The Features in progress of a leaf unit show the same forecast dates, blocked flag, blocked-since date, estimate and unit names as before.
+</code></pre>
+
+<pre><code>Baseline values are not supplied and no leaf-unit fixture with the blackout period is named, so equality is not checkable from the packet.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E13</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>Every metrics route, DTO shape, serialized response and access guard is unchanged, so a reader sees no difference in any endpoint&#x27;s paths, answers or access decisions.
+</code></pre>
+
+<pre><code>Public probes observe responses and status codes, not route tables or guard attributes. Absence of guard change needs a captured baseline or candidate review; no baseline is in the packet.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E14</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>The moved logic sits in a read-side query port per capability, and its behaviour cases run without a host, at the port or unit level.
+</code></pre>
+
+<pre><code>Implementation constraint: public observations cannot show port existence or the absence of a host. Refer to candidate review and acceptance evidence.
+</code></pre>
+
+<p>no</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E15</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>Each metrics endpoint keeps exactly one HTTP-level test covering routing, authorisation and response shape.
+</code></pre>
+
+<pre><code>Test inventory is not public, so an examiner cannot observe it. Owned by acceptance evidence and candidate review.
+</code></pre>
+
+<p>no</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E16</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>The Team and Portfolio copies of the moved logic are removed, leaving one read layer described in the architecture document section 6.
+</code></pre>
+
+<pre><code>Global absence of duplicate logic cannot be proven by finite public observations. Refer to candidate review.
+</code></pre>
+
+<p>no</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E17</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>When the reconstructed blocked count disagrees with the captured count, the service logs exactly one warning and the served answer is unchanged.
+</code></pre>
+
+<pre><code>The log is not a public surface. A maintainer-side log check is the only observer; public responses cannot show the warning.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E18</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>The two controller class names TeamMetricsController and PortfolioMetricsController are unchanged, and every other touched name uses leaf unit or upper unit.
+</code></pre>
+
+<pre><code>Names are code-internal and not user-visible. The dated exception is a repository convention; refer to candidate review.
+</code></pre>
+
+<p>no</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E19</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>The mutation score of the touched code is 80 percent or more, and architecture rules are not loosened.
+</code></pre>
+
+<pre><code>The mutation run and the architecture-rule diff are not in the public packet; owned by tooling evidence and candidate review.
+</code></pre>
+
+<p>no</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>
