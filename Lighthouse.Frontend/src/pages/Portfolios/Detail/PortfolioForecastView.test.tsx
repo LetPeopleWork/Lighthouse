@@ -35,7 +35,7 @@ vi.mock("./InvolvedTeamsList", () => ({
 	),
 }));
 
-vi.mock("./UpperUnitFeatureList", () => ({
+vi.mock("../../Units/Detail/UpperUnitFeatureList", () => ({
 	default: ({ upperUnit }: { upperUnit: Portfolio }) => (
 		<div data-testid="portfolio-feature-list">
 			<div data-testid="portfolio-name">{upperUnit.name}</div>

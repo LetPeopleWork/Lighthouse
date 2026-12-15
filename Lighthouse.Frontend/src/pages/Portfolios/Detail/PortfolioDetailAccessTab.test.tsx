@@ -24,7 +24,9 @@ vi.mock("../../../components/Common/LoadingAnimation/LoadingAnimation", () => ({
 	}) => <>{!isLoading && children}</>,
 }));
 
-vi.mock("./UpperUnitFeatureList", () => ({ default: () => <div /> }));
+vi.mock("../../Units/Detail/UpperUnitFeatureList", () => ({
+	default: () => <div />,
+}));
 vi.mock("./InvolvedTeamsList", () => ({ default: () => <div /> }));
 
 const terms = vi.hoisted(() => ({ portfolio: "Portfolio" }));

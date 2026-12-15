@@ -14,8 +14,8 @@ import { Portfolio } from "../../../models/Portfolio/Portfolio";
 import { Team } from "../../../models/Team/Team";
 import type { IWorkItem } from "../../../models/WorkItem";
 import DeliverySection from "../../../pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection";
-import UpperUnitFeatureList from "../../../pages/Portfolios/Detail/UpperUnitFeatureList";
 import TeamFeatureList from "../../../pages/Teams/Detail/TeamFeatureList";
+import UpperUnitFeatureList from "../../../pages/Units/Detail/UpperUnitFeatureList";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { deferred } from "../../../tests/HeldMetricsService";
 import {

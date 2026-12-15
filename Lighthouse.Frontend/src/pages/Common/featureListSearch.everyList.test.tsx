@@ -17,8 +17,8 @@ import {
 } from "../../tests/FeatureListTestKit";
 import { featureColumns } from "../Portfolios/Detail/Components/DeliveryGrid/deliveryFeatureRow";
 import WorkItemsTab from "../Portfolios/Detail/Components/DeliveryGrid/WorkItemsTab";
-import UpperUnitFeatureList from "../Portfolios/Detail/UpperUnitFeatureList";
 import TeamFeatureList from "../Teams/Detail/TeamFeatureList";
+import UpperUnitFeatureList from "../Units/Detail/UpperUnitFeatureList";
 
 /**
  * A person finds a Feature by typing part of its reference ID into the same search box above every full

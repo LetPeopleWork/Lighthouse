@@ -43,7 +43,7 @@ vi.mock(
 	}),
 );
 
-vi.mock("./UpperUnitFeatureList", () => ({
+vi.mock("../../Units/Detail/UpperUnitFeatureList", () => ({
 	default: ({ upperUnit }: { upperUnit: Portfolio }) => (
 		<div data-testid="portfolio-feature-list">
 			{upperUnit.features.length} features

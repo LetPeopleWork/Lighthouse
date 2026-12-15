@@ -1,7 +1,7 @@
 import { Grid } from "@mui/material";
 import type React from "react";
 import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
-import UpperUnitFeatureList from "./UpperUnitFeatureList";
+import UpperUnitFeatureList from "../../Units/Detail/UpperUnitFeatureList";
 
 interface PortfolioForecastViewProps {
 	portfolio: IUpperUnit;

@@ -18,7 +18,7 @@ import UpperUnitDetail from "./UpperUnitDetail";
  * address of one report opening that report under the tab. The tab's list and the report stand in here.
  */
 
-vi.mock("./UpperUnitFeatureList", () => ({
+vi.mock("../../Units/Detail/UpperUnitFeatureList", () => ({
 	default: () => <div data-testid="portfolio-feature-list" />,
 }));
 

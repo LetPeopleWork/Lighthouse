@@ -26,12 +26,12 @@ import {
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import { featureWarningSentences } from "../../../utils/features/featureWarningSentences";
-import { buildDeliveryExportTable } from "./Components/DeliveryGrid/deliveryExportTable";
+import { buildDeliveryExportTable } from "../../Portfolios/Detail/Components/DeliveryGrid/deliveryExportTable";
 import {
 	anythingToWarnAbout,
 	barMarksFor,
 	warningsColumnFor,
-} from "./Components/DeliveryGrid/timeline/deliveryBarMarks";
+} from "../../Portfolios/Detail/Components/DeliveryGrid/timeline/deliveryBarMarks";
 import UpperUnitFeatureList from "./UpperUnitFeatureList";
 
 vi.mock("../../../components/Common/Forecasts/ForecastInfoList", () => ({

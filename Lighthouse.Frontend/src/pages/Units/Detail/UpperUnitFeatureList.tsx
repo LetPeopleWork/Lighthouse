@@ -20,8 +20,8 @@ import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { getWorkItemName } from "../../../utils/featureName";
 import { fireAndForget } from "../../../utils/fireAndForget";
-import ItemsWithoutParentNote from "../../Units/Detail/ItemsWithoutParentNote";
 import ItemsHeldElsewhereNote from "./ItemsHeldElsewhereNote";
+import ItemsWithoutParentNote from "./ItemsWithoutParentNote";
 
 const NO_FEATURES: IFeature[] = [];
 
