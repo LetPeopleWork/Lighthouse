@@ -17,6 +17,8 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string StillToMove = "TeamFeatureSizeMetricsController";
 
+        private const string ThroughputViewPortFullName = "Lighthouse.Backend.Modules.FlowMetrics.Application.IThroughputViewQuery";
+
         private const string ChartBlackoutPortFullName = "Lighthouse.Backend.Modules.FlowMetrics.Application.IChartBlackoutDays";
 
         private static readonly ArchitectureModel Architecture = LighthouseArchitecture.Production;
@@ -52,6 +54,29 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             Assert.That(without, Is.Empty,
                 "WHAT: a metrics controller does not depend on IChartBlackoutDays. WHY: chart blackout days go only through that capability. HOW: inject IChartBlackoutDays and call it.");
+        }
+
+        [Test]
+        public void TheTeamControllerChoosesNoThroughputFilterModeItself()
+        {
+            var team = MetricsControllers().Single(c => c.FullName == "Lighthouse.Backend.API.TeamMetricsController");
+
+            var passingAMode = team.GetMethodMembers()
+                .SelectMany(method => method.GetCalledMethods().Select(called => $"{method.Name} -> {called.Name}"))
+                .Where(call => call.Contains("ThroughputFilterMode", StringComparison.Ordinal))
+                .ToList();
+
+            Assert.That(passingAMode, Is.Empty,
+                "WHAT: the Team metrics controller asks the metrics service with a ThroughputFilterMode. WHY: the choice of the filter mode belongs to the throughput view capability. HOW: delete the view methods and call IThroughputViewQuery.");
+        }
+
+        [Test]
+        public void TheTeamControllerReadsThroughputViewsThroughTheViewCapability()
+        {
+            var team = MetricsControllers().Single(c => c.FullName == "Lighthouse.Backend.API.TeamMetricsController");
+
+            Assert.That(team.GetTypeDependencies().Any(dependency => dependency.FullName == ThroughputViewPortFullName), Is.True,
+                "WHAT: the Team metrics controller does not depend on IThroughputViewQuery. WHY: throughput, its process behaviour chart and the predictability score follow the requested view through that capability. HOW: inject IThroughputViewQuery and call it.");
         }
 
         private static IEnumerable<Class> MetricsControllers()

@@ -830,42 +830,6 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetMultiItemForecastPredictabilityScore_WithViewFiltered_RoutesToFilterAwareOverload()
-        {
-            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
-            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
-
-            var expectedScore = new ForecastPredictabilityScore(new HowManyForecast());
-            teamMetricsServiceMock
-                .Setup(service => service.GetMultiItemForecastPredictabilityScoreForTeam(
-                    team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.ApplyFilter))
-                .Returns(expectedScore);
-
-            var subject = CreateSubject();
-            var response = subject.GetMultiItemForecastPredictabilityScore(team.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight, "filtered");
-
-            var result = response.Result as OkObjectResult;
-            Assert.That(result!.Value, Is.EqualTo(expectedScore));
-            teamMetricsServiceMock.Verify(s => s.GetMultiItemForecastPredictabilityScoreForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.ApplyFilter), Times.Once);
-        }
-
-        [Test]
-        public void GetMultiItemForecastPredictabilityScore_WithViewOmitted_RoutesToSkipFilterOverload()
-        {
-            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
-            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
-
-            teamMetricsServiceMock
-                .Setup(service => service.GetMultiItemForecastPredictabilityScoreForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.SkipFilter))
-                .Returns(new ForecastPredictabilityScore(new HowManyForecast()));
-
-            var subject = CreateSubject();
-            subject.GetMultiItemForecastPredictabilityScore(team.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight);
-
-            teamMetricsServiceMock.Verify(s => s.GetMultiItemForecastPredictabilityScoreForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.SkipFilter), Times.Once);
-        }
-
-        [Test]
         public void GetTotalWorkItemAge_TeamIdDoesNotExist_ReturnsNotFound()
         {
             var subject = CreateSubject();
@@ -1193,6 +1157,36 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(result.StatusCode, Is.EqualTo(200));
                 Assert.That(result.Value, Is.EqualTo(expectedResponse));
             }
+        }
+
+        [Test]
+        public void GetMultiItemForecastPredictabilityScore_WithViewFiltered_AnswersTheFilteredScore()
+        {
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
+            var filtered = new ForecastPredictabilityScore(new HowManyForecast());
+            var unfiltered = new ForecastPredictabilityScore(new HowManyForecast());
+            teamMetricsServiceMock.Setup(service => service.GetMultiItemForecastPredictabilityScoreForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.ApplyFilter)).Returns(filtered);
+            teamMetricsServiceMock.Setup(service => service.GetMultiItemForecastPredictabilityScoreForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.SkipFilter)).Returns(unfiltered);
+
+            var response = CreateSubject().GetMultiItemForecastPredictabilityScore(team.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight, "filtered");
+
+            Assert.That((response.Result as OkObjectResult)?.Value, Is.SameAs(filtered));
+        }
+
+        [Test]
+        public void GetMultiItemForecastPredictabilityScore_WithViewOmitted_AnswersTheScoreWithoutTheFilter()
+        {
+            var team = new Team { Id = 1, StoredOn = new WorkTrackingSystemConnection() };
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
+            var filtered = new ForecastPredictabilityScore(new HowManyForecast());
+            var unfiltered = new ForecastPredictabilityScore(new HowManyForecast());
+            teamMetricsServiceMock.Setup(service => service.GetMultiItemForecastPredictabilityScoreForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.ApplyFilter)).Returns(filtered);
+            teamMetricsServiceMock.Setup(service => service.GetMultiItemForecastPredictabilityScoreForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.SkipFilter)).Returns(unfiltered);
+
+            var response = CreateSubject().GetMultiItemForecastPredictabilityScore(team.Id, TestToday.AmbientAsUtcMidnight.AddDays(-1), TestToday.AmbientAsUtcMidnight);
+
+            Assert.That((response.Result as OkObjectResult)?.Value, Is.SameAs(unfiltered));
         }
 
         [Test]
@@ -2012,7 +2006,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private TeamMetricsController CreateSubject()
         {
-            return new TeamMetricsController(unitReaderMock.Object, teamMetricsServiceMock.Object, blackoutPeriodServiceMock.Object, new ChartBlackoutDays(blackoutPeriodServiceMock.Object), blockedItemServiceMock.Object, blockedCountSnapshotRepositoryMock.Object, workItemRepositoryMock.Object, workItemBlockedTransitionRepositoryMock.Object, percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, new Mock<IWithinSleInfoQuery>().Object, withinSleOverTimeSeriesQueryMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object, new ForecastsArrangedForTheFeatures(), TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock))
+            return new TeamMetricsController(unitReaderMock.Object, teamMetricsServiceMock.Object, blackoutPeriodServiceMock.Object, new ChartBlackoutDays(blackoutPeriodServiceMock.Object), new ThroughputViewQuery(teamMetricsServiceMock.Object), blockedItemServiceMock.Object, blockedCountSnapshotRepositoryMock.Object, workItemRepositoryMock.Object, workItemBlockedTransitionRepositoryMock.Object, percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, new Mock<IWithinSleInfoQuery>().Object, withinSleOverTimeSeriesQueryMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object, new ForecastsArrangedForTheFeatures(), TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock))
             {
                 ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
             };

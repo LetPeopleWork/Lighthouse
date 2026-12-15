@@ -34,6 +34,7 @@ namespace Lighthouse.Backend.API
         private readonly ITeamMetricsService teamMetricsService;
         private readonly IBlackoutPeriodService blackoutPeriodService;
         private readonly IChartBlackoutDays chartBlackoutDays;
+        private readonly IThroughputViewQuery throughputViewQuery;
         private readonly IBlockedItemService blockedItemService;
         private readonly IBlockedCountSnapshotRepository blockedCountSnapshotRepository;
         private readonly IWorkItemRepository workItemRepository;
@@ -47,7 +48,7 @@ namespace Lighthouse.Backend.API
         private readonly ILogger<TeamMetricsController> logger;
 
 #pragma warning disable S107 // The blocked-drill-through endpoint (slice-08) genuinely needs the snapshot repo, work-item repo and blocked-transition repo alongside the existing metrics collaborators; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale (same rationale as OAuthService).
-        public TeamMetricsController(IUnitReader unitReader, ITeamMetricsService teamMetricsService, IBlackoutPeriodService blackoutPeriodService, IChartBlackoutDays chartBlackoutDays, IBlockedItemService blockedItemService, IBlockedCountSnapshotRepository blockedCountSnapshotRepository, IWorkItemRepository workItemRepository, IWorkItemBlockedTransitionRepository workItemBlockedTransitionRepository, IPercentilesOverTimeSeriesQuery percentilesOverTimeSeriesQuery, IProcessBehaviorSeriesQuery processBehaviorSeriesQuery, IWithinSleInfoQuery withinSleInfoQuery, IWithinSleOverTimeSeriesQuery withinSleOverTimeSeriesQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IItemForecastReader itemForecasts, IConnectionReader connectionReader)
+        public TeamMetricsController(IUnitReader unitReader, ITeamMetricsService teamMetricsService, IBlackoutPeriodService blackoutPeriodService, IChartBlackoutDays chartBlackoutDays, IThroughputViewQuery throughputViewQuery, IBlockedItemService blockedItemService, IBlockedCountSnapshotRepository blockedCountSnapshotRepository, IWorkItemRepository workItemRepository, IWorkItemBlockedTransitionRepository workItemBlockedTransitionRepository, IPercentilesOverTimeSeriesQuery percentilesOverTimeSeriesQuery, IProcessBehaviorSeriesQuery processBehaviorSeriesQuery, IWithinSleInfoQuery withinSleInfoQuery, IWithinSleOverTimeSeriesQuery withinSleOverTimeSeriesQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IItemForecastReader itemForecasts, IConnectionReader connectionReader)
 #pragma warning restore S107
         {
             this.unitReader = unitReader;
@@ -55,6 +56,7 @@ namespace Lighthouse.Backend.API
             this.teamMetricsService = teamMetricsService;
             this.blackoutPeriodService = blackoutPeriodService;
             this.chartBlackoutDays = chartBlackoutDays;
+            this.throughputViewQuery = throughputViewQuery;
             this.blockedItemService = blockedItemService;
             this.blockedCountSnapshotRepository = blockedCountSnapshotRepository;
             this.workItemRepository = workItemRepository;
@@ -79,20 +81,10 @@ namespace Lighthouse.Backend.API
             return this.GetTeamOnItsConnectionAndExecuteAction(unitReader, connectionReader, teamId, (teamOnItsConnection) =>
             {
                 var team = teamOnItsConnection.Team;
-                var throughput = GetThroughputForView(team, startDate, endDate, view);
+                var throughput = throughputViewQuery.Throughput(team, startDate, endDate, ThroughputView.Named(view));
                 return RunChartDataDto<RunChartWorkItemDto>.From(
                     throughput, chartBlackoutDays.DayIndices(startDate, endDate), IsBlockedIn(team), RowsOf(teamOnItsConnection));
             });
-        }
-
-        private Throughput GetThroughputForView(Team team, DateTime startDate, DateTime endDate, string? view)
-        {
-            if (string.Equals(view, "filtered", StringComparison.OrdinalIgnoreCase))
-            {
-                return teamMetricsService.GetThroughputForTeam(team, startDate, endDate, ThroughputFilterMode.ApplyFilter);
-            }
-
-            return teamMetricsService.GetThroughputForTeam(team, startDate, endDate);
         }
 
         [HttpGet("arrivals")]
@@ -340,18 +332,8 @@ namespace Lighthouse.Backend.API
 
             return this.GetTeamByIdAnExecuteAction(unitReader, teamId, team =>
             {
-                return GetPredictabilityScoreForView(team, startDate, endDate, view);
+                return throughputViewQuery.PredictabilityScore(team, startDate, endDate, ThroughputView.Named(view));
             });
-        }
-
-        private ForecastPredictabilityScore GetPredictabilityScoreForView(Team team, DateTime startDate, DateTime endDate, string? view)
-        {
-            if (string.Equals(view, "filtered", StringComparison.OrdinalIgnoreCase))
-            {
-                return teamMetricsService.GetMultiItemForecastPredictabilityScoreForTeam(team, startDate, endDate, ThroughputFilterMode.ApplyFilter);
-            }
-
-            return teamMetricsService.GetMultiItemForecastPredictabilityScoreForTeam(team, startDate, endDate, ThroughputFilterMode.SkipFilter);
         }
 
         [HttpGet("totalWorkItemAge")]
@@ -477,17 +459,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
-                chartBlackoutDays.Annotate(GetPbcForView(team, startDate, endDate, view), startDate, endDate));
-        }
-
-        private ProcessBehaviourChart GetPbcForView(Team team, DateTime startDate, DateTime endDate, string? view)
-        {
-            if (string.Equals(view, "filtered", StringComparison.OrdinalIgnoreCase))
-            {
-                return teamMetricsService.GetThroughputProcessBehaviourChart(team, startDate, endDate, ThroughputFilterMode.ApplyFilter);
-            }
-
-            return teamMetricsService.GetThroughputProcessBehaviourChart(team, startDate, endDate);
+                chartBlackoutDays.Annotate(throughputViewQuery.ProcessBehaviour(team, startDate, endDate, ThroughputView.Named(view)), startDate, endDate));
         }
 
         [HttpGet("arrivals/pbc")]
