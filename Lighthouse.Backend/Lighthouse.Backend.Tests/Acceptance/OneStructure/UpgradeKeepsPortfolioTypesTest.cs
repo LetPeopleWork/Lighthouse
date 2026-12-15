@@ -94,9 +94,25 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         }
 
         [Test]
+        public async Task A_unit_on_the_second_level_keeps_its_types_when_a_type_is_added_to_the_third_level()
+        {
+            await GivenTheUpgradedInstallationHasAThirdLevelListing();
+
+            var outcome = await WhenAnAdminAddsATypeToTheThirdLevel("Initiative");
+            var readers = await WhenTheAdminAsksWhoReads(Strategies, "Initiative");
+
+            using var _ = Assert.EnterMultipleScope();
+            ThenTheAddIsDone(outcome);
+            ThenCheckoutStillReadsEpic();
+            ThenTheUpgradeNotesListNoUnitNeedingTypes();
+            ThenNoOneIsNamed(readers);
+        }
+
+        [Test]
         public async Task A_copy_onto_a_connection_with_second_and_third_level_units_leaves_the_second_level_unit_reading_its_types()
         {
             await GivenTheUpgradedInstallationHasAThirdLevelListing("Initiative", "Task");
+            await GivenAUnitOnTheThirdLevelReads("Initiative");
             await GivenAnotherJiraConnectionListsOnTheThirdLevel("Initiative");
 
             var copy = await WhenAnAdminCopiesTheOtherMappingAfterSeeingWhoStopsReading();
@@ -105,6 +121,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             ThenNoUnitIsShownAsStoppingToRead(copy.Preview);
             ThenTheCopyIsDone(copy.Write);
             ThenCheckoutStillReadsEpic();
+            ThenDigitalStillReadsInitiative();
         }
 
         [Test]
@@ -230,6 +247,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             return new RemovalAfterSeeingReaders(shown, write);
         }
 
+        private async Task<MappingWriteOutcome> WhenAnAdminAddsATypeToTheThirdLevel(string type)
+        {
+            var id = ConnectionNamed(Jira);
+            using var scope = harness.NewScope();
+            var admin = scope.ServiceProvider.GetRequiredService<IConnectionMappingAdministration>();
+            var mapping = ((MappingRead.Found)await admin.Read(id)).Mapping;
+            return await admin.Add(id, Strategies, type, mapping.Version);
+        }
+
         private async Task<ReadersRead> WhenTheAdminAsksWhoReads(LevelId level, string type)
         {
             var id = ConnectionNamed(Jira);
@@ -253,6 +279,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         private static void ThenTheRemovalIsDone(MappingWriteOutcome outcome)
             => Assert.That(outcome, Is.InstanceOf<MappingWriteOutcome.Done>(),
                 $"WHAT: the removal answered {outcome}. WHY: the admin confirmed exactly the units shown as reading the type, so the write must go through. HOW: compare the confirmed units with the units of the edited level only.");
+
+        private static void ThenTheAddIsDone(MappingWriteOutcome outcome)
+            => Assert.That(outcome, Is.InstanceOf<MappingWriteOutcome.Done>(),
+                $"WHAT: adding a type to the third level answered {outcome}. WHY: the admin decided on the version they read. HOW: write the level and answer Done.");
 
         private static void ThenTheCopyIsDone(MappingWriteOutcome outcome)
             => Assert.That(outcome, Is.InstanceOf<MappingWriteOutcome.Done>(),
@@ -281,6 +311,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 $"WHAT: {Checkout} on the second level reads [{string.Join(", ", types)}]. WHY: an edit on the third level never changes what a unit of another level reads. HOW: narrow only the units of the edited level.");
             Assert.That(needsTypes, Is.False,
                 $"WHAT: {Checkout} is marked as reading no types. WHY: it still reads Epic, and a unit marked so is no longer refreshed. HOW: leave the units of other levels as they are.");
+        }
+
+        private void ThenDigitalStillReadsInitiative()
+        {
+            var (types, needsTypes) = TypesOf(Digital);
+            using var _ = Assert.EnterMultipleScope();
+            Assert.That(types, Is.EqualTo(["Initiative"]), $"WHAT: {Digital} on the third level reads [{string.Join(", ", types)}] after the copy. WHY: the copy keeps Initiative on that level. HOW: narrow a unit only against its own level.");
+            Assert.That(needsTypes, Is.False, $"WHAT: {Digital} is marked as reading no types. WHY: it still reads Initiative. HOW: leave units that keep their types as they are.");
         }
 
         private void ThenDigitalReadsNoTypes()

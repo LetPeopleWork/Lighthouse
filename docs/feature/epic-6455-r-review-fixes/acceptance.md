@@ -263,15 +263,15 @@ Returning an empty list for every level would pass here and is caught by the nar
 P2
 
 ```text
-An admin copies a mapping that drops a type from the third level onto a connection holding second-level and third-level units, after seeing the preview
+An admin copies a mapping that drops a type from the third level onto a connection holding a second-level unit and a third-level unit, after seeing the preview
 ```
 
 ```text
-The preview shows no unit stopping to read a type, the copy is done and the second-level unit still reads Epic
+The preview shows no unit stopping to read a type, the copy is done, the second-level unit still reads Epic and the third-level unit still reads Initiative
 ```
 
 ```text
-Copying a mapping leaves units of other levels reading their types
+Copying a mapping leaves units of every level reading their types
 ```
 
 ##### Disposition
@@ -351,6 +351,38 @@ Any other heading text would fail; a heading that keeps the old words fails the 
 ```
 
 ###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+An admin adds a type to the third level, then asks who reads it, while a second-level unit reads Epic
+```
+
+```text
+The add is done, the second-level unit still reads Epic and is not flagged, the notes list no unit needing types and no unit is named as a reader
+```
+
+```text
+Adding a type on one level changes nothing on another level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpgradeKeepsPortfolioTypesTest\.cs
+
+A\_unit\_on\_the\_second\_level\_keeps\_its\_types\_when\_a\_type\_is\_added\_to\_the\_third\_level
+
+```text
+A fix that narrows nothing on removal would pass the unit assertions here
+```
+
+###### Obligations
+
 
 
 ## Expectations

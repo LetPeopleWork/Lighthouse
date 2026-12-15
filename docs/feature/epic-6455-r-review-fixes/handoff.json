@@ -153,9 +153,9 @@
 "test": "A_copy_onto_a_connection_with_second_and_third_level_units_leaves_the_second_level_unit_reading_its_types",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeKeepsPortfolioTypesTest.cs"
 },
-"expected": "F301",
-"stimulus": "F300",
-"user_result": "F302"
+"expected": "F313",
+"stimulus": "F312",
+"user_result": "F314"
 },
 {
 "covers": [
@@ -191,6 +191,24 @@
 "expected": "F309",
 "stimulus": "F308",
 "user_result": "F310"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"L2/F280"
+],
+"still_passes_if": "F318",
+"test": "A_unit_on_the_second_level_keeps_its_types_when_a_type_is_added_to_the_third_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeKeepsPortfolioTypesTest.cs"
+},
+"expected": "F316",
+"stimulus": "F315",
+"user_result": "F317"
 }
 ]
 },
@@ -199,7 +217,7 @@
 "C": 3,
 "D": 4,
 "E": 3,
-"F": 311,
+"F": 318,
 "K": 2,
 "L": 4,
 "N": 1,
@@ -1573,9 +1591,6 @@
 "F299": "Returning an empty list for every level would pass here and is caught by the narrowing test that expects the third-level unit named",
 "F3": "A unit created or edited on any upper level reads that level's mapped Work Item types, words and board mapping, never the level right above the Teams",
 "F30": "IUpgradeNoteSources",
-"F300": "An admin copies a mapping that drops a type from the third level onto a connection holding second-level and third-level units, after seeing the preview",
-"F301": "The preview shows no unit stopping to read a type, the copy is done and the second-level unit still reads Epic",
-"F302": "Copying a mapping leaves units of other levels reading their types",
 "F303": "A fix that skips narrowing on copy entirely would pass here",
 "F304": "An admin removes a type from the third level that a third-level unit reads, after seeing the readers",
 "F305": "Only the third-level unit is shown as a reader and ends reading no types; the second-level unit still reads Epic",
@@ -1586,6 +1601,13 @@
 "F31": "IConnectionMappingStore",
 "F310": "The admin sees the box named Configuration issues",
 "F311": "Any other heading text would fail; a heading that keeps the old words fails the lookup",
+"F312": "An admin copies a mapping that drops a type from the third level onto a connection holding a second-level unit and a third-level unit, after seeing the preview",
+"F313": "The preview shows no unit stopping to read a type, the copy is done, the second-level unit still reads Epic and the third-level unit still reads Initiative",
+"F314": "Copying a mapping leaves units of every level reading their types",
+"F315": "An admin adds a type to the third level, then asks who reads it, while a second-level unit reads Epic",
+"F316": "The add is done, the second-level unit still reads Epic and is not flagged, the notes list no unit needing types and no unit is named as a reader",
+"F317": "Adding a type on one level changes nothing on another level",
+"F318": "A fix that narrows nothing on removal would pass the unit assertions here",
 "F32": "Pages and components depend on models and services; controllers on application services; application on domain; domain on nothing",
 "F33": "A level inserted below the top, or a form that reads a level other than its unit's",
 "F34": "Why the upgrade left three portfolios with no types; found by the troubleshooter in S2",
