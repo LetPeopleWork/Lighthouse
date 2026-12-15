@@ -11,7 +11,7 @@ object_oriented
 #### D1
 
 ```text
-Paradigm object_oriented, ports and adapters (CLAUDE.md, ARCHITECTURE.md). Owners and carriers: OrganisationStructure (OrganisationSetup domain aggregate) owns the level list, ids, order and count; LevelPosition (OrganisationSetup Contracts value object: leaf, place two, higher) is the one comparer of positions; LevelAllowance carries the licence answer into the aggregate; LevelAddOutcome and LevelWriteOutcome are the result types (no exceptions for domain outcomes); LevelIntroduced (OrganisationSetup Contracts) is the event; CompletionOutlook (Forecasting Contracts, published language, closed choice NothingLeft | Forecast rows | NoForecast reasons) owns the date rule; ItemProgress (Work Items domain, done and total) owns progress; ConnectionMapping (OrganisationSetup domain) owns the parent source per level. No new per-process state.
+Paradigm object_oriented, ports and adapters (CLAUDE.md, ARCHITECTURE.md). Owners and carriers: OrganisationStructure (OrganisationSetup domain aggregate) owns the level list, ids, order and count; LevelPosition (OrganisationSetup Contracts value object: leaf, place two, higher) is the one comparer of positions; LevelAllowance carries the licence answer into the aggregate; LevelAddOutcome and LevelWriteOutcome are the result types (no exceptions for domain outcomes); LevelIntroduced (OrganisationSetup Contracts) is the event; CompletionOutlook (Forecasting Contracts, published language, closed choice NothingLeft | Forecast rows | NoForecast reasons) owns the date rule; ItemProgress (Work Items domain, done and total) owns progress; ItemsWithoutParent is decided by Feature against the references held on the next level up. No new per-process state.
 ```
 
 #### D2
@@ -246,42 +246,6 @@ Migrated
 
 ```text
 Reads the progress pair and reason
-```
-
-Connection mapping parent source per level
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/ConnectionMappingsController\.cs\:17
-
-Producer
-
-Migrated
-
-```text
-Additive per-level parent source
-```
-
-Connection mapping parent source per level
-
-Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionMappingTab\.tsx\:166
-
-Consumer
-
-Migrated
-
-```text
-Edits the source per level
-```
-
-Connection mapping parent source per level
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/ConnectionMappingRecord\.cs\:3
-
-Consumer
-
-Migrated
-
-```text
-Stored rows migrated: today's Team and Portfolio values fill levels 1 and 2
 ```
 
 Usage\-data batch levelPlace
@@ -4127,12 +4091,6 @@ Extend
 
 None.
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Domain\/DeliveryCompletionForecast\.cs
-
-Extend
-
-None.
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/ItemForecast\.cs
 
 Extend
@@ -4301,16 +4259,6 @@ Extend
 Owns Delivery state; HasRemainingWork, CalculateMetrics, LeafUnitsWithoutForecast read the outlook
 ```
 
-DeliveryCompletionForecast
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Domain\/DeliveryCompletionForecast\.cs\:9
-
-Extend
-
-```text
-Existing date computation; becomes a reader of the outlook
-```
-
 ItemForecast
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/ItemForecast\.cs\:7
@@ -4431,16 +4379,6 @@ Changed
 
 ```text
 Date from the outlook; a Feature without Work Items now stops it
-```
-
-domain service
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Domain\/DeliveryCompletionForecast\.cs\:9
-
-Changed
-
-```text
-Same dates except the DD16 change
 ```
 
 domain entity
@@ -4673,12 +4611,6 @@ Extend
 
 None.
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Domain\/DeliveryCompletionForecast\.cs
-
-Extend
-
-None.
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Domain\/DeliveryMetrics\.cs
 
 Extend
@@ -4804,14 +4736,6 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogueAr
 Extend
 
 None.
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Domain\/ComonotonicCompletionDistribution\.cs
-
-Extend
-
-```text
-Deleted: moved to Forecasting.Contracts
-```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemDatesAndProgressTest\.cs
 
@@ -5001,16 +4925,6 @@ CreateNew
 
 ```text
 Its rule lives in Promises.Domain DeliveryCompletionForecast.OutlookOf, which Forecasting may not read and the shared kernel cannot hold; ItemForecast (kernel, may not reach Forecasting Contracts) and CompletionOutlook (held to plain rows and reasons) cannot own it. The rule moves to Forecasting Contracts as the published pure builder
-```
-
-DeliveryCompletionForecast
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Domain\/DeliveryCompletionForecast\.cs\:10
-
-Extend
-
-```text
-Loses OutlookOf and Blended and calls ItemOutlook; keeps the date carrier build
 ```
 
 DeliveryMetrics
@@ -5253,16 +5167,6 @@ Extend
 The internal kernel type CompletionHistogram gains one reacher, Forecasting.Contracts.ComonotonicCompletionDistribution, replacing the Promises.Domain one; ItemProgress gains no API reacher
 ```
 
-ComonotonicCompletionDistribution
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Domain\/ComonotonicCompletionDistribution\.cs\:13
-
-Replace
-
-```text
-Replaced by the moved copy in Forecasting.Contracts; Promises keeps none
-```
-
 ##### Impact
 
 domain value object
@@ -5343,16 +5247,6 @@ Changed
 
 ```text
 New; sole decider of an item's outlook
-```
-
-domain static
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Domain\/DeliveryCompletionForecast\.cs\:10
-
-Changed
-
-```text
-OutlookOf removed; callers DeliveryMetrics and DeliveryContents move to ItemOutlook
 ```
 
 domain class
@@ -5605,16 +5499,6 @@ Changed
 The internal kernel type CompletionHistogram gains one reacher, Forecasting.Contracts.ComonotonicCompletionDistribution, replacing the Promises.Domain one; ItemProgress gains no API reacher
 ```
 
-pure combinator
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Domain\/ComonotonicCompletionDistribution\.cs\:13
-
-Changed
-
-```text
-Deleted; its caller DeliveryCompletionForecast is deleted too
-```
-
 ##### Agreement
 
 None.
@@ -5807,82 +5691,84 @@ None.
 
 #### Targets
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureListDto\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/FeatureListRead\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/FeatureListService\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IFeatureListReader\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/FeatureRepository\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/FeatureListRows\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Contracts\/StructureRead\.cs
+
+Extend
+
+None.
+
 Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/ItemsWithoutParentNote\.tsx
 
 Create
 
 None.
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/ConnectionMapping\.cs
+Lighthouse\.Frontend\/src\/models\/FeatureList\.ts
 
 Extend
 
 None.
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/ConnectionMappingRecord\.cs
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.tsx
 
 Extend
 
 None.
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/ConnectionMappingAdministrationService\.cs
-
-Extend
-
-None.
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/ConnectionMappingsController\.cs
-
-Extend
-
-None.
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Domain\/ParentSourceSelector\.cs
-
-Extend
-
-None.
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/UpperUnitRefresh\.cs
-
-Extend
-
-None.
-
-Lighthouse\.Frontend\/src\/components\/Common\/ConnectionDefault\/ParentSourcesList\.tsx
-
-Extend
-
-None.
-
-Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionMappingTab\.tsx
-
-Extend
-
-None.
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/ParentSourcePerLevelTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/ItemsWithoutParentTest\.cs
 
 #### Verification
 
 ```text
-dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~ParentSourcePerLevelTest"
-pnpm --dir Lighthouse.Frontend test src/pages/Units/Detail/ItemsWithoutParentNote.test.tsx src/components/Common/ConnectionDefault/ParentSourcesList.test.tsx
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~ItemsWithoutParentTest"
+pnpm --dir Lighthouse.Frontend test src/pages/Units/Detail/ItemsWithoutParentNote.test.tsx
 ```
 
 #### Supports
 
 Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/ItemsWithoutParentNote\.test\.tsx
-
-Lighthouse\.Frontend\/src\/components\/Common\/ConnectionDefault\/ParentSourcesList\.test\.tsx
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Domain\/Mapping\/ConnectionMappingTest\.cs
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Application\/Mapping\/ConnectionMappingAdministrationServiceTest\.cs
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Helpers\/WorkTrackingSystemOptionsOwnerExtensionsParentSourcesTest\.cs
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Domain\/ParentSourceSelectorTest\.cs
 
 None.
 
@@ -5890,38 +5776,134 @@ None.
 
 #### Public oracle
 
-None.
+```text
+On the in-process SQLite harness with Epics on level 2 and Changes on level 3: the Epic unit holds 5 Epics, 2 of them with a parent Change held by the level-3 unit, 1 with a parent reference held by nobody, 1 with a parent held two levels up only, 1 with no parent; read the Epic unit's Feature list and the level-3 unit's Feature list through the list service
+```
+
+```text
+The Epic unit's answer lists all 5 Epics and carries withoutParent 3; the level-3 unit, which has no level above, carries no count; on the unit page the note reads 3 Epics have no parent on the next level up in the organization's terms, shows nothing while the list loads, and one line with a Retry when it cannot load
+```
+
+```text
+The count is 2 or 5 or 0, an Epic without a parent is missing from the list, the top-level unit shows a count, a parent on another level counts as a parent, the note shows 0 while loading, or the failure shows no Retry
+```
+
+##### Promises
+
+P9
 
 #### Prefactoring
 
 ```text
-L1 stubs, one refactor(mapping) commit before the oracle RED: ConnectionMapping.ParentSourceOn(LevelId) answering today's Team value for level 1 and Portfolio value for level 2, and the items-without-parent count on the unit read declared and unfilled. Follow-up it eases: S5 stores the source per level and counts. Per file: ConnectionMapping.cs, ConnectionMappingRecord.cs, ConnectionMappingAdministrationService.cs, ConnectionMappingsController.cs, ParentSourceSelector.cs, UpperUnitRefresh.cs not-applicable (one type each); ParentSourcesList.tsx and ConnectionMappingTab.tsx not-applicable (private sub-components with their own props serve one exported component); ItemsWithoutParentNote.tsx new
+L1 stubs, one refactor(levels) commit before the oracle RED: FeatureListDto.WithoutParent (int, null when unknown) answered null, IFeatureList.withoutParent optional in the zod model, and Feature.HasParentIn(references) answering true, so the oracle RED is the semantic count and not a missing member. Follow-up it eases: S5 fills the count from the references held on the next level up. Per file: FeatureListDto.cs, FeatureListRead.cs, FeatureList.ts one type each, not-applicable; Feature.cs holds one type, not-applicable; ItemsWithoutParentNote.tsx is new.
 ```
 
 ```text
-Parent choice for Teams and Portfolios, unit overrides, and the mapping wire as today
+The Feature list answer, its rows and the held-elsewhere note as today
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Domain\/ParentSourceSelectorTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/FeatureListServiceTest\.cs
 
 ##### Verification
 
 ```text
-dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~ParentSourceSelectorTest|FullyQualifiedName~ConnectionMappingTest|FullyQualifiedName~ConnectionMappingAdministrationServiceTest"
-pnpm --dir Lighthouse.Frontend test src/components/Common/ConnectionDefault/ParentSourcesList.test.tsx src/pages/Settings/Organization/ConnectionMappingTab.test.tsx
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~FeatureListServiceTest|FullyQualifiedName~FeatureListRowsTest"
+pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/ItemsHeldElsewhereNote.test.tsx
 ```
 
 #### Records
 
 ##### Decisions
 
-None.
+```text
+Count rule: an item has a parent when its parent reference is non-empty and an item held by a unit on the level directly above the item's unit holds that reference. The level above is asked of StructureRead.LevelAbove (positions, no level id; none for the top level, then no count and no note). The count covers the readable items of the unit and hides none of them from the list. It rides the Feature list answer as withoutParent, so the note shares the list's loading and failure look: nothing while loading, never 0, one line with a Retry when the list cannot load. Levels 3 and above read the tracker's own parent and a unit keeps its own override as the refresh already does; levels 1 and 2 keep today's connection defaults. Nothing of the connection mapping changes: its per-level parent-source default is outside this slice.
+```
 
 ##### Constraints
 
 None.
 
 ##### Reuse
+
+FeatureListDto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureListDto\.cs\:9
+
+Extend
+
+```text
+Gains withoutParent beside heldElsewhere: the count of the unit's readable items with no parent on the next level up, absent when the unit has no level above
+```
+
+FeatureListRead
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/FeatureListRead\.cs\:8
+
+Extend
+
+```text
+Carries the count from the service to the rows builder
+```
+
+FeatureListService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/FeatureListService\.cs\:1
+
+Extend
+
+```text
+Asks the structure for the level above the unit and the reader for the references held there, counts through Feature.HasParentIn
+```
+
+IFeatureListReader
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IFeatureListReader\.cs\:1
+
+Extend
+
+```text
+Gains the references among the given ones that an item on a given level holds, read without tracking
+```
+
+FeatureRepository
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/FeatureRepository\.cs\:1
+
+Extend
+
+```text
+Implements the new held-on-level read next to ParentsOf
+```
+
+FeatureListRows
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/FeatureListRows\.cs\:13
+
+Extend
+
+```text
+Copies the count into the answer
+```
+
+Feature
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs\:6
+
+Extend
+
+```text
+Owns the decision about its own data: HasParentIn(references) is true when its parent reference is non-empty and among the references held on the next level up
+```
+
+StructureRead
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Contracts\/StructureRead\.cs\:1
+
+Extend
+
+```text
+Gains LevelAbove(LevelId), answered through LevelPosition and nothing when the level is the top; NotMigrated answers for the legacy two-level world
+```
 
 ItemsWithoutParentNote
 
@@ -5930,90 +5912,110 @@ Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/ItemsWithoutParentNote\.tsx\:1
 CreateNew
 
 ```text
-Follows ItemsHeldElsewhereNote (Portfolios/Detail) as an info note; no note counts items without parent
+Follows ItemsHeldElsewhereNote as an info note with the same look and retry props; it shows nothing while the list loads, never 0, one line with Retry when it cannot load, and the count in the organization's words otherwise
 ```
 
-ConnectionMapping
+IFeatureList
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/ConnectionMapping\.cs\:10
+Lighthouse\.Frontend\/src\/models\/FeatureList\.ts\:45
 
 Extend
 
 ```text
-Owns types per connection and level id; extended with the parent source per level
+Gains withoutParent mirroring the DTO
 ```
 
-ConnectionMappingRecord
+UpperUnitFeatureList
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/ConnectionMappingRecord\.cs\:3
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.tsx\:31
 
 Extend
 
 ```text
-Existing stored mapping; stores the parent source per level
-```
-
-ConnectionMappingAdministrationService
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/ConnectionMappingAdministrationService\.cs\:16
-
-Extend
-
-```text
-Existing mapping writes; sets the parent source per level
-```
-
-ConnectionMappingsController
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/ConnectionMappingsController\.cs\:17
-
-Extend
-
-```text
-Existing mapping routes; read and write the parent source per level
-```
-
-ParentSourceSelector
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Domain\/ParentSourceSelector\.cs\:25
-
-Extend
-
-```text
-Owns parent choice; reads the source of the level the unit sits on, unit override first
-```
-
-UpperUnitRefresh
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/UpperUnitRefresh\.cs\:6
-
-Extend
-
-```text
-Owns the refresh of an upper unit; extended per slice: S1 deletes FeatureWork and forecast rows when its unit is not on place 2; S2 refreshes units of any upper level; S5 reads the parent source of the unit level
-```
-
-ParentSourcesList
-
-Lighthouse\.Frontend\/src\/components\/Common\/ConnectionDefault\/ParentSourcesList\.tsx\:222
-
-Extend
-
-```text
-Existing parent-source editor; one list per level
-```
-
-ConnectionMappingTab
-
-Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionMappingTab\.tsx\:166
-
-Extend
-
-```text
-Existing mapping tab; hosts the parent sources per level
+Mounts the note beside ItemsHeldElsewhereNote and passes the list's look and refetch
 ```
 
 ##### Impact
+
+wire dto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureListDto\.cs\:9
+
+Changed
+
+```text
+Gains withoutParent beside heldElsewhere: the count of the unit's readable items with no parent on the next level up, absent when the unit has no level above
+```
+
+read model
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/FeatureListRead\.cs\:8
+
+Changed
+
+```text
+Carries the count from the service to the rows builder
+```
+
+application service
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/FeatureListService\.cs\:1
+
+Changed
+
+```text
+Asks the structure for the level above the unit and the reader for the references held there, counts through Feature.HasParentIn
+```
+
+read port
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IFeatureListReader\.cs\:1
+
+Changed
+
+```text
+Gains the references among the given ones that an item on a given level holds, read without tracking
+```
+
+persistence adapter
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/FeatureRepository\.cs\:1
+
+Changed
+
+```text
+Implements the new held-on-level read next to ParentsOf
+```
+
+list builder
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/FeatureListRows\.cs\:13
+
+Changed
+
+```text
+Copies the count into the answer
+```
+
+domain entity
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs\:6
+
+Changed
+
+```text
+Owns the decision about its own data: HasParentIn(references) is true when its parent reference is non-empty and among the references held on the next level up
+```
+
+contract value
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Contracts\/StructureRead\.cs\:1
+
+Changed
+
+```text
+Gains LevelAbove(LevelId), answered through LevelPosition and nothing when the level is the top; NotMigrated answers for the legacy two-level world
+```
 
 react component
 
@@ -6022,96 +6024,62 @@ Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/ItemsWithoutParentNote\.tsx\:1
 Changed
 
 ```text
-New note; nothing while loading, one line with Retry on failure
+Follows ItemsHeldElsewhereNote as an info note with the same look and retry props; it shows nothing while the list loads, never 0, one line with Retry when it cannot load, and the count in the organization's words otherwise
 ```
 
-domain aggregate
+typescript model
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/ConnectionMapping\.cs\:10
+Lighthouse\.Frontend\/src\/models\/FeatureList\.ts\:45
 
 Changed
 
 ```text
-Levels 1 and 2 filled from today's Team and Portfolio values
-```
-
-persistence record
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/ConnectionMappingRecord\.cs\:3
-
-Changed
-
-```text
-Stored data migrated: today's values fill levels 1 and 2
-```
-
-application service
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/ConnectionMappingAdministrationService\.cs\:16
-
-Changed
-
-```text
-Additive write
-```
-
-http adapter
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/ConnectionMappingsController\.cs\:17
-
-Changed
-
-```text
-Additive wire fields
-```
-
-domain policy
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Domain\/ParentSourceSelector\.cs\:25
-
-Changed
-
-```text
-Levels 1 and 2 choose as today
-```
-
-application service
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/UpperUnitRefresh\.cs\:6
-
-Changed
-
-```text
-Refresh path of every upper unit; level-2 behaviour unchanged
+Gains withoutParent mirroring the DTO
 ```
 
 react component
 
-Lighthouse\.Frontend\/src\/components\/Common\/ConnectionDefault\/ParentSourcesList\.tsx\:222
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.tsx\:31
 
 Changed
 
 ```text
-Rows per level
-```
-
-react page
-
-Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionMappingTab\.tsx\:166
-
-Changed
-
-```text
-Section added
+Mounts the note beside ItemsHeldElsewhereNote and passes the list's look and refetch
 ```
 
 ##### Agreement
 
-None.
+Feature list answer withoutParent
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureListDto\.cs\:9
+
+Producer
+
+Migrated
+
+```text
+Additive optional field; old readers ignore it
+```
+
+Feature list answer withoutParent
+
+Lighthouse\.Frontend\/src\/models\/FeatureList\.ts\:45
+
+Consumer
+
+Migrated
+
+```text
+Zod model gains the optional field; absent reads as no note
+```
 
 ##### Not applicable
 
-None.
+architectural_tests
+
+```text
+Count rule is a Feature decision tested by its law and the oracle; no new dependency or ownership law: the note only reads the list answer
+```
 
 ##### Boundaries
 
@@ -6130,6 +6098,58 @@ None.
 None.
 
 ##### Laws
+
+###### L9
+
+```text
+For any items and any set of references held on the next level up, the count without a parent equals the number of items whose parent reference is empty or not in that set; it never exceeds the item count and an item with a held parent is never counted
+```
+
+Invariant
+
+Domain
+
+Feature
+
+###### Treatment
+
+Broad
+
+###### Generator
+
+```text
+Lists of items with parent reference empty, held on the next level, held on another level, or unheld; sets of held references
+```
+
+up to 40 items\, up to 10 held references
+
+seeded\, seed printed on failure
+
+###### Must include
+
+```text
+empty parent reference
+```
+
+```text
+parent held two levels up only
+```
+
+1
+
+```text
+drop items one at a time
+```
+
+```text
+Plain filter over the same items against the held set
+```
+
+```text
+an item whose parent sits on the wrong level, or has none, is missing from the count
+```
+
+###### Evidence
 
 None.
 

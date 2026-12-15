@@ -1042,9 +1042,9 @@
 "C": 1,
 "D": 7,
 "E": 9,
-"F": 879,
+"F": 907,
 "K": 7,
-"L": 8,
+"L": 9,
 "N": 54,
 "P": 9,
 "S": 5,
@@ -1138,27 +1138,6 @@
 "locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitFeatureList.tsx:31",
 "party": "Consumer",
 "reason": "F63"
-},
-{
-"contract": "Connection mapping parent source per level",
-"decision": "Migrated",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs:17",
-"party": "Producer",
-"reason": "F64"
-},
-{
-"contract": "Connection mapping parent source per level",
-"decision": "Migrated",
-"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.tsx:166",
-"party": "Consumer",
-"reason": "F65"
-},
-{
-"contract": "Connection mapping parent source per level",
-"decision": "Migrated",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingRecord.cs:3",
-"party": "Consumer",
-"reason": "F66"
 },
 {
 "contract": "Usage-data batch levelPlace",
@@ -1332,7 +1311,7 @@
 "decisions": [
 {
 "id": "D1",
-"text": "F634"
+"text": "F880"
 },
 {
 "id": "D2",
@@ -3394,12 +3373,6 @@
 },
 {
 "decision": "Changed",
-"kind": "domain service",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryCompletionForecast.cs:9",
-"reason": "F210"
-},
-{
-"decision": "Changed",
 "kind": "domain entity",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ItemForecast.cs:7",
 "reason": "F211"
@@ -3474,12 +3447,6 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryCompletionForecast.cs:9",
-"reason": "F203",
-"symbol": "DeliveryCompletionForecast"
-},
-{
-"decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ItemForecast.cs:7",
 "reason": "F204",
 "symbol": "ItemForecast"
@@ -3550,10 +3517,6 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryCompletionForecast.cs"
 },
 {
 "change": "Extend",
@@ -3694,12 +3657,6 @@
 "kind": "published pure builder",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ItemOutlook.cs:1",
 "reason": "F724"
-},
-{
-"decision": "Changed",
-"kind": "domain static",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryCompletionForecast.cs:10",
-"reason": "F725"
 },
 {
 "decision": "Changed",
@@ -3850,12 +3807,6 @@
 "kind": "architecture catalogue",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs:1",
 "reason": "F871"
-},
-{
-"decision": "Changed",
-"kind": "pure combinator",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/ComonotonicCompletionDistribution.cs:13",
-"reason": "F874"
 }
 ],
 "laws": [
@@ -3960,12 +3911,6 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ItemOutlook.cs:1",
 "reason": "F707",
 "symbol": "ItemOutlook"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryCompletionForecast.cs:10",
-"reason": "F708",
-"symbol": "DeliveryCompletionForecast"
 },
 {
 "decision": "Extend",
@@ -4110,12 +4055,6 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs:1",
 "reason": "F871",
 "symbol": "KernelCatalogueArchUnitTest"
-},
-{
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/ComonotonicCompletionDistribution.cs:13",
-"reason": "F872",
-"symbol": "ComonotonicCompletionDistribution"
 }
 ]
 },
@@ -4170,10 +4109,6 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureWorkReader.cs"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryCompletionForecast.cs"
 },
 {
 "change": "Extend",
@@ -4258,11 +4193,6 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/ComonotonicCompletionDistribution.cs",
-"reason": "F859"
 }
 ],
 "verification": [
@@ -4273,179 +4203,264 @@
 ]
 },
 "S5": {
-"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ParentSourcePerLevelTest.cs",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ItemsWithoutParentTest.cs",
 "prefactoring": {
-"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/ParentSourceSelectorTest.cs",
-"move": "F215",
-"preserved": "F216",
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/FeatureListServiceTest.cs",
+"move": "F884",
+"preserved": "F885",
 "verification": [
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ParentSourceSelectorTest|FullyQualifiedName~ConnectionMappingTest|FullyQualifiedName~ConnectionMappingAdministrationServiceTest\"",
-"pnpm --dir Lighthouse.Frontend test src/components/Common/ConnectionDefault/ParentSourcesList.test.tsx src/pages/Settings/Organization/ConnectionMappingTab.test.tsx"
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~FeatureListServiceTest|FullyQualifiedName~FeatureListRowsTest\"",
+"pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/ItemsHeldElsewhereNote.test.tsx"
 ]
 },
+"public_oracle": {
+"expected": "F882",
+"falsifier": "F883",
+"promises": [
+"P9"
+],
+"stimulus": "F881"
+},
 "records": {
+"agreement": [
+{
+"contract": "Feature list answer withoutParent",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListDto.cs:9",
+"party": "Producer",
+"reason": "F898"
+},
+{
+"contract": "Feature list answer withoutParent",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/models/FeatureList.ts:45",
+"party": "Consumer",
+"reason": "F899"
+}
+],
+"decisions": [
+"F886"
+],
 "impact": [
+{
+"decision": "Changed",
+"kind": "wire dto",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListDto.cs:9",
+"reason": "F887"
+},
+{
+"decision": "Changed",
+"kind": "read model",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/FeatureListRead.cs:8",
+"reason": "F888"
+},
+{
+"decision": "Changed",
+"kind": "application service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs:1",
+"reason": "F889"
+},
+{
+"decision": "Changed",
+"kind": "read port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureListReader.cs:1",
+"reason": "F890"
+},
+{
+"decision": "Changed",
+"kind": "persistence adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
+"reason": "F891"
+},
+{
+"decision": "Changed",
+"kind": "list builder",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:13",
+"reason": "F892"
+},
+{
+"decision": "Changed",
+"kind": "domain entity",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:6",
+"reason": "F893"
+},
+{
+"decision": "Changed",
+"kind": "contract value",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/StructureRead.cs:1",
+"reason": "F894"
+},
 {
 "decision": "Changed",
 "kind": "react component",
 "locator": "Lighthouse.Frontend/src/pages/Units/Detail/ItemsWithoutParentNote.tsx:1",
-"reason": "F226"
+"reason": "F895"
 },
 {
 "decision": "Changed",
-"kind": "domain aggregate",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs:10",
-"reason": "F227"
-},
-{
-"decision": "Changed",
-"kind": "persistence record",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingRecord.cs:3",
-"reason": "F228"
-},
-{
-"decision": "Changed",
-"kind": "application service",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:16",
-"reason": "F229"
-},
-{
-"decision": "Changed",
-"kind": "http adapter",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs:17",
-"reason": "F230"
-},
-{
-"decision": "Changed",
-"kind": "domain policy",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/ParentSourceSelector.cs:25",
-"reason": "F231"
-},
-{
-"decision": "Changed",
-"kind": "application service",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/UpperUnitRefresh.cs:6",
-"reason": "F232"
+"kind": "typescript model",
+"locator": "Lighthouse.Frontend/src/models/FeatureList.ts:45",
+"reason": "F896"
 },
 {
 "decision": "Changed",
 "kind": "react component",
-"locator": "Lighthouse.Frontend/src/components/Common/ConnectionDefault/ParentSourcesList.tsx:222",
-"reason": "F233"
-},
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitFeatureList.tsx:31",
+"reason": "F897"
+}
+],
+"laws": [
 {
-"decision": "Changed",
-"kind": "react page",
-"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.tsx:166",
-"reason": "F234"
+"id": "L9",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "Feature",
+"statement": "F901",
+"treatment": {
+"falsifier": "F907",
+"generator": {
+"depth_bound": "1",
+"domain": "F902",
+"must_include": [
+"F903",
+"F904"
+],
+"seed_policy": "seeded, seed printed on failure",
+"shrinking": "F905",
+"size_bound": "up to 40 items, up to 10 held references"
+},
+"independent_observation": "F906",
+"kind": "Broad"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "architectural_tests",
+"reason": "F900"
 }
 ],
 "reuse": [
 {
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListDto.cs:9",
+"reason": "F887",
+"symbol": "FeatureListDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/FeatureListRead.cs:8",
+"reason": "F888",
+"symbol": "FeatureListRead"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs:1",
+"reason": "F889",
+"symbol": "FeatureListService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureListReader.cs:1",
+"reason": "F890",
+"symbol": "IFeatureListReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
+"reason": "F891",
+"symbol": "FeatureRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:13",
+"reason": "F892",
+"symbol": "FeatureListRows"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:6",
+"reason": "F893",
+"symbol": "Feature"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/StructureRead.cs:1",
+"reason": "F894",
+"symbol": "StructureRead"
+},
+{
 "decision": "CreateNew",
 "locator": "Lighthouse.Frontend/src/pages/Units/Detail/ItemsWithoutParentNote.tsx:1",
-"reason": "F217",
+"reason": "F895",
 "symbol": "ItemsWithoutParentNote"
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs:10",
-"reason": "F218",
-"symbol": "ConnectionMapping"
+"locator": "Lighthouse.Frontend/src/models/FeatureList.ts:45",
+"reason": "F896",
+"symbol": "IFeatureList"
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingRecord.cs:3",
-"reason": "F219",
-"symbol": "ConnectionMappingRecord"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:16",
-"reason": "F220",
-"symbol": "ConnectionMappingAdministrationService"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs:17",
-"reason": "F221",
-"symbol": "ConnectionMappingsController"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/ParentSourceSelector.cs:25",
-"reason": "F222",
-"symbol": "ParentSourceSelector"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/UpperUnitRefresh.cs:6",
-"reason": "F223",
-"symbol": "UpperUnitRefresh"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Frontend/src/components/Common/ConnectionDefault/ParentSourcesList.tsx:222",
-"reason": "F224",
-"symbol": "ParentSourcesList"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.tsx:166",
-"reason": "F225",
-"symbol": "ConnectionMappingTab"
+"locator": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitFeatureList.tsx:31",
+"reason": "F897",
+"symbol": "UpperUnitFeatureList"
 }
 ]
 },
 "supports": [
-"Lighthouse.Frontend/src/pages/Units/Detail/ItemsWithoutParentNote.test.tsx",
-"Lighthouse.Frontend/src/components/Common/ConnectionDefault/ParentSourcesList.test.tsx",
-"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/Mapping/ConnectionMappingTest.cs",
-"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationServiceTest.cs",
-"Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/WorkTrackingSystemOptionsOwnerExtensionsParentSourcesTest.cs",
-"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/ParentSourceSelectorTest.cs"
+"Lighthouse.Frontend/src/pages/Units/Detail/ItemsWithoutParentNote.test.tsx"
 ],
 "targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListDto.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/FeatureListRead.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureListReader.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/StructureRead.cs"
+},
 {
 "change": "Create",
 "path": "Lighthouse.Frontend/src/pages/Units/Detail/ItemsWithoutParentNote.tsx"
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs"
+"path": "Lighthouse.Frontend/src/models/FeatureList.ts"
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingRecord.cs"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/ParentSourceSelector.cs"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/UpperUnitRefresh.cs"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Frontend/src/components/Common/ConnectionDefault/ParentSourcesList.tsx"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.tsx"
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitFeatureList.tsx"
 }
 ],
 "verification": [
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ParentSourcePerLevelTest\"",
-"pnpm --dir Lighthouse.Frontend test src/pages/Units/Detail/ItemsWithoutParentNote.test.tsx src/components/Common/ConnectionDefault/ParentSourcesList.test.tsx"
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ItemsWithoutParentTest\"",
+"pnpm --dir Lighthouse.Frontend test src/pages/Units/Detail/ItemsWithoutParentNote.test.tsx"
 ]
 }
 }
@@ -4607,36 +4622,16 @@
 "F2": "An organization has as many levels above the Teams as it needs, and each level's units list their items with dates, progress and parents",
 "F201": "Follows the Tests/Architecture rules; no rule guards the outlook today",
 "F202": "Owns Delivery state; HasRemainingWork, CalculateMetrics, LeafUnitsWithoutForecast read the outlook",
-"F203": "Existing date computation; becomes a reader of the outlook",
 "F204": "Existing forecast rows; CanBeForecast, LikelihoodOn, LeafUnitsWithoutForecast route through the outlook",
 "F205": "Existing aggregated forecast; built by Combine only for display",
 "F206": "Existing projector; asks the outlook instead of CanBeForecast",
 "F208": "New transitive rule",
 "F209": "Date from the outlook; a Feature without Work Items now stops it",
-"F210": "Same dates except the DD16 change",
 "F211": "Reasons named; day-0 row no longer read",
 "F212": "Combine called on display only",
 "F213": "Same values except the DD16 change",
-"F215": "L1 stubs, one refactor(mapping) commit before the oracle RED: ConnectionMapping.ParentSourceOn(LevelId) answering today's Team value for level 1 and Portfolio value for level 2, and the items-without-parent count on the unit read declared and unfilled. Follow-up it eases: S5 stores the source per level and counts. Per file: ConnectionMapping.cs, ConnectionMappingRecord.cs, ConnectionMappingAdministrationService.cs, ConnectionMappingsController.cs, ParentSourceSelector.cs, UpperUnitRefresh.cs not-applicable (one type each); ParentSourcesList.tsx and ConnectionMappingTab.tsx not-applicable (private sub-components with their own props serve one exported component); ItemsWithoutParentNote.tsx new",
-"F216": "Parent choice for Teams and Portfolios, unit overrides, and the mapping wire as today",
-"F217": "Follows ItemsHeldElsewhereNote (Portfolios/Detail) as an info note; no note counts items without parent",
-"F218": "Owns types per connection and level id; extended with the parent source per level",
-"F219": "Existing stored mapping; stores the parent source per level",
-"F220": "Existing mapping writes; sets the parent source per level",
-"F221": "Existing mapping routes; read and write the parent source per level",
-"F222": "Owns parent choice; reads the source of the level the unit sits on, unit override first",
 "F223": "Owns the refresh of an upper unit; extended per slice: S1 deletes FeatureWork and forecast rows when its unit is not on place 2; S2 refreshes units of any upper level; S5 reads the parent source of the unit level",
-"F224": "Existing parent-source editor; one list per level",
-"F225": "Existing mapping tab; hosts the parent sources per level",
-"F226": "New note; nothing while loading, one line with Retry on failure",
-"F227": "Levels 1 and 2 filled from today's Team and Portfolio values",
-"F228": "Stored data migrated: today's values fill levels 1 and 2",
-"F229": "Additive write",
-"F230": "Additive wire fields",
-"F231": "Levels 1 and 2 choose as today",
 "F232": "Refresh path of every upper unit; level-2 behaviour unchanged",
-"F233": "Rows per level",
-"F234": "Section added",
 "F235": "The S2 oracle creates a level-3 unit through IUnitLifecycle, which today has only CreateTeam and CreatePortfolio",
 "F239": "Owns route-to-right mapping (RequirementAt maps Team and Portfolio only); every level above 1 maps to the upper-unit rights (DL10)",
 "F24": "On the in-process SQLite harness with three levels (Teams, Epics on level 2, Changes on level 3) and a Jira and an Azure DevOps connection whose mapping ticks the Change type on level 3: create a unit on level 3 through IUnitLifecycle, refresh it through the refresh port, read it and its items through the unit services, and ask the rights check for /levels/3/units/{unit} as a user with upper-unit rights and as one without",
@@ -5035,11 +5030,9 @@
 "F631": "Fingerprints follow place 2, whatever its level id",
 "F632": "No size guess above place 2; place-2 behavior unchanged",
 "F633": "Create and edit titles name the level's own unit word",
-"F634": "Paradigm object_oriented, ports and adapters (CLAUDE.md, ARCHITECTURE.md). Owners and carriers: OrganisationStructure (OrganisationSetup domain aggregate) owns the level list, ids, order and count; LevelPosition (OrganisationSetup Contracts value object: leaf, place two, higher) is the one comparer of positions; LevelAllowance carries the licence answer into the aggregate; LevelAddOutcome and LevelWriteOutcome are the result types (no exceptions for domain outcomes); LevelIntroduced (OrganisationSetup Contracts) is the event; CompletionOutlook (Forecasting Contracts, published language, closed choice NothingLeft | Forecast rows | NoForecast reasons) owns the date rule; ItemProgress (Work Items domain, done and total) owns progress; ConnectionMapping (OrganisationSetup domain) owns the parent source per level. No new per-process state.",
 "F636": "Forecasting owns the completion outlook and publishes it in its Contracts as published language for Promises and the Models kernel",
 "F638": "L1 stubs, one refactor(forecasting) commit before the oracle RED: Forecasting/Contracts/CompletionOutlook.cs, registered as published in ContextContractsMembership.PublishedInPlace (Seed, plus Closure entries for its row and reason types), with its public shape (NothingLeft, Forecast rows, NoForecast reasons, Blend, Combine) read by nobody, and the reason the Delivery read exposes, answering from today's LeafUnitsWithoutForecast. Follow-up it eases: S3 switches the readers of design section 5 to the outlook. Per file: Delivery.cs, DeliveryCompletionForecast.cs, ItemForecast.cs, AggregatedWhenForecast.cs, DeliveryMetricValuesProjector.cs not-applicable (one type each); CompletionOutlook.cs and the architecture test new; ContextContractsMembership.cs not-applicable (its ContractAdmission enum is the vocabulary of the membership table it sits beside, read by every context-contract rule; S3 adds entries only)",
 "F639": "Every Delivery date, likelihood and Team-without-forecast list as today; every architecture rule stays green with ForecastingModuleBoundariesArchUnitTest's lists unchanged",
-"F64": "Additive per-level parent source",
 "F640": "Where the completion outlook lives (context map, ADR-270): Forecasting owns it, because Forecasting answers \"when\" at every level and composes upward; Promises compares a Delivery's target with it and is a customer (the Forecasting to Promises edge). It is published language: Modules/Forecasting/Contracts/CompletionOutlook.cs, a pure immutable value with no service, registered in ContextContractsMembership.PublishedInPlace as Seed with Closure entries for the types its signature names. ForecastingModuleBoundariesArchUnitTest's Application rule already exempts published types, so no list grows: OutsideTypesReachingTheDomain keeps only LighthouseAppContext and OtherOutsideTypesReachingTheApplication is unchanged. Rejected: an exception on the shrink-only Domain list (it would grow a list that only shrinks); placing it in Promises (S4 blends upper items with no Delivery, and Forecasting would then read Promises, the reverse of the map).",
 "F641": "No owner: the date rule lives in DeliveryCompletionForecast, ItemForecast.LeafUnitsWithoutForecast, AggregatedWhenForecast and Delivery; none can own it for items of every level (design 15). Placed in Forecasting Contracts because its readers (Promises, Models.Delivery, Models.Forecast.ItemForecast) sit outside Forecasting",
 "F642": "The one list of what each context publishes; ForecastingModuleBoundariesArchUnitTest exempts its published types from the Application rule, so registering the outlook here is how other contexts may read it",
@@ -5050,7 +5043,6 @@
 "F647": "70 percent likely by its date, done on day 25 in half of the runs and day 30 in 85 percent, no reason named",
 "F648": "The Delivery shows the same date and likelihood as before",
 "F649": "a different join of the Teams that happens to give the same two percentiles and likelihood for these two histograms",
-"F65": "Edits the source per level",
 "F650": "Read a Delivery holding the two forecast Features and an open Feature with no Work Items and no default size",
 "F651": "No likelihood, no date, and exactly one reason: that Feature has no Work Items",
 "F652": "The Delivery has no date and says which Feature has no Work Items",
@@ -5061,7 +5053,6 @@
 "F657": "the reason is named twice when the Feature is reached twice",
 "F658": "Read a Delivery holding the two forecast Features and a finished Feature with no Work Items",
 "F659": "Same 70 percent and days 25 and 30 as the first Delivery, no reason named",
-"F66": "Stored rows migrated: today's Team and Portfolio values fill levels 1 and 2",
 "F660": "A finished Feature without Work Items counts as done and does not move the date",
 "F661": "a finished Feature with Work Items still left is also read as nothing left",
 "F662": "Read a Delivery holding a forecast Feature and a Feature whose Team still has 4 Work Items but no forecast",
@@ -5114,7 +5105,6 @@
 "F704": "Wire shape: FeatureDto, FeatureListRowDto and DeliveryWithLikelihoodDto gain outlookReasons: List<OutlookReasonDto> beside teamsWithoutForecast, which stays and is the TeamHasNoForecast subset by name. OutlookReasonDto is {kind: closed string TeamHasNoForecast | ItemHasNoWorkItems | ItemHasNoChildren, count: int, names: string[]}; one entry per kind; count is the number of distinct subjects; names holds the unit names the reader may read (UnitNames) for TeamHasNoForecast and is empty for the two item kinds; a unit the reader may not see counts but is not named. One mapper OutlookReasonDto.Of(reasons, unitNames) serves all three DTOs. The Cannot forecast chip (FeatureLikelihoodChip, DeliveriesChips) renders every group in its tooltip in the organization's terminology, on every level. Progress is ItemProgress (done, total) of the items one level below, shown as - when none; Features with Team work keep their Work Item sums.",
 "F706": "Its Blend already composes outlooks of any number of parts; the upper-item blend is built from it in ItemOutlook and adds no member",
 "F707": "Its rule lives in Promises.Domain DeliveryCompletionForecast.OutlookOf, which Forecasting may not read and the shared kernel cannot hold; ItemForecast (kernel, may not reach Forecasting Contracts) and CompletionOutlook (held to plain rows and reasons) cannot own it. The rule moves to Forecasting Contracts as the published pure builder",
-"F708": "Loses OutlookOf and Blended and calls ItemOutlook; keeps the date carrier build",
 "F709": "Reads its outlook from ItemOutlook.OfAll instead of DeliveryCompletionForecast",
 "F71": "IItemForecastReader",
 "F710": "Gains outlookReasons next to teamsWithoutForecast, both from the delivery outlook",
@@ -5132,7 +5122,6 @@
 "F722": "The TypeScript Delivery model mirrors DeliveryWithLikelihoodDto; gains outlookReasons",
 "F723": "Blend and the three outlook cases serve the upper-item blend unchanged",
 "F724": "New; sole decider of an item's outlook",
-"F725": "OutlookOf removed; callers DeliveryMetrics and DeliveryContents move to ItemOutlook",
 "F726": "Outlook read from ItemOutlook.OfAll",
 "F727": "Adds outlookReasons; teamsWithoutForecast unchanged",
 "F728": "New wire type",
@@ -5274,7 +5263,6 @@
 "F856": "progressTotal and outlookReasons with kind, count and names are read as sent",
 "F857": "The page and the backend agree on the names",
 "F858": "A model that renames both sides consistently; the backend wire test pins the sending side",
-"F859": "Deleted: moved to Forecasting.Contracts",
 "F86": "The order items were blended in",
 "F860": "Outlook to dates has one owner: OutlookDates (public static) in Forecasting.Contracts, with Build, DatesOf and the per-Team carrier moved from Promises.Domain DeliveryCompletionForecast, which is deleted, and ComonotonicCompletionDistribution moved beside it as an internal type. OutlookDates reads only the kernel (Feature, ItemForecast, WhenForecast, CompletionHistogram) and other Contracts, which the Contracts rule allows. Promises.Domain (DeliveryMetrics) and Forecasting.Application (UpperItemOutlooks) and API.DTO.UpperItemFacts call it; Promises reaches it through ModuleRules.ForecastingsPublishedOutlook, which gains typeof(OutlookDates). OutlookDates stays out of CompletionOutlookUsesOnlyForecastingDomain's signature list because it reads kernel types by design. API.DTO reaches no Promises or WorkItems Domain type: UpperItemOutlook carries done and total as plain integers and the DTO pair is filled from them, so the ItemProgress reachers list adds nothing.",
 "F861": "The place right above the Teams is asked of the structure, never of a level id: StructureRead.IsRightAboveTheLeaf(LevelId) answers through LevelPosition.IsRightAboveTheLeaf for a built structure, and NotMigrated, which already stands for the two-level world, answers it for the legacy upper level. UpperItemOutlooks and every other consumer call it and branch on no LevelId (no LevelId.Portfolio in Forecasting.Application or API.DTO); StructureRead.Of(null) stays NotMigrated.",
@@ -5289,18 +5277,44 @@
 "F87": "Equal when both are NothingLeft, or both Forecast with the same set of (item, Team, distribution) rows, or both NoForecast with the same set of reasons",
 "F870": "Its combinator type reference points at the moved type",
 "F871": "The internal kernel type CompletionHistogram gains one reacher, Forecasting.Contracts.ComonotonicCompletionDistribution, replacing the Promises.Domain one; ItemProgress gains no API reacher",
-"F872": "Replaced by the moved copy in Forecasting.Contracts; Promises keeps none",
 "F873": "Moves with unchanged behavior from Promises.Domain; OutlookDates is its only caller, so it stays internal",
-"F874": "Deleted; its caller DeliveryCompletionForecast is deleted too",
 "F875": "Each unit page counts its items that have no parent on the next level up, and never hides them; while the count loads it shows nothing, and when it cannot be loaded it shows one line with a Retry",
 "F876": "maintainer decision DL18, 2026-12-15 (feature-delta.md)",
 "F877": "the per-level parent-source default on the connection moved to Epic 6349",
 "F878": "the per-level parent-source default on the connection: Epic 6349",
 "F879": "See which items have no parent: each unit page counts its items that have no parent on the next level up",
 "F88": "Blend is commutative, associative and idempotent, and NothingLeft is its identity",
+"F880": "Paradigm object_oriented, ports and adapters (CLAUDE.md, ARCHITECTURE.md). Owners and carriers: OrganisationStructure (OrganisationSetup domain aggregate) owns the level list, ids, order and count; LevelPosition (OrganisationSetup Contracts value object: leaf, place two, higher) is the one comparer of positions; LevelAllowance carries the licence answer into the aggregate; LevelAddOutcome and LevelWriteOutcome are the result types (no exceptions for domain outcomes); LevelIntroduced (OrganisationSetup Contracts) is the event; CompletionOutlook (Forecasting Contracts, published language, closed choice NothingLeft | Forecast rows | NoForecast reasons) owns the date rule; ItemProgress (Work Items domain, done and total) owns progress; ItemsWithoutParent is decided by Feature against the references held on the next level up. No new per-process state.",
+"F881": "On the in-process SQLite harness with Epics on level 2 and Changes on level 3: the Epic unit holds 5 Epics, 2 of them with a parent Change held by the level-3 unit, 1 with a parent reference held by nobody, 1 with a parent held two levels up only, 1 with no parent; read the Epic unit's Feature list and the level-3 unit's Feature list through the list service",
+"F882": "The Epic unit's answer lists all 5 Epics and carries withoutParent 3; the level-3 unit, which has no level above, carries no count; on the unit page the note reads 3 Epics have no parent on the next level up in the organization's terms, shows nothing while the list loads, and one line with a Retry when it cannot load",
+"F883": "The count is 2 or 5 or 0, an Epic without a parent is missing from the list, the top-level unit shows a count, a parent on another level counts as a parent, the note shows 0 while loading, or the failure shows no Retry",
+"F884": "L1 stubs, one refactor(levels) commit before the oracle RED: FeatureListDto.WithoutParent (int, null when unknown) answered null, IFeatureList.withoutParent optional in the zod model, and Feature.HasParentIn(references) answering true, so the oracle RED is the semantic count and not a missing member. Follow-up it eases: S5 fills the count from the references held on the next level up. Per file: FeatureListDto.cs, FeatureListRead.cs, FeatureList.ts one type each, not-applicable; Feature.cs holds one type, not-applicable; ItemsWithoutParentNote.tsx is new.",
+"F885": "The Feature list answer, its rows and the held-elsewhere note as today",
+"F886": "Count rule: an item has a parent when its parent reference is non-empty and an item held by a unit on the level directly above the item's unit holds that reference. The level above is asked of StructureRead.LevelAbove (positions, no level id; none for the top level, then no count and no note). The count covers the readable items of the unit and hides none of them from the list. It rides the Feature list answer as withoutParent, so the note shares the list's loading and failure look: nothing while loading, never 0, one line with a Retry when the list cannot load. Levels 3 and above read the tracker's own parent and a unit keeps its own override as the refresh already does; levels 1 and 2 keep today's connection defaults. Nothing of the connection mapping changes: its per-level parent-source default is outside this slice.",
+"F887": "Gains withoutParent beside heldElsewhere: the count of the unit's readable items with no parent on the next level up, absent when the unit has no level above",
+"F888": "Carries the count from the service to the rows builder",
+"F889": "Asks the structure for the level above the unit and the reader for the references held there, counts through Feature.HasParentIn",
 "F89": "outlooks of all three states over 1 to 3 items and Teams",
+"F890": "Gains the references among the given ones that an item on a given level holds, read without tracking",
+"F891": "Implements the new held-on-level read next to ParentsOf",
+"F892": "Copies the count into the answer",
+"F893": "Owns the decision about its own data: HasParentIn(references) is true when its parent reference is non-empty and among the references held on the next level up",
+"F894": "Gains LevelAbove(LevelId), answered through LevelPosition and nothing when the level is the top; NotMigrated answers for the legacy two-level world",
+"F895": "Follows ItemsHeldElsewhereNote as an info note with the same look and retry props; it shows nothing while the list loads, never 0, one line with Retry when it cannot load, and the count in the organization's words otherwise",
+"F896": "Gains withoutParent mirroring the DTO",
+"F897": "Mounts the note beside ItemsHeldElsewhereNote and passes the list's look and refetch",
+"F898": "Additive optional field; old readers ignore it",
+"F899": "Zod model gains the optional field; absent reads as no note",
 "F9": "An item on a level above the Teams shows its progress as the done and total items of the level directly below (Work Items on level 2), shown as - when it has none",
 "F90": "seeded generation with shrinking of the outlook list",
+"F900": "Count rule is a Feature decision tested by its law and the oracle; no new dependency or ownership law: the note only reads the list answer",
+"F901": "For any items and any set of references held on the next level up, the count without a parent equals the number of items whose parent reference is empty or not in that set; it never exceeds the item count and an item with a held parent is never counted",
+"F902": "Lists of items with parent reference empty, held on the next level, held on another level, or unheld; sets of held references",
+"F903": "empty parent reference",
+"F904": "parent held two levels up only",
+"F905": "drop items one at a time",
+"F906": "Plain filter over the same items against the held set",
+"F907": "an item whose parent sits on the wrong level, or has none, is missing from the count",
 "F91": "order and grouping of a list of outlooks",
 "F92": "A blend that keeps the first forecast or merges reasons by size",
 "F93": "Blend never loses a reason and any reason wins",
