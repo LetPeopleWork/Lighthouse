@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using Lighthouse.Backend.Data;
 using Mono.Cecil;
+using Mono.Cecil.Cil;
 using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Tests.Architecture
@@ -44,6 +45,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             "OrganisationSetup:UnitView",
             "OrganisationSetup:UpgradeNotesView",
         ];
+
+        private static readonly string[] TheTypesThatOnlyCopyThePlacesTheyAreGiven = [$"{ContextContractsMembership.TheModulesRoot}.{ThePublisher}.Application.Structure.OrganisationStructureMigrationPlan"];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(LighthouseAppContext).Assembly));
 
@@ -158,6 +161,28 @@ namespace Lighthouse.Backend.Tests.Architecture
                 naming,
                 Is.Empty,
                 $"These types name a published type of Organisation set-up by its old name: {string.Join("; ", naming)}. Why it matters: the other contexts may reach Organisation set-up only through its Contracts, so every use must follow the move. How to fix: change the using line to the Contracts namespace of Organisation set-up.");
+        }
+
+        [Test]
+        public void OnlyTheOrganisationStructureDecidesWhereALevelIsPlaced_NoApplicationOrApiTypeBuildsALevel()
+        {
+            var level = $"{TheSetUpModule}.Domain.Structure.Level";
+            var applicationAndApi = $@"^(Lighthouse\.Backend\.API|{Regex.Escape(TheSetUpModule)}\.Application)(\.|$)";
+
+            var building = ProductionModule.Value.GetTypes()
+                .Where(type => Regex.IsMatch(type.FullName, applicationAndApi, RegexOptions.None, TimeSpan.FromSeconds(1)))
+                .Where(type => type.Methods.Where(method => method.HasBody).SelectMany(method => method.Body.Instructions)
+                    .Any(instruction => instruction.OpCode == OpCodes.Newobj && instruction.Operand is MethodReference constructor && constructor.DeclaringType.FullName == level))
+                .Select(type => IlDependencies.DeclaringTypeOf(type.FullName.Replace('/', '+')))
+                .Distinct(StringComparer.Ordinal)
+                .Where(typeName => !TheTypesThatOnlyCopyThePlacesTheyAreGiven.Contains(typeName))
+                .Order(StringComparer.Ordinal)
+                .ToList();
+
+            Assert.That(
+                building,
+                Is.Empty,
+                $"These application or API types name a Level: {string.Join("; ", building)}. Why it matters: a level is placed, renumbered or ordered in one place, so a second place can insert a level where people already use the ones held. How to fix: ask OrganisationStructure to add, remove or move the level instead of building one.");
         }
 
         [Test]

@@ -87,35 +87,18 @@ const EditLevel: React.FC<{
 	</LicenseTooltip>
 );
 
-const AddLevelAboveRow: React.FC<{
-	level: ILevel;
-	onAddAbove: (level: ILevel) => void;
-}> = ({ level, onAddAbove }) => (
-	<Button
-		size="small"
-		aria-label={`+ New level above ${level.unitPlural}`}
-		onClick={() => onAddAbove(level)}
-	>
-		+
-	</Button>
-);
-
 const LevelRow: React.FC<{
 	level: ILevel;
 	isTop: boolean;
 	renaming?: LevelRenaming;
 	removal?: LevelRemoval;
-	onAddAbove?: (level: ILevel) => void;
-}> = ({ level, isTop, renaming, removal, onAddAbove }) => (
+}> = ({ level, isTop, renaming, removal }) => (
 	<TableRow>
 		<TableCell>{level.ordinal}</TableCell>
 		<TableCell>{`${level.unitSingular} · ${level.unitPlural}`}</TableCell>
 		<TableCell>{`${level.itemSingular} · ${level.itemPlural}`}</TableCell>
 		{renaming && (
 			<TableCell align="right">
-				{onAddAbove && (
-					<AddLevelAboveRow level={level} onAddAbove={onAddAbove} />
-				)}
 				<EditLevel level={level} renaming={renaming} />
 				{removal && isTop && !isWhereTheWorkIsDone(level) && (
 					<RemoveLevelButton level={level} removal={removal} />
@@ -129,8 +112,7 @@ const LevelTable: React.FC<{
 	levels: readonly ILevel[];
 	renaming?: LevelRenaming;
 	removal?: LevelRemoval;
-	onAddAbove?: (level: ILevel) => void;
-}> = ({ levels, renaming, removal, onAddAbove }) => (
+}> = ({ levels, renaming, removal }) => (
 	<Table size="small" aria-label="Levels">
 		<TableHead>
 			<TableRow>
@@ -141,16 +123,17 @@ const LevelTable: React.FC<{
 			</TableRow>
 		</TableHead>
 		<TableBody>
-			{inOrdinalOrder(levels).map((level, index, ordered) => (
-				<LevelRow
-					key={level.level}
-					level={level}
-					isTop={index === ordered.length - 1}
-					renaming={renaming}
-					removal={removal}
-					onAddAbove={onAddAbove}
-				/>
-			))}
+			{inOrdinalOrder(levels)
+				.reverse()
+				.map((level, index) => (
+					<LevelRow
+						key={level.level}
+						level={level}
+						isTop={index === 0}
+						renaming={renaming}
+						removal={removal}
+					/>
+				))}
 		</TableBody>
 	</Table>
 );
@@ -233,13 +216,15 @@ const LevelsBox: React.FC = () => {
 		levelBeingRemoved,
 		removeTheLevel,
 		stopRemoving,
-		adding,
 		levelBeingAddedAbove,
 		addANamedLevel,
 		startAddingAbove,
 		stopAdding,
 	} = useLevelAboveChanges(isSystemAdmin, levels.askAgain);
 	const leaf = levels.answer?.find(isWhereTheWorkIsDone);
+	const topLevel = levels.answer
+		? inOrdinalOrder(levels.answer).at(-1)
+		: undefined;
 
 	if (levels.isFailed) {
 		return (
@@ -258,20 +243,18 @@ const LevelsBox: React.FC = () => {
 						{howManyLevels(levels.answer.length)}
 					</Typography>
 				)}
+				{startAddingAbove && renaming && topLevel && (
+					<AddLevelAboveButton
+						topLevel={topLevel}
+						canAdd={renaming.isPremium || levels.answer?.length === 1}
+						onAdd={startAddingAbove}
+					/>
+				)}
 				<LevelTable
 					levels={levels.answer ?? []}
 					renaming={renaming}
 					removal={removal}
-					onAddAbove={startAddingAbove}
 				/>
-				{adding && leaf && !levels.hasLevelAbove && (
-					<AddLevelAboveButton
-						leaf={leaf}
-						isAdding={adding.isAdding}
-						addFailed={adding.addFailed}
-						onAdd={adding.add}
-					/>
-				)}
 			</WidgetBody>
 			{levelBeingRenamed && (
 				<RenameLevelDialog
@@ -285,7 +268,7 @@ const LevelsBox: React.FC = () => {
 					title={`New level above ${levelBeingAddedAbove.unitPlural}`}
 					initialNames={EMPTY_NAMES}
 					actionLabel="Add"
-					onSave={(names) => addANamedLevel(levelBeingAddedAbove, names)}
+					onSave={addANamedLevel}
 					onClose={stopAdding}
 					describeFailure={textOfTheRefusal}
 				/>

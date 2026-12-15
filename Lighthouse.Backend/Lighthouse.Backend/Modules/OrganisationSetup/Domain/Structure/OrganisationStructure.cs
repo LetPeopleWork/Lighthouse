@@ -5,7 +5,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
     /// <summary>
     /// The levels of an organisation: always the leaf level, where the work is done, on the first place, and any
     /// number of levels above it, each with an id of its own that never follows its place. Levels is the read side the
-    /// query maps to its views; every change goes through Rename, SetFreshness, RemoveLevelAbove or AddLevelAbove.
+    /// query maps to its views; every change goes through Rename, SetFreshness, RemoveLevelAbove, AddLevelAbove or AddLevelOnTop.
     /// </summary>
     public sealed class OrganisationStructure
     {
@@ -110,18 +110,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
         }
 
         /// <summary>
-        /// Puts a level named as given directly above the level below; every level above that moves up one place. The
-        /// new level takes the highest id held plus one, so a held id is never given again.
+        /// Puts a level named as given on the next place above the top one. The new level takes the highest id held
+        /// plus one, so a held id is never given again and no held level changes its id or place.
         /// </summary>
-        public LevelAddOutcome AddLevelAbove(LevelId below, TermPair unitName, TermPair itemName, LevelAllowance allowance, DataFreshness freshness)
+        public LevelAddOutcome AddLevelOnTop(TermPair unitName, TermPair itemName, LevelAllowance allowance, DataFreshness freshness)
         {
             ArgumentNullException.ThrowIfNull(allowance);
-            var under = Held(below);
-            if (under is null)
-            {
-                return new LevelAddOutcome.NotFound(below);
-            }
-
             var missing = MissingNames(unitName, itemName);
             if (missing.Count > 0)
             {
@@ -133,23 +127,14 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
                 return new LevelAddOutcome.NeedsPremium();
             }
 
-            var added = new Level(NextId(), under.Ordinal + 1, unitName.Trimmed(), itemName.Trimmed(), freshness);
-            MoveUpEveryLevelAbove(under);
-            levels.Insert(levels.IndexOf(under) + 1, added);
+            var added = new Level(NextId(), TopLevel.Ordinal + 1, unitName.Trimmed(), itemName.Trimmed(), freshness);
+            levels.Add(added);
             return new LevelAddOutcome.Added(added.Id);
         }
 
         private Level? Held(LevelId level) => levels.Find(held => held.Id == level);
 
         private void Replace(Level changed) => levels[levels.FindIndex(held => held.Id == changed.Id)] = changed;
-
-        private void MoveUpEveryLevelAbove(Level under)
-        {
-            for (var index = 0; index < levels.Count; index++)
-            {
-                levels[index] = levels[index].Ordinal > under.Ordinal ? levels[index].MovedUpOnePlace() : levels[index];
-            }
-        }
 
         private LevelId NextId() => LevelId.FromNumber(levels.Max(level => level.Id.ToNumber()) + 1);
 

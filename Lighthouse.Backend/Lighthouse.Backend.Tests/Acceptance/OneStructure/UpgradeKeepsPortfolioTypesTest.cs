@@ -185,7 +185,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             using (var scope = harness.NewScope())
             {
-                var outcome = await scope.ServiceProvider.GetRequiredService<ILevelAdministration>().AddLevelAbove(LevelTwo, StrategyNames);
+                var outcome = await scope.ServiceProvider.GetRequiredService<ILevelAdministration>().AddLevelOnTop(StrategyNames);
                 Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.Done>(), $"Setting up the scenario: adding a level of Strategies on top answered {outcome}.");
             }
 

@@ -11,14 +11,16 @@ using Moq;
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structure
 {
     /// <summary>
-    /// A named level added through the level service: it is saved with the Terminology rows of a level that has them,
-    /// announced once the save went through, and refused without Premium, without names, above a level that is not
-    /// held, or when the levels changed meanwhile, in each case with nothing announced.
+    /// A named level added through the level service goes on top: it is saved with the Terminology rows of a level that
+    /// has them, announced once the save went through, and refused without Premium, without names or when the levels
+    /// changed meanwhile, in each case with nothing announced.
     /// </summary>
     [TestFixture]
     public class LevelAddAnywhereServiceTest
     {
         private static readonly string[] OnlyTheItemPlural = ["ItemPlural"];
+
+        private static readonly string[] TheHeldPlacesAndTheNewOne = ["1@1", "5@2", "6@3"];
 
         private static readonly LevelNames Programs = new("Program", "Programs", "Change", "Changes");
 
@@ -85,17 +87,17 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         private void NothingWasSaved() => structureStore.Verify(store => store.SaveIfUnchanged(It.IsAny<StructureForChange>(), It.IsAny<CancellationToken>()), Times.Never);
 
         [Test]
-        public async Task With_Premium_a_third_level_is_saved_and_announced_with_the_level_right_above_the_leaf()
+        public async Task With_Premium_a_third_level_is_saved_on_top_and_announced_with_the_level_right_above_the_leaf_unchanged()
         {
             Holding(SquadsAndInitiatives());
 
-            var outcome = await Service(premium: true).AddLevelAbove(LevelId.Team, Programs);
+            var outcome = await Service(premium: true).AddLevelOnTop(Programs);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(outcome, Is.TypeOf<LevelWriteOutcome.Done>());
                 structureStore.Verify(store => store.SaveIfUnchanged(It.IsAny<StructureForChange>(), It.IsAny<CancellationToken>()), Times.Once);
-                domainEvents.Verify(events => events.PublishAsync(new LevelIntroduced(LevelId.FromNumber(3), LevelId.FromNumber(3)), It.IsAny<CancellationToken>()), Times.Once);
+                domainEvents.Verify(events => events.PublishAsync(new LevelIntroduced(LevelId.FromNumber(3), LevelId.Portfolio), It.IsAny<CancellationToken>()), Times.Once);
                 Assert.That(RowValues(), Is.EqualTo("portfolio=, portfolios=, feature=, features="), "A level without Terminology rows changed the rows of another level.");
             }
         }
@@ -105,7 +107,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         {
             Holding(OnlySquads());
 
-            var outcome = await Service(premium: true).AddLevelAbove(LevelId.Team, Programs);
+            var outcome = await Service(premium: true).AddLevelOnTop(Programs);
 
             using (Assert.EnterMultipleScope())
             {
@@ -120,7 +122,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         {
             Holding(SquadsAndInitiatives());
 
-            var outcome = await Service(premium: false).AddLevelAbove(LevelId.Team, Programs);
+            var outcome = await Service(premium: false).AddLevelOnTop(Programs);
 
             using (Assert.EnterMultipleScope())
             {
@@ -135,7 +137,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         {
             Holding(SquadsAndInitiatives());
 
-            var outcome = await ServiceWithoutALicence().AddLevelAbove(LevelId.Team, Programs);
+            var outcome = await ServiceWithoutALicence().AddLevelOnTop(Programs);
 
             Assert.That(outcome, Is.TypeOf<LevelWriteOutcome.NeedsPremium>());
         }
@@ -146,7 +148,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
             Holding(SquadsAndInitiatives());
             structureStore.Setup(store => store.SaveIfUnchanged(It.IsAny<StructureForChange>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
-            var outcome = await Service(premium: true).AddLevelAbove(LevelId.Team, Programs);
+            var outcome = await Service(premium: true).AddLevelOnTop(Programs);
 
             using (Assert.EnterMultipleScope())
             {
@@ -160,7 +162,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         {
             Holding(SquadsAndInitiatives());
 
-            var outcome = await Service(premium: true).AddLevelAbove(LevelId.Team, Programs with { ItemPlural = " " });
+            var outcome = await Service(premium: true).AddLevelOnTop(Programs with { ItemPlural = " " });
 
             using (Assert.EnterMultipleScope())
             {
@@ -171,25 +173,11 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         }
 
         [Test]
-        public async Task An_add_above_a_level_that_is_not_held_is_not_found_and_nothing_is_saved()
-        {
-            Holding(SquadsAndInitiatives());
-
-            var outcome = await Service(premium: true).AddLevelAbove(LevelId.FromNumber(9), Programs);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(outcome, Is.TypeOf<LevelWriteOutcome.NotFound>());
-                NothingWasSaved();
-            }
-        }
-
-        [Test]
         public async Task Before_the_levels_are_built_an_add_finds_no_level()
         {
             Holding(null);
 
-            var outcome = await Service(premium: true).AddLevelAbove(LevelId.Team, Programs);
+            var outcome = await Service(premium: true).AddLevelOnTop(Programs);
 
             using (Assert.EnterMultipleScope())
             {
@@ -203,7 +191,26 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         {
             Holding(SquadsAndInitiatives());
 
-            await Assert.ThrowsAsync<ArgumentNullException>(() => Service(premium: true).AddLevelAbove(LevelId.Team, null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service(premium: true).AddLevelOnTop(null!));
+        }
+
+        /// <summary>L3: the level saved takes the highest id held plus one on the next place; no held level moves.</summary>
+        [Test]
+        public async Task A_level_saved_on_top_of_levels_with_a_gap_in_their_ids_keeps_every_held_id_and_place()
+        {
+            Holding(new OrganisationStructure([new Level(LevelId.Team, 1, new TermPair("Squad", "Squads"), new TermPair("Ticket", "Tickets")), new Level(LevelId.FromNumber(5), 2, new TermPair("Initiative", "Initiatives"), new TermPair("Outcome", "Outcomes"))]));
+            StructureForChange? saved = null;
+            structureStore.Setup(store => store.SaveIfUnchanged(It.IsAny<StructureForChange>(), It.IsAny<CancellationToken>()))
+                .Callback((StructureForChange change, CancellationToken _) => saved = change).ReturnsAsync(true);
+
+            var outcome = await Service(premium: true).AddLevelOnTop(Programs);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(outcome, Is.TypeOf<LevelWriteOutcome.Done>());
+                Assert.That(saved?.Structure.Levels.Select(level => $"{level.Id.ToNumber()}@{level.Ordinal}"), Is.EqualTo(TheHeldPlacesAndTheNewOne),
+                    "The saved levels are not the held ones with the new level appended on the next place.");
+            }
         }
 
         [Test]

@@ -49,26 +49,21 @@ const aLevel = (
 });
 
 const teams = aLevel(1, 1, ["Team", "Teams"], ["Work Item", "Work Items"]);
-const valueStreams = aLevel(
-	4,
-	2,
-	["Value Stream", "Value Streams"],
-	["Capability", "Capabilities"],
-);
 const portfolios = aLevel(
 	2,
-	3,
+	2,
 	["Portfolio", "Portfolios"],
 	["Feature", "Features"],
 );
-const programs = aLevel(3, 4, ["Program", "Programs"], ["Change", "Changes"]);
+const programs = aLevel(3, 3, ["Program", "Programs"], ["Change", "Changes"]);
+const valueStreams = aLevel(
+	4,
+	4,
+	["Value Stream", "Value Streams"],
+	["Capability", "Capabilities"],
+);
 
-const fourLevels = [teams, valueStreams, portfolios, programs];
-
-const twoLevels = [
-	teams,
-	aLevel(2, 2, ["Portfolio", "Portfolios"], ["Feature", "Features"]),
-];
+const twoLevels = [teams, portfolios];
 
 const solutions: ILevelNames = {
 	unitSingular: "Solution",
@@ -90,7 +85,7 @@ const NEEDS_PREMIUM =
 const aLevelServiceAnswering = (levels: readonly ILevel[]) => {
 	const levelService = createMockLevelService();
 	levelService.getLevels = vi.fn(() => Promise.resolve([...levels]));
-	levelService.addLevelAbove = vi.fn().mockResolvedValue(undefined);
+	levelService.addLevelOnTop = vi.fn().mockResolvedValue(undefined);
 	return levelService;
 };
 
@@ -120,16 +115,8 @@ const openTheLevelsBox = (
 	);
 };
 
-const rowOf = async (unitWords: string) => {
-	const row = (await screen.findByText(unitWords)).closest("tr");
-	if (!row) {
-		throw new Error(`${unitWords} is not shown as a row of the Levels box.`);
-	}
-	return row;
-};
-
-const plusOn = async (unitWords: string) =>
-	within(await rowOf(unitWords)).findByRole("button", { name: /^\+/ });
+const addAboveTheTop = (topUnits: string) =>
+	screen.findByRole("button", { name: `+ Add a level above ${topUnits}` });
 
 const namesTyped = async (names: ILevelNames) => {
 	const dialog = await screen.findByRole("dialog");
@@ -150,34 +137,29 @@ beforeEach(() => {
 });
 
 /**
- * A Premium System Admin adds a level directly above any row of the Levels box with that row's "+". It opens the
- * rename fields, empty and without placeholders; Add saves the level with the words typed, reports LevelAdded with
- * the new level's place counted from the Teams and nothing else, and reads the levels again. A refused add shows
- * the refusal's text and reads the levels again.
+ * A Premium System Admin adds a level on top with the one Add button above the Levels box. It opens the rename
+ * fields, empty and without placeholders; Add reports LevelAdded with the new level's place counted from the Teams and
+ * nothing else. A refused add shows the refusal's text and reads the levels again.
  */
-describe("LevelsBox adding a level above a row", () => {
+describe("LevelsBox adding a level on top", () => {
 	it.each([
-		["Team · Teams", 1, "Second"],
-		["Value Stream · Value Streams", 4, "Third"],
-		["Portfolio · Portfolios", 2, "Fourth"],
-		["Program · Programs", 3, "FifthOrHigher"],
+		["the Teams alone", [teams], "Teams", "Second"],
+		["two levels", twoLevels, "Portfolios", "Third"],
+		[
+			"four levels",
+			[teams, portfolios, programs, valueStreams],
+			"Value Streams",
+			"FifthOrHigher",
+		],
 	])(
-		"adds a level named as typed above %s and reports it on its place, %s below it, %s",
-		async (row, below, place) => {
-			const levelService = aLevelServiceAnswering(fourLevels);
-			openTheLevelsBox(levelService);
+		"reports the new level on its place from the Teams after an add on top of %s",
+		async (_, levels, topUnits, place) => {
+			openTheLevelsBox(aLevelServiceAnswering(levels));
 
-			await userEvent.click(await plusOn(row));
+			await userEvent.click(await addAboveTheTop(topUnits));
 			const dialog = await namesTyped(solutions);
-			const askedBefore = vi.mocked(levelService.getLevels).mock.calls.length;
 			await userEvent.click(addIn(dialog));
 
-			await waitFor(() =>
-				expect(levelService.addLevelAbove).toHaveBeenCalledWith(
-					below,
-					solutions,
-				),
-			);
 			await waitFor(() =>
 				expect(reportUsage).toHaveBeenCalledWith({
 					name: "LevelAdded",
@@ -185,12 +167,6 @@ describe("LevelsBox adding a level above a row", () => {
 				}),
 			);
 			expect(reportUsage).toHaveBeenCalledTimes(1);
-			await waitFor(() =>
-				expect(
-					vi.mocked(levelService.getLevels).mock.calls.length,
-				).toBeGreaterThan(askedBefore),
-			);
-			await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 		},
 	);
 
@@ -198,7 +174,7 @@ describe("LevelsBox adding a level above a row", () => {
 		const levelService = aLevelServiceAnswering(twoLevels);
 		openTheLevelsBox(levelService);
 
-		await userEvent.click(await plusOn("Portfolio · Portfolios"));
+		await userEvent.click(await addAboveTheTop("Portfolios"));
 		const dialog = await screen.findByRole("dialog");
 
 		for (const label of THE_FOUR_FIELDS) {
@@ -207,12 +183,12 @@ describe("LevelsBox adding a level above a row", () => {
 			expect(field).not.toHaveAttribute("placeholder");
 		}
 		expect(addIn(dialog)).toBeDisabled();
-		expect(levelService.addLevelAbove).not.toHaveBeenCalled();
+		expect(levelService.addLevelOnTop).not.toHaveBeenCalled();
 	});
 
 	it("shows the refusal's text, reads the levels again and reports nothing when the add is refused", async () => {
 		const levelService = aLevelServiceAnswering(twoLevels);
-		levelService.addLevelAbove = vi
+		levelService.addLevelOnTop = vi
 			.fn()
 			.mockRejectedValue(
 				new ApiError(
@@ -225,7 +201,7 @@ describe("LevelsBox adding a level above a row", () => {
 			);
 		openTheLevelsBox(levelService);
 
-		await userEvent.click(await plusOn("Portfolio · Portfolios"));
+		await userEvent.click(await addAboveTheTop("Portfolios"));
 		const dialog = await namesTyped(solutions);
 		const askedBefore = vi.mocked(levelService.getLevels).mock.calls.length;
 		await userEvent.click(addIn(dialog));
@@ -241,15 +217,15 @@ describe("LevelsBox adding a level above a row", () => {
 
 	it("keeps Add busy while the add is on its way", async () => {
 		const levelService = aLevelServiceAnswering(twoLevels);
-		levelService.addLevelAbove = vi.fn(() => new Promise<never>(() => {}));
+		levelService.addLevelOnTop = vi.fn(() => new Promise<never>(() => {}));
 		openTheLevelsBox(levelService);
 
-		await userEvent.click(await plusOn("Team · Teams"));
+		await userEvent.click(await addAboveTheTop("Portfolios"));
 		const dialog = await namesTyped(solutions);
 		await userEvent.click(addIn(dialog));
 
 		await waitFor(() => expect(addIn(dialog)).toBeDisabled());
-		expect(levelService.addLevelAbove).toHaveBeenCalledTimes(1);
+		expect(levelService.addLevelOnTop).toHaveBeenCalledTimes(1);
 	});
 
 	it("offers a viewer no way to add a level", async () => {

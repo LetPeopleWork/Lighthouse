@@ -491,6 +491,566 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Open the Levels table of an organization with two levels, then with three levels (Teams, Portfolios, Programs) as a System Admin with Premium
+</code></pre>
+
+<pre><code>Rows read top level first and Teams last; no row carries a plus; exactly one button, named Add a level above the top level&#x27;s units, sits above the table
+</code></pre>
+
+<pre><code>The admin sees the top level first, Teams last, and one clear place to add a level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.addOnTop.test.tsx</p>
+
+<p>lists the top level first and the Teams last, with one Add button above the table and no plus on a row, given %s</p>
+
+<pre><code>The rows are top first and the single button exists but a per-row plus remains, or the button sits below the table
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Read the Edit and Remove buttons of the three-level Levels table, all levels empty
+</code></pre>
+
+<pre><code>Every row has Edit; Remove exists on the top row only
+</code></pre>
+
+<pre><code>Editing and removing work as before, Remove only for the top level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.addOnTop.test.tsx</p>
+
+<p>keeps Edit on every row and Remove on the top row only</p>
+
+<pre><code>Remove is offered on a level below the top
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Press Add a level above Programs, type the four names Solution, Solutions, Outcome, Outcomes and press Add
+</code></pre>
+
+<pre><code>The dialog opens with empty names; the level is saved by one add-on-top call carrying exactly those names, the levels are read again and the dialog closes
+</code></pre>
+
+<pre><code>The new level appears on top after the add
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.addOnTop.test.tsx</p>
+
+<p>saves the typed names as a new top level and reads the levels again</p>
+
+<pre><code>The add is sent with a level below it, or the levels are not read again
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Open the Levels table with two levels, then three levels, as a System Admin without Premium, hover and press the Add button
+</code></pre>
+
+<pre><code>The button is disabled, its tooltip says the feature requires a premium license, no dialog opens and nothing is saved
+</code></pre>
+
+<pre><code>The admin learns Premium is needed and no level is added
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.addOnTop.test.tsx</p>
+
+<p>disables Add with the Premium tooltip when %s exist without Premium and saves nothing</p>
+
+<pre><code>The button is disabled without any tooltip, or only the two-level case is disabled
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Open the Levels table with the Teams alone as a System Admin without Premium and press Add a level above Teams
+</code></pre>
+
+<pre><code>The button is enabled and opens the names dialog
+</code></pre>
+
+<pre><code>The second level can still be added without Premium
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.addOnTop.test.tsx</p>
+
+<p>lets an organization with the Teams alone add its second level without Premium</p>
+
+<pre><code>The button is disabled for every count without Premium
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Add a level on top of the Teams alone, of two levels and of four levels with all four names typed
+</code></pre>
+
+<pre><code>One LevelAdded usage event reports the new level&#x27;s place counted from the Teams: Second, Third, FifthOrHigher
+</code></pre>
+
+<pre><code>None directly; usage counts the right place
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.addLevel.test.tsx</p>
+
+<p>reports the new level on its place from the Teams after an add on top of %s</p>
+
+<pre><code>The reported place counts from the level below the top instead of the new level
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Open the names dialog from the Add button and read its fields; submit an add the server refuses for Premium; submit an add that never answers; look as a viewer
+</code></pre>
+
+<pre><code>Four empty fields without placeholder and Add disabled until all four are typed; the refusal text shows, levels are read again, nothing is reported; Add stays busy while saving; a viewer has no Add button
+</code></pre>
+
+<pre><code>The admin sees why an add failed, never a half-saved level; a viewer cannot add
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.addLevel.test.tsx</p>
+
+<p>opens the four names empty with no placeholder and keeps Add disabled until all four are typed</p>
+
+<pre><code>The dialog opens prefilled with seeded words or the refusal text is replaced by a generic one
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>With one level held, open the Levels box as a System Admin and press Add a level above Teams
+</code></pre>
+
+<pre><code>The names dialog opens; nothing is added and no usage is reported until names are saved
+</code></pre>
+
+<pre><code>Adding the second level goes through the same dialog as every other level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx</p>
+
+<p>shows level 1 only with one level and opens the names dialog from Add, without adding or reporting usage yet</p>
+
+<pre><code>Pressing Add still adds a default level at once without asking for names
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Add a level on top through the settings hook
+</code></pre>
+
+<pre><code>Every unit list is asked again, the levels are read again and the words are read again
+</code></pre>
+
+<pre><code>Unit pages and words show the new level at once
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/useLevelAboveChanges.test.tsx</p>
+
+<p>asks the Portfolios again after a level is added on top</p>
+
+<pre><code>Only the levels are read again and unit lists stay stale
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Add a named level on top through the levels client
+</code></pre>
+
+<pre><code>The four names are posted to the levels with no level below it
+</code></pre>
+
+<pre><code>The server receives exactly the names of the new top level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/services/Api/LevelService.test.ts</p>
+
+<p>adds a named level on top by posting the four names and no level below it</p>
+
+<pre><code>The post still carries a below level
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The first-run set-up as a System Admin chooses to keep Teams and Portfolios
+</code></pre>
+
+<pre><code>No level is removed, added on top or renamed and no usage is reported
+</code></pre>
+
+<pre><code>Keeping the levels changes nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx</p>
+
+<p>changes nothing when the System Admin chooses to have Teams and Portfolios</p>
+
+<pre><code>The stepper adds a level when the admin keeps the levels
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Add levels on top of structures of one to eight levels, with ids spaced as if levels in between had been removed (a gap in ids), including the Teams alone
+</code></pre>
+
+<pre><code>The new level takes the highest id held plus one on the next place; every held level keeps its id and place
+</code></pre>
+
+<pre><code>Levels already used stay as they were
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/Structure/OrganisationStructureAddAnywhereTest.cs</p>
+
+<p>An_add_on_top_gives_the_new_level_the_highest_id_plus_one_on_the_next_place_and_moves_no_held_level</p>
+
+<pre><code>The level is inserted below the top or an id is reused, the three-level case still ending the same
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Add a level with padded names to two levels, with blank names, without Premium, with the Teams alone without Premium
+</code></pre>
+
+<pre><code>Padded names are trimmed and the level lands on top leaving the level right above the leaf unchanged; blank names are all named and refused; a third level is refused without Premium; a second level is still added; nothing changes on a refusal
+</code></pre>
+
+<pre><code>A refused add leaves the structure unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/Structure/OrganisationStructureAddAnywhereTest.cs</p>
+
+<p>A_level_added_to_two_levels_sits_on_top_and_the_level_right_above_the_leaf_stays_the_same</p>
+
+<pre><code>The level is inserted directly above the leaf
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Save a level on top of levels whose ids have a gap, through the level service
+</code></pre>
+
+<pre><code>The saved levels are the held ones with the new level on the next place with the highest id plus one; it is announced once with the level right above the leaf unchanged; refusals announce nothing
+</code></pre>
+
+<pre><code>Levels already used stay as they were
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelAddAnywhereServiceTest.cs</p>
+
+<p>A_level_saved_on_top_of_levels_with_a_gap_in_their_ids_keeps_every_held_id_and_place</p>
+
+<pre><code>The new level reuses a free low id or is inserted below the top
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Add a level on top as a Premium admin, then add another, then remove the top and add again, with Premium, with a blank name and with a second admin saving first
+</code></pre>
+
+<pre><code>The new level takes the highest id held plus one on the next place; every held level keeps id, place, settings and items; Premium, blank-name and overtaken adds change nothing and announce nothing
+</code></pre>
+
+<pre><code>Levels already used stay as they were and a refused add leaves the structure unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs</p>
+
+<p>A_Premium_admin_adds_a_level_on_top_and_it_gets_id_three_with_no_types_ticked</p>
+
+<pre><code>The level is inserted below the top while the three-level case still ends the same
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Two admins add a level on top at once
+</code></pre>
+
+<pre><code>One add is saved; the other is told the levels changed meanwhile and announces nothing
+</code></pre>
+
+<pre><code>The second admin sees the new levels before deciding again
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs</p>
+
+<p>Of_two_admins_adding_a_level_at_once_one_is_saved_and_the_other_is_told_the_levels_changed_meanwhile</p>
+
+<pre><code>Both adds are saved and two levels appear
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Post a level with a below field of 1, then of 9 naming a level that does not exist; post when Premium is missing and when another admin saved first
+</code></pre>
+
+<pre><code>Both below values add on top and are not refused; Premium answers 403 level-needs-premium; an overtaken add answers 409 level-changed-meanwhile
+</code></pre>
+
+<pre><code>Clients that still send a below level keep working and land on top
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/LevelsControllerAddAnywhereTest.cs</p>
+
+<p>A_client_that_still_names_a_level_to_add_above_adds_on_top_and_is_not_refused</p>
+
+<pre><code>An unknown below level is still answered not found
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Create a unit on a level added on top of an upgraded installation and refresh it
+</code></pre>
+
+<pre><code>The unit is listed on that level and lists the items of its level
+</code></pre>
+
+<pre><code>Units on a new top level work like units on any level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UnitOnALevelAboveTest.cs</p>
+
+<p>A_unit_on_a_fourth_level_is_listed_on_that_level_and_lists_the_items_of_its_level_after_its_refresh</p>
+
+<pre><code>The level added for the scenario lands below the top
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Scan the frontend sources for places that name a level number
+</code></pre>
+
+<pre><code>Level numbers are named only in the places tied to them
+</code></pre>
+
+<pre><code>None directly; screens do not branch on a level number
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/levelNumberPlaces.enforcement.test.ts</p>
+
+<p>names it only in the places tied to it, and lists no place that no longer names it</p>
+
+<pre><code>A new place names a level number without being listed
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Scan the compiled application and API code for types that build a level
+</code></pre>
+
+<pre><code>Only the structure and the migration copy of given places build a level; no application or API type decides where a level goes
+</code></pre>
+
+<pre><code>None directly; levels are placed in one place
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs</p>
+
+<p>OnlyTheOrganisationStructureDecidesWhereALevelIsPlaced_NoApplicationOrApiTypeBuildsALevel</p>
+
+<pre><code>A type outside the application and API namespaces places levels, or a type orders levels without building one
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

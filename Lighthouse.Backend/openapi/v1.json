@@ -15134,14 +15134,12 @@
         "type": "string"
       },
       "LevelAddRequest": {
-        "required": [
-          "below"
-        ],
         "type": "object",
         "properties": {
           "below": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "nullable": true
           },
           "itemPlural": {
             "type": "string",

@@ -26,12 +26,11 @@ using Moq;
 namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
 {
     /// <summary>
-    /// A System Admin with a Premium licence adds a level anywhere above the Teams: on top, or between two levels. The
-    /// new level is named while it is added, gets the highest id held plus one, sits directly above the level it was
-    /// added above, and starts with no item types ticked. The upper units above an inserted level keep their key,
-    /// their settings and their items; the items of every upper unit that is no longer right above the Teams lose
-    /// their per-Team work and forecast rows, through the add or through their unit's next refresh. Without Premium no
-    /// third level is added, and a refused or overtaken add changes nothing and announces nothing.
+    /// A System Admin with a Premium licence adds a level on top. The new level is named while it is added, gets the
+    /// highest id held plus one, sits on the next place above the top, and starts with no item types ticked. Every
+    /// level and upper unit already there keeps its id, place, key, settings and items, and the items of the level
+    /// right above the Teams keep their per-Team work and forecast rows. Without Premium no third level is added,
+    /// and a refused or overtaken add changes nothing and announces nothing.
     ///
     /// The installation is the upgrade fixture's: Teams called Squads (Payments among them), Portfolios called
     /// Initiatives (Checkout and Roadmap), and Jira ticking Epic and Initiative for the Initiatives.
@@ -50,8 +49,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         private static readonly LevelId TheLeaf = LevelId.Team;
 
         private static readonly LevelId Initiatives = LevelId.Portfolio;
-
-        private static readonly LevelId TheSeventhLevel = LevelId.FromNumber(7);
 
         private static readonly LevelNames Programs = new("Program", "Programs", "Change", "Changes");
 
@@ -109,12 +106,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         public void TearDown() => harness.Dispose();
 
         [Test]
-        public async Task A_Premium_admin_adds_a_level_on_top_of_the_Initiatives_and_it_gets_id_three_with_no_types_ticked()
+        public async Task A_Premium_admin_adds_a_level_on_top_and_it_gets_id_three_with_no_types_ticked()
         {
             await GivenTheUpgradedInstallationHasStarted();
             await GivenJiraTicksEpicAndInitiativeForTheInitiatives();
 
-            var outcome = await WhenALevelIsAddedAbove(Initiatives, Programs);
+            var outcome = await WhenALevelIsAddedOnTop(Programs);
 
             using var _ = Assert.EnterMultipleScope();
             ThenTheAddIsDone(outcome);
@@ -127,27 +124,27 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         }
 
         [Test]
-        public async Task A_level_inserted_above_the_Teams_gets_the_next_id_and_the_Initiatives_keep_their_id_and_settings_one_place_higher()
+        public async Task A_second_level_added_on_top_gets_the_next_id_and_every_level_below_keeps_its_id_place_and_settings()
         {
             await GivenTheUpgradedInstallationHasStarted();
-            await GivenALevelWasAddedAbove(Initiatives, Programs);
+            await GivenALevelWasAddedOnTop(Programs);
             var checkoutBefore = SettingsOf(Checkout);
 
-            var outcome = await WhenALevelIsAddedAbove(TheLeaf, ValueStreams);
+            var outcome = await WhenALevelIsAddedOnTop(ValueStreams);
 
             using var _ = Assert.EnterMultipleScope();
             ThenTheAddIsDone(outcome);
             ThenTheLevelsAre(await LevelsRead(),
                 Squads(),
-                new LevelView(LevelId.FromNumber(4), 2, "Value Stream", "Value Streams", "Capability", "Capabilities"),
-                InitiativesAt(3),
-                new LevelView(LevelId.FromNumber(3), 4, "Program", "Programs", "Change", "Changes"));
+                InitiativesAt(2),
+                new LevelView(LevelId.FromNumber(3), 3, "Program", "Programs", "Change", "Changes"),
+                new LevelView(LevelId.FromNumber(4), 4, "Value Stream", "Value Streams", "Capability", "Capabilities"));
             ThenTheLevelsAnnouncedAsIntroducedAre(
                 new LevelIntroduced(LevelId.FromNumber(3), Initiatives),
-                new LevelIntroduced(LevelId.FromNumber(4), LevelId.FromNumber(4)));
+                new LevelIntroduced(LevelId.FromNumber(4), Initiatives));
             Assert.That(SettingsOf(Checkout), Is.EqualTo(checkoutBefore),
-                $"WHAT: Checkout reads [{SettingsOf(Checkout)}] after a level was inserted below its level, before [{checkoutBefore}]. WHY: a unit is keyed by its "
-                + "level's id, which never follows the position, so moving up a place changes neither its key nor its settings. HOW: renumber positions only.");
+                $"WHAT: Checkout reads [{SettingsOf(Checkout)}] after a level was added on top, before [{checkoutBefore}]. WHY: a unit is keyed by its "
+                + "level's id and a level added on top moves no level. HOW: add the level on the next place and change nothing below it.");
         }
 
         [Test]
@@ -156,61 +153,31 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             await GivenTheUpgradedInstallationHasStarted();
             var before = await GivenCheckoutsItemsHaveWorkOfPaymentsAndAForecast();
 
-            var outcome = await WhenALevelIsAddedAbove(Initiatives, Programs);
+            var outcome = await WhenALevelIsAddedOnTop(Programs);
 
             using var _ = Assert.EnterMultipleScope();
             ThenTheAddIsDone(outcome);
             ThenTheWorkOfTheItemsIs(await WorkOf(Checkout), before,
-                "the Initiatives are still right above the Teams, so their items keep the work of each Team and its forecast");
+                "the Initiatives are still right above the Teams after an add on top, so their items keep the work of each Team and its forecast");
         }
 
         [Test]
-        public async Task The_items_of_Initiatives_that_are_no_longer_right_above_the_Teams_lose_their_per_Team_work_and_forecast()
+        public async Task A_level_added_after_the_top_level_was_removed_takes_the_highest_id_still_held_plus_one()
         {
             await GivenTheUpgradedInstallationHasStarted();
-            var before = await GivenCheckoutsItemsHaveWorkOfPaymentsAndAForecast();
-
-            var outcome = await WhenALevelIsAddedAbove(TheLeaf, ValueStreams);
-
-            using var _ = Assert.EnterMultipleScope();
-            ThenTheAddIsDone(outcome);
-            ThenTheWorkOfTheItemsIs(await WorkOf(Checkout), ItemsWithoutWork(before),
-                "the Initiatives are now on the third place, and every reader per Team would go on counting work and forecasts of items that left the second place");
-            ThenCheckoutHoldsTheSameItems(before);
-        }
-
-        [Test]
-        public async Task A_refresh_of_an_Initiative_that_left_the_second_place_writes_no_per_Team_work_for_its_items()
-        {
-            await GivenTheUpgradedInstallationHasStarted();
-            var before = await GivenCheckoutsItemsHaveWorkOfPaymentsAndAForecast();
-            await GivenALevelWasAddedAbove(TheLeaf, ValueStreams);
-
-            await WhenTheUpperUnitIsRefreshed(Checkout);
-
-            using var _ = Assert.EnterMultipleScope();
-            ThenTheWorkOfTheItemsIs(await WorkOf(Checkout), ItemsWithoutWork(before),
-                "a refresh that ran while the level was inserted would otherwise leave work behind, so every refresh of a unit off the second place clears it");
-            ThenCheckoutHoldsTheSameItems(before);
-        }
-
-        [Test]
-        public async Task A_level_added_after_the_top_level_was_removed_gets_a_new_id_never_one_still_held()
-        {
-            await GivenTheUpgradedInstallationHasStarted();
-            await GivenALevelWasAddedAbove(Initiatives, Programs);
-            await GivenALevelWasAddedAbove(TheLeaf, ValueStreams);
+            await GivenALevelWasAddedOnTop(Programs);
+            await GivenALevelWasAddedOnTop(ValueStreams);
             await GivenTheTopLevelIsRemoved();
 
-            var outcome = await WhenALevelIsAddedAbove(Initiatives, Solutions);
+            var outcome = await WhenALevelIsAddedOnTop(Solutions);
 
             using var _ = Assert.EnterMultipleScope();
             ThenTheAddIsDone(outcome);
             ThenTheLevelsAre(await LevelsRead(),
                 Squads(),
-                new LevelView(LevelId.FromNumber(4), 2, "Value Stream", "Value Streams", "Capability", "Capabilities"),
-                InitiativesAt(3),
-                new LevelView(LevelId.FromNumber(5), 4, "Solution", "Solutions", "Outcome", "Outcomes"));
+                InitiativesAt(2),
+                new LevelView(LevelId.FromNumber(3), 3, "Program", "Programs", "Change", "Changes"),
+                new LevelView(LevelId.FromNumber(4), 4, "Solution", "Solutions", "Outcome", "Outcomes"));
         }
 
         [Test]
@@ -220,7 +187,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             GivenTheLicenceIsNotPremium();
             var before = await LevelsRead();
 
-            var outcome = await WhenALevelIsAddedAbove(Initiatives, Programs);
+            var outcome = await WhenALevelIsAddedOnTop(Programs);
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.NeedsPremium>(),
@@ -238,7 +205,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             await GivenTheTopLevelIsRemoved();
             GivenTheLicenceIsNotPremium();
 
-            var outcome = await WhenALevelIsAddedAbove(TheLeaf, Programs);
+            var outcome = await WhenALevelIsAddedOnTop(Programs);
 
             using var _ = Assert.EnterMultipleScope();
             ThenTheAddIsDone(outcome);
@@ -247,28 +214,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         }
 
         [Test]
-        public async Task Adding_above_a_level_the_organization_does_not_have_is_refused_as_not_found_and_nothing_changes()
-        {
-            await GivenTheUpgradedInstallationHasStarted();
-            var before = await LevelsRead();
-
-            var outcome = await WhenALevelIsAddedAbove(TheSeventhLevel, Programs);
-
-            using var _ = Assert.EnterMultipleScope();
-            Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.NotFound>(),
-                $"WHAT: adding a level above level 7, which nobody created, answered {outcome}. WHY: a level goes directly above a level the organization has. "
-                + "HOW: answer NotFound when the structure does not hold the level below.");
-            ThenTheLevelsAre(await LevelsRead(), [.. before]);
-            ThenTheLevelsAnnouncedAsIntroducedAre();
-        }
-
-        [Test]
         public async Task A_level_with_a_blank_name_is_refused_naming_the_blank_field_and_nothing_changes()
         {
             await GivenTheUpgradedInstallationHasStarted();
             var before = await LevelsRead();
 
-            var outcome = await WhenALevelIsAddedAbove(Initiatives, Programs with { ItemPlural = "  " });
+            var outcome = await WhenALevelIsAddedOnTop(Programs with { ItemPlural = "  " });
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(outcome is LevelWriteOutcome.NameMissing missing ? string.Join(", ", missing.Fields) : outcome.ToString(), Is.EqualTo("ItemPlural"),
@@ -282,9 +233,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         public async Task Of_two_admins_adding_a_level_at_once_one_is_saved_and_the_other_is_told_the_levels_changed_meanwhile()
         {
             await GivenTheUpgradedInstallationHasStarted();
-            someoneElse.WillAddALevelAbove(Initiatives, ValueStreams);
+            someoneElse.WillAddALevelOnTop(ValueStreams);
 
-            var outcome = await WhenALevelIsAddedAbove(Initiatives, Programs);
+            var outcome = await WhenALevelIsAddedOnTop(Programs);
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.ChangedMeanwhile>(),
@@ -327,10 +278,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             }), CancellationToken.None);
         }
 
-        private async Task GivenALevelWasAddedAbove(LevelId below, LevelNames names)
+        private async Task GivenALevelWasAddedOnTop(LevelNames names)
         {
-            var outcome = await WhenALevelIsAddedAbove(below, names);
-            Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.Done>(), $"a level must be added above {below} before the scenario's step; the add answered {outcome}");
+            var outcome = await WhenALevelIsAddedOnTop(names);
+            Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.Done>(), $"a level must be added on top before the scenario's step; the add answered {outcome}");
         }
 
         private async Task GivenTheTopLevelIsRemoved()
@@ -380,10 +331,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
 
         // --- When ---
 
-        private async Task<LevelWriteOutcome> WhenALevelIsAddedAbove(LevelId below, LevelNames names)
+        private async Task<LevelWriteOutcome> WhenALevelIsAddedOnTop(LevelNames names)
         {
             using var scope = harness.NewScope();
-            return await scope.ServiceProvider.GetRequiredService<ILevelAdministration>().AddLevelAbove(below, names);
+            return await scope.ServiceProvider.GetRequiredService<ILevelAdministration>().AddLevelOnTop(names);
         }
 
         private async Task WhenTheUpperUnitIsRefreshed(string name)
@@ -432,26 +383,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
                 $"WHAT: Checkout's items read [{string.Join("; ", work)}], expected [{string.Join("; ", expected)}]. WHY: {why}. "
                 + "HOW: delete the per-Team work and forecast rows of every item held by a unit off the second place, on the add and on that unit's refresh, and of no other item.");
 
-        private void ThenCheckoutHoldsTheSameItems(IReadOnlyList<ItemWork> before)
-        {
-            using var scope = harness.NewScope();
-            var checkout = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetAll().Single(candidate => candidate.Name == Checkout);
-            var held = scope.ServiceProvider.GetRequiredService<IFeatureRepository>().EveryFeatureOfPortfolio(checkout.Id)
-                .Select(item => item.ReferenceId).Order(StringComparer.Ordinal).ToList();
-            var expected = before.Select(item => item.ReferenceId).ToList();
-            Assert.That(held, Is.EqualTo(expected),
-                $"WHAT: Checkout holds [{string.Join(", ", held)}] after a level was inserted below it, before [{string.Join(", ", expected)}]. WHY: a unit that moves up a "
-                + "place keeps its items and their history. HOW: delete only the per-Team work and forecast rows, never the items.");
-        }
-
         // --- Reading ---
 
         private static LevelView Squads() => new(TheLeaf, 1, "Squad", "Squads", "Work Item", "Work Items") { UnitCount = 5 };
 
         private static LevelView InitiativesAt(int place) => new(Initiatives, place, "Initiative", "Initiatives", "Feature", "Features") { UnitCount = 2 };
-
-        private static List<ItemWork> ItemsWithoutWork(IReadOnlyList<ItemWork> before)
-            => [.. before.Select(item => item with { TeamsWorkingOnIt = [], TeamsWithAForecastRow = [] })];
 
         private async Task<IReadOnlyList<LevelView>> LevelsRead()
         {

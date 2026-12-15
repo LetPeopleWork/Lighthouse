@@ -74,7 +74,7 @@ const aLevelServiceAnswering = (levels: Levels) => {
 	const levelService = createMockLevelService();
 	levelService.getLevels = vi.fn(levels);
 	levelService.removeLevelAbove = vi.fn().mockResolvedValue(undefined);
-	levelService.addLevelAbove = vi.fn().mockResolvedValue(undefined);
+	levelService.addLevelOnTop = vi.fn().mockResolvedValue(undefined);
 	return levelService;
 };
 
@@ -124,11 +124,11 @@ beforeEach(() => {
 });
 
 /**
- * A System Admin on any licence removes the empty level above the Teams from its row, after a confirmation, and adds
- * it back from the box once Lighthouse holds the Teams only. A level that still holds units says how many to delete
- * first. Removing is reported as usage with the removed level's place; adding back is not.
+ * A System Admin on any licence removes the empty top level from its row, after a confirmation, and, once Lighthouse
+ * holds the Teams only, adds a level on top from the one Add button, which opens the names dialog. A level that still
+ * holds units says how many to delete first. Removing is reported as usage with the removed level's place.
  */
-describe("LevelsBox removing and adding back the level above the Teams", () => {
+describe("LevelsBox removing the top level and adding one on top", () => {
 	it("disables Remove on a level holding Portfolios and says how many to delete first, on the free tier too", async () => {
 		openTheLevelsBox(
 			aLevelServiceAnswering(() =>
@@ -257,7 +257,7 @@ describe("LevelsBox removing and adding back the level above the Teams", () => {
 		expect(reportUsage).not.toHaveBeenCalled();
 	});
 
-	it("shows level 1 only with one level and adds the level above back, without reporting usage", async () => {
+	it("shows level 1 only with one level and opens the names dialog from Add, without adding or reporting usage yet", async () => {
 		const levelService = aLevelServiceAnswering(() =>
 			Promise.resolve([levelOne]),
 		);
@@ -273,49 +273,9 @@ describe("LevelsBox removing and adding back the level above the Teams", () => {
 			}),
 		);
 
-		await waitFor(() =>
-			expect(levelService.addLevelAbove).toHaveBeenCalledTimes(1),
-		);
+		expect(await screen.findByRole("dialog")).toBeInTheDocument();
+		expect(levelService.addLevelOnTop).not.toHaveBeenCalled();
 		expect(reportUsage).not.toHaveBeenCalled();
-	});
-
-	it("shows Could not save. Try again. under the box and keeps Add when adding the level above fails", async () => {
-		const levelService = aLevelServiceAnswering(() =>
-			Promise.resolve([levelOne]),
-		);
-		levelService.addLevelAbove = vi
-			.fn()
-			.mockRejectedValue(new Error("refused"));
-		openTheLevelsBox(levelService);
-
-		await userEvent.click(
-			await screen.findByRole("button", {
-				name: /^\+ Add a level above Teams$/,
-			}),
-		);
-
-		expect(
-			await screen.findByText("Could not save. Try again."),
-		).toBeInTheDocument();
-		expect(
-			screen.getByRole("button", { name: /^\+ Add a level above Teams$/ }),
-		).toBeEnabled();
-	});
-
-	it("disables Add a level above while the add is on its way", async () => {
-		const levelService = aLevelServiceAnswering(() =>
-			Promise.resolve([levelOne]),
-		);
-		levelService.addLevelAbove = vi.fn(neverAnswered);
-		openTheLevelsBox(levelService);
-
-		const add = await screen.findByRole("button", {
-			name: /^\+ Add a level above Teams$/,
-		});
-		await userEvent.click(add);
-
-		await waitFor(() => expect(add).toBeDisabled());
-		expect(levelService.addLevelAbove).toHaveBeenCalledTimes(1);
 	});
 
 	it("reads the levels again when the removal is refused because the level still holds Portfolios", async () => {

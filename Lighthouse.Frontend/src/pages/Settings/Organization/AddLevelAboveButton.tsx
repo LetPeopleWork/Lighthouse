@@ -1,28 +1,30 @@
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Typography from "@mui/material/Typography";
 import type React from "react";
+import { LicenseTooltip } from "../../../components/App/License/LicenseToolTip";
 import type { ILevel } from "../../../models/Levels/Level";
-import { COULD_NOT_SAVE } from "./couldNotSave";
 
-/** Adds the level above back while the organisation works with the level where the work is done alone. */
+/** The one way to add a level: above the top level, held back by the Premium tooltip once a third level would follow. */
 const AddLevelAboveButton: React.FC<
 	Readonly<{
-		leaf: ILevel;
-		isAdding: boolean;
-		addFailed: boolean;
-		onAdd: () => void;
+		topLevel: ILevel;
+		canAdd: boolean;
+		onAdd: (topLevel: ILevel) => void;
 	}>
-> = ({ leaf, isAdding, addFailed, onAdd }) => (
-	<Box sx={{ mt: 1 }}>
-		<Button size="small" disabled={isAdding} onClick={onAdd}>
-			{`+ Add a level above ${leaf.unitPlural}`}
-		</Button>
-		{addFailed && (
-			<Typography variant="body2" color="error">
-				{COULD_NOT_SAVE}
-			</Typography>
-		)}
+> = ({ topLevel, canAdd, onAdd }) => (
+	<Box sx={{ display: "flex", justifyContent: "flex-end", mb: 1 }}>
+		<LicenseTooltip canUseFeature={canAdd} defaultTooltip="">
+			<span>
+				<Button
+					size="small"
+					sx={{ "&.Mui-disabled": { pointerEvents: "auto" } }}
+					disabled={!canAdd}
+					onClick={() => onAdd(topLevel)}
+				>
+					{`+ Add a level above ${topLevel.unitPlural}`}
+				</Button>
+			</span>
+		</LicenseTooltip>
 	</Box>
 );
 

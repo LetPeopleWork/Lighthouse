@@ -139,7 +139,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         public async Task A_unit_on_a_fourth_level_is_listed_on_that_level_and_lists_the_items_of_its_level_after_its_refresh()
         {
             await GivenTheInstallationHasProgramsOnTop();
-            await GivenALevelWasAddedAbove(Programs, ValueStreamNames);
+            await GivenALevelWasAddedOnTop(ValueStreamNames);
             await GivenJiraTicks(ValueStreams, "Story");
             var created = await GivenAUnitWasCreatedOn(ValueStreams, Growth, Jira, TrackerRecords.CheckoutQuery, "Story");
 
@@ -213,7 +213,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
                 }
             }
 
-            await GivenALevelWasAddedAbove(Initiatives, ProgramNames);
+            await GivenALevelWasAddedOnTop(ProgramNames);
             await GivenJiraTicks(Programs, "Change");
             await GivenTheTypesTicked(AzureDevOps, new Dictionary<LevelId, IReadOnlyList<string>>
             {
@@ -242,11 +242,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
                 .Save(ConnectionMapping.From(ConnectionNamed(connection), typesByLevel), CancellationToken.None);
         }
 
-        private async Task GivenALevelWasAddedAbove(LevelId below, LevelNames names)
+        private async Task GivenALevelWasAddedOnTop(LevelNames names)
         {
             using var scope = harness.NewScope();
-            var outcome = await scope.ServiceProvider.GetRequiredService<ILevelAdministration>().AddLevelAbove(below, names);
-            Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.Done>(), $"a level of {names.UnitPlural} must be added above {below} before the scenario's step; the add answered {outcome}");
+            var outcome = await scope.ServiceProvider.GetRequiredService<ILevelAdministration>().AddLevelOnTop(names);
+            Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.Done>(), $"a level of {names.UnitPlural} must be added on top before the scenario's step; the add answered {outcome}");
         }
 
         private async Task GivenPaymentsHasRefreshed()

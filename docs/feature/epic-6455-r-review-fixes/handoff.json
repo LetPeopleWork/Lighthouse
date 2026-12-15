@@ -210,6 +210,306 @@
 "stimulus": "F315",
 "user_result": "F317"
 }
+],
+"S3": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F214",
+"L4/F215"
+],
+"still_passes_if": "F329",
+"test": "lists the top level first and the Teams last, with one Add button above the table and no plus on a row, given %s",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.addOnTop.test.tsx"
+},
+"expected": "F327",
+"stimulus": "F326",
+"user_result": "F328"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F333",
+"test": "keeps Edit on every row and Remove on the top row only",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.addOnTop.test.tsx"
+},
+"expected": "F331",
+"stimulus": "F330",
+"user_result": "F332"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F337",
+"test": "saves the typed names as a new top level and reads the levels again",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.addOnTop.test.tsx"
+},
+"expected": "F335",
+"stimulus": "F334",
+"user_result": "F336"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F341",
+"test": "disables Add with the Premium tooltip when %s exist without Premium and saves nothing",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.addOnTop.test.tsx"
+},
+"expected": "F339",
+"stimulus": "F338",
+"user_result": "F340"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F345",
+"test": "lets an organization with the Teams alone add its second level without Premium",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.addOnTop.test.tsx"
+},
+"expected": "F343",
+"stimulus": "F342",
+"user_result": "F344"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F349",
+"test": "reports the new level on its place from the Teams after an add on top of %s",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.addLevel.test.tsx"
+},
+"expected": "F347",
+"stimulus": "F346",
+"user_result": "F348"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F353",
+"test": "opens the four names empty with no placeholder and keeps Add disabled until all four are typed",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.addLevel.test.tsx"
+},
+"expected": "F351",
+"stimulus": "F350",
+"user_result": "F352"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F357",
+"test": "shows level 1 only with one level and opens the names dialog from Add, without adding or reporting usage yet",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx"
+},
+"expected": "F355",
+"stimulus": "F354",
+"user_result": "F356"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F361",
+"test": "asks the Portfolios again after a level is added on top",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/useLevelAboveChanges.test.tsx"
+},
+"expected": "F359",
+"stimulus": "F358",
+"user_result": "F360"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F365",
+"test": "adds a named level on top by posting the four names and no level below it",
+"test_path": "Lighthouse.Frontend/src/services/Api/LevelService.test.ts"
+},
+"expected": "F363",
+"stimulus": "F362",
+"user_result": "F364"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F369",
+"test": "changes nothing when the System Admin chooses to have Teams and Portfolios",
+"test_path": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx"
+},
+"expected": "F367",
+"stimulus": "F366",
+"user_result": "F368"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L3/F208",
+"L3/F209"
+],
+"still_passes_if": "F373",
+"test": "An_add_on_top_gives_the_new_level_the_highest_id_plus_one_on_the_next_place_and_moves_no_held_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/Structure/OrganisationStructureAddAnywhereTest.cs"
+},
+"expected": "F371",
+"stimulus": "F370",
+"user_result": "F372"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F377",
+"test": "A_level_added_to_two_levels_sits_on_top_and_the_level_right_above_the_leaf_stays_the_same",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/Structure/OrganisationStructureAddAnywhereTest.cs"
+},
+"expected": "F375",
+"stimulus": "F374",
+"user_result": "F376"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3"
+],
+"still_passes_if": "F380",
+"test": "A_level_saved_on_top_of_levels_with_a_gap_in_their_ids_keeps_every_held_id_and_place",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelAddAnywhereServiceTest.cs"
+},
+"expected": "F379",
+"stimulus": "F378",
+"user_result": "F372"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F384",
+"test": "A_Premium_admin_adds_a_level_on_top_and_it_gets_id_three_with_no_types_ticked",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs"
+},
+"expected": "F382",
+"stimulus": "F381",
+"user_result": "F383"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F388",
+"test": "Of_two_admins_adding_a_level_at_once_one_is_saved_and_the_other_is_told_the_levels_changed_meanwhile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs"
+},
+"expected": "F386",
+"stimulus": "F385",
+"user_result": "F387"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F392",
+"test": "A_client_that_still_names_a_level_to_add_above_adds_on_top_and_is_not_refused",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/LevelsControllerAddAnywhereTest.cs"
+},
+"expected": "F390",
+"stimulus": "F389",
+"user_result": "F391"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F396",
+"test": "A_unit_on_a_fourth_level_is_listed_on_that_level_and_lists_the_items_of_its_level_after_its_refresh",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UnitOnALevelAboveTest.cs"
+},
+"expected": "F394",
+"stimulus": "F393",
+"user_result": "F395"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F400",
+"test": "names it only in the places tied to it, and lists no place that no longer names it",
+"test_path": "Lighthouse.Frontend/src/levelNumberPlaces.enforcement.test.ts"
+},
+"expected": "F398",
+"stimulus": "F397",
+"user_result": "F399"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F404",
+"test": "OnlyTheOrganisationStructureDecidesWhereALevelIsPlaced_NoApplicationOrApiTypeBuildsALevel",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs"
+},
+"expected": "F402",
+"stimulus": "F401",
+"user_result": "F403"
+}
 ]
 },
 "counters": {
@@ -217,7 +517,7 @@
 "C": 3,
 "D": 4,
 "E": 3,
-"F": 318,
+"F": 404,
 "K": 2,
 "L": 4,
 "N": 1,
@@ -1109,7 +1409,10 @@
 }
 ],
 "decisions": [
-"F177"
+"F177",
+"F320",
+"F321",
+"F322"
 ],
 "impact": [
 {
@@ -1201,6 +1504,18 @@
 "kind": "component",
 "locator": "Lighthouse.Frontend/src/pages/Settings/Organization/AddLevelAboveButton.tsx:1",
 "reason": "F197"
+},
+{
+"decision": "Changed",
+"kind": "dto",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/LevelAddRequest.cs:12",
+"reason": "F324"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "component",
+"locator": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.tsx:138",
+"reason": "F325"
 }
 ],
 "laws": [
@@ -1301,6 +1616,12 @@
 "locator": "Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts:278",
 "reason": "F185",
 "symbol": "addLevelAbove"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/LevelAddRequest.cs:12",
+"reason": "F323",
+"symbol": "LevelAddRequest"
 }
 ]
 },
@@ -1308,7 +1629,15 @@
 "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.addLevel.test.tsx",
 "Lighthouse.Frontend/src/pages/Settings/Organization/useLevelAboveChanges.test.tsx",
 "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs",
-"Lighthouse.Backend/Lighthouse.Backend.Tests/API/LevelsControllerAddAnywhereTest.cs"
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/LevelsControllerAddAnywhereTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/Structure/OrganisationStructureAddAnywhereTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelAddAnywhereServiceTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeKeepsPortfolioTypesTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UnitOnALevelAboveTest.cs",
+"Lighthouse.Frontend/src/services/Api/LevelService.test.ts",
+"Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx",
+"Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx"
 ],
 "targets": [
 {
@@ -1355,6 +1684,11 @@
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/pages/Settings/Organization/useLevelAboveChanges.ts",
 "reason": "F171"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/LevelAddRequest.cs",
+"reason": "F319"
 }
 ],
 "verification": [
@@ -1608,16 +1942,102 @@
 "F316": "The add is done, the second-level unit still reads Epic and is not flagged, the notes list no unit needing types and no unit is named as a reader",
 "F317": "Adding a type on one level changes nothing on another level",
 "F318": "A fix that narrows nothing on removal would pass the unit assertions here",
+"F319": "Below becomes optional and ignored",
 "F32": "Pages and components depend on models and services; controllers on application services; application on domain; domain on nothing",
+"F320": "Supports and their edits, owned by the acceptance designer. Revised to add on top: OrganisationStructureAddAnywhereTest and LevelAddAnywhereServiceTest carry the add-on-top property (held ids and places stay over 1 to 8 levels with id gaps) and drop the below-level and NotFound rows. Migrated, call shape only (AddLevelAbove(below, names) becomes AddLevelOnTop(names), addLevelAbove becomes addLevelOnTop): UpgradeKeepsPortfolioTypesTest (S2's oracle, a mechanical edit), RemoveLevelAboveTest, UnitOnALevelAboveTest, LevelService.test.ts, OnboardingStepper.levels.test.tsx. LevelsBox.removeLevel.test.tsx: the old direct add-back button tests are rewritten for the new button that opens the dialog.",
+"F321": "Hook shape: useLevelAboveChanges(isSystemAdmin, askAgain) keeps its signature. startAddingAbove(topLevel) stores the top level the Add button passes; addANamedLevel(names) takes names only and reports the usage place as the stored top level's ordinal plus one. LevelsBox passes the top level (highest ordinal) to startAddingAbove.",
+"F322": "Wire: LevelAddRequest drops [JsonRequired] on Below and keeps it as an optional field the controller ignores, so a client that still sends it is not refused and one that omits it is accepted.",
+"F323": "Sole owner of the add body; the field stays tolerated.",
+"F324": "Below no longer required.",
+"F325": "The stepper adds no level itself; it links to the Levels settings, so only its test's mock name changes.",
+"F326": "Open the Levels table of an organization with two levels, then with three levels (Teams, Portfolios, Programs) as a System Admin with Premium",
+"F327": "Rows read top level first and Teams last; no row carries a plus; exactly one button, named Add a level above the top level's units, sits above the table",
+"F328": "The admin sees the top level first, Teams last, and one clear place to add a level",
+"F329": "The rows are top first and the single button exists but a per-row plus remains, or the button sits below the table",
 "F33": "A level inserted below the top, or a form that reads a level other than its unit's",
+"F330": "Read the Edit and Remove buttons of the three-level Levels table, all levels empty",
+"F331": "Every row has Edit; Remove exists on the top row only",
+"F332": "Editing and removing work as before, Remove only for the top level",
+"F333": "Remove is offered on a level below the top",
+"F334": "Press Add a level above Programs, type the four names Solution, Solutions, Outcome, Outcomes and press Add",
+"F335": "The dialog opens with empty names; the level is saved by one add-on-top call carrying exactly those names, the levels are read again and the dialog closes",
+"F336": "The new level appears on top after the add",
+"F337": "The add is sent with a level below it, or the levels are not read again",
+"F338": "Open the Levels table with two levels, then three levels, as a System Admin without Premium, hover and press the Add button",
+"F339": "The button is disabled, its tooltip says the feature requires a premium license, no dialog opens and nothing is saved",
 "F34": "Why the upgrade left three portfolios with no types; found by the troubleshooter in S2",
+"F340": "The admin learns Premium is needed and no level is added",
+"F341": "The button is disabled without any tooltip, or only the two-level case is disabled",
+"F342": "Open the Levels table with the Teams alone as a System Admin without Premium and press Add a level above Teams",
+"F343": "The button is enabled and opens the names dialog",
+"F344": "The second level can still be added without Premium",
+"F345": "The button is disabled for every count without Premium",
+"F346": "Add a level on top of the Teams alone, of two levels and of four levels with all four names typed",
+"F347": "One LevelAdded usage event reports the new level's place counted from the Teams: Second, Third, FifthOrHigher",
+"F348": "None directly; usage counts the right place",
+"F349": "The reported place counts from the level below the top instead of the new level",
 "F35": "After any add on top or remove of the top, the leaf is first and every id is held once",
+"F350": "Open the names dialog from the Add button and read its fields; submit an add the server refuses for Premium; submit an add that never answers; look as a viewer",
+"F351": "Four empty fields without placeholder and Add disabled until all four are typed; the refusal text shows, levels are read again, nothing is reported; Add stays busy while saving; a viewer has no Add button",
+"F352": "The admin sees why an add failed, never a half-saved level; a viewer cannot add",
+"F353": "The dialog opens prefilled with seeded words or the refusal text is replaced by a generic one",
+"F354": "With one level held, open the Levels box as a System Admin and press Add a level above Teams",
+"F355": "The names dialog opens; nothing is added and no usage is reported until names are saved",
+"F356": "Adding the second level goes through the same dialog as every other level",
+"F357": "Pressing Add still adds a default level at once without asking for names",
+"F358": "Add a level on top through the settings hook",
+"F359": "Every unit list is asked again, the levels are read again and the words are read again",
 "F36": "Ids are integers; at most five levels are explored; the model has no names, licence or save race",
+"F360": "Unit pages and words show the new level at once",
+"F361": "Only the levels are read again and unit lists stay stale",
+"F362": "Add a named level on top through the levels client",
+"F363": "The four names are posted to the levels with no level below it",
+"F364": "The server receives exactly the names of the new top level",
+"F365": "The post still carries a below level",
+"F366": "The first-run set-up as a System Admin chooses to keep Teams and Portfolios",
+"F367": "No level is removed, added on top or renamed and no usage is reported",
+"F368": "Keeping the levels changes nothing",
+"F369": "The stepper adds a level when the admin keeps the levels",
 "F37": "addOnTop does not advance nextId, so an id is given twice",
+"F370": "Add levels on top of structures of one to eight levels, with ids spaced as if levels in between had been removed (a gap in ids), including the Teams alone",
+"F371": "The new level takes the highest id held plus one on the next place; every held level keeps its id and place",
+"F372": "Levels already used stay as they were",
+"F373": "The level is inserted below the top or an id is reused, the three-level case still ending the same",
+"F374": "Add a level with padded names to two levels, with blank names, without Premium, with the Teams alone without Premium",
+"F375": "Padded names are trimmed and the level lands on top leaving the level right above the leaf unchanged; blank names are all named and refused; a third level is refused without Premium; a second level is still added; nothing changes on a refusal",
+"F376": "A refused add leaves the structure unchanged",
+"F377": "The level is inserted directly above the leaf",
+"F378": "Save a level on top of levels whose ids have a gap, through the level service",
+"F379": "The saved levels are the held ones with the new level on the next place with the highest id plus one; it is announced once with the level right above the leaf unchanged; refusals announce nothing",
 "F38": "Levels change only at the top",
+"F380": "The new level reuses a free low id or is inserted below the top",
+"F381": "Add a level on top as a Premium admin, then add another, then remove the top and add again, with Premium, with a blank name and with a second admin saving first",
+"F382": "The new level takes the highest id held plus one on the next place; every held level keeps id, place, settings and items; Premium, blank-name and overtaken adds change nothing and announce nothing",
+"F383": "Levels already used stay as they were and a refused add leaves the structure unchanged",
+"F384": "The level is inserted below the top while the three-level case still ends the same",
+"F385": "Two admins add a level on top at once",
+"F386": "One add is saved; the other is told the levels changed meanwhile and announces nothing",
+"F387": "The second admin sees the new levels before deciding again",
+"F388": "Both adds are saved and two levels appear",
+"F389": "Post a level with a below field of 1, then of 9 naming a level that does not exist; post when Premium is missing and when another admin saved first",
 "F39": "Quint run and verify found no violation of leafFirst and idsUnique; the mutant that reuses an id violates idsUnique",
+"F390": "Both below values add on top and are not refused; Premium answers 403 level-needs-premium; an overtaken add answers 409 level-changed-meanwhile",
+"F391": "Clients that still send a below level keep working and land on top",
+"F392": "An unknown below level is still answered not found",
+"F393": "Create a unit on a level added on top of an upgraded installation and refresh it",
+"F394": "The unit is listed on that level and lists the items of its level",
+"F395": "Units on a new top level work like units on any level",
+"F396": "The level added for the scenario lands below the top",
+"F397": "Scan the frontend sources for places that name a level number",
+"F398": "Level numbers are named only in the places tied to them",
+"F399": "None directly; screens do not branch on a level number",
 "F4": "After the upgrade an upper unit keeps the Work Item types it read before, and the box listing configuration issues is named Configuration issues",
 "F40": "A new level can be added on top from the Levels table",
+"F400": "A new place names a level number without being listed",
+"F401": "Scan the compiled application and API code for types that build a level",
+"F402": "Only the structure and the migration copy of given places build a level; no application or API type decides where a level goes",
+"F403": "None directly; levels are placed in one place",
+"F404": "A type outside the application and API namespaces places levels, or a type orders levels without building one",
 "F41": "Add button in LevelsBox, to LevelService.addLevelOnTop, POST api/latest/levels, LevelsController, ILevelAdministration.AddLevelOnTop, OrganisationStructure.AddLevelOnTop, then the levels read again",
 "F42": "A unit form on any upper level offers that level's types",
 "F43": "Level 3 unit with a type mapped only on level 3 is built from the create form through UnitCreate, EditUpperUnit and WorkItemTypesComponent(level)",

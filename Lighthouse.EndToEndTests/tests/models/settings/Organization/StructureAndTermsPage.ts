@@ -1,5 +1,12 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
+export interface LevelNames {
+	unitSingular: string;
+	unitPlural: string;
+	itemSingular: string;
+	itemPlural: string;
+}
+
 /** Settings > Organization > Structure & terms: the Levels box and the Terminology configuration. */
 export class StructureAndTermsPage {
 	page: Page;
@@ -32,6 +39,28 @@ export class StructureAndTermsPage {
 				has: this.levelsTable,
 			}),
 		).toBeVisible();
+	}
+
+	/** The unit words of the rows, from the top level down to the Teams. */
+	async unitPluralsTopFirst(): Promise<string[]> {
+		const cells = this.levelsTable.getByRole("row").locator("td:nth-child(2)");
+		return (await cells.allTextContents()).map(
+			(words) => words.split(" · ")[1] ?? words,
+		);
+	}
+
+	/** Adds a level on top through the one button above the Levels table and its names dialog. */
+	async addLevelOnTop(names: LevelNames): Promise<void> {
+		await this.page
+			.getByRole("button", { name: /^\+ Add a level above / })
+			.click();
+		const dialog = this.page.getByRole("dialog");
+		await dialog.getByLabel("Unit (singular)").fill(names.unitSingular);
+		await dialog.getByLabel("Unit (plural)").fill(names.unitPlural);
+		await dialog.getByLabel("Item (singular)").fill(names.itemSingular);
+		await dialog.getByLabel("Item (plural)").fill(names.itemPlural);
+		await dialog.getByRole("button", { name: "Add", exact: true }).click();
+		await expect(dialog).toBeHidden();
 	}
 
 	/** Opens the rename dialog of one level, named by its ordinal (1 is where the work is done). */

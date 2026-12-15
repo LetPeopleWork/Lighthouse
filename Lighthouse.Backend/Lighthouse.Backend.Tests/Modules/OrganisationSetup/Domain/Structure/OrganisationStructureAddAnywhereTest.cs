@@ -5,8 +5,8 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure
 {
     /// <summary>
-    /// A named level goes directly above the level it is added above: every level higher up moves up one place and
-    /// keeps its id, the new level takes the highest id held plus one, and a refused add leaves the levels as they were.
+    /// A named level is added only on top: it takes the highest id held plus one on the next place, every level
+    /// held keeps its id and place, and a refused add leaves the levels as they were.
     /// </summary>
     [TestFixture]
     public class OrganisationStructureAddAnywhereTest
@@ -27,35 +27,58 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure
         private static string Shape(OrganisationStructure structure)
             => string.Join(" | ", structure.Levels.Select(level => $"{level.Id.ToNumber()}@{level.Ordinal} {level.UnitName.Plural}"));
 
-        [Test]
-        public void A_level_added_above_the_leaf_level_moves_every_level_above_it_up_one_place_and_sits_right_above_the_leaf()
-        {
-            var structure = SquadsAndInitiatives();
+        private static readonly int[] IdSpacings = [1, 2, 3, 7];
 
-            var outcome = structure.AddLevelAbove(LevelId.Team, new TermPair("  Program ", " Programs  "), Change, LevelAllowance.AnyNumber, DataFreshness.NewInstallDefault);
+        /// <summary>One to eight levels, the leaf first, the ids spaced as if levels in between had been removed.</summary>
+        private static IEnumerable<TestCaseData> HeldStructures()
+        {
+            foreach (var count in Enumerable.Range(1, 8))
+            {
+                foreach (var spacing in IdSpacings)
+                {
+                    yield return new TestCaseData(count, spacing)
+                        .SetName($"An_add_on_top_of_{count}_levels_with_ids_{spacing}_apart_keeps_every_held_level_as_it_was");
+                }
+            }
+        }
+
+        private static OrganisationStructure Holding(int count, int spacing)
+            => new(Enumerable.Range(0, count)
+                .Select(place => new Level(LevelId.FromNumber(1 + (place * spacing)), place + 1, new TermPair($"Unit{place}", $"Units{place}"), new TermPair($"Item{place}", $"Items{place}")))
+                .ToList());
+
+        /// <summary>L3: the new level takes the highest id held plus one on the next place; no held level moves or is renumbered.</summary>
+        [TestCaseSource(nameof(HeldStructures))]
+        public void An_add_on_top_gives_the_new_level_the_highest_id_plus_one_on_the_next_place_and_moves_no_held_level(int count, int spacing)
+        {
+            var structure = Holding(count, spacing);
+            var held = structure.Levels.Select(level => (Id: level.Id.ToNumber(), level.Ordinal, Unit: level.UnitName.Plural)).ToList();
+            var expected = held.Append((Id: held.Max(level => level.Id) + 1, Ordinal: count + 1, Unit: "Programs")).ToList();
+
+            var outcome = structure.AddLevelOnTop(Program, Change, LevelAllowance.AnyNumber, DataFreshness.NewInstallDefault);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(outcome, Is.EqualTo(new LevelAddOutcome.Added(LevelId.FromNumber(3))));
-                Assert.That(Shape(structure), Is.EqualTo("1@1 Squads | 3@2 Programs | 2@3 Initiatives"));
-                Assert.That(structure.RightAboveTheLeaf, Is.EqualTo(LevelId.FromNumber(3)));
-                Assert.That(structure.Top, Is.EqualTo(LevelId.Portfolio));
-                Assert.That(structure.Levels[1].UnitName.Singular, Is.EqualTo("Program"));
+                Assert.That(outcome, Is.EqualTo(new LevelAddOutcome.Added(LevelId.FromNumber(held.Max(level => level.Id) + 1))));
+                Assert.That(structure.Levels.Select(level => (Id: level.Id.ToNumber(), level.Ordinal, Unit: level.UnitName.Plural)), Is.EqualTo(expected),
+                    "A level added on top moved, renumbered or reused the id of a level that was held.");
             }
         }
 
         [Test]
-        public void A_level_added_above_the_top_level_goes_on_top_and_moves_nothing()
+        public void A_level_added_to_two_levels_sits_on_top_and_the_level_right_above_the_leaf_stays_the_same()
         {
             var structure = SquadsAndInitiatives();
 
-            var outcome = structure.AddLevelAbove(LevelId.Portfolio, Program, Change, LevelAllowance.AnyNumber, DataFreshness.NewInstallDefault);
+            var outcome = structure.AddLevelOnTop(new TermPair("  Program ", " Programs  "), Change, LevelAllowance.AnyNumber, DataFreshness.NewInstallDefault);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(outcome, Is.EqualTo(new LevelAddOutcome.Added(LevelId.FromNumber(3))));
                 Assert.That(Shape(structure), Is.EqualTo("1@1 Squads | 2@2 Initiatives | 3@3 Programs"));
                 Assert.That(structure.RightAboveTheLeaf, Is.EqualTo(LevelId.Portfolio));
+                Assert.That(structure.Top, Is.EqualTo(LevelId.FromNumber(3)));
+                Assert.That(structure.Levels[2].UnitName.Singular, Is.EqualTo("Program"));
             }
         }
 
@@ -64,23 +87,9 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure
         {
             var structure = new OrganisationStructure([new Level(LevelId.Team, 1, Squad, Ticket), new Level(LevelId.FromNumber(5), 2, Initiative, Outcome)]);
 
-            var outcome = structure.AddLevelAbove(LevelId.FromNumber(5), Program, Change, LevelAllowance.AnyNumber, DataFreshness.NewInstallDefault);
+            var outcome = structure.AddLevelOnTop(Program, Change, LevelAllowance.AnyNumber, DataFreshness.NewInstallDefault);
 
             Assert.That(outcome, Is.EqualTo(new LevelAddOutcome.Added(LevelId.FromNumber(6))));
-        }
-
-        [Test]
-        public void A_level_added_above_a_level_the_structure_does_not_hold_is_not_found_and_nothing_changes()
-        {
-            var structure = SquadsAndInitiatives();
-
-            var outcome = structure.AddLevelAbove(LevelId.FromNumber(9), Program, Change, LevelAllowance.AnyNumber, DataFreshness.NewInstallDefault);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(outcome, Is.EqualTo(new LevelAddOutcome.NotFound(LevelId.FromNumber(9))));
-                Assert.That(Shape(structure), Is.EqualTo("1@1 Squads | 2@2 Initiatives"));
-            }
         }
 
         [Test]
@@ -88,7 +97,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure
         {
             var structure = SquadsAndInitiatives();
 
-            var outcome = structure.AddLevelAbove(LevelId.Team, new TermPair("Program", " "), new TermPair("", "Changes"), LevelAllowance.AnyNumber, DataFreshness.NewInstallDefault);
+            var outcome = structure.AddLevelOnTop(new TermPair("Program", " "), new TermPair("", "Changes"), LevelAllowance.AnyNumber, DataFreshness.NewInstallDefault);
 
             using (Assert.EnterMultipleScope())
             {
@@ -103,7 +112,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure
         {
             var structure = SquadsAndInitiatives();
 
-            var outcome = structure.AddLevelAbove(LevelId.Team, Program, Change, LevelAllowance.TwoLevels, DataFreshness.NewInstallDefault);
+            var outcome = structure.AddLevelOnTop(Program, Change, LevelAllowance.TwoLevels, DataFreshness.NewInstallDefault);
 
             using (Assert.EnterMultipleScope())
             {
@@ -117,7 +126,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure
         {
             var structure = OnlySquads();
 
-            var outcome = structure.AddLevelAbove(LevelId.Team, Program, Change, LevelAllowance.TwoLevels, DataFreshness.NewInstallDefault);
+            var outcome = structure.AddLevelOnTop(Program, Change, LevelAllowance.TwoLevels, DataFreshness.NewInstallDefault);
 
             using (Assert.EnterMultipleScope())
             {
@@ -129,7 +138,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure
         [Test]
         public void An_add_without_an_allowance_is_a_programming_error()
         {
-            Assert.Throws<ArgumentNullException>(() => SquadsAndInitiatives().AddLevelAbove(LevelId.Team, Program, Change, null!, DataFreshness.NewInstallDefault));
+            Assert.Throws<ArgumentNullException>(() => SquadsAndInitiatives().AddLevelOnTop(Program, Change, null!, DataFreshness.NewInstallDefault));
         }
 
         [Test]

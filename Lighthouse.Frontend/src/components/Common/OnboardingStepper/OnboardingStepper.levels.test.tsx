@@ -279,7 +279,7 @@ describe("The first-run set-up", () => {
 		await userEvent.setup().click(screen.getByText(YES));
 
 		expect(levelService.removeLevelAbove).not.toHaveBeenCalled();
-		expect(levelService.addLevelAbove).not.toHaveBeenCalled();
+		expect(levelService.addLevelOnTop).not.toHaveBeenCalled();
 		expect(levelService.renameLevel).not.toHaveBeenCalled();
 		expect(levelService.dismissTypeOnBothLevels).not.toHaveBeenCalled();
 		expect(usageReported.report).not.toHaveBeenCalled();

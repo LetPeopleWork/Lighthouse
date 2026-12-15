@@ -78,7 +78,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 
         public Task<LevelWriteOutcome> AddLevelAbove() => levelAddBack.AddLevelAbove();
 
-        public async Task<LevelWriteOutcome> AddLevelAbove(LevelId below, LevelNames names)
+        public async Task<LevelWriteOutcome> AddLevelOnTop(LevelNames names)
         {
             ArgumentNullException.ThrowIfNull(names);
             var read = await structureStore.LoadForChange(CancellationToken.None);
@@ -87,22 +87,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
                 return new LevelWriteOutcome.NotFound();
             }
 
-            return read.Structure.AddLevelAbove(below, names.UnitName, names.ItemName, levelAddBack.AllowanceForANewLevel(), DataFreshness.NewInstallDefault) switch
+            return read.Structure.AddLevelOnTop(names.UnitName, names.ItemName, levelAddBack.AllowanceForANewLevel(), DataFreshness.NewInstallDefault) switch
             {
                 LevelAddOutcome.Added added => await SaveTheAdd(read, added.Level),
                 LevelAddOutcome.NameMissing missing => new LevelWriteOutcome.NameMissing(missing.Fields),
                 LevelAddOutcome.NeedsPremium => new LevelWriteOutcome.NeedsPremium(),
                 _ => new LevelWriteOutcome.NotFound(),
             };
-        }
-
-        public async Task<LevelWriteOutcome> AddLevelOnTop(LevelNames names)
-        {
-            ArgumentNullException.ThrowIfNull(names);
-            var read = await structureStore.LoadForChange(CancellationToken.None);
-            return read is null
-                ? new LevelWriteOutcome.NotFound()
-                : await AddLevelAbove(read.Structure.Top, names);
         }
 
         private Task<LevelWriteOutcome> SaveTheAdd(StructureForChange read, LevelId level)

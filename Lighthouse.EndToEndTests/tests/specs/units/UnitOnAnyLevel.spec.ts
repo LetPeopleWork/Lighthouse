@@ -1,5 +1,6 @@
 import type { APIRequestContext } from "@playwright/test";
 import { expect, testWithDemoData } from "../../fixutres/LighthouseFixture";
+import type { OverviewPage } from "../../models/overview/OverviewPage";
 
 // Premium scenario: a third level needs a Premium licence, which CI uploads before Playwright runs.
 const DEPENDENCIES_SCENARIO_ID = 12;
@@ -9,20 +10,29 @@ const UPPER_UNIT_NAME = "Project Ocean Explorer";
 const PROGRAM_NAME = "Digital Ocean Program";
 const PROGRAM_ITEM_TYPE = "Change";
 
+/** Adds the Programs through the one Add button above the Levels table, then reads the number the level was given. */
 const addTheProgramsOnTop = async (
+	overviewPage: OverviewPage,
 	request: APIRequestContext,
 ): Promise<number> => {
-	const response = await request.post("/api/latest/levels", {
-		data: {
-			below: 2,
-			unitSingular: "Program",
-			unitPlural: "Programs",
-			itemSingular: "Change",
-			itemPlural: "Changes",
-		},
+	await overviewPage.lighthousePage.open();
+	const settingsPage = await overviewPage.lighthousePage.goToSettings();
+	const structureAndTerms = await settingsPage.goToStructureAndTerms();
+	await structureAndTerms.waitUntilLevelsAreShown();
+	await structureAndTerms.addLevelOnTop({
+		unitSingular: "Program",
+		unitPlural: "Programs",
+		itemSingular: "Change",
+		itemPlural: "Changes",
 	});
-	expect(response.ok(), "the level of Programs must be added first").toBe(true);
-	return (await response.json()).level;
+	await expect
+		.poll(() => structureAndTerms.unitPluralsTopFirst())
+		.toEqual(["Programs", "Portfolios", "Teams"]);
+
+	const levels = await (await request.get("/api/latest/levels")).json();
+	return levels.find(
+		(held: { unitPlural: string }) => held.unitPlural === "Programs",
+	).level;
 };
 
 /** Ticks a type for the new level on a connection, as the connection's mapping editor does; a new level starts with none. */
@@ -110,7 +120,7 @@ testWithDependencies(
 			throw new Error(`Demo scenario did not seed ${UPPER_UNIT_NAME}`);
 		}
 
-		const level = await addTheProgramsOnTop(request);
+		const level = await addTheProgramsOnTop(overviewPage, request);
 		let program: number | undefined;
 		try {
 			program = await createAProgramLike(request, level, upperUnit.id);

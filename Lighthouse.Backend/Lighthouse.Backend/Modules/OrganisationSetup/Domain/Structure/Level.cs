@@ -29,7 +29,5 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
         internal Level Named(TermPair unitName, TermPair itemName) => new(Id, Ordinal, unitName, itemName, Freshness);
 
         internal Level KeptFresh(DataFreshness freshness) => new(Id, Ordinal, UnitName, ItemName, freshness);
-
-        internal Level MovedUpOnePlace() => new(Id, Ordinal + 1, UnitName, ItemName, Freshness);
     }
 }

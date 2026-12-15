@@ -84,15 +84,7 @@ describe("LevelService", () => {
 		expect(mockedAxios.delete).toHaveBeenCalledWith("/levels/2");
 	});
 
-	it("adds the level above back by posting to the levels", async () => {
-		mockedAxios.post.mockResolvedValueOnce({ data: undefined });
-
-		await levelService.addLevelAbove();
-
-		expect(mockedAxios.post).toHaveBeenCalledWith("/levels");
-	});
-
-	it("adds a named level directly above the given level by posting the level and the four names", async () => {
+	it("adds a named level on top by posting the four names and no level below it", async () => {
 		mockedAxios.post.mockResolvedValueOnce({ data: undefined });
 		const names = {
 			unitSingular: "Program",
@@ -101,12 +93,9 @@ describe("LevelService", () => {
 			itemPlural: "Changes",
 		};
 
-		await levelService.addLevelAbove(2, names);
+		await levelService.addLevelOnTop(names);
 
-		expect(mockedAxios.post).toHaveBeenCalledWith("/levels", {
-			below: 2,
-			...names,
-		});
+		expect(mockedAxios.post).toHaveBeenCalledWith("/levels", names);
 	});
 });
 

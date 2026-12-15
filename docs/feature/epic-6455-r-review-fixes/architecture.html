@@ -1660,6 +1660,13 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/U
 <pre><code>adds on top
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/LevelAddRequest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Below becomes optional and ignored
+</code></pre>
+
 <p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.addOnTop.test.tsx</p>
 
 <h4>Verification</h4>
@@ -1677,6 +1684,22 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/AddLevelAnywhereTest.cs</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/LevelsControllerAddAnywhereTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/Structure/OrganisationStructureAddAnywhereTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelAddAnywhereServiceTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeKeepsPortfolioTypesTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UnitOnALevelAboveTest.cs</p>
+
+<p>Lighthouse.Frontend/src/services/Api/LevelService.test.ts</p>
+
+<p>Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx</p>
 
 <p>None.</p>
 
@@ -1717,6 +1740,15 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <h5>Decisions</h5>
 
 <pre><code>The Levels table lists levels by ordinal descending (top first, Teams last) with one button above it, + Add a level above &lt;top level&#x27;s units&gt;, which opens the existing level-names dialog empty and saves through LevelService.addLevelOnTop(names). Per-row plus, AddLevelAboveRow and the old separate add-back button are removed; Edit and Remove stay. The button is disabled with the Premium tooltip when two or more levels exist without Premium; the add-back with no body stays in the API for the separately released client.
+</code></pre>
+
+<pre><code>Supports and their edits, owned by the acceptance designer. Revised to add on top: OrganisationStructureAddAnywhereTest and LevelAddAnywhereServiceTest carry the add-on-top property (held ids and places stay over 1 to 8 levels with id gaps) and drop the below-level and NotFound rows. Migrated, call shape only (AddLevelAbove(below, names) becomes AddLevelOnTop(names), addLevelAbove becomes addLevelOnTop): UpgradeKeepsPortfolioTypesTest (S2&#x27;s oracle, a mechanical edit), RemoveLevelAboveTest, UnitOnALevelAboveTest, LevelService.test.ts, OnboardingStepper.levels.test.tsx. LevelsBox.removeLevel.test.tsx: the old direct add-back button tests are rewritten for the new button that opens the dialog.
+</code></pre>
+
+<pre><code>Hook shape: useLevelAboveChanges(isSystemAdmin, askAgain) keeps its signature. startAddingAbove(topLevel) stores the top level the Add button passes; addANamedLevel(names) takes names only and reports the usage place as the stored top level&#x27;s ordinal plus one. LevelsBox passes the top level (highest ordinal) to startAddingAbove.
+</code></pre>
+
+<pre><code>Wire: LevelAddRequest drops [JsonRequired] on Below and keeps it as an optional field the controller ignores, so a client that still sends it is not refused and one that omits it is accepted.
 </code></pre>
 
 <h5>Constraints</h5>
@@ -1795,6 +1827,15 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <p>Extend</p>
 
 <pre><code>Mock follows the renamed method.
+</code></pre>
+
+<p>LevelAddRequest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/LevelAddRequest.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>Sole owner of the add body; the field stays tolerated.
 </code></pre>
 
 <h5>Impact</h5>
@@ -1932,6 +1973,24 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <p>Changed</p>
 
 <pre><code>Becomes the one Add button for any level count.
+</code></pre>
+
+<p>dto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/LevelAddRequest.cs:12</p>
+
+<p>Changed</p>
+
+<pre><code>Below no longer required.
+</code></pre>
+
+<p>component</p>
+
+<p>Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.tsx:138</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>The stepper adds no level itself; it links to the Levels settings, so only its test&#x27;s mock name changes.
 </code></pre>
 
 <h5>Agreement</h5>

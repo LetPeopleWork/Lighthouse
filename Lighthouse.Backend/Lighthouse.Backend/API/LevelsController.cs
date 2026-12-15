@@ -103,7 +103,8 @@ namespace Lighthouse.Backend.API
         }
 
         // Without a body this is the add-back a separately released client relies on, which stays free; with one it
-        // names a level and the level it goes directly above, and the service refuses a third level without Premium.
+        // adds a named level on top, ignoring any level the client names below it, and the service refuses a third
+        // level without Premium.
         [HttpPost]
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public async Task<ActionResult<LevelDto>> AddLevel([FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] LevelAddRequest? request, CancellationToken cancellationToken)
@@ -117,15 +118,10 @@ namespace Lighthouse.Backend.API
             var leaf = levels.Single(held => held.Position.IsLeaf);
             var outcome = request is null
                 ? await levelAdministration.AddLevelAbove()
-                : await levelAdministration.AddLevelAbove(LevelId.FromNumber(request.Below), request.ToNames());
+                : await levelAdministration.AddLevelOnTop(request.ToNames());
             return outcome switch
             {
                 LevelWriteOutcome.Done => await TheAddedLevel(levels, cancellationToken),
-                LevelWriteOutcome.NotFound when request is not null => this.RefusedWithCode(
-                    StatusCodes.Status404NotFound,
-                    LevelNotFoundCode,
-                    $"There is no level {request.Below} to add a level above.",
-                    "Read the levels with GET api/latest/levels and add the level above one of the levels it answers, by the number in its level field."),
                 LevelWriteOutcome.NotFound => this.RefusedWithCode(
                     StatusCodes.Status404NotFound,
                     LevelNotFoundCode,

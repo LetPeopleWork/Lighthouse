@@ -29,10 +29,18 @@ const portfolioListsAskedAgain = (invalidate: {
 			) === JSON.stringify(pageFreshQueryKey(["units-of-level"])),
 	).length;
 
+const solutions = {
+	unitSingular: "Solution",
+	unitPlural: "Solutions",
+	itemSingular: "Outcome",
+	itemPlural: "Outcomes",
+};
+
 const theChanges = () => {
 	const queryClient = new QueryClient();
 	const invalidate = vi.spyOn(queryClient, "invalidateQueries");
 	const levelService = createMockLevelService();
+	levelService.addLevelOnTop = vi.fn().mockResolvedValue(undefined);
 	const terminologyService = createMockTerminologyService();
 	const askForTheLevelsAgain = vi.fn();
 	const wrapper = ({ children }: { children: React.ReactNode }) => (
@@ -61,7 +69,7 @@ const theChanges = () => {
 	};
 };
 
-/** Removing or adding back the level above changes which Portfolios exist to show, so every Portfolio list asks again. */
+/** Removing the top level or adding one on top changes which Portfolios exist to show, so every Portfolio list asks again. */
 describe("useLevelAboveChanges", () => {
 	it("asks the Portfolios again after the level above is removed", async () => {
 		const { result, invalidate } = theChanges();
@@ -71,16 +79,12 @@ describe("useLevelAboveChanges", () => {
 		expect(portfolioListsAskedAgain(invalidate)).toBe(1);
 	});
 
-	it("asks the Portfolios again after the level above is added back", async () => {
+	it("asks the Portfolios again after a level is added on top", async () => {
 		const { result, invalidate } = theChanges();
 
-		act(() => {
-			result.current.adding?.add();
-		});
+		await act(() => result.current.addANamedLevel(solutions));
 
-		await vi.waitFor(() =>
-			expect(portfolioListsAskedAgain(invalidate)).toBe(1),
-		);
+		expect(portfolioListsAskedAgain(invalidate)).toBe(1);
 	});
 
 	it("reads the words and the levels again after the level above is removed", async () => {
@@ -159,46 +163,19 @@ describe("useLevelAboveChanges", () => {
 		},
 	);
 
-	it("reads the words and the levels again after the level above is added back", async () => {
+	it("reads the words and the levels again after a level is added on top", async () => {
 		const { result, terminologyService, askForTheLevelsAgain } = theChanges();
 		await vi.waitFor(() =>
 			expect(terminologyService.getAllTerminology).toHaveBeenCalledTimes(1),
 		);
 
-		act(() => {
-			result.current.adding?.add();
-		});
+		await act(() => result.current.addANamedLevel(solutions));
 
-		await vi.waitFor(() =>
-			expect(askForTheLevelsAgain).toHaveBeenCalledTimes(1),
-		);
+		expect(askForTheLevelsAgain).toHaveBeenCalledTimes(1);
 		await vi.waitFor(() =>
 			expect(
 				vi.mocked(terminologyService.getAllTerminology).mock.calls.length,
 			).toBeGreaterThan(1),
 		);
-	});
-
-	it("shows no failure before an add, the failure once an add fails, and none while the next add is on its way", async () => {
-		const { result, levelService } = theChanges();
-		expect(result.current.adding?.addFailed).toBe(false);
-		vi.mocked(levelService.addLevelAbove).mockRejectedValueOnce(
-			new Error("offline"),
-		);
-
-		act(() => {
-			result.current.adding?.add();
-		});
-		await vi.waitFor(() => expect(result.current.adding?.addFailed).toBe(true));
-
-		vi.mocked(levelService.addLevelAbove).mockReturnValueOnce(
-			new Promise<void>(() => {}),
-		);
-		act(() => {
-			result.current.adding?.add();
-		});
-
-		expect(result.current.adding?.isAdding).toBe(true);
-		expect(result.current.adding?.addFailed).toBe(false);
 	});
 });

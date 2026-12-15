@@ -13,9 +13,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 
         Task<LevelWriteOutcome> AddLevelAbove();
 
-        /// <param name="below">The level the new level goes directly above.</param>
-        Task<LevelWriteOutcome> AddLevelAbove(LevelId below, LevelNames names);
-
         /// <summary>Adds a level on top of the levels the organization holds.</summary>
         Task<LevelWriteOutcome> AddLevelOnTop(LevelNames names);
     }

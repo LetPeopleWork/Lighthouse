@@ -12,7 +12,9 @@ import { fireAndForget } from "../../../utils/fireAndForget";
 
 const LEVEL_HOLDS_UNITS = "level-holds-units";
 
-const RIGHT_ABOVE_THE_TEAMS = 2;
+const THE_TEAMS_PLACE = 1;
+
+const RIGHT_ABOVE_THE_TEAMS = THE_TEAMS_PLACE + 1;
 
 /** How a System Admin removes the level above from its row; undefined for anybody else. */
 export interface LevelRemoval {
@@ -21,9 +23,8 @@ export interface LevelRemoval {
 }
 
 /**
- * Lets a System Admin remove the empty top level, add the level above the Teams back, and add a named level directly
- * above any level. Every screen reads the levels, the words and
- * the unit lists again after either, and a removal refused because the level holds units reads the levels again
+ * Lets a System Admin remove the empty top level and add a named level on top. Every screen reads the levels, the
+ * words and the unit lists again after either, and a removal refused because the level holds units reads the levels again
  * so the count shown is current.
  */
 export const useLevelAboveChanges = (
@@ -40,8 +41,6 @@ export const useLevelAboveChanges = (
 	const [levelBeingAddedAbove, setLevelBeingAddedAbove] = useState<
 		ILevel | undefined
 	>(undefined);
-	const [isAdding, setIsAdding] = useState(false);
-	const [addFailed, setAddFailed] = useState(false);
 
 	const removal: LevelRemoval | undefined = isSystemAdmin
 		? {
@@ -76,25 +75,10 @@ export const useLevelAboveChanges = (
 		});
 	};
 
-	const addTheLevel = async () => {
-		setIsAdding(true);
-		setAddFailed(false);
-		try {
-			await levelService.addLevelAbove();
-			refetchTerminology();
-			askForTheLevelsAgain();
-			fireAndForget(unitListsChanged());
-		} catch {
-			setAddFailed(true);
-		} finally {
-			setIsAdding(false);
-		}
-	};
-
 	// A refusal reads the levels again, so what is shown is current, and reaches the dialog, which shows its text.
-	const addANamedLevel = async (below: ILevel, names: ILevelNames) => {
+	const addANamedLevel = async (names: ILevelNames) => {
 		try {
-			await levelService.addLevelAbove(below.level, names);
+			await levelService.addLevelOnTop(names);
 		} catch (error) {
 			askForTheLevelsAgain();
 			throw error;
@@ -104,7 +88,9 @@ export const useLevelAboveChanges = (
 		fireAndForget(unitListsChanged());
 		reportUsage({
 			name: UsageDataEventName.LevelAdded,
-			levelPlace: usageDataLevelPlaceOf(below.ordinal + 1),
+			levelPlace: usageDataLevelPlaceOf(
+				(levelBeingAddedAbove?.ordinal ?? THE_TEAMS_PLACE) + 1,
+			),
 		});
 	};
 
@@ -117,8 +103,5 @@ export const useLevelAboveChanges = (
 		levelBeingRemoved,
 		removeTheLevel,
 		stopRemoving: () => setLevelBeingRemoved(undefined),
-		adding: isSystemAdmin
-			? { isAdding, addFailed, add: () => fireAndForget(addTheLevel()) }
-			: undefined,
 	};
 };

@@ -11,8 +11,8 @@ namespace Lighthouse.Backend.Tests.API
 {
     /// <summary>
     /// What the levels controller answers once a structure can hold more than two levels: a named add reaches the
-    /// service with the level it goes above and its names and answers the level that was added, each refusal says
-    /// what to do, and only the top level can be removed by its id.
+    /// service with its names, goes on top whatever level a client names, and answers the level that was added, each
+    /// refusal says what to do, and only the top level can be removed by its id.
     /// </summary>
     [TestFixture]
     public class LevelsControllerAddAnywhereTest
@@ -22,6 +22,8 @@ namespace Lighthouse.Backend.Tests.API
         private static readonly LevelView Programs = new(LevelId.FromNumber(3), 2, "Program", "Programs", "Change", "Changes");
 
         private static readonly LevelView Initiatives = new(LevelId.Portfolio, 3, "Initiative", "Initiatives", "Feature", "Features");
+
+        private static readonly LevelView OnTop = new(LevelId.FromNumber(3), 3, "Program", "Programs", "Change", "Changes");
 
         private static readonly LevelAddRequest AProgramAboveTheSquads = new(1, "Program", "Programs", "Change", "Changes");
 
@@ -47,7 +49,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         private void AddingAProgramAnswers(LevelWriteOutcome outcome)
-            => levelAdministration.Setup(administration => administration.AddLevelAbove(LevelId.Team, new LevelNames("Program", "Programs", "Change", "Changes"))).ReturnsAsync(outcome);
+            => levelAdministration.Setup(administration => administration.AddLevelOnTop(new LevelNames("Program", "Programs", "Change", "Changes"))).ReturnsAsync(outcome);
 
         private static void ThenTheProblemIs(ProblemDetails? problem, string title, string detail)
         {
@@ -81,14 +83,25 @@ namespace Lighthouse.Backend.Tests.API
         {
             structureQuery.SetupSequence(query => query.Structure(It.IsAny<CancellationToken>()))
                 .ReturnsAsync(Holding(Squads, Initiatives))
-                .ReturnsAsync(Holding(Squads, Programs, Initiatives));
+                .ReturnsAsync(Holding(Squads, Initiatives, OnTop));
             AddingAProgramAnswers(new LevelWriteOutcome.Done());
 
             var response = await new LevelsController(structureQuery.Object, levelAdministration.Object).AddLevel(AProgramAboveTheSquads, CancellationToken.None);
 
             using var _ = Assert.EnterMultipleScope();
-            Assert.That((response.Result as CreatedAtActionResult)?.Value, Is.EqualTo(new LevelDto(3, 2, "Program", "Programs", "Change", "Changes", 0)));
+            Assert.That((response.Result as CreatedAtActionResult)?.Value, Is.EqualTo(new LevelDto(3, 3, "Program", "Programs", "Change", "Changes", 0)));
             levelAdministration.Verify(administration => administration.AddLevelAbove(), Times.Never);
+        }
+
+        [TestCase(1)]
+        [TestCase(9)]
+        public async Task A_client_that_still_names_a_level_to_add_above_adds_on_top_and_is_not_refused(int below)
+        {
+            AddingAProgramAnswers(new LevelWriteOutcome.NeedsPremium());
+
+            await Subject(Squads, Initiatives).AddLevel(AProgramAboveTheSquads with { Below = below }, CancellationToken.None);
+
+            levelAdministration.Verify(administration => administration.AddLevelOnTop(new LevelNames("Program", "Programs", "Change", "Changes")), Times.Once);
         }
 
         [Test]
@@ -107,23 +120,12 @@ namespace Lighthouse.Backend.Tests.API
             string? unitSingular, string? unitPlural, string? itemSingular, string? itemPlural,
             string expectedUnitSingular, string expectedUnitPlural, string expectedItemSingular, string expectedItemPlural)
         {
-            levelAdministration.Setup(administration => administration.AddLevelAbove(It.IsAny<LevelId>(), It.IsAny<LevelNames>())).ReturnsAsync(new LevelWriteOutcome.NeedsPremium());
+            levelAdministration.Setup(administration => administration.AddLevelOnTop(It.IsAny<LevelNames>())).ReturnsAsync(new LevelWriteOutcome.NeedsPremium());
 
             await Subject(Squads, Initiatives).AddLevel(new LevelAddRequest(1, unitSingular, unitPlural, itemSingular, itemPlural), CancellationToken.None);
 
-            levelAdministration.Verify(administration => administration.AddLevelAbove(
-                LevelId.Team, new LevelNames(expectedUnitSingular, expectedUnitPlural, expectedItemSingular, expectedItemPlural)), Times.Once);
-        }
-
-        [Test]
-        public async Task A_named_add_above_a_level_there_is_not_says_where_to_read_the_levels()
-        {
-            levelAdministration.Setup(administration => administration.AddLevelAbove(LevelId.FromNumber(9), It.IsAny<LevelNames>())).ReturnsAsync(new LevelWriteOutcome.NotFound());
-
-            var response = await Subject(Squads, Initiatives).AddLevel(AProgramAboveTheSquads with { Below = 9 }, CancellationToken.None);
-
-            ThenTheProblemIs(response.Result.TheProblem(), "There is no level 9 to add a level above.",
-                "Read the levels with GET api/latest/levels and add the level above one of the levels it answers, by the number in its level field.");
+            levelAdministration.Verify(administration => administration.AddLevelOnTop(
+                new LevelNames(expectedUnitSingular, expectedUnitPlural, expectedItemSingular, expectedItemPlural)), Times.Once);
         }
 
         [Test]
@@ -143,8 +145,23 @@ namespace Lighthouse.Backend.Tests.API
 
             var response = await Subject(Squads, Initiatives).AddLevel(AProgramAboveTheSquads, CancellationToken.None);
 
+            using var _ = Assert.EnterMultipleScope();
+            Assert.That((response.Result as ObjectResult)?.StatusCode, Is.EqualTo(403));
+            Assert.That(response.Result.TheProblem()?.Extensions["code"]?.ToString(), Is.EqualTo("level-needs-premium"));
             ThenTheProblemIs(response.Result.TheProblem(), "The level was not added.",
                 "More than two levels need a Premium license. Add a Premium license under Settings, then add the level again.");
+        }
+
+        [Test]
+        public async Task An_add_overtaken_by_another_admin_answers_that_the_levels_changed_meanwhile()
+        {
+            AddingAProgramAnswers(new LevelWriteOutcome.ChangedMeanwhile());
+
+            var response = await Subject(Squads, Initiatives).AddLevel(AProgramAboveTheSquads, CancellationToken.None);
+
+            using var _ = Assert.EnterMultipleScope();
+            Assert.That((response.Result as ObjectResult)?.StatusCode, Is.EqualTo(409));
+            Assert.That(response.Result.TheProblem()?.Extensions["code"]?.ToString(), Is.EqualTo("level-changed-meanwhile"));
         }
 
         [Test]

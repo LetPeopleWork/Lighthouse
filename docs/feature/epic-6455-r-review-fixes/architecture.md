@@ -1687,6 +1687,14 @@ Extend
 adds on top
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/LevelAddRequest\.cs
+
+Extend
+
+```text
+Below becomes optional and ignored
+```
+
 Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.addOnTop\.test\.tsx
 
 #### Verification
@@ -1705,6 +1713,22 @@ Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/useLevelAboveChanges\.
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/AddLevelAnywhereTest\.cs
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/LevelsControllerAddAnywhereTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Domain\/Structure\/OrganisationStructureAddAnywhereTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Application\/Structure\/LevelAddAnywhereServiceTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpgradeKeepsPortfolioTypesTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RemoveLevelAboveTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UnitOnALevelAboveTest\.cs
+
+Lighthouse\.Frontend\/src\/services\/Api\/LevelService\.test\.ts
+
+Lighthouse\.Frontend\/src\/components\/Common\/OnboardingStepper\/OnboardingStepper\.levels\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.removeLevel\.test\.tsx
 
 None.
 
@@ -1752,6 +1776,18 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/L
 
 ```text
 The Levels table lists levels by ordinal descending (top first, Teams last) with one button above it, + Add a level above <top level's units>, which opens the existing level-names dialog empty and saves through LevelService.addLevelOnTop(names). Per-row plus, AddLevelAboveRow and the old separate add-back button are removed; Edit and Remove stay. The button is disabled with the Premium tooltip when two or more levels exist without Premium; the add-back with no body stays in the API for the separately released client.
+```
+
+```text
+Supports and their edits, owned by the acceptance designer. Revised to add on top: OrganisationStructureAddAnywhereTest and LevelAddAnywhereServiceTest carry the add-on-top property (held ids and places stay over 1 to 8 levels with id gaps) and drop the below-level and NotFound rows. Migrated, call shape only (AddLevelAbove(below, names) becomes AddLevelOnTop(names), addLevelAbove becomes addLevelOnTop): UpgradeKeepsPortfolioTypesTest (S2's oracle, a mechanical edit), RemoveLevelAboveTest, UnitOnALevelAboveTest, LevelService.test.ts, OnboardingStepper.levels.test.tsx. LevelsBox.removeLevel.test.tsx: the old direct add-back button tests are rewritten for the new button that opens the dialog.
+```
+
+```text
+Hook shape: useLevelAboveChanges(isSystemAdmin, askAgain) keeps its signature. startAddingAbove(topLevel) stores the top level the Add button passes; addANamedLevel(names) takes names only and reports the usage place as the stored top level's ordinal plus one. LevelsBox passes the top level (highest ordinal) to startAddingAbove.
+```
+
+```text
+Wire: LevelAddRequest drops [JsonRequired] on Below and keeps it as an optional field the controller ignores, so a client that still sends it is not refused and one that omits it is accepted.
 ```
 
 ##### Constraints
@@ -1838,6 +1874,16 @@ Extend
 
 ```text
 Mock follows the renamed method.
+```
+
+LevelAddRequest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/LevelAddRequest\.cs\:12
+
+Extend
+
+```text
+Sole owner of the add body; the field stays tolerated.
 ```
 
 ##### Impact
@@ -1990,6 +2036,26 @@ Changed
 
 ```text
 Becomes the one Add button for any level count.
+```
+
+dto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/LevelAddRequest\.cs\:12
+
+Changed
+
+```text
+Below no longer required.
+```
+
+component
+
+Lighthouse\.Frontend\/src\/components\/Common\/OnboardingStepper\/OnboardingStepper\.tsx\:138
+
+UnchangedCompatible
+
+```text
+The stepper adds no level itself; it links to the Levels settings, so only its test's mock name changes.
 ```
 
 ##### Agreement

@@ -21,11 +21,8 @@ export interface ILevelService extends IUpgradeNotesService {
 	renameLevel(level: number, names: ILevelNames): Promise<void>;
 	/** Removes the top level, by default the one above the level where the work is done; it must hold no unit. */
 	removeLevelAbove(level?: number): Promise<void>;
-	/**
-	 * Adds a level. Without arguments, the level above the one where the work is done comes back in its
-	 * seeded words; with them, a level named `names` goes directly above the level `below`.
-	 */
-	addLevelAbove(below?: number, names?: ILevelNames): Promise<void>;
+	/** Adds a level named `names` on top of the levels the organization holds. */
+	addLevelOnTop(names: ILevelNames): Promise<void>;
 }
 
 export class LevelService extends BaseApiService implements ILevelService {
@@ -48,13 +45,9 @@ export class LevelService extends BaseApiService implements ILevelService {
 		});
 	}
 
-	public addLevelAbove(below?: number, names?: ILevelNames): Promise<void> {
+	public addLevelOnTop(names: ILevelNames): Promise<void> {
 		return this.withErrorHandling(async () => {
-			if (below === undefined || names === undefined) {
-				await this.apiService.post("/levels");
-				return;
-			}
-			await this.apiService.post("/levels", { below, ...names });
+			await this.apiService.post("/levels", names);
 		});
 	}
 
