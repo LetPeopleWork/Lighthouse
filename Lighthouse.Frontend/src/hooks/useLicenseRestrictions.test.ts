@@ -31,7 +31,6 @@ const mockPortfolioService = {
 	getPortfolios: vi.fn(),
 	getPortfolio: vi.fn(),
 	getPortfolioSettings: vi.fn(),
-	validatePortfolioSettings: vi.fn(),
 	createPortfolio: vi.fn(),
 	refreshForecastsForPortfolio: vi.fn(),
 	refreshFeaturesForAllPortfolios: vi.fn(),

@@ -507,6 +507,8 @@ describe("A refused create of a Portfolio", () => {
 		});
 		const unitService = new UnitService();
 		context.unitService.saveUnit = unitService.saveUnit.bind(unitService);
+		context.unitService.validateUnit =
+			unitService.validateUnit.bind(unitService);
 		globalThis.history.pushState({}, "", path);
 		render(
 			<QueryClientProvider client={new QueryClient()}>
@@ -546,7 +548,7 @@ describe("A refused create of a Portfolio", () => {
 			},
 		]);
 		mockedAxios.client.post.mockImplementation((url: string) =>
-			url === "/portfolios/validate"
+			url === "/levels/2/units/validate"
 				? Promise.resolve({ data: true })
 				: Promise.reject(aRefusalWithBody(PORTFOLIO_WORDS)),
 		);

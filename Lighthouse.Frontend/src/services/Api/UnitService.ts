@@ -29,6 +29,11 @@ export interface IUnitService {
 		level: L,
 		settings: UnitSettingsOfLevel<L>,
 	): Promise<UnitSettingsOfLevel<L>>;
+	/** Whether the settings would be accepted for a unit on this level, saving nothing; the item types are checked against the ones the level lists. */
+	validateUnit<L extends number>(
+		level: L,
+		settings: UnitSettingsOfLevel<L>,
+	): Promise<boolean>;
 	/** The unit, or nothing when it is not there or the caller may not read it. */
 	getUnit<L extends number>(
 		level: L,
@@ -136,6 +141,23 @@ export class UnitService extends BaseApiService implements IUnitService {
 				settings,
 			);
 			return response.data;
+		});
+	}
+
+	validateUnit<L extends number>(
+		level: L,
+		settings: UnitSettingsOfLevel<L>,
+	): Promise<boolean> {
+		return this.withErrorHandling(async () => {
+			const response = await this.apiService.post<
+				boolean | { isValid?: boolean }
+			>(`/levels/${level}/units/validate`, settings);
+
+			if (typeof response.data === "boolean") {
+				return response.data;
+			}
+
+			return response.data.isValid === true;
 		});
 	}
 

@@ -14,9 +14,6 @@ export interface IPortfolioService {
 	): Promise<IPortfolioSettings>;
 	refreshFeaturesForAllPortfolios(): Promise<void>;
 	refreshForecastsForPortfolio(id: number): Promise<void>;
-	validatePortfolioSettings(
-		portfolioSettings: IPortfolioSettings,
-	): Promise<boolean>;
 	/** How many Features the Portfolio held after its last update. */
 	getSize(id: number): Promise<IPortfolioSize>;
 }
@@ -106,22 +103,6 @@ export class PortfolioService
 	async refreshForecastsForPortfolio(id: number): Promise<void> {
 		await this.withErrorHandling(async () => {
 			await this.apiService.post<IUpperUnit>(`/forecast/update/${id}`);
-		});
-	}
-
-	validatePortfolioSettings(
-		portfolioSettings: IPortfolioSettings,
-	): Promise<boolean> {
-		return this.withErrorHandling(async () => {
-			const response = await this.apiService.post<
-				boolean | { isValid?: boolean }
-			>("/portfolios/validate", portfolioSettings);
-
-			if (typeof response.data === "boolean") {
-				return response.data;
-			}
-
-			return response.data.isValid === true;
 		});
 	}
 }

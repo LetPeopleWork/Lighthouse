@@ -159,8 +159,14 @@ namespace Lighthouse.Backend.API
             return Ok(newUpperUnitOnItsConnection.ToPortfolioSettingDto(sizeGuess, [], UnitNames.None));
         }
 
+        /// <summary>Checks a Portfolio through the old address, which names no level, so its types are checked against the Portfolio level.</summary>
         [NonAction]
-        public async Task<ActionResult<object>> Validate(PortfolioSettingDto upperUnitSettingDto, CancellationToken cancellationToken = default)
+        public Task<ActionResult<object>> Validate(PortfolioSettingDto upperUnitSettingDto, CancellationToken cancellationToken = default)
+            => Validate(LevelId.Portfolio, upperUnitSettingDto, cancellationToken);
+
+        /// <summary>Checks an upper unit as it would be created on the level its address names, so its types are those that level lists.</summary>
+        [NonAction]
+        public async Task<ActionResult<object>> Validate(LevelId level, PortfolioSettingDto upperUnitSettingDto, CancellationToken cancellationToken = default)
         {
             var workTrackingSystem = connectionReader.Find(upperUnitSettingDto.WorkTrackingSystemConnectionId);
             if (workTrackingSystem == null)
@@ -176,6 +182,7 @@ namespace Lighthouse.Backend.API
             }
 
             upperUnitOnItsConnection.SyncWithPortfolioSettings(upperUnitSettingDto, unitReader);
+            upperUnit.PlaceOnUpperLevel(level);
 
             if (await unitItemTypes.Validate(upperUnit, cancellationToken) is { } refused)
             {

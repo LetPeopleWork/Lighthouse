@@ -50,6 +50,9 @@ const renderedForm = vi.hoisted(() => ({
 	getProjectSettings: undefined as
 		| undefined
 		| (() => Promise<IPortfolioSettings>),
+	validateProjectSettings: undefined as
+		| undefined
+		| ((settings: IPortfolioSettings) => Promise<boolean>),
 }));
 
 vi.mock(
@@ -58,8 +61,12 @@ vi.mock(
 		default: (props: {
 			title: string;
 			getProjectSettings: () => Promise<IPortfolioSettings>;
+			validateProjectSettings: (
+				settings: IPortfolioSettings,
+			) => Promise<boolean>;
 		}) => {
 			renderedForm.getProjectSettings = props.getProjectSettings;
+			renderedForm.validateProjectSettings = props.validateProjectSettings;
 			lastFormTitle.value = props.title;
 			return (
 				<div data-testid="modify-project-settings">ModifyUpperUnitSettings</div>
@@ -111,15 +118,14 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 }));
 
 describe("EditUpperUnit", () => {
-	let mockPortfolioService: {
-		validatePortfolioSettings: MockedFunction<() => Promise<boolean>>;
-	};
-
 	let mockUnitService: {
 		getUnitSettings: MockedFunction<
 			(level: number, unit: number) => Promise<IPortfolioSettings>
 		>;
 		createUnit: MockedFunction<() => Promise<IPortfolioSettings>>;
+		validateUnit: MockedFunction<
+			(level: number, settings: IPortfolioSettings) => Promise<boolean>
+		>;
 		saveUnit: MockedFunction<() => Promise<IPortfolioSettings>>;
 		refreshUnit: MockedFunction<() => Promise<void>>;
 	};
@@ -140,7 +146,6 @@ describe("EditUpperUnit", () => {
 
 	const renderEditUpperUnitWithContext = () => {
 		const mockApiServiceContext = {
-			portfolioService: mockPortfolioService,
 			unitService: mockUnitService,
 			settingsService: mockSettingsService,
 			workTrackingSystemService: mockWorkTrackingSystemService,
@@ -190,16 +195,14 @@ describe("EditUpperUnit", () => {
 		mockParams = { id: undefined, level: "2" };
 		mockRbacGate = { allowed: true, isLoading: false };
 		renderedForm.getProjectSettings = undefined;
+		renderedForm.validateProjectSettings = undefined;
 		// Reset window.location.search
 		globalThis.location.search = "";
-
-		mockPortfolioService = {
-			validatePortfolioSettings: vi.fn(),
-		};
 
 		mockUnitService = {
 			getUnitSettings: vi.fn(),
 			createUnit: vi.fn(),
+			validateUnit: vi.fn(),
 			saveUnit: vi.fn(),
 			refreshUnit: vi.fn(),
 		};
@@ -277,6 +280,21 @@ describe("EditUpperUnit", () => {
 		await waitFor(() => {
 			expect(lastFormTitle.value).toBe("Update Program");
 		});
+	});
+
+	it("checks the settings against the level of the address before they are saved", async () => {
+		mockParams = { level: "3", id: "42" };
+		mockUnitService.validateUnit.mockResolvedValue(true);
+		const settings = { id: 42, name: "Strategy" } as IPortfolioSettings;
+		renderEditUpperUnitWithContext();
+		await waitFor(() => {
+			expect(renderedForm.validateProjectSettings).toBeDefined();
+		});
+
+		await expect(
+			renderedForm.validateProjectSettings?.(settings),
+		).resolves.toBe(true);
+		expect(mockUnitService.validateUnit).toHaveBeenCalledWith(3, settings);
 	});
 
 	it("renders ModifyUpperUnitSettings for edit mode", async () => {

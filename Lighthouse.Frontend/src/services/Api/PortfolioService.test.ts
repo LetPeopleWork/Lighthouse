@@ -120,49 +120,4 @@ describe("PortfolioService", () => {
 
 		expect(mockedAxios.post).toHaveBeenCalledWith("/forecast/update/1");
 	});
-
-	it("should validate project settings successfully", async () => {
-		const mockProjectSettings = createMockProjectSettings();
-
-		mockedAxios.post.mockResolvedValueOnce({ data: true });
-
-		const isValid =
-			await portfolioService.validatePortfolioSettings(mockProjectSettings);
-
-		expect(isValid).toBe(true);
-		expect(mockedAxios.post).toHaveBeenCalledWith(
-			"/portfolios/validate",
-			mockProjectSettings,
-		);
-	});
-
-	it("should return false for invalid project settings", async () => {
-		const mockProjectSettings = createMockProjectSettings();
-
-		mockedAxios.post.mockResolvedValueOnce({ data: false });
-
-		const isValid =
-			await portfolioService.validatePortfolioSettings(mockProjectSettings);
-
-		expect(isValid).toBe(false);
-		expect(mockedAxios.post).toHaveBeenCalledWith(
-			"/portfolios/validate",
-			mockProjectSettings,
-		);
-	});
-
-	it("should support object-shaped validation responses", async () => {
-		const mockProjectSettings = createMockProjectSettings();
-
-		mockedAxios.post.mockResolvedValueOnce({ data: { isValid: true } });
-
-		const isValid =
-			await portfolioService.validatePortfolioSettings(mockProjectSettings);
-
-		expect(isValid).toBe(true);
-		expect(mockedAxios.post).toHaveBeenCalledWith(
-			"/portfolios/validate",
-			mockProjectSettings,
-		);
-	});
 });

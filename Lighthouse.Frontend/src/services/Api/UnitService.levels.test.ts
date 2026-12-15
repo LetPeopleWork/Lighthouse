@@ -69,4 +69,28 @@ describe("UnitService by level", () => {
 		);
 		expect(settings.processBehaviourChartBaselineEndDate).toBeNull();
 	});
+
+	it("checks a unit's settings against the level it is created on", async () => {
+		const settings = { id: 0, name: "Strategy" };
+		mockedAxios.post.mockResolvedValueOnce({ data: { isValid: true } });
+		mockedAxios.post.mockResolvedValueOnce({ data: false });
+
+		await expect(service.validateUnit(3, settings as never)).resolves.toBe(
+			true,
+		);
+		await expect(service.validateUnit(2, settings as never)).resolves.toBe(
+			false,
+		);
+
+		expect(mockedAxios.post).toHaveBeenNthCalledWith(
+			1,
+			"/levels/3/units/validate",
+			settings,
+		);
+		expect(mockedAxios.post).toHaveBeenNthCalledWith(
+			2,
+			"/levels/2/units/validate",
+			settings,
+		);
+	});
 });

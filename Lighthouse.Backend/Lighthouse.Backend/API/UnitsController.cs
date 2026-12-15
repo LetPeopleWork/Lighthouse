@@ -3,6 +3,7 @@ using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
+using Lighthouse.Backend.Models.Validation;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -63,6 +64,27 @@ namespace Lighthouse.Backend.API
             }
 
             return (await Upper.Create(level, settingBodies.Read<PortfolioSettingDto>(setting), cancellationToken)).AsAnswer();
+        }
+
+        /// <summary>Checks a unit's settings as they would be created on the level in the address, saving nothing.</summary>
+        [ProducesResponseType<ConnectionValidationResult>(StatusCodes.Status200OK)]
+        [HttpPost("validate")]
+        [LicenseGuard(LevelRouteKey = "levelId")]
+        [RbacGuard(RbacGuardRequirement.AnyScopedAdmin, LevelRouteKey = "levelId")]
+        public async Task<IActionResult> Validate(int levelId, [FromBody, ModelBinder(typeof(UnitSettingBinder))] JsonElement setting, CancellationToken cancellationToken)
+        {
+            var level = LevelId.FromNumber(levelId);
+            if (setting.ValueKind == JsonValueKind.Undefined)
+            {
+                return NotFound();
+            }
+
+            if (level == LevelId.Team)
+            {
+                return (await Leaf.Validate(settingBodies.Read<TeamSettingDto>(setting), cancellationToken)).AsAnswer();
+            }
+
+            return (await Upper.Validate(level, settingBodies.Read<PortfolioSettingDto>(setting), cancellationToken)).AsAnswer();
         }
     }
 }

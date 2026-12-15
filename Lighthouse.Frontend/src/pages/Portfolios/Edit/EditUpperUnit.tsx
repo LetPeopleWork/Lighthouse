@@ -45,7 +45,7 @@ const EditUpperUnitOnItsLevel: React.FC<{
 	const useWizard = isNewPortfolio && !hasCloneSource;
 
 	const navigate = useNavigate();
-	const { portfolioService, unitService, workTrackingSystemService } =
+	const { unitService, workTrackingSystemService } =
 		useContext(ApiServiceContext);
 	const { status, canCreatePortfolio } = useLicenseRestrictions();
 	const { unitSingular } = useLevelWords()(unitLevel);
@@ -80,9 +80,7 @@ const EditUpperUnitOnItsLevel: React.FC<{
 	const validateProjectSettings = async (
 		updatedProjectSettings: IPortfolioSettings,
 	) => {
-		return await portfolioService.validatePortfolioSettings(
-			updatedProjectSettings,
-		);
+		return await unitService.validateUnit(unitLevel, updatedProjectSettings);
 	};
 
 	const saveProjectSettings = async (updatedSettings: IPortfolioSettings) => {

@@ -525,7 +525,7 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 											return saved;
 										}}
 										validateProjectSettings={(settings) =>
-											portfolioService.validatePortfolioSettings(settings)
+											unitService.validateUnit(unitLevel, settings)
 										}
 									/>
 								)}

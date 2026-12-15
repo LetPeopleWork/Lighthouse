@@ -163,6 +163,7 @@ const mountAt = (address: string, app: TheApp) => {
 		...settings,
 		id: 8,
 	}));
+	const validateUnit = vi.fn().mockResolvedValue(true);
 	const terminologyService = createMockTerminologyService();
 	terminologyService.getAllTerminology = vi.fn().mockResolvedValue(theWords());
 	const suggestionService = createMockSuggestionService();
@@ -180,7 +181,6 @@ const mountAt = (address: string, app: TheApp) => {
 	const teamService = createMockTeamService();
 	teamService.validateTeamSettings = vi.fn().mockResolvedValue(true);
 	const portfolioService = createMockPortfolioService();
-	portfolioService.validatePortfolioSettings = vi.fn().mockResolvedValue(true);
 
 	const context: IApiServiceContext = createMockApiServiceContext({
 		terminologyService,
@@ -193,6 +193,7 @@ const mountAt = (address: string, app: TheApp) => {
 		portfolioService,
 		unitService: {
 			createUnit,
+			validateUnit,
 			getUnit: vi.fn().mockResolvedValue({
 				...aSavedDivision(),
 				features: [],
@@ -235,11 +236,14 @@ const mountAt = (address: string, app: TheApp) => {
 		</MemoryRouter>,
 	);
 
-	return createUnit;
+	return { createUnit, validateUnit };
 };
 
 const creatingAUnit = async (level: number, app: TheApp) => {
-	const createUnit = mountAt(`/levels/${level}/units/new`, app);
+	const { createUnit, validateUnit } = mountAt(
+		`/levels/${level}/units/new`,
+		app,
+	);
 	const user = userEvent.setup();
 	await user.click(
 		await screen.findByRole("button", { name: "Northwind Jira" }),
@@ -253,7 +257,7 @@ const creatingAUnit = async (level: number, app: TheApp) => {
 	const confirm = within(dialog).getByRole("button", { name: "Confirm" });
 	await waitFor(() => expect(confirm).toBeEnabled());
 	await user.click(confirm);
-	return { user, createUnit };
+	return { user, createUnit, validateUnit };
 };
 
 /** Fills in one state per column, so only the types decide whether the Configure step may go on. */
@@ -342,9 +346,12 @@ describe("a form that creates a unit offers the types its connection maps to tha
 	);
 
 	it("saves a level 3 unit with its level 3 type ticked from the board", async () => {
-		const { user, createUnit } = await creatingAUnit(DIVISIONS.level, {
-			board: aBoardHolding(DIVISIONS.type),
-		});
+		const { user, createUnit, validateUnit } = await creatingAUnit(
+			DIVISIONS.level,
+			{
+				board: aBoardHolding(DIVISIONS.type),
+			},
+		);
 		await expectBoxOffersOnly(DIVISIONS);
 		await fillsInTheStates(user);
 
@@ -359,6 +366,13 @@ describe("a form that creates a unit offers the types its connection maps to tha
 				DIVISIONS.level,
 				expect.objectContaining({ workItemTypes: [DIVISIONS.type] }),
 			),
+		);
+		expect(
+			validateUnit,
+			"WHAT: the settings were not checked against level 3 before the save. WHY: only level 3 lists Initiatives, so a check against another level refuses them. HOW: check through the unit routes of the form's own level.",
+		).toHaveBeenCalledWith(
+			DIVISIONS.level,
+			expect.objectContaining({ workItemTypes: [DIVISIONS.type] }),
 		);
 	});
 

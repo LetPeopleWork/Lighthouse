@@ -33,6 +33,7 @@ namespace Lighthouse.Backend.API
         public async Task<ActionResult<PortfolioSettingDto>> CreatePortfolio(PortfolioSettingDto portfolioSetting, CancellationToken cancellationToken = default)
             => await units.Serving(this).Upper.Create(portfolioSetting, cancellationToken);
 
+        [ReplacedByUnitRoute]
         [HttpPost("validate")]
         [LicenseGuard(CheckPortfolioConstraint = true)]
         [RbacGuard(RbacGuardRequirement.AnyScopedAdmin)]
