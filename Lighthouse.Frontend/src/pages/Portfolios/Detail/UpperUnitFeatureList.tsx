@@ -20,6 +20,7 @@ import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { getWorkItemName } from "../../../utils/featureName";
 import { fireAndForget } from "../../../utils/fireAndForget";
+import ItemsWithoutParentNote from "../../Units/Detail/ItemsWithoutParentNote";
 import ItemsHeldElsewhereNote from "./ItemsHeldElsewhereNote";
 
 const NO_FEATURES: IFeature[] = [];
@@ -97,6 +98,11 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 		<>
 			<ItemsHeldElsewhereNote
 				items={featureList.data?.heldElsewhere}
+				look={featureList.look}
+				onRetry={() => fireAndForget(featureList.refetch())}
+			/>
+			<ItemsWithoutParentNote
+				count={featureList.data?.withoutParent}
 				look={featureList.look}
 				onRetry={() => fireAndForget(featureList.refetch())}
 			/>
