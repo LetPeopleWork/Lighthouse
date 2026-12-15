@@ -140,6 +140,7 @@ describe("An item above the Teams without a date says why in the instance's word
 		await renderAFeatureList(
 			<UpperUnitFeatureList upperUnit={NorthwindPlatform} />,
 			{
+				terms: TermsOfTheTenant,
 				featureService: aFeatureServiceAnswering(
 					Promise.resolve(
 						aList([
