@@ -92,5 +92,24 @@ namespace Lighthouse.Backend.Tests.Models
                 Assert.That(new StructureRead.Migrated(new OrganisationStructureView([])).LevelRightAboveTheLeafUnits, Is.Null, "A structure with no level above the leaf units has none right above them.");
             }
         }
+
+        [Test]
+        public void The_level_above_a_level_the_structure_does_not_hold_is_none()
+        {
+            StructureRead.Migrated built = new(new OrganisationStructureView(
+            [
+                new LevelView(LevelId.Team, 1, "Team", "Teams", "Work Item", "Work Items"),
+                new LevelView(Three, 2, "Program", "Programs", "Change", "Changes"),
+                new LevelView(LevelId.Portfolio, 3, "Initiative", "Initiatives", "Epic", "Epics"),
+            ]));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(built.LevelAbove(LevelId.FromNumber(9)), Is.Null);
+                Assert.That(built.LevelAbove(Three), Is.EqualTo(LevelId.Portfolio));
+                Assert.That(built.LevelAbove(LevelId.Portfolio), Is.Null);
+                Assert.That(new StructureRead.NotMigrated().LevelAbove(LevelId.Portfolio), Is.Null);
+            }
+        }
     }
 }
