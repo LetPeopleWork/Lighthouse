@@ -18,6 +18,7 @@ namespace Lighthouse.Backend.Modules.Forecasting
             serviceCollection.AddScoped<ItemForecastStore>();
             serviceCollection.AddScoped<IItemForecastReader>(sp => sp.GetRequiredService<ItemForecastStore>());
             serviceCollection.AddScoped<IItemForecastStore>(sp => sp.GetRequiredService<ItemForecastStore>());
+            serviceCollection.AddScoped<IFeatureForecastContext, FeatureForecastContextReader>();
             serviceCollection.AddScoped<ForecastFilterRuleService>();
             serviceCollection.AddScoped<IForecastFilterRuleService>(sp => sp.GetRequiredService<ForecastFilterRuleService>());
             serviceCollection.AddScoped<IForecastThroughput, ForecastThroughput>();

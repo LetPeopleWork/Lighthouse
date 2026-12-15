@@ -11,7 +11,11 @@ namespace Lighthouse.Backend.Tests.Architecture
         private const string RecurringBlackoutRuleFullName = "Lighthouse.Backend.Models.RecurringBlackoutRule";
         private const string RecurringBlackoutRuleStoreFullName = "Lighthouse.Backend.Modules.OrganisationSetup.Application.IRecurringBlackoutRuleStore";
         private const string ServiceImplementationNamespace = @"^Lighthouse\.Backend\.Modules\.OrganisationSetup(\.|$)|^Lighthouse\.Backend\.Platform\.(DemoData|Encryption|Host|Logging|Persistence|Releases|UpdateQueue)(\.|$)";
-        private const string ForecastChartControllersPattern = "Lighthouse.Backend.API";
+        private static readonly string[] ForecastAndChartReaders =
+        [
+            "Lighthouse.Backend.Modules.FlowMetrics.Application.ChartBlackoutDays",
+            "Lighthouse.Backend.Modules.Forecasting.Application.FeatureForecastContextReader",
+        ];
         private static string BlackoutPeriodServiceInterfaceFullName => "Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IBlackoutPeriodService";
 
         private static readonly ArchitectureModel Architecture = LighthouseArchitecture.Production;
@@ -41,13 +45,12 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
-        public void ForecastAndChartControllers_DependOnTheUnionService()
+        public void ForecastAndChartBlackoutReaders_DependOnTheUnionService()
         {
-            Classes().That().ResideInNamespace(ForecastChartControllersPattern)
-                .And().HaveNameEndingWith("MetricsController")
+            Classes().That().HaveFullName(ForecastAndChartReaders[0]).Or().HaveFullName(ForecastAndChartReaders[1])
                 .Should().DependOnAny(Types().That().HaveFullName(BlackoutPeriodServiceInterfaceFullName))
                 .Because(
-                    "ADR-059 architectural enforcement: every forecast/chart eval path resolves blackout days through " +
+                    "ADR-059 architectural enforcement: the two readers that resolve blackout days for charts and Feature forecasts go through " +
                     "IBlackoutPeriodService.GetEffectiveBlackoutDays — the single union of one-off periods and expanded " +
                     "recurring rules — never the raw IBlackoutPeriodStore. Pinning the dependency on the union " +
                     "service stops a new eval site from reverting to GetAll().")

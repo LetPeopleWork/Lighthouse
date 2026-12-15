@@ -28,7 +28,6 @@ namespace Lighthouse.Backend.API
     public class PortfolioMetricsController(
         IUnitReader unitReader,
         IPortfolioMetricsService portfolioMetricsService,
-        IBlackoutPeriodService blackoutPeriodService,
         IChartBlackoutDays chartBlackoutDays,
         IBlockedItemService blockedItemService,
         IBlockedHistoryQuery blockedHistory,
@@ -36,7 +35,7 @@ namespace Lighthouse.Backend.API
         IWithinSleInfoQuery withinSleInfoQuery,
         ILighthouseClock clock,
         ILogger<PortfolioMetricsController> logger,
-        IItemForecastReader itemForecasts,
+        IFeatureForecastContext featureForecastContext,
         IConnectionReader connectionReader)
         : ControllerBase
 #pragma warning restore S107
@@ -136,10 +135,7 @@ namespace Lighthouse.Backend.API
                 var portfolio = portfolioOnItsConnection.Portfolio;
                 var readings = blockedHistory.InProgressAsOf(portfolio, asOfDate);
                 var features = readings.Select(reading => (Feature)reading.Item).ToList();
-                var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
-                var forecastWindowStart = clock.TodayAsUtcMidnight;
-                var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
-                    forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
+                var context = await featureForecastContext.OfFeatures(features, ForecastParts.CompletionAndStarts);
 
                 // The population and the age are already as of the chosen day, but the state would otherwise
                 // be today's — and the aging chart buckets by state, so features that have moved on to a Done
@@ -152,11 +148,10 @@ namespace Lighthouse.Backend.API
 
                 // Age is anchored on asOfDate, not today, so the portfolio aging chart and its percentile
                 // card agree for the same range.
-                var unitNames = unitReader.NamesOf(Feature.LeafUnitIdsOf(features));
                 return readings.Select(reading =>
                 {
                     var f = (Feature)reading.Item;
-                    var dto = new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, reading.IsBlocked, reading.BlockedSince, unitNames, null, null, asOfDate, statesAsOf.GetValueOrDefault(f.Id)) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, f) };
+                    var dto = new FeatureDto(f, context.Forecasts[f.Id], clock, context.BlackoutPeriods, reading.IsBlocked, reading.BlockedSince, context.UnitNames, null, null, asOfDate, statesAsOf.GetValueOrDefault(f.Id)) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, f) };
                     dto.CarryStaleness(stalenessPolicy, clock.Zone, asOfDay);
                     return dto;
                 });
@@ -262,12 +257,8 @@ namespace Lighthouse.Backend.API
                 var portfolio = portfolioOnItsConnection.Portfolio;
                 var data = portfolioMetricsService.GetNamedCycleTimeDataForPortfolio(portfolio, startDate, endDate, IsNamedRequest(definitionId) ? definitionId : null);
                 var features = data.Select(entry => entry.Feature).ToList();
-                var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
-                var forecastWindowStart = clock.TodayAsUtcMidnight;
-                var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
-                    forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
-                var unitNames = unitReader.NamesOf(Feature.LeafUnitIdsOf(features));
-                return data.Select(entry => new FeatureDto(entry.Feature, forecasts[entry.Feature.Id], clock, blackoutPeriods, blockedItemService.IsBlocked(entry.Feature, portfolio), null, unitNames, namedCycleTimes: entry.NamedCycleTimes) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, entry.Feature) });
+                var context = await featureForecastContext.OfFeatures(features, ForecastParts.CompletionAndStarts);
+                return data.Select(entry => new FeatureDto(entry.Feature, context.Forecasts[entry.Feature.Id], clock, context.BlackoutPeriods, blockedItemService.IsBlocked(entry.Feature, portfolio), null, context.UnitNames, namedCycleTimes: entry.NamedCycleTimes) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, entry.Feature) });
             });
         }
 
@@ -283,12 +274,8 @@ namespace Lighthouse.Backend.API
             {
                 var portfolio = portfolioOnItsConnection.Portfolio;
                 var features = portfolioMetricsService.GetAllFeaturesForSizeChart(portfolio, startDate, endDate).ToList();
-                var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
-                var forecastWindowStart = clock.TodayAsUtcMidnight;
-                var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
-                    forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
-                var unitNames = unitReader.NamesOf(Feature.LeafUnitIdsOf(features));
-                return features.Select(f => new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, blockedItemService.IsBlocked(f, portfolio), null, unitNames) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, f) });
+                var context = await featureForecastContext.OfFeatures(features, ForecastParts.CompletionAndStarts);
+                return features.Select(f => new FeatureDto(f, context.Forecasts[f.Id], clock, context.BlackoutPeriods, blockedItemService.IsBlocked(f, portfolio), null, context.UnitNames) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, f) });
             });
         }
 

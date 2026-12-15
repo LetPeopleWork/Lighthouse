@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting.Application;
 using System.Data.Common;
 using System.Linq.Expressions;
 using System.Reflection;
@@ -662,6 +663,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             services.AddSingleton(Mock.Of<IWithinSleInfoQuery>());
             services.AddSingleton(Mock.Of<IWithinSleOverTimeSeriesQuery>());
             services.AddSingleton(Mock.Of<IItemForecastReader>());
+            services.AddScoped<IFeatureForecastContext, FeatureForecastContextReader>();
         }
 
         private static IBlockedItemService EveryItemIsBlocked()

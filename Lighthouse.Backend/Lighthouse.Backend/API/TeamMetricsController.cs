@@ -33,7 +33,6 @@ namespace Lighthouse.Backend.API
         private readonly IUnitReader unitReader;
         private readonly IConnectionReader connectionReader;
         private readonly ITeamMetricsService teamMetricsService;
-        private readonly IBlackoutPeriodService blackoutPeriodService;
         private readonly IChartBlackoutDays chartBlackoutDays;
         private readonly IThroughputViewQuery throughputViewQuery;
         private readonly IBlockedItemService blockedItemService;
@@ -41,17 +40,16 @@ namespace Lighthouse.Backend.API
         private readonly IOverTimeHistory overTimeHistory;
         private readonly IWithinSleInfoQuery withinSleInfoQuery;
         private readonly ILighthouseClock clock;
-        private readonly IItemForecastReader itemForecasts;
+        private readonly IFeatureForecastContext featureForecastContext;
         private readonly ILogger<TeamMetricsController> logger;
 
 #pragma warning disable S107 // Each constructor parameter is one read capability this route family forwards to; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale, and a later item replaces this controller with the unit controller.
-        public TeamMetricsController(IUnitReader unitReader, ITeamMetricsService teamMetricsService, IBlackoutPeriodService blackoutPeriodService, IChartBlackoutDays chartBlackoutDays, IThroughputViewQuery throughputViewQuery, IBlockedItemService blockedItemService, IBlockedHistoryQuery blockedHistory, IOverTimeHistory overTimeHistory, IWithinSleInfoQuery withinSleInfoQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IItemForecastReader itemForecasts, IConnectionReader connectionReader)
+        public TeamMetricsController(IUnitReader unitReader, ITeamMetricsService teamMetricsService, IChartBlackoutDays chartBlackoutDays, IThroughputViewQuery throughputViewQuery, IBlockedItemService blockedItemService, IBlockedHistoryQuery blockedHistory, IOverTimeHistory overTimeHistory, IWithinSleInfoQuery withinSleInfoQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IFeatureForecastContext featureForecastContext, IConnectionReader connectionReader)
 #pragma warning restore S107
         {
             this.unitReader = unitReader;
             this.connectionReader = connectionReader;
             this.teamMetricsService = teamMetricsService;
-            this.blackoutPeriodService = blackoutPeriodService;
             this.chartBlackoutDays = chartBlackoutDays;
             this.throughputViewQuery = throughputViewQuery;
             this.blockedItemService = blockedItemService;
@@ -60,7 +58,7 @@ namespace Lighthouse.Backend.API
             this.withinSleInfoQuery = withinSleInfoQuery;
             this.clock = clock;
             this.logger = logger;
-            this.itemForecasts = itemForecasts;
+            this.featureForecastContext = featureForecastContext;
         }
 
         [HttpGet("throughput")]
@@ -135,13 +133,9 @@ namespace Lighthouse.Backend.API
             return await this.GetTeamByIdAnExecuteAction(unitReader, teamId, async (team) =>
             {
                 var features = teamMetricsService.GetCurrentFeaturesInProgressForTeam(team, asOfDate).ToList();
-                var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
-                var forecastWindowStart = clock.TodayAsUtcMidnight;
-                var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
-                    forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
+                var context = await featureForecastContext.OfFeatures(features, ForecastParts.CompletionAndStarts);
 
-                var unitNames = unitReader.NamesOf(Feature.LeafUnitIdsOf(features));
-                return features.Select(f => new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, f.Portfolios.Any(p => blockedItemService.IsBlocked(f, p)), null, unitNames) { Size = f.SizeFor(team.Id) });
+                return features.Select(f => new FeatureDto(f, context.Forecasts[f.Id], clock, context.BlackoutPeriods, f.Portfolios.Any(p => blockedItemService.IsBlocked(f, p)), null, context.UnitNames) { Size = f.SizeFor(team.Id) });
             });
         }
 

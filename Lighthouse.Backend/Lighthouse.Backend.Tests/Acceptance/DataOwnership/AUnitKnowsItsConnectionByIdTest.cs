@@ -846,6 +846,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             services.AddSingleton(Mock.Of<IForecastInputFingerprintStore>());
             services.AddSingleton(Mock.Of<IForecastUpdater>());
             services.AddSingleton(Mock.Of<IItemForecastReader>());
+            services.AddScoped<IFeatureForecastContext, FeatureForecastContextReader>();
             services.AddSingleton(Mock.Of<IItemForecastStore>());
             services.AddLeafCapacity();
             services.AddSingleton(Mock.Of<IOrphanedFeatureCleanupService>());

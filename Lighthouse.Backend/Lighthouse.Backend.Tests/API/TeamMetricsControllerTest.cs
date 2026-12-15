@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting.Application;
 ﻿using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
@@ -1530,7 +1531,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private TeamMetricsController CreateSubject()
         {
-            return new TeamMetricsController(unitReaderMock.Object, teamMetricsServiceMock.Object, blackoutPeriodServiceMock.Object, new ChartBlackoutDays(blackoutPeriodServiceMock.Object), new ThroughputViewQuery(teamMetricsServiceMock.Object), blockedItemServiceMock.Object, blockedHistoryMock.Object, new OverTimeHistory(percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, withinSleOverTimeSeriesQueryMock.Object, unitReaderMock.Object), new Mock<IWithinSleInfoQuery>().Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object, new ForecastsArrangedForTheFeatures(), TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock))
+            return new TeamMetricsController(unitReaderMock.Object, teamMetricsServiceMock.Object, new ChartBlackoutDays(blackoutPeriodServiceMock.Object), new ThroughputViewQuery(teamMetricsServiceMock.Object), blockedItemServiceMock.Object, blockedHistoryMock.Object, new OverTimeHistory(percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, withinSleOverTimeSeriesQueryMock.Object, unitReaderMock.Object), new Mock<IWithinSleInfoQuery>().Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object, new FeatureForecastContextReader(new ForecastsArrangedForTheFeatures(), blackoutPeriodServiceMock.Object, unitReaderMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow)), TestDoubles.ConnectionsOfTheUnitsRead.Of(unitReaderMock))
             {
                 ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
             };

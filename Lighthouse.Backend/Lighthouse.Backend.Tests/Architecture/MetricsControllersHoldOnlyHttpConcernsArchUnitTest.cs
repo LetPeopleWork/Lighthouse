@@ -32,6 +32,14 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string ChartBlackoutPortFullName = "Lighthouse.Backend.Modules.FlowMetrics.Application.IChartBlackoutDays";
 
+        private static readonly string[] ForecastAndBlackoutReadFullNames =
+        [
+            "Lighthouse.Backend.Modules.Forecasting.Contracts.IItemForecastReader",
+            "Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IBlackoutPeriodService",
+        ];
+
+        private const string FeatureForecastContextPortFullName = "Lighthouse.Backend.Modules.Forecasting.Contracts.IFeatureForecastContext";
+
         private static readonly ArchitectureModel Architecture = LighthouseArchitecture.Production;
 
         [Test]
@@ -122,6 +130,28 @@ namespace Lighthouse.Backend.Tests.Architecture
                 .Select(controller => controller.Name).ToList();
 
             Assert.That(without, Is.Empty, "WHAT: a metrics controller does not depend on IOverTimeHistory. WHY: percentiles, process behavior and within-SLE over time are answered by it. HOW: inject IOverTimeHistory and call it.");
+        }
+
+        [Test]
+        public void NeitherMetricsControllerReadsStoredForecastsOrBlackoutDaysItself()
+        {
+            var reading = MetricsControllers()
+                .SelectMany(controller => controller.GetTypeDependencies().Where(dependency => ForecastAndBlackoutReadFullNames.Contains(dependency.FullName)).Select(dependency => $"{controller.Name} -> {dependency.Name}"))
+                .ToList();
+
+            Assert.That(reading, Is.Empty,
+                "WHAT: a metrics controller depends on the stored forecast reader or the blackout period service. WHY: the forecasts, blackout days and unit names of a Feature list are gathered in one capability, not once per controller. HOW: call IFeatureForecastContext instead.");
+        }
+
+        [Test]
+        public void EveryMetricsControllerGathersFeatureForecastsThroughTheFeatureForecastContext()
+        {
+            var without = MetricsControllers()
+                .Where(controller => controller.GetTypeDependencies().All(dependency => dependency.FullName != FeatureForecastContextPortFullName))
+                .Select(controller => controller.Name).ToList();
+
+            Assert.That(without, Is.Empty,
+                "WHAT: a metrics controller does not depend on IFeatureForecastContext. WHY: Feature lists get their forecasts, blackout days and unit names through that capability. HOW: inject IFeatureForecastContext and call OfFeatures.");
         }
 
         private static IEnumerable<Class> MetricsControllers()
