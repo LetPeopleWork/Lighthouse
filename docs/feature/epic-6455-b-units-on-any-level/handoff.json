@@ -1279,7 +1279,7 @@
 "C": 1,
 "D": 7,
 "E": 10,
-"F": 982,
+"F": 989,
 "K": 7,
 "L": 9,
 "N": 54,
@@ -4477,8 +4477,8 @@
 ],
 "decisions": [
 "F886",
-"F969",
-"F970"
+"F970",
+"F983"
 ],
 "impact": [
 {
@@ -4551,7 +4551,19 @@
 "decision": "Changed",
 "kind": "application collaborator",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListOwners.cs:6",
-"reason": "F978"
+"reason": "F987"
+},
+{
+"decision": "Changed",
+"kind": "contract port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:1",
+"reason": "F988"
+},
+{
+"decision": "Changed",
+"kind": "persistence adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:7",
+"reason": "F989"
 }
 ],
 "laws": [
@@ -4655,8 +4667,20 @@
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListOwners.cs:6",
-"reason": "F974",
+"reason": "F984",
 "symbol": "FeatureListOwners"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:1",
+"reason": "F985",
+"symbol": "IUnitReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:7",
+"reason": "F986",
+"symbol": "UnitReader"
 }
 ]
 },
@@ -4711,6 +4735,14 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListOwners.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs"
 }
 ],
 "verification": [
@@ -5635,22 +5667,26 @@
 "F966": "On the in-process SQLite harness with four levels, Epics on level 2, Changes on level 3 and Capabilities on level 4: the Checkout Initiative holds 5 Epics (2 under the Change Portal, 1 under a reference nobody holds, 1 under the Capability Growth only, 1 with no parent); the Digital Program holds the Changes Portal, under Growth, and Archive with no parent; Growth sits on the top level. Read each unit's Feature list through the list service",
 "F967": "The Initiative lists all 5 Epics with withoutParent 3 (nobody holds one reference, the Growth one is two levels up, one has none); the Program lists its 2 Changes with withoutParent 1 (Archive); the top-level unit carries no count; on the unit page the note reads the count in the organization's terms, shows nothing while the list loads, and one line with a Retry when it cannot load",
 "F968": "A count other than 3, 1 and none; an Epic missing from the list; the top-level unit shows a count; a parent held two levels up counts as a parent; the Program is counted against the level of the Initiatives instead of its own level above; the note shows 0 while loading or the failure has no Retry",
-"F969": "Placement: the level above is decided in the service layer, never in persistence. FeatureListOwners.LevelAboveUnit(upperUnitId) reads the unit's level and asks StructureRead.LevelAbove (positions, none at the top); FeatureListService passes that level to IFeatureListReader.ReferencesHeldOn(level, references). The adapter reads no structure. Cost: one structure read per Feature list read of an upper unit, a handful of level rows through a scoped query, not cached and not measured; accepted.",
 "F97": "Never nothing left while a Work Item beneath remains; an open level-2 item without Work Items and without default size has no forecast; an open upper item without children has no forecast",
 "F970": "Rights: the count is of the unit's own readable items against every item held on the level above, by design. A parent exists whatever the reader may see of it, so an item whose parent sits in a unit the reader cannot read has a parent and is not counted. The count discloses only a number of the reader's own items; it names no holder and no parent. No readability filter belongs in ReferencesHeldOn.",
 "F971": "Asks FeatureListOwners for the level above the unit and the reader for the references held there, counts through Feature.HasParentIn; its constructor stays at its present parameters",
 "F972": "Gains the references among the given ones that an item held by a unit on the given level holds; it takes the level, never a unit, and reads no structure",
 "F973": "Implements ReferencesHeldOn(level, references) as one query over Features and their holders next to ParentsOf; it takes no structure query in its constructor",
-"F974": "The named collaborator that already answers questions about the owning unit; it gains LevelAboveUnit(upperUnitId) from the unit read and StructureRead.LevelAbove, so FeatureListService gains no constructor parameter",
 "F975": "Asks FeatureListOwners for the level above the unit and the reader for the references held there, counts through Feature.HasParentIn",
 "F976": "Gains ReferencesHeldOn(level, references); the unit-taking variant the first craft added is removed",
 "F977": "Implements ReferencesHeldOn(level, references); the optional IOrganisationStructureQuery in its constructor goes",
-"F978": "Gains IOrganisationStructureQuery and LevelAboveUnit; its callers (FeatureListService) are unchanged in shape",
 "F979": "Generated lists of up to 40 items with empty, held, held-on-another-level or unheld parent references, and up to 10 held references (seed 6844), then items taken away one at a time",
 "F98": "items of each row of the counts-as table",
 "F980": "The number without a parent equals a plain filter on the full and on every reduced list, never exceeds the item count and falls by 0 or 1 per removed item",
 "F981": "The count never loses or invents an item, and a parent on another level is no parent",
 "F982": "A rule that is wrong only for a reference held on another level is caught; one wrong only by list position is not",
+"F983": "Placement: the level above is decided by the unit read, never by persistence of Features. IUnitReader (OrganisationSetup Contracts) gains LevelAboveUnit(upperUnitId) answering a named outcome, NoLevelAbove, UnitNotFound or Level(LevelId), never null. UnitReader takes IOrganisationStructureQuery as a required constructor argument and answers through the unit's level and StructureRead.LevelAbove (positions, none at the top); the ServicePortHarness registration passes it as test support. FeatureListOwners keeps its one-argument constructor and only delegates to the unit read; FeatureListService asks owners.LevelAboveUnit, passes the level to IFeatureListReader.ReferencesHeldOn(level, references), and counts through Feature.HasParentIn, with no new constructor parameter. The Feature adapter reads no structure. Cost: one structure read per upper-unit list read, a few level rows through a scoped query, not cached and not measured; accepted. Rejected: editing the three oracle files that construct FeatureListOwners; an eighth service parameter.",
+"F984": "Keeps its one-argument constructor and gains LevelAboveUnit, which only delegates to the unit read",
+"F985": "The one unit read the list owners already hold; the level above a unit is a fact about the unit and the structure, so it belongs here",
+"F986": "Implements LevelAboveUnit with the structure query as a required constructor argument",
+"F987": "Gains LevelAboveUnit delegating to IUnitReader; every constructor call stays valid",
+"F988": "Gains LevelAboveUnit and its outcome type; its one implementation UnitReader changes with it, test doubles of IUnitReader gain the member",
+"F989": "Constructor gains the structure query; its registration and ServicePortHarness pass it",
 "F99": "kind of the outlook against the item's remaining Work Items"
 },
 "product": {

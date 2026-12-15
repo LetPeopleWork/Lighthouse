@@ -5381,6 +5381,18 @@ pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/UpperUnitFeature
 
 <p>None.</p>
 
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ItemsWithoutParentTest.cs</p>
 
 <h4>Verification</h4>
@@ -5435,10 +5447,10 @@ pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/ItemsHeldElsewhe
 <pre><code>Count rule: an item has a parent when its parent reference is non-empty and an item held by a unit on the level directly above the item&#x27;s unit holds that reference. The level above is asked of StructureRead.LevelAbove (positions, no level id; none for the top level, then no count and no note). The count covers the readable items of the unit and hides none of them from the list. It rides the Feature list answer as withoutParent, so the note shares the list&#x27;s loading and failure look: nothing while loading, never 0, one line with a Retry when the list cannot load. Levels 3 and above read the tracker&#x27;s own parent and a unit keeps its own override as the refresh already does; levels 1 and 2 keep today&#x27;s connection defaults. Nothing of the connection mapping changes: its per-level parent-source default is outside this slice.
 </code></pre>
 
-<pre><code>Placement: the level above is decided in the service layer, never in persistence. FeatureListOwners.LevelAboveUnit(upperUnitId) reads the unit&#x27;s level and asks StructureRead.LevelAbove (positions, none at the top); FeatureListService passes that level to IFeatureListReader.ReferencesHeldOn(level, references). The adapter reads no structure. Cost: one structure read per Feature list read of an upper unit, a handful of level rows through a scoped query, not cached and not measured; accepted.
+<pre><code>Rights: the count is of the unit&#x27;s own readable items against every item held on the level above, by design. A parent exists whatever the reader may see of it, so an item whose parent sits in a unit the reader cannot read has a parent and is not counted. The count discloses only a number of the reader&#x27;s own items; it names no holder and no parent. No readability filter belongs in ReferencesHeldOn.
 </code></pre>
 
-<pre><code>Rights: the count is of the unit&#x27;s own readable items against every item held on the level above, by design. A parent exists whatever the reader may see of it, so an item whose parent sits in a unit the reader cannot read has a parent and is not counted. The count discloses only a number of the reader&#x27;s own items; it names no holder and no parent. No readability filter belongs in ReferencesHeldOn.
+<pre><code>Placement: the level above is decided by the unit read, never by persistence of Features. IUnitReader (OrganisationSetup Contracts) gains LevelAboveUnit(upperUnitId) answering a named outcome, NoLevelAbove, UnitNotFound or Level(LevelId), never null. UnitReader takes IOrganisationStructureQuery as a required constructor argument and answers through the unit&#x27;s level and StructureRead.LevelAbove (positions, none at the top); the ServicePortHarness registration passes it as test support. FeatureListOwners keeps its one-argument constructor and only delegates to the unit read; FeatureListService asks owners.LevelAboveUnit, passes the level to IFeatureListReader.ReferencesHeldOn(level, references), and counts through Feature.HasParentIn, with no new constructor parameter. The Feature adapter reads no structure. Cost: one structure read per upper-unit list read, a few level rows through a scoped query, not cached and not measured; accepted. Rejected: editing the three oracle files that construct FeatureListOwners; an eighth service parameter.
 </code></pre>
 
 <h5>Constraints</h5>
@@ -5552,7 +5564,25 @@ pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/ItemsHeldElsewhe
 
 <p>Extend</p>
 
-<pre><code>The named collaborator that already answers questions about the owning unit; it gains LevelAboveUnit(upperUnitId) from the unit read and StructureRead.LevelAbove, so FeatureListService gains no constructor parameter
+<pre><code>Keeps its one-argument constructor and gains LevelAboveUnit, which only delegates to the unit read
+</code></pre>
+
+<p>IUnitReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>The one unit read the list owners already hold; the level above a unit is a fact about the unit and the structure, so it belongs here
+</code></pre>
+
+<p>UnitReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>Implements LevelAboveUnit with the structure query as a required constructor argument
 </code></pre>
 
 <h5>Impact</h5>
@@ -5662,7 +5692,25 @@ pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/ItemsHeldElsewhe
 
 <p>Changed</p>
 
-<pre><code>Gains IOrganisationStructureQuery and LevelAboveUnit; its callers (FeatureListService) are unchanged in shape
+<pre><code>Gains LevelAboveUnit delegating to IUnitReader; every constructor call stays valid
+</code></pre>
+
+<p>contract port</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Gains LevelAboveUnit and its outcome type; its one implementation UnitReader changes with it, test doubles of IUnitReader gain the member
+</code></pre>
+
+<p>persistence adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:7</p>
+
+<p>Changed</p>
+
+<pre><code>Constructor gains the structure query; its registration and ServicePortHarness pass it
 </code></pre>
 
 <h5>Agreement</h5>
