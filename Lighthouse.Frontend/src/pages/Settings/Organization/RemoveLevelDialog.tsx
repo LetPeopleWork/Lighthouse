@@ -9,11 +9,12 @@ import { useId, useState } from "react";
 import type { ILevel } from "../../../models/Levels/Level";
 import { fireAndForget } from "../../../utils/fireAndForget";
 import { COULD_NOT_SAVE } from "./couldNotSave";
+import { removeLevelQuestion } from "./removeLevelQuestion";
 
 interface RemoveLevelDialogProps {
 	readonly level: ILevel;
-	/** The plural of the units Lighthouse shows once the level is gone, such as Teams. */
-	readonly remainingUnitPlural: string;
+	/** Every level the organisation holds, so the question can name what is left once this one is gone. */
+	readonly levels: readonly ILevel[];
 	readonly onRemove: () => Promise<void>;
 	readonly onClose: () => void;
 }
@@ -21,7 +22,7 @@ interface RemoveLevelDialogProps {
 /** Asks before a level is removed; a failed removal keeps it open so the admin can try again. */
 const RemoveLevelDialog: React.FC<RemoveLevelDialogProps> = ({
 	level,
-	remainingUnitPlural,
+	levels,
 	onRemove,
 	onClose,
 }) => {
@@ -46,7 +47,7 @@ const RemoveLevelDialog: React.FC<RemoveLevelDialogProps> = ({
 		<Dialog open onClose={onClose} aria-labelledby={questionId}>
 			<DialogContent>
 				<DialogContentText id={questionId}>
-					{`Remove the ${level.unitSingular} level? Lighthouse then shows ${remainingUnitPlural} only.`}
+					{removeLevelQuestion(level, levels)}
 				</DialogContentText>
 				{failed && (
 					<Alert severity="error" sx={{ mt: 2 }}>

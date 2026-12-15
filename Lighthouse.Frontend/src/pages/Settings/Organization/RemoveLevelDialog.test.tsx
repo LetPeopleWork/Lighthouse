@@ -30,7 +30,16 @@ describe("RemoveLevelDialog", () => {
 		render(
 			<RemoveLevelDialog
 				level={initiatives}
-				remainingUnitPlural="Squads"
+				levels={[
+					{
+						level: 1,
+						ordinal: 1,
+						unitSingular: "Squad",
+						unitPlural: "Squads",
+						itemSingular: "Task",
+						itemPlural: "Tasks",
+					},
+				]}
 				onRemove={onRemove}
 				onClose={onClose}
 			/>,
@@ -54,7 +63,16 @@ describe("RemoveLevelDialog", () => {
 		render(
 			<RemoveLevelDialog
 				level={initiatives}
-				remainingUnitPlural="Squads"
+				levels={[
+					{
+						level: 1,
+						ordinal: 1,
+						unitSingular: "Squad",
+						unitPlural: "Squads",
+						itemSingular: "Task",
+						itemPlural: "Tasks",
+					},
+				]}
 				onRemove={onRemove}
 				onClose={onClose}
 			/>,

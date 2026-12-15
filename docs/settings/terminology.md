@@ -53,7 +53,7 @@ Only the top level can be removed, and only while it holds no units. **Remove** 
 If you only work with Teams, remove the levels above them, one by one from the top:
 
 1. Delete all units of the top level first, for example all Portfolios.
-2. Select **Remove** on the top row and confirm. For level 2 the dialog asks *Remove the Portfolio level? Lighthouse then shows Teams only.*
+2. Select **Remove** on the top row and confirm. When the level right above the Teams goes, the dialog asks *Remove the Portfolio level? Lighthouse then shows Teams only.* For a higher level it names the level that becomes the top one, for example *Remove the Program level? The Portfolio level and the levels below it stay.*
 
 When only the Teams level is left, the box reads *Your organization has one level.* At one level, Portfolios, Features and Deliveries are not shown anywhere in Lighthouse, and a Portfolio cannot be created.
 

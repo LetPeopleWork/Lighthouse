@@ -275,10 +275,10 @@ const LevelsBox: React.FC = () => {
 					describeFailure={textOfTheRefusal}
 				/>
 			)}
-			{levelBeingRemoved && leaf && (
+			{levelBeingRemoved && leaf && levels.answer && (
 				<RemoveLevelDialog
 					level={levelBeingRemoved}
-					remainingUnitPlural={leaf.unitPlural}
+					levels={levels.answer}
 					onRemove={removeTheLevel}
 					onClose={stopRemoving}
 				/>
