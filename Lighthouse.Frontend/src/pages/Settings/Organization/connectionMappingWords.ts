@@ -8,7 +8,7 @@ export const typeOnBothLevelsLine = (
 	unitSingulars: readonly string[],
 ): string => {
 	const whose = unitSingulars.map(possessive).join(" and ");
-	return `${type} is on both levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each ${whose} query decides which ${type} items it reads.`;
+	return `${type} is on two levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each ${whose} query decides which ${type} items it reads.`;
 };
 
 export const couldReadItLine = (unitCount: number, unitPlural: string) =>

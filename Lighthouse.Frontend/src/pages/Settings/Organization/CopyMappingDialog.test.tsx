@@ -301,7 +301,7 @@ describe("Copy mapping to a connection", () => {
 		await thePreviewIsShown();
 		expect(
 			theLine(
-				"Story is on both levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each Squad's and Program's query decides which Story items it reads.",
+				"Story is on two levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each Squad's and Program's query decides which Story items it reads.",
 			),
 			"one line for the type, not one per level",
 		).toHaveLength(1);

@@ -103,7 +103,7 @@ const aMappingThatNeverArrives = () =>
 
 const COULD_NOT_LOAD = "Could not load the mapping.";
 const BOTH_LEVELS_LINE =
-	"Story is on both levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each Squad's and Initiative's query decides which Story items it reads.";
+	"Story is on two levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each Squad's and Initiative's query decides which Story items it reads.";
 
 /** The organization calls its Teams Squads and its Portfolios Initiatives, in its levels and its terminology alike. */
 const squadsAndInitiatives = () => [

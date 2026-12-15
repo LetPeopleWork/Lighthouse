@@ -664,8 +664,8 @@ describe("an Initiative's settings offer the types its connection maps to the In
 		expect(await screen.findByText(FROM_THE_INITIATIVE_LEVEL)).toBeVisible();
 		expectTicked("Epic", true, "the Initiative ticks Epic");
 		expect(
-			screen.queryByLabelText("Epic is on both levels"),
-			"WHAT: Epic carries no warning named 'Epic is on both levels'. WHY: the connection maps Epic to both levels, which is allowed but warned about, and a screen reader must hear why. HOW: give the warning icon on a type on both levels that accessible name.",
+			screen.queryByLabelText("Epic is on two levels"),
+			"WHAT: Epic carries no warning named 'Epic is on two levels'. WHY: the connection maps Epic to both levels, which is allowed but warned about, and a screen reader must hear why. HOW: give the warning icon on a type on both levels that accessible name.",
 		).not.toBeNull();
 		expectNoCheckboxFor(
 			"Story",

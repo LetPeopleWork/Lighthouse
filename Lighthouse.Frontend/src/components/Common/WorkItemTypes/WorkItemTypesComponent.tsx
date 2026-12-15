@@ -109,8 +109,8 @@ const MappedTypeChoice: React.FC<{
 			<WarningAmberIcon
 				color="warning"
 				fontSize="small"
-				titleAccess={`${type.name} is on both levels`}
-				aria-label={`${type.name} is on both levels`}
+				titleAccess={`${type.name} is on two levels`}
+				aria-label={`${type.name} is on two levels`}
 			/>
 		)}
 	</Box>
