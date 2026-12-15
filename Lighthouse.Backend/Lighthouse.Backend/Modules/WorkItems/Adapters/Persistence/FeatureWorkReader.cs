@@ -41,6 +41,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
                 return answer;
             }
 
+            // Split queries are configured globally for every relational provider (DatabaseConfigurator), so S8733's Cartesian explosion cannot occur.
+#pragma warning disable S8733
             var children = await context.Features
                 .AsNoTracking()
                 .Include(feature => feature.FeatureWork)
@@ -48,6 +50,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
                 .Where(feature => references.Contains(feature.ParentReferenceId))
                 .OrderBy(feature => feature.Id)
                 .ToListAsync();
+#pragma warning restore S8733
 
             foreach (var parent in parents)
             {
