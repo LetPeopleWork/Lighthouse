@@ -3,31 +3,18 @@ import base64
 import argparse
 from datetime import datetime, timezone
 import random
-import sys
-
-from demo_upper_items import UPPER_ITEM_TITLE_PREFIX, parent_links_to_add, titles_to_create
 
 # --- Configuration ---
 organization_url = "https://dev.azure.com/LetPeopleWork"
 project_name = "Lighthouse Demo"
-# The items above the Features sit on the project's root area, so no Portfolio query on an area below picks them up.
-upper_item_area_path = "Lighthouse Demo"
+dry_run = False  # Set to True to test without making real changes
 
 # --- Parse token ---
 parser = argparse.ArgumentParser()
 parser.add_argument(
-    "personal_access_token", type=str, nargs="?", default="", help="Azure DevOps Personal Access Token"
-)
-parser.add_argument(
-    "--dry-run", action="store_true", help="Print what would be created or changed, and change nothing. Runs without a token too."
+    "personal_access_token", type=str, help="Azure DevOps Personal Access Token"
 )
 args = parser.parse_args()
-dry_run = args.dry_run
-has_token = bool(args.personal_access_token)
-
-if not has_token and not dry_run:
-    print("❌ No Azure DevOps token was given, so nothing can be read or changed. Pass the token as the first argument, or add --dry-run to see the plan without one.")
-    sys.exit(2)
 
 token_bytes = f":{args.personal_access_token}".encode("ascii")
 base64_encoded_token = base64.b64encode(token_bytes).decode("ascii")
@@ -86,9 +73,6 @@ def create_work_item(title, area_path, work_item_type):
 
 def query_work_items(state, area_path, title_prefix, work_item_type):
     print(f"🔍 Querying {work_item_type}s in '{state}' state for {area_path}")
-    if not has_token:
-        print("🔍 [DRY-RUN] No token, so the board is read as empty")
-        return []
     wiql = {
         "query": f"""
         SELECT [System.Id]
@@ -166,102 +150,5 @@ for area_path, throughput_pattern in area_path_targets.items():
 
     for item_id in to_close:
         update_work_item_state(item_id, "Closed")
-
-
-
-# --- Items above the Features (add-only) ---
-def run_wiql(query):
-    if not has_token:
-        return []
-    response = requests.post(
-        f"{organization_url}/{project_name}/_apis/wit/wiql?api-version=6.0",
-        headers=query_headers,
-        json={"query": query},
-    )
-    if response.status_code != 200:
-        print(f"❌ WIQL query failed: {response.status_code} - {response.text}")
-        return []
-    return [item["id"] for item in response.json().get("workItems", [])]
-
-
-def read_work_items(ids):
-    items = []
-    for start in range(0, len(ids), 200):
-        chunk = ",".join(str(item_id) for item_id in ids[start:start + 200])
-        response = requests.get(
-            f"{organization_url}/{project_name}/_apis/wit/workitems?ids={chunk}&$expand=relations&api-version=6.0",
-            headers=query_headers,
-        )
-        if response.status_code != 200:
-            print(f"❌ Reading work items failed: {response.status_code} - {response.text}")
-            return []
-        items.extend(response.json().get("value", []))
-    return items
-
-
-def relations_of(item, relation):
-    return [link for link in item.get("relations") or [] if link.get("rel") == relation]
-
-
-def link_to_parent(child_id, parent_id):
-    if dry_run:
-        print(f"🔍 [DRY-RUN] Would make {parent_id} the parent of Feature {child_id}")
-        return
-    payload = [{
-        "op": "add",
-        "path": "/relations/-",
-        "value": {"rel": "System.LinkTypes.Hierarchy-Reverse", "url": f"{organization_url}/_apis/wit/workItems/{parent_id}"},
-    }]
-    response = requests.patch(
-        f"{organization_url}/_apis/wit/workitems/{child_id}?api-version=6.0",
-        headers=patch_headers,
-        json=payload,
-    )
-    if response.status_code == 200:
-        print(f"🔗 Feature {child_id} now sits under Epic {parent_id}")
-    else:
-        print(f"❌ Failed to link Feature {child_id} to {parent_id}: {response.status_code} - {response.text}")
-
-
-def add_items_above_the_features():
-    print(f"\n🏔️ Keeping the Epics above the Features (titles starting '{UPPER_ITEM_TITLE_PREFIX}')")
-    upper_ids = run_wiql(f"""
-        SELECT [System.Id] FROM WorkItems
-        WHERE [System.TeamProject] = '{project_name}'
-          AND [System.WorkItemType] = 'Epic'
-          AND [System.Title] CONTAINS '{UPPER_ITEM_TITLE_PREFIX}'
-        """)
-    uppers = read_work_items(upper_ids) if upper_ids else []
-
-    for title in titles_to_create([item["fields"]["System.Title"] for item in uppers]):
-        create_work_item(title, upper_item_area_path, "Epic")
-
-    if not dry_run and has_token:
-        upper_ids = run_wiql(f"""
-            SELECT [System.Id] FROM WorkItems
-            WHERE [System.TeamProject] = '{project_name}'
-              AND [System.WorkItemType] = 'Epic'
-              AND [System.Title] CONTAINS '{UPPER_ITEM_TITLE_PREFIX}'
-            """)
-        uppers = read_work_items(upper_ids) if upper_ids else []
-
-    upper_by_title = {item["fields"]["System.Title"]: item["id"] for item in uppers}
-    children_by_upper = {item["id"]: len(relations_of(item, "System.LinkTypes.Hierarchy-Forward")) for item in uppers}
-
-    feature_ids = run_wiql(f"""
-        SELECT [System.Id] FROM WorkItems
-        WHERE [System.TeamProject] = '{project_name}'
-          AND [System.WorkItemType] = 'Feature'
-          AND [System.State] <> 'Removed'
-        """)
-    features = read_work_items(feature_ids) if feature_ids else []
-    without_parent = [item["id"] for item in features if not relations_of(item, "System.LinkTypes.Hierarchy-Reverse")]
-    print(f"📊 {len(upper_by_title)} Epic(s) above the Features exist; {len(without_parent)} of {len(features)} Feature(s) have no parent")
-
-    for child_id, parent_id in parent_links_to_add(upper_by_title, children_by_upper, without_parent):
-        link_to_parent(child_id, parent_id)
-
-
-add_items_above_the_features()
 
 print("\n🏁 ADO System Update complete!")

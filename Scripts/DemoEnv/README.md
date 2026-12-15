@@ -18,31 +18,6 @@ approve, copy `code` from the address bar of the page that fails to load, and PO
 `https://launchpad.37signals.com/authorization/token?type=web_server` with the client id, secret,
 redirect URI and code.
 
-## Items above the Features
-
-`ADOSystemUpdater.py` and `JiraSystemUpdater.py` also keep a small, fixed set of items one level above the
-Features, so a demo can show a level of units above the Portfolios. They only add: each run looks the items up
-by their title prefix `Demo Objective` first, creates the fixed titles that are missing, and fills each one with
-a few existing items that have no parent (three, two, and none for the last, so one stays empty). An item that
-already has a parent is never touched, and a full set adds nothing on the next run. The plan is worked out in
-`demo_upper_items.py`; its tests run with `python -m unittest test_demo_upper_items` from this folder.
-
-- Azure DevOps: the items are of type Epic, on the project's root area `Lighthouse Demo`, and the children are
-  Features without a parent.
-- Jira: only where the project already has an issue type one hierarchy level above Epic. The script reads the
-  project's issue types and skips this part when there is none; it never creates or configures an issue type.
-  On 2026-12-15 the `LGHTHSDMO` project had none (its types: Story, Task, Bug, Subtask and Objective on the
-  level of Stories, Epic above them), so the Jira board gets no items above its Epics until such a type exists.
-
-Both scripts take `--dry-run`, which prints what would be created or changed and changes nothing. Without a
-token a dry run reads nothing and treats the board as empty; without a token and without `--dry-run` the script
-stops with exit code 2:
-
-```
-python ./Scripts/DemoEnv/ADOSystemUpdater.py --dry-run
-python ./Scripts/DemoEnv/JiraSystemUpdater.py --dry-run
-```
-
 ## When the ServiceNow PDI dies
 
 ServiceNow reclaims a PDI after about ten days idle. The signature is a **502 Bad Gateway** served
