@@ -32,7 +32,7 @@ import {
 	useFeaturesHeldForUsageData,
 } from "./usageDataFeaturesHeld";
 
-vi.mock("../../pages/Portfolios/Detail/PortfolioForecastView", () => ({
+vi.mock("../../pages/Portfolios/Detail/UpperUnitForecastView", () => ({
 	default: () => null,
 }));
 vi.mock("../../pages/Portfolios/Detail/PortfolioMetricsView", () => ({
