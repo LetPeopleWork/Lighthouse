@@ -1204,6 +1204,16 @@ S4 = B4 #6842, S5 = B5 #6844.
 | DL26 | **Q2 answered, freeze**: when Premium lapses, level 2 keeps its one free unit; every unit higher up stays readable and deletable but cannot be changed or refreshed; the level stays, can be removed when empty, and no level can be added. A frozen unit's date may still move as the items below refresh. |
 | DL27 | **Rigor of feature C**: C2 and C3 thorough (opus crafts, sonnet reviews); C1, C4 and C5 standard (sonnet, haiku). |
 
+**Wrap-up notes on DL20 and the finalize of feature B (maintainer, 2026-12-15):**
+
+- **DL20 narrowed: the real-tracker demo boards were not changed.** The ADO and Jira demo boards have no item type above
+  their Feature level, so the items added above the Features were taken back off the boards (`5125e7903`, reverting
+  `9116c0f60`). Only the in-app *Three Levels* scenario shipped (`c912fa777`, id 16, Premium: Programs on a third level
+  whose items are Objectives). Third levels on the real trackers wait until the demo boards get a type above Features.
+- **Screenshots deferred** to the end of Epic 6455, including `structureandterms.png`.
+- **E1 and P1 narrowed by R2**: a level is added only on top, so the "add a level anywhere above the Teams" rows were
+  narrowed to add-on-top (`74321c8f3`).
+
 ### Resume here (2026-12-14, end of day)
 
 Feature B: S1 (#6851), S2 (#6841) and S3 (#6852) are pushed. S1 and S2 are Closed with CI green; S3 was pushed as
