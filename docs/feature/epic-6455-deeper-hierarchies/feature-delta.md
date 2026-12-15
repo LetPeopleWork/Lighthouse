@@ -1214,6 +1214,53 @@ S4 = B4 #6842, S5 = B5 #6844.
 - **E1 and P1 narrowed by R2**: a level is added only on top, so the "add a level anywhere above the Teams" rows were
   narrowed to add-on-top (`74321c8f3`).
 
+### Resume here (2026-12-15, end of day)
+
+Feature B (S1 to S5, its wrap-up, the review fixes R1 to R3) and Story #6386 (S12a, five metrics query ports) are
+on main, CI green, their Stories Closed. Feature C has not started.
+
+**Maintainer decisions of 2026-12-15** (beyond DL20 to DL27 above):
+
+- DL28: Linear stays at two levels, ServiceNow at one. D1 is re-scoped as #6858 "Each connection offers only the
+  levels it can fill": connectors declare the levels they fill (ServiceNow 1, Linear 2, Jira, ADO and CSV any);
+  Connection mapping shows only those; the create form on a level lists only connections that can fill it.
+- DL29: adding a level stays allowed when no connection can fill it; no blocking.
+- DL30: mappings already stored on levels a connection cannot fill are deleted silently.
+- DL14: the remaining code renames (`Feature.Portfolios`, `FindPortfolio`, `FeaturesOfPortfolio/Team`,
+  `GetReadablePortfolioIdsAsync`, the Team/Portfolio frontend components) are deferred; whether they come before
+  feature C is decided another day.
+- DD27: level 3+ units still write back with the Portfolio mappings (PortfolioUpdater.cs:146-151,
+  ForecastUpdater.cs:335-346, WriteBackTriggerService.cs:81-125). Accepted; to be sorted out in Epic #6349 (noted
+  there).
+- Usage data: a level travels as its plain place number, as DO5 decided.
+- Screenshots are regenerated once at the end of the Epic, not per feature.
+- E2E stays minimal: no general rule for create and edit paths on new levels.
+
+**Next session, in this order:**
+
+1. A structured walkthrough of feature B on the maintainer's instance (`guided-review` skill), collecting every
+   issue. Start from the findings below.
+2. Fix them test-first through the bugfix route; UI wording gets a sketch first.
+3. Then feature C, C2 first (order C2, C3, C4, C5, C1).
+
+**Findings from the maintainer's first test (version 26.12.15.15):**
+
+- The unit page's items tab fails on level 3+: `FeatureService.getFeatureList`
+  (`Lighthouse.Frontend/src/services/Api/FeatureService.ts:69-72`) maps every upper unit to the old
+  `/portfolios/{id}/feature-list` route (404 above level 2); `UpperUnitFeatureList.tsx:40` calls it for every upper
+  level. `/levels/{level}/units/{id}/items` answers 200. Both notes on the page fail the same way.
+- An item on level 3 does not find its children on level 2: `/levels/3/units/8/items` answers
+  `hasNoChildWorkItemsYet: true`, `totalWork: {}`, `remainingWork: {}`, `activeWork: []`, although Epics on level 2
+  name it as their parent. Its forecast dates come from the team forecast path, which is questionable.
+- Words that should be the level's own: the items tab ("Epics", "Hide Completed Epics", "The Epics couldn't be
+  loaded"), the overview column ("1 Epic"), and the create wizard's name field ("Portfolio Name", "New Portfolio").
+- For C1: the metrics of a level-3 unit load correctly but say "Epics in Progress" and "Epics Size Percentiles";
+  check "Total Work Item Age", "Work Item Age Percentiles" and the "Portfolio & Features" tab too.
+- Also open: the free-tier unit limit is checked only on levels 1 and 2 (`LicenseGuardAttribute.cs:57-65`);
+  `TerminologyWords.HasRowsFor`; the cast at `useMetricsData.ts:530`; a weak removal row in
+  `UnitCountsPerLevelTest`; an E2E inventory of the unit, level, Portfolio and Team specs (merge and remove
+  proposals as a table for the maintainer, nothing deleted before a yes).
+
 ### Resume here (2026-12-14, end of day)
 
 Feature B: S1 (#6851), S2 (#6841) and S3 (#6852) are pushed. S1 and S2 are Closed with CI green; S3 was pushed as
