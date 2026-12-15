@@ -2283,15 +2283,15 @@ A rule that treats a non-empty reference as a parent and ignores the held set on
 P9
 
 ```text
-Generated lists of up to 40 items with empty, held, other-level or unheld parent references, and up to 10 held references (seed 6844)
+Generated lists of up to 40 items with empty, held, held-on-another-level or unheld parent references, and up to 10 held references (seed 6844), then items taken away one at a time
 ```
 
 ```text
-The number without a parent equals a plain filter and never exceeds the item count
+The number without a parent equals a plain filter on the full and on every reduced list, never exceeds the item count and falls by 0 or 1 per removed item
 ```
 
 ```text
-The count never loses or invents an item
+The count never loses or invents an item, and a parent on another level is no parent
 ```
 
 ##### Disposition
@@ -2303,7 +2303,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/It
 The\_count\_of\_items\_without\_a\_parent\_equals\_the\_items\_whose\_reference\_is\_empty\_or\_not\_held
 
 ```text
-none known; a rule that ignores empty references or the held set fails it
+A rule that is wrong only for a reference held on another level is caught; one wrong only by list position is not
 ```
 
 ###### Obligations

@@ -1106,13 +1106,13 @@
 "obligations": [
 "L9"
 ],
-"still_passes_if": "F929",
+"still_passes_if": "F982",
 "test": "The_count_of_items_without_a_parent_equals_the_items_whose_reference_is_empty_or_not_held",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ItemsWithoutParentTest.cs"
 },
-"expected": "F927",
-"stimulus": "F926",
-"user_result": "F928"
+"expected": "F980",
+"stimulus": "F979",
+"user_result": "F981"
 },
 {
 "covers": [
@@ -1279,7 +1279,7 @@
 "C": 1,
 "D": 7,
 "E": 10,
-"F": 978,
+"F": 982,
 "K": 7,
 "L": 9,
 "N": 54,
@@ -5592,10 +5592,6 @@
 "F923": "Only the last has a parent",
 "F924": "Only a parent on the next level up counts as a parent",
 "F925": "A rule that treats a non-empty reference as a parent and ignores the held set only if the held example is also wrong",
-"F926": "Generated lists of up to 40 items with empty, held, other-level or unheld parent references, and up to 10 held references (seed 6844)",
-"F927": "The number without a parent equals a plain filter and never exceeds the item count",
-"F928": "The count never loses or invents an item",
-"F929": "none known; a rule that ignores empty references or the held set fails it",
 "F93": "Blend never loses a reason and any reason wins",
 "F930": "The note with a count of 3 under the tenant's words Change and Program",
 "F931": "It says 3 Changes have no parent on the next level",
@@ -5650,7 +5646,11 @@
 "F976": "Gains ReferencesHeldOn(level, references); the unit-taking variant the first craft added is removed",
 "F977": "Implements ReferencesHeldOn(level, references); the optional IOrganisationStructureQuery in its constructor goes",
 "F978": "Gains IOrganisationStructureQuery and LevelAboveUnit; its callers (FeatureListService) are unchanged in shape",
+"F979": "Generated lists of up to 40 items with empty, held, held-on-another-level or unheld parent references, and up to 10 held references (seed 6844), then items taken away one at a time",
 "F98": "items of each row of the counts-as table",
+"F980": "The number without a parent equals a plain filter on the full and on every reduced list, never exceeds the item count and falls by 0 or 1 per removed item",
+"F981": "The count never loses or invents an item, and a parent on another level is no parent",
+"F982": "A rule that is wrong only for a reference held on another level is caught; one wrong only by list position is not",
 "F99": "kind of the outlook against the item's remaining Work Items"
 },
 "product": {

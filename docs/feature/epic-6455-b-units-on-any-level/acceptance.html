@@ -2152,13 +2152,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P9</p>
 
-<pre><code>Generated lists of up to 40 items with empty, held, other-level or unheld parent references, and up to 10 held references (seed 6844)
+<pre><code>Generated lists of up to 40 items with empty, held, held-on-another-level or unheld parent references, and up to 10 held references (seed 6844), then items taken away one at a time
 </code></pre>
 
-<pre><code>The number without a parent equals a plain filter and never exceeds the item count
+<pre><code>The number without a parent equals a plain filter on the full and on every reduced list, never exceeds the item count and falls by 0 or 1 per removed item
 </code></pre>
 
-<pre><code>The count never loses or invents an item
+<pre><code>The count never loses or invents an item, and a parent on another level is no parent
 </code></pre>
 
 <h5>Disposition</h5>
@@ -2169,7 +2169,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>The_count_of_items_without_a_parent_equals_the_items_whose_reference_is_empty_or_not_held</p>
 
-<pre><code>none known; a rule that ignores empty references or the held set fails it
+<pre><code>A rule that is wrong only for a reference held on another level is caught; one wrong only by list position is not
 </code></pre>
 
 <h6>Obligations</h6>

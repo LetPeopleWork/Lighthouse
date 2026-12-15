@@ -164,18 +164,37 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             for (var index = 0; index < GeneratedLists; index++)
             {
                 var held = Enumerable.Range(0, random.Next(0, 11)).Select(position => $"HELD-{position}").ToList();
-                var items = Enumerable.Range(0, random.Next(0, 41)).Select(_ => AnItemUnder(AParentReference(random, held))).ToList();
+                var heldOnAnotherLevel = Enumerable.Range(0, random.Next(0, 6)).Select(position => $"ANOTHER-LEVEL-{position}").ToList();
+                var items = Enumerable.Range(0, random.Next(0, 41)).Select(_ => AnItemUnder(AParentReference(random, held, heldOnAnotherLevel))).ToList();
 
                 var withoutParent = items.Count(item => !item.HasParentIn(held));
-                var expected = items.Count(item => item.ParentReferenceId.Length == 0 || !held.Contains(item.ParentReferenceId));
 
                 using (Assert.EnterMultipleScope())
                 {
-                    Assert.That(withoutParent, Is.EqualTo(expected), $"WHAT: list {index} of seed {Seed} counts {withoutParent} items without a parent, a plain filter finds {expected}. WHY: an item has a parent only when its parent reference is not empty and held on the next level up. HOW: decide it from the item's own parent reference and the held references.");
+                    Assert.That(withoutParent, Is.EqualTo(PlainCount(items, held)), $"WHAT: list {index} of seed {Seed} counts {withoutParent} items without a parent, a plain filter finds {PlainCount(items, held)}. WHY: an item has a parent only when its parent reference is not empty and held on the next level up, and one held on another level is no parent. HOW: decide it from the item's own parent reference and the references held on the next level up.");
                     Assert.That(withoutParent, Is.LessThanOrEqualTo(items.Count), $"List {index} of seed {Seed} counts more items than it holds.");
+                }
+
+                var remaining = items.ToList();
+                var countBefore = withoutParent;
+                while (remaining.Count > 0)
+                {
+                    remaining.RemoveAt(random.Next(remaining.Count));
+                    var countAfter = remaining.Count(item => !item.HasParentIn(held));
+
+                    using (Assert.EnterMultipleScope())
+                    {
+                        Assert.That(countAfter, Is.EqualTo(PlainCount(remaining, held)), $"List {index} of seed {Seed} with {remaining.Count} items left must still count what a plain filter counts.");
+                        Assert.That(countBefore - countAfter, Is.InRange(0, 1), $"List {index} of seed {Seed}: taking one item away must lower the count by 0 or 1, not {countBefore - countAfter}.");
+                    }
+
+                    countBefore = countAfter;
                 }
             }
         }
+
+        private static int PlainCount(List<Feature> items, List<string> held)
+            => items.Count(item => item.ParentReferenceId.Length == 0 || !held.Contains(item.ParentReferenceId));
 
         // --- Given ---
 
@@ -303,12 +322,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
 
         // --- Fixture builders ---
 
-        private static string AParentReference(Random random, List<string> held)
+        private static string AParentReference(Random random, List<string> held, List<string> heldOnAnotherLevel)
             => random.Next(4) switch
             {
                 0 => string.Empty,
                 1 when held.Count > 0 => held[random.Next(held.Count)],
-                2 => $"OTHER-LEVEL-{random.Next(5)}",
+                2 when heldOnAnotherLevel.Count > 0 => heldOnAnotherLevel[random.Next(heldOnAnotherLevel.Count)],
                 _ => $"UNHELD-{random.Next(5)}",
             };
 
