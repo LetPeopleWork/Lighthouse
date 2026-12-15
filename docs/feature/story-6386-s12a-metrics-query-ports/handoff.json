@@ -1,26 +1,1687 @@
 {
 "counters": {
-"F": 99,
+"B": 1,
+"C": 1,
+"D": 6,
+"F": 341,
+"K": 4,
+"L": 6,
 "P": 7,
-"S": 10
+"S": 10,
+"T": 6,
+"Y": 3
+},
+"design": {
+"adrs": [
+{
+"key": "QUERY-PORT-001",
+"status": "Accepted",
+"title": "A read-side query port composes the answer a route serves and a controller holds only HTTP concerns"
+}
+],
+"paradigm": "object_oriented",
+"shared": {
+"boundaries": {
+"dependency_direction": "F114",
+"driven_ports": [
+"F109",
+"F110",
+"F111",
+"F112",
+"F113"
+],
+"driving_port": "F108"
+},
+"claims": [
+{
+"admitted_input": "F117",
+"bypass": "F119",
+"constructor": "OverTimeHistory.Percentiles, ProcessBehavior, WithinSle",
+"consumer": "TeamMetricsController and PortfolioMetricsController, later the unit metrics controller",
+"harm": "F116",
+"id": "C1",
+"owner": "IOverTimeHistory",
+"proposition": "F115",
+"public_observation": "F118"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F123",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F122"
+},
+{
+"axis": "Inhabitation",
+"basis": "F124",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F122"
+},
+{
+"axis": "PublicReachability",
+"basis": "F125",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F122"
+},
+{
+"axis": "Liveness",
+"basis": "F126",
+"design": "Pass",
+"runtime": "Indeterminate",
+"subject": "F122"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"text": "F106"
+},
+{
+"id": "K2",
+"text": "F107"
+},
+{
+"id": "K3",
+"text": "F97"
+},
+{
+"id": "K4",
+"text": "F338"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F100"
+},
+{
+"id": "D2",
+"text": "F101"
+},
+{
+"id": "D3",
+"text": "F102"
+},
+{
+"id": "D4",
+"text": "F103"
+},
+{
+"id": "D5",
+"text": "F104"
+},
+{
+"id": "D6",
+"text": "F105"
+}
+],
+"risks": [
+{
+"allowed": "F129",
+"forbidden": "F130",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "S9 crafter and the unchanged HTTP tests",
+"preserved": "F128",
+"residue": "F131",
+"source": "F127"
+},
+{
+"allowed": "F134",
+"forbidden": "F135",
+"id": "Y2",
+"kind": "Bypass",
+"owner": "the new MetricsControllersHoldOnlyHttpConcerns architecture rule",
+"preserved": "F133",
+"residue": "F136",
+"source": "F132"
+},
+{
+"allowed": "F139",
+"forbidden": "F140",
+"id": "Y3",
+"kind": "SinglePointOfFailure",
+"owner": "C1",
+"preserved": "F138",
+"residue": "F141",
+"source": "F137"
+}
+],
+"states": [
+{
+"kind": "Excluded",
+"owner": "type: the parameter is Team",
+"state": "F120"
+},
+{
+"kind": "Unknown",
+"owner": "acceptance designer of each slice",
+"state": "F121"
+}
+]
+},
+"slices": {
+"S10": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/FeatureForecastContextReaderTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs",
+"move": "F234",
+"preserved": "F235",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~TeamMetricsControllerTest|FullyQualifiedName~PortfolioMetricsControllerTests"
+]
+},
+"public_oracle": {
+"expected": "F232",
+"falsifier": "F233",
+"promises": [
+"P1",
+"P6",
+"P7"
+],
+"stimulus": "F231"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~MetricsControllersHoldOnlyHttpConcernsArchUnitTest|FullyQualifiedName~FlowMetricsDoesNotReachForecastingArchUnitTest|FullyQualifiedName~RecurringBlackoutEventsSeamArchUnitTest",
+"id": "T4",
+"obligation": "F262",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs"
+}
+],
+"constructors": [
+{
+"name": "FeatureForecastContextReader",
+"signature": "FeatureForecastContextReader(IItemForecastReader, IBlackoutPeriodService, IUnitReader, ILighthouseClock)"
+}
+],
+"equality": [
+{
+"definition": "F254",
+"under": "context observation"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:146",
+"reason": "F245"
+},
+{
+"decision": "Changed",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:133",
+"reason": "F246"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:11",
+"reason": "F247"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "arch-test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsDoesNotReachForecastingArchUnitTest.cs:1",
+"reason": "F248"
+},
+{
+"decision": "Migrated",
+"kind": "unit-test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:1",
+"reason": "F249"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/FeatureForecastContextReader.cs:1",
+"reason": "F162"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/FeatureForecastContext.cs:1",
+"reason": "F162"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IFeatureForecastContext.cs:1",
+"reason": "F162"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs:1",
+"reason": "F163"
+}
+],
+"laws": [
+{
+"id": "L4",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "FeatureForecastContextReader",
+"statement": "F255",
+"treatment": {
+"falsifier": "F261",
+"generator": {
+"depth_bound": "1",
+"domain": "F256",
+"must_include": [
+"F257",
+"F258"
+],
+"seed_policy": "fixed seed printed on failure",
+"shrinking": "F259",
+"size_bound": "30 Features"
+},
+"independent_observation": "F260",
+"kind": "Broad"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "agreement",
+"reason": "F250"
+},
+{
+"analysis": "contract_tests",
+"reason": "F251"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F253",
+"description": "F252",
+"result_type": "FeatureForecastContext"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IItemForecastReader.cs:6",
+"reason": "F236",
+"symbol": "IItemForecastReader"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/FeatureForecastWindow.cs:9",
+"reason": "F237",
+"symbol": "EndFor"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:11",
+"reason": "F238",
+"symbol": "FeatureListRows"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:139",
+"reason": "F239",
+"symbol": "ForecastsOf"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:1",
+"reason": "F240",
+"symbol": "TeamMetricsController"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/FeatureForecastContextReader.cs:1",
+"reason": "F241",
+"symbol": "FeatureForecastContextReader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/FeatureForecastContext.cs:1",
+"reason": "F242",
+"symbol": "FeatureForecastContext"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IFeatureForecastContext.cs:1",
+"reason": "F243",
+"symbol": "IFeatureForecastContext"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs:1",
+"reason": "F244",
+"symbol": "ForecastingModule"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IFeatureForecastContext.cs",
+"reason": "F226"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/FeatureForecastContext.cs",
+"reason": "F227"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/FeatureForecastContextReader.cs",
+"reason": "F228"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs",
+"reason": "F145"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
+"reason": "F229"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs",
+"reason": "F230"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~FeatureForecastContextReaderTest"
+]
+},
+"S6": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ChartBlackoutDaysTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs",
+"move": "F311",
+"preserved": "F312",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~TeamMetricsControllerTest|FullyQualifiedName~PortfolioMetricsControllerTests"
+]
+},
+"public_oracle": {
+"expected": "F309",
+"falsifier": "F310",
+"promises": [
+"P1",
+"P2",
+"P7"
+],
+"stimulus": "F308"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~MetricsControllersHoldOnlyHttpConcernsArchUnitTest|FullyQualifiedName~RecurringBlackoutEventsSeamArchUnitTest",
+"id": "T6",
+"obligation": "F337",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs"
+}
+],
+"constructors": [
+{
+"name": "ChartBlackoutDays",
+"signature": "ChartBlackoutDays(IBlackoutPeriodService)"
+}
+],
+"equality": [
+{
+"definition": "F328",
+"under": "indices observation"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:717",
+"reason": "F319"
+},
+{
+"decision": "Changed",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:402",
+"reason": "F320"
+},
+{
+"decision": "Changed",
+"kind": "arch-test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RecurringBlackoutEventsSeamArchUnitTest.cs:44",
+"reason": "F321"
+},
+{
+"decision": "Migrated",
+"kind": "unit-test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:1",
+"reason": "F322"
+},
+{
+"decision": "Migrated",
+"kind": "unit-test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:1",
+"reason": "F183"
+},
+{
+"decision": "Changed",
+"kind": "docs",
+"locator": "ARCHITECTURE.md:270",
+"reason": "F323"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ChartBlackoutDays.cs:1",
+"reason": "F162"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IChartBlackoutDays.cs:1",
+"reason": "F162"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:1",
+"reason": "F163"
+}
+],
+"laws": [
+{
+"id": "L6",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "ChartBlackoutDays",
+"statement": "F329",
+"treatment": {
+"falsifier": "F336",
+"generator": {
+"depth_bound": "1",
+"domain": "F330",
+"must_include": [
+"F331",
+"F332",
+"F333"
+],
+"seed_policy": "fixed seed printed on failure, replayable",
+"shrinking": "F334",
+"size_bound": "400 days, 5 periods"
+},
+"independent_observation": "F335",
+"kind": "Broad"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "agreement",
+"reason": "F324"
+},
+{
+"analysis": "contract_tests",
+"reason": "F325"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F327",
+"description": "F326",
+"result_type": "int[] ascending; ProcessBehaviourChart with blackout days"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IBlackoutPeriodService.cs:7",
+"reason": "F313",
+"symbol": "IBlackoutPeriodService"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/BlackoutDaysExtensions.cs:8",
+"reason": "F314",
+"symbol": "GetBlackoutDayIndices"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:717",
+"reason": "F315",
+"symbol": "GetBlackoutDayIndicesArray"
+},
+{
+"decision": "Extend",
+"locator": "ARCHITECTURE.md:1",
+"reason": "F316",
+"symbol": "Lighthouse"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:1",
+"reason": "F194",
+"symbol": "PortfolioMetricsController"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ChartBlackoutDays.cs:1",
+"reason": "F317",
+"symbol": "ChartBlackoutDays"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IChartBlackoutDays.cs:1",
+"reason": "F318",
+"symbol": "IChartBlackoutDays"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:1",
+"reason": "F158",
+"symbol": "FlowMetricsModule"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IChartBlackoutDays.cs",
+"reason": "F304"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ChartBlackoutDays.cs",
+"reason": "F305"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs",
+"reason": "F145"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
+"reason": "F306"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs",
+"reason": "F183"
+},
+{
+"change": "Extend",
+"path": "ARCHITECTURE.md",
+"reason": "F307"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ChartBlackoutDaysTest"
+]
+},
+"S7": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ThroughputViewQueryTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs",
+"move": "F150",
+"preserved": "F151",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~TeamMetricsControllerTest"
+]
+},
+"public_oracle": {
+"expected": "F340",
+"falsifier": "F341",
+"promises": [
+"P1",
+"P3",
+"P7"
+],
+"stimulus": "F339"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~MetricsControllersHoldOnlyHttpConcernsArchUnitTest",
+"id": "T1",
+"obligation": "F177",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs"
+}
+],
+"constructors": [
+{
+"name": "ThroughputView.Named",
+"signature": "ThroughputView Named(string? view)"
+}
+],
+"equality": [
+{
+"definition": "F168",
+"under": "view observation"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:86",
+"reason": "F159"
+},
+{
+"decision": "Migrated",
+"kind": "unit-test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:1",
+"reason": "F160"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:49",
+"reason": "F161"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IThroughputViewQuery.cs:1",
+"reason": "F162"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ThroughputViewQuery.cs:1",
+"reason": "F162"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ThroughputView.cs:1",
+"reason": "F162"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:1",
+"reason": "F163"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "ThroughputView",
+"statement": "F169",
+"treatment": {
+"falsifier": "F176",
+"generator": {
+"depth_bound": "1",
+"domain": "F170",
+"must_include": [
+"F171",
+"F172",
+"F173"
+],
+"seed_policy": "fixed seed printed on failure",
+"shrinking": "F174",
+"size_bound": "12 characters"
+},
+"independent_observation": "F175",
+"kind": "Broad"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "agreement",
+"reason": "F164"
+},
+{
+"analysis": "contract_tests",
+"reason": "F165"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F167",
+"description": "F166",
+"result_type": "Throughput, ProcessBehaviourChart, ForecastPredictabilityScore"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs:25",
+"reason": "F152",
+"symbol": "ITeamMetricsService"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Metrics/ThroughputFilterMode.cs:3",
+"reason": "F153",
+"symbol": "ThroughputFilterMode"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:86",
+"reason": "F154",
+"symbol": "GetThroughputForView"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IThroughputViewQuery.cs:1",
+"reason": "F155",
+"symbol": "IThroughputViewQuery"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ThroughputViewQuery.cs:1",
+"reason": "F156",
+"symbol": "ThroughputViewQuery"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ThroughputView.cs:1",
+"reason": "F157",
+"symbol": "ThroughputView"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:1",
+"reason": "F158",
+"symbol": "FlowMetricsModule"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IThroughputViewQuery.cs",
+"reason": "F142"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ThroughputViewQuery.cs",
+"reason": "F143"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ThroughputView.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs",
+"reason": "F145"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
+"reason": "F146"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ThroughputViewQueryTest"
+]
+},
+"S8": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeHistoryTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs",
+"move": "F188",
+"preserved": "F189",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~TeamMetricsControllerTest|FullyQualifiedName~PortfolioMetricsControllerTests"
+]
+},
+"public_oracle": {
+"expected": "F186",
+"falsifier": "F187",
+"promises": [
+"P1",
+"P4",
+"P7"
+],
+"stimulus": "F185"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~MetricsControllersHoldOnlyHttpConcernsArchUnitTest",
+"id": "T2",
+"obligation": "F223",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F204",
+"driven_ports": [
+"F111"
+],
+"driving_port": "F203",
+"failures": [
+{
+"condition": "F205",
+"id": "B1",
+"observation": "F206",
+"outcome": "Refusal"
+}
+]
+},
+"constructors": [
+{
+"name": "OverTimeHistory",
+"signature": "OverTimeHistory(IPercentilesOverTimeSeriesQuery, IProcessBehaviorSeriesQuery, IWithinSleOverTimeSeriesQuery, IUnitReader)"
+}
+],
+"contract_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~OverTimeRefusalResponseTest",
+"consumer": "frontend and clients reading the message",
+"contract": "HTTP 400 body for over-time refusals",
+"id": "T3",
+"obligation": "F224",
+"observation": "F225",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/OverTimeRefusalResponseTest.cs",
+"producer": "OverTimeRefusalResponse"
+}
+],
+"equality": [
+{
+"definition": "F209",
+"under": "answer observation"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:595",
+"reason": "F199"
+},
+{
+"decision": "Changed",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:601",
+"reason": "F199"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "unit-test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/GapAskingSeriesQueryTest.cs:1",
+"reason": "F200"
+},
+{
+"decision": "Migrated",
+"kind": "unit-test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:1",
+"reason": "F201"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/OverTimeRefusalResponse.cs:1",
+"reason": "F162"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IOverTimeHistory.cs:1",
+"reason": "F162"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeAnswer.cs:1",
+"reason": "F162"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeHistory.cs:1",
+"reason": "F162"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeRefusal.cs:1",
+"reason": "F162"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:1",
+"reason": "F163"
+}
+],
+"laws": [
+{
+"id": "L2",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "OverTimeHistory",
+"statement": "F210",
+"treatment": {
+"falsifier": "F217",
+"generator": {
+"depth_bound": "1",
+"domain": "F211",
+"must_include": [
+"F212",
+"F213",
+"F214"
+],
+"seed_policy": "fixed seed printed on failure",
+"shrinking": "F215",
+"size_bound": "200 cases"
+},
+"independent_observation": "F216",
+"kind": "Broad"
+}
+},
+{
+"id": "L3",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "OverTimeHistory",
+"statement": "F218",
+"treatment": {
+"cases": [
+"F219",
+"F220",
+"F221"
+],
+"kind": "Finite",
+"reason": "F222"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "agreement",
+"reason": "F202"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F208",
+"description": "F207",
+"result_type": "OverTimeAnswer<T>"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSeriesQuery.cs:5",
+"reason": "F190",
+"symbol": "IPercentilesOverTimeSeriesQuery"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSeriesQuery.cs:5",
+"reason": "F183",
+"symbol": "IProcessBehaviorSeriesQuery"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleOverTimeSeriesQuery.cs:6",
+"reason": "F183",
+"symbol": "IWithinSleOverTimeSeriesQuery"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:662",
+"reason": "F191",
+"symbol": "IsInvertedWindow"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleSnapshotWriter.cs:14",
+"reason": "F192",
+"symbol": "Horizons"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/OverTimeRefusalResponse.cs:1",
+"reason": "F193",
+"symbol": "OverTimeRefusalResponse"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:1",
+"reason": "F194",
+"symbol": "PortfolioMetricsController"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IOverTimeHistory.cs:1",
+"reason": "F195",
+"symbol": "IOverTimeHistory"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeAnswer.cs:1",
+"reason": "F196",
+"symbol": "OverTimeAnswer"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeHistory.cs:1",
+"reason": "F197",
+"symbol": "OverTimeHistory"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeRefusal.cs:1",
+"reason": "F198",
+"symbol": "OverTimeRefusal"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:1",
+"reason": "F158",
+"symbol": "FlowMetricsModule"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IOverTimeHistory.cs",
+"reason": "F178"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeHistory.cs",
+"reason": "F179"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeAnswer.cs",
+"reason": "F180"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeRefusal.cs",
+"reason": "F181"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs",
+"reason": "F145"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
+"reason": "F182"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs",
+"reason": "F183"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/OverTimeRefusalResponse.cs",
+"reason": "F184"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~OverTimeHistoryTest"
+]
+},
+"S9": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedHistoryQueryTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs",
+"move": "F273",
+"preserved": "F274",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~TeamMetricsControllerTest|FullyQualifiedName~PortfolioMetricsControllerTests"
+]
+},
+"public_oracle": {
+"expected": "F271",
+"falsifier": "F272",
+"promises": [
+"P1",
+"P5",
+"P7"
+],
+"stimulus": "F270"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~RepositoryLeakRatchetArchUnitTest|FullyQualifiedName~MetricsControllersHoldOnlyHttpConcernsArchUnitTest|FullyQualifiedName~ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest",
+"id": "T5",
+"obligation": "F303",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs"
+}
+],
+"constructors": [
+{
+"name": "BlockedHistoryQuery",
+"signature": "BlockedHistoryQuery(LeafUnitBlockedHistory, UpperUnitBlockedHistory, IBlockedCountSnapshotRepository, ILogger<BlockedHistoryQuery>)"
+}
+],
+"equality": [
+{
+"definition": "F295",
+"under": "readings observation"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:161",
+"reason": "F286"
+},
+{
+"decision": "Changed",
+"kind": "controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:132",
+"reason": "F287"
+},
+{
+"decision": "Changed",
+"kind": "arch-test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:32",
+"reason": "F288"
+},
+{
+"decision": "Migrated",
+"kind": "host-test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs:26",
+"reason": "F289"
+},
+{
+"decision": "Migrated",
+"kind": "unit-test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:1",
+"reason": "F290"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/BlockedCountPoint.cs:1",
+"reason": "F162"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/BlockedHistoryQuery.cs:1",
+"reason": "F162"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/BlockedItemReading.cs:1",
+"reason": "F162"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedHistoryQuery.cs:1",
+"reason": "F162"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitBlockedHistory.cs:1",
+"reason": "F162"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitBlockedHistory.cs:1",
+"reason": "F162"
+},
+{
+"decision": "Changed",
+"kind": "code",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:1",
+"reason": "F163"
+}
+],
+"laws": [
+{
+"id": "L5",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "BlockedHistoryQuery",
+"statement": "F296",
+"treatment": {
+"falsifier": "F302",
+"generator": {
+"depth_bound": "1",
+"domain": "F297",
+"must_include": [
+"F298",
+"F299",
+"F300"
+],
+"seed_policy": "fixed seed printed on failure",
+"shrinking": "F259",
+"size_bound": "20 items, 30 days"
+},
+"independent_observation": "F301",
+"kind": "Broad"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "agreement",
+"reason": "F291"
+},
+{
+"analysis": "contract_tests",
+"reason": "F292"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F294",
+"description": "F293",
+"result_type": "IReadOnlyList<BlockedItemReading>, IReadOnlyList<BlockedCountPoint>"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/BlockedCountSeriesBuilder.cs:6",
+"reason": "F275",
+"symbol": "BlockedCountSeriesBuilder"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IBlockedItemService.cs:1",
+"reason": "F276",
+"symbol": "IBlockedItemService"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureBlockedTransitionRepository.cs:1",
+"reason": "F277",
+"symbol": "IFeatureBlockedTransitionRepository"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemBlockedTransitionRepository.cs:1",
+"reason": "F278",
+"symbol": "IWorkItemBlockedTransitionRepository"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:702",
+"reason": "F279",
+"symbol": "ReconcileReconstructedCountWithSnapshot"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:1",
+"reason": "F194",
+"symbol": "PortfolioMetricsController"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/BlockedCountPoint.cs:1",
+"reason": "F280",
+"symbol": "BlockedCountPoint"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/BlockedHistoryQuery.cs:1",
+"reason": "F281",
+"symbol": "BlockedHistoryQuery"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/BlockedItemReading.cs:1",
+"reason": "F282",
+"symbol": "BlockedItemReading"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedHistoryQuery.cs:1",
+"reason": "F283",
+"symbol": "IBlockedHistoryQuery"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitBlockedHistory.cs:1",
+"reason": "F284",
+"symbol": "LeafUnitBlockedHistory"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitBlockedHistory.cs:1",
+"reason": "F285",
+"symbol": "UpperUnitBlockedHistory"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:1",
+"reason": "F158",
+"symbol": "FlowMetricsModule"
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedHistoryQuery.cs",
+"reason": "F263"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/BlockedHistoryQuery.cs",
+"reason": "F264"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/LeafUnitBlockedHistory.cs",
+"reason": "F265"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/UpperUnitBlockedHistory.cs",
+"reason": "F266"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/BlockedItemReading.cs",
+"reason": "F267"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/BlockedCountPoint.cs",
+"reason": "F268"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs",
+"reason": "F145"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
+"reason": "F269"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs",
+"reason": "F183"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~BlockedHistoryQueryTest"
+]
+}
+}
 },
 "facts": {
 "F1": "ADO #6386 S12a: move the non-HTTP logic out of TeamMetricsController and PortfolioMetricsController into read-side query ports per capability, the ports the C1 unit metrics controller will use. Behaviour-free.",
 "F10": "A reader asks the throughput chart, its process behaviour chart and the forecast predictability score with view=filtered, with view=Filtered, and with no view",
+"F100": "Read-side query ports per capability take a unit and return domain or kernel types; the two metrics controllers and the C1 unit metrics controller call them and keep only HTTP concerns (routing, guard, 404, parameter binding, response mapping). Identity-only reads take UnitId; reads that depend on the unit's own settings take the loaded Unit; a leaf-only capability takes Team. Query port composes metrics, series, history and calendar reads; I*MetricsService keeps computing and caching. Owner: Flow metrics Application, except the Feature gathering port in Forecasting.",
+"F101": "Port homes: IChartBlackoutDays, IThroughputViewQuery, IOverTimeHistory, IBlockedHistoryQuery in Modules/FlowMetrics/Application (ThroughputView in Contracts); IFeatureForecastContext in Modules/Forecasting/Contracts with its class in Forecasting Application, because Flow metrics may not reach Forecasting (rule R5). No new context or edge; ADR-270 and ARCHITECTURE.md section 4 unchanged; section 6 amended in S6 with the text in feature-delta.md.",
+"F102": "Route placement under DD28 is internal only, no route changes: forecastInputCandidates sits with a Forecasting controller; throughput, throughput view, process behaviour charts and multiitemforecastpredictabilityscore stay with metrics. Full 37 plus 39 route table in feature-delta.md.",
+"F103": "Checkers: No model for any claim: every port is a pure function or a single stored read with no shared state, multi-step protocol, concurrency or crash window; liveness has no claim (synchronous reads). Laws are covered by finite examples and generated properties on the pure core. No Quint, TLA+ or Agda was run; this is not a waiver.",
+"F104": "Paradigm object_oriented: each decision has a cohesive owner. ThroughputView is a value object; OverTimeAnswer and OverTimeRefusal are a closed choice type; blocked history is a strategy per unit kind behind one interface; ports are application query services that coordinate and decide nothing about one object's data.",
+"F105": "Behaviour-free ordering kept: over-time checks run refusal first, then unit existence (FindTeam for leaf, FindPortfolio for upper, level-blind exactly as today), then the series read. The two S107 suppressions stay (DD28). Names: class names TeamMetricsController and PortfolioMetricsController stay (dated exception); everything else touched becomes leaf unit or upper unit with the two-level check.",
+"F106": "Routes, DTO shapes, serialized responses, RbacGuards and screens do not change. Module Application types name no API type, no EF Core, no Forecasting type from Flow metrics. Architecture rules are tightened or left, never loosened. Mutation score of touched code 80 percent or more. Test budgets are the defaults; no derogation. No usage-data event (no user-visible capability).",
+"F107": "Inputs: startDate and endDate for over-time reads are optional with no bound on range; a lone bound is a legal open window; a window is inverted only when both bounds are given and start date is later than end date. Horizon for within-SLE must be one of WithinSleSnapshotWriter.Horizons (30, 60, 90); percentile horizon is nullable and unchecked, as today. Process behaviour type must be a defined enum value.",
+"F108": "TeamMetricsController and PortfolioMetricsController now, the C1 unit metrics controller later, through the five query ports",
+"F109": "IBlackoutPeriodService",
+"F110": "ITeamMetricsService, IThroughputFilter",
+"F111": "IPercentilesOverTimeSeriesQuery, IProcessBehaviorSeriesQuery, IWithinSleOverTimeSeriesQuery, IUnitReader",
+"F112": "IBlockedCountSnapshotRepository, IWorkItemBlockedTransitionRepository, IFeatureBlockedTransitionRepository, IWorkItemRepository, IBlockedItemService",
+"F113": "IItemForecastReader",
+"F114": "API depends on module Application and Contracts; Flow metrics Application depends on kernel, OrganisationSetup and WorkItems contracts and repository interfaces, never on API, EF Core, adapters or Forecasting; Forecasting Application depends on OrganisationSetup contracts",
+"F115": "A refused over-time request is refused before the unit is looked up and before any series is read",
+"F116": "A bad window against a missing unit would answer 404 instead of 400, or a read for a missing unit would trigger the gap filler",
+"F117": "optional start and end dates, horizon, metric type, unit id",
+"F118": "HTTP 400 with the unchanged message, 404, or the series",
+"F119": "A caller reading the three series ports directly skips the checks; the new architecture rule forbids the controllers from holding them",
 "F12": "Over-time history refuses bad windows the same way",
+"F120": "An upper unit passed to the leaf-only throughput view port",
+"F121": "Exact list of host test files calling a metrics route (42 or 44 of 50 by two counts); fixed per slice from the HostUsersStillToMove list when the slice touches them",
+"F122": "query ports S6 to S10",
+"F123": "Closed result types and a leaf-only port that takes Team make the wrong call not compile; checked by examples, not by a formal model",
+"F124": "Each result variant is built from admitted input by the named class",
+"F125": "input -> controller parameter binding -> IChartBlackoutDays/IThroughputViewQuery/IOverTimeHistory/IBlockedHistoryQuery/IFeatureForecastContext -> existing route response; each controller action calls its port",
+"F126": "No liveness claim: every port is a synchronous read that returns or throws; no fairness or progress property exists",
+"F127": "Negate: Team and Portfolio code only looks alike",
+"F128": "Every answer of every route",
+"F129": "Fewer constructor dependencies",
 "F13": "Recorded snapshots exist for a leaf unit and an upper unit",
+"F130": "A forced common shape that changes a keyspace read",
+"F131": "Blocked history keeps one strategy per kind",
+"F132": "Negate: only the ports read the data",
+"F133": "One read layer",
+"F134": "Other controllers (S12b) keep their own reads until moved",
+"F135": "A metrics controller holding a repository, the blackout service or the forecast reader after its slice",
+"F136": "Reflection or a new controller copying logic",
+"F137": "Negate: the unit exists when the route is hit",
+"F138": "404 for a missing unit",
+"F139": "none",
 "F14": "A reader asks percentiles, process behaviour and within-SLE over time with an inverted window (end before start), an unsupported process behaviour type, or a horizon other than 30, 60 or 90",
+"F140": "A level-aware existence check that changes the answer for a unit above level 2 on the old route",
+"F141": "C1 may tighten existence",
+"F142": "Port for the three view-dependent leaf unit reads",
+"F143": "Implementation over ITeamMetricsService",
+"F144": "Value object: Filtered or Unfiltered, parsed once",
+"F145": "Register the port",
+"F146": "Call the port; delete GetThroughputForView, GetPredictabilityScoreForView and GetPbcForView",
+"F150": "L2 extract: move the three private view methods to the port in their own commit before the edit; follow-up change: C1 reuses the port for the leaf level",
+"F151": "Throughput, process behaviour and predictability answers for every view value",
+"F152": "Computes and caches the answers; the port only chooses the overload",
+"F153": "The service's own mode; ThroughputView does not replace it, it picks it",
+"F154": "Team-only private view methods move to the port; Portfolio has none",
+"F155": "Target of the slice: Create of IThroughputViewQuery, the owner of this part of the move",
+"F156": "Target of the slice: Create of ThroughputViewQuery, the owner of this part of the move",
+"F157": "Target of the slice: Create of ThroughputView, the owner of this part of the move",
+"F158": "Target of the slice: Extend of FlowMetricsModule, the owner of this part of the move",
+"F159": "Three private view methods removed",
+"F160": "View cases move to the port test",
+"F161": "No view parameter on the upper unit routes",
+"F162": "Target file Create for the slice; no other caller of the new code exists yet",
+"F163": "Target file Extend for the slice; no other caller of the new code exists yet",
+"F164": "No shared contract changes; the view query parameter and its values are unchanged",
+"F165": "One deployable; the oracle and the one HTTP test cover it",
+"F166": "Which overload answers",
+"F167": "Cached versus freshly computed",
+"F168": "Two views are equal when both are Filtered or both Unfiltered",
+"F169": "ThroughputView.Named(v) is Filtered exactly when v equals filtered ignoring letter case; for every other string or none it is Unfiltered",
 "F17": "A unit has blocked item spells recorded, a captured blocked count of 3 for 2026-12-10 and 2 blocked items rebuilt from the spells (Proposal values)",
+"F170": "random strings of 0 to 12 characters, null, case variants of filtered, strings that only contain filtered",
+"F171": "FILTERED",
+"F172": "filtered ",
+"F173": "null",
+"F174": "framework string shrinking",
+"F175": "an ordinal ignore-case comparison written in the test",
+"F176": "A culture-sensitive or trimmed comparison",
+"F177": "The Team controller no longer decides the throughput filter mode: it depends on IThroughputViewQuery and names no ThroughputFilterMode",
+"F178": "Port for the three over-time series with their checks",
+"F179": "Composes the three existing series ports and IUnitReader",
 "F18": "A reader asks which items were blocked on 2026-12-10, today or later, the in-progress list as of a past day, and the daily blocked count history",
+"F180": "Closed result: Refused, NoSuchUnit, Series (variants in one file)",
+"F181": "Closed refusal reasons",
+"F182": "Call the port, map the answer; delete IsInvertedWindow, AsRecordedDay and the three series dependencies",
+"F183": "Same",
+"F184": "One mapping from refusal to the unchanged 400 message, shared by both controllers and C1",
+"F185": "Ask percentiles, process behaviour and within-SLE over time of a leaf unit and an upper unit with an inverted window, an unsupported process behaviour type, a horizon of 45, a lone start date, and a valid window (at the port: IOverTimeHistory methods)",
+"F186": "Each bad request is Refused with its reason, which the controller maps to the same 400 message as before; a lone bound is an open window; a valid window returns the stored days; a refusal on a missing unit is still a refusal",
+"F187": "Check unit existence before the window, or compare dates with time of day: a row fails",
+"F188": "L2 extract: move the identical window and kind checks and the series calls into IOverTimeHistory, Team then Portfolio as separate commits; follow-up change: C1 serves every level from the same port",
+"F189": "Same 400 messages, same order of refusals, same series",
+"F190": "Owns the stored series; unchanged, called by the new port",
+"F191": "Identical with AsRecordedDay in Team and Portfolio; one rule in the port",
+"F192": "The kept horizons stay owned by the writer",
+"F193": "Target of the slice: Create of OverTimeRefusalResponse, the owner of this part of the move",
+"F194": "Target of the slice: Extend of PortfolioMetricsController, the owner of this part of the move",
+"F195": "Target of the slice: Create of IOverTimeHistory, the owner of this part of the move",
+"F196": "Target of the slice: Create of OverTimeAnswer, the owner of this part of the move",
+"F197": "Target of the slice: Create of OverTimeHistory, the owner of this part of the move",
+"F198": "Target of the slice: Create of OverTimeRefusal, the owner of this part of the move",
+"F199": "Three actions call the port",
 "F2": "Metrics controllers hold only HTTP concerns; logic is unit-testable without a host and shared by every level",
 "F20": "Feature lists carry their forecast and blackout days as before",
+"F200": "The three series ports do not change",
+"F201": "Window, horizon and kind cases move to the port test",
+"F202": "400 messages and parameters unchanged; no shared contract changes",
+"F203": "IOverTimeHistory called by the metrics controllers",
+"F204": "API to FlowMetrics Application; Application to existing series ports and OrganisationSetup contracts",
+"F205": "Window inverted, horizon not kept or metric type undefined",
+"F206": "Refused(reason) mapped to the unchanged 400 message",
+"F207": "Answer of an over-time request",
+"F208": "Whether the gap filler was asked inside the series port",
+"F209": "Equal when variant and (reason or series contents in order) are equal",
 "F21": "An upper unit has three Features in progress with forecasts and a blackout period inside the forecast window (Proposal values)",
+"F210": "A window is refused exactly when both bounds are given and the start day is later than the end day; a lone bound or no bound is accepted",
+"F211": "pairs of nullable dates within 2020 to 2030 including equal days and same day with different times",
+"F212": "start null",
+"F213": "end null",
+"F214": "same day different time",
+"F215": "framework date shrinking",
+"F216": "date comparison on DateOnly written in the test",
+"F217": "Compare with time of day",
+"F218": "Refusal precedes unit lookup: for any refused request against any unit the answer is Refused, never NoSuchUnit and no series port is called",
+"F219": "inverted window and missing unit",
 "F22": "A reader opens the in-progress, cycle time data and size chart Feature lists of an upper unit, and the Features in progress of a leaf unit",
+"F220": "unsupported type and missing unit",
+"F221": "horizon 45 and missing unit",
+"F222": "Three finite combinations cover the closed set of refusals",
+"F223": "Neither metrics controller depends on the three over-time series ports; only OverTimeHistory does",
+"F224": "The 400 message text is unchanged for each refusal",
+"F225": "Body equals Start date must be before end date., Horizon must be one of 30, 60 or 90 days., or Unsupported process behavior metric type.",
+"F226": "Port for the forecasts, blackout days and unit names a Feature row needs",
+"F227": "Reading record",
+"F228": "Replaces four copies of the gathering in the two controllers",
+"F229": "Call the port in featuresInProgress; drop IItemForecastReader",
+"F230": "Call the port in wip, cycleTimeData and allFeaturesForSizeChart; drop IItemForecastReader",
+"F231": "For an upper unit with three Features in progress with forecasts and a blackout period inside the forecast window, ask the in-progress, cycle time data and size chart Feature lists, and the leaf unit's Features in progress (at the port: IFeatureForecastContext.OfFeatures with the same Features)",
+"F232": "Forecasts keyed by every asked Feature id, the effective blackout periods for today through the latest forecast end, and the leaf unit names, equal to what the four copies gathered",
+"F233": "Start the blackout window at the wrong day or drop a Feature without a stored forecast: a row fails",
+"F234": "L2 extract: move the Portfolio gathering copies, then the Team one, into FeatureForecastContextReader as separate commits before the edit that deletes them; follow-up change: S12b FeatureListRows adopts the port",
+"F235": "Forecast dates, blocked flag, blocked-since, estimate and unit names on each row",
+"F236": "Owns stored forecasts; the new class calls it",
+"F237": "Owns the window end",
+"F238": "Same gathering with different ForecastParts; not touched here (another controller, S12b); the port takes the parts so it can adopt it",
+"F239": "Three Portfolio copies and one Team copy of the gathering become one port",
+"F240": "Target of the slice: Extend of TeamMetricsController, the owner of this part of the move",
+"F241": "Target of the slice: Create of FeatureForecastContextReader, the owner of this part of the move",
+"F242": "Target of the slice: Create of FeatureForecastContext, the owner of this part of the move",
+"F243": "Target of the slice: Create of IFeatureForecastContext, the owner of this part of the move",
+"F244": "Target of the slice: Extend of ForecastingModule, the owner of this part of the move",
+"F245": "featuresInProgress gathers through the port",
+"F246": "wip, cycleTimeData and allFeaturesForSizeChart gather through the port",
+"F247": "Another controller; S12b may adopt the port",
+"F248": "The port lives in Forecasting, so Flow metrics still names no Forecasting type",
+"F249": "Forecast and blackout cases move to the port test",
+"F250": "No shared contract changes; FeatureDto and ItemForecast are unchanged",
+"F251": "One deployable; callers change in the same commit",
+"F252": "Forecast context of Features",
+"F253": "Whether a forecast was stored or empty",
+"F254": "Equal when forecasts, blackout periods and unit names agree per Feature id",
+"F255": "The context holds a forecast for every asked Feature id, and the blackout periods are the effective ones from today (UTC midnight) to FeatureForecastWindow.EndFor of the forecasts",
+"F256": "0 to 30 Features with or without stored forecasts and with forecast ends from none to 400 days ahead",
+"F257": "no Features",
+"F258": "Feature with no stored rows",
+"F259": "framework list shrinking",
+"F260": "keys compared with the asked ids and the window computed in the test from the clock",
+"F261": "Window start at now instead of UTC midnight",
+"F262": "Neither metrics controller depends on IItemForecastReader or IBlackoutPeriodService; Flow metrics Application still depends on no Forecasting type",
+"F263": "Port for blocked items at a date, in-progress as of a day, and the count history",
+"F264": "Dispatches by kind of unit and carries the one reconciliation warning",
+"F265": "Work item keyspace strategy",
+"F266": "Feature keyspace strategy",
+"F267": "Reading: item, blocked flag, blocked-since",
+"F268": "Reading: day and count",
+"F269": "Call the port, map readings to DTOs; delete reconcile helper and four repository and snapshot dependencies",
 "F27": "Other controllers (S12b) and DTO derivation (S12c). New routes, new unit metrics controller (C1), deprecation of the Team and Portfolio routes (DD28 wrap-up), and any change to a route, DTO shape, serialized response, RbacGuard or screen: this item is behaviour-free.",
+"F270": "For a leaf unit and an upper unit with blocked spells and a captured blocked count of 3 for 2026-12-10 against 2 rebuilt, ask blocked items at 2026-12-10, at today, in-progress as of a past day, and the blocked count history (at the port: IBlockedHistoryQuery)",
+"F271": "Same items, blocked flags and blocked-since values as before; the rebuilt list for 2026-12-10 is still served; exactly one warning is logged for the disagreement and none when counts agree or no snapshot exists",
+"F272": "Return the snapshot count instead of the rebuilt list, log twice, or read an upper unit through the work item keyspace: a row fails",
+"F273": "L3 move method: relocate the reconciliation helper and the historic blocked reads into the strategies in their own commits, Team then Portfolio, before editing the controllers; follow-up change: S10 composes InProgressAsOf for the upper unit Feature list",
+"F274": "Items, flags, blocked-since dates and the single warning",
+"F275": "Already builds the daily series; CountHistory calls it",
+"F276": "Owns the live blocked rule; the strategies call it",
+"F277": "Named reads for the Feature keyspace",
+"F278": "Named reads for the work item keyspace",
+"F279": "Identical copy in both controllers; one in the port; the log text stays",
+"F280": "Target of the slice: Create of BlockedCountPoint, the owner of this part of the move",
+"F281": "Target of the slice: Create of BlockedHistoryQuery, the owner of this part of the move",
+"F282": "Target of the slice: Create of BlockedItemReading, the owner of this part of the move",
+"F283": "Target of the slice: Create of IBlockedHistoryQuery, the owner of this part of the move",
+"F284": "Target of the slice: Create of LeafUnitBlockedHistory, the owner of this part of the move",
+"F285": "Target of the slice: Create of UpperUnitBlockedHistory, the owner of this part of the move",
+"F286": "wip, blockedItemsAtDate and blockedCountHistory call the port",
+"F287": "Same for wip, blockedItemsAtDate and blockedCountHistory",
+"F288": "Both controllers leave ApiTypesThatDependOnARepository; list 9 to 7",
+"F289": "Blocked history host rows the slice touches move to the port or unit level; the line comes off the list when the class no longer starts a host",
+"F290": "Blocked history cases move to the port test",
+"F291": "No shared contract changes; the captured blocked count and transition tables are read, never written",
+"F292": "One deployable; stored tables are read by the same version that writes them in this Story",
+"F293": "Blocked readings and count points of a unit",
+"F294": "Which repository call produced a reading",
+"F295": "Equal when the ordered readings agree on item id, blocked flag and blocked-since",
+"F296": "For a past day, a unit's blocked items are those with an open spell on that day in its own keyspace; the reconciliation logs one warning exactly when a snapshot exists and its count differs from the rebuilt count",
+"F297": "sets of spells with enter and leave days around the target day, with and without a snapshot, count equal or different",
+"F298": "spell open on the day",
+"F299": "spell ended the day before",
 "F3": "A maintainer reads TeamMetricsController and PortfolioMetricsController and finds only HTTP concerns (routing, guard, parameter checks, response mapping); blackout-day annotation, reconciliation of the blocked count, the blocked and in-progress history reads, the over-time series reads and the feature list assembly live in read-side query ports per capability that the unit metrics controller of C1 can call.",
 "F30": "Hypothesis result: held in part. Shared by Team and Portfolio and moved onto one port: blackout annotation (9 call sites in Team, 11 in Portfolio, 2 identical private copies), blocked-count reconciliation (identical copy), over-time window and kind checks (identical copies), Feature list assembly (3 Portfolio copies plus 1 Team). Controller-specific, so the port gives one answer per kind of unit behind one interface and is not forced shared: view selection (Team only) and the blocked history reads (work item keyspace for leaf units, Feature keyspace for upper units). Disproved for those two only; the Story records that rather than forcing a common shape.",
+"F300": "no snapshot",
+"F301": "a per-day interval check written in the test",
+"F302": "Half-open overlap off by one day",
+"F303": "Neither metrics controller depends on a blocked transition repository, the snapshot repository or IWorkItemRepository; RepositoryLeakRatchet list shrinks to 7 and is compared both ways",
+"F304": "Port for blackout day indices and process behaviour chart annotation",
+"F305": "Implementation over IBlackoutPeriodService; replaces two identical private copies",
+"F306": "Call the port; delete private copies and the blackout dependency",
+"F307": "Apply the section 6 amendment text from feature-delta.md",
+"F308": "Ask the throughput run chart and the throughput process behaviour chart of a leaf unit and an upper unit for 2026-12-01 to 2026-12-31 with a blackout period 2026-12-24 to 2026-12-26 (at the port: IChartBlackoutDays.DayIndices and Annotate for that range)",
+"F309": "Day indices 23, 24 and 25 are marked on both charts of both kinds of unit; a range with no period marks none",
 "F31": "Ports are per capability, not per controller, and take a unit (its id and kind), never a Team or Portfolio, so the C1 unit metrics controller calls the same ports (DD28, DL13, DL14). Reason: C1 must answer on every level through one controller.",
+"F310": "Delete the Annotate call or shift the index base by one: the indices differ and the test fails",
+"F311": "L2 extract: move the two identical private blackout helpers into IChartBlackoutDays, Team first then Portfolio, as separate commits before the edit that deletes the copies; follow-up change: S7 to S10 reuse the port skeleton",
+"F312": "Every route answer, DTO shape and RbacGuard",
+"F313": "Owns the effective blackout days; the new port calls it and decides nothing about the calendar",
+"F314": "The index rule already lives here; the port only composes it",
+"F315": "Two identical private copies with AnnotateBlackoutDays (Team and Portfolio) become one port; copies deleted",
+"F316": "Section 6 of the architecture document is amended with the convention text; no new document",
+"F317": "Target of the slice: Create of ChartBlackoutDays, the owner of this part of the move",
+"F318": "Target of the slice: Create of IChartBlackoutDays, the owner of this part of the move",
+"F319": "Private helpers removed, 9 call sites call the port",
+"F320": "Private helpers removed, 11 call sites call the port",
+"F321": "Controllers no longer depend on IBlackoutPeriodService; rule retargeted to the port and tightened",
+"F322": "Blackout behaviour cases move to the port test; constructor gains the port",
+"F323": "Section 6 read-path and two-ports bullets amended",
+"F324": "No shared wire or schema contract changes; both callers sit in one deployable and change in the same commit",
+"F325": "Callers are in one deployable and change together; the oracle covers them",
+"F326": "Indices marked for a range",
+"F327": "Which period or rule produced a day",
+"F328": "Equal when the ordered index arrays are equal",
+"F329": "For any range and any set of blackout periods, the indices are exactly the days of the range covered by a period, ordered ascending, and Annotate marks the same days on the chart",
+"F330": "ranges of 1 to 400 days, 0 to 5 periods anywhere around the range, including periods touching or outside it",
+"F331": "period straddling the start",
+"F332": "period straddling the end",
+"F333": "no period",
+"F334": "framework shrinking of range length and period count",
+"F335": "a day-by-day loop over the range against the periods, not the production index arithmetic",
+"F336": "Off-by-one on the start index",
+"F337": "Neither metrics controller depends on IBlackoutPeriodService; only the blackout port (and later the Feature gathering class) does; list compared both ways",
+"F338": "Taking the concrete Team in the leaf-only throughput port overrides the DISCUSS wording never Team or Portfolio; proposal for the maintainer to confirm. ADR-059 Because text names the controllers and is amended in S6.",
+"F339": "Ask throughput, its process behaviour chart and the predictability score of a leaf unit with a filter rule for 2026-12-01 to 2026-12-14 with view=filtered, view=Filtered and no view (at the port: ThroughputView.Named then IThroughputViewQuery over a mocked ITeamMetricsService)",
 "F34": "Which of the forecast-related Team routes (throughput view, multiitemforecastpredictabilityscore, forecastInputCandidates) belong to a Forecasting controller under DD28 is decided route by route at DESIGN. This item moves the logic into a port without deciding the route's final controller.",
+"F340": "Any letter case of filtered calls the mode overload with ApplyFilter for all three; no view or another view calls the no-mode overload (team setting) for throughput and process behaviour and the mode overload with SkipFilter for the predictability score",
+"F341": "Make the comparison case-sensitive, route unfiltered predictability to the no-mode overload, or route unfiltered throughput to SkipFilter: a row fails",
 "F36": "Context map (ADR-270): touches Flow metrics (home of the ports), Organisation set-up (IUnitReader, IBlackoutPeriodService), Work Items (blocked item service, blocked transitions, items), Forecasting (IItemForecastReader, throughput filter port). New concepts: none in the glossary; no new context and no new edge expected (DESIGN confirms). Domain events: none published or reacted to. UI surface: N/A, because no user-visible screen changes. ADR-270 and ARCHITECTURE.md section 4: no change expected; section 6 gets the convention.",
 "F4": "Blackout days are marked the same on every chart",
 "F41": "The maintainer opens the Team metrics controller and the Portfolio metrics controller to add the unit metrics controller of C1",
