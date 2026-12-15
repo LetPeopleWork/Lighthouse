@@ -187,7 +187,7 @@ overrides:
   browserslist: ^4.29.6
   cross-spawn@>=7.0.0 <7.1.0: ^7.1.2
   fast-uri: ^4.2.4
-  form-data: ^4.0.6
+  form-data: ^4.0.7
   immutable@>=5.0.0-beta.1 <5.1.8: ^5.2.1
   minimatch@>=7.0.0 <11.0.1: ^11.0.11
   postcss: ^8.5.34
@@ -2339,8 +2339,8 @@ packages:
       debug:
         optional: true
 
-  form-data@4.0.6:
-    resolution: {integrity: sha512-vKatAh4SlVfgbv+YtmhiRjhEMJsYpsG1Y2rMQtR+SVSbytsSD1YGzDIcrAJmdFec88u/+VoGmxnl+80gL1tRCQ==}
+  form-data@4.0.7:
+    resolution: {integrity: sha512-ih1mhUKO67ZUiadFzRnVmvt++G5h/Cvz2+NBUrxB9ll8z89J3sTnvxRWFXPNttCUE0+XYUnWm8zrBx2xJ89J5g==}
     engines: {node: '>= 6'}
 
   fsevents@2.3.3:
@@ -5036,7 +5036,7 @@ snapshots:
   axios@1.22.0(debug@4.4.3):
     dependencies:
       follow-redirects: 1.16.2(debug@4.4.3)
-      form-data: 4.0.6
+      form-data: 4.0.7
       https-proxy-agent: 5.0.1
     transitivePeerDependencies:
       - debug
@@ -5369,7 +5369,7 @@ snapshots:
     optionalDependencies:
       debug: 4.4.3
 
-  form-data@4.0.6:
+  form-data@4.0.7:
     dependencies:
       asynckit: 0.4.0
       combined-stream: 1.0.8
