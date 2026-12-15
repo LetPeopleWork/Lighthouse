@@ -18,6 +18,7 @@ import QuickSettingsBar from "../../../components/Common/QuickSettingsBar/QuickS
 import RefreshStatusIcon from "../../../components/Common/RefreshStatusIcon/RefreshStatusIcon";
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
 import { useRefreshFeatureList } from "../../../hooks/useFeatureList";
+import { useLevelWords } from "../../../hooks/useLevelWords";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { useRbac } from "../../../hooks/useRbac";
 import { useScopedAccess } from "../../../hooks/useScopedAccess";
@@ -140,6 +141,7 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 	const canEditDeliveries = !portfolio || rbac.isPortfolioAdmin(portfolio.id);
 
 	const { getTerm } = useTerminology();
+	const { unitSingular } = useLevelWords()(unitLevel);
 	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
 	const deliveriesTerm = getTerm(TERMINOLOGY_KEYS.DELIVERIES);
 	const { canUpdatePortfolioData, maxPortfoliosWithoutPremium } =
@@ -506,7 +508,7 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 								{activeView === "settings" && portfolio && (
 									<ModifyUpperUnitSettings
 										level={unitLevel}
-										title="Edit Portfolio"
+										title={`Edit ${unitSingular}`}
 										getWorkTrackingSystems={() =>
 											workTrackingSystemService.getConnectionSummaries()
 										}

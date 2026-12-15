@@ -8,6 +8,7 @@ import { Portfolio } from "../../../models/Portfolio/Portfolio";
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
+import type { ILevelService } from "../../../services/Api/LevelService";
 import type { ILicensingService } from "../../../services/Api/LicensingService";
 import type { IOptionalFeatureService } from "../../../services/Api/OptionalFeatureService";
 import type { IPortfolioService } from "../../../services/Api/PortfolioService";
@@ -19,6 +20,7 @@ import type {
 } from "../../../services/UpdateSubscriptionService";
 import {
 	createMockApiServiceContext,
+	createMockLevelService,
 	createMockLicensingService,
 	createMockOptionalFeatureService,
 	createMockPortfolioService,
@@ -95,8 +97,10 @@ vi.mock(
 		const { useEffect, useState } = await import("react");
 		return {
 			default: ({
+				title,
 				getWorkTrackingSystems,
 			}: {
+				title: string;
 				getWorkTrackingSystems: () => Promise<{ name: string }[]>;
 			}) => {
 				const [outcome, setOutcome] = useState("Settings Editor");
@@ -108,7 +112,12 @@ vi.mock(
 							() => setOutcome("Connections refused"),
 						);
 				}, [getWorkTrackingSystems]);
-				return <div data-testid="portfolio-settings-editor">{outcome}</div>;
+				return (
+					<div data-testid="portfolio-settings-editor">
+						<h4>{title}</h4>
+						{outcome}
+					</div>
+				);
 			},
 		};
 	},
@@ -141,12 +150,15 @@ mockUpdateSubscriptionService.getUpdateStatus = mockGetUpdateStatus;
 const MockApiServiceProvider = ({
 	children,
 	workTrackingSystemService,
+	levelService,
 }: {
 	children: React.ReactNode;
 	workTrackingSystemService?: IWorkTrackingSystemService;
+	levelService?: Partial<ILevelService>;
 }) => {
 	const mockContext = createMockApiServiceContext({
 		workTrackingSystemService,
+		levelService,
 		portfolioService: mockPortfolioService,
 		teamService: mockTeamService,
 		licensingService: mockLicensingService,
@@ -460,6 +472,49 @@ describe("PortfolioDetail component", () => {
 			expect(
 				await screen.findByText("Connection: Portfolio Jira"),
 			).toBeInTheDocument();
+		});
+	});
+
+	describe("settings tab heading", () => {
+		it("names the unit by its own level's word on a level above the Portfolios", async () => {
+			const workTrackingSystemService = createMockWorkTrackingSystemService();
+			workTrackingSystemService.getConnectionSummaries = vi
+				.fn()
+				.mockResolvedValue([]);
+			const levelService = createMockLevelService();
+			levelService.getLevels = vi.fn().mockResolvedValue([
+				...(await createMockLevelService().getLevels()),
+				{
+					level: 3,
+					ordinal: 3,
+					unitSingular: "Program",
+					unitPlural: "Programs",
+					itemSingular: "Objective",
+					itemPlural: "Objectives",
+					unitCount: 1,
+				},
+			]);
+
+			render(
+				<MockApiServiceProvider
+					workTrackingSystemService={workTrackingSystemService}
+					levelService={levelService}
+				>
+					<MemoryRouter initialEntries={["/levels/3/units/2/settings"]}>
+						<Routes>
+							<Route
+								path="/levels/:level/units/:unit/:tab"
+								element={<UpperUnitDetail />}
+							/>
+						</Routes>
+					</MemoryRouter>
+				</MockApiServiceProvider>,
+			);
+
+			expect(
+				await screen.findByRole("heading", { name: "Edit Program" }),
+			).toBeInTheDocument();
+			expect(screen.queryByText("Edit Portfolio")).toBeNull();
 		});
 	});
 
