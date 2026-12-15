@@ -28,7 +28,7 @@ import {
 import type { IFeatureOwner } from "../../models/IFeatureOwner";
 import { inOrdinalOrder } from "../../models/Levels/Level";
 import {
-	PORTFOLIO_LEVEL,
+	LEVEL_ABOVE_THE_LEAF_UNITS,
 	TEAM_LEVEL,
 	type UpperLevelOfList,
 } from "../../models/Mapping/UnitLevel";
@@ -421,7 +421,7 @@ const OverviewDashboard: React.FC = () => {
 						<>
 							{hasLevelAbove &&
 								upperLevelTable(
-									PORTFOLIO_LEVEL,
+									LEVEL_ABOVE_THE_LEAF_UNITS,
 									portfolioTerm,
 									`${portfolioTerm}s`,
 								)}

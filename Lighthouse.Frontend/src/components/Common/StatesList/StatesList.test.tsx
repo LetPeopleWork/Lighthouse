@@ -1,6 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
+import {
+	LEVEL_ABOVE_THE_LEAF_UNITS,
+	TEAM_LEVEL,
+} from "../../../models/Mapping/UnitLevel";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { actAndSettle } from "../../../tests/actAndSettle";
 import {
@@ -120,7 +123,7 @@ describe("StatesList", () => {
 						doneStates={doneStates}
 						onAddDoneState={mockOnAddDoneState}
 						onRemoveDoneState={mockOnRemoveDoneState}
-						level={PORTFOLIO_LEVEL}
+						level={LEVEL_ABOVE_THE_LEAF_UNITS}
 					/>
 				</ApiServiceContext.Provider>,
 			);
@@ -131,7 +134,7 @@ describe("StatesList", () => {
 
 	it("fetches project states on a level above the Teams", async () => {
 		await actAndSettle(() => {
-			renderWithContext(PORTFOLIO_LEVEL);
+			renderWithContext(LEVEL_ABOVE_THE_LEAF_UNITS);
 		});
 
 		expect(mockSuggestionService.getStatesForProjects).toHaveBeenCalledTimes(1);

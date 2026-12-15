@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { PORTFOLIO_LEVEL } from "../../../models/Mapping/UnitLevel";
+import { LEVEL_ABOVE_THE_LEAF_UNITS } from "../../../models/Mapping/UnitLevel";
 import { Portfolio } from "../../../models/Portfolio/Portfolio";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import {
@@ -59,7 +59,7 @@ describe("PortfolioMetricsView aging columns", () => {
 			>
 				<PortfolioMetricsView
 					portfolio={aPortfolio()}
-					level={PORTFOLIO_LEVEL}
+					level={LEVEL_ABOVE_THE_LEAF_UNITS}
 				/>
 			</ApiServiceContext.Provider>
 		);

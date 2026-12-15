@@ -4,7 +4,7 @@ import type React from "react";
 import { useContext } from "react";
 import { Link } from "react-router";
 import type { Delivery } from "../../../models/Delivery";
-import { PORTFOLIO_LEVEL } from "../../../models/Mapping/UnitLevel";
+import { LEVEL_ABOVE_THE_LEAF_UNITS } from "../../../models/Mapping/UnitLevel";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { unitAddress } from "../../../models/Units/unitAddress";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -26,7 +26,7 @@ export interface DeliveriesChipsProps {
 }
 
 const deliveriesPathOf = (portfolioId: number): string =>
-	unitAddress(PORTFOLIO_LEVEL, portfolioId, "deliveries");
+	unitAddress(LEVEL_ABOVE_THE_LEAF_UNITS, portfolioId, "deliveries");
 
 const forecastSummaryOf = (
 	delivery: Delivery,

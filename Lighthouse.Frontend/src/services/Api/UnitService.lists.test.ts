@@ -1,6 +1,9 @@
 import axios from "axios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../models/Mapping/UnitLevel";
+import {
+	LEVEL_ABOVE_THE_LEAF_UNITS,
+	TEAM_LEVEL,
+} from "../../models/Mapping/UnitLevel";
 import { BaseApiService } from "./BaseApiService";
 import { UnitService } from "./UnitService";
 
@@ -51,9 +54,8 @@ describe("UnitService lists", () => {
 			"deserializePortfolio",
 		).mockImplementation((item) => `upper ${(item as { id: number }).id}`);
 
-		await expect(service.listUnits(PORTFOLIO_LEVEL)).resolves.toEqual([
-			"upper 7",
-			"upper 8",
-		]);
+		await expect(
+			service.listUnits(LEVEL_ABOVE_THE_LEAF_UNITS),
+		).resolves.toEqual(["upper 7", "upper 8"]);
 	});
 });

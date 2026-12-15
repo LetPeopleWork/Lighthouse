@@ -1,5 +1,5 @@
 import {
-	PORTFOLIO_LEVEL,
+	LEVEL_ABOVE_THE_LEAF_UNITS,
 	TEAM_LEVEL,
 	type UpperUnitLevel,
 } from "../Mapping/UnitLevel";
@@ -75,4 +75,4 @@ export const upperLevelOfAddress = (
 
 /** The level a list of units on the overview belongs to. */
 export const levelOfCollection = (api: "teams" | "portfolios"): number =>
-	api === "teams" ? TEAM_LEVEL : PORTFOLIO_LEVEL;
+	api === "teams" ? TEAM_LEVEL : LEVEL_ABOVE_THE_LEAF_UNITS;

@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PORTFOLIO_LEVEL } from "../../../models/Mapping/UnitLevel";
+import { LEVEL_ABOVE_THE_LEAF_UNITS } from "../../../models/Mapping/UnitLevel";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import {
@@ -102,7 +102,7 @@ describe("Switching default Feature sizing off is counted once, when the save is
 				})}
 			>
 				<ModifyUpperUnitSettings
-					level={PORTFOLIO_LEVEL}
+					level={LEVEL_ABOVE_THE_LEAF_UNITS}
 					title="Modify Project Settings"
 					getWorkTrackingSystems={() => Promise.resolve([jira])}
 					getProjectSettings={() =>

@@ -3,7 +3,10 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { IDataRetrievalSchema } from "../../../models/Common/DataRetrievalSchema";
-import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
+import {
+	LEVEL_ABOVE_THE_LEAF_UNITS,
+	TEAM_LEVEL,
+} from "../../../models/Mapping/UnitLevel";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
@@ -1133,7 +1136,7 @@ describe("GeneralSettingsComponent", () => {
 
 		it.each([
 			[TEAM_LEVEL, true],
-			[PORTFOLIO_LEVEL, false],
+			[LEVEL_ABOVE_THE_LEAF_UNITS, false],
 		])(
 			"offers the Linear team picker on level %s only if that level holds Teams: %s",
 			(level, offered) => {
@@ -1219,9 +1222,9 @@ describe("GeneralSettingsComponent", () => {
 
 		it.each([
 			["jira.scopedtoken", TEAM_LEVEL],
-			["jira.scopedtoken", PORTFOLIO_LEVEL],
+			["jira.scopedtoken", LEVEL_ABOVE_THE_LEAF_UNITS],
 			["jira.oauth", TEAM_LEVEL],
-			["jira.oauth", PORTFOLIO_LEVEL],
+			["jira.oauth", LEVEL_ABOVE_THE_LEAF_UNITS],
 		] as const)(
 			"shows the picker disabled and says why for %s on level %s settings",
 			async (authenticationMethodKey, level) => {

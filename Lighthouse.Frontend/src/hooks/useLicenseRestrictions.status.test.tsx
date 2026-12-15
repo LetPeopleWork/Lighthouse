@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { ILicenseStatus } from "../models/ILicenseStatus";
-import { PORTFOLIO_LEVEL } from "../models/Mapping/UnitLevel";
+import { LEVEL_ABOVE_THE_LEAF_UNITS } from "../models/Mapping/UnitLevel";
 import { Portfolio } from "../models/Portfolio/Portfolio";
 import { Team } from "../models/Team/Team";
 import { ApiError } from "../services/Api/ApiError";
@@ -296,7 +296,7 @@ describe("Story 6406 (slice 02): creating a Team or Portfolio waits for the lice
 			askedOnPage: 0,
 		});
 		queryClient.setQueryData(
-			pageFreshQueryKey(["units-of-level", PORTFOLIO_LEVEL]),
+			pageFreshQueryKey(["units-of-level", LEVEL_ABOVE_THE_LEAF_UNITS]),
 			{
 				answer: portfolios(0),
 				askedOnPage: 0,
@@ -333,7 +333,7 @@ describe("Story 6406 (slice 02): creating a Team or Portfolio waits for the lice
 			askedOnPage: 0,
 		});
 		queryClient.setQueryData(
-			pageFreshQueryKey(["units-of-level", PORTFOLIO_LEVEL]),
+			pageFreshQueryKey(["units-of-level", LEVEL_ABOVE_THE_LEAF_UNITS]),
 			{
 				answer: portfolios(1),
 				askedOnPage: 0,

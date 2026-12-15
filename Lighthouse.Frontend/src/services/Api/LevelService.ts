@@ -5,7 +5,7 @@ import {
 	type IUpgradeNotes,
 	UpgradeNotesSchema,
 } from "../../models/Levels/UpgradeNotes";
-import { PORTFOLIO_LEVEL } from "../../models/Mapping/UnitLevel";
+import { LEVEL_ABOVE_THE_LEAF_UNITS } from "../../models/Mapping/UnitLevel";
 import { BaseApiService } from "./BaseApiService";
 
 /** What the upgrade left for a System Admin to act on, and the dismissal of a type line. */
@@ -41,7 +41,9 @@ export class LevelService extends BaseApiService implements ILevelService {
 
 	public removeLevelAbove(level?: number): Promise<void> {
 		return this.withErrorHandling(async () => {
-			await this.apiService.delete(`/levels/${level ?? PORTFOLIO_LEVEL}`);
+			await this.apiService.delete(
+				`/levels/${level ?? LEVEL_ABOVE_THE_LEAF_UNITS}`,
+			);
 		});
 	}
 

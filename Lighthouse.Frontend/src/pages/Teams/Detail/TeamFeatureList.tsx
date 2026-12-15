@@ -18,7 +18,7 @@ import StyledLink from "../../../components/Common/StyledLink/StyledLink";
 import WorkItemsDialog from "../../../components/Common/WorkItemsDialog/WorkItemsDialog";
 import { useFeatureList } from "../../../hooks/useFeatureList";
 import type { IFeature } from "../../../models/Feature";
-import { PORTFOLIO_LEVEL } from "../../../models/Mapping/UnitLevel";
+import { LEVEL_ABOVE_THE_LEAF_UNITS } from "../../../models/Mapping/UnitLevel";
 import type { Team } from "../../../models/Team/Team";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { unitAddress } from "../../../models/Units/unitAddress";
@@ -86,7 +86,9 @@ const TeamFeatureList: React.FC<FeatureListProps> = ({ team }) => {
 					<Box>
 						{row.projects.map((project) => (
 							<Box key={project.id}>
-								<StyledLink to={unitAddress(PORTFOLIO_LEVEL, project.id)}>
+								<StyledLink
+									to={unitAddress(LEVEL_ABOVE_THE_LEAF_UNITS, project.id)}
+								>
 									{project.name}
 								</StyledLink>
 							</Box>

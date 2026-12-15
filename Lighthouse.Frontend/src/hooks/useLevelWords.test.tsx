@@ -3,7 +3,10 @@ import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { ILevel } from "../models/Levels/Level";
-import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../models/Mapping/UnitLevel";
+import {
+	LEVEL_ABOVE_THE_LEAF_UNITS,
+	TEAM_LEVEL,
+} from "../models/Mapping/UnitLevel";
 import {
 	ApiServiceContext,
 	type IApiServiceContext,
@@ -87,7 +90,7 @@ describe("the words of a level", () => {
 		const { result } = wordsWith(() => Promise.reject(new Error("away")));
 
 		await waitFor(() =>
-			expect(result.current(PORTFOLIO_LEVEL)).toEqual({
+			expect(result.current(LEVEL_ABOVE_THE_LEAF_UNITS)).toEqual({
 				unitSingular: "Tribe",
 				unitPlural: "Tribes",
 			}),

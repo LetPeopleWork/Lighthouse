@@ -6,7 +6,7 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import type { LicenseCheckStatus } from "../../../hooks/useLicenseRestrictions";
 import type { DataRetrievalWizardProps } from "../../../models/DataRetrievalWizard/DataRetrievalWizard";
-import { PORTFOLIO_LEVEL } from "../../../models/Mapping/UnitLevel";
+import { LEVEL_ABOVE_THE_LEAF_UNITS } from "../../../models/Mapping/UnitLevel";
 import { WorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
@@ -110,7 +110,7 @@ const anAdminReachesTheLastStep = async (): Promise<HTMLElement> => {
 					>
 						<TerminologyProvider>
 							<CreateUpperUnitWizard
-								level={PORTFOLIO_LEVEL}
+								level={LEVEL_ABOVE_THE_LEAF_UNITS}
 								getConnections={vi.fn().mockResolvedValue([connection])}
 								validatePortfolioSettings={vi.fn().mockResolvedValue(true)}
 								savePortfolioSettings={vi.fn().mockResolvedValue(undefined)}

@@ -25,7 +25,10 @@ import SplashScreen from "./components/App/SplashScreen/SplashScreen";
 import { UsageDataAsk } from "./components/UsageData/UsageDataAsk";
 import { useAuthGuard } from "./hooks/useAuthGuard";
 import { UsageDataConsentProvider } from "./hooks/useUsageDataConsent";
-import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "./models/Mapping/UnitLevel";
+import {
+	LEVEL_ABOVE_THE_LEAF_UNITS,
+	TEAM_LEVEL,
+} from "./models/Mapping/UnitLevel";
 import { addressOfOldLink } from "./models/Units/unitAddress";
 import { reportPrintRoutes } from "./pages/Common/Reports/print/reportPrintRoutes";
 import { settingsRoutes } from "./pages/Settings/settingsRoutes";
@@ -263,7 +266,9 @@ const App: React.FC = () => {
 										/>
 										<Route
 											path="/portfolios/*"
-											element={<OldUnitLink level={PORTFOLIO_LEVEL} />}
+											element={
+												<OldUnitLink level={LEVEL_ABOVE_THE_LEAF_UNITS} />
+											}
 										/>
 										<Route path="/features" element={<FeaturesView />} />
 										<Route path="/reports" element={<ReportsPage />} />

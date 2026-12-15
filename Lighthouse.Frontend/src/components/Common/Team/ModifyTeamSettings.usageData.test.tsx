@@ -2,7 +2,7 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { IBaseSettings } from "../../../models/Common/BaseSettings";
 import type { ParentSourceEntry } from "../../../models/Common/ParentSourceEntry";
-import { PORTFOLIO_LEVEL } from "../../../models/Mapping/UnitLevel";
+import { LEVEL_ABOVE_THE_LEAF_UNITS } from "../../../models/Mapping/UnitLevel";
 import type { IPortfolioSettings } from "../../../models/Portfolio/PortfolioSettings";
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
@@ -163,7 +163,7 @@ const teamPage = (settings: Partial<IBaseSettings>) => (
 
 const portfolioPage = (settings: Partial<IBaseSettings>) => (
 	<ModifyUpperUnitSettings
-		level={PORTFOLIO_LEVEL}
+		level={LEVEL_ABOVE_THE_LEAF_UNITS}
 		title="Portfolio"
 		getWorkTrackingSystems={async () => [jira]}
 		getProjectSettings={async () =>

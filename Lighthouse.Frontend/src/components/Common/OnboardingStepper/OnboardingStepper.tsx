@@ -17,7 +17,10 @@ import { useMemo, useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router";
 import type { LicenseCheckStatus } from "../../../hooks/useLicenseRestrictions";
 import type { ILevel } from "../../../models/Levels/Level";
-import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
+import {
+	LEVEL_ABOVE_THE_LEAF_UNITS,
+	TEAM_LEVEL,
+} from "../../../models/Mapping/UnitLevel";
 import {
 	newConnectionPath,
 	settingsTabPath,
@@ -135,7 +138,7 @@ const OnboardingStepper: React.FC<OnboardingStepperProps> = ({
 		{
 			label: `Add ${portfolioTerm}`,
 			description: `Group ${teamTerm}s into a ${portfolioTerm} for Flight Level II metrics and continuous forecasting.`,
-			action: () => navigate(newUnitAddress(PORTFOLIO_LEVEL)),
+			action: () => navigate(newUnitAddress(LEVEL_ABOVE_THE_LEAF_UNITS)),
 			actionLabel: `Add ${portfolioTerm}`,
 			enabled: hasTeams && canCreatePortfolio,
 			licenseGated: true,

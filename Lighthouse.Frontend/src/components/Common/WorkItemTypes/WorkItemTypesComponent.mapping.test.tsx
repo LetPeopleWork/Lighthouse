@@ -5,7 +5,10 @@ import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { IBoardInformation } from "../../../models/Boards/BoardInformation";
 import type { IConnectionMapping } from "../../../models/Mapping/ConnectionMapping";
-import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
+import {
+	LEVEL_ABOVE_THE_LEAF_UNITS,
+	TEAM_LEVEL,
+} from "../../../models/Mapping/UnitLevel";
 import type { ITerminology } from "../../../models/Terminology";
 import {
 	type IWorkTrackingSystemConnection,
@@ -413,7 +416,7 @@ const theInitiativeSettingsOn = (
 	renderInTheApp(
 		{},
 		<ModifyUpperUnitSettings
-			level={PORTFOLIO_LEVEL}
+			level={LEVEL_ABOVE_THE_LEAF_UNITS}
 			title="Initiative settings"
 			getWorkTrackingSystems={() => Promise.resolve(connections)}
 			getProjectSettings={() => Promise.resolve(aSavedInitiative())}
@@ -681,7 +684,7 @@ describe("Load from board ticks only the types the connection maps", () => {
 		},
 		{
 			whose: "an Initiative's",
-			level: PORTFOLIO_LEVEL,
+			level: LEVEL_ABOVE_THE_LEAF_UNITS,
 			settings: aSavedInitiative(),
 			mapped: "Epic",
 		},

@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useContext } from "react";
 import {
-	PORTFOLIO_LEVEL,
+	LEVEL_ABOVE_THE_LEAF_UNITS,
 	TEAM_LEVEL,
 	type UpperLevelOfList,
 } from "../models/Mapping/UnitLevel";
@@ -37,7 +37,7 @@ export function useTeamsQuery(
 export function usePortfoliosQuery(
 	options?: UnitListOptions,
 ): PageFreshRead<Portfolio[]> {
-	return useUnitsOfLevelQuery(PORTFOLIO_LEVEL, options);
+	return useUnitsOfLevelQuery(LEVEL_ABOVE_THE_LEAF_UNITS, options);
 }
 
 /** The units of one level above the Teams, asked once per page and once per own change. */

@@ -1,5 +1,8 @@
 import { matchPath } from "react-router";
-import { PORTFOLIO_LEVEL, TEAM_LEVEL } from "../../models/Mapping/UnitLevel";
+import {
+	LEVEL_ABOVE_THE_LEAF_UNITS,
+	TEAM_LEVEL,
+} from "../../models/Mapping/UnitLevel";
 import { UsageDataRouteKey } from "../../models/UsageData/UsageData";
 import { UsageDataEventName } from "../Api/UsageDataEventName";
 
@@ -46,7 +49,10 @@ const portfolioPage = {
 /** Each page is named twice: by its level, and by the older address that still reaches it before the redirect lands. */
 const detailPages = [
 	{ route: `/levels/${TEAM_LEVEL}/units/:id/:tab?`, ...teamPage },
-	{ route: `/levels/${PORTFOLIO_LEVEL}/units/:id/:tab?`, ...portfolioPage },
+	{
+		route: `/levels/${LEVEL_ABOVE_THE_LEAF_UNITS}/units/:id/:tab?`,
+		...portfolioPage,
+	},
 	{ route: "/teams/:id/:tab?", ...teamPage },
 	{ route: "/portfolios/:id/:tab?", ...portfolioPage },
 ] as const;
