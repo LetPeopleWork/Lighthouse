@@ -232,6 +232,8 @@ Stop only when continuing would mean guessing something that is the maintainer's
 - Missing environment: credentials, a service that will not start, a tool that is not installed.
 - Scope is ambiguous: no feature named and more than one in flight.
 
+**Ask through `AskUserQuestion`** (stop questions and the 15-minute ones alike): selectable options with the recommendation first, so the maintainer can answer on a phone; the message around it still says the context and the consequence of each option.
+
 To stop: write the question as a short, self-contained message (the options, your recommendation, and
 what happens under each), set `status: "blocked"` and `blocked_on` in the marker, and **end the turn**. No further writes, dispatches or "while I wait" work. When the
 answer arrives, record it and resume from `position` — still in AFK mode.
@@ -252,7 +254,7 @@ answer arrives, record it and resume from `position` — still in AFK mode.
   ahead of origin at the hold.
 - **The lane that pushes second may be rebased.** When a run works on two Stories side by side and the first
   one is pushed, rebase the other's own unpushed commits onto `origin/main` right before its push, without
-  asking. Then build and run the full gates again before pushing. A conflict that is not trivial is a stop.
+  asking. Then check that it builds (`dotnet build`, `pnpm build`) before pushing; the slice's own full gates already ran before the rebase, so they are not repeated (maintainer, 2026-12-15). A conflict that is not trivial is a stop.
 - Commit every GREEN slice with a plain `git commit` (hooks on, never `--no-verify`), conventional
   commits, the project's trailers. Write multi-line commit messages to a file and use
   `git commit -F` — inline `-m` can be rewritten by hooks.
