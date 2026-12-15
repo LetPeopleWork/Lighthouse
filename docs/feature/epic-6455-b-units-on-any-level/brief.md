@@ -25,12 +25,18 @@ None.
 Outcome
 
 ```text
-A Premium System Admin adds a level anywhere above the Teams, on top or between two levels; it gets the next level id, starts with no types ticked, and units above an inserted level keep their settings and history; the set-up sentence names every level
+A Premium System Admin adds a level on top of the levels above the Teams; it gets the next level id, starts with no types ticked, and the units below it keep their settings and history; the set-up sentence names every level
 ```
 
 #### Amendment
 
-None.
+```text
+maintainer decision R2, 2026-12-14 (feature-delta.md DL16)
+```
+
+```text
+levels are added only on top
+```
 
 ### P2
 

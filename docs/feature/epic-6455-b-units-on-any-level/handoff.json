@@ -1242,8 +1242,8 @@
 "B": 4,
 "C": 1,
 "D": 7,
-"E": 10,
-"F": 1027,
+"E": 11,
+"F": 1042,
 "K": 7,
 "L": 9,
 "N": 54,
@@ -4700,6 +4700,57 @@
 }
 }
 },
+"examination": {
+"E1": {
+"class": "product_violation",
+"observations": [
+"F1028"
+],
+"verdict": "unmet"
+},
+"E10": {
+"observations": [
+"F1032"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F1028"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F1028"
+],
+"verdict": "met"
+},
+"E4": {
+"reason": "F1029",
+"verdict": "not_examined"
+},
+"E5": {
+"reason": "F1030",
+"verdict": "not_examined"
+},
+"E6": {
+"reason": "F1031",
+"verdict": "not_examined"
+},
+"E7": {
+"observations": [
+"F1032"
+],
+"verdict": "met"
+},
+"E9": {
+"observations": [
+"F1032"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -4773,8 +4824,37 @@
 "P9"
 ],
 "text": "F908"
+},
+{
+"blocking": "yes",
+"id": "E11",
+"lacuna": "F1037",
+"promises": [
+"P1"
+],
+"text": "F1036"
 }
-]
+],
+"waivers": {
+"E4": {
+"by": "F1038",
+"coverage": "F1041",
+"reason": "F1040",
+"waived_at": "F1039"
+},
+"E5": {
+"by": "F1038",
+"coverage": "F1041",
+"reason": "F1040",
+"waived_at": "F1039"
+},
+"E6": {
+"by": "F1038",
+"coverage": "F1041",
+"reason": "F1040",
+"waived_at": "F1042"
+}
+}
 },
 "facts": {
 "F1": "Epic 6455, feature B (as many levels as needed), Stories 6851, 6841, 6852, 6842 and 6844: a System Admin adds a level anywhere above the Teams; a unit is created on any level from the Overview and lists its items from Jira or Azure DevOps; a Delivery's date comes from one completion outlook that names why there is none; items on levels above the Teams show a date blended from the level below, or why there is none, and their progress; each connection sets how items find their parent per level, and each unit counts its items without a parent on the next level.",
@@ -4810,8 +4890,23 @@
 "F1025": "Add a level on top, then another on top",
 "F1026": "Each takes the next id and every level below keeps its id and place",
 "F1027": "A level can be added on top of the Teams' structure without moving any level below",
+"F1028": "frontend-tests probe (LevelsBox,UnitPage,Overview,Unit): 54 files, 559 tests passed, 0 failed. Rows: LevelsBox.addOnTop 'lists the top level first and the Teams last, with one Add button above the table and no plus on a row'; LevelsBox.addLevel 'reports the new level on its place from the Teams after an add on top of ...'; 'disables Add with the Premium tooltip when two/three levels exist without Premium and saves nothing'; 'lets an organization with the Teams alone add its second level without Premium'; removeLevel 'reports the removal of the empty top level of three on the third place'. The UI offers add only on top; no row-level insert-between control is observed.",
+"F1029": "Overview tables and level-3 create form observed (O3), but refresh from Jira/ADO, item listing and upper-unit rights on level 3 are only in an unnamed backend total (O1)",
 "F103": "likely-by date at 85 percent",
+"F1030": "Only the unnamed backend total (O1); no public observation of Delivery date arithmetic or reasons",
+"F1031": "Only UI display rows (O3) and unnamed backend total (O1); blended date arithmetic not observed",
+"F1032": "frontend rows: OverviewDashboard.everyLevel 'shows one table per level, highest first, each with its own Add button and its units'; UnitCreate.upperLevel saves a level 3 unit with its level 3 type; UpperUnitFeatureList.datesAndProgress shows done/total one level below and a dash when none, Cannot forecast with grouped reasons, likely-by dates; ItemsWithoutParentNote shows count in tenant words, nothing while loading even with an earlier count and never zero, nothing for the top-level unit, one line with Retry that reloads when it cannot load; UpperUnitFeatureList.withoutParent Retry reloads the list.",
+"F1033": "A Premium System Admin adds a level on top of the levels above the Teams; it gets the next level id, starts with no types ticked, and the units below it keep their settings and history; the set-up sentence names every level",
+"F1034": "maintainer decision R2, 2026-12-14 (feature-delta.md DL16)",
+"F1035": "levels are added only on top",
+"F1036": "A Premium System Admin can add a level on top of the levels above the Teams; it appears with the next level id and no types ticked, the units below it keep their settings and history, and the set-up sentence names every level.",
+"F1037": "Oracle may check the new level only, not that existing units' settings and history survive an add on top, nor the sentence wording for every level.",
+"F1038": "Benjamin Huser-Berta (maintainer), recorded by the host on the maintainer's word of 2026-12-15",
+"F1039": "2026-12-15T16:12:44Z",
 "F104": "A blend that averages rows",
+"F1040": "No admitted public examine probe observes this behavior (it shows test totals only): an observation gap, not a defect",
+"F1041": "S2, S3 and S4 acceptance oracles, approved and GREEN, plus the filtered backend gate (19131 passed, 0 failed) and the frontend gate (11019 passed)",
+"F1042": "2026-12-15T16:12:45Z",
 "F105": "Of two adds against one version, exactly one is saved and the other answers ChangedMeanwhile; level ids stay unique, Teams stay first, ids never follow the position, and without Premium there are at most two levels",
 "F106": "two admins add at once",
 "F108": "no Premium",
@@ -4963,7 +5058,6 @@
 "F297": "New event in OrganisationSetup Contracts, published after the save like LevelRemoved",
 "F298": "New subscriber; deletes FeatureWork of items held by units not on levels 1 and RightAboveTheLeaf",
 "F299": "New subscriber; deletes forecast rows of items off place 2",
-"F3": "A Premium System Admin adds a level anywhere above the Teams, on top or between two levels; it gets the next level id, starts with no types ticked, and units above an inserted level keep their settings and history; the set-up sentence names every level",
 "F300": "New rule over all modules",
 "F301": "New value handed to OrganisationStructure.AddLevelAbove",
 "F302": "New closed enum Second..FifthOrHigher",
@@ -5629,9 +5723,13 @@
 "product": {
 "promises": [
 {
+"amendment": {
+"authority": "F1034",
+"reason": "F1035"
+},
 "id": "P1",
 "kind": "Outcome",
-"text": "F3"
+"text": "F1033"
 },
 {
 "id": "P2",

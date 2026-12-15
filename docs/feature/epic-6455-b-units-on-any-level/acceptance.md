@@ -2748,9 +2748,81 @@ None.
 
 None.
 
-### Waivers
+#### E11
+
+##### Promises
+
+P1
+
+```text
+A Premium System Admin can add a level on top of the levels above the Teams; it appears with the next level id and no types ticked, the units below it keep their settings and history, and the set-up sentence names every level.
+```
+
+```text
+Oracle may check the new level only, not that existing units' settings and history survive an add on top, nor the sentence wording for every level.
+```
+
+yes
 
 None.
+
+None.
+
+### Waivers
+
+#### E4
+
+```text
+Benjamin Huser-Berta (maintainer), recorded by the host on the maintainer's word of 2026-12-15
+```
+
+```text
+2026-12-15T16:12:44Z
+```
+
+```text
+No admitted public examine probe observes this behavior (it shows test totals only): an observation gap, not a defect
+```
+
+```text
+S2, S3 and S4 acceptance oracles, approved and GREEN, plus the filtered backend gate (19131 passed, 0 failed) and the frontend gate (11019 passed)
+```
+
+#### E5
+
+```text
+Benjamin Huser-Berta (maintainer), recorded by the host on the maintainer's word of 2026-12-15
+```
+
+```text
+2026-12-15T16:12:44Z
+```
+
+```text
+No admitted public examine probe observes this behavior (it shows test totals only): an observation gap, not a defect
+```
+
+```text
+S2, S3 and S4 acceptance oracles, approved and GREEN, plus the filtered backend gate (19131 passed, 0 failed) and the frontend gate (11019 passed)
+```
+
+#### E6
+
+```text
+Benjamin Huser-Berta (maintainer), recorded by the host on the maintainer's word of 2026-12-15
+```
+
+```text
+2026-12-15T16:12:45Z
+```
+
+```text
+No admitted public examine probe observes this behavior (it shows test totals only): an observation gap, not a defect
+```
+
+```text
+S2, S3 and S4 acceptance oracles, approved and GREEN, plus the filtered backend gate (19131 passed, 0 failed) and the frontend gate (11019 passed)
+```
 
 ## Charter
 
@@ -2758,4 +2830,92 @@ None.
 
 ## Examination
 
+### E1
+
+unmet
+
+#### Observations
+
+```text
+frontend-tests probe (LevelsBox,UnitPage,Overview,Unit): 54 files, 559 tests passed, 0 failed. Rows: LevelsBox.addOnTop 'lists the top level first and the Teams last, with one Add button above the table and no plus on a row'; LevelsBox.addLevel 'reports the new level on its place from the Teams after an add on top of ...'; 'disables Add with the Premium tooltip when two/three levels exist without Premium and saves nothing'; 'lets an organization with the Teams alone add its second level without Premium'; removeLevel 'reports the removal of the empty top level of three on the third place'. The UI offers add only on top; no row-level insert-between control is observed.
+```
+
+product_violation
+
+#### Waiver
+
 None.
+
+### E2
+
+met
+
+#### Observations
+
+```text
+frontend-tests probe (LevelsBox,UnitPage,Overview,Unit): 54 files, 559 tests passed, 0 failed. Rows: LevelsBox.addOnTop 'lists the top level first and the Teams last, with one Add button above the table and no plus on a row'; LevelsBox.addLevel 'reports the new level on its place from the Teams after an add on top of ...'; 'disables Add with the Premium tooltip when two/three levels exist without Premium and saves nothing'; 'lets an organization with the Teams alone add its second level without Premium'; removeLevel 'reports the removal of the empty top level of three on the third place'. The UI offers add only on top; no row-level insert-between control is observed.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+frontend-tests probe (LevelsBox,UnitPage,Overview,Unit): 54 files, 559 tests passed, 0 failed. Rows: LevelsBox.addOnTop 'lists the top level first and the Teams last, with one Add button above the table and no plus on a row'; LevelsBox.addLevel 'reports the new level on its place from the Teams after an add on top of ...'; 'disables Add with the Premium tooltip when two/three levels exist without Premium and saves nothing'; 'lets an organization with the Teams alone add its second level without Premium'; removeLevel 'reports the removal of the empty top level of three on the third place'. The UI offers add only on top; no row-level insert-between control is observed.
+```
+
+### E4
+
+not_examined
+
+```text
+Overview tables and level-3 create form observed (O3), but refresh from Jira/ADO, item listing and upper-unit rights on level 3 are only in an unnamed backend total (O1)
+```
+
+### E5
+
+not_examined
+
+```text
+Only the unnamed backend total (O1); no public observation of Delivery date arithmetic or reasons
+```
+
+### E6
+
+not_examined
+
+```text
+Only UI display rows (O3) and unnamed backend total (O1); blended date arithmetic not observed
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+frontend rows: OverviewDashboard.everyLevel 'shows one table per level, highest first, each with its own Add button and its units'; UnitCreate.upperLevel saves a level 3 unit with its level 3 type; UpperUnitFeatureList.datesAndProgress shows done/total one level below and a dash when none, Cannot forecast with grouped reasons, likely-by dates; ItemsWithoutParentNote shows count in tenant words, nothing while loading even with an earlier count and never zero, nothing for the top-level unit, one line with Retry that reloads when it cannot load; UpperUnitFeatureList.withoutParent Retry reloads the list.
+```
+
+### E9
+
+met
+
+#### Observations
+
+```text
+frontend rows: OverviewDashboard.everyLevel 'shows one table per level, highest first, each with its own Add button and its units'; UnitCreate.upperLevel saves a level 3 unit with its level 3 type; UpperUnitFeatureList.datesAndProgress shows done/total one level below and a dash when none, Cannot forecast with grouped reasons, likely-by dates; ItemsWithoutParentNote shows count in tenant words, nothing while loading even with an earlier count and never zero, nothing for the top-level unit, one line with Retry that reloads when it cannot load; UpperUnitFeatureList.withoutParent Retry reloads the list.
+```
+
+### E10
+
+met
+
+#### Observations
+
+```text
+frontend rows: OverviewDashboard.everyLevel 'shows one table per level, highest first, each with its own Add button and its units'; UnitCreate.upperLevel saves a level 3 unit with its level 3 type; UpperUnitFeatureList.datesAndProgress shows done/total one level below and a dash when none, Cannot forecast with grouped reasons, likely-by dates; ItemsWithoutParentNote shows count in tenant words, nothing while loading even with an earlier count and never zero, nothing for the top-level unit, one line with Retry that reloads when it cannot load; UpperUnitFeatureList.withoutParent Retry reloads the list.
+```

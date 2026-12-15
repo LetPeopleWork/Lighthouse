@@ -2564,9 +2564,67 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
-<h3>Waivers</h3>
+<h4>E11</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A Premium System Admin can add a level on top of the levels above the Teams; it appears with the next level id and no types ticked, the units below it keep their settings and history, and the set-up sentence names every level.
+</code></pre>
+
+<pre><code>Oracle may check the new level only, not that existing units&#x27; settings and history survive an add on top, nor the sentence wording for every level.
+</code></pre>
+
+<p>yes</p>
 
 <p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
+<h4>E4</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer), recorded by the host on the maintainer&#x27;s word of 2026-12-15
+</code></pre>
+
+<pre><code>2026-12-15T16:12:44Z
+</code></pre>
+
+<pre><code>No admitted public examine probe observes this behavior (it shows test totals only): an observation gap, not a defect
+</code></pre>
+
+<pre><code>S2, S3 and S4 acceptance oracles, approved and GREEN, plus the filtered backend gate (19131 passed, 0 failed) and the frontend gate (11019 passed)
+</code></pre>
+
+<h4>E5</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer), recorded by the host on the maintainer&#x27;s word of 2026-12-15
+</code></pre>
+
+<pre><code>2026-12-15T16:12:44Z
+</code></pre>
+
+<pre><code>No admitted public examine probe observes this behavior (it shows test totals only): an observation gap, not a defect
+</code></pre>
+
+<pre><code>S2, S3 and S4 acceptance oracles, approved and GREEN, plus the filtered backend gate (19131 passed, 0 failed) and the frontend gate (11019 passed)
+</code></pre>
+
+<h4>E6</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer), recorded by the host on the maintainer&#x27;s word of 2026-12-15
+</code></pre>
+
+<pre><code>2026-12-15T16:12:45Z
+</code></pre>
+
+<pre><code>No admitted public examine probe observes this behavior (it shows test totals only): an observation gap, not a defect
+</code></pre>
+
+<pre><code>S2, S3 and S4 acceptance oracles, approved and GREEN, plus the filtered backend gate (19131 passed, 0 failed) and the frontend gate (11019 passed)
+</code></pre>
 
 <h2>Charter</h2>
 
@@ -2574,6 +2632,85 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Examination</h2>
 
+<h3>E1</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>frontend-tests probe (LevelsBox,UnitPage,Overview,Unit): 54 files, 559 tests passed, 0 failed. Rows: LevelsBox.addOnTop &#x27;lists the top level first and the Teams last, with one Add button above the table and no plus on a row&#x27;; LevelsBox.addLevel &#x27;reports the new level on its place from the Teams after an add on top of ...&#x27;; &#x27;disables Add with the Premium tooltip when two/three levels exist without Premium and saves nothing&#x27;; &#x27;lets an organization with the Teams alone add its second level without Premium&#x27;; removeLevel &#x27;reports the removal of the empty top level of three on the third place&#x27;. The UI offers add only on top; no row-level insert-between control is observed.
+</code></pre>
+
+<p>product_violation</p>
+
+<h4>Waiver</h4>
+
 <p>None.</p>
+
+<h3>E2</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>frontend-tests probe (LevelsBox,UnitPage,Overview,Unit): 54 files, 559 tests passed, 0 failed. Rows: LevelsBox.addOnTop &#x27;lists the top level first and the Teams last, with one Add button above the table and no plus on a row&#x27;; LevelsBox.addLevel &#x27;reports the new level on its place from the Teams after an add on top of ...&#x27;; &#x27;disables Add with the Premium tooltip when two/three levels exist without Premium and saves nothing&#x27;; &#x27;lets an organization with the Teams alone add its second level without Premium&#x27;; removeLevel &#x27;reports the removal of the empty top level of three on the third place&#x27;. The UI offers add only on top; no row-level insert-between control is observed.
+</code></pre>
+
+<h3>E3</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>frontend-tests probe (LevelsBox,UnitPage,Overview,Unit): 54 files, 559 tests passed, 0 failed. Rows: LevelsBox.addOnTop &#x27;lists the top level first and the Teams last, with one Add button above the table and no plus on a row&#x27;; LevelsBox.addLevel &#x27;reports the new level on its place from the Teams after an add on top of ...&#x27;; &#x27;disables Add with the Premium tooltip when two/three levels exist without Premium and saves nothing&#x27;; &#x27;lets an organization with the Teams alone add its second level without Premium&#x27;; removeLevel &#x27;reports the removal of the empty top level of three on the third place&#x27;. The UI offers add only on top; no row-level insert-between control is observed.
+</code></pre>
+
+<h3>E4</h3>
+
+<p>not_examined</p>
+
+<pre><code>Overview tables and level-3 create form observed (O3), but refresh from Jira/ADO, item listing and upper-unit rights on level 3 are only in an unnamed backend total (O1)
+</code></pre>
+
+<h3>E5</h3>
+
+<p>not_examined</p>
+
+<pre><code>Only the unnamed backend total (O1); no public observation of Delivery date arithmetic or reasons
+</code></pre>
+
+<h3>E6</h3>
+
+<p>not_examined</p>
+
+<pre><code>Only UI display rows (O3) and unnamed backend total (O1); blended date arithmetic not observed
+</code></pre>
+
+<h3>E7</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>frontend rows: OverviewDashboard.everyLevel &#x27;shows one table per level, highest first, each with its own Add button and its units&#x27;; UnitCreate.upperLevel saves a level 3 unit with its level 3 type; UpperUnitFeatureList.datesAndProgress shows done/total one level below and a dash when none, Cannot forecast with grouped reasons, likely-by dates; ItemsWithoutParentNote shows count in tenant words, nothing while loading even with an earlier count and never zero, nothing for the top-level unit, one line with Retry that reloads when it cannot load; UpperUnitFeatureList.withoutParent Retry reloads the list.
+</code></pre>
+
+<h3>E9</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>frontend rows: OverviewDashboard.everyLevel &#x27;shows one table per level, highest first, each with its own Add button and its units&#x27;; UnitCreate.upperLevel saves a level 3 unit with its level 3 type; UpperUnitFeatureList.datesAndProgress shows done/total one level below and a dash when none, Cannot forecast with grouped reasons, likely-by dates; ItemsWithoutParentNote shows count in tenant words, nothing while loading even with an earlier count and never zero, nothing for the top-level unit, one line with Retry that reloads when it cannot load; UpperUnitFeatureList.withoutParent Retry reloads the list.
+</code></pre>
+
+<h3>E10</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>frontend rows: OverviewDashboard.everyLevel &#x27;shows one table per level, highest first, each with its own Add button and its units&#x27;; UnitCreate.upperLevel saves a level 3 unit with its level 3 type; UpperUnitFeatureList.datesAndProgress shows done/total one level below and a dash when none, Cannot forecast with grouped reasons, likely-by dates; ItemsWithoutParentNote shows count in tenant words, nothing while loading even with an earlier count and never zero, nothing for the top-level unit, one line with Retry that reloads when it cannot load; UpperUnitFeatureList.withoutParent Retry reloads the list.
+</code></pre>
 
 </body></html>
