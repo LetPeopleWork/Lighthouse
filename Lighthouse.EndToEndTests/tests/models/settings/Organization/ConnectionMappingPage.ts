@@ -25,6 +25,22 @@ export class ConnectionMappingPage {
 		).toBeVisible();
 	}
 
+	/** Adds a type to the level named by its unit word, e.g. "Program", and waits until its chip shows. */
+	async addType(unitSingular: string, type: string): Promise<void> {
+		await this.panel
+			.getByText(`${unitSingular} level`, { exact: true })
+			.locator("..")
+			.getByRole("button", { name: "+ Add type" })
+			.click();
+		const dialog = this.page.getByRole("dialog", {
+			name: `Add a type to the ${unitSingular} level`,
+		});
+		await dialog.getByLabel("Type").fill(type);
+		await dialog.getByRole("button", { name: "Add", exact: true }).click();
+		await expect(dialog).toBeHidden();
+		await expect(this.typeChip(type)).toBeVisible();
+	}
+
 	/** The chip of one type on the level named by its unit word, e.g. "Team". */
 	typeChip(type: string): Locator {
 		return this.panel.locator(".MuiChip-root").filter({

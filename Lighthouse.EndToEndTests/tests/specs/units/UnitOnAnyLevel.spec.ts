@@ -1,6 +1,11 @@
 import type { APIRequestContext } from "@playwright/test";
-import { expect, testWithDemoData } from "../../fixutres/LighthouseFixture";
+import {
+	expect,
+	testWithData,
+	testWithDemoData,
+} from "../../fixutres/LighthouseFixture";
 import type { OverviewPage } from "../../models/overview/OverviewPage";
+import { PortfolioDetailPage } from "../../models/portfolios/PortfolioDetailPage";
 
 // Premium scenario: a third level needs a Premium licence, which CI uploads before Playwright runs.
 const DEPENDENCIES_SCENARIO_ID = 12;
@@ -146,6 +151,86 @@ testWithDependencies(
 				new RegExp(`/levels/${level}/units/${program}`),
 			);
 			await expect(unitPage.getByText(PROGRAM_NAME).first()).toBeVisible();
+		} finally {
+			await removeThePrograms(request, level, program);
+		}
+	},
+);
+
+const ADO_TYPE_ABOVE_EPIC = "Initiatives";
+const ADO_UNIT_NAME = "Initiatives Overview";
+const EDITED_UNIT_NAME = "Initiatives Overview Edited";
+
+testWithData(
+	"a unit saved on a third level reads the type mapped only on that level from Azure DevOps",
+	async ({ testData, overviewPage, request }) => {
+		const connection = testData.connections[0];
+		await overviewPage.lighthousePage.open();
+		const settingsPage = await overviewPage.lighthousePage.goToSettings();
+		const structureAndTerms = await settingsPage.goToStructureAndTerms();
+		await structureAndTerms.waitUntilLevelsAreShown();
+		await structureAndTerms.addLevelOnTop({
+			unitSingular: "Program",
+			unitPlural: "Programs",
+			itemSingular: "Change",
+			itemPlural: "Changes",
+		});
+		await expect
+			.poll(() => structureAndTerms.unitPluralsTopFirst())
+			.toEqual(["Programs", "Portfolios", "Teams"]);
+		const levels = await (await request.get("/api/latest/levels")).json();
+		const level = levels.find(
+			(held: { unitPlural: string }) => held.unitPlural === "Programs",
+		).level;
+		let program: number | undefined;
+		try {
+			const mapping = await settingsPage.goToConnectionMapping();
+			await mapping.openConnection(connection.name);
+			// An admin-set Portfolio level refuses a type it does not list, as a real organisation's does; an untouched one would accept anything.
+			await mapping.addType("Portfolio", "Feature");
+			await mapping.addType("Program", ADO_TYPE_ABOVE_EPIC);
+
+			await overviewPage.lighthousePage.open();
+			const wizard = await overviewPage.addNewUnitOfLevel("Programs");
+			await wizard.selectWorkTrackingSystem(connection.name);
+			await wizard.goToConfigureStep();
+			await wizard.setDataRetrievalValue(
+				'[System.TeamProject] = "Lighthouse"',
+				"Query",
+			);
+			await wizard.selectWorkItemTypes([ADO_TYPE_ABOVE_EPIC]);
+			await wizard.addState("New", "To Do");
+			await wizard.addState("Active", "Doing");
+			await wizard.addState("Closed", "Done");
+			await wizard.goToNextStep();
+			await wizard.setUnitName(ADO_UNIT_NAME);
+			await wizard.create((page) => page);
+
+			await wizard.page.waitForURL(/\/levels\/\d+\/units\/\d+/);
+			const match = /\/levels\/(\d+)\/units\/(\d+)/.exec(wizard.page.url());
+			program = Number(match?.[2]);
+			expect(Number(match?.[1])).toBe(level);
+			await expect(wizard.page.getByText(ADO_UNIT_NAME).first()).toBeVisible();
+			await expect(
+				wizard.page.getByTestId("portfolio-no-access-alert"),
+			).toBeHidden();
+
+			const unitPage = new PortfolioDetailPage(wizard.page);
+			const settings = await unitPage.editPortfolio();
+			await expect(unitPage.settingsMappedTypes).toBeVisible();
+			const [stored] = await Promise.all([
+				wizard.page.waitForResponse(
+					(response) =>
+						response.request().method() === "PUT" &&
+						/\/levels\/\d+\/units\/\d+$/.test(response.url()),
+				),
+				settings.setName(EDITED_UNIT_NAME),
+			]);
+			expect(stored.status()).toBe(200);
+			await expect(wizard.page.getByText("All changes saved")).toBeVisible();
+			await expect(
+				wizard.page.getByText(/is not on the .+ level of/),
+			).toBeHidden();
 		} finally {
 			await removeThePrograms(request, level, program);
 		}

@@ -11,4 +11,9 @@ export class AddPortfolioWizard extends BaseAddWizard<AddPortfolioWizard> {
 			.getByRole("textbox", { name: "Portfolio Name" })
 			.fill(name);
 	}
+
+	/** Names a unit on any level; the field carries the word of its level, e.g. "Program Name". */
+	setUnitName(name: string): Promise<void> {
+		return this.page.getByRole("textbox", { name: / Name$/ }).fill(name);
+	}
 }
