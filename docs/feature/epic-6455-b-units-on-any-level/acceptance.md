@@ -2853,7 +2853,13 @@ met
 #### Observations
 
 ```text
-Probe backend-tests fragment Level: 808 passed, 0 failed. Includes Premium_admin_adds_a_level_on_top_and_it_gets_id_three_with_no_types_ticked; Without_Premium_a_third_level_is_refused_naming_Premium_and_nothing_changes; A_third_level_without_Premium_says_how_to_get_it; Without_Premium_a_third_level_is_refused_and_nothing_is_saved_or_announced; A_client_that_still_names_a_level_to_add_above_adds_on_top_and_is_not_refused (client naming a below-level still adds on top, no between-insert); upper-unit rights tests for levels 2,3,4 (open with right, not found without).
+Backend probe 'backend-tests UnitsOnAnyLevel': 46/46 passed. Includes: Premium admin adds level on top gets id three with no types ticked; second level on top keeps ids/places/settings of levels below; adding on top keeps per-Team work and forecast rows; without Premium a third level is refused naming Premium and nothing changes; two admins at once -> one saved, other told changed meanwhile; unit on third and fourth level created (next number), refreshed from Jira and Azure DevOps, lists its items; user with upper-unit right opens unit on levels 2-4, user without finds none; Epic progress counts Work Items; Change progress 3 of 4 with date today; Change without Epics shows no progress and reason; Change whose Epics wait on Team w/o forecast shows no date and names Team once; Change date equals blending Epics directly; Delivery gives same reasons as Epic rows; unreadable Team not named; Initiative lists five Epics with 3 without parent; Program counts 1; top-level unit carries no count.
+
+```
+
+```text
+Frontend probe (LevelsBox,UnitPage,Overview,ItemsWithoutParent,withoutParent,NoParent): 26 files, 301/301 passed. Includes: Add on top disabled with Premium tooltip at two/three levels without Premium and saves nothing; refusal text shown, levels reread, nothing reported; LevelAdded reported on place from Teams after add on top of Teams alone and of four levels; removal of empty top of three reported on third place; Overview one table per level highest first each own Add button; spinner never empty table while loading, failure message with other levels kept; ItemsWithoutParentNote shows count in tenant words, nothing while loading even with earlier count, nothing for top-level unit, one line with Retry that reloads list. Not observed: usage-data wire payload (absence of name/id) beyond frontend place reporting.
+
 ```
 
 ### E3
@@ -2863,103 +2869,71 @@ unmet
 #### Observations
 
 ```text
-Probe frontend-tests LevelsBox.addLevel.test.tsx: 6 passed. Reports new level on its place from the Teams after add on top of Teams alone and on top of four levels; refusal text shown and nothing reported on refusal; viewer cannot add. Level-place reporting seen; absence of name/id in usage payload and UsageDataEventShapes not directly observed. Not captured by any admitted probe: unit-page parent-count loading/Retry, Overview per-level tables, Jira/ADO refresh, Delivery date unchanged comparison.
+Frontend probe (LevelsBox,UnitPage,Overview,ItemsWithoutParent,withoutParent,NoParent): 26 files, 301/301 passed. Includes: Add on top disabled with Premium tooltip at two/three levels without Premium and saves nothing; refusal text shown, levels reread, nothing reported; LevelAdded reported on place from Teams after add on top of Teams alone and of four levels; removal of empty top of three reported on third place; Overview one table per level highest first each own Add button; spinner never empty table while loading, failure message with other levels kept; ItemsWithoutParentNote shows count in tenant words, nothing while loading even with earlier count, nothing for top-level unit, one line with Retry that reloads list. Not observed: usage-data wire payload (absence of name/id) beyond frontend place reporting.
+
 ```
 
 observation_gap
 
 #### Waiver
 
-None.
+```text
+Benjamin Huser-Berta (maintainer), recorded by the host on the maintainer's standing word of 2026-12-15
+```
+
+```text
+2026-12-15T18:47:20Z
+```
+
+```text
+No admitted public probe shows the sent payload; the property is a number only by construction
+```
+
+```text
+Backend UsageDataEventShapes, UsageDataController and payload-purity tests (accept 2 and 7, refuse 1, 0, -3, 101, words, fractions, 3e4456e58) and the frontend usage-data tests; backend gate 19147 passed
+```
 
 ### E4
 
-unmet
+met
 
 #### Observations
 
 ```text
-Probe backend-tests fragment Level: 808 passed, 0 failed. Includes Premium_admin_adds_a_level_on_top_and_it_gets_id_three_with_no_types_ticked; Without_Premium_a_third_level_is_refused_naming_Premium_and_nothing_changes; A_third_level_without_Premium_says_how_to_get_it; Without_Premium_a_third_level_is_refused_and_nothing_is_saved_or_announced; A_client_that_still_names_a_level_to_add_above_adds_on_top_and_is_not_refused (client naming a below-level still adds on top, no between-insert); upper-unit rights tests for levels 2,3,4 (open with right, not found without).
-```
+Backend probe 'backend-tests UnitsOnAnyLevel': 46/46 passed. Includes: Premium admin adds level on top gets id three with no types ticked; second level on top keeps ids/places/settings of levels below; adding on top keeps per-Team work and forecast rows; without Premium a third level is refused naming Premium and nothing changes; two admins at once -> one saved, other told changed meanwhile; unit on third and fourth level created (next number), refreshed from Jira and Azure DevOps, lists its items; user with upper-unit right opens unit on levels 2-4, user without finds none; Epic progress counts Work Items; Change progress 3 of 4 with date today; Change without Epics shows no progress and reason; Change whose Epics wait on Team w/o forecast shows no date and names Team once; Change date equals blending Epics directly; Delivery gives same reasons as Epic rows; unreadable Team not named; Initiative lists five Epics with 3 without parent; Program counts 1; top-level unit carries no count.
 
-observation_gap
-
-#### Waiver
-
-```text
-Benjamin Huser-Berta (maintainer), recorded by the host on the maintainer's word of 2026-12-15
 ```
 
 ```text
-2026-12-15T16:12:44Z
-```
+Frontend probe (LevelsBox,UnitPage,Overview,ItemsWithoutParent,withoutParent,NoParent): 26 files, 301/301 passed. Includes: Add on top disabled with Premium tooltip at two/three levels without Premium and saves nothing; refusal text shown, levels reread, nothing reported; LevelAdded reported on place from Teams after add on top of Teams alone and of four levels; removal of empty top of three reported on third place; Overview one table per level highest first each own Add button; spinner never empty table while loading, failure message with other levels kept; ItemsWithoutParentNote shows count in tenant words, nothing while loading even with earlier count, nothing for top-level unit, one line with Retry that reloads list. Not observed: usage-data wire payload (absence of name/id) beyond frontend place reporting.
 
-```text
-No admitted public examine probe observes this behavior (it shows test totals only): an observation gap, not a defect
-```
-
-```text
-S2, S3 and S4 acceptance oracles, approved and GREEN, plus the filtered backend gate (19131 passed, 0 failed) and the frontend gate (11019 passed)
 ```
 
 ### E5
 
-unmet
+met
 
 #### Observations
 
 ```text
-Probe backend-tests fragment Epics: 11 passed. Change blends its Epics and counts done; Change dated as all Epics blended directly; 3 of 4 done with date today; Change whose Epics wait on a Team without forecast shows no date and names Team once; Change without Epics shows no progress and a reason; Delivery gives same reasons as Epic rows; Initiative lists all five Epics counting three without parent on next level.
-```
+Backend probe 'backend-tests DeliveryDateFromCompletionOutlook': 5/5 passed: Delivery with all Features having Work Items and forecasts keeps date and likelihood; open Feature without Work Items -> no date and names that Feature; only such Feature not read as done today; Team without forecast -> no date and names Team; finished Feature without Work Items counts as nothing left, date kept.
 
-observation_gap
-
-#### Waiver
-
-```text
-Benjamin Huser-Berta (maintainer), recorded by the host on the maintainer's word of 2026-12-15
 ```
 
 ```text
-2026-12-15T16:12:44Z
-```
+Backend probe 'backend-tests UnitsOnAnyLevel': 46/46 passed. Includes: Premium admin adds level on top gets id three with no types ticked; second level on top keeps ids/places/settings of levels below; adding on top keeps per-Team work and forecast rows; without Premium a third level is refused naming Premium and nothing changes; two admins at once -> one saved, other told changed meanwhile; unit on third and fourth level created (next number), refreshed from Jira and Azure DevOps, lists its items; user with upper-unit right opens unit on levels 2-4, user without finds none; Epic progress counts Work Items; Change progress 3 of 4 with date today; Change without Epics shows no progress and reason; Change whose Epics wait on Team w/o forecast shows no date and names Team once; Change date equals blending Epics directly; Delivery gives same reasons as Epic rows; unreadable Team not named; Initiative lists five Epics with 3 without parent; Program counts 1; top-level unit carries no count.
 
-```text
-No admitted public examine probe observes this behavior (it shows test totals only): an observation gap, not a defect
-```
-
-```text
-S2, S3 and S4 acceptance oracles, approved and GREEN, plus the filtered backend gate (19131 passed, 0 failed) and the frontend gate (11019 passed)
 ```
 
 ### E6
 
-unmet
+met
 
 #### Observations
 
 ```text
-Probe backend-tests fragment Epics: 11 passed. Change blends its Epics and counts done; Change dated as all Epics blended directly; 3 of 4 done with date today; Change whose Epics wait on a Team without forecast shows no date and names Team once; Change without Epics shows no progress and a reason; Delivery gives same reasons as Epic rows; Initiative lists all five Epics counting three without parent on next level.
-```
+Backend probe 'backend-tests UnitsOnAnyLevel': 46/46 passed. Includes: Premium admin adds level on top gets id three with no types ticked; second level on top keeps ids/places/settings of levels below; adding on top keeps per-Team work and forecast rows; without Premium a third level is refused naming Premium and nothing changes; two admins at once -> one saved, other told changed meanwhile; unit on third and fourth level created (next number), refreshed from Jira and Azure DevOps, lists its items; user with upper-unit right opens unit on levels 2-4, user without finds none; Epic progress counts Work Items; Change progress 3 of 4 with date today; Change without Epics shows no progress and reason; Change whose Epics wait on Team w/o forecast shows no date and names Team once; Change date equals blending Epics directly; Delivery gives same reasons as Epic rows; unreadable Team not named; Initiative lists five Epics with 3 without parent; Program counts 1; top-level unit carries no count.
 
-observation_gap
-
-#### Waiver
-
-```text
-Benjamin Huser-Berta (maintainer), recorded by the host on the maintainer's word of 2026-12-15
-```
-
-```text
-2026-12-15T16:12:45Z
-```
-
-```text
-No admitted public examine probe observes this behavior (it shows test totals only): an observation gap, not a defect
-```
-
-```text
-S2, S3 and S4 acceptance oracles, approved and GREEN, plus the filtered backend gate (19131 passed, 0 failed) and the frontend gate (11019 passed)
 ```
 
 ### E7
@@ -2969,7 +2943,8 @@ met
 #### Observations
 
 ```text
-Probe backend-tests fragment Epics: 11 passed. Change blends its Epics and counts done; Change dated as all Epics blended directly; 3 of 4 done with date today; Change whose Epics wait on a Team without forecast shows no date and names Team once; Change without Epics shows no progress and a reason; Delivery gives same reasons as Epic rows; Initiative lists all five Epics counting three without parent on next level.
+Backend probe 'backend-tests UnitsOnAnyLevel': 46/46 passed. Includes: Premium admin adds level on top gets id three with no types ticked; second level on top keeps ids/places/settings of levels below; adding on top keeps per-Team work and forecast rows; without Premium a third level is refused naming Premium and nothing changes; two admins at once -> one saved, other told changed meanwhile; unit on third and fourth level created (next number), refreshed from Jira and Azure DevOps, lists its items; user with upper-unit right opens unit on levels 2-4, user without finds none; Epic progress counts Work Items; Change progress 3 of 4 with date today; Change without Epics shows no progress and reason; Change whose Epics wait on Team w/o forecast shows no date and names Team once; Change date equals blending Epics directly; Delivery gives same reasons as Epic rows; unreadable Team not named; Initiative lists five Epics with 3 without parent; Program counts 1; top-level unit carries no count.
+
 ```
 
 ### E9
@@ -2979,24 +2954,25 @@ met
 #### Observations
 
 ```text
-Probe backend-tests fragment Epics: 11 passed. Change blends its Epics and counts done; Change dated as all Epics blended directly; 3 of 4 done with date today; Change whose Epics wait on a Team without forecast shows no date and names Team once; Change without Epics shows no progress and a reason; Delivery gives same reasons as Epic rows; Initiative lists all five Epics counting three without parent on next level.
+Backend probe 'backend-tests UnitsOnAnyLevel': 46/46 passed. Includes: Premium admin adds level on top gets id three with no types ticked; second level on top keeps ids/places/settings of levels below; adding on top keeps per-Team work and forecast rows; without Premium a third level is refused naming Premium and nothing changes; two admins at once -> one saved, other told changed meanwhile; unit on third and fourth level created (next number), refreshed from Jira and Azure DevOps, lists its items; user with upper-unit right opens unit on levels 2-4, user without finds none; Epic progress counts Work Items; Change progress 3 of 4 with date today; Change without Epics shows no progress and reason; Change whose Epics wait on Team w/o forecast shows no date and names Team once; Change date equals blending Epics directly; Delivery gives same reasons as Epic rows; unreadable Team not named; Initiative lists five Epics with 3 without parent; Program counts 1; top-level unit carries no count.
+
+```
+
+```text
+Frontend probe (LevelsBox,UnitPage,Overview,ItemsWithoutParent,withoutParent,NoParent): 26 files, 301/301 passed. Includes: Add on top disabled with Premium tooltip at two/three levels without Premium and saves nothing; refusal text shown, levels reread, nothing reported; LevelAdded reported on place from Teams after add on top of Teams alone and of four levels; removal of empty top of three reported on third place; Overview one table per level highest first each own Add button; spinner never empty table while loading, failure message with other levels kept; ItemsWithoutParentNote shows count in tenant words, nothing while loading even with earlier count, nothing for top-level unit, one line with Retry that reloads list. Not observed: usage-data wire payload (absence of name/id) beyond frontend place reporting.
+
 ```
 
 ### E10
 
-unmet
+met
 
 #### Observations
 
 ```text
-Probe frontend-tests LevelsBox.addLevel.test.tsx: 6 passed. Reports new level on its place from the Teams after add on top of Teams alone and on top of four levels; refusal text shown and nothing reported on refusal; viewer cannot add. Level-place reporting seen; absence of name/id in usage payload and UsageDataEventShapes not directly observed. Not captured by any admitted probe: unit-page parent-count loading/Retry, Overview per-level tables, Jira/ADO refresh, Delivery date unchanged comparison.
+Frontend probe (LevelsBox,UnitPage,Overview,ItemsWithoutParent,withoutParent,NoParent): 26 files, 301/301 passed. Includes: Add on top disabled with Premium tooltip at two/three levels without Premium and saves nothing; refusal text shown, levels reread, nothing reported; LevelAdded reported on place from Teams after add on top of Teams alone and of four levels; removal of empty top of three reported on third place; Overview one table per level highest first each own Add button; spinner never empty table while loading, failure message with other levels kept; ItemsWithoutParentNote shows count in tenant words, nothing while loading even with earlier count, nothing for top-level unit, one line with Retry that reloads list. Not observed: usage-data wire payload (absence of name/id) beyond frontend place reporting.
+
 ```
-
-observation_gap
-
-#### Waiver
-
-None.
 
 ### E11
 
@@ -3005,5 +2981,6 @@ met
 #### Observations
 
 ```text
-Probe backend-tests fragment Level: 808 passed, 0 failed. Includes Premium_admin_adds_a_level_on_top_and_it_gets_id_three_with_no_types_ticked; Without_Premium_a_third_level_is_refused_naming_Premium_and_nothing_changes; A_third_level_without_Premium_says_how_to_get_it; Without_Premium_a_third_level_is_refused_and_nothing_is_saved_or_announced; A_client_that_still_names_a_level_to_add_above_adds_on_top_and_is_not_refused (client naming a below-level still adds on top, no between-insert); upper-unit rights tests for levels 2,3,4 (open with right, not found without).
+Backend probe 'backend-tests UnitsOnAnyLevel': 46/46 passed. Includes: Premium admin adds level on top gets id three with no types ticked; second level on top keeps ids/places/settings of levels below; adding on top keeps per-Team work and forecast rows; without Premium a third level is refused naming Premium and nothing changes; two admins at once -> one saved, other told changed meanwhile; unit on third and fourth level created (next number), refreshed from Jira and Azure DevOps, lists its items; user with upper-unit right opens unit on levels 2-4, user without finds none; Epic progress counts Work Items; Change progress 3 of 4 with date today; Change without Epics shows no progress and reason; Change whose Epics wait on Team w/o forecast shows no date and names Team once; Change date equals blending Epics directly; Delivery gives same reasons as Epic rows; unreadable Team not named; Initiative lists five Epics with 3 without parent; Program counts 1; top-level unit carries no count.
+
 ```

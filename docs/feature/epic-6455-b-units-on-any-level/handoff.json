@@ -1243,7 +1243,7 @@
 "C": 1,
 "D": 7,
 "E": 11,
-"F": 1051,
+"F": 1054,
 "K": 7,
 "L": 9,
 "N": 54,
@@ -4702,79 +4702,67 @@
 },
 "examination": {
 "E10": {
-"class": "observation_gap",
 "observations": [
-"F1045"
+"F1053"
 ],
-"verdict": "unmet"
+"verdict": "met"
 },
 "E11": {
 "observations": [
-"F1043"
+"F1052"
 ],
 "verdict": "met"
 },
 "E2": {
 "observations": [
-"F1043"
+"F1052",
+"F1053"
 ],
 "verdict": "met"
 },
 "E3": {
 "class": "observation_gap",
 "observations": [
-"F1045"
+"F1053"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F1046",
+"coverage": "F1049",
+"reason": "F1048",
+"waived_at": "F1047"
+}
 },
 "E4": {
-"class": "observation_gap",
 "observations": [
-"F1043"
+"F1052",
+"F1053"
 ],
-"verdict": "unmet",
-"waiver": {
-"by": "F1038",
-"coverage": "F1041",
-"reason": "F1040",
-"waived_at": "F1039"
-}
+"verdict": "met"
 },
 "E5": {
-"class": "observation_gap",
 "observations": [
-"F1044"
+"F1054",
+"F1052"
 ],
-"verdict": "unmet",
-"waiver": {
-"by": "F1038",
-"coverage": "F1041",
-"reason": "F1040",
-"waived_at": "F1039"
-}
+"verdict": "met"
 },
 "E6": {
-"class": "observation_gap",
 "observations": [
-"F1044"
+"F1052"
 ],
-"verdict": "unmet",
-"waiver": {
-"by": "F1038",
-"coverage": "F1041",
-"reason": "F1040",
-"waived_at": "F1042"
-}
+"verdict": "met"
 },
 "E7": {
 "observations": [
-"F1044"
+"F1052"
 ],
 "verdict": "met"
 },
 "E9": {
 "observations": [
-"F1044"
+"F1052",
+"F1053"
 ],
 "verdict": "met"
 }
@@ -4934,9 +4922,6 @@
 "F1040": "No admitted public examine probe observes this behavior (it shows test totals only): an observation gap, not a defect",
 "F1041": "S2, S3 and S4 acceptance oracles, approved and GREEN, plus the filtered backend gate (19131 passed, 0 failed) and the frontend gate (11019 passed)",
 "F1042": "2026-12-15T16:12:45Z",
-"F1043": "Probe backend-tests fragment Level: 808 passed, 0 failed. Includes Premium_admin_adds_a_level_on_top_and_it_gets_id_three_with_no_types_ticked; Without_Premium_a_third_level_is_refused_naming_Premium_and_nothing_changes; A_third_level_without_Premium_says_how_to_get_it; Without_Premium_a_third_level_is_refused_and_nothing_is_saved_or_announced; A_client_that_still_names_a_level_to_add_above_adds_on_top_and_is_not_refused (client naming a below-level still adds on top, no between-insert); upper-unit rights tests for levels 2,3,4 (open with right, not found without).",
-"F1044": "Probe backend-tests fragment Epics: 11 passed. Change blends its Epics and counts done; Change dated as all Epics blended directly; 3 of 4 done with date today; Change whose Epics wait on a Team without forecast shows no date and names Team once; Change without Epics shows no progress and a reason; Delivery gives same reasons as Epic rows; Initiative lists all five Epics counting three without parent on next level.",
-"F1045": "Probe frontend-tests LevelsBox.addLevel.test.tsx: 6 passed. Reports new level on its place from the Teams after add on top of Teams alone and on top of four levels; refusal text shown and nothing reported on refusal; viewer cannot add. Level-place reporting seen; absence of name/id in usage payload and UsageDataEventShapes not directly observed. Not captured by any admitted probe: unit-page parent-count loading/Retry, Overview per-level tables, Jira/ADO refresh, Delivery date unchanged comparison.",
 "F1046": "Benjamin Huser-Berta (maintainer), recorded by the host on the maintainer's standing word of 2026-12-15",
 "F1047": "2026-12-15T18:47:20Z",
 "F1048": "No admitted public probe shows the sent payload; the property is a number only by construction",
@@ -4944,6 +4929,9 @@
 "F105": "Of two adds against one version, exactly one is saved and the other answers ChangedMeanwhile; level ids stay unique, Teams stay first, ids never follow the position, and without Premium there are at most two levels",
 "F1050": "No admitted public probe drives a slow or failing count load",
 "F1051": "Frontend tests of the items-without-parent note (nothing while loading, one line with Retry on failure, S5 oracle approved and GREEN) and the frontend gate",
+"F1052": "Backend probe 'backend-tests UnitsOnAnyLevel': 46/46 passed. Includes: Premium admin adds level on top gets id three with no types ticked; second level on top keeps ids/places/settings of levels below; adding on top keeps per-Team work and forecast rows; without Premium a third level is refused naming Premium and nothing changes; two admins at once -> one saved, other told changed meanwhile; unit on third and fourth level created (next number), refreshed from Jira and Azure DevOps, lists its items; user with upper-unit right opens unit on levels 2-4, user without finds none; Epic progress counts Work Items; Change progress 3 of 4 with date today; Change without Epics shows no progress and reason; Change whose Epics wait on Team w/o forecast shows no date and names Team once; Change date equals blending Epics directly; Delivery gives same reasons as Epic rows; unreadable Team not named; Initiative lists five Epics with 3 without parent; Program counts 1; top-level unit carries no count.\n",
+"F1053": "Frontend probe (LevelsBox,UnitPage,Overview,ItemsWithoutParent,withoutParent,NoParent): 26 files, 301/301 passed. Includes: Add on top disabled with Premium tooltip at two/three levels without Premium and saves nothing; refusal text shown, levels reread, nothing reported; LevelAdded reported on place from Teams after add on top of Teams alone and of four levels; removal of empty top of three reported on third place; Overview one table per level highest first each own Add button; spinner never empty table while loading, failure message with other levels kept; ItemsWithoutParentNote shows count in tenant words, nothing while loading even with earlier count, nothing for top-level unit, one line with Retry that reloads list. Not observed: usage-data wire payload (absence of name/id) beyond frontend place reporting.\n",
+"F1054": "Backend probe 'backend-tests DeliveryDateFromCompletionOutlook': 5/5 passed: Delivery with all Features having Work Items and forecasts keeps date and likelihood; open Feature without Work Items -> no date and names that Feature; only such Feature not read as done today; Team without forecast -> no date and names Team; finished Feature without Work Items counts as nothing left, date kept.\n",
 "F106": "two admins add at once",
 "F108": "no Premium",
 "F109": "A finite set of interleavings: two admins, one refresh; the formal model explores them and the S1 oracle replays each case",
