@@ -96,6 +96,15 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             };
         }
 
+        public async Task<LevelWriteOutcome> AddLevelOnTop(LevelNames names)
+        {
+            ArgumentNullException.ThrowIfNull(names);
+            var read = await structureStore.LoadForChange(CancellationToken.None);
+            return read is null
+                ? new LevelWriteOutcome.NotFound()
+                : await AddLevelAbove(read.Structure.Top, names);
+        }
+
         private Task<LevelWriteOutcome> SaveTheAdd(StructureForChange read, LevelId level)
         {
             terminologyRows.Follow(read.Structure, level);
