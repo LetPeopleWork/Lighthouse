@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using System.Text.Json;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Data;
@@ -13,7 +15,15 @@ using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Services.Interfaces;
+using Lighthouse.Backend.Services.Implementation;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Modules.Access.Application;
+using Lighthouse.Backend.Modules.Access.Contracts;
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
+using Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies;
+using Lighthouse.Backend.API.DTO.Archived;
+using Lighthouse.Backend.Modules.Licensing.Contracts;
+using Microsoft.AspNetCore.Mvc;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
@@ -243,6 +253,113 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             }
         }
 
+        /// <summary>L7: the order of the items beneath does not matter. S3 holds the order, grouping, repeat, nothing-left and reasons laws of the blend itself on every outlook.</summary>
+        [Test]
+        public void The_date_of_an_item_does_not_depend_on_the_order_of_the_items_beneath_it()
+        {
+            var random = new Random(Seed);
+
+            for (var index = 0; index < GeneratedTrees; index++)
+            {
+                var tree = AGeneratedTree(random, random.Next(1, 6), new Counter());
+
+                Assert.That(
+                    OutlookOfTheTree(Shuffled(tree, random)),
+                    Is.EqualTo(OutlookOfTheTree(tree)),
+                    $"WHAT: tree {index} of seed {Seed} is dated differently when its items are listed in another order. WHY: the date of an item is its items' outlooks blended, and blending has no order. HOW: blend the outlooks of the items beneath without reading their order.");
+            }
+        }
+
+        /// <summary>Blending twice changes nothing, and nothing left adds nothing, on the outlook an upper item builds.</summary>
+        [Test]
+        public void An_item_beneath_counted_twice_or_alongside_an_item_with_nothing_left_changes_no_date()
+        {
+            var random = new Random(Seed);
+
+            for (var index = 0; index < GeneratedTrees; index++)
+            {
+                var tree = AGeneratedTree(random, 1, new Counter());
+                var children = tree.Features.Select(generated => { var (feature, forecast) = Build(generated); return ItemOutlook.Of(feature, forecast); }).ToList();
+                if (children.Count == 0)
+                {
+                    continue;
+                }
+
+                var once = ItemOutlook.OfUpper(tree.Id, tree.Done, children);
+
+                using (Assert.EnterMultipleScope())
+                {
+                    Assert.That(ItemOutlook.OfUpper(tree.Id, tree.Done, [.. children, .. children]), Is.EqualTo(once), $"Tree {index} of seed {Seed}: the same items counted twice must give the same outlook.");
+                    Assert.That(ItemOutlook.OfUpper(tree.Id, tree.Done, [.. children, CompletionOutlook.NothingLeft]), Is.EqualTo(once), $"Tree {index} of seed {Seed}: an item with nothing left must add nothing.");
+                }
+            }
+        }
+
+        /// <summary>An item is never done while a Work Item beneath remains, and every reason beneath is kept and none is added.</summary>
+        [Test]
+        public void An_item_is_never_done_while_work_remains_beneath_and_keeps_every_reason_beneath()
+        {
+            var random = new Random(Seed);
+
+            for (var index = 0; index < GeneratedTrees; index++)
+            {
+                var tree = AGeneratedTree(random, random.Next(1, 6), new Counter());
+                var outlook = OutlookOfTheTree(tree);
+                var leaves = tree.Leaves().ToList();
+                var expectedReasons = leaves.SelectMany(ReasonsOf).ToHashSet();
+
+                using (Assert.EnterMultipleScope())
+                {
+                    Assert.That(ReasonsOf(outlook), Is.EquivalentTo(expectedReasons), $"WHAT: tree {index} of seed {Seed} keeps other reasons than the ones beneath it. WHY: a reason is never lost and never invented on the way up. HOW: keep every reason of every item beneath.");
+
+                    if (tree.WorkRemainsBeneath())
+                    {
+                        Assert.That(outlook, Is.Not.EqualTo(CompletionOutlook.NothingLeft), $"WHAT: tree {index} of seed {Seed} is done while a Work Item beneath remains. WHY: an item above the Teams that holds no work of its own must not read as finished. HOW: take its outlook from the items beneath.");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void A_Team_with_nothing_left_and_a_row_without_runs_beside_a_Team_with_work_and_no_row_names_only_the_second()
+        {
+            var (feature, forecast) = Build(new GeneratedFeature(7, false, [new GeneratedWork(1, 0, []), new GeneratedWork(2, 3, null)]));
+
+            var outlook = ItemOutlook.Of(feature, forecast);
+
+            Assert.That(
+                outlook,
+                Is.EqualTo(CompletionOutlook.NoForecast([new NoForecastReason.TeamHasNoForecast(2)])),
+                "WHAT: the Team with nothing left is named, or the Team with work and no row is not. WHY: a Team is named only when work remains for it and it has no honest forecast row. HOW: name Team 2 alone.");
+        }
+
+        [Test]
+        public async Task The_wire_carries_the_reasons_and_the_progress_under_the_names_the_page_reads()
+        {
+            var rows = await WhenTheItemsOfTheProgramAreRead();
+            var delivery = await WhenADeliveryHoldingIsRead(TheReadableTeams, "EP-92");
+
+            using var row = JsonDocument.Parse(JsonSerializer.Serialize(rows["CH-3"], JsonSerializerOptions.Web));
+            using var chip = JsonDocument.Parse(JsonSerializer.Serialize(delivery, JsonSerializerOptions.Web));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(row.RootElement.GetProperty("progressDone").GetInt32(), Is.Zero, "The row must carry progressDone.");
+                Assert.That(row.RootElement.GetProperty("progressTotal").GetInt32(), Is.EqualTo(3), "The row must carry progressTotal.");
+                var reasons = row.RootElement.GetProperty("outlookReasons").EnumerateArray().ToList();
+                var chipReasons = chip.RootElement.GetProperty("outlookReasons").EnumerateArray().ToList();
+                Assert.That(reasons, Has.Count.EqualTo(1), "The row of a Change that waits on Comet must carry one reason under outlookReasons.");
+                Assert.That(chipReasons, Has.Count.EqualTo(1), "The Delivery must carry its reason under outlookReasons.");
+                if (reasons.Count == 1 && chipReasons.Count == 1)
+                {
+                    Assert.That(reasons[0].GetProperty("kind").GetString(), Is.EqualTo("TeamHasNoForecast"), "A reason must carry its kind as a string.");
+                    Assert.That(reasons[0].GetProperty("count").GetInt32(), Is.EqualTo(1), "A reason must carry its count.");
+                    Assert.That(reasons[0].GetProperty("names")[0].GetString(), Is.EqualTo("Comet"), "A reason must carry the names the reader may read.");
+                    Assert.That(chipReasons[0].GetProperty("kind").GetString(), Is.EqualTo("TeamHasNoForecast"), "The Delivery must carry the same reasons under the same names.");
+                }
+            }
+        }
+
         // --- Given ---
 
         private void RegisterTheReads(IServiceCollection services)
@@ -254,6 +371,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             services.AddScoped<IDeliveryRepository, DeliveryRepository>();
             services.AddScoped<IFeatureWorkReader, FeatureWorkReader>();
             services.AddScoped<DeliveryContentsReader>();
+            services.AddScoped(_ =>
+            {
+                var ordering = new Mock<IFeatureOrdering>();
+                ordering.Setup(order => order.Order(It.IsAny<IEnumerable<Feature>>())).Returns((IEnumerable<Feature> items) => items);
+                return ordering.Object;
+            });
+            services.AddScoped<IFeatureRepository, FeatureRepository>();
+            services.AddScoped<IFeatureListReader>(provider => provider.GetRequiredService<IFeatureRepository>());
+            services.AddScoped<IDeliveryMetricSnapshotRepository, DeliveryMetricSnapshotRepository>();
+            services.AddScoped<DeliveryMetricValuesProjector>();
             services.AddScoped(_ => blackouts.Object);
             services.AddScoped(_ => Mock.Of<IBlockedItemService>());
             services.AddSingleton<ILighthouseClock>(new FakeLighthouseClock(new DateTimeOffset(2026, 10, 2, 9, 0, 0, TimeSpan.Zero)));
@@ -307,6 +434,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             context.Features.AddRange(changes);
             context.Features.AddRange(epics);
             context.SaveChanges();
+            StoredItemHolders.GiveEachClaimedItemItsHolderNow(context);
 
             var byReference = changes.Concat(epics).ToDictionary(item => item.ReferenceId, item => item.Id);
             context.Set<WhenForecast>().AddRange(
@@ -341,29 +469,66 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             context.Deliveries.Add(delivery);
             context.SaveChanges();
 
-            var contents = (await scope.ServiceProvider.GetRequiredService<DeliveryContentsReader>().ContentsOf([delivery])).Single();
-            var names = scope.ServiceProvider.GetRequiredService<IUnitReader>().NamesOf(Feature.LeafUnitIdsOf(contents.Features));
+            var service = TheDeliveryService(scope.ServiceProvider);
+            var answer = (OkObjectResult)await service.GetByPortfolio(organisation.Checkout);
 
-            return DeliveryWithLikelihoodDto.FromDelivery(contents, Today, [], names);
+            return ((PortfolioDeliveriesDto)answer.Value!).Active.Single();
         }
+
+        // The Delivery service of the product, built as the host builds it; what a read of the Deliveries does not use is a double.
+        private static DeliveriesController TheDeliveryService(IServiceProvider services)
+        {
+            var constructor = typeof(DeliveriesController).GetConstructors().Single();
+            var arguments = constructor.GetParameters()
+                .Select(parameter => services.GetService(parameter.ParameterType) ?? ADoubleOf(parameter.ParameterType))
+                .ToArray();
+
+            return (DeliveriesController)constructor.Invoke(arguments);
+        }
+
+        private static object ADoubleOf(Type type) => ((Mock)Activator.CreateInstance(typeof(Mock<>).MakeGenericType(type))!).Object;
 
         private async Task<Dictionary<string, FeatureListRowDto>> RowsOf(int unitId, int[] itemIds)
         {
             using var scope = harness.NewScope();
-            var items = await scope.ServiceProvider.GetRequiredService<IFeatureWorkReader>().FeaturesWithTheirWork(itemIds);
-            var read = new FeatureListRead(
-                [.. items],
-                new HashSet<int> { organisation.Checkout, organisation.Digital },
-                items.ToDictionary(item => item.Id, item => item.Id),
-                items.ToDictionary(item => item.Id, _ => FeatureMoveVerdict.Allowed),
-                new DependenciesAsRead([], [unitId], []),
-                [],
-                [],
-                []);
+            var services = scope.ServiceProvider;
 
-            var list = await ActivatorUtilities.CreateInstance<FeatureListRows>(scope.ServiceProvider).Of(read);
+            var read = await TheFeatureListService(services).ForPortfolioAsync(new ClaimsPrincipal(), unitId, CancellationToken.None);
+            var list = await ActivatorUtilities.CreateInstance<FeatureListRows>(services).Of(read);
 
-            return list.Features.ToDictionary(row => row.ReferenceId);
+            return list.Features.Where(row => itemIds.Contains(row.Id)).ToDictionary(row => row.ReferenceId);
+        }
+
+        private static ITeamMetricsService NoOneIsAtWork()
+        {
+            var metrics = new Mock<ITeamMetricsService>();
+            metrics.Setup(service => service.GetInProgressFeatureReferences(It.IsAny<Team>(), It.IsAny<DateTime>())).Returns([]);
+            return metrics.Object;
+        }
+
+        // The unit feature list service of the product; the rights, the order and the Teams' active work are doubles that allow everything.
+        private FeatureListService TheFeatureListService(IServiceProvider services)
+        {
+            var listReader = services.GetRequiredService<IFeatureListReader>();
+            var rights = new Mock<IRbacAdministrationService>();
+            rights.Setup(service => service.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => ids.ToArray());
+            var positions = new Mock<IFeaturePositionMap>();
+            positions.Setup(map => map.GetAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<int, int>());
+            var moves = new Mock<IFeatureMoveAuthorization>();
+            moves.Setup(authorization => authorization.GetVerdictsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IReadOnlyCollection<Feature>>(), It.IsAny<ISet<int>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((ClaimsPrincipal _, IReadOnlyCollection<Feature> requested, ISet<int> _, CancellationToken _) => requested.ToDictionary(feature => feature.Id, _ => FeatureMoveVerdict.Allowed));
+            var decision = new DependencyDecision(new DependencyHonourPolicy(), Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures()));
+            var units = services.GetRequiredService<IUnitReader>();
+
+            return new FeatureListService(
+                listReader,
+                rights.Object,
+                positions.Object,
+                moves.Object,
+                new FeatureDependencyRendering(listReader, rights.Object, decision, services.GetRequiredService<IItemForecastReader>()),
+                new FeatureListActiveWork(NoOneIsAtWork(), rights.Object, services.GetRequiredService<ILighthouseClock>(), units),
+                new FeatureListOwners(units));
         }
 
         // --- Then ---
@@ -470,6 +635,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             return ItemOutlook.OfUpper(item.Id, item.Done, [.. children]);
         }
 
+        private static GeneratedItem Shuffled(GeneratedItem item, Random random)
+            => item with
+            {
+                Features = [.. item.Features.OrderBy(_ => random.Next())],
+                Upper = [.. item.Upper.Select(child => Shuffled(child, random)).OrderBy(_ => random.Next())],
+            };
+
+        private static IEnumerable<NoForecastReason> ReasonsOf(CompletionOutlook outlook)
+            => outlook is CompletionOutlook.NoForecastOutlook noForecast ? noForecast.Reasons : [];
+
         private static GeneratedItem AGeneratedTree(Random random, int depth, Counter ids)
         {
             var id = ids.NextUpperId();
@@ -550,6 +725,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
 
         private sealed record GeneratedItem(int Id, bool Done, IReadOnlyList<GeneratedFeature> Features, IReadOnlyList<GeneratedItem> Upper)
         {
+            public bool WorkRemainsBeneath()
+                => Features.Any(generated => generated.Work.Any(work => work.Remaining > 0)) || Upper.Any(child => child.WorkRemainsBeneath());
+
             /// <summary>What every Feature beneath adds, and a childless item what it adds itself, gathered by a plain walk.</summary>
             public IEnumerable<CompletionOutlook> Leaves()
             {

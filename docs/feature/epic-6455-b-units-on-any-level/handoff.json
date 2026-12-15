@@ -873,13 +873,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F814",
+"still_passes_if": "F830",
 "test": "shows Cannot forecast for an item whose only reason is that it has no items below it",
 "test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitFeatureList.datesAndProgress.test.tsx"
 },
-"expected": "F812",
-"stimulus": "F811",
-"user_result": "F813"
+"expected": "F828",
+"stimulus": "F827",
+"user_result": "F829"
 },
 {
 "covers": [
@@ -928,6 +928,112 @@
 "expected": "F824",
 "stimulus": "F823",
 "user_result": "F825"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7"
+],
+"still_passes_if": "F834",
+"test": "The_date_of_an_item_does_not_depend_on_the_order_of_the_items_beneath_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs"
+},
+"expected": "F832",
+"stimulus": "F831",
+"user_result": "F833"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F838",
+"test": "An_item_beneath_counted_twice_or_alongside_an_item_with_nothing_left_changes_no_date",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs"
+},
+"expected": "F836",
+"stimulus": "F835",
+"user_result": "F837"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F842",
+"test": "An_item_is_never_done_while_work_remains_beneath_and_keeps_every_reason_beneath",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs"
+},
+"expected": "F840",
+"stimulus": "F839",
+"user_result": "F841"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F750"
+],
+"still_passes_if": "F846",
+"test": "A_Team_with_nothing_left_and_a_row_without_runs_beside_a_Team_with_work_and_no_row_names_only_the_second",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs"
+},
+"expected": "F844",
+"stimulus": "F843",
+"user_result": "F845"
+},
+{
+"covers": [
+"P6",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F850",
+"test": "The_wire_carries_the_reasons_and_the_progress_under_the_names_the_page_reads",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs"
+},
+"expected": "F848",
+"stimulus": "F847",
+"user_result": "F849"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F854",
+"test": "shows the likely-by dates of an item with a forecast and no Cannot forecast, and the reason for one without",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitFeatureList.datesAndProgress.test.tsx"
+},
+"expected": "F852",
+"stimulus": "F851",
+"user_result": "F853"
+},
+{
+"covers": [
+"P6",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F858",
+"test": "parses the wire names of a row",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitFeatureList.datesAndProgress.test.tsx"
+},
+"expected": "F856",
+"stimulus": "F855",
+"user_result": "F857"
 }
 ]
 },
@@ -936,7 +1042,7 @@
 "C": 1,
 "D": 7,
 "E": 9,
-"F": 826,
+"F": 858,
 "K": 7,
 "L": 8,
 "N": 54,
@@ -4949,10 +5055,6 @@
 "F809": "Every reason is listed in the tenant's words",
 "F81": "A list of one level fails to load on the Overview",
 "F810": "A fixed English word instead of the tenant's",
-"F811": "A row whose only reason is that it has no items below it",
-"F812": "The Cannot forecast chip with a tooltip",
-"F813": "A Change without Epics says there is no forecast",
-"F814": "Chip shown only for Team reasons; the wording for this kind is not pinned because the level words are not declared",
 "F815": "A Delivery chip without likelihood and with grouped reasons",
 "F816": "Cannot forecast with the grouped reasons in the tooltip in the tenant's words",
 "F817": "The Delivery chip says why it has no date",
@@ -4966,9 +5068,41 @@
 "F824": "None of them decides an outlook; the Promises domain depends on neither the item reader nor the forecast service",
 "F825": "Row, chip and Delivery give one answer because one rule decides it",
 "F826": "A new decider type outside the named DTOs, list rows and Promises domain",
+"F827": "A row whose only reason is that two items below it do not exist: ItemHasNoChildren with count 2",
+"F828": "The Cannot forecast chip whose tooltip gives the grouped line with the count 2 and the tenant's word Bets",
+"F829": "A Change without Epics says there is no forecast and how many",
 "F83": "Levels read back: ids by position with their words",
+"F830": "A tooltip that holds any other text with a 2; the child word is not pinned because the level words are not declared for the list",
+"F831": "Generated trees (seed 6842) read again with the items beneath every item listed in another order",
+"F832": "The date of every item is unchanged by the order; the blend laws of the outlook itself are held by the completion outlook laws test",
+"F833": "A date never depends on the order the items are listed in",
+"F834": "Only a rule that reads the first item alone survives, which the permutation catches",
+"F835": "Generated one-level trees whose items are counted twice, or alongside an item with nothing left",
+"F836": "The date is unchanged in both cases",
+"F837": "Counting an item twice or adding a finished one moves no date",
+"F838": "A rule that drops a repeated item and a rule that ignores nothing left are both correct, so neither is caught",
+"F839": "Generated trees of 1 to 5 levels",
 "F84": "Which admin saved first when both read one version",
+"F840": "An item is never done while a Work Item beneath remains, and it keeps exactly the reasons of the items beneath",
+"F841": "No item above the Teams reads as finished while work remains, and no reason is lost or invented",
+"F842": "More items never give an earlier date is held by the completion outlook laws test on Deliveries, not repeated here",
+"F843": "An Epic with Team 1 at 0 left and a row without runs beside Team 2 with 3 left and no row",
+"F844": "Only Team 2 is named without a forecast",
+"F845": "A Team with nothing left never blocks a date",
+"F846": "Satisfied by the prefactoring stub today; it stays green once the outlook delegates to the forecast primitive only if that primitive names Team 2 alone",
+"F847": "Serialize the row of a Change that waits on Comet and the Delivery holding an Epic that waits on Comet",
+"F848": "The JSON carries progressDone, progressTotal and outlookReasons with kind, count and names, and the Delivery the same reasons",
+"F849": "The page reads the same names the backend sends",
 "F85": "A Delivery or item date: likely-by dates, or the named reasons there is none",
+"F850": "Names that differ in case only are not caught, since the page reads camel case",
+"F851": "Rows of an item with a forecast and of an item without one",
+"F852": "The dated item shows its likely-by dates and no Cannot forecast; the undated item shows the chip",
+"F853": "The unit page shows a date or the reason",
+"F854": "The date text itself is not pinned: any non-empty forecast cell counts",
+"F855": "Parse the wire names of a row with the page's model",
+"F856": "progressTotal and outlookReasons with kind, count and names are read as sent",
+"F857": "The page and the backend agree on the names",
+"F858": "A model that renames both sides consistently; the backend wire test pins the sending side",
 "F86": "The order items were blended in",
 "F87": "Equal when both are NothingLeft, or both Forecast with the same set of (item, Team, distribution) rows, or both NoForecast with the same set of reasons",
 "F88": "Blend is commutative, associative and idempotent, and NothingLeft is its identity",

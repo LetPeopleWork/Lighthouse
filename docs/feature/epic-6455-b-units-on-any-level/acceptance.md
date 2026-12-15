@@ -1801,15 +1801,15 @@ None.
 P6
 
 ```text
-A row whose only reason is that it has no items below it
+A row whose only reason is that two items below it do not exist: ItemHasNoChildren with count 2
 ```
 
 ```text
-The Cannot forecast chip with a tooltip
+The Cannot forecast chip whose tooltip gives the grouped line with the count 2 and the tenant's word Bets
 ```
 
 ```text
-A Change without Epics says there is no forecast
+A Change without Epics says there is no forecast and how many
 ```
 
 ##### Disposition
@@ -1821,7 +1821,7 @@ Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.date
 shows Cannot forecast for an item whose only reason is that it has no items below it
 
 ```text
-Chip shown only for Team reasons; the wording for this kind is not pinned because the level words are not declared
+A tooltip that holds any other text with a 2; the child word is not pinned because the level words are not declared for the list
 ```
 
 ###### Obligations
@@ -1921,6 +1921,232 @@ A new decider type outside the named DTOs, list rows and Promises domain
 
 ###### Obligations
 
+
+##### Covers
+
+P6
+
+```text
+Generated trees (seed 6842) read again with the items beneath every item listed in another order
+```
+
+```text
+The date of every item is unchanged by the order; the blend laws of the outlook itself are held by the completion outlook laws test
+```
+
+```text
+A date never depends on the order the items are listed in
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemDatesAndProgressTest\.cs
+
+The\_date\_of\_an\_item\_does\_not\_depend\_on\_the\_order\_of\_the\_items\_beneath\_it
+
+```text
+Only a rule that reads the first item alone survives, which the permutation catches
+```
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+Generated one-level trees whose items are counted twice, or alongside an item with nothing left
+```
+
+```text
+The date is unchanged in both cases
+```
+
+```text
+Counting an item twice or adding a finished one moves no date
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemDatesAndProgressTest\.cs
+
+An\_item\_beneath\_counted\_twice\_or\_alongside\_an\_item\_with\_nothing\_left\_changes\_no\_date
+
+```text
+A rule that drops a repeated item and a rule that ignores nothing left are both correct, so neither is caught
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Generated trees of 1 to 5 levels
+```
+
+```text
+An item is never done while a Work Item beneath remains, and it keeps exactly the reasons of the items beneath
+```
+
+```text
+No item above the Teams reads as finished while work remains, and no reason is lost or invented
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemDatesAndProgressTest\.cs
+
+An\_item\_is\_never\_done\_while\_work\_remains\_beneath\_and\_keeps\_every\_reason\_beneath
+
+```text
+More items never give an earlier date is held by the completion outlook laws test on Deliveries, not repeated here
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+An Epic with Team 1 at 0 left and a row without runs beside Team 2 with 3 left and no row
+```
+
+```text
+Only Team 2 is named without a forecast
+```
+
+```text
+A Team with nothing left never blocks a date
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemDatesAndProgressTest\.cs
+
+A\_Team\_with\_nothing\_left\_and\_a\_row\_without\_runs\_beside\_a\_Team\_with\_work\_and\_no\_row\_names\_only\_the\_second
+
+```text
+Satisfied by the prefactoring stub today; it stays green once the outlook delegates to the forecast primitive only if that primitive names Team 2 alone
+```
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+P7
+
+```text
+Serialize the row of a Change that waits on Comet and the Delivery holding an Epic that waits on Comet
+```
+
+```text
+The JSON carries progressDone, progressTotal and outlookReasons with kind, count and names, and the Delivery the same reasons
+```
+
+```text
+The page reads the same names the backend sends
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/UnitsOnAnyLevel\/UpperItemDatesAndProgressTest\.cs
+
+The\_wire\_carries\_the\_reasons\_and\_the\_progress\_under\_the\_names\_the\_page\_reads
+
+```text
+Names that differ in case only are not caught, since the page reads camel case
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Rows of an item with a forecast and of an item without one
+```
+
+```text
+The dated item shows its likely-by dates and no Cannot forecast; the undated item shows the chip
+```
+
+```text
+The unit page shows a date or the reason
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.datesAndProgress\.test\.tsx
+
+shows the likely\-by dates of an item with a forecast and no Cannot forecast\, and the reason for one without
+
+```text
+The date text itself is not pinned: any non-empty forecast cell counts
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+P7
+
+```text
+Parse the wire names of a row with the page's model
+```
+
+```text
+progressTotal and outlookReasons with kind, count and names are read as sent
+```
+
+```text
+The page and the backend agree on the names
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitFeatureList\.datesAndProgress\.test\.tsx
+
+parses the wire names of a row
+
+```text
+A model that renames both sides consistently; the backend wire test pins the sending side
+```
+
+###### Obligations
+
+None.
 
 ## Expectations
 

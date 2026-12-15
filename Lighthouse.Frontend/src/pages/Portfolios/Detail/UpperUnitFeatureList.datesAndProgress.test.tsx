@@ -5,7 +5,8 @@ import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DeliveriesChips } from "../../../components/Common/DataOverviewTable/DeliveriesChips";
 import type { Delivery } from "../../../models/Delivery";
-import type { IFeature } from "../../../models/Feature";
+import { FeatureSchema, type IFeature } from "../../../models/Feature";
+import { WhenForecast } from "../../../models/Forecasts/WhenForecast";
 import type { IOutlookReason } from "../../../models/OutlookReason";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
@@ -145,7 +146,7 @@ describe("An item above the Teams without a date says why in the instance's word
 							anItemAboveTheTeams(4, "Archive", {
 								done: 0,
 								total: 0,
-								reasons: [{ kind: "ItemHasNoChildren", count: 1, names: [] }],
+								reasons: [{ kind: "ItemHasNoChildren", count: 2, names: [] }],
 							}),
 						]),
 					),
@@ -155,7 +156,87 @@ describe("An item above the Teams without a date says why in the instance's word
 
 		const tooltip = await hoverTheCannotForecastOf(await theRowOf(/Archive/));
 
-		expect(tooltip).toHaveTextContent(/1/);
+		expect(
+			tooltip,
+			"The tooltip must give the grouped line of the reason: the count and the tenant's word for the items.",
+		).toHaveTextContent(/2 Bets have no/);
+	});
+});
+
+describe("An item above the Teams with a date shows it instead of a reason", () => {
+	it("shows the likely-by dates of an item with a forecast and no Cannot forecast, and the reason for one without", async () => {
+		const dated = Object.assign(
+			anItemAboveTheTeams(5, "Portal", { done: 3, total: 4 }),
+			{
+				forecasts: [
+					Object.assign(new WhenForecast(), {
+						probability: 85,
+						expectedDate: new Date("2026-10-27T00:00:00Z"),
+					}),
+				],
+			},
+		);
+		await renderAFeatureList(
+			<UpperUnitFeatureList upperUnit={NorthwindPlatform} />,
+			{
+				featureService: aFeatureServiceAnswering(
+					Promise.resolve(
+						aList([
+							dated,
+							anItemAboveTheTeams(6, "Archive", {
+								done: 0,
+								total: 0,
+								reasons: [{ kind: "ItemHasNoChildren", count: 1, names: [] }],
+							}),
+						]),
+					),
+				),
+			},
+		);
+
+		const portal = await theRowOf(/Portal/);
+		const archive = await theRowOf(/Archive/);
+		expect(
+			within(portal).getByTestId("feature-forecast-cell").textContent,
+			"A dated item must show its likely-by date in the forecast cell.",
+		).not.toBe("");
+		expect(within(portal).queryByText(CANNOT_FORECAST)).not.toBeInTheDocument();
+		expect(within(archive).getByText(CANNOT_FORECAST)).toBeInTheDocument();
+	});
+});
+
+describe("The page reads the reasons and the progress under the names the backend sends", () => {
+	it("parses the wire names of a row", () => {
+		const row = FeatureSchema.parse({
+			name: "Search",
+			id: 3,
+			referenceId: "CH-3",
+			state: "In Progress",
+			type: "Change",
+			stateCategory: "Doing",
+			lastUpdated: "2026-10-02T09:00:00Z",
+			startedDate: null,
+			closedDate: null,
+			cycleTime: 0,
+			workItemAge: 0,
+			size: 0,
+			owningTeam: "",
+			isUsingDefaultFeatureSize: false,
+			parentWorkItemReference: "",
+			remainingWork: {},
+			totalWork: {},
+			forecasts: [],
+			progressDone: 0,
+			progressTotal: 3,
+			outlookReasons: [
+				{ kind: "TeamHasNoForecast", count: 1, names: ["Comet"] },
+			],
+		});
+
+		expect(row.progressTotal).toBe(3);
+		expect(row.outlookReasons).toEqual([
+			{ kind: "TeamHasNoForecast", count: 1, names: ["Comet"] },
+		]);
 	});
 });
 
