@@ -130,9 +130,7 @@ Marking a day when the calendar is empty fails
 
 ##### Covers
 
-P1
-
-P7
+P2
 
 ```text
 Generated ranges of 1 to 400 days with 0 to 5 periods, including periods straddling the start, straddling the end, none, and outside the range

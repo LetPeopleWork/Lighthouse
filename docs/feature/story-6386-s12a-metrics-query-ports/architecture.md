@@ -586,10 +586,10 @@ arch\-test
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RecurringBlackoutEventsSeamArchUnitTest\.cs\:44
 
-Changed
+UnchangedCompatible
 
 ```text
-Controllers no longer depend on IBlackoutPeriodService; rule retargeted to the port and tightened
+Unchanged in S6: the controllers keep IBlackoutPeriodService for Feature forecast windows until S10, so the rule stays compatible; S10 retargets and tightens it to the port
 ```
 
 unit\-test
@@ -677,7 +677,7 @@ None.
 ##### Observations
 
 ```text
-Indices marked for a range
+Indices marked for a range: IChartBlackoutDays.DayIndices(DateTime start, DateTime end) and IChartBlackoutDays.Annotate(chart, DateTime start, DateTime end) both take the range as (start, end)
 ```
 
 int\[\] ascending\; ProcessBehaviourChart with blackout days
@@ -789,7 +789,7 @@ None.
 ###### T6
 
 ```text
-Neither TeamMetricsController nor PortfolioMetricsController declares a method that marks chart blackout days (GetBlackoutDayIndicesArray, AnnotateBlackoutDays); chart marking goes only through IChartBlackoutDays. The controllers may still use IBlackoutPeriodService for Feature forecast windows until S10 moves them; S10 tightens this rule to forbid the dependency. Rule is RED today: both controllers declare both helpers. List compared both ways (controllers checked equal the two metrics controllers).
+Neither TeamMetricsController nor PortfolioMetricsController declares a method that marks chart blackout days (GetBlackoutDayIndicesArray, AnnotateBlackoutDays); chart marking goes only through IChartBlackoutDays. Population of the rule: every class in the API namespace whose name ends MetricsController, with TeamFeatureSizeMetricsController explicitly excluded because it moves in the later item S12b; the checked list is compared both ways to that population. The controllers may still use IBlackoutPeriodService for Feature forecast windows until S10 moves them; S10 tightens this rule to forbid the dependency. Rule is RED today: both controllers declare both helpers.
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/MetricsControllersHoldOnlyHttpConcernsArchUnitTest\.cs

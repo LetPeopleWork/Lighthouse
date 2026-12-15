@@ -71,8 +71,7 @@
 },
 {
 "covers": [
-"P1",
-"P7"
+"P2"
 ],
 "disposition": {
 "kind": "Tested",
@@ -96,7 +95,7 @@
 "C": 1,
 "D": 6,
 "E": 19,
-"F": 400,
+"F": 403,
 "K": 4,
 "L": 6,
 "P": 7,
@@ -515,7 +514,7 @@
 {
 "command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~MetricsControllersHoldOnlyHttpConcernsArchUnitTest|FullyQualifiedName~RecurringBlackoutEventsSeamArchUnitTest",
 "id": "T6",
-"obligation": "F380",
+"obligation": "F403",
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MetricsControllersHoldOnlyHttpConcernsArchUnitTest.cs"
 }
 ],
@@ -545,10 +544,10 @@
 "reason": "F320"
 },
 {
-"decision": "Changed",
+"decision": "UnchangedCompatible",
 "kind": "arch-test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RecurringBlackoutEventsSeamArchUnitTest.cs:44",
-"reason": "F321"
+"reason": "F401"
 },
 {
 "decision": "Migrated",
@@ -626,7 +625,7 @@
 "observations": [
 {
 "cannot_distinguish": "F327",
-"description": "F326",
+"description": "F402",
 "result_type": "int[] ascending; ProcessBehaviourChart with blackout days"
 }
 ],
@@ -1918,12 +1917,10 @@
 "F318": "Target of the slice: Create of IChartBlackoutDays, the owner of this part of the move",
 "F319": "Private helpers removed, 9 call sites call the port",
 "F320": "Private helpers removed, 11 call sites call the port",
-"F321": "Controllers no longer depend on IBlackoutPeriodService; rule retargeted to the port and tightened",
 "F322": "Blackout behaviour cases move to the port test; constructor gains the port",
 "F323": "Section 6 read-path and two-ports bullets amended",
 "F324": "No shared wire or schema contract changes; both callers sit in one deployable and change in the same commit",
 "F325": "Callers are in one deployable and change together; the oracle covers them",
-"F326": "Indices marked for a range",
 "F327": "Which period or rule produced a day",
 "F328": "Equal when the ordered index arrays are equal",
 "F329": "For any range and any set of blackout periods, the indices are exactly the days of the range covered by a period, ordered ascending, and Annotate marks the same days on the chart",
@@ -1978,7 +1975,6 @@
 "F377": "Names are code-internal and not user-visible. The dated exception is a repository convention; refer to candidate review.",
 "F378": "The mutation score of the touched code is 80 percent or more, and architecture rules are not loosened.",
 "F379": "The mutation run and the architecture-rule diff are not in the public packet; owned by tooling evidence and candidate review.",
-"F380": "Neither TeamMetricsController nor PortfolioMetricsController declares a method that marks chart blackout days (GetBlackoutDayIndicesArray, AnnotateBlackoutDays); chart marking goes only through IChartBlackoutDays. The controllers may still use IBlackoutPeriodService for Feature forecast windows until S10 moves them; S10 tightens this rule to forbid the dependency. Rule is RED today: both controllers declare both helpers. List compared both ways (controllers checked equal the two metrics controllers).",
 "F381": "A maintainer opens the Team and Portfolio metrics controllers",
 "F382": "Neither declares its own chart blackout helper, and each marks chart blackout days through the blackout capability",
 "F383": "The controllers read as HTTP-only and one capability owns blackout marking",
@@ -2000,6 +1996,9 @@
 "F399": "Every chart of every unit shows the same blackout days whatever the range and the periods",
 "F4": "Blackout days are marked the same on every chart",
 "F400": "An off-by-one on the start index, a clipped end, or a period outside the range leaking in fails with a replayable seed",
+"F401": "Unchanged in S6: the controllers keep IBlackoutPeriodService for Feature forecast windows until S10, so the rule stays compatible; S10 retargets and tightens it to the port",
+"F402": "Indices marked for a range: IChartBlackoutDays.DayIndices(DateTime start, DateTime end) and IChartBlackoutDays.Annotate(chart, DateTime start, DateTime end) both take the range as (start, end)",
+"F403": "Neither TeamMetricsController nor PortfolioMetricsController declares a method that marks chart blackout days (GetBlackoutDayIndicesArray, AnnotateBlackoutDays); chart marking goes only through IChartBlackoutDays. Population of the rule: every class in the API namespace whose name ends MetricsController, with TeamFeatureSizeMetricsController explicitly excluded because it moves in the later item S12b; the checked list is compared both ways to that population. The controllers may still use IBlackoutPeriodService for Feature forecast windows until S10 moves them; S10 tightens this rule to forbid the dependency. Rule is RED today: both controllers declare both helpers.",
 "F41": "The maintainer opens the Team metrics controller and the Portfolio metrics controller to add the unit metrics controller of C1",
 "F42": "not supplied",
 "F43": "The maintainer finds each capability behind one query port that takes a unit, calls it from the new controller, and reads the HTTP-only controllers as thin",
