@@ -27,6 +27,7 @@ delivered, the commits, and anything knowingly left open.
 
 | Item | The question |
 |---|---|
+| Maintainer decisions | List every decision the maintainer recorded for this feature (`feature-delta.md`, the AFK marker, the wave notes). Does what shipped follow each one? A departure is fixed or put to the maintainer before the push, never left. |
 | Docs prose | Which pages under `docs/` describe what changed? Updated in the configurable terms (`Feature`, `Work Item`, …), never "Epic" or "Story". |
 | Screenshots | Which `@screenshot` tests must be added or re-run? One per theme; run them with `--grep` on the one test, never the whole suite. **When an Epic is split into several features, do not regenerate screenshots per feature:** list the affected tests and answer "deferred to the Epic end"; they run once when the Epic's last feature is finalized. |
 | Demo data | Does the demo data show the feature? Guarded by `DemoDataFactoryTest`. |

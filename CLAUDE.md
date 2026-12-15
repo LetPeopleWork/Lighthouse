@@ -101,6 +101,20 @@ and EXAMINE carry the TDD discipline, so no reviewer may approve a slice whose R
 - Features delivered before 2026-11-08 keep their `deliver/roadmap.json`; they are history, not something
   to resume.
 
+- **The maintainer's decisions bind every later step, whichever wave or conversation they came from.**
+  A decision is recorded where the feature keeps its decisions (`feature-delta.md`, the AFK marker in AFK
+  mode) the moment it is made, and from then on it is tracked and followed:
+  - every dispatch's `--root-context` (designer, acceptance designer, crafter, reviewers, examiner) carries
+    the feature's recorded maintainer decisions that bear on its work;
+  - every reviewer checks the work against those decisions, not only against the design it was built
+    from, and names any departure as a blocker;
+  - when a general rule, a skill or a later wave disagrees with a decision, the agent raises it with the
+    maintainer and keeps the decision until they change it; it never overrides it quietly;
+  - the finalize checklist checks each recorded decision of the feature against what shipped.
+  Example of what this prevents: DO5 of Epic 6455 decided the level's place travels as a plain number; the
+  feature B design swapped it for closed words under the general usage-data rule, and every later step
+  followed the design until the finalize caught it.
+
 Two standing principles worth keeping visible here because they're easy to skip silently:
 
 - **Use the project's command or skill for a step it covers, and improve it there.** Mutation testing runs
