@@ -1243,7 +1243,7 @@
 "C": 1,
 "D": 7,
 "E": 11,
-"F": 1042,
+"F": 1051,
 "K": 7,
 "L": 9,
 "N": 54,
@@ -4701,66 +4701,86 @@
 }
 },
 "examination": {
-"E1": {
-"class": "product_violation",
+"E10": {
+"class": "observation_gap",
 "observations": [
-"F1028"
+"F1045"
 ],
 "verdict": "unmet"
 },
-"E10": {
+"E11": {
 "observations": [
-"F1032"
+"F1043"
 ],
 "verdict": "met"
 },
 "E2": {
 "observations": [
-"F1028"
+"F1043"
 ],
 "verdict": "met"
 },
 "E3": {
+"class": "observation_gap",
 "observations": [
-"F1028"
+"F1045"
 ],
-"verdict": "met"
+"verdict": "unmet"
 },
 "E4": {
-"reason": "F1029",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F1043"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F1038",
+"coverage": "F1041",
+"reason": "F1040",
+"waived_at": "F1039"
+}
 },
 "E5": {
-"reason": "F1030",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F1044"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F1038",
+"coverage": "F1041",
+"reason": "F1040",
+"waived_at": "F1039"
+}
 },
 "E6": {
-"reason": "F1031",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F1044"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F1038",
+"coverage": "F1041",
+"reason": "F1040",
+"waived_at": "F1042"
+}
 },
 "E7": {
 "observations": [
-"F1032"
+"F1044"
 ],
 "verdict": "met"
 },
 "E9": {
 "observations": [
-"F1032"
+"F1044"
 ],
 "verdict": "met"
 }
 },
 "expectations": {
 "rows": [
-{
-"id": "E1",
-"lacuna": "F469",
-"promises": [
-"P1"
-],
-"text": "F468"
-},
 {
 "id": "E2",
 "lacuna": "F471",
@@ -4836,6 +4856,18 @@
 }
 ],
 "waivers": {
+"E10": {
+"by": "F1046",
+"coverage": "F1051",
+"reason": "F1050",
+"waived_at": "F1047"
+},
+"E3": {
+"by": "F1046",
+"coverage": "F1049",
+"reason": "F1048",
+"waived_at": "F1047"
+},
 "E4": {
 "by": "F1038",
 "coverage": "F1041",
@@ -4890,12 +4922,7 @@
 "F1025": "Add a level on top, then another on top",
 "F1026": "Each takes the next id and every level below keeps its id and place",
 "F1027": "A level can be added on top of the Teams' structure without moving any level below",
-"F1028": "frontend-tests probe (LevelsBox,UnitPage,Overview,Unit): 54 files, 559 tests passed, 0 failed. Rows: LevelsBox.addOnTop 'lists the top level first and the Teams last, with one Add button above the table and no plus on a row'; LevelsBox.addLevel 'reports the new level on its place from the Teams after an add on top of ...'; 'disables Add with the Premium tooltip when two/three levels exist without Premium and saves nothing'; 'lets an organization with the Teams alone add its second level without Premium'; removeLevel 'reports the removal of the empty top level of three on the third place'. The UI offers add only on top; no row-level insert-between control is observed.",
-"F1029": "Overview tables and level-3 create form observed (O3), but refresh from Jira/ADO, item listing and upper-unit rights on level 3 are only in an unnamed backend total (O1)",
 "F103": "likely-by date at 85 percent",
-"F1030": "Only the unnamed backend total (O1); no public observation of Delivery date arithmetic or reasons",
-"F1031": "Only UI display rows (O3) and unnamed backend total (O1); blended date arithmetic not observed",
-"F1032": "frontend rows: OverviewDashboard.everyLevel 'shows one table per level, highest first, each with its own Add button and its units'; UnitCreate.upperLevel saves a level 3 unit with its level 3 type; UpperUnitFeatureList.datesAndProgress shows done/total one level below and a dash when none, Cannot forecast with grouped reasons, likely-by dates; ItemsWithoutParentNote shows count in tenant words, nothing while loading even with an earlier count and never zero, nothing for the top-level unit, one line with Retry that reloads when it cannot load; UpperUnitFeatureList.withoutParent Retry reloads the list.",
 "F1033": "A Premium System Admin adds a level on top of the levels above the Teams; it gets the next level id, starts with no types ticked, and the units below it keep their settings and history; the set-up sentence names every level",
 "F1034": "maintainer decision R2, 2026-12-14 (feature-delta.md DL16)",
 "F1035": "levels are added only on top",
@@ -4907,7 +4934,16 @@
 "F1040": "No admitted public examine probe observes this behavior (it shows test totals only): an observation gap, not a defect",
 "F1041": "S2, S3 and S4 acceptance oracles, approved and GREEN, plus the filtered backend gate (19131 passed, 0 failed) and the frontend gate (11019 passed)",
 "F1042": "2026-12-15T16:12:45Z",
+"F1043": "Probe backend-tests fragment Level: 808 passed, 0 failed. Includes Premium_admin_adds_a_level_on_top_and_it_gets_id_three_with_no_types_ticked; Without_Premium_a_third_level_is_refused_naming_Premium_and_nothing_changes; A_third_level_without_Premium_says_how_to_get_it; Without_Premium_a_third_level_is_refused_and_nothing_is_saved_or_announced; A_client_that_still_names_a_level_to_add_above_adds_on_top_and_is_not_refused (client naming a below-level still adds on top, no between-insert); upper-unit rights tests for levels 2,3,4 (open with right, not found without).",
+"F1044": "Probe backend-tests fragment Epics: 11 passed. Change blends its Epics and counts done; Change dated as all Epics blended directly; 3 of 4 done with date today; Change whose Epics wait on a Team without forecast shows no date and names Team once; Change without Epics shows no progress and a reason; Delivery gives same reasons as Epic rows; Initiative lists all five Epics counting three without parent on next level.",
+"F1045": "Probe frontend-tests LevelsBox.addLevel.test.tsx: 6 passed. Reports new level on its place from the Teams after add on top of Teams alone and on top of four levels; refusal text shown and nothing reported on refusal; viewer cannot add. Level-place reporting seen; absence of name/id in usage payload and UsageDataEventShapes not directly observed. Not captured by any admitted probe: unit-page parent-count loading/Retry, Overview per-level tables, Jira/ADO refresh, Delivery date unchanged comparison.",
+"F1046": "Benjamin Huser-Berta (maintainer), recorded by the host on the maintainer's standing word of 2026-12-15",
+"F1047": "2026-12-15T18:47:20Z",
+"F1048": "No admitted public probe shows the sent payload; the property is a number only by construction",
+"F1049": "Backend UsageDataEventShapes, UsageDataController and payload-purity tests (accept 2 and 7, refuse 1, 0, -3, 101, words, fractions, 3e4456e58) and the frontend usage-data tests; backend gate 19147 passed",
 "F105": "Of two adds against one version, exactly one is saved and the other answers ChangedMeanwhile; level ids stay unique, Teams stay first, ids never follow the position, and without Premium there are at most two levels",
+"F1050": "No admitted public probe drives a slow or failing count load",
+"F1051": "Frontend tests of the items-without-parent note (nothing while loading, one line with Retry on failure, S5 oracle approved and GREEN) and the frontend gate",
 "F106": "two admins add at once",
 "F108": "no Premium",
 "F109": "A finite set of interleavings: two admins, one refresh; the formal model explores them and the S1 oracle replays each case",
@@ -5169,8 +5205,6 @@
 "F465": "The rule fails on any comparison of level positions outside LevelPosition, shown failing on a deliberate violation",
 "F466": "Every rule that depends on where a level sits asks one owner, so a new level cannot be misplaced by a stray comparison",
 "F467": "a position comparison written through a helper the rule does not recognize; the locator is a Create target of the crafter, who authors it and must show it red on a deliberate violation",
-"F468": "A Premium System Admin can add a level on top or between two levels above the Teams; it appears with the next level id and no types ticked, units above it keep their settings and history, and the set-up sentence names every level.",
-"F469": "Oracle may check the new level only, not that existing units' settings and history survive an insertion, nor the sentence wording for every level.",
 "F47": "Level id: highest held id plus one; never the position; a held id is never given again.",
 "F470": "Without Premium, adding a level above the second is refused with a message naming Premium, and the level structure is unchanged afterwards.",
 "F471": "A refusal message can be seen without confirming the structure is truly unchanged on reload.",

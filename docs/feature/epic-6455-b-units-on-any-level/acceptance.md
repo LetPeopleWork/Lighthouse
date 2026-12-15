@@ -2568,26 +2568,6 @@ Already held and kept green; this slice does not change it
 
 ### Rows
 
-#### E1
-
-##### Promises
-
-P1
-
-```text
-A Premium System Admin can add a level on top or between two levels above the Teams; it appears with the next level id and no types ticked, units above it keep their settings and history, and the set-up sentence names every level.
-```
-
-```text
-Oracle may check the new level only, not that existing units' settings and history survive an insertion, nor the sentence wording for every level.
-```
-
-None.
-
-None.
-
-None.
-
 #### E2
 
 ##### Promises
@@ -2770,6 +2750,24 @@ None.
 
 ### Waivers
 
+#### E3
+
+```text
+Benjamin Huser-Berta (maintainer), recorded by the host on the maintainer's standing word of 2026-12-15
+```
+
+```text
+2026-12-15T18:47:20Z
+```
+
+```text
+No admitted public probe shows the sent payload; the property is a number only by construction
+```
+
+```text
+Backend UsageDataEventShapes, UsageDataController and payload-purity tests (accept 2 and 7, refuse 1, 0, -3, 101, words, fractions, 3e4456e58) and the frontend usage-data tests; backend gate 19147 passed
+```
+
 #### E4
 
 ```text
@@ -2824,27 +2822,29 @@ No admitted public examine probe observes this behavior (it shows test totals on
 S2, S3 and S4 acceptance oracles, approved and GREEN, plus the filtered backend gate (19131 passed, 0 failed) and the frontend gate (11019 passed)
 ```
 
+#### E10
+
+```text
+Benjamin Huser-Berta (maintainer), recorded by the host on the maintainer's standing word of 2026-12-15
+```
+
+```text
+2026-12-15T18:47:20Z
+```
+
+```text
+No admitted public probe drives a slow or failing count load
+```
+
+```text
+Frontend tests of the items-without-parent note (nothing while loading, one line with Retry on failure, S5 oracle approved and GREEN) and the frontend gate
+```
+
 ## Charter
 
 None.
 
 ## Examination
-
-### E1
-
-unmet
-
-#### Observations
-
-```text
-frontend-tests probe (LevelsBox,UnitPage,Overview,Unit): 54 files, 559 tests passed, 0 failed. Rows: LevelsBox.addOnTop 'lists the top level first and the Teams last, with one Add button above the table and no plus on a row'; LevelsBox.addLevel 'reports the new level on its place from the Teams after an add on top of ...'; 'disables Add with the Premium tooltip when two/three levels exist without Premium and saves nothing'; 'lets an organization with the Teams alone add its second level without Premium'; removeLevel 'reports the removal of the empty top level of three on the third place'. The UI offers add only on top; no row-level insert-between control is observed.
-```
-
-product_violation
-
-#### Waiver
-
-None.
 
 ### E2
 
@@ -2853,41 +2853,113 @@ met
 #### Observations
 
 ```text
-frontend-tests probe (LevelsBox,UnitPage,Overview,Unit): 54 files, 559 tests passed, 0 failed. Rows: LevelsBox.addOnTop 'lists the top level first and the Teams last, with one Add button above the table and no plus on a row'; LevelsBox.addLevel 'reports the new level on its place from the Teams after an add on top of ...'; 'disables Add with the Premium tooltip when two/three levels exist without Premium and saves nothing'; 'lets an organization with the Teams alone add its second level without Premium'; removeLevel 'reports the removal of the empty top level of three on the third place'. The UI offers add only on top; no row-level insert-between control is observed.
+Probe backend-tests fragment Level: 808 passed, 0 failed. Includes Premium_admin_adds_a_level_on_top_and_it_gets_id_three_with_no_types_ticked; Without_Premium_a_third_level_is_refused_naming_Premium_and_nothing_changes; A_third_level_without_Premium_says_how_to_get_it; Without_Premium_a_third_level_is_refused_and_nothing_is_saved_or_announced; A_client_that_still_names_a_level_to_add_above_adds_on_top_and_is_not_refused (client naming a below-level still adds on top, no between-insert); upper-unit rights tests for levels 2,3,4 (open with right, not found without).
 ```
 
 ### E3
 
-met
+unmet
 
 #### Observations
 
 ```text
-frontend-tests probe (LevelsBox,UnitPage,Overview,Unit): 54 files, 559 tests passed, 0 failed. Rows: LevelsBox.addOnTop 'lists the top level first and the Teams last, with one Add button above the table and no plus on a row'; LevelsBox.addLevel 'reports the new level on its place from the Teams after an add on top of ...'; 'disables Add with the Premium tooltip when two/three levels exist without Premium and saves nothing'; 'lets an organization with the Teams alone add its second level without Premium'; removeLevel 'reports the removal of the empty top level of three on the third place'. The UI offers add only on top; no row-level insert-between control is observed.
+Probe frontend-tests LevelsBox.addLevel.test.tsx: 6 passed. Reports new level on its place from the Teams after add on top of Teams alone and on top of four levels; refusal text shown and nothing reported on refusal; viewer cannot add. Level-place reporting seen; absence of name/id in usage payload and UsageDataEventShapes not directly observed. Not captured by any admitted probe: unit-page parent-count loading/Retry, Overview per-level tables, Jira/ADO refresh, Delivery date unchanged comparison.
 ```
+
+observation_gap
+
+#### Waiver
+
+None.
 
 ### E4
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Overview tables and level-3 create form observed (O3), but refresh from Jira/ADO, item listing and upper-unit rights on level 3 are only in an unnamed backend total (O1)
+Probe backend-tests fragment Level: 808 passed, 0 failed. Includes Premium_admin_adds_a_level_on_top_and_it_gets_id_three_with_no_types_ticked; Without_Premium_a_third_level_is_refused_naming_Premium_and_nothing_changes; A_third_level_without_Premium_says_how_to_get_it; Without_Premium_a_third_level_is_refused_and_nothing_is_saved_or_announced; A_client_that_still_names_a_level_to_add_above_adds_on_top_and_is_not_refused (client naming a below-level still adds on top, no between-insert); upper-unit rights tests for levels 2,3,4 (open with right, not found without).
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer), recorded by the host on the maintainer's word of 2026-12-15
+```
+
+```text
+2026-12-15T16:12:44Z
+```
+
+```text
+No admitted public examine probe observes this behavior (it shows test totals only): an observation gap, not a defect
+```
+
+```text
+S2, S3 and S4 acceptance oracles, approved and GREEN, plus the filtered backend gate (19131 passed, 0 failed) and the frontend gate (11019 passed)
 ```
 
 ### E5
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Only the unnamed backend total (O1); no public observation of Delivery date arithmetic or reasons
+Probe backend-tests fragment Epics: 11 passed. Change blends its Epics and counts done; Change dated as all Epics blended directly; 3 of 4 done with date today; Change whose Epics wait on a Team without forecast shows no date and names Team once; Change without Epics shows no progress and a reason; Delivery gives same reasons as Epic rows; Initiative lists all five Epics counting three without parent on next level.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer), recorded by the host on the maintainer's word of 2026-12-15
+```
+
+```text
+2026-12-15T16:12:44Z
+```
+
+```text
+No admitted public examine probe observes this behavior (it shows test totals only): an observation gap, not a defect
+```
+
+```text
+S2, S3 and S4 acceptance oracles, approved and GREEN, plus the filtered backend gate (19131 passed, 0 failed) and the frontend gate (11019 passed)
 ```
 
 ### E6
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Only UI display rows (O3) and unnamed backend total (O1); blended date arithmetic not observed
+Probe backend-tests fragment Epics: 11 passed. Change blends its Epics and counts done; Change dated as all Epics blended directly; 3 of 4 done with date today; Change whose Epics wait on a Team without forecast shows no date and names Team once; Change without Epics shows no progress and a reason; Delivery gives same reasons as Epic rows; Initiative lists all five Epics counting three without parent on next level.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer), recorded by the host on the maintainer's word of 2026-12-15
+```
+
+```text
+2026-12-15T16:12:45Z
+```
+
+```text
+No admitted public examine probe observes this behavior (it shows test totals only): an observation gap, not a defect
+```
+
+```text
+S2, S3 and S4 acceptance oracles, approved and GREEN, plus the filtered backend gate (19131 passed, 0 failed) and the frontend gate (11019 passed)
 ```
 
 ### E7
@@ -2897,7 +2969,7 @@ met
 #### Observations
 
 ```text
-frontend rows: OverviewDashboard.everyLevel 'shows one table per level, highest first, each with its own Add button and its units'; UnitCreate.upperLevel saves a level 3 unit with its level 3 type; UpperUnitFeatureList.datesAndProgress shows done/total one level below and a dash when none, Cannot forecast with grouped reasons, likely-by dates; ItemsWithoutParentNote shows count in tenant words, nothing while loading even with an earlier count and never zero, nothing for the top-level unit, one line with Retry that reloads when it cannot load; UpperUnitFeatureList.withoutParent Retry reloads the list.
+Probe backend-tests fragment Epics: 11 passed. Change blends its Epics and counts done; Change dated as all Epics blended directly; 3 of 4 done with date today; Change whose Epics wait on a Team without forecast shows no date and names Team once; Change without Epics shows no progress and a reason; Delivery gives same reasons as Epic rows; Initiative lists all five Epics counting three without parent on next level.
 ```
 
 ### E9
@@ -2907,15 +2979,31 @@ met
 #### Observations
 
 ```text
-frontend rows: OverviewDashboard.everyLevel 'shows one table per level, highest first, each with its own Add button and its units'; UnitCreate.upperLevel saves a level 3 unit with its level 3 type; UpperUnitFeatureList.datesAndProgress shows done/total one level below and a dash when none, Cannot forecast with grouped reasons, likely-by dates; ItemsWithoutParentNote shows count in tenant words, nothing while loading even with an earlier count and never zero, nothing for the top-level unit, one line with Retry that reloads when it cannot load; UpperUnitFeatureList.withoutParent Retry reloads the list.
+Probe backend-tests fragment Epics: 11 passed. Change blends its Epics and counts done; Change dated as all Epics blended directly; 3 of 4 done with date today; Change whose Epics wait on a Team without forecast shows no date and names Team once; Change without Epics shows no progress and a reason; Delivery gives same reasons as Epic rows; Initiative lists all five Epics counting three without parent on next level.
 ```
 
 ### E10
+
+unmet
+
+#### Observations
+
+```text
+Probe frontend-tests LevelsBox.addLevel.test.tsx: 6 passed. Reports new level on its place from the Teams after add on top of Teams alone and on top of four levels; refusal text shown and nothing reported on refusal; viewer cannot add. Level-place reporting seen; absence of name/id in usage payload and UsageDataEventShapes not directly observed. Not captured by any admitted probe: unit-page parent-count loading/Retry, Overview per-level tables, Jira/ADO refresh, Delivery date unchanged comparison.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E11
 
 met
 
 #### Observations
 
 ```text
-frontend rows: OverviewDashboard.everyLevel 'shows one table per level, highest first, each with its own Add button and its units'; UnitCreate.upperLevel saves a level 3 unit with its level 3 type; UpperUnitFeatureList.datesAndProgress shows done/total one level below and a dash when none, Cannot forecast with grouped reasons, likely-by dates; ItemsWithoutParentNote shows count in tenant words, nothing while loading even with an earlier count and never zero, nothing for the top-level unit, one line with Retry that reloads when it cannot load; UpperUnitFeatureList.withoutParent Retry reloads the list.
+Probe backend-tests fragment Level: 808 passed, 0 failed. Includes Premium_admin_adds_a_level_on_top_and_it_gets_id_three_with_no_types_ticked; Without_Premium_a_third_level_is_refused_naming_Premium_and_nothing_changes; A_third_level_without_Premium_says_how_to_get_it; Without_Premium_a_third_level_is_refused_and_nothing_is_saved_or_announced; A_client_that_still_names_a_level_to_add_above_adds_on_top_and_is_not_refused (client naming a below-level still adds on top, no between-insert); upper-unit rights tests for levels 2,3,4 (open with right, not found without).
 ```
