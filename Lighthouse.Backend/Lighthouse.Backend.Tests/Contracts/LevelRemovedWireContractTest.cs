@@ -235,7 +235,7 @@ namespace Lighthouse.Backend.Tests.Contracts
         }
 
         [Test]
-        public async Task Adding_a_named_level_above_a_level_nobody_created_is_refused_with_level_not_found()
+        public async Task Adding_a_named_level_that_names_a_level_below_nobody_created_is_added_on_top_and_not_refused()
         {
             await LevelTwoIsRemoved();
 
@@ -243,12 +243,10 @@ namespace Lighthouse.Backend.Tests.Contracts
             var body = await response.Content.ReadAsStringAsync();
 
             using var _ = Assert.EnterMultipleScope();
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound),
-                $"WHAT: POST {LevelsRoute} naming level 7 as below answered {(int)response.StatusCode} {body}. WHY: a level goes above a level the organization has. HOW: answer 404.");
-            Assert.That(CodeOf(body), Is.EqualTo("level-not-found"),
-                $"WHAT: the refusal carries code {CodeOf(body) ?? "none"}. WHY: a client tells this refusal from others by its code. HOW: set code level-not-found.");
-            Assert.That(await LevelKeys(), Is.EqualTo(TeamsOnly),
-                "WHAT: the levels changed after a refused add. WHY: a refusal saves nothing. HOW: decide before writing.");
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created),
+                $"WHAT: POST {LevelsRoute} naming level 7 as below answered {(int)response.StatusCode} {body}. WHY: a level is added only on top, so a client that still sends a below level is not refused. HOW: ignore the below field and answer 201.");
+            Assert.That(await LevelKeys(), Is.EqualTo(BothLevels),
+                "WHAT: the levels after the add are not the Teams and the new top level. WHY: the add goes on top whatever level the client names. HOW: add on top and ignore below.");
         }
 
         [Test]
