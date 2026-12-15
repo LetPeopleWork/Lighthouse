@@ -138,6 +138,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ["IDemoDataFactory"] = DemoData,
             ["DemoProjectNames"] = DemoData,
             ["DemoTeamNames"] = DemoData,
+            ["DemoTopLevelUnitNames"] = DemoData,
         };
 
         public static IReadOnlyList<string> ModelsTypesThatMove { get; } =

@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "RemoteRecordStamp", "ConnectionFetchShapeChanged",
         ];
 
-        private static readonly string[] TypesKeptForDemoData = ["DemoDataFactory", "IDemoDataFactory", "DemoProjectNames", "DemoTeamNames"];
+        private static readonly string[] TypesKeptForDemoData = ["DemoDataFactory", "IDemoDataFactory", "DemoProjectNames", "DemoTeamNames", "DemoTopLevelUnitNames"];
 
         private const string FixHint =
             "Every Tracker integration type is either moved or kept on purpose: put it on TrackerIntegrationMembership.Moves if it goes to Modules/TrackerIntegration, on Stays with the context that keeps it, or on ModelsTypesThatMove if it is a shared Models type the context takes with it. A listed type the code no longer holds was renamed or deleted: put its new name on the list, or take it off.";
@@ -86,7 +86,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(staying.Keys, Is.EquivalentTo(TypesKeptForDemoData),
-                    $"Stays holds {string.Join(", ", staying.Keys)}. Every connector, OAuth, connection-health and factory type moves into Modules/TrackerIntegration except the demo-data factory, its interface and the demo project and team names, which stay with the demo data. Put any other type on Moves.");
+                    $"Stays holds {string.Join(", ", staying.Keys)}. Every connector, OAuth, connection-health and factory type moves into Modules/TrackerIntegration except the demo-data factory, its interface and the demo project, team and top-level unit names, which stay with the demo data. Put any other type on Moves.");
                 Assert.That(staying.Where(entry => string.IsNullOrWhiteSpace(entry.Value)).Select(entry => entry.Key), Is.Empty,
                     "A Stays entry names no owner. A type left behind without an owner is a type nobody will move later. Write the context that keeps it next to its name.");
             }

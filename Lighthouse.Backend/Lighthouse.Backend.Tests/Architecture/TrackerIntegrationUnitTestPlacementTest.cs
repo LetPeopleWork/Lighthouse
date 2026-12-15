@@ -55,6 +55,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "Factories/DemoDataFactoryTest.cs",
             "Factories/DemoDataReferenceIdUniquenessTest.cs",
+            "Factories/DemoDataParentLinksTest.cs",
         ];
 
         // The Work Items and Forecasting modules emptied these production folders; nothing new belongs in them.
@@ -218,8 +219,8 @@ namespace Lighthouse.Backend.Tests.Architecture
                 .SetArgDisplayNames("a newcomer in the old OAuth interfaces folder");
             yield return new TestCaseData(DemoDataTestsThatStay.Append(aNewcomerBesideTheDemoData).ToArray(), new[] { aNewcomerBesideTheDemoData })
                 .SetArgDisplayNames("a newcomer beside the demo data tests");
-            yield return new TestCaseData(new[] { DemoDataTestsThatStay[0] }, new[] { DemoDataTestsThatStay[1] })
-                .SetArgDisplayNames("a demo data test named as staying that is gone");
+            yield return new TestCaseData(new[] { DemoDataTestsThatStay[0] }, DemoDataTestsThatStay.Skip(1).ToArray())
+                .SetArgDisplayNames("demo data tests named as staying that are gone");
             yield return new TestCaseData(DemoDataTestsThatStay.Concat([aFolderWithASimilarName, aStayingRepositoryTest, anIntegrationTest, aModuleTest]).ToArray(), Array.Empty<string>())
                 .SetArgDisplayNames("the demo data tests and tests in other folders only");
         }
