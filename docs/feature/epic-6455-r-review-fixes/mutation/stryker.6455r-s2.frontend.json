@@ -1,0 +1,41 @@
+{
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.mutation.ts"
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "incrementalFile": "reports/mutation/stryker-incremental-6455r-s2.json",
+  "concurrency": 2,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "disableTypeChecks": false,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "mutate": [
+    "src/pages/Settings/Organization/UpgradeNotesBox.tsx:29-29",
+    "src/pages/Settings/Organization/UpgradeNotesBox.tsx:40-40"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "stryker-6455r-s2-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-6455r-s2"
+}

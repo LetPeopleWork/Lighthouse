@@ -42,3 +42,18 @@ Mutated lines: the level-dependent lines of `WorkItemTypesComponent.tsx` (no mut
 ### Not mutated
 
 `CreateWizardShell.tsx`, `CreateTeamWizard.tsx`, `CreateUpperUnitWizard.tsx`, `ModifyTeamSettings.tsx`, `EditUpperUnit.tsx`, `UpperUnitDetail.tsx` and `UnitCreate.tsx`: the slice only passes the level on as a prop, with no operator, literal or branch to mutate; the oracle observes the result end to end.
+
+# Mutation testing: Epic 6455 review fixes, slice S2 (upgrade keeps portfolio types; box renamed)
+
+Run 2026-12-15 against `epic-6455-r-review-fixes` @ `006cd89e7`. Gate is 80 % kill rate on each stack touched.
+
+| stack | score | tested | killed | survived | no coverage | wall clock |
+| --- | --- | --- | --- | --- | --- | --- |
+| Backend (Stryker.NET) | **98.53 %** | 68 | 67 | 0 | 1 | 3 m 28 s |
+| Frontend (StrykerJS) | **100 %** | 2 | 2 | 0 | 0 | 7 s |
+
+Configs: `stryker.6455r-s2.backend.json` (the whole of `ConnectionMappingAdministrationService.cs`, because Stryker.NET ignores line ranges; filter: `ConnectionMappingAdministrationServiceTest`, `ConnectionMappingEditTest`, `CopyMappingTest`, `UpgradeKeepsPortfolioTypesTest`, all in-process), `stryker.6455r-s2.frontend.json` (lines 29 and 40 of `UpgradeNotesBox.tsx`, the heading constant and its use; `vitest.stryker.mutation.ts` copied to `Lighthouse.Frontend/` for the run).
+
+## Accepted survivors
+
+- `ConnectionMappingAdministrationService.cs:84` string of the exception message for an outcome an add never answers: no test reaches it, and it is a diagnostic for a programming error. The changed line (the level filter in `NarrowingsOn`) has no surviving mutant.
