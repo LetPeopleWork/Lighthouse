@@ -125,6 +125,9 @@ describe("an address that names the level of a unit is read like the older addre
 		["/levels/2/units/7/access", "/portfolios/7/access"],
 		["/levels/2/units/7/reports", "/portfolios/7/reports"],
 		["/levels/1/units/42", "/teams/42"],
+		["/levels/3/units/7/features", "/portfolios/7/features"],
+		["/levels/3/units/7", "/portfolios/7"],
+		["/levels/12/units/7/metrics", "/portfolios/7/metrics"],
 	])("answers %s as it answers %s", (address, older) => {
 		const opening = usageDataPageOpeningFor(address);
 
@@ -135,7 +138,7 @@ describe("an address that names the level of a unit is read like the older addre
 	it.each([
 		"/levels/1/units/new",
 		"/levels/2/units/new",
-		"/levels/3/units/7",
+		"/levels/0/units/7/metrics",
 		"/levels/1/units/7/deliveries",
 		"/levels/2/units/7/forecasts",
 		"/levels/1/units/42abc",

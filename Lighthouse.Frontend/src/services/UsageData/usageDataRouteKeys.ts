@@ -1,8 +1,5 @@
 import { matchPath } from "react-router";
-import {
-	LEVEL_ABOVE_THE_LEAF_UNITS,
-	TEAM_LEVEL,
-} from "../../models/Mapping/UnitLevel";
+import { isUpperLevel, levelOfAddress } from "../../models/Units/unitAddress";
 import { UsageDataRouteKey } from "../../models/UsageData/UsageData";
 import { UsageDataEventName } from "../Api/UsageDataEventName";
 
@@ -46,16 +43,26 @@ const portfolioPage = {
 	opensAs: UsageDataEventName.PortfolioTabOpened,
 } as const;
 
+type DetailPage = typeof teamPage | typeof portfolioPage;
+
+/** A leaf unit's page, an upper unit's page on any level, or nothing for an address that names no level. */
+const pageOnLevel = (level: string | undefined): DetailPage | undefined => {
+	const named = levelOfAddress(level);
+	if (named === undefined) {
+		return undefined;
+	}
+	return isUpperLevel(named) ? portfolioPage : teamPage;
+};
+
 /** Each page is named twice: by its level, and by the older address that still reaches it before the redirect lands. */
-const detailPages = [
-	{ route: `/levels/${TEAM_LEVEL}/units/:id/:tab?`, ...teamPage },
-	{
-		route: `/levels/${LEVEL_ABOVE_THE_LEAF_UNITS}/units/:id/:tab?`,
-		...portfolioPage,
-	},
-	{ route: "/teams/:id/:tab?", ...teamPage },
-	{ route: "/portfolios/:id/:tab?", ...portfolioPage },
-] as const;
+const detailPages: readonly {
+	route: string;
+	pageOf: (level: string | undefined) => DetailPage | undefined;
+}[] = [
+	{ route: "/levels/:level/units/:id/:tab?", pageOf: pageOnLevel },
+	{ route: "/teams/:id/:tab?", pageOf: () => teamPage },
+	{ route: "/portfolios/:id/:tab?", pageOf: () => portfolioPage },
+];
 
 /**
  * A page somebody opened: which of the two openings it is, and which page.
@@ -95,10 +102,12 @@ const couldBeOneOfTheirs = (id: string | undefined): boolean =>
 export function usageDataPageOpeningFor(
 	pathname: string,
 ): UsageDataPageOpening | undefined {
-	for (const page of detailPages) {
-		const match = matchPath(page.route, pathname);
+	for (const address of detailPages) {
+		const match = matchPath(address.route, pathname);
+		const page =
+			match === null ? undefined : address.pageOf(match.params.level);
 
-		if (match === null) {
+		if (match === null || page === undefined) {
 			continue;
 		}
 

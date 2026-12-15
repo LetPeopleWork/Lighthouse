@@ -1,9 +1,6 @@
 import { useEffect } from "react";
 import { matchPath } from "react-router";
-import {
-	LEVEL_ABOVE_THE_LEAF_UNITS,
-	TEAM_LEVEL,
-} from "../../models/Mapping/UnitLevel";
+import { isUpperLevel, levelOfAddress } from "../../models/Units/unitAddress";
 import { featuresHeldOf } from "../../models/UsageData/featuresHeldOf";
 import type { UsageDataFeaturesHeld } from "../../models/UsageData/UsageData";
 
@@ -22,22 +19,31 @@ const listeners = new Set<() => void>();
 
 const keyOf = (kind: OwnerKind, id: string): string => `${kind}:${id}`;
 
-const owners = [
-	{ route: `/levels/${TEAM_LEVEL}/units/:id/*`, kind: "Team" },
-	{
-		route: `/levels/${LEVEL_ABOVE_THE_LEAF_UNITS}/units/:id/*`,
-		kind: "Portfolio",
-	},
-	{ route: "/teams/:id/*", kind: "Team" },
-	{ route: "/portfolios/:id/*", kind: "Portfolio" },
-] as const;
+/** A leaf unit's page is a Team's, an upper unit's page on any level a Portfolio's; an address naming no level is no one's. */
+const kindOnLevel = (level: string | undefined): OwnerKind | undefined => {
+	const named = levelOfAddress(level);
+	if (named === undefined) {
+		return undefined;
+	}
+	return isUpperLevel(named) ? "Portfolio" : "Team";
+};
+
+const owners: readonly {
+	route: string;
+	kindOf: (level: string | undefined) => OwnerKind | undefined;
+}[] = [
+	{ route: "/levels/:level/units/:id/*", kindOf: kindOnLevel },
+	{ route: "/teams/:id/*", kindOf: () => "Team" },
+	{ route: "/portfolios/:id/*", kindOf: () => "Portfolio" },
+];
 
 const ownerKeyFor = (pathname: string): string | undefined => {
 	for (const owner of owners) {
-		const id = matchPath(owner.route, pathname)?.params.id;
+		const params = matchPath(owner.route, pathname)?.params;
+		const kind = params === undefined ? undefined : owner.kindOf(params.level);
 
-		if (id !== undefined) {
-			return keyOf(owner.kind, id);
+		if (params?.id !== undefined && kind !== undefined) {
+			return keyOf(kind, params.id);
 		}
 	}
 
